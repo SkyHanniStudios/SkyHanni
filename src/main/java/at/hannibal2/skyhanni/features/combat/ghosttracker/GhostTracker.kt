@@ -122,10 +122,12 @@ object GhostTracker {
     /**
      * @regexTest RARE DROP! Sorrow (+210%  Magic Find)
      * @regexTest RARE DROP! Sorrow (+210  Magic Find)
+     * @regexTest RARE DROP! Sorrow (+183 Magic Find)
+     * @regexTest RARE DROP! Plasma (+183 Magic Find)
      */
     private val itemDropPattern by patternGroup.pattern(
         "itemdrop.colorless",
-        "RARE DROP! (?<item>.+) \\(\\+(?<mf>\\d+)%? ${SkyblockStat.MAGIC_FIND.hypixelIcon} Magic Find\\)",
+        "RARE DROP! (?<item>.+) \\(\\+(?<mf>\\d+)%? ?${SkyblockStat.MAGIC_FIND.hypixelIcon} Magic Find\\)",
     )
 
     /**
