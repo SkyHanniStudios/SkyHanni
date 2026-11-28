@@ -6,8 +6,6 @@ import at.hannibal2.skyhanni.config.features.inventory.chocolatefactory.CFStrayR
 import at.hannibal2.skyhanni.data.jsonobjects.repo.HoppityEggLocationsJson
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.hoppity.RabbitFoundEvent
@@ -22,6 +20,7 @@ import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.CFDataLoad
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.CFDataLoader.clickMeRabbitPattern
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils.getUpperItems
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -34,12 +33,13 @@ import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
+import at.hannibal2.skyhanni.utils.SoundUtils.repeatSound
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
+import at.hannibal2.skyhanni.utils.system.LazyVar
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.world.inventory.ChestMenu
 import kotlin.math.sin
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -54,6 +54,10 @@ object CFStrayWarning {
     private var flashScreen = false
     private var activeStraySlots: Set<Int> = setOf()
     private var destructiveSlots: Set<Int> = setOf()
+
+    private var warningSound by LazyVar {
+        SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
+    }
 
     private fun reset() {
         flashScreen = false
@@ -92,7 +96,7 @@ object CFStrayWarning {
 
         val isSpecial = goldenClickMeMatches || item.getSkullTexture() in specialRabbitTextures
 
-        if (isSpecial) SoundUtils.repeatSound(100.milliseconds, warningConfig.repeatSound, CFApi.warningSound)
+        if (isSpecial) warningSound.repeatSound(repeatCount = warningConfig.repeatSound)
         else SoundUtils.playBeepSound()
     }
 
@@ -155,9 +159,7 @@ object CFStrayWarning {
     }
 
     @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) {
-        reset()
-    }
+    fun onInventoryClose() = reset()
 
     @HandleEvent
     fun onRabbitFound(event: RabbitFoundEvent) {
@@ -166,7 +168,7 @@ object CFStrayWarning {
     }
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    fun onChestGuiRender() {
         if (!CFApi.inChocolateFactory) return
         if (!flashScreen && !config.partyMode.get()) return
         val alpha = ((2 + sin(SimpleTimeMark.now().toMillis() / 1000.0)) * 255 / 4).toInt().coerceIn(0..255)
@@ -193,6 +195,14 @@ object CFStrayWarning {
         if (!config.rabbitWarning.blockClosing) return
         if (activeStraySlots.isEmpty()) return
         event.sendPreventCloseTitle()
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        val soundProperty = config.rabbitWarning.specialRabbitSound
+        ConditionalUtils.onToggle(soundProperty) {
+            warningSound = SoundUtils.createSound(soundProperty.get(), 1f, isWarning = true)
+        }
     }
 
     private fun SkyHanniEvent.Cancellable.sendPreventCloseTitle() {

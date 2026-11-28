@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SoundUtils
+import at.hannibal2.skyhanni.utils.SoundUtils.repeatSound
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.TimeUtils.timerColor
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -31,6 +32,10 @@ object StonksAuctionTimer {
 
     // real rounds are at least 1h40m apart; anything smaller is just re-parse jitter from re-reading the same round's tooltip
     private val ROUND_CHANGE_TOLERANCE = 5.minutes
+
+    private val plingSound by lazy {
+        SoundUtils.createSound("block.note_block.pling", pitch = 0.5f, isWarning = true)
+    }
 
     private var lastSeenRoundEnd = SimpleTimeMark.farPast()
     private var lastWarnedRoundEnd = SimpleTimeMark.farPast()
@@ -106,8 +111,7 @@ object StonksAuctionTimer {
 
         lastWarnedRoundEnd = roundEnd
         val bidWarning = if (hasBidThisRound(storage, roundEnd)) "" else " §c§lYou haven't bid yet!"
-        val sound = SoundUtils.createSound("block.note_block.pling", pitch = 0.5f, isWarning = true)
-        SoundUtils.repeatSound(delay = 100.milliseconds, repeat = 2, sound)
+        plingSound.repeatSound(repeatCount = 2)
         TitleManager.sendTitle("§6Stonks Auction ending soon!$bidWarning")
         ChatUtils.clickToActionOrDisable(
             "§6The Stonks Auction round ends in less than a minute!$bidWarning",

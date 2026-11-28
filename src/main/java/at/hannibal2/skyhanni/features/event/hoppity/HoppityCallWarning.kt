@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
+import at.hannibal2.skyhanni.utils.system.LazyVar
 import java.time.Instant
 import kotlin.math.sin
 import kotlin.time.Duration.Companion.milliseconds
@@ -40,7 +41,9 @@ object HoppityCallWarning {
     // </editor-fold>
 
     private val config get() = HoppityEggsManager.config.hoppityCallWarning
-    private var warningSound = SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
+    private var warningSound by LazyVar {
+        SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
+    }
     private var activeWarning = false
     private var nextWarningTime: Instant? = null
     private var finalWarningTime: Instant? = null

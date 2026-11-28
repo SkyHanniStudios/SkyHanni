@@ -26,7 +26,6 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonPrimitive
 import net.minecraft.ChatFormatting
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 // TODO clean this file up - there is a lot of state management that could utilize Resettable
@@ -52,6 +51,9 @@ object BroodmotherFeatures {
         SoundUtils.createSound("block.note_block.pling", 0.5f, isWarning = true)
     }
 
+    // TODO: We could use a shared mechanism here for "caching by config," and have this only re-calc
+    //  when the config values change. There are LOTS of other places in the repo that this same pattern
+    //  exists, and all could use the same mechanism. -Dae
     private val alertSound get() =
         SoundUtils.createSound(spawnAlertConfig.alertSound, spawnAlertConfig.pitch, isWarning = true)
 

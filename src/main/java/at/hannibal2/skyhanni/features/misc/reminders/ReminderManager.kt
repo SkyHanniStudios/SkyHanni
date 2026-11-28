@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
+import at.hannibal2.skyhanni.utils.SoundUtils.repeatSound
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -38,8 +39,11 @@ object ReminderManager {
     private val storage get() = SkyHanniMod.feature.storage.reminders
     private val config get() = SkyHanniMod.feature.misc.reminders
 
-    private fun getSortedReminders() = storage.entries.sortedBy { it.value.remindAt }
+    private val warningSound by lazy {
+        SoundUtils.createSound("block.note_block.pling", 1.5f, isWarning = true)
+    }
 
+    private fun getSortedReminders() = storage.entries.sortedBy { it.value.remindAt }
     private fun sendMessage(message: String) = TextHelper.join("§e[Reminder]", " ", message).send(REMINDERS_ACTION_ID)
 
     private fun parseDuration(text: String): Duration? = try {
@@ -194,7 +198,7 @@ object ReminderManager {
         }
 
         if (remindersToSend.isNotEmpty()) {
-            SoundUtils.repeatSound(150.milliseconds, 3, SoundUtils.createSound("block.note_block.pling", 1.5f, isWarning = true))
+            warningSound.repeatSound(150.milliseconds, 3)
             if (config.showTitle) {
                 val subtitle = if (firedReasons.size == 1) "§e${firedReasons.first()}" else null
                 val titleText = if (firedReasons.size == 1) "§cReminder!" else "§c${firedReasons.size} Reminders!"
