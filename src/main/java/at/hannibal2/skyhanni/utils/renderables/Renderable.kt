@@ -17,7 +17,7 @@ import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
 import at.hannibal2.skyhanni.utils.KeyboardManager.RIGHT_MOUSE
-import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
@@ -223,7 +223,7 @@ interface Renderable {
             private fun handleClickChecks() {
                 var processed = false
                 for ((key, onKeyClicked) in onAnyClick) {
-                    if (key.isKeyClicked()) {
+                    if (key.isKeyClickedThisFrame()) {
                         onKeyClicked()
                         processed = true
                     }
@@ -527,7 +527,7 @@ interface Renderable {
                     textInput.makeActive()
                     textInput.handle()
                     val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
-                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) && RIGHT_MOUSE.isKeyClicked()) {
+                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) && RIGHT_MOUSE.isKeyClickedThisFrame()) {
                         textInput.clear()
                     }
                 } else {
@@ -666,7 +666,7 @@ interface Renderable {
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
                 if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClicked()) {
+                    if (button.isKeyClickedThisFrame()) {
                         state = !state
                         onClick(state)
                     }
