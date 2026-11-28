@@ -107,7 +107,7 @@ object StonksAuctionTimer {
         lastWarnedRoundEnd = roundEnd
         val bidWarning = if (hasBidThisRound(storage, roundEnd)) "" else " §c§lYou haven't bid yet!"
         val sound = SoundUtils.createSound("block.note_block.pling", pitch = 0.5f, isWarning = true)
-        SoundUtils.repeatSound(delay = 100, repeat = 2, sound)
+        SoundUtils.repeatSound(delay = 100.milliseconds, repeat = 2, sound)
         TitleManager.sendTitle("§6Stonks Auction ending soon!$bidWarning")
         ChatUtils.clickToActionOrDisable(
             "§6The Stonks Auction round ends in less than a minute!$bidWarning",

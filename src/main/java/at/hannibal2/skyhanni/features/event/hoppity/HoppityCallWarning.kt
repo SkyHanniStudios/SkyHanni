@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import java.time.Instant
 import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -69,7 +70,7 @@ object HoppityCallWarning {
         if (nextWarningTime == null || finalWarningTime == null) return
         val currentTime = Instant.now()
         if (currentTime.isAfter(nextWarningTime)) {
-            SoundUtils.repeatSound(100, 10, warningSound)
+            SoundUtils.repeatSound(100.milliseconds, 10, warningSound)
             nextWarningTime = currentTime.plusMillis(100)
         }
         if (currentTime >= finalWarningTime) stopWarningUser()
@@ -102,7 +103,7 @@ object HoppityCallWarning {
     private fun startWarningUser() {
         if (activeWarning) return
         activeWarning = true
-        SoundUtils.repeatSound(100, 10, warningSound)
+        SoundUtils.repeatSound(100.milliseconds, 10, warningSound)
         val currentTime = Instant.now()
         nextWarningTime = currentTime.plusMillis(100)
         finalWarningTime = finalWarningTime ?: currentTime.plusMillis(callLength.inWholeMilliseconds)

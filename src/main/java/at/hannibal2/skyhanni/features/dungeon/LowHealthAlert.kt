@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchAll
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -30,7 +31,7 @@ object LowHealthAlert {
             val health = group("health")
             if (color != "c" || health == "DEAD") return
 
-            SoundUtils.repeatSound(100, soundConfig.repeatSound, alertSound)
+            SoundUtils.repeatSound(100.milliseconds, soundConfig.repeatSound, alertSound)
             lastAlert?.stop()
             TitleManager.sendTitle(
                 "§c$username §ais low",

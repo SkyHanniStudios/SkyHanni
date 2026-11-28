@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
+import at.hannibal2.skyhanni.utils.SoundUtils.repeatSound
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
@@ -25,6 +26,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonPrimitive
 import net.minecraft.ChatFormatting
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 // TODO clean this file up - there is a lot of state management that could utilize Resettable
@@ -45,6 +47,10 @@ object BroodmotherFeatures {
 
     private val config get() = SkyHanniMod.feature.combat.broodmother
     private val spawnAlertConfig get() = config.spawnAlert
+
+    private val plingSound by lazy {
+        SoundUtils.createSound("block.note_block.pling", 0.5f, isWarning = true)
+    }
 
     private val alertSound get() =
         SoundUtils.createSound(spawnAlertConfig.alertSound, spawnAlertConfig.pitch, isWarning = true)
@@ -115,7 +121,7 @@ object BroodmotherFeatures {
 
         if (!isSpawnAlertEnabled()) return
 
-        SoundUtils.repeatSound(100, spawnAlertConfig.repeatSound, alertSound)
+        alertSound.repeatSound(repeatCount = spawnAlertConfig.repeatSound)
         TitleManager.sendTitle(spawnAlertConfig.text.replace("&", "§"))
 
         ChatUtils.clickToActionOrDisable(
@@ -129,7 +135,7 @@ object BroodmotherFeatures {
     private fun playImminentWarning() {
         if (!config.imminentWarning) return
 
-        SoundUtils.repeatSound(100, 2, SoundUtils.createSound("block.note_block.pling", 0.5f, isWarning = true))
+        plingSound.repeatSound(repeatCount = 2)
         ChatUtils.chat(
             componentBuilder {
                 append("The Broodmother is ")

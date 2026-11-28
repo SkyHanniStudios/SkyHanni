@@ -23,6 +23,7 @@ import at.hannibal2.skyhanni.utils.compat.hover
 import at.hannibal2.skyhanni.utils.compat.suggest
 import net.minecraft.network.chat.Component
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -193,7 +194,7 @@ object ReminderManager {
         }
 
         if (remindersToSend.isNotEmpty()) {
-            SoundUtils.repeatSound(150, 3, SoundUtils.createSound("block.note_block.pling", 1.5f, isWarning = true))
+            SoundUtils.repeatSound(150.milliseconds, 3, SoundUtils.createSound("block.note_block.pling", 1.5f, isWarning = true))
             if (config.showTitle) {
                 val subtitle = if (firedReasons.size == 1) "§e${firedReasons.first()}" else null
                 val titleText = if (firedReasons.size == 1) "§cReminder!" else "§c${firedReasons.size} Reminders!"
