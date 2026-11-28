@@ -1,0 +1,119 @@
+package at.hannibal2.skyhanni.skyhannimodule
+
+import com.google.devtools.ksp.containingFile
+import com.google.devtools.ksp.processing.Dependencies
+import com.google.devtools.ksp.processing.Resolver
+import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
+import com.google.devtools.ksp.symbol.ClassKind
+import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSAnnotation
+import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSDeclaration
+import com.google.devtools.ksp.symbol.KSPropertyDeclaration
+import com.google.gson.Gson
+import java.io.OutputStreamWriter
+
+class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
+
+    private data class Record(
+        val loadClass: String,
+        val ownerClass: String,
+        val property: String,
+        val entry: String,
+        val matches: List<String>,
+        val fails: List<String>,
+    )
+
+    override fun processSymbols(resolver: Resolver): List<KSAnnotated> {
+        val annotationName = RegexTest::class.qualifiedName ?: return emptyList()
+        val symbols = resolver.getSymbolsWithAnnotation(annotationName).toList()
+        val records = symbols.mapNotNull { symbol ->
+            val annotation = symbol.annotations.firstOrNull { it.qualifiedName() == annotationName } ?: return@mapNotNull null
+            toRecord(symbol, annotation)
+        }
+
+        val sources = symbols.mapNotNull { it.containingFile }.toTypedArray()
+        val file = codeGenerator.createNewFileByPath(Dependencies(true, *sources), RESOURCE_PATH, RESOURCE_EXTENSION)
+        OutputStreamWriter(file, Charsets.UTF_8).use { Gson().toJson(records, it) }
+        println("Generated regex test index with ${records.size} entries")
+        return emptyList()
+    }
+
+    private fun toRecord(symbol: KSAnnotated, annotation: KSAnnotation): Record? {
+        val matches = annotation.strings(RegexTest::matches.name)
+        val fails = annotation.strings(RegexTest::fails.name)
+        val property = annotation.argument(RegexTest::property.name) as? String ?: ""
+        if (matches.isEmpty() && fails.isEmpty()) {
+            logger.error("@RegexTest needs at least one string in matches or fails", symbol)
+            return null
+        }
+        return when {
+            symbol is KSPropertyDeclaration -> propertyRecord(symbol, property, matches, fails)
+            symbol is KSClassDeclaration && symbol.classKind == ClassKind.ENUM_ENTRY -> entryRecord(symbol, property, matches, fails)
+            else -> {
+                logger.error("@RegexTest is only valid on a delegated pattern property or an enum entry", symbol)
+                null
+            }
+        }
+    }
+
+    private fun propertyRecord(symbol: KSPropertyDeclaration, property: String, matches: List<String>, fails: List<String>): Record? {
+        val owner = symbol.parentDeclaration as? KSClassDeclaration
+        if (owner == null || !symbol.isDelegated()) {
+            logger.error("@RegexTest is only valid on a delegated pattern property inside a class or object", symbol)
+            return null
+        }
+        if (property.isNotEmpty()) {
+            logger.error("@RegexTest property is only valid on an enum entry", symbol)
+            return null
+        }
+        return Record(owner.loadClass(), owner.binaryName(), symbol.simpleName.asString(), "", matches, fails)
+    }
+
+    private fun entryRecord(symbol: KSClassDeclaration, property: String, matches: List<String>, fails: List<String>): Record? {
+        val enumClass = symbol.parentDeclaration as? KSClassDeclaration ?: return null
+        val delegated = enumClass.declarations
+            .filterIsInstance<KSPropertyDeclaration>()
+            .filter { it.isDelegated() }
+            .map { it.simpleName.asString() }
+            .toList()
+        val target = when {
+            property.isNotEmpty() -> property.takeIf { it in delegated }
+            else -> delegated.singleOrNull()
+        }
+        if (target == null) {
+            logger.error(
+                "@RegexTest on an enum entry must name one delegated property of ${enumClass.simpleName.asString()} " +
+                    "through property, candidates: $delegated",
+                symbol,
+            )
+            return null
+        }
+        return Record(enumClass.loadClass(), enumClass.binaryName(), target, symbol.simpleName.asString(), matches, fails)
+    }
+
+    private fun KSAnnotation.qualifiedName(): String? = annotationType.resolve().declaration.qualifiedName?.asString()
+
+    private fun KSAnnotation.argument(name: String): Any? = arguments.firstOrNull { it.name?.asString() == name }?.value
+
+    private fun KSAnnotation.strings(name: String): List<String> = (argument(name) as? List<*>).orEmpty().filterIsInstance<String>()
+
+    private fun KSClassDeclaration.loadClass(): String =
+        (parentDeclaration as? KSClassDeclaration)?.takeIf { isCompanionObject }?.binaryName() ?: binaryName()
+
+    private fun KSClassDeclaration.binaryName(): String {
+        val names = generateSequence<KSDeclaration>(this) { it.parentDeclaration }
+            .map { it.simpleName.asString() }
+            .toList()
+            .asReversed()
+            .joinToString(NESTED_SEPARATOR)
+        val packageName = packageName.asString()
+        return if (packageName.isEmpty()) names else "$packageName.$names"
+    }
+
+    companion object {
+        private const val RESOURCE_PATH = "assets/skyhanni/regextests"
+        private const val RESOURCE_EXTENSION = "json"
+        private const val NESTED_SEPARATOR = "$"
+    }
+}

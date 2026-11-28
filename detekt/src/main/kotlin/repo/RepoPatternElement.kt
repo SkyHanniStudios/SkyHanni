@@ -1,7 +1,13 @@
 package repo
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
+import org.jetbrains.kotlin.psi.KtAnnotated
+import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtClass
+import org.jetbrains.kotlin.psi.KtCollectionLiteralExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtEnumEntry
 import org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry
@@ -9,58 +15,75 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPropertyDelegate
 import org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
+import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import java.net.URLEncoder
 
 class RepoPatternElement private constructor(
     val variableName: String,
     val rawKey: String?,
-    val rawPattern: String,
+    val rawPatterns: List<String>,
+    val hasTemplate: Boolean,
     val regexTests: List<String>,
     val failingRegexTests: List<String>,
-    val kDocErrors: List<String>,
+    val testErrors: List<String>,
 ) {
 
-    val pattern by lazy { rawPattern.toPattern() }
+    val patterns by lazy { rawPatterns.map { it.toPattern() } }
+
+    val displayPattern: String get() = rawPatterns.joinToString(" | ")
+
+    val needsRegexTest: Boolean get() = hasTemplate || rawPatterns.any { regexConstructs.containsMatchIn(it) }
 
     val regex101Url: String by lazy {
-        val encodedPattern = URLEncoder.encode(rawPattern.replace("\"", "\\\""), "UTF-8")
+        val encodedPattern = URLEncoder.encode(rawPatterns.firstOrNull().orEmpty().replace("\"", "\\\""), "UTF-8")
         val urlEncodedNewLine = URLEncoder.encode("\n", "UTF-8")
         val encodedTests = regexTests.joinToString(urlEncodedNewLine) { URLEncoder.encode(it, "UTF-8") }
         "https://regex101.com/?regex=$encodedPattern&testString=$encodedTests&flavor=java"
     }
 
+    private class ParsedTests(
+        val matches: MutableList<String> = mutableListOf(),
+        val fails: MutableList<String> = mutableListOf(),
+        val errors: MutableList<String> = mutableListOf(),
+        var property: String = "",
+    )
+
     companion object {
         // A sentinel value to indicate that a KtPropertyDelegate has been processed but does not correspond to a valid RepoPatternElement.
         // Must be internal so that it can be accessed from RepoPatternContext.
-        internal val SENTINEL_VALUE = RepoPatternElement("SENTINEL", null, "", emptyList(), emptyList(), emptyList())
+        internal val SENTINEL_VALUE = RepoPatternElement("SENTINEL", null, emptyList(), false, emptyList(), emptyList(), emptyList())
 
-        private val wrappedRegexTestPattern = "@regexTestWrapped \"(?<test>.*)\"".toPattern()
-        private val wrappedRegexFailPattern = "@regexFailWrapped \"(?<test>.*)\"".toPattern()
-        private val kDocLinePrefixPattern = "^\\s*\\* ?".toPattern()
-
-        private fun kDocLines(text: String): List<String> {
-            val body = text.removePrefix("/**").removeSuffix("*/")
-            if ('\n' !in body) return listOf(body.trim())
-            return body.lines().map { kDocLinePrefixPattern.matcher(it).replaceFirst("") }
-        }
+        private val regexConstructs = Regex("""(?<!\\)[.*+(){}\[|?]""")
+        private val patternFunctions = setOf("pattern", "list")
+        private val arrayFunctions = setOf("arrayOf")
+        private val annotationName = RegexTest::class.simpleName
+        private val failsName = RegexTest::fails.name
+        private val propertyName = RegexTest::property.name
 
         internal fun KtPropertyDelegate.asRepoPatternElement(): RepoPatternElement? {
             val expression = this.expression as? KtDotQualifiedExpression ?: return null
             val callExpression = expression.selectorExpression as? KtCallExpression ?: return null
-            if (callExpression.valueArguments.size != 2) return null
+            if (callExpression.calleeExpression?.text !in patternFunctions) return null
 
-            val patternKey = callExpression.valueArguments[0].getArgumentExpression() ?: return null
-            val patternArg = callExpression.valueArguments[1].getArgumentExpression() ?: return null
+            val arguments = callExpression.valueArguments.map { it.getArgumentExpression() ?: return null }
+            if (arguments.size < 2) return null
 
-            val rawKey = patternKey.asPlainStringOrNull()
-            // We only want to match on plain pattern strings, not string templates
-            val rawPattern = patternArg.asPlainStringOrNull() ?: return null
+            val rawKey = arguments.first().asPlainStringOrNull()
+            val fallbacks = arguments.drop(1).map { it.asPlainStringOrNull() }
 
             val parent = parent as? KtProperty ?: return null
             val variableName = parent.name ?: "unknownPattern"
 
-            val (regexTests, failingRegexTests, kDocErrors) = findRegexTestInKDoc(parent)
-            return RepoPatternElement(variableName, rawKey, rawPattern, regexTests, failingRegexTests, kDocErrors)
+            val tests = findRegexTests(parent)
+            return RepoPatternElement(
+                variableName,
+                rawKey,
+                fallbacks.filterNotNull(),
+                fallbacks.any { it == null },
+                tests.matches,
+                tests.fails,
+                tests.errors,
+            )
         }
 
         private fun KtExpression.asPlainStringOrNull(): String? {
@@ -77,52 +100,67 @@ class RepoPatternElement private constructor(
                 .replace("\n", "")
         }
 
-        private fun findRegexTestInKDoc(property: KtProperty): Triple<List<String>, List<String>, List<String>> {
-            val kDoc = property.docComment ?: return Triple(emptyList(), emptyList(), emptyList())
+        private fun KtExpression.asTestStringOrNull(): String? {
+            val template = this as? KtStringTemplateExpression ?: return null
+            if (template.entries.any { it is KtStringTemplateEntryWithExpression }) return null
+            return template.entries.joinToString("") { entry ->
+                (entry as? KtEscapeStringTemplateEntry)?.unescapedValue ?: entry.text
+            }
+        }
 
-            val regexTests = mutableListOf<String>()
-            val failingRegexTests = mutableListOf<String>()
-            val kDocErrors = mutableListOf<String>()
+        private fun KtExpression.elements(): List<KtExpression> = when {
+            this is KtCollectionLiteralExpression -> innerExpressions
+            this is KtCallExpression && calleeExpression?.text in arrayFunctions -> valueArguments.mapNotNull { it.getArgumentExpression() }
+            else -> listOf(this)
+        }
 
-            kDocLines(kDoc.text).forEach { line ->
-                wrappedRegexTestPattern.matcher(line).let { matcher ->
-                    if (!matcher.find()) return@let
-                    val test = matcher.group("test") ?: return@let
-                    regexTests.add(test)
-                    return@forEach
+        private fun KtAnnotated.regexTestEntries(): List<KtAnnotationEntry> =
+            annotationEntries.filter { it.shortName?.asString() == annotationName }
+
+        private fun KtAnnotationEntry.parse(): ParsedTests {
+            val parsed = ParsedTests()
+            for (argument in valueArguments) {
+                val expression = argument.getArgumentExpression() ?: continue
+                val name = argument.getArgumentName()?.asName?.asString()
+                if (name == propertyName) {
+                    parsed.property = expression.asTestStringOrNull().orEmpty()
+                    continue
                 }
-                wrappedRegexFailPattern.matcher(line).let { matcher ->
-                    if (!matcher.find()) return@let
-                    val test = matcher.group("test") ?: return@let
-                    failingRegexTests.add(test)
-                    return@forEach
-                }
-                if (line.contains("@regexTest ")) {
-                    val test = line.substringAfter("@regexTest ")
-                    if (test.trim() != test) {
-                        kDocErrors.add(
-                            "Plain @regexTest must not contain leading or trailing whitespace. " +
-                                "If the whitespace is intentional, use @regexTestWrapped instead.",
-                        )
+                val target = if (name == failsName) parsed.fails else parsed.matches
+                for (element in expression.elements()) {
+                    val test = element.asTestStringOrNull()
+                    if (test == null) {
+                        parsed.errors.add("@$annotationName arguments must be string literals without templates, found `${element.text}`.")
                     } else {
-                        regexTests.add(test)
+                        target.add(test)
                     }
-                    return@forEach
-                }
-                if (line.contains("@regexFail ")) {
-                    val test = line.substringAfter("@regexFail ")
-                    if (test.trim() != test) {
-                        kDocErrors.add(
-                            "Plain @regexFail must not contain leading or trailing whitespace. " +
-                                "If the whitespace is intentional, use @regexFailWrapped instead.",
-                        )
-                    } else {
-                        failingRegexTests.add(test)
-                    }
-                    return@forEach
                 }
             }
-            return Triple(regexTests, failingRegexTests, kDocErrors)
+            if (parsed.matches.isEmpty() && parsed.fails.isEmpty() && parsed.errors.isEmpty()) {
+                parsed.errors.add("@$annotationName needs at least one test string.")
+            }
+            return parsed
+        }
+
+        private fun findRegexTests(property: KtProperty): ParsedTests {
+            val result = ParsedTests()
+            fun ParsedTests.mergeInto() {
+                result.matches.addAll(matches)
+                result.fails.addAll(fails)
+                result.errors.addAll(errors)
+            }
+            property.regexTestEntries().forEach { it.parse().mergeInto() }
+
+            val enumClass = (property.containingClassOrObject as? KtClass)?.takeIf { it.isEnum() } ?: return result
+            val delegated = enumClass.getProperties().filter { it.hasDelegate() }
+            for (entry in enumClass.declarations.filterIsInstance<KtEnumEntry>()) {
+                for (annotation in entry.regexTestEntries()) {
+                    val parsed = annotation.parse()
+                    val target = parsed.property.ifEmpty { delegated.singleOrNull()?.name }
+                    if (target == property.name) parsed.mergeInto()
+                }
+            }
+            return result
         }
     }
 }
