@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.HighlightOnHoverSlot
 import at.hannibal2.skyhanni.data.RenderData
 import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.data.model.TextInput
+import at.hannibal2.skyhanni.features.chroma.ChromaManager
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.ColorUtils.darker
@@ -29,7 +30,6 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
 import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.clickableAndScrollable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
@@ -584,7 +584,7 @@ interface Renderable {
                     val bgColor = if (useChroma) Color.GRAY.darker() else color
                     GuiRenderUtils.drawRect(1, 1, width - 1, height - 1, bgColor.darker(factor).rgb)
                     if (useChroma) {
-                        DrawContextUtils.drawContext.fill(SkyHanniRenderLayers.getChromaStandard(), 1, 1, progress, height - 1, color.rgb)
+                        ChromaManager.drawGradient(1, 1, progress - 1, height - 2)
                     } else {
                         GuiRenderUtils.drawRect(1, 1, progress, height - 1, color.rgb)
                     }
@@ -604,12 +604,12 @@ interface Renderable {
                     if (useChroma) {
                         if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                             DrawContextUtils.drawContext.blitSprite(
-                                SkyHanniRenderLayers.getChromaTextured(), createResourceLocation("hud/experience_bar_progress"),
+                                ChromaManager.texturedGradientPipeline(), createResourceLocation("hud/experience_bar_progress"),
                                 width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
                             )
                         } else {
                             DrawContextUtils.drawContext.blit(
-                                SkyHanniRenderLayers.getChromaTextured(), createResourceLocation(texture.path),
+                                ChromaManager.texturedGradientPipeline(), createResourceLocation(texture.path),
                                 mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
                             )
                         }

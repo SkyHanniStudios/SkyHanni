@@ -174,6 +174,9 @@ dependencies {
     ksp(libs.autoservice.ksp)
     implementation(libs.autoservice.annotations)
 
+    // TODO: not this
+    implementation(files(rootDir.resolve("versions/${target.projectName}/Meowdding-Chroma-0.1.0+${target.projectName}.jar")))
+
     target.fabricLoaderVersion.let {
         implementation(it)
         "productionRuntimeMods"(it)
@@ -267,7 +270,7 @@ fun DependencyHandler.includeImplementation(dep: Any) {
 
 afterEvaluate {
     loom.runs.named("client") {
-        programArguments.addAll("--quickPlayMultiplayer", "hypixel.net")
+//        programArguments.addAll("--quickPlayMultiplayer", "hypixel.net")
     }
 
     ksp {

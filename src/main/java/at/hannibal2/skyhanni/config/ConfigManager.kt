@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.local.FriendsJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.JacobContestsJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.KnownFeaturesJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.VisualWordsJson
+import at.hannibal2.skyhanni.features.chroma.ChromaManager
 import at.hannibal2.skyhanni.features.misc.ContributorManager
 import at.hannibal2.skyhanni.features.misc.update.UpdateManager
 import at.hannibal2.skyhanni.features.pets.PetDisplayConfigGuiManager
@@ -279,6 +280,7 @@ class ConfigManager {
         val features = SkyHanniMod.feature
         processor = BlockingMoulConfigProcessor()
         BuiltinMoulConfigGuis.addProcessors(processor)
+        ChromaManager.injectConfigProcessor(processor)
         UpdateManager.injectConfigProcessor(processor)
         KeyboardManager.injectConfigProcessor(processor)
         val driver = ConfigProcessorDriver(processor)
