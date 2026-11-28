@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.activeHolographicEntities
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.TimeUtils.inWholeTicks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.associateNotNull
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import net.minecraft.client.Minecraft
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.monster.zombie.Zombie
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.reflect.KClass
-import kotlin.reflect.full.isSuperclassOf
 
 //? if >= 26.2 {
 import net.minecraft.util.LightCoordsUtil
@@ -68,7 +66,7 @@ object HolographicEntities {
             player.z + cos(yaw) * 5,
         )
         val base = entityHoloBases[Zombie::class] ?: ErrorManager.skyHanniError(
-            "HolographicEntityDebug: Zombie not found in entityHoloBases (size=${entityHoloBases.size})"
+            "HolographicEntityDebug: Zombie not found in entityHoloBases (size=${entityHoloBases.size})",
         )
         @Suppress("UNCHECKED_CAST")
         debugHologram = (base as HolographicBase<Zombie>).instance(pos, player.yRot)
@@ -95,10 +93,7 @@ object HolographicEntities {
         var isChild: Boolean = false
         var lastPosition: LorenzVec = position
         var lastYaw: Float = yaw
-        val createdAt = SimpleTimeMark.now()
         internal var cachedRenderState: EntityRenderState? = null
-
-        val monotonicProgress get() = createdAt.passedSince().inWholeTicks
 
         /**
          * Should be called exactly once per tick or never over the lifetime of this [HolographicEntity].
@@ -153,11 +148,6 @@ object HolographicEntities {
         }.also { _internalEntityHoloBases = it }
     }
 
-    fun <T : LivingEntity> getFilteredEntityHoloBases(
-        vararg classes: KClass<out T>,
-    ): Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>> =
-        entityHoloBases.filterKeys { clazz -> classes.any { it.isSuperclassOf(clazz) } }
-
     private fun interpolateRotation(last: Float, next: Float, progress: Float): Float {
         var direction: Float = next - last
         while (direction < -180f) direction += 360f
@@ -186,6 +176,7 @@ object HolographicEntities {
         entity.yHeadRotO = interpolatedYaw
 
         val client = Minecraft.getInstance()
+
         @Suppress("UNCHECKED_CAST")
         val renderer = client.entityRenderDispatcher.getRenderer(entity) as? EntityRenderer<T, EntityRenderState> ?: return
         val gameRenderer = client.gameRenderer
