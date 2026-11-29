@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.events.entity
+package at.hannibal2.skyhanni.events.entity.generic
 
 import at.hannibal2.skyhanni.features.slayer.SlayerType
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction

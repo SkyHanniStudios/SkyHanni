@@ -2,8 +2,8 @@ package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyFeatureActiveEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyTickEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.features.fishing.SeaCreatureDetectionApi.seaCreature
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob

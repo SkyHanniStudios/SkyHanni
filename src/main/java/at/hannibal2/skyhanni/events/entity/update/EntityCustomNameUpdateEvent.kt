@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.events.entity
+package at.hannibal2.skyhanni.events.entity.update
 
 import at.hannibal2.skyhanni.events.entity.generic.SkyHanniEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction

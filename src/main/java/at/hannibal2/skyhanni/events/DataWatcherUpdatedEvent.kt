@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniEntityEvent
+import at.hannibal2.skyhanni.events.entity.generic.SkyHanniEntityEvent
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.world.entity.Entity
 

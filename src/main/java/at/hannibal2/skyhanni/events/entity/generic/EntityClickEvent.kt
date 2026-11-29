@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.events.entity
+package at.hannibal2.skyhanni.events.entity.generic
 
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.WorldClickEvent

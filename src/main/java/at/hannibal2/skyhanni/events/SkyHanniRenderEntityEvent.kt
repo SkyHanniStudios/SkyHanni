@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniLivingEntityEvent
+import at.hannibal2.skyhanni.events.entity.generic.SkyHanniLivingEntityEvent
 import net.minecraft.world.entity.LivingEntity
 
 // TODO replace all "cancel only" usages of this event. the only remaining stuff should be EntityOpacityManager

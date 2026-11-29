@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.events.entity
+package at.hannibal2.skyhanni.events.entity.transparency
 
 import at.hannibal2.skyhanni.events.entity.generic.SkyHanniLivingEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction

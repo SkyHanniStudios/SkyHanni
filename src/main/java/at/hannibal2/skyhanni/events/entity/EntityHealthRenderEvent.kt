@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Entity
 
 @PrimaryFunction("onEntityHealthDisplay")
-class EntityHealthDisplayEvent<T : Entity>(
+class EntityHealthRenderEvent<T : Entity>(
     entity: T,
     var text: Component,
 ) : SkyHanniEntityEvent<T>(entity)
