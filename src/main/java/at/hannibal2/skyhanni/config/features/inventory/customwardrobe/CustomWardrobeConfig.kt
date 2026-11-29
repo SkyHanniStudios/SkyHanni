@@ -40,14 +40,14 @@ class CustomWardrobeConfig {
     var onlyFavorites: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Estimated Value", desc = "Show a §2$ §7sign you can hover to see the wardrobe slot value.")
+    @ConfigOption(name = "Estimated Value", desc = "Show a §2$ §rsign you can hover to see the wardrobe slot value.")
     @ConfigEditorBoolean
     val estimatedValue: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(
         name = "Loading text",
-        desc = "Show a \"§cLoading...§7\" text when the wardrobe page hasn't fully loaded in yet."
+        desc = "Show a \"§cLoading...§r\" text when the wardrobe page hasn't fully loaded in yet."
     )
     @ConfigEditorBoolean
     val loadingText: Property<Boolean> = Property.of(true)

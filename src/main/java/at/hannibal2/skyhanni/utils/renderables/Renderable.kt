@@ -17,7 +17,7 @@ import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
 import at.hannibal2.skyhanni.utils.KeyboardManager.RIGHT_MOUSE
-import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
@@ -58,13 +58,12 @@ interface Renderable {
     val horizontalAlign: HorizontalAlignment
     val verticalAlign: VerticalAlignment
 
-    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { (x, y) ->
-        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
-    } ?: false
+    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = isBoxHovered(mouseOffsetX, width, mouseOffsetY, height)
 
-    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { (x, y) ->
-        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
-    } ?: false
+    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) =
+        !hoverSuppressed && currentRenderPassMousePosition?.let { (x, y) ->
+            x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
+        } ?: false
 
     /**
      * Render the renderable. Enough said?
@@ -80,6 +79,9 @@ interface Renderable {
 
         val logger = SkyHanniLogger("debug/renderable")
         var currentRenderPassMousePosition: Pair<Int, Int>? = null
+        private var hoverSuppressed = false
+
+        const val SCROLLBAR_WIDTH = 7
 
         private val scrollbarTrackColor: ChromaColour = ChromaColour.fromStaticRGB(40, 40, 60, 200)
         private val scrollbarThumbColor: ChromaColour = ChromaColour.fromStaticRGB(100, 100, 200, 200)
@@ -144,7 +146,7 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(text(text), onLeftClick, bypassChecks, condition, tips, onHover)
 
         fun clickable(
@@ -153,7 +155,7 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(render, mapOf(LEFT_MOUSE to onLeftClick), bypassChecks, condition, tips, onHover)
 
         fun clickable(
@@ -167,7 +169,7 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(text(text), onAnyClick, bypassChecks, condition, tips, onHover)
 
         fun clickable(
@@ -181,12 +183,12 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = multiClickable(
             tips?.let {
-                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover)
-            } ?: onHover.takeIf { it != {} }?.let {
-                hoverable(render, render, bypassChecks = bypassChecks, onHover = onHover)
+                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover ?: {})
+            } ?: onHover?.let {
+                hoverable(render, render, bypassChecks = bypassChecks, onHover = it)
             } ?: render,
             onAnyClick,
             bypassChecks,
@@ -221,7 +223,7 @@ interface Renderable {
             private fun handleClickChecks() {
                 var processed = false
                 for ((key, onKeyClicked) in onAnyClick) {
-                    if (key.isKeyClicked()) {
+                    if (key.isKeyClickedThisFrame()) {
                         onKeyClicked()
                         processed = true
                     }
@@ -564,7 +566,7 @@ interface Renderable {
                     textInput.makeActive()
                     textInput.handle()
                     val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
-                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) && RIGHT_MOUSE.isKeyClicked()) {
+                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) && RIGHT_MOUSE.isKeyClickedThisFrame()) {
                         textInput.clear()
                     }
                 } else {
@@ -703,7 +705,7 @@ interface Renderable {
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
                 if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClicked()) {
+                    if (button.isKeyClickedThisFrame()) {
                         state = !state
                         onClick(state)
                     }
@@ -810,7 +812,7 @@ interface Renderable {
             override val verticalAlign = verticalAlign
             private val virtualHeight = list.sumOf { it.height }
             override val width = maxOf(list.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) +
-                if (showScrollbar && virtualHeight > height) 7 else 0
+                if (showScrollbar && virtualHeight > height) SCROLLBAR_WIDTH else 0
 
             private val scroll = ScrollInput.Companion.Vertical(
                 scrollValue,
@@ -870,7 +872,7 @@ interface Renderable {
             private val virtualHeight get() = list.sumOf { it.height }
             override val width
                 get() = maxOf(list.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) +
-                    if (showScrollbar && virtualHeight > height) 7 else 0
+                    if (showScrollbar && virtualHeight > height) SCROLLBAR_WIDTH else 0
 
             private var scroll = createScroll()
 
@@ -936,7 +938,12 @@ interface Renderable {
             if (topTipHeight > 0) renderAtY(scrollUpTip, mouseOffsetX, mouseOffsetY, width, 0.0)
 
             if (contentHeight > 0) {
+                val wasHoverSuppressed = hoverSuppressed
+                val mouseInContent = currentRenderPassMousePosition?.let { (x, y) ->
+                    x - mouseOffsetX in 0 until width && y - mouseOffsetY in topTipHeight until contentBottom
+                } ?: false
                 GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)
+                if (!mouseInContent) hoverSuppressed = true
                 try {
                     val scrollOffset = scroll.asDouble()
                     val visibleEnd = scrollOffset + contentHeight
@@ -954,6 +961,7 @@ interface Renderable {
                         virtualY = renderableEnd
                     }
                 } finally {
+                    hoverSuppressed = wasHoverSuppressed
                     GuiRenderUtils.disableScissor()
                 }
             }
@@ -969,6 +977,15 @@ interface Renderable {
                     .toFloat()
                 val thumbRatio = height.toFloat() / virtualHeight
                 val thumbHeight = (thumbRatio * height).toInt().coerceAtLeast(8)
+                val localMouse = currentRenderPassMousePosition?.let { (x, y) -> x - mouseOffsetX to y - mouseOffsetY }
+                val overTrack = localMouse?.let { (x, y) -> x in (width - SCROLLBAR_WIDTH) until width && y in 0 until height } ?: false
+                scroll.updateThumbDrag(
+                    localMouse?.second,
+                    overTrack,
+                    ((scroll.asDouble() / maxScroll) * (height - thumbHeight)).toInt(),
+                    thumbHeight,
+                    height,
+                )
                 val thumbY = ((scroll.asDouble() / maxScroll) * (height - thumbHeight)).toInt()
                 val trackRgb = scrollbarTrackColor.toColor().rgb
                 val thumbRgb = scrollbarThumbColor.toColor().rgb

@@ -31,14 +31,15 @@ class ChatHistoryScreen(
 ) : SkyHanniChromeScreen() {
 
     override val screenTitle = "Chat History"
-    private val scrollValue = ScrollValue()
+    private val scrollValue = ScrollValue().apply { setValue(Double.MAX_VALUE) }
+    private val newTextLabel = Renderable.text("§e§lNEW TEXT")
 
     private val ChatManager.MessageFilteringResult.reason: String? get() = actionReason ?: modifiedReason
 
     override fun buildContent(): Renderable {
         val reasonMaxLength = history.maxOfOrNull { msg -> msg.reason?.let { mc.font.width(it) } ?: 0 } ?: 0
-        val xOffset = ChatManager.ActionKind.maxLength + reasonMaxLength + 10
-        val wrapWidth = LIST_WIDTH.coerceAtMost(maxContentWidth) - xOffset - SCROLLBAR_WIDTH
+        val xOffset = (ChatManager.ActionKind.maxLength + reasonMaxLength + 10).coerceAtLeast(newTextLabel.width + 10)
+        val wrapWidth = LIST_WIDTH.coerceAtMost(maxContentWidth) - xOffset - Renderable.SCROLLBAR_WIDTH
 
         val rows = history.map { buildRow(it, wrapWidth, xOffset) }
         val listHeight = LIST_HEIGHT.coerceAtMost(maxContentHeight)
@@ -59,13 +60,13 @@ class ChatHistoryScreen(
             onLeftClick = {
                 copyCoroutine.launch {
                     val (target, copyType) = if (KeyboardManager.isShiftKeyDown()) {
-                        msg.message.convertToJsonString() to "structured"
+                        msg.message.convertToJsonString() to "structured chat"
                     } else {
-                        msg.message.formattedTextCompat().stripHypixelMessage() to ""
+                        msg.message.formattedTextCompat().stripHypixelMessage() to "chat"
                     }
                     val copied = ClipboardUtils.copyToClipboardAsync(target).await() ?: false
                     if (!copied) ChatUtils.chat("Failed to copy $copyType to clipboard")
-                    else ChatUtils.chat("Copied $copyType chat line to clipboard")
+                    else ChatUtils.chat("Copied $copyType line to clipboard")
                 }
             },
             bypassChecks = true,
@@ -81,14 +82,13 @@ class ChatHistoryScreen(
             msg.reason?.let { Renderable.text(it) } ?: Renderable.empty(),
             width = xOffset - ChatManager.ActionKind.maxLength,
         )
-        val messageBlock = wrappedLines(msg.message, wrapWidth)
-        val msgBlock = msg.modified?.let {
-            Renderable.vertical(
-                listOf(messageBlock, Renderable.text("§e§lNEW TEXT"), wrappedLines(it, wrapWidth)),
-                spacing = 1,
-            )
-        } ?: messageBlock
-        return Renderable.horizontal(listOf(actionLabel, reasonLabel, msgBlock), spacing = 0)
+        val originalLine = Renderable.horizontal(listOf(actionLabel, reasonLabel, wrappedLines(msg.message, wrapWidth)), spacing = 0)
+        val modified = msg.modified ?: return originalLine
+        val modifiedLine = Renderable.horizontal(
+            listOf(Renderable.fixedSizeLine(newTextLabel, width = xOffset), wrappedLines(modified, wrapWidth)),
+            spacing = 0,
+        )
+        return Renderable.vertical(listOf(originalLine, modifiedLine), spacing = 1)
     }
 
     private fun wrappedLines(component: Component, wrapWidth: Int): Renderable = Renderable.vertical(
@@ -110,7 +110,6 @@ class ChatHistoryScreen(
     companion object {
         private const val LIST_WIDTH = 600
         private const val LIST_HEIGHT = 300
-        private const val SCROLLBAR_WIDTH = 7
         private val copyCoroutine = CoroutineSettings("chat history copy to clipboard")
     }
 }

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.events.inventory.AttemptedInventoryCloseEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
+import at.hannibal2.skyhanni.events.render.gui.RenderingTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
@@ -154,6 +155,25 @@ object KeyboardManager {
     } else {
         lockedKeys.remove(this)
         false
+    }
+
+    private val mouseButtons = 0 until MouseCompat.NUMBER_OF_MOUSE_BUTTONS
+    private val freshMousePresses = mutableSetOf<Int>()
+
+    fun Int.isKeyClickedThisFrame(): Boolean = isKeyClicked() && (this !in mouseButtons || this in freshMousePresses)
+
+    @HandleEvent
+    private fun onKeyDown(event: KeyDownEvent) {
+        if (event.keyCode in mouseButtons) freshMousePresses.add(event.keyCode)
+    }
+
+    @HandleEvent
+    private fun onRenderingTick(event: RenderingTickEvent) {
+        if (event.startPhase) return
+        freshMousePresses.clear()
+        for (button in mouseButtons) {
+            if (!button.isKeyHeld()) lockedKeys.remove(button)
+        }
     }
 
     fun getKeyName(keyCode: Int): String = IMinecraft.INSTANCE.getKeyName(keyCode).text

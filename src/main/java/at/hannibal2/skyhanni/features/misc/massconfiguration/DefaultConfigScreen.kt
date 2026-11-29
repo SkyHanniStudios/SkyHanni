@@ -9,7 +9,7 @@ import at.hannibal2.skyhanni.utils.renderables.RenderableTooltips
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
-import at.hannibal2.skyhanni.utils.renderables.labeledCard
+import at.hannibal2.skyhanni.utils.renderables.primitives.WrappedStringRenderable.Companion.wrappedText
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 
 class DefaultConfigScreen(
@@ -32,16 +32,18 @@ class DefaultConfigScreen(
     override fun buildContent(): Renderable {
         val actionBar = buildActionBar()
         val listHeight = LIST_HEIGHT.coerceAtMost(maxContentHeight - actionBar.height - CONTENT_SPACING)
-        val list = SkyHanniScreenTheme.scrollList(orderedOptions.keys.map(::buildCategoryCard), listHeight, scrollValue, button = 0)
+        val list = SkyHanniScreenTheme.scrollList(orderedOptions.keys.map(::buildCategoryCard), listHeight, scrollValue)
         return Renderable.vertical(listOf(list, actionBar), spacing = CONTENT_SPACING)
     }
 
     private fun buildCategoryCard(cat: Category): Renderable {
         val state = resetSuggestionState[cat] ?: ResetSuggestionState.LEAVE_DEFAULTS
-        val card = Renderable.labeledCard(
-            "§e${cat.name} ${state.label}",
-            Renderable.text("§7${cat.description}"),
-            CARD_WIDTH,
+        val card = Renderable.vertical(
+            listOf(
+                Renderable.fixedSizeLine(Renderable.text("§e${cat.name} ${state.label}"), CARD_WIDTH),
+                Renderable.fixedSizeLine(Renderable.wrappedText("§7${cat.description}", CARD_WIDTH), CARD_WIDTH),
+            ),
+            spacing = 4,
         )
 
         val normalTooltip = listOf(
@@ -56,7 +58,7 @@ class DefaultConfigScreen(
             Renderable.text("§7${cat.description}"),
         ) + orderedOptions[cat]?.map { Renderable.text("§7 - §a${it.name}") }.orEmpty()
 
-        val row = SkyHanniScreenTheme.hoverRow(card, padding = 3, radius = 5, idleBackground = true) {
+        val row = SkyHanniScreenTheme.hoverRow(card, padding = 3, idleBackground = true) {
             RenderableTooltips.setTooltipForRender(if (KeyboardManager.isShiftKeyDown()) shiftTooltip else normalTooltip)
         }
 
@@ -76,17 +78,17 @@ class DefaultConfigScreen(
     }
 
     private fun setAllButton(label: String, state: ResetSuggestionState) =
-        SkyHanniScreenTheme.buildButton(label, SkyHanniScreenTheme.COLOR_BTN_NEUTRAL) {
+        SkyHanniScreenTheme.buildButton(label) {
             orderedOptions.keys.forEach { setState(it, state) }
             rebuildDisplay()
         }
 
     private fun buildActionBar(): Renderable {
-        val applyBtn = SkyHanniScreenTheme.buildButton("Apply choices", SkyHanniScreenTheme.COLOR_BTN_PRIMARY) {
+        val applyBtn = SkyHanniScreenTheme.buildButton("§aApply choices") {
             DefaultConfigFeatures.applyCategorySelections(resetSuggestionState, orderedOptions)
             MinecraftCompat.screen = null
         }
-        val cancelBtn = SkyHanniScreenTheme.buildButton("Cancel", SkyHanniScreenTheme.COLOR_BTN_DANGER) {
+        val cancelBtn = SkyHanniScreenTheme.buildButton("§cCancel") {
             MinecraftCompat.screen = null
         }
 

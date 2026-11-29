@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.containsKeys
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.compat.SkyHanniChromeScreen
+import at.hannibal2.skyhanni.utils.compat.SkyHanniScreenTheme
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
@@ -28,6 +29,8 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
 
     private lateinit var scrollList: Renderable
     private var cacheWasReady = false
+    private var slowLoadShown = false
+    private val loadingSince = SimpleTimeMark.now()
     private var lastListWidth = 0
     private var lastListHeight = 0
 
@@ -36,8 +39,10 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
         if (ready && !cacheWasReady) {
             cacheWasReady = true
             rebuildDisplay()
-        }
+        } else if (!ready && !slowLoadShown && isSlowLoad()) rebuildDisplay()
     }
+
+    private fun isSlowLoad() = loadingSince.passedSince() >= 5.0.seconds
 
     private val buttonPanel = Renderable.horizontal(
         Renderable.darkRectButton(
@@ -89,9 +94,9 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
             scrollList = makeScrollList(buildChangelogMap(), listWidth, listHeight)
         }
 
+        slowLoadShown = !cacheContainsKey && isSlowLoad()
         val content = if (!cacheContainsKey) Renderable.text(
-            if (ChangelogViewer.openTime.passedSince() >= 5.0.seconds)
-                "§aStill Loading. §cThe Version you are looking for may not exist"
+            if (slowLoadShown) "§aStill Loading. §cThe Version you are looking for may not exist"
             else "§aStill Loading",
             horizontalAlign = RenderUtils.HorizontalAlignment.CENTER,
             verticalAlign = RenderUtils.VerticalAlignment.CENTER,
@@ -113,11 +118,11 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
         changelogList: NavigableMap<ModVersion, Map<String, List<String>>>,
         width: Int,
         height: Int,
-    ): Renderable = Renderable.scrollList(
+    ): Renderable = SkyHanniScreenTheme.scrollList(
         changelogList.filter { ChangelogViewer.shouldShowBeta || !it.key.isBeta }.map { (version, body) ->
             listOf(
                 Renderable.text("§l§9Version $version", horizontalAlign = RenderUtils.HorizontalAlignment.CENTER),
-            ) + makeChangeLogToRenderable(body, width) + listOf(
+            ) + makeChangeLogToRenderable(body, width - Renderable.SCROLLBAR_WIDTH) + listOf(
                 Renderable.placeholder(0, 15),
             )
         }.flatten().transformIf(
@@ -138,10 +143,9 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
             },
         ),
         height,
+        changelogScroll,
         velocity = 12.0,
         horizontalAlign = RenderUtils.HorizontalAlignment.CENTER,
-        scrollValue = changelogScroll,
-        button = 0,
     )
 
     private fun makeChangeLogToRenderable(
