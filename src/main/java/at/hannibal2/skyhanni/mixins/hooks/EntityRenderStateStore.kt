@@ -12,4 +12,10 @@ interface EntityRenderStateStore {
     fun `skyhanni$setEntity`(value: Entity) {
         throw UnsupportedOperationException("Implemented via mixin")
     }
+
+    fun `skyhanni$getAlpha`(): Int? = throw UnsupportedOperationException("Implemented via mixin")
+
+    fun `skyhanni$setAlpha`(value: Int?) {
+        throw UnsupportedOperationException("Implemented via mixin")
+    }
 }

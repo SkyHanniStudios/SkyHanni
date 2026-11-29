@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.mixins.transformers;
 
 import at.hannibal2.skyhanni.data.EntityData;
 import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook;
 import at.hannibal2.skyhanni.utils.SkyBlockUtils;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -40,6 +41,7 @@ public abstract class MixinEntityRenderer {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     public void setEntity(Entity entity, EntityRenderState state, float tickProgress, CallbackInfo ci) {
         state.skyhanni$setEntity(entity);
+        EntityTransparencyHook.extract(entity, state);
     }
 
     // See modifyRenderLabelIfPresentArgs in MixinPlayerEntityRenderer.

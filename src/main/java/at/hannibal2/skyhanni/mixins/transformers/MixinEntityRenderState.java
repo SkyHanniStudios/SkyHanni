@@ -21,6 +21,19 @@ public abstract class MixinEntityRenderState implements EntityRenderStateStore {
         return skyhanni$savedEntity;
     }
 
+    @Unique
+    Integer skyhanni$alpha = null;
+
+    @Override
+    public void skyhanni$setAlpha(Integer alpha) {
+        skyhanni$alpha = alpha;
+    }
+
+    @Override
+    public Integer skyhanni$getAlpha() {
+        return skyhanni$alpha;
+    }
+
     //? if < 26.2 {
     /*@Unique
     boolean skyhanni$usingCustomOutline = false;

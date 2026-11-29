@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
-import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -195,22 +194,21 @@ object HolographicEntities {
         val cameraPos = cameraRenderState.pos
         renderer.extractRenderState(entity, entityRenderState, partialTicks)
         entityRenderState.`skyhanni$setEntity`(entity)
+        entityRenderState.`skyhanni$setAlpha`((opacity * 255).toInt().coerceIn(0, 255))
         (entityRenderState as? LivingEntityRenderState)?.isBaby = holographicEntity.isChild
         client.level?.let { level ->
             //~ if < 26.2 'LightCoordsUtil' -> 'LevelRenderer'
             entityRenderState.lightCoords = LightCoordsUtil.getLightCoords(level, mobPosition.toBlockPos())
         }
 
-        EntityTransparencyManager.withHolographicTransparency(entity, opacity) {
-            client.entityRenderDispatcher.submit(
-                entityRenderState,
-                cameraRenderState,
-                mobPosition.x - cameraPos.x,
-                mobPosition.y - cameraPos.y,
-                mobPosition.z - cameraPos.z,
-                matrices,
-                submitNodeCollector,
-            )
-        }
+        client.entityRenderDispatcher.submit(
+            entityRenderState,
+            cameraRenderState,
+            mobPosition.x - cameraPos.x,
+            mobPosition.y - cameraPos.y,
+            mobPosition.z - cameraPos.z,
+            matrices,
+            submitNodeCollector,
+        )
     }
 }
