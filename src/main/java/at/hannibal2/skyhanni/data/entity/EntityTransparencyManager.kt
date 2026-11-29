@@ -20,9 +20,6 @@ object EntityTransparencyManager {
         EntityTransparencyFeatureActiveEvent().apply { post() }.isActive
     }
 
-    /** Transient per-render-call overrides for holographic entities. */
-    private val entityTransparencyOverrides = mutableMapOf<LivingEntity, Int>()
-
     @HandleEvent(SkyHanniTickEvent::class, onlyOnSkyblock = true)
     private fun onTick() {
         if (active.get() != true) {
@@ -46,19 +43,5 @@ object EntityTransparencyManager {
         if ((alphas[event.entity] ?: return) <= 0) event.cancel()
     }
 
-    fun getAlpha(entity: LivingEntity): Int? = entityTransparencyOverrides[entity] ?: alphas[entity]
-
-    /**
-     * Transient transparency override for [entity] for the duration of [block],
-     * so that the render mixin picks it up during a holographic entity submit call.
-     * [opacity] is in the range 0–1
-     */
-    fun withHolographicTransparency(entity: LivingEntity, opacity: Float, block: () -> Unit) {
-        entityTransparencyOverrides[entity] = (opacity * 255).toInt().coerceIn(0, 255)
-        try {
-            block()
-        } finally {
-            entityTransparencyOverrides.remove(entity)
-        }
-    }
+    fun getAlpha(entity: LivingEntity): Int? = alphas[entity]
 }
