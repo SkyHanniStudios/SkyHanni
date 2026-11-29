@@ -9,11 +9,11 @@ flat in int shapeIndex;
 out vec4 fragColor;
 
 void main() {
-    vec4 roundedParams0 = ShapeData[shapeIndex];
-    vec4 roundedParams1 = ShapeData[shapeIndex + 1];
-    vec4 gradientParams0 = ShapeData[shapeIndex + 2];
-    vec4 startColor = ShapeData[shapeIndex + 3];
-    vec4 endColor = ShapeData[shapeIndex + 4];
+    vec4 roundedParams0 = shapeData(shapeIndex);
+    vec4 roundedParams1 = shapeData(shapeIndex + 1);
+    vec4 gradientParams0 = shapeData(shapeIndex + 2);
+    vec4 startColor = shapeData(shapeIndex + 3);
+    vec4 endColor = shapeData(shapeIndex + 4);
 
     float smoothness = roundedParams0.y;
     vec2 halfSize = roundedParams0.zw;

@@ -12,8 +12,8 @@ float roundedRectSDF(vec2 center, vec2 halfSize, float radius) {
 }
 
 void main() {
-    vec4 roundedParams0 = ShapeData[shapeIndex];
-    vec4 roundedParams1 = ShapeData[shapeIndex + 1];
+    vec4 roundedParams0 = shapeData(shapeIndex);
+    vec4 roundedParams1 = shapeData(shapeIndex + 1);
     float radius = roundedParams0.x;
     float borderThickness = roundedParams0.y;
     vec2 halfSize = roundedParams0.zw;

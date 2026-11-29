@@ -1,26 +1,28 @@
 package at.hannibal2.skyhanni.utils.render.uniforms
 
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import com.mojang.blaze3d.GpuFormat
 import com.mojang.blaze3d.buffers.GpuBuffer
 import com.mojang.blaze3d.systems.RenderPass
 import com.mojang.blaze3d.systems.RenderSystem
-import org.lwjgl.system.MemoryStack
+import org.lwjgl.system.MemoryUtil
 import java.util.Arrays
 
 object SkyHanniShapeData {
     const val UNIFORM_NAME = "SkyHanniShapeData"
-    const val CAPACITY_DEFINE = "SHAPE_DATA_VEC4S"
-    const val CAPACITY_VEC4S = 1024
+    val FORMAT = GpuFormat.RGBA32_FLOAT
+    private const val CAPACITY_VEC4S = 65536
     private const val VEC4_FLOATS = 4
     private const val CAPACITY_FLOATS = CAPACITY_VEC4S * VEC4_FLOATS
-    private const val BLOCK_BYTES = CAPACITY_FLOATS * Float.SIZE_BYTES
+    private const val BUFFER_BYTES = CAPACITY_FLOATS * Float.SIZE_BYTES
 
     private val values = FloatArray(CAPACITY_FLOATS)
+    private val staging by lazy { MemoryUtil.memAlloc(BUFFER_BYTES) }
     private val buffer by lazy {
         RenderSystem.getDevice().createBuffer(
-            { "SkyHanni Shape Data UBO" },
-            GpuBuffer.USAGE_UNIFORM or GpuBuffer.USAGE_COPY_DST,
-            BLOCK_BYTES.toLong(),
+            { "SkyHanni Shape Data UTB" },
+            GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER or GpuBuffer.USAGE_COPY_DST,
+            BUFFER_BYTES.toLong(),
         )
     }
     private var size = 0
@@ -43,11 +45,9 @@ object SkyHanniShapeData {
 
     fun upload() {
         if (!dirty && size <= uploadedSize) return
-        MemoryStack.stackPush().use { stack ->
-            val bytes = stack.malloc(size * Float.SIZE_BYTES)
-            bytes.asFloatBuffer().put(values, 0, size)
-            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(0L, bytes.remaining().toLong()), bytes)
-        }
+        val bytes = staging.clear().limit(size * Float.SIZE_BYTES)
+        bytes.asFloatBuffer().put(values, 0, size)
+        RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(0L, bytes.remaining().toLong()), bytes)
         uploadedSize = maxOf(uploadedSize, size)
         dirty = false
     }

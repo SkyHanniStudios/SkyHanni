@@ -8,8 +8,8 @@ flat in int shapeIndex;
 out vec4 fragColor;
 
 void main() {
-    vec4 roundedParams0 = ShapeData[shapeIndex];
-    vec4 roundedParams1 = ShapeData[shapeIndex + 1];
+    vec4 roundedParams0 = shapeData(shapeIndex);
+    vec4 roundedParams1 = shapeData(shapeIndex + 1);
     float smoothness = roundedParams0.y;
     vec2 halfSize = roundedParams0.zw;
     vec2 centerPos = roundedParams1.xy;
