@@ -9,10 +9,10 @@ import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
-import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
-import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper

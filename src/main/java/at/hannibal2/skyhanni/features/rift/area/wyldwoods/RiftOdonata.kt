@@ -40,7 +40,7 @@ object RiftOdonata {
     }
 
     @HandleEvent
-    fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
         if (isEnabled()) tryAdd(event.entity)
     }
 

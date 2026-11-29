@@ -137,7 +137,7 @@ object RiftTimer {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onEntityHealthDisplay(event: EntityHealthRenderEvent<*>) {
+    private fun onEntityHealthRender(event: EntityHealthRenderEvent<*>) {
         if (!config.nametag) return
         val nametag = event.text.string
         val time = nametagPattern.matchMatcher(nametag) {
