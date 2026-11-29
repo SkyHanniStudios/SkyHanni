@@ -88,7 +88,7 @@ object HighlightVisitorsOutsideOfGarden {
         location.getEntitiesNearby<LivingEntity>(2.0).any { isVisitor(it) }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onClickEntity(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent) {
         if (!shouldBlock) return
         if (PlayerUtils.isSneaking()) return
         val entity = event.entity

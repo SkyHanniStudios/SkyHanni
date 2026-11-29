@@ -36,7 +36,7 @@ object CarnivalQuickStart {
     private var lastClicked = SimpleTimeMark.farPast()
 
     @HandleEvent
-    fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent) {
         if (!isEnabled()) return
         if (lastChat.passedSince() > 5.0.seconds) return
         val mob = (event.entity as? LivingEntity)?.mob ?: return

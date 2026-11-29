@@ -40,7 +40,7 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onEntityTransparencyActive(event: EntityTransparencyFeatureActiveEvent) {
+    private fun onEntityTransparencyFeatureActive(event: EntityTransparencyFeatureActiveEvent) {
         event.setActive(HoppityEggLocator.isEnabled() && config.playerTransparency < 100)
     }
 

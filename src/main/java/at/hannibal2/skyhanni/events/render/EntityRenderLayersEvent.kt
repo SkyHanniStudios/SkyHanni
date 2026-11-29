@@ -1,11 +1,11 @@
 package at.hannibal2.skyhanni.events.render
 
-import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
+import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniEntityEvent
 import net.minecraft.world.entity.Entity
 
 sealed class EntityRenderLayersEvent<T : Entity>(
-    val entity: T,
-) : GenericSkyHanniEvent<T>(entity.javaClass) {
+    entity: T,
+) : SkyHanniEntityEvent<T>(entity) {
 
     class Pre<T : Entity>(
         entity: T,

@@ -153,7 +153,7 @@ object Year400Features {
     }
 
     @HandleEvent
-    fun onPunch(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent) {
         if (!config.teamFinder) return
         val entity = event.entity
         if (colorInHand == null) return

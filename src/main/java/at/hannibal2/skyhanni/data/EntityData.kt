@@ -70,9 +70,7 @@ object EntityData {
 
     @JvmStatic
     fun getHealthDisplay(entity: Entity, text: Component) = healthDisplayCache.getOrPut(entity.uuid to text) {
-        EntityHealthDisplayEvent(entity, text).apply {
-            post()
-        }.text
+        EntityHealthDisplayEvent(entity, text).apply { post() }.text
     }
 
     @JvmStatic

@@ -15,12 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinLivingEntity {
 
     @Inject(method = "die", at = @At("HEAD"))
-    public void onDeath(DamageSource source, CallbackInfo ci) {
+    public void onDeath(DamageSource damageSource, CallbackInfo ci) {
         new EntityDeathEvent<>((LivingEntity) (Object) this).post();
     }
 
     @Inject(method = "setItemSlot", at = @At("TAIL"))
-    public void setItemStack(EquipmentSlot slot, ItemStack itemStack, CallbackInfo ci) {
-        new EntityEquipmentChangeEvent<>((LivingEntity) (Object) this, slot, itemStack).post();
+    public void setItemStack(EquipmentSlot equipment, ItemStack itemStack, CallbackInfo ci) {
+        new EntityEquipmentChangeEvent<>((LivingEntity) (Object) this, equipment, itemStack).post();
     }
 }

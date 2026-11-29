@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
+import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniLivingEntityEvent
 import net.minecraft.world.entity.LivingEntity
 
 // TODO replace all "cancel only" usages of this event. the only remaining stuff should be EntityOpacityManager
@@ -11,11 +11,11 @@ import net.minecraft.world.entity.LivingEntity
  */
 @Deprecated("use CheckRenderEntityEvent instead")
 open class SkyHanniRenderEntityEvent<T : LivingEntity>(
-    val entity: T,
+    entity: T,
     val x: Double,
     val y: Double,
     val z: Double,
-) : GenericSkyHanniEvent<T>(entity.javaClass) {
+) : SkyHanniLivingEntityEvent<T>(entity) {
     class Pre<T : LivingEntity>(
         entity: T,
         x: Double,

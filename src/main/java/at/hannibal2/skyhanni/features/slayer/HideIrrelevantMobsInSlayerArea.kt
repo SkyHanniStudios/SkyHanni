@@ -18,7 +18,7 @@ object HideIrrelevantMobsInSlayerArea {
     private var irrelevantMob: IrrelevantMob? = null
 
     @HandleEvent
-    fun onEntityTransparencyActive(event: EntityTransparencyFeatureActiveEvent) {
+    private fun onEntityTransparencyFeatureActive(event: EntityTransparencyFeatureActiveEvent) {
         irrelevantMob = if (isActive() && config.hideIrrelevantMobsTransparency < 100) {
             IrrelevantMob.entries.find { it.isInArea() }
         } else null

@@ -1,7 +1,5 @@
 package at.hannibal2.skyhanni.events.entity
 
-import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
-import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.world.entity.Entity
 
@@ -23,5 +21,5 @@ typealias EntityRemovedEvent<T> = EntityLeaveWorldEvent<T>
  */
 @PrimaryFunction("onEntityLeaveWorld")
 class EntityLeaveWorldEvent<T : Entity>(
-    override val entity: T,
-) : GenericSkyHanniEvent<T>(entity.javaClass), SkyHanniEntityEvent<T>
+    entity: T,
+) : SkyHanniEntityEvent<T>(entity)

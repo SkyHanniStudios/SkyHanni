@@ -160,7 +160,7 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent) {
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
         lastClickedEntity = event.entity.getLorenzVec()

@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.events.entity
 
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.WorldClickEvent
-import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import net.minecraft.world.entity.Entity
@@ -19,9 +18,9 @@ import net.minecraft.world.entity.Entity
 class EntityClickEvent(
     clickType: InteractClickType,
     val action: ActionType,
-    override val entity: Entity,
+    val entity: Entity,
     itemInHand: SafeItemStack?,
-) : WorldClickEvent(itemInHand, clickType), SkyHanniEntityEvent<Entity> {
+) : WorldClickEvent(itemInHand, clickType) {
 
     enum class ActionType {
         INTERACT,
