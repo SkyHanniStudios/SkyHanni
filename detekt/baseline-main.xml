@@ -140,10 +140,8 @@
     <ID>PrivateEventListener:ActiveBeaconEffect.kt:ActiveBeaconEffect$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:ActiveBeaconEffect.kt:ActiveBeaconEffect$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:ActiveBeaconEffect.kt:ActiveBeaconEffect$@HandleEvent fun onInventoryFullyOpened</ID>
-    <ID>PrivateEventListener:ActiveBossTransparency.kt:ActiveBossTransparency$@HandleEvent fun onEntityTransparencyActive</ID>
     <ID>PrivateEventListener:ActiveBossTransparency.kt:ActiveBossTransparency$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:ActiveBossTransparency.kt:ActiveBossTransparency$@HandleEvent fun onMobDeSpawn</ID>
-    <ID>PrivateEventListener:ActiveBossTransparency.kt:ActiveBossTransparency$@HandleEvent(onlyOnSkyblock = true) fun onClickEntity</ID>
     <ID>PrivateEventListener:ActualGemstonePowderDisplay.kt:ActualGemstonePowderDisplay$@HandleEvent(priority = HandleEvent.LOW) fun onChat</ID>
     <ID>PrivateEventListener:AnitaExtraFarmingFortune.kt:AnitaExtraFarmingFortune$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:AnitaExtraFarmingFortune.kt:AnitaExtraFarmingFortune$@HandleEvent fun onRepoReload</ID>
@@ -469,7 +467,6 @@
     <ID>PrivateEventListener:CarnivalGoal.kt:CarnivalGoal.Companion$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:CarnivalGoal.kt:CarnivalGoal.Companion$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:CarnivalQuickStart.kt:CarnivalQuickStart$@HandleEvent fun onChat</ID>
-    <ID>PrivateEventListener:CarnivalQuickStart.kt:CarnivalQuickStart$@HandleEvent fun onEntityClick</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onSecondPassed</ID>
@@ -613,7 +610,6 @@
     <ID>PrivateEventListener:CoralFishHelper.kt:CoralFishHelper$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:CoralFishHelper.kt:CoralFishHelper$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onChestGuiRender</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onEntityClick</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onPlayerMove</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onWidgetUpdate</ID>
@@ -1619,7 +1615,6 @@
     <ID>PrivateEventListener:HideExCoopMembers.kt:HideExCoopMembers$@HandleEvent fun onTooltip</ID>
     <ID>PrivateEventListener:HideFarEntities.kt:HideFarEntities$@HandleEvent(onlyOnSkyblock = true) fun onCheckRender</ID>
     <ID>PrivateEventListener:HideFarEntities.kt:HideFarEntities$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onTick</ID>
-    <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyActive</ID>
     <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:HideMobNames.kt:HideMobNames$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:HideMobNames.kt:HideMobNames$@HandleEvent(onlyOnSkyblock = true) fun onCheckRender</ID>
@@ -1663,7 +1658,6 @@
     <ID>PrivateEventListener:HighlightRiftGuide.kt:HighlightRiftGuide$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HighlightRiftGuide.kt:HighlightRiftGuide$@HandleEvent(priority = HandleEvent.LOW) fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:HighlightVisitorsOutsideOfGarden.kt:HighlightVisitorsOutsideOfGarden$@HandleEvent fun onRepoReload</ID>
-    <ID>PrivateEventListener:HighlightVisitorsOutsideOfGarden.kt:HighlightVisitorsOutsideOfGarden$@HandleEvent(onlyOnSkyblock = true) fun onClickEntity</ID>
     <ID>PrivateEventListener:HighlightVisitorsOutsideOfGarden.kt:HighlightVisitorsOutsideOfGarden$@OptIn(AllEntitiesGetter::class) @HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
     <ID>PrivateEventListener:HitmanApi.kt:HitmanApi$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HitmanSlots.kt:HitmanSlots$@HandleEvent fun onChestGuiRender</ID>
@@ -1697,7 +1691,6 @@
     <ID>PrivateEventListener:HoppityCollectionStats.kt:HoppityCollectionStats$@HandleEvent fun replaceItem</ID>
     <ID>PrivateEventListener:HoppityCollectionStats.kt:HoppityCollectionStats$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HoppityCollectionStats.kt:HoppityCollectionStats$@HandleEvent(priority = HandleEvent.LOWEST) fun onRabbitFound</ID>
-    <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent fun onEntityTransparencyActive</ID>
     <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
     <ID>PrivateEventListener:HoppityEggLocations.kt:HoppityEggLocations$@HandleEvent fun onCommandRegistration</ID>
@@ -2124,7 +2117,6 @@
     <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND) fun onRenderLastEmptied</ID>
     <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND) fun onTick</ID>
     <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB]) fun onBlockClick</ID>
-    <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB]) fun onEntityClick</ID>
     <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB]) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB]) fun onInventoryUpdated</ID>
     <ID>PrivateEventListener:MinionFeatures.kt:MinionFeatures$@HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB]) fun onRenderLastClickedMinion</ID>
@@ -2486,7 +2478,6 @@
     <ID>PrivateEventListener:PunchcardHighlight.kt:PunchcardHighlight$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onChat</ID>
     <ID>PrivateEventListener:PunchcardHighlight.kt:PunchcardHighlight$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:PunchcardHighlight.kt:PunchcardHighlight$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onPlayerSpawn</ID>
-    <ID>PrivateEventListener:PunchcardHighlight.kt:PunchcardHighlight$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onPunch</ID>
     <ID>PrivateEventListener:PurseApi.kt:PurseApi$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:PurseApi.kt:PurseApi$@HandleEvent fun onScoreboardChange</ID>
     <ID>PrivateEventListener:QuickCraftFeatures.kt:QuickCraftFeatures$@HandleEvent fun onForegroundDrawn</ID>
@@ -2623,7 +2614,6 @@
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onEntityHealthDisplay</ID>
     <ID>PrivateEventListener:RiftUpsideDownParkour.kt:RiftUpsideDownParkour$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:RiftUpsideDownParkour.kt:RiftUpsideDownParkour$@HandleEvent fun onCheckRender</ID>
     <ID>PrivateEventListener:RiftUpsideDownParkour.kt:RiftUpsideDownParkour$@HandleEvent fun onConfigLoad</ID>
@@ -3291,7 +3281,6 @@
     <ID>PrivateEventListener:XpAchievement.kt:XpAchievement$@HandleEvent fun onAchievementRegistration</ID>
     <ID>PrivateEventListener:XpAchievement.kt:XpAchievement$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed</ID>
     <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent fun onConfigLoad</ID>
-    <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent fun onPunch</ID>
     <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent fun onRealPlayerDeSpawnEvent</ID>
     <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent fun onWorldChange</ID>
