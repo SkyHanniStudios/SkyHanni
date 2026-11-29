@@ -1,6 +1,8 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
+import net.minecraft.client.renderer.Sheets
+import net.minecraft.client.resources.model.geometry.BakedQuad
 import net.minecraft.util.ARGB
 import net.minecraft.world.entity.LivingEntity
 
@@ -9,8 +11,36 @@ object EntityTransparencyHook {
     private val currentAlpha get() = (getEntity() as? LivingEntity)?.let(EntityTransparencyManager::getAlpha)
 
     @JvmStatic
-    fun applyAlpha(argb: Int): Int = currentAlpha?.let { ARGB.color(minOf(ARGB.alpha(argb), it), argb) } ?: argb
+    fun isTranslucent(): Boolean = currentAlpha != null
 
     @JvmStatic
-    fun isTranslucent(): Boolean = currentAlpha != null
+    fun applyAlpha(argb: Int): Int = currentAlpha?.let { argb.withMaxAlpha(it) } ?: argb
+
+    @JvmStatic
+    fun itemTints(tints: IntArray): IntArray {
+        val alpha = currentAlpha ?: return tints
+        return IntArray(tints.size + 1) { (tints.getOrNull(it) ?: -1).withMaxAlpha(alpha) }
+    }
+
+    @JvmStatic
+    fun itemQuads(quads: List<BakedQuad>, tintCount: Int): List<BakedQuad> {
+        if (!isTranslucent()) return quads
+        return quads.map { quad ->
+            val info = quad.materialInfo()
+            val tintIndex = info.tintIndex().takeIf { it in 0 until tintCount } ?: tintCount
+            val renderType = when (info.itemRenderType()) {
+                Sheets.cutoutItemSheet() -> Sheets.translucentItemSheet()
+                Sheets.cutoutBlockItemSheet() -> Sheets.translucentBlockItemSheet()
+                else -> info.itemRenderType()
+            }
+            BakedQuad(
+                quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+                quad.direction(),
+                BakedQuad.MaterialInfo(info.sprite(), info.layer(), renderType, tintIndex, info.shade(), info.lightEmission()),
+            )
+        }
+    }
+
+    private fun Int.withMaxAlpha(alpha: Int) = ARGB.color(minOf(ARGB.alpha(this), alpha), this)
 }
