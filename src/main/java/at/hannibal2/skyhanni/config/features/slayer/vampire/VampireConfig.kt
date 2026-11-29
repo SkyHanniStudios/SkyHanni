@@ -18,22 +18,6 @@ class VampireConfig {
     @ConfigOption(name = "Boss", desc = "")
     @Accordion
     val boss: BossConfig = BossConfig()
-    val othersBoss: OthersBossConfig = OthersBossConfig()
-
-    @Expose
-    @ConfigOption(name = "Co-op Boss", desc = "")
-    @Accordion
-    val coopBoss: CoopBossHighlightConfig = CoopBossHighlightConfig()
-
-    @Expose
-    @ConfigOption(name = "Line from Crosshair To Boss Head.", desc = "")
-    @Accordion
-    val line: LineToVampireBoss = LineToVampireBoss()
-
-    @Expose
-    @ConfigOption(name = "Transparency", desc = "Choose the transparency of the color.")
-    @ConfigEditorSlider(minStep = 1f, minValue = 1f, maxValue = 250f)
-    var withAlpha: Int = 80
 
     @Expose
     @ConfigOption(name = "Low Health", desc = "Change color when the boss is below 20% health.")
@@ -66,9 +50,10 @@ class VampireConfig {
         @HandleEvent
         private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
             val path = "slayer.vampire"
-            event.move(150, "$path.drawLine", "$path.line.showLine")
-            event.move(150, "$path.lineColor", "$path.line.color")
-            event.move(150, "$path.lineWidth", "$path.line.lineWidth")
+            val newpath = "$path.boss.line"
+            event.move(150, "$path.drawLine", "$newpath.showLine")
+            event.move(150, "$path.lineColor", "$newpath.color")
+            event.move(150, "$path.lineWidth", "$newpath.lineWidth")
         }
     }
 }

@@ -1,8 +1,10 @@
 package at.hannibal2.skyhanni.config.features.slayer.vampire
 
 import at.hannibal2.skyhanni.config.FeatureToggle
+import at.hannibal2.skyhanni.config.generic.lineconfigs.slayer.LineToVampireBoss
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.ChromaColour
+import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -30,4 +32,9 @@ class BossConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var twinClawsTitle: Boolean = true
+
+    @Expose
+    @ConfigOption(name = "Line from Crosshair To Boss Head.", desc = "")
+    @Accordion
+    val line: LineToVampireBoss = LineToVampireBoss()
 }
