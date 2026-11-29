@@ -23,6 +23,7 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.chat.Component
+import net.minecraft.world.entity.player.Player
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -137,7 +138,7 @@ object RiftTimer {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onEntityHealthRender(event: EntityHealthRenderEvent<*>) {
+    private fun onEntityHealthRender(event: EntityHealthRenderEvent<Player>) {
         if (!config.nametag) return
         val nametag = event.text.string
         val time = nametagPattern.matchMatcher(nametag) {
