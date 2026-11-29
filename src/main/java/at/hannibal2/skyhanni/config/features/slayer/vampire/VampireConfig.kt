@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.config.features.slayer.vampire
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.FeatureToggle
-import at.hannibal2.skyhanni.config.generic.lineconfigs.slayer.LineToVampireBoss
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.ChromaColour
@@ -50,10 +49,10 @@ class VampireConfig {
         @HandleEvent
         private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
             val path = "slayer.vampire"
-            val newpath = "$path.boss.line"
-            event.move(150, "$path.drawLine", "$newpath.showLine")
-            event.move(150, "$path.lineColor", "$newpath.color")
-            event.move(150, "$path.lineWidth", "$newpath.lineWidth")
+            val newPath = "$path.boss.line"
+            event.move(150, "$path.drawLine", "$newPath.showLine")
+            event.move(150, "$path.lineColor", "$newPath.color")
+            event.move(150, "$path.lineWidth", "$newPath.lineWidth")
         }
     }
 }
