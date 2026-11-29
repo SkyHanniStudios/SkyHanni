@@ -159,7 +159,6 @@
     <ID>PrivateEventListener:ArachneChatMessageHider.kt:ArachneChatMessageHider$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:ArachneKillTimer.kt:ArachneKillTimer$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:ArachneKillTimer.kt:ArachneKillTimer$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:ArachneMinisNametagHider.kt:ArachneMinisNametagHider$@HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.SPIDER_DEN) fun onRenderLiving</ID>
     <ID>PrivateEventListener:ArachneSpawnTimer.kt:ArachneSpawnTimer$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:ArachneSpawnTimer.kt:ArachneSpawnTimer$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:ArachneSpawnTimer.kt:ArachneSpawnTimer$@HandleEvent fun onWorldChange</ID>
@@ -185,8 +184,6 @@
     <ID>PrivateEventListener:AshfangFreezeCooldown.kt:AshfangFreezeCooldown$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:AshfangHider.kt:AshfangHider$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:AshfangHider.kt:AshfangHider$@HandleEvent fun onParticle</ID>
-    <ID>PrivateEventListener:AshfangHider.kt:AshfangHider$@HandleEvent(priority = HandleEvent.HIGH) fun onRenderLiving</ID>
-    <ID>PrivateEventListener:AshfangHider.kt:AshfangHider$@HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.CRIMSON_ISLE) fun onCheckRender</ID>
     <ID>PrivateEventListener:AshfangHighlights.kt:AshfangHighlights$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:AshfangHighlights.kt:AshfangHighlights$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:AshfangHighlights.kt:AshfangHighlights$@HandleEvent fun onWorldChange</ID>
@@ -197,7 +194,6 @@
     <ID>PrivateEventListener:AshfangManager.kt:AshfangManager$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:AshfangManager.kt:AshfangManager$@HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE) fun onMobFirstSeen</ID>
     <ID>PrivateEventListener:AshfangManager.kt:AshfangManager$@HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE) fun onMobSpawn</ID>
-    <ID>PrivateEventListener:AshfangManager.kt:AshfangManager$@HandleEvent(priority = HandleEvent.HIGH) fun onRenderLiving</ID>
     <ID>PrivateEventListener:AshfangNextResetCooldown.kt:AshfangNextResetCooldown$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:AshfangNextResetCooldown.kt:AshfangNextResetCooldown$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:AtmosphericFilterDisplay.kt:AtmosphericFilterDisplay$@HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ATMOSPHERIC_FILTER]) fun onGuiRenderOverlay</ID>
@@ -905,7 +901,6 @@
     <ID>PrivateEventListener:DungeonBossApi.kt:DungeonBossApi$@HandleEvent fun onDungeonEnd</ID>
     <ID>PrivateEventListener:DungeonBossApi.kt:DungeonBossApi$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:DungeonBossApi.kt:DungeonBossApi$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
-    <ID>PrivateEventListener:DungeonBossHideDamageSplash.kt:DungeonBossHideDamageSplash$@HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.CATACOMBS) fun onRenderLiving</ID>
     <ID>PrivateEventListener:DungeonBossMessages.kt:DungeonBossMessages$@HandleEvent(onlyOnIsland = IslandType.CATACOMBS) fun onChat</ID>
     <ID>PrivateEventListener:DungeonChatFilter.kt:DungeonChatFilter$@HandleEvent(onlyOnIsland = IslandType.CATACOMBS) fun onChat</ID>
     <ID>PrivateEventListener:DungeonCleanEnd.kt:DungeonCleanEnd$@HandleEvent fun onConfigFix</ID>
@@ -2923,7 +2918,6 @@
     <ID>PrivateEventListener:SummoningMobManager.kt:SummoningMobManager$@HandleEvent fun onMobSpawn</ID>
     <ID>PrivateEventListener:SummoningMobManager.kt:SummoningMobManager$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:SummoningMobManager.kt:SummoningMobManager$@HandleEvent(onlyOnSkyblock = true) fun onGuiRenderOverlay</ID>
-    <ID>PrivateEventListener:SummoningMobManager.kt:SummoningMobManager$@HandleEvent(priority = HandleEvent.HIGH, onlyOnSkyblock = true) fun onRenderLiving</ID>
     <ID>PrivateEventListener:SummoningSoulsName.kt:SummoningSoulsName$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:SummoningSoulsName.kt:SummoningSoulsName$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SummoningSoulsName.kt:SummoningSoulsName$@HandleEvent(SkyHanniTickEvent::class) fun onTick</ID>
@@ -2972,7 +2966,6 @@
     <ID>PrivateEventListener:TabWidgetSettings.kt:TabWidgetSettings$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:TabWidgetSettings.kt:TabWidgetSettings$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:TabWidgetSettings.kt:TabWidgetSettings$@HandleEvent fun onInventoryFullyOpened</ID>
-    <ID>PrivateEventListener:TeleportPadCompactName.kt:TeleportPadCompactName$@HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.PRIVATE_ISLAND) fun onRenderLiving</ID>
     <ID>PrivateEventListener:TeleportPadInventoryNumber.kt:TeleportPadInventoryNumber$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:TeleportPadInventoryNumber.kt:TeleportPadInventoryNumber$@HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND) fun onRenderItemTip</ID>
     <ID>PrivateEventListener:TentacleWaypoint.kt:TentacleWaypoint$@HandleEvent fun onWorldSwitch</ID>
@@ -2985,7 +2978,6 @@
     <ID>PrivateEventListener:TerminalWaypoints.kt:TerminalWaypoints$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:TerracottaPhase.kt:TerracottaPhase$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:TerracottaPhase.kt:TerracottaPhase$@HandleEvent(onlyOnSkyblock = true) fun onParticle</ID>
-    <ID>PrivateEventListener:TerracottaPhase.kt:TerracottaPhase$@HandleEvent(priority = HandleEvent.HIGH) fun onRenderLiving</ID>
     <ID>PrivateEventListener:TestBingo.kt:TestBingo$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:TestBingo.kt:TestBingo$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:TestCanSeeFace.kt:TestCanSeeFace$@HandleEvent fun onBlockClick</ID>

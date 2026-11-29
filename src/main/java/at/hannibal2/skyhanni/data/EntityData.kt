@@ -2,10 +2,11 @@ package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.ElectionApi.derpy
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.entity.EntityHealthRenderEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
@@ -16,16 +17,15 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
-import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object EntityData {
 
     private val maxHealthMap = mutableMapOf<Int, Int>()
-    private val nametagCache = TimeLimitedCache<UUID, Component>(50.milliseconds)
-    private val healthDisplayCache = TimeLimitedCache<Pair<UUID, Component>, Component>(50.milliseconds)
-    private val lastVisibilityCheck = TimeLimitedCache<Int, Boolean>(200.milliseconds)
+    private val nametagCache = TimeLimitedCache<Entity, Component>(50.milliseconds, useWeakKeys = true)
+    private val healthDisplayCache = TimeLimitedCache<Entity, Pair<Component, Component>>(50.milliseconds, useWeakKeys = true)
+    private val lastVisibilityCheck = TimeLimitedCache<Entity, Boolean>(200.milliseconds, useWeakKeys = true)
 
     // TODO replace with packet detection
     @OptIn(AllEntitiesGetter::class)
@@ -52,9 +52,14 @@ object EntityData {
         maxHealthMap.clear()
     }
 
+    @HandleEvent
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<Entity>) {
+        invalidate(event.entity)
+    }
+
     @JvmStatic
-    fun getDisplayName(entity: Entity, oldValue: Component): Component {
-        return postRenderNametag(entity, oldValue)
+    fun getDisplayName(entity: Entity, oldValue: Component): Component = nametagCache.getOrPut(entity) {
+        EntityNameTagRenderEvent(entity, oldValue).apply { post() }.chatComponent
     }
 
     @JvmStatic
@@ -62,30 +67,30 @@ object EntityData {
         EntityLeaveWorldEvent(entity).post()
     }
 
-    private fun postRenderNametag(entity: Entity, chatComponent: Component) = nametagCache.getOrPut(entity.uuid) {
-        val event = EntityNameTagRenderEvent(entity, chatComponent)
-        event.post()
-        event.chatComponent
-    }
-
     @JvmStatic
-    fun getHealthDisplay(entity: Entity, text: Component) = healthDisplayCache.getOrPut(entity.uuid to text) {
-        EntityHealthRenderEvent(entity, text).apply { post() }.text
+    fun getHealthDisplay(entity: Entity, text: Component): Component {
+        healthDisplayCache[entity]?.takeIf { it.first == text }?.let { return it.second }
+        val result = EntityHealthRenderEvent(entity, text).apply { post() }.text
+        healthDisplayCache[entity] = text to result
+        return result
     }
 
     @JvmStatic
     fun shouldRender(entity: Entity, camX: Double, camY: Double, camZ: Double): Boolean {
         if (GlobalRender.renderDisabled) return true
-        lastVisibilityCheck[entity.id]?.let { result ->
-            return result
+        return lastVisibilityCheck.getOrPut(entity) {
+            !EntityRenderCheckEvent(entity, camX, camY, camZ).post().isCancelled
         }
-        val result = !CheckRenderEntityEvent(entity, camX, camY, camZ).post().isCancelled
-        lastVisibilityCheck[entity.id] = result
-        return result
     }
 
     @JvmStatic
     fun onDisplayRenderStateUpdate(display: Display) {
-        lastVisibilityCheck.remove(display.id)
+        invalidate(display)
+    }
+
+    private fun invalidate(entity: Entity) {
+        nametagCache.remove(entity)
+        healthDisplayCache.remove(entity)
+        lastVisibilityCheck.remove(entity)
     }
 }

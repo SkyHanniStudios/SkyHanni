@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.data.MinecraftData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DanceRoomInstructionsJson
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.TitleReceivedEvent
@@ -157,7 +157,7 @@ object DanceRoomHelper {
     }
 
     @HandleEvent
-    fun onCheckRender(event: CheckRenderEntityEvent<RemotePlayer>) {
+    fun onCheckRender(event: EntityRenderCheckEvent<RemotePlayer>) {
         if (!inRoom) return
         if (config.hidePlayers && event.entity.isRealPlayer()) {
             event.cancel()

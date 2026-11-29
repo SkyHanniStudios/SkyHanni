@@ -6,8 +6,8 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.crimsonisle.ashfang.AshfangConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.Mob
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.SkyHanniRenderEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.ColorUtils.toChromaColor
@@ -67,11 +67,10 @@ object AshfangManager {
         }
     }
 
-    @HandleEvent(priority = HandleEvent.HIGH)
-    fun onRenderLiving(event: SkyHanniRenderEntityEvent.Specials.Pre<ArmorStand>) {
+    @HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.CRIMSON_ISLE)
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!active || !config.hide.fullNames) return
-        val mob = event.entity.mob ?: return
-        if (mob !in ashfangMobs) return
+        val mob = event.entity.mob?.takeIf { it in ashfangMobs && it.baseEntity != event.entity } ?: return
         if (mob.baseEntity.isAtFullHealth()) event.cancel()
     }
 

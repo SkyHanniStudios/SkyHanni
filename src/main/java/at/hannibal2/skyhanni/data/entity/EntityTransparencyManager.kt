@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.data.entity
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
@@ -65,7 +65,7 @@ object EntityTransparencyManager {
     }
 
     @HandleEvent
-    fun onCheckRender(event: CheckRenderEntityEvent<LivingEntity>) = processEntityTransparency(event.entity, event::cancel)
+    fun onCheckRender(event: EntityRenderCheckEvent<LivingEntity>) = processEntityTransparency(event.entity, event::cancel)
 
     @HandleEvent
     fun onRender(event: EntityRenderLayersEvent.Pre<LivingEntity>) = processEntityTransparency(event.entity, event::cancel)
