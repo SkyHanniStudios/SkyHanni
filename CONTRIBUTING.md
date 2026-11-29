@@ -332,8 +332,8 @@ Everyone is still welcome to leave comments and feedback on any PR.
 - Do not use `fixedRateTimer` when possible and instead use `SecondPassedEvent` to safely execute the repeating event on
   the main thread.
 - When updating a config option variable, use the `ConfigUpdaterMigrator.ConfigFixEvent` with event.move() when moving a value, and
-  event.transform() when updating a
-  value. [For Example](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/gui/customscoreboard/CustomScoreboard.kt#L276).
+  event.transform() when updating a value. For an example, see `onConfigFix` in
+  [BroodmotherFeatures.kt](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/combat/BroodmotherFeatures.kt).
 - Use American English spelling conventions (e.g., "color" not "colour").
 - When creating/updating a command, move it out of the `Commands.kt` class, if it isn't already, into the class that it belongs to.
 - Avoid direct function imports. Always access functions or members through their respective namespaces or parent classes to improve
@@ -381,8 +381,6 @@ debugging in IntelliJ. This is very useful for coding live on Hypixel without th
 - Start Minecraft inside IntelliJ normally.
     - Click on the link in the console and verify with a Microsoft account.
     - The verification process will reappear every few days (after the session token expires).
-
-### [Live Plugin](https://plugins.jetbrains.com/plugin/7282-liveplugin)
 
 Allows project specific plugins to run. Eg: Regex Intention
 
@@ -458,7 +456,8 @@ The mixin method itself should ideally contain only a single call to a Kotlin fu
 
 ### KSP (Kotlin Symbol Processing)
 
-SkyHanni uses KSP via the `annotation-processors` module to generate code at compile time.
+SkyHanni uses KSP to generate code at compile time. The processors live in `buildSrc`, under the
+`at.hannibal2.skyhanni.skyhannimodule` package.
 
 - `@SkyHanniModule`: Generates `LoadedModules.kt`, which registers all event handlers and repo patterns automatically.
 - Mixin registration: Scans for `@Mixin`-annotated classes and generates the mixin configuration. There is no manual mixin list to update.
