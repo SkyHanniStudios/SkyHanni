@@ -20,29 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderDispatcher.class)
 public abstract class MixinEntityRenderDispatcher<E extends Entity, S extends EntityRenderState> {
 
-    @Inject(method = "submit", at = @At(value = "HEAD"), cancellable = true)
-    public void onRenderPre(EntityRenderState renderState, CameraRenderState cameraRenderState, double d, double e, double f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
-        EntityRenderDispatcherHookKt.setEntity(renderState);
-        Entity entity = EntityRenderDispatcherHookKt.getEntity();
-        if (entity instanceof LivingEntity livingEntity
-            && !EntityRenderDispatcherHookKt.getActiveHolographicEntities().contains(livingEntity)) {
-            //noinspection deprecation
-            if (new SkyHanniRenderEntityEvent.Pre<>(livingEntity, d, e, f).post().isCancelled()) {
-                ci.cancel();
-            }
-        }
-    }
-
-    @Inject(method = "submit", at = @At(value = "RETURN"))
-    public void onRenderPost(EntityRenderState entityRenderState, CameraRenderState cameraRenderState, double d, double e, double f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
-        Entity entity = EntityRenderDispatcherHookKt.getEntity();
-        if (entity instanceof LivingEntity livingEntity) {
-            //noinspection deprecation
-            new SkyHanniRenderEntityEvent.Post<>(livingEntity, d, e, f).post();
-        }
-        EntityRenderDispatcherHookKt.clearEntity();
-    }
-
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void shouldRender(Entity entity, Frustum camera, double camX, double camY, double camZ, CallbackInfoReturnable<Boolean> cir) {
         if (!EntityData.shouldRender(entity, camX, camY, camZ)) {
