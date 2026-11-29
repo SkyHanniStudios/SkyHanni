@@ -140,7 +140,6 @@
     <ID>PrivateEventListener:ActiveBeaconEffect.kt:ActiveBeaconEffect$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:ActiveBeaconEffect.kt:ActiveBeaconEffect$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:ActiveBeaconEffect.kt:ActiveBeaconEffect$@HandleEvent fun onInventoryFullyOpened</ID>
-    <ID>PrivateEventListener:ActiveBossTransparency.kt:ActiveBossTransparency$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:ActiveBossTransparency.kt:ActiveBossTransparency$@HandleEvent fun onMobDeSpawn</ID>
     <ID>PrivateEventListener:ActualGemstonePowderDisplay.kt:ActualGemstonePowderDisplay$@HandleEvent(priority = HandleEvent.LOW) fun onChat</ID>
     <ID>PrivateEventListener:AnitaExtraFarmingFortune.kt:AnitaExtraFarmingFortune$@HandleEvent fun onConfigFix</ID>
@@ -1061,9 +1060,6 @@
     <ID>PrivateEventListener:EntityMovementData.kt:EntityMovementData$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:EntityMovementData.kt:EntityMovementData$@HandleEvent(onlyOnSkyblock = true) fun onPlayerMove</ID>
     <ID>PrivateEventListener:EntityMovementData.kt:EntityMovementData$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
-    <ID>PrivateEventListener:EntityTransparencyManager.kt:EntityTransparencyManager$@HandleEvent fun onCheckRender</ID>
-    <ID>PrivateEventListener:EntityTransparencyManager.kt:EntityTransparencyManager$@HandleEvent fun onRender</ID>
-    <ID>PrivateEventListener:EntityTransparencyManager.kt:EntityTransparencyManager$@HandleEvent(SkyHanniTickEvent::class, onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:EquipmentWardrobeApi.kt:EquipmentWardrobeApi$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:EquipmentWardrobeApi.kt:EquipmentWardrobeApi$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:EquipmentWardrobeApi.kt:EquipmentWardrobeApi$@HandleEvent fun onInventoryOpen</ID>
@@ -1610,7 +1606,6 @@
     <ID>PrivateEventListener:HideExCoopMembers.kt:HideExCoopMembers$@HandleEvent fun onTooltip</ID>
     <ID>PrivateEventListener:HideFarEntities.kt:HideFarEntities$@HandleEvent(onlyOnSkyblock = true) fun onCheckRender</ID>
     <ID>PrivateEventListener:HideFarEntities.kt:HideFarEntities$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onTick</ID>
-    <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:HideMobNames.kt:HideMobNames$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:HideMobNames.kt:HideMobNames$@HandleEvent(onlyOnSkyblock = true) fun onCheckRender</ID>
     <ID>PrivateEventListener:HideNotClickableConfig.kt:HideNotClickableConfig.Companion$@HandleEvent fun onConfigFix</ID>
@@ -1686,7 +1681,6 @@
     <ID>PrivateEventListener:HoppityCollectionStats.kt:HoppityCollectionStats$@HandleEvent fun replaceItem</ID>
     <ID>PrivateEventListener:HoppityCollectionStats.kt:HoppityCollectionStats$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HoppityCollectionStats.kt:HoppityCollectionStats$@HandleEvent(priority = HandleEvent.LOWEST) fun onRabbitFound</ID>
-    <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
     <ID>PrivateEventListener:HoppityEggLocations.kt:HoppityEggLocations$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:HoppityEggLocations.kt:HoppityEggLocations$@HandleEvent fun onIslandChange</ID>
