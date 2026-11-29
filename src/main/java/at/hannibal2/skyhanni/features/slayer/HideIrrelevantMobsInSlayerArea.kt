@@ -3,8 +3,8 @@ package at.hannibal2.skyhanni.features.slayer
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SlayerApi
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyFeatureActiveEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyTickEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -18,7 +18,7 @@ object HideIrrelevantMobsInSlayerArea {
     private var irrelevantMob: IrrelevantMob? = null
 
     @HandleEvent
-    fun onEntityTransparencyActive(event: EntityTransparencyFeatureActiveEvent) {
+    private fun onEntityTransparencyFeatureActive(event: EntityTransparencyFeatureActiveEvent) {
         irrelevantMob = if (isActive() && config.hideIrrelevantMobsTransparency < 100) {
             IrrelevantMob.entries.find { it.isInArea() }
         } else null
@@ -28,7 +28,7 @@ object HideIrrelevantMobsInSlayerArea {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
         val irrelevantMob = irrelevantMob ?: return
         if (event.entity.mob?.name in irrelevantMob.mobNames) {
             event.newTransparency = config.hideIrrelevantMobsTransparency

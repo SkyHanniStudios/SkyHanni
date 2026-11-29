@@ -7,8 +7,8 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
@@ -33,7 +33,7 @@ object SlayerSpiderFeatures {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityClick(event: EntityClickEvent) {
-        if (event.action != EntityClickEvent.ActionType.ATTACK) return
+        if (event.action != ATTACK) return
         val mob = event.entity.mob ?: return
         if (mob in allTier) {
             lastClicked = mob

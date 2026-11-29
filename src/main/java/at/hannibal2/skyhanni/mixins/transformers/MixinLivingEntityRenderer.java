@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager;
-import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook;
 import at.hannibal2.skyhanni.mixins.hooks.RendererLivingEntityHook;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -56,17 +55,7 @@ public abstract class MixinLivingEntityRenderer<T extends LivingEntity, S extend
         index = 6
     )
     private int modifyRenderAlpha(int argb) {
-        if (EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
-            Integer entityAlpha = EntityTransparencyManager.getEntityTransparency(livingEntity);
-            if (entityAlpha == null) return argb;
-
-            int oldAlpha = (argb >> 24) & 0xFF;
-            int newAlpha = Math.min(oldAlpha, entityAlpha);
-
-            argb &= 0xFFFFFF;
-            argb |= newAlpha << 24;
-        }
-        return argb;
+        return EntityTransparencyHook.applyAlpha(argb);
     }
 
     //? if < 26.2 {
@@ -95,8 +84,7 @@ public abstract class MixinLivingEntityRenderer<T extends LivingEntity, S extend
 
     @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)
     public void getRenderState(LivingEntityRenderState state, boolean showBody, boolean translucent, boolean showOutline, CallbackInfoReturnable<RenderType> cir) {
-        if (showBody && EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
-            if (EntityTransparencyManager.getEntityTransparency(livingEntity) == null) return;
+        if (showBody && EntityTransparencyHook.isTranslucent()) {
             cir.setReturnValue(RenderTypes.entityTranslucentCullItemTarget(this.getTextureLocation(state)));
         }
     }

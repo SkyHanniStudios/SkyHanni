@@ -1,7 +1,6 @@
-package at.hannibal2.skyhanni.events.entity
+package at.hannibal2.skyhanni.events.entity.update
 
-import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
-import at.hannibal2.skyhanni.events.entity.abstract.SkyHanniEntityEvent
+import at.hannibal2.skyhanni.events.entity.generic.SkyHanniEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
@@ -16,10 +15,10 @@ import net.minecraft.world.entity.Entity
  * @property newName The new custom name of the entity, or null if the name was removed.
  */
 @PrimaryFunction("onEntityNameUpdate")
-data class EntityCustomNameUpdateEvent<T : Entity>(
-    override val entity: T,
+class EntityCustomNameUpdateEvent<T : Entity>(
+    entity: T,
     val newName: Component?,
-) : GenericSkyHanniEvent<T>(entity.javaClass), SkyHanniEntityEvent<T> {
+) : SkyHanniEntityEvent<T>(entity) {
 
     @Deprecated("Use cleanName instead", ReplaceWith("cleanName"))
     val newNameFormatted = newName?.formattedTextCompatLessResets()
