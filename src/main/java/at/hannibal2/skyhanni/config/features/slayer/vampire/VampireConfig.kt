@@ -15,13 +15,9 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class VampireConfig {
     @Expose
-    @ConfigOption(name = "Your Boss", desc = "")
+    @ConfigOption(name = "Boss", desc = "")
     @Accordion
-    val ownBoss: OwnBossConfig = OwnBossConfig()
-
-    @Expose
-    @ConfigOption(name = "Others Boss", desc = "")
-    @Accordion
+    val boss: BossConfig = BossConfig()
     val othersBoss: OthersBossConfig = OthersBossConfig()
 
     @Expose
