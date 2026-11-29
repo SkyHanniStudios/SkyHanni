@@ -212,7 +212,7 @@ class InventoryConfig {
         @Expose
         @ConfigOption(
             name = "Ignore Escape Key",
-            desc = "when enabled will ignore the Escape Key for this feature."
+            desc = "when enabled will ignore the Escape Key."
         )
         @ConfigEditorBoolean
         var shouldIgnoreEscapeKey: Boolean = true
@@ -220,7 +220,7 @@ class InventoryConfig {
         @Expose
         @ConfigOption(
             name = "Ignore Inventory Key",
-            desc = "when enabled willl ignore the Inventory Key for this feature."
+            desc = "when enabled will ignore your Inventory Key."
         )
         @ConfigEditorBoolean
         var shouldIgnoreInventoryKey: Boolean = true
