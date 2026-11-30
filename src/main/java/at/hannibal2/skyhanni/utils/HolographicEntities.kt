@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.TimeUtils.inWholeTicks
@@ -194,7 +195,7 @@ object HolographicEntities {
         val cameraPos = cameraRenderState.pos
         renderer.extractRenderState(entity, entityRenderState, partialTicks)
         entityRenderState.`skyhanni$setEntity`(entity)
-        entityRenderState.`skyhanni$setAlpha`((opacity * 255).toInt().coerceIn(0, 255))
+        EntityTransparencyHook.setAlpha(entityRenderState, (opacity * 255).toInt().coerceIn(0, 255))
         (entityRenderState as? LivingEntityRenderState)?.isBaby = holographicEntity.isChild
         client.level?.let { level ->
             //~ if < 26.2 'LightCoordsUtil' -> 'LevelRenderer'
