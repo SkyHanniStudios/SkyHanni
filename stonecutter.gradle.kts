@@ -123,7 +123,3 @@ stonecutter handlers {
         commenter = line("//")
     }
 }
-
-stonecutter parameters {
-    filters.include("**/*.fsh", "**/*.vsh")
-}
