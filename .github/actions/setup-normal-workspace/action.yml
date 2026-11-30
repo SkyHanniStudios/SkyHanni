@@ -10,3 +10,10 @@ runs:
                 java-version: 25
         -   name: Setup gradle
             uses: gradle/actions/setup-gradle@v5
+        -   uses: ./.github/actions/setup-maven-central-mirror
+        -   name: Raise Gradle repository retry budget
+            shell: bash
+            run: |
+                gradle_user_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+                mkdir -p "$gradle_user_home"
+                printf '\nsystemProp.org.gradle.internal.repository.max.tentatives=5\nsystemProp.org.gradle.internal.repository.initial.backoff=2000\n' >> "$gradle_user_home/gradle.properties"

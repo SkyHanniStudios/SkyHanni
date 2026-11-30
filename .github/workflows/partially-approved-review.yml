@@ -45,6 +45,14 @@ jobs:
                     fi
                     echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
+            -   uses: ./.github/actions/setup-maven-central-mirror
+
+            -   name: Cache Maven dependencies
+                uses: actions/cache@v6
+                with:
+                    path: ~/.m2/repository
+                    key: m2-${{ hashFiles('.github/scripts/pr_review.main.kts') }}
+
             -   name: Cache Kotlin compiler
                 uses: actions/cache@v6
                 with:
