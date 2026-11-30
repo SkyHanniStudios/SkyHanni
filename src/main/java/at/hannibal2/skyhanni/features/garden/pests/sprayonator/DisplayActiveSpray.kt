@@ -58,7 +58,7 @@ object DisplayActiveSpray {
     }
 
     @HandleEvent
-    private fun onGardenPlotSprayChanged() {
+    private fun onGardenPlotSpray() {
         if (isDisplayEnabled()) staticDisplayLines = buildStaticDisplayLines()
     }
 
