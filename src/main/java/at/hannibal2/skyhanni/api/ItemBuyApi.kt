@@ -11,12 +11,10 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 
 object ItemBuyApi {
 
-    fun NeuInternalName.buy(amount: Int) {
-        when {
-            isBazaarItem() -> BazaarApi.searchForBazaarItem(repoItemName, amount)
-            isAuctionHouseItem() -> HypixelCommands.auctionSearch(repoItemName.removeColor())
-            else -> ChatUtils.chat("Could not find $repoItemName§e on AH or BZ!", replaceSameMessage = true)
-        }
+    fun NeuInternalName.buy(amount: Int) = when {
+        isBazaarItem() -> BazaarApi.searchForBazaarItem(this, amount)
+        isAuctionHouseItem() -> HypixelCommands.auctionSearch(repoItemName.removeColor())
+        else -> ChatUtils.chat("Could not find $repoItemName§e on AH or BZ!", replaceSameMessage = true)
     }
 
     fun NeuInternalName.createBuyTipLine(additionalAction: String = "") = when {
