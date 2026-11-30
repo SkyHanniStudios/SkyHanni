@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.garden.plot
 import at.hannibal2.skyhanni.events.garden.GardenPlotSprayEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.pests.sprayonator.SprayType
+import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi.currentPlot
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -91,7 +92,7 @@ class GardenPlot(val id: Int, var inventorySlot: Int, val box: AABB, val middle:
         }
     }
 
-    fun isPlayerInside() = GardenPlotApi.fetchCurrentPlot() == this
+    fun isPlayerInside() = currentPlot == this
 
     fun sendTeleportTo() = HypixelCommands.teleportToPlot(tpName)
 

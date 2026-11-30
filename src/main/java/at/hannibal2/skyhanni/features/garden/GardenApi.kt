@@ -82,9 +82,7 @@ object GardenApi {
     var lastCropBrokenTime = SimpleTimeMark.farPast()
     val mushroomCowPet
         get() = CurrentPetApi.isCurrentPetOrHigherRarity(RARE_MOOSHROOM_COW_PET)
-    private var inBarn = false
-    val onBarnPlot get() = inBarn && inGarden()
-    val onUnfarmablePlot get() = inGarden() && (inBarn || GardenPlotApi.inGreenhouse())
+    val onUnfarmablePlot get() = inGarden() && (GardenPlotApi.insideBarn() || GardenPlotApi.inGreenhouse())
     val storage get() = ProfileStorageData.profileSpecific?.garden
     val config get() = SkyHanniMod.feature.garden
     var totalAmountVisitorsExisting = 0
@@ -101,12 +99,12 @@ object GardenApi {
     private var extraFarmingTools = emptySet<NeuInternalName>()
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onItemInHandChange() {
+    private fun onItemInHandChange() {
         checkItemInHand()
     }
 
     @HandleEvent(InventoryCloseEvent::class)
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         if (!inGarden()) return
         checkItemInHand()
         DelayedRun.runDelayed(500.milliseconds) {
@@ -117,10 +115,9 @@ object GardenApi {
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!inGarden()) return
         if (event.isMod(10, 1)) {
-            inBarn = barnArea.isPlayerInside()
             if (cropInHand.isTimeFlower()) checkItemInHand()
 
             // We ignore random hypixel moments
@@ -130,14 +127,14 @@ object GardenApi {
     }
 
     @HandleEvent
-    fun onIslandJoin(event: IslandJoinEvent) {
+    private fun onIslandJoin(event: IslandJoinEvent) {
         if (event.island != IslandType.GARDEN) return
         checkItemInHand()
         checkCurrentPlot()
     }
 
     @HandleEvent
-    fun onDebugDataCollect(event: DebugDataCollectEvent) {
+    private fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Garden API")
         if (!inGarden()) return event.addIrrelevant("Not in garden")
 
@@ -247,7 +244,7 @@ object GardenApi {
     val toolkitInventory = InventoryDetector { toolkitInventoryPattern }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onBlockClick(event: BlockClickEvent) {
+    private fun onBlockClick(event: BlockClickEvent) {
         // TODO Reevaluate this if Hypixel ever adds right click harvest crops
         if (event.clickType != InteractClickType.LEFT_CLICK) return
 
@@ -308,7 +305,7 @@ object GardenApi {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<GardenJson>("Garden")
         gardenExpTiers = data.gardenExp
         totalAmountVisitorsExisting = data.visitors.size
@@ -316,7 +313,7 @@ object GardenApi {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shresetcropspeed") {
             description = "Resets garden crop speed data and best crop time data"
             category = CommandCategory.USERS_RESET

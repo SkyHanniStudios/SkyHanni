@@ -6,11 +6,11 @@ import at.hannibal2.skyhanni.features.garden.plot.GardenPlot
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
 /**
- * Fires whenever a sub event (GardenPlotSprayAddedEvent & GardenPlotSprayExpiredEvent) fires
+ * Fires whenever a sub event fires
  * @param plot GardenPlot that the spray status has changed on.
  * @param type is the SprayType that has changed status.
  */
-@PrimaryFunction("onGardenPlotSprayChanged")
+@PrimaryFunction("onGardenPlotSpray")
 sealed class GardenPlotSprayEvent(val plot: GardenPlot, val type: SprayType?) : SkyHanniEvent() {
 
     /**

@@ -136,7 +136,7 @@ object GardenPlotApi {
     )
     var plots = listOf<GardenPlot>()
 
-    fun fetchCurrentPlot(): GardenPlot? = getPlot(playerLocation())
+    private fun fetchCurrentPlot(): GardenPlot? = getPlot(playerLocation())
 
     fun inGreenhouse(): Boolean {
         return currentPlot?.greenhouse ?: false
@@ -317,8 +317,8 @@ object GardenPlotApi {
     @HandleEvent
     private fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(PESTS)) return
-        val plot = fetchCurrentPlot() ?: return
-        if (plot.isBarn()) return
+        val plot = currentPlot ?: return
+        if (insideBarn()) return
 
         plotSprayedTablistPattern.firstMatcher(event.lines.map { it.string.trim() }) {
             val sprayName = group("spray").trim()
@@ -354,7 +354,7 @@ object GardenPlotApi {
     }
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
         DelayedRun.runDelayed(0.5.seconds) {
             checkCurrentPlot()
         }
@@ -451,4 +451,7 @@ object GardenPlotApi {
 
         else -> false
     }
+
+    fun insideBarn() = currentPlot?.isBarn() ?: false
+
 }

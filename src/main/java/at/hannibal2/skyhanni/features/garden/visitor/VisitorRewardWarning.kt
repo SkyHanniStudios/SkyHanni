@@ -1,10 +1,12 @@
 package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi.ACCEPT_SLOT
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi.REFUSE_SLOT
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi.VisitorBlockReason
@@ -29,8 +31,8 @@ import kotlin.time.Duration.Companion.seconds
 object VisitorRewardWarning {
     private val config get() = VisitorApi.config.rewardWarning
 
-    @HandleEvent
-    fun onForegroundDrawn(event: GuiContainerEvent.ForegroundDrawnEvent) {
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onForegroundDrawn(event: GuiContainerEvent.ForegroundDrawnEvent) {
         if (!VisitorApi.inInventory) return
 
         val visitor = VisitorApi.getVisitor(lastClickedNpc) ?: return
@@ -54,8 +56,8 @@ object VisitorRewardWarning {
         }
     }
 
-    @HandleEvent(priority = HandleEvent.HIGH)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    @HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.GARDEN)
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!VisitorApi.inInventory) return
         val stack = event.slot?.item ?: return
 
@@ -86,9 +88,9 @@ object VisitorRewardWarning {
         }
     }
 
-    @HandleEvent(priority = HandleEvent.HIGH)
-    fun onTooltip(event: ToolTipTextEvent) {
-        if (!GardenApi.onBarnPlot) return
+    @HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.GARDEN)
+    private fun onTooltip(event: ToolTipTextEvent) {
+        if (!GardenPlotApi.insideBarn()) return
         if (!VisitorApi.inInventory) return
         val visitor = VisitorApi.getVisitor(lastClickedNpc) ?: return
         if (config.bypassKey.isKeyHeld()) return
