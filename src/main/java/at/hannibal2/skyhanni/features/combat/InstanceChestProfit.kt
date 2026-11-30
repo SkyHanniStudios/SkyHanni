@@ -48,7 +48,6 @@ import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRender
 import at.hannibal2.skyhanni.utils.renderables.primitives.emptyText
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import net.minecraft.ChatFormatting
 
 @SkyHanniModule
 @Suppress("UnusedPrivateProperty")
@@ -266,7 +265,7 @@ object InstanceChestProfit {
                     if (itemPrice != -1.0) {
                         val tip = " ${internalName.repoItemName}: ${itemPrice.formatCoin()} $favorited"
                         if (ignoreItem) {
-                            chestTips.add(tip.addStrikethrough(color = ChatFormatting.GRAY))
+                            chestTips.add(tip.addStrikethrough(colorChar = '7'))
                         } else {
                             chestTips.add(tip)
                             totalPrice += itemPrice
@@ -400,7 +399,7 @@ object InstanceChestProfit {
             val coins = "$coinsColor${itemWithCost.value.formatCoin()}"
 
             if (config.ignoreEssence && essencePattern.matches(itemWithCost.key)) {
-                add(Renderable.text("${itemWithCost.key} $coins$favourited".addStrikethrough(color = ChatFormatting.GRAY)))
+                add(Renderable.text("${itemWithCost.key} $coins$favourited".addStrikethrough(colorChar = '7')))
             } else {
                 total += itemWithCost.value
                 add(Renderable.text("${itemWithCost.key} $coins$favourited"))
