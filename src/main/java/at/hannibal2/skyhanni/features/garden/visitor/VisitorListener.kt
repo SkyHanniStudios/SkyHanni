@@ -33,6 +33,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.protocol.game.ServerboundAttackPacket
 import net.minecraft.network.protocol.game.ServerboundInteractPacket
 import net.minecraft.world.entity.decoration.ArmorStand
+import org.jetbrains.annotations.VisibleForTesting
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -66,6 +67,7 @@ object VisitorListener {
         lastClickedNpc = entityId
     }
 
+    @VisibleForTesting
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     private fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.VISITORS)) return
