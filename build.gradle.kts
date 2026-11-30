@@ -517,12 +517,18 @@ afterEvaluate {
 }
 
 tasks.withType<Detekt>().configureEach {
+    if (target != primaryTarget) {
+        enabled = false
+        setSource(files())
+        classpath.setFrom()
+        friendPaths.setFrom()
+        return@configureEach
+    }
     source = source.matching {
         exclude { it.file.absolutePath.replace('\\', '/').contains("/build/generated/") }
     }
-    val isTargetVersion = target == primaryTarget
     val skipDetekt = project.findProperty("skipDetekt") == "true"
-    onlyIf { isTargetVersion && !skipDetekt }
+    onlyIf { !skipDetekt }
 
     val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
     val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
@@ -559,7 +565,7 @@ tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.config
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
-    dependsOn("stonecutterPrepare")
+    dependsOn("stonecutterGenerate")
 }
 
 repositories {
