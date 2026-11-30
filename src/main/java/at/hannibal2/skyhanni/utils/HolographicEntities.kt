@@ -177,7 +177,6 @@ object HolographicEntities {
         val cameraRenderState = gameRenderer.gameRenderState().levelRenderState.cameraRenderState
         val cameraPos = cameraRenderState.pos
         renderer.extractRenderState(entity, entityRenderState, partialTicks)
-        entityRenderState.`skyhanni$setEntity`(entity)
         EntityTransparencyHook.setAlpha(entityRenderState, (opacity * 255).toInt().coerceIn(0, 255))
         (entityRenderState as? LivingEntityRenderState)?.isBaby = holographicEntity.isChild
         client.level?.let { level ->

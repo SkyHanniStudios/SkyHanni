@@ -73,7 +73,6 @@ mutable field net/minecraft/client/gui/screens/Screen title Lnet/minecraft/netwo
 accessible method net/minecraft/client/renderer/rendertype/RenderType <init> (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)V
 accessible method net/minecraft/network/chat/TextColor <init> (ILjava/lang/String;)V
 extendable class net/minecraft/world/item/ItemStack
-inject-interface net/minecraft/client/renderer/entity/state/EntityRenderState at/hannibal2/skyhanni/mixins/hooks/EntityRenderStateStore
 inject-interface net/minecraft/network/protocol/game/ClientboundLevelParticlesPacket at/hannibal2/skyhanni/mixins/hooks/ParticleSuppressionStore
 inject-interface net/minecraft/network/chat/MutableComponent at/hannibal2/skyhanni/mixins/hooks/ComponentCreatedStore
 mutable field net/minecraft/client/gui/components/ChatComponent allMessages Ljava/util/List;

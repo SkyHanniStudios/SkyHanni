@@ -20,12 +20,12 @@ public abstract class MixinEntityRenderDispatcher<E extends Entity, S extends En
 
     @Inject(method = "submit", at = @At(value = "HEAD"))
     public void onRenderPre(EntityRenderState renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
-        EntityRenderDispatcherHookKt.setEntity(renderState);
+        EntityRenderDispatcherHookKt.setEntityRenderState(renderState);
     }
 
     @Inject(method = "submit", at = @At(value = "RETURN"))
     public void onRenderPost(EntityRenderState renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
-        EntityRenderDispatcherHookKt.clearEntity();
+        EntityRenderDispatcherHookKt.clearEntityRenderState();
     }
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)

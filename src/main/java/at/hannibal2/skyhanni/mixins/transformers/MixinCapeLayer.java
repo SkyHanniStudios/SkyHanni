@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
 import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook;
-import at.hannibal2.skyhanni.mixins.hooks.HideArmorHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.HideArmorHook;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -28,7 +28,7 @@ public abstract class MixinCapeLayer {
         at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V")
     )
     private boolean wrapChestplateCapeOffset(PoseStack instance, float x, float y, float z) {
-        return !HideArmorHookKt.shouldHideSlot(EquipmentSlot.CHEST);
+        return !HideArmorHook.shouldHideSlot(EquipmentSlot.CHEST);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
