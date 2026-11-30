@@ -43,7 +43,7 @@ object AttributeShardOverlay {
     private var totalShardLevels = 0
     private var priceToMax = 0.0
 
-    private var lastShardsData: Map<String, ProfileSpecificStorage.AttributeShardData> = emptyMap()
+    private var lastShardsData: Map<NeuInternalName, ProfileSpecificStorage.AttributeShardData> = emptyMap()
     private var lastMissingShards: List<String> = emptyList()
     private var lastItemIdsInInventory: Set<NeuInternalName> = setOf()
     private var lastTotalShardsCollected = 0
@@ -71,7 +71,7 @@ object AttributeShardOverlay {
         reconstructDisplay()
     }
 
-    private fun openBuyOrderAmount(shardName: String): Int =
+    private fun openBuyOrderAmount(shardName: NeuInternalName): Int =
         AttributeShardsData.shardNameToInternalName(shardName)?.getOpenBuyOrderAmount() ?: 0
 
     enum class AttributeShardSorting(val displayName: String) {

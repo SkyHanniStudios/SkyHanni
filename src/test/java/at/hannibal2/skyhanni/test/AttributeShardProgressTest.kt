@@ -1,18 +1,13 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator.at
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAttributeShardData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAttributeShardJson
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
-import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.migrateLegacyStorage
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.shardStorageKey
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.syphonedAtTier
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import com.google.gson.JsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
@@ -44,7 +39,7 @@ class AttributeShardProgressTest {
             abilityName = "Reptiloid",
             shardId = "L4",
         )
-        val repo = NeuAttributeShardJson(emptyMap(), listOf("SHARD_CHAMELEON"), listOf(packratData, chameleonData))
+        val repo = NeuAttributeShardJson(emptyMap(), listOf("SHARD_CHAMELEON".toInternalName()), listOf(packratData, chameleonData))
         try {
             AttributeShardsData.loadShardData(repo)
             AttributeShardsData.check()
@@ -118,49 +113,15 @@ class AttributeShardProgressTest {
     }
 
     @Test
-    fun `Rainbug progress survives migration from an empty Bazaar key`() {
-        val rainbug = JsonObject().apply {
-            addProperty("amountSyphoned", 5)
-            addProperty("amountInBox", 2)
-        }
-        val profilePath = "storage.players.0a2af95e-21cf-4ee2-8a96-e30352680646.profiles.pear"
-        val old = JsonObject()
-        val profile = old.at(profilePath.split("."), true) as JsonObject
-        profile.add("attributeShards", JsonObject().apply { add("", rainbug) })
-
-        val event = ConfigUpdaterMigrator.ConfigFixEvent(
-            old = old,
-            new = JsonObject(),
-            oldVersion = 149,
-            movesPerformed = 0,
-            dynamicPrefix = mapOf("#profile" to listOf(profilePath)),
-        )
-        AttributeShardsData.onConfigFix(event)
-
-        val migrated = checkNotNull(event.new.at("$profilePath.attributeShards".split("."), false) as? JsonObject)
-        val key = shardStorageKey("", "Rainbug")
-        assertEquals("SHARD_RAINBUG", key)
-        assertFalse(migrated.has(""))
-        assertEquals(rainbug, migrated[key])
-    }
-
-    @Test
-    fun `an existing Rainbug entry takes precedence over old data`() {
-        val current = JsonObject().apply { addProperty("amountInBox", 3) }
-        val key = shardStorageKey("", "Rainbug")
-        val data = JsonObject().apply {
-            add("", JsonObject())
-            add(key, current)
-        }
-        migrateLegacyStorage(data)
-        assertFalse(data.has(""))
-        assertEquals(current, data[key])
+    fun `Rainbug without a Bazaar name gets a storage key from its display name`() {
+        assertEquals("SHARD_RAINBUG".toInternalName(), shardStorageKey("".toInternalName(), "Rainbug"))
     }
 
     @Test
     fun `Packrat keeps its Bazaar key and unlocks after the first syphon`() {
         val uncommon = listOf(1, 2, 3, 4, 5, 6, 7, 8, 12, 16)
-        assertEquals("SHARD_PACKRAT_SKULL", shardStorageKey("SHARD_PACKRAT_SKULL", "Packrat"))
+        val bazaarName = "SHARD_PACKRAT_SKULL".toInternalName()
+        assertEquals(bazaarName, shardStorageKey(bazaarName, "Packrat"))
         assertEquals(0, syphonedAtTier(uncommon, 0, 1))
         assertEquals(1, syphonedAtTier(uncommon, 1, 2))
     }

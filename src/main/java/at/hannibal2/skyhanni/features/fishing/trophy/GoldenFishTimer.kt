@@ -25,6 +25,7 @@ import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
+import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.RecalculatingValue
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -93,7 +94,7 @@ object GoldenFishTimer {
         "§9The §r§6Golden Fish §r§9swims back beneath the lava\\.\\.\\.",
     )
 
-    private const val GOLDFIN_SHARD_ID = "SHARD_GOLDFIN"
+    private val GOLDFIN_SHARD_ID = "SHARD_GOLDFIN".toInternalName()
     private const val MAX_INTERACTIONS = 3
     private val TIMEOUT = 10.seconds
     private val DESPAWN_TIME = 1.minutes

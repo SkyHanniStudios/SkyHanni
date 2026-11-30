@@ -1091,7 +1091,7 @@ class ProfileSpecificStorage(
     )
 
     @Expose
-    var attributeShards: MutableMap<String, AttributeShardData> = mutableMapOf()
+    var attributeShards: MutableMap<NeuInternalName, AttributeShardData> = mutableMapOf()
 
     data class AttributeShardData(
         @Expose var amountSyphoned: Int = 0,
