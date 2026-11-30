@@ -106,7 +106,7 @@ class GuiConfig {
     var mayorOverlay = MayorOverlayConfig()
 
     @Expose
-    @ConfigOption(name = "Marked Players", desc = "Players that got marked with §e/shmarkplayer§7.")
+    @ConfigOption(name = "Marked Players", desc = "Players that got marked with §e/shmarkplayer§r.")
     @Accordion
     val markedPlayers: MarkedPlayerConfig = MarkedPlayerConfig()
 
@@ -212,7 +212,7 @@ class GuiConfig {
     @Expose
     @ConfigOption(
         name = "Hide GUI in F3 menu",
-        desc = "Hide Skyhanni GUI elements in debug menu",
+        desc = "Hide SkyHanni GUI elements in debug menu",
     )
     @ConfigEditorBoolean
     var hideGuiInDebugMenu: Boolean = true

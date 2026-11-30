@@ -15,7 +15,7 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.PlayerAllChatEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ContributorJsonEntry
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ContributorsJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.entity.EntityDisplayNameEvent
+import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
 import at.hannibal2.skyhanni.features.achievements.ContributorAchievement
 import at.hannibal2.skyhanni.features.commands.tabcomplete.PlayerNameSource
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -324,7 +324,7 @@ object ContributorManager {
     }
 
     @HandleEvent
-    private fun onRenderNametag(event: EntityDisplayNameEvent<Player>) {
+    private fun onEntityNameTagRender(event: EntityNameTagRenderEvent<Player>) {
         val gameProfile = event.entity.gameProfile
         getSuffix(gameProfile.id)?.let {
             recordSeenContributor(gameProfile)
@@ -337,6 +337,7 @@ object ContributorManager {
     private fun recordSeenContributor(gameProfile: GameProfile) {
         val uuid = gameProfile.id
         if (uuid == PlayerUtils.getRawUuid()) return
+        if (isExcludedFromAchievements(uuid)) return
         if (uuid in seenContributors) return
         seenContributors[uuid] = SimpleTimeMark.now()
         saveConfig("added new seen contributor")
@@ -352,6 +353,9 @@ object ContributorManager {
 
     fun shouldSpin(uuid: UUID): Boolean = contributors[uuid]?.spinny ?: false
     fun shouldBeUpsideDown(uuid: UUID): Boolean = contributors[uuid]?.upsideDown ?: false
+    fun hasDisabledDiscoverMessages(uuid: UUID): Boolean = contributors[uuid]?.hideDiscoverMessage ?: false
+    fun isExcludedFromAchievements(name: String): Boolean = namesToUuid[name]?.let(::isExcludedFromAchievements) ?: false
+    fun isExcludedFromAchievements(uuid: UUID): Boolean = contributors[uuid]?.excludeFromAchievements ?: false
 
     fun isSelfContributor(): Boolean {
         isContributor?.let { return it }

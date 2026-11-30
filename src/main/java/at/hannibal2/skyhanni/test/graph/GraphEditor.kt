@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.features.dev.GraphEditorConfig
 import at.hannibal2.skyhanni.data.IslandGraphs
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
@@ -25,7 +25,7 @@ object GraphEditor {
 
     val config: GraphEditorConfig get() = DevApi.config.devTool.graph
 
-    private const val TUTORIAL_URL = "https://github.com/hannibal002/SkyHanni/blob/beta/docs/tutorials/graph_network.md"
+    private const val TUTORIAL_URL = "https://github.com/SkyHanniStudios/SkyHanni/blob/beta/docs/tutorials/graph_network.md"
 
     var state = GraphEditorState()
         set(value) {
