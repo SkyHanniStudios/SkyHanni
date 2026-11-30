@@ -1,6 +1,6 @@
-package at.hannibal2.skyhanni.events.entity
+package at.hannibal2.skyhanni.events.entity.generic
 
-import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
+import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.world.entity.Entity
 
 /**
@@ -14,4 +14,7 @@ import net.minecraft.world.entity.Entity
  * @param T the type of entity
  * @param entity the entity that was added to the world
  */
-class EntityEnterWorldEvent<T : Entity>(val entity: T) : GenericSkyHanniEvent<T>(entity.javaClass)
+@PrimaryFunction("onEntityEnterWorld")
+class EntityEnterWorldEvent<T : Entity>(
+    entity: T,
+) : SkyHanniEntityEvent<T>(entity)
