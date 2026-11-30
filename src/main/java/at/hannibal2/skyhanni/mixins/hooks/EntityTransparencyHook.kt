@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
 import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.client.resources.model.geometry.BakedQuad
@@ -10,12 +11,17 @@ import net.minecraft.world.entity.LivingEntity
 
 object EntityTransparencyHook {
 
-    private val currentAlpha get() = getEntityRenderState()?.`skyhanni$getAlpha`()
+    private val alphaKey = RenderStateDataKey.create<Int> { "skyhanni:entity_alpha" }
+
+    private val currentAlpha get() = getEntityRenderState()?.getData(alphaKey)
 
     @JvmStatic
     fun extract(entity: Entity, state: EntityRenderState) {
-        state.`skyhanni$setAlpha`((entity as? LivingEntity)?.let(EntityTransparencyManager::getAlpha))
+        val alpha = (entity as? LivingEntity)?.let(EntityTransparencyManager::getAlpha)
+        if (alpha != null || state.getData(alphaKey) != null) state.setData(alphaKey, alpha)
     }
+
+    fun setAlpha(state: EntityRenderState, alpha: Int) = state.setData(alphaKey, alpha)
 
     @JvmStatic
     fun isTranslucent(): Boolean = currentAlpha != null
