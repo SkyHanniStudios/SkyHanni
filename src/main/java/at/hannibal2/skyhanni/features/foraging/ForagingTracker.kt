@@ -162,8 +162,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
             CraftState.NoCraft, CraftState.NotLoaded -> null
         }
         val baseLogDelta = compactionAmount?.let {
-			delta - (deltaEnchanted * compactionAmount)
-		} ?: delta
+            delta - (deltaEnchanted * compactionAmount)
+        } ?: delta
         if (baseLogDelta > 0) addItem(treeType, baseLog, baseLogDelta, command = false)
         if (deltaEnchanted > 0) addItem(treeType, enchantedLog, deltaEnchanted, command = false)
     }
