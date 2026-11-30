@@ -42,7 +42,7 @@ class SkyHanniInventoryContainer(
         add("internalName: $internalName")
         add("displayName: $displayName")
         add("items: ")
-        buildString {
+        with(StringBuilder()) {
             items.forEachIndexed { index, itemStack ->
                 append(itemStack?.repoItemName?.removeColor() ?: "empty")
                 if (index % rowSize == rowSize - 1) {

@@ -70,7 +70,7 @@ object ComponentMatcherUtils {
 
     inline fun <T> Pattern.matchAllStyledComponents(list: List<Component>, consumer: ComponentMatcher.(Component) -> T) {
         for (line in list) {
-            styledMatcher(line.intoSpan()).let { if (it.find()) consumer(it, line) }
+            styledMatcher(line.intoSpan()).let { if (it.find()) { val _ = consumer(it, line) } }
         }
     }
 }

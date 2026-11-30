@@ -30,7 +30,9 @@ object DiscordIPCPipeManager {
     }
 
     private fun openWindows(): DiscordIPCPipe {
-        for (i in 0..9) runCatching { return DiscordIPCPipe.Windows("\\\\.\\pipe\\discord-ipc-$i") }
+        for (i in 0..9) {
+            val _ = runCatching { return DiscordIPCPipe.Windows("\\\\.\\pipe\\discord-ipc-$i") }
+        }
         throw DiscordIPCException("No Discord IPC pipe found on Windows. Is Discord running?")
     }
 

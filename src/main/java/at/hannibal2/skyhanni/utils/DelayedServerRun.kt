@@ -20,8 +20,8 @@ import kotlin.time.Duration
  */
 @SkyHanniModule
 object DelayedServerRun {
-    private val tasks = mutableListOf<Pair<() -> Any, ServerTimeMark>>()
-    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Any, ServerTimeMark>>()
+    private val tasks = mutableListOf<Pair<() -> Unit, ServerTimeMark>>()
+    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Unit, ServerTimeMark>>()
 
     fun runDelayed(duration: Duration, label: String? = null, run: () -> Unit): ServerTimeMark {
         val time = ServerTimeMark.now() + duration

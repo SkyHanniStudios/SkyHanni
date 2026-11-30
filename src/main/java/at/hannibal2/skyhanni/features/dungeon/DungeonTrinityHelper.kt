@@ -19,7 +19,8 @@ object DungeonTrinityHelper {
 
         TabWidget.DUNGEON_PUZZLE.matchMatcherFirstLine {
             // https://hypixel.net/threads/best-way-to-get-trinitys-number-instead-of-acquiring-actual-friends.5489159/
-            group("amount")?.toIntOrNull()?.takeIf { it >= 5 } ?: return@matchMatcherFirstLine
+            val amount = group("amount")?.toIntOrNull() ?: return@matchMatcherFirstLine
+            if (amount < 5) return@matchMatcherFirstLine
 
             TitleManager.sendTitle("§dPossible Trinity")
             val msg = "5 puzzle dungeon, watch out for possible Trinity room!"

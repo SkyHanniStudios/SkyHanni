@@ -511,7 +511,9 @@ enum class TabWidget(
             }
             separatorIndexes.add(tabList.size to null)
 
-            separatorIndexes.zipWithNext { (firstIndex, widget), (secondIndex, _) ->
+            for ((first, second) in separatorIndexes.zipWithNext()) {
+                val (firstIndex, widget) = first
+                val secondIndex = second.first
                 widget?.boundary = firstIndex to secondIndex - 1
                 widget?.gotChecked = true
                 widget?.postNewEvent(tabList.subList(firstIndex, secondIndex).filter { it.string.isNotEmpty() })
