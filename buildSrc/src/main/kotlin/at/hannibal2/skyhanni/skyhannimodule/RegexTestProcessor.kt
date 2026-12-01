@@ -10,7 +10,6 @@ import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
-import com.google.gson.Gson
 import java.io.OutputStreamWriter
 
 class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
@@ -34,7 +33,7 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
 
         val sources = symbols.mapNotNull { it.containingFile }.toTypedArray()
         val file = codeGenerator.createNewFileByPath(Dependencies(true, *sources), RESOURCE_PATH, RESOURCE_EXTENSION)
-        OutputStreamWriter(file, Charsets.UTF_8).use { Gson().toJson(records, it) }
+        OutputStreamWriter(file, Charsets.UTF_8).use { it.write(records.joinToString(",", "[", "]") { record -> record.toJson() }) }
         println("Generated regex test index with ${records.size} entries")
         return emptyList()
     }
@@ -92,6 +91,29 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
         return Record(enumClass.loadClass(), enumClass.binaryName(), target, symbol.simpleName.asString(), matches, fails)
     }
 
+    private fun Record.toJson(): String = listOf(
+        Record::loadClass.name to loadClass.toJson(),
+        Record::ownerClass.name to ownerClass.toJson(),
+        Record::property.name to property.toJson(),
+        Record::entry.name to entry.toJson(),
+        Record::matches.name to matches.toJson(),
+        Record::fails.name to fails.toJson(),
+    ).joinToString(",", "{", "}") { (name, value) -> "${name.toJson()}:$value" }
+
+    private fun List<String>.toJson(): String = joinToString(",", "[", "]") { it.toJson() }
+
+    private fun String.toJson(): String = buildString {
+        append('"')
+        for (char in this@toJson) {
+            when {
+                char == '"' || char == '\\' -> append('\\').append(char)
+                char.isISOControl() -> append(UNICODE_ESCAPE.format(char.code))
+                else -> append(char)
+            }
+        }
+        append('"')
+    }
+
     private fun KSAnnotation.qualifiedName(): String? = annotationType.resolve().declaration.qualifiedName?.asString()
 
     private fun KSAnnotation.argument(name: String): Any? = arguments.firstOrNull { it.name?.asString() == name }?.value
@@ -115,5 +137,6 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
         private const val RESOURCE_PATH = "assets/skyhanni/regextests"
         private const val RESOURCE_EXTENSION = "json"
         private const val NESTED_SEPARATOR = "$"
+        private const val UNICODE_ESCAPE = "\\u%04x"
     }
 }
