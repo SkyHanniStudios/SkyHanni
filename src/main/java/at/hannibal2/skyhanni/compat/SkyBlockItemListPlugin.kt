@@ -48,7 +48,7 @@ object SkyBlockItemListPlugin : Plugin {
                 Button.builder(Component.literal("N")) {
                     regex.matchMatcher(shopRecipe.npc().toInternalName().getItemStack().cleanName) {
                         val fixedName = group("name")
-                        println("Somehow navigate to npc $fixedName")
+                        // TODO: make this support crossisland pathfinding
                         NavigationHelper.nagivateAsync(fixedName.lowercase())
                     }
                 }.apply {
