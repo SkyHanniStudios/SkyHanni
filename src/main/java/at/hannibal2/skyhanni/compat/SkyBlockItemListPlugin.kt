@@ -1,14 +1,11 @@
 package at.hannibal2.skyhanni.compat
 
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
-import at.hannibal2.skyhanni.features.misc.pathfind.NavigateAllApi
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationHelper
 import at.hannibal2.skyhanni.mixins.transformers.compat.RepoLibShopRecipeAccessor
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.itemNameWithoutColor
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
 import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
@@ -26,6 +23,9 @@ import java.util.Optional
 @SkyHanniModule
 object SkyBlockItemListPlugin : Plugin {
 
+    /**
+     * REGEX-TEST: Lumber Merchant (NPC)
+     */
     private val npcNamePattern by RepoPattern.pattern("compat.itemlist.npc-name", "(?<name>.+) (?<category>\\(\\w+\\))")
 
     override fun registerSupportedScreens(manager: SupportedScreenManager) {
