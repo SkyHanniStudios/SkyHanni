@@ -39,15 +39,14 @@ object MagicalPowerDisplay {
 
     /**
      * @regexTest Accessory Bag
-     * @regexTest Accessory Bag (1/75)
-     * @regexTest Accessory Bag (909/394294)
+     * @regexTest (1/6) Accessory Bag
      * @regexTest Auctions Browser
      * @regexTest Auctions: "ligma"
      * @regexTest Auctions: ""sugoma""
      */
     private val acceptedInvPattern by RepoPattern.pattern(
         "inv.acceptable",
-        "^(?:Accessory Bag(?: \\(\\d+\\/\\d+\\))?|Auctions Browser|Manage Auctions|Auctions: \".*\"?)$",
+        "^(?:(?:\\(\\d+\\/\\d+\\) )?Accessory Bag|Auctions Browser|Manage Auctions|Auctions: \".*\"?)$",
     )
 
     private val patternGroup = RepoPattern.group("data.abiphone")
