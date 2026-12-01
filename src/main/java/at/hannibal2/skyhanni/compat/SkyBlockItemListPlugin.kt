@@ -26,7 +26,7 @@ import java.util.Optional
 @SkyHanniModule
 object SkyBlockItemListPlugin : Plugin {
 
-    private val npcNamePattern by RepoPattern.pattern("compat.itemlist.npc_name", "(?<name>.+) (?<category>\\(\\w+\\))")
+    private val npcNamePattern by RepoPattern.pattern("compat.itemlist.npc-name", "(?<name>.+) (?<category>\\(\\w+\\))")
 
     override fun registerSupportedScreens(manager: SupportedScreenManager) {
         manager.addProvider(SkyHanniBaseScreen::class.java) { screen, _, _ ->
