@@ -39,6 +39,7 @@ jobs:
         runs-on: ubuntu-latest
         needs: regexes
         name: Publish regexes
+        environment: regex-publish
         # 511310721 is the Repository ID for SkyHanni
         if: ${{ github.event_name == 'push' && github.ref_name == 'beta' && github.repository_id == '511310721' }}
         steps:
