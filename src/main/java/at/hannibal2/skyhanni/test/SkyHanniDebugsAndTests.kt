@@ -77,12 +77,12 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
+import org.lwjgl.glfw.GLFW
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.Mixin
-import java.io.File
 import java.util.Locale
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -217,9 +217,9 @@ object SkyHanniDebugsAndTests {
 
     private fun resetConfig() {
         // saving old config state
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager")
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager", now = true)
         Thread {
             Thread.sleep(500)
             SkyHanniMod.configManager.disableSaving()
@@ -277,28 +277,16 @@ object SkyHanniDebugsAndTests {
     }
 
     private fun reloadListeners() {
-        // TODO: use repo for this and implement it correctly
-        val blockedFeatures = try {
-            File("config/skyhanni/blocked-features.txt").readLines().toList()
-        } catch (_: Exception) {
-            emptyList()
-        }
-
         val modules = SkyHanniMod.modules
         for (original in modules.toMutableList()) {
             val javaClass = original.javaClass
             val simpleName = javaClass.simpleName
             SkyHanniEvents.unregister(original)
             println("Unregistered listener $simpleName")
-
-            if (simpleName !in blockedFeatures) {
-                modules.remove(original)
-                modules.add(original)
-                SkyHanniEvents.register(original)
-                println("Registered listener $simpleName")
-            } else {
-                println("Skipped registering listener $simpleName")
-            }
+            modules.remove(original)
+            modules.add(original)
+            SkyHanniEvents.register(original)
+            println("Registered listener $simpleName")
         }
         ChatUtils.chat("Reloaded ${modules.size} listener classes.")
     }
@@ -383,15 +371,15 @@ object SkyHanniDebugsAndTests {
     private fun onGuiKeyPress(event: GuiKeyPressEvent) {
         if (debugConfig.copyCosmeticsSkullData.isKeyHeld()) {
             val stack = event.stackUnderCursor ?: return
-            onKeyPressCopyCosmeticsData(stack)
+            copyCosmeticsData(stack)
         }
         if (debugConfig.copyInternalName.isKeyHeld()) {
             val stack = event.stackUnderCursor ?: return
-            onKeybind(stack)
+            copyInternalName(stack)
         }
     }
 
-    private fun onKeybind(stack: SafeItemStack) {
+    private fun copyInternalName(stack: SafeItemStack) {
         val internalName = stack.getInternalNameOrNull() ?: return
         val rawInternalName = internalName.asString()
         OSUtils.copyToClipboard(rawInternalName)
@@ -511,6 +499,7 @@ object SkyHanniDebugsAndTests {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRender() {
+        if (debugConfig.copyCosmeticsSkullData == GLFW.GLFW_KEY_UNKNOWN) return
         val stack = InventoryCompat.stackUnderCursor() ?: return
         if (!stack.getCleanLore().any { it.contains("Right-click to preview!") }) return
 
@@ -519,7 +508,7 @@ object SkyHanniDebugsAndTests {
         skinIdTime = SimpleTimeMark.now()
     }
 
-    fun onKeyPressCopyCosmeticsData(stack: SafeItemStack) {
+    private fun copyCosmeticsData(stack: SafeItemStack) {
         if (!stack.`is`(Items.PLAYER_HEAD)) return
         val skinId = skinId ?: return
         if (skinIdTime.passedSince() > 2.minutes) return
