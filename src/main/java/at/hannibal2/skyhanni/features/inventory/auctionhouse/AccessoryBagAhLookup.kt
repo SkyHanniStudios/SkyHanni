@@ -39,6 +39,7 @@ object AccessoryBagAhLookup {
     private data class AccessoryItem(
         val cleanName: String,
         val displayStack: SafeItemStack,
+        val internalName: NeuInternalName,
     )
 
     private val accessoryItems = mutableMapOf<Int, AccessoryItem>()
@@ -61,11 +62,12 @@ object AccessoryBagAhLookup {
             accessoryItems[slot] = AccessoryItem(
                 cleanName = name,
                 displayStack = displayStack,
+                internalName = resolved,
             )
         }
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     private fun onInventoryClose() {
         accessoryItems.clear()
     }
@@ -96,8 +98,7 @@ object AccessoryBagAhLookup {
         if (lastClick.passedSince() <= 0.3.seconds) return
         lastClick = SimpleTimeMark.now()
 
-        val cookieTime = BitsApi.cookieBuffTime
-        if (cookieTime != null && !cookieTime.isInFuture()) {
+        if (BitsApi.cookieBuffTime?.isInFuture() == false) {
             ChatUtils.userError("You need to have an active Booster Cookie to use this feature!")
             return
         }
