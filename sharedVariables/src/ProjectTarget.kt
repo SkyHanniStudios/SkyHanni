@@ -27,8 +27,8 @@ enum class ProjectTarget(
     MODERN_26200(
         "26.2",
         MinecraftVersion.MC26200,
-        fabricLoaderVersion = "net.fabricmc:fabric-loader:0.19.5",
-        fabricApiVersion = "net.fabricmc.fabric-api:fabric-api:0.155.2+26.2",
+        fabricLoaderVersion = "net.fabricmc:fabric-loader:0.20.1",
+        fabricApiVersion = "net.fabricmc.fabric-api:fabric-api:0.161.0+26.2",
         fabricLanguageKotlinVersion = "net.fabricmc:fabric-language-kotlin:1.14.2+kotlin.2.4.21",
         hypixelModApiVersion = "net.hypixel:mod-api:1.0.2",
         // There is no 26.2 version; the 26.1 version works on 26.2.
