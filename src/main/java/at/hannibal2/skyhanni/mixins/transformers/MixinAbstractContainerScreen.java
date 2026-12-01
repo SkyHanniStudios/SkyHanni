@@ -93,7 +93,7 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     @Inject(method = "mouseClicked", at = @At(value = "HEAD"), cancellable = true)
     private void mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl, CallbackInfoReturnable<Boolean> cir) {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
-        if (new GuiKeyPressEvent.GuiMouseButtonPressEvent(screen).post().isCancelled()) {
+        if (new GuiKeyPressEvent.GuiMouseButtonPressEvent(screen, null).post().isCancelled()) {
             cir.setReturnValue(false);
         }
     }
