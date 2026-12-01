@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.features.misc.pathfind.NavigationHelper
 import at.hannibal2.skyhanni.mixins.transformers.compat.RepoLibShopRecipeAccessor
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
+import at.hannibal2.skyhanni.utils.ItemUtils.itemNameWithoutColor
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -50,7 +51,7 @@ object SkyBlockItemListPlugin : Plugin {
             val shopRecipe = obj as? RepoLibShopRecipeAccessor ?: return@addProvider Optional.empty()
             Optional.of(
                 Button.builder(Component.literal("N")) {
-                    npcNamePattern.matchMatcher(shopRecipe.npc().toInternalName().getItemStack().cleanName) {
+                    npcNamePattern.matchMatcher(shopRecipe.npc().toInternalName().itemNameWithoutColor) {
                         val fixedName = group("name")
                         // TODO: make this support crossisland pathfinding
                         NavigationHelper.nagivateAsync(fixedName.lowercase())
