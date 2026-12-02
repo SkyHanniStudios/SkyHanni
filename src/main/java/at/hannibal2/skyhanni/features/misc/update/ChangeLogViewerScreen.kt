@@ -29,6 +29,7 @@ class ChangeLogViewerScreen : SkyHanniBaseScreen() {
     private lateinit var scrollList: Renderable
     private var lastWidth: Int = 0
     private var lastHeight: Int = 0
+    private val loadingSince = SimpleTimeMark.now()
 
     private val buttonPanel = Renderable.horizontal(
         Renderable.darkRectButton(
@@ -77,7 +78,7 @@ class ChangeLogViewerScreen : SkyHanniBaseScreen() {
             if (!ChangelogViewer.cache.containsKeys(ChangelogViewer.startVersion, ChangelogViewer.endVersion)) {
                 ChangelogViewer.shouldMakeNewList = true
                 Renderable.text(
-                    if (ChangelogViewer.openTime.passedSince() >= 5.0.seconds)
+                    if (loadingSince.passedSince() >= 5.0.seconds)
                         "§aStill Loading. §cThe Version you are looking for may not exist"
                     else "§aStill Loading",
                     horizontalAlign = RenderUtils.HorizontalAlignment.CENTER,
