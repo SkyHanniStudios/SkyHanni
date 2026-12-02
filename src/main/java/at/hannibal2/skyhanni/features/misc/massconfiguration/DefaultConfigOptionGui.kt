@@ -1,7 +1,9 @@
 package at.hannibal2.skyhanni.features.misc.massconfiguration
 
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.chat.TextHelper.splitLines
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
@@ -49,7 +51,7 @@ class DefaultConfigOptionGui(
         GuiRenderUtils.drawFloatingRectDark((width - xSize) / 2, (height - ySize) / 2, xSize, ySize)
         var hoveringTextToDraw: List<String>? = null
         val x = mouseX - ((width - xSize) / 2) - padding
-        val isMouseDown = MouseCompat.isButtonDown(0)
+        val isMouseDown = InputKeys.MOUSE_BUTTON_LEFT.isKeyHeld()
         val shouldClick = isMouseDown && !wasMouseDown
         wasMouseDown = isMouseDown
         val isMouseInScrollArea =
@@ -153,23 +155,23 @@ class DefaultConfigOptionGui(
                 GuiRenderUtils.drawRect(xSize - padding * 2 - 1, 0, xSize - padding * 2, cardHeight, 0xFF808080.toInt())
 
                 GuiRenderUtils.drawString("§e${cat.name} ${suggestionState.label}", 4, 4)
-                GuiRenderUtils.drawStrings("§7${cat.description}".splitLines(xSize - padding * 2 - 8), 4, 14, -1)
+                GuiRenderUtils.drawStrings("§r${cat.description}".splitLines(xSize - padding * 2 - 8), 4, 14, -1)
 
                 if (isMouseInScrollArea && y in 0..cardHeight) {
                     hoveringTextToDraw = listOf(
                         "§e${cat.name}",
-                        "§7${cat.description}",
-                        "§7Current plan: ${suggestionState.label}",
+                        "§r${cat.description}",
+                        "§rCurrent plan: ${suggestionState.label}",
                         "§aClick to toggle!",
-                        "§7Hold shift to show all options",
+                        "§rHold shift to show all options",
                     )
 
                     if (KeyboardManager.isShiftKeyDown()) {
                         hoveringTextToDraw = listOf(
                             "§e${cat.name}",
-                            "§7${cat.description}",
+                            "§r${cat.description}",
                         ) + orderedOptions[cat]?.let { opts ->
-                            opts.map { "§7 - §a" + it.name }
+                            opts.map { "§r - §a" + it.name }
                         }.orEmpty()
                     }
 
