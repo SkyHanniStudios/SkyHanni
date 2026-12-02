@@ -35,6 +35,8 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
     private var lastListHeight = 0
 
     override fun onChromeDrawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        // guiClosed only clears the cache once the viewer has not been visible for a while
+        ChangelogViewer.openTime = SimpleTimeMark.now()
         val ready = ChangelogViewer.cache.containsKeys(ChangelogViewer.startVersion, ChangelogViewer.endVersion)
         if (ready && !cacheWasReady) {
             cacheWasReady = true
@@ -76,8 +78,6 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
     }
 
     override fun buildContent(): Renderable {
-        ChangelogViewer.openTime = SimpleTimeMark.now()
-
         val versionLabel = Renderable.drawInsideDarkRect(
             Renderable.text("§9${ChangelogViewer.startVersion} §e➜ §9${ChangelogViewer.endVersion}"),
             horizontalAlign = RenderUtils.HorizontalAlignment.LEFT,
