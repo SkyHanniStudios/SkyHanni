@@ -29,6 +29,7 @@ import at.hannibal2.skyhanni.features.event.yearoftheseal.BeachBallTracker
 import at.hannibal2.skyhanni.features.fame.UpgradeReminder.CommunityShopUpgrade
 import at.hannibal2.skyhanni.features.fishing.tracker.FishingProfitTracker
 import at.hannibal2.skyhanni.features.fishing.tracker.SeaCreatureTracker
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.features.foraging.ForagingTrackerLegacy
 import at.hannibal2.skyhanni.features.garden.CropAccessory
@@ -965,7 +966,7 @@ class ProfileSpecificStorage(
         var kuudraTiersDone: MutableList<String> = mutableListOf()
 
         @Expose
-        var trophyFishes: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+        var trophyFishes: MutableMap<TrophyFish, MutableMap<TrophyRarity, Int>> = mutableMapOf()
 
         @Expose
         var reputation: MutableMap<FactionType, Int> = mutableMapOf()

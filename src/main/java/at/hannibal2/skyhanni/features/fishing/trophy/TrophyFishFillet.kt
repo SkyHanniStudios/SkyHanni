@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getFilletValue
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
@@ -27,19 +26,14 @@ object TrophyFishFillet {
         if (!isEnabled()) return
         if (InventoryUtils.openInventoryName().contains("Sack")) return
 
-        val internalName = event.itemStack.getInternalName().asString()
-        val trophyFishName = internalName.substringBeforeLast("_")
-            .replace("_", "").lowercase()
-        val trophyRarityName = internalName.substringAfterLast("_")
-
-        val info = TrophyFishManager.getInfo(trophyFishName) ?: return
-        val rarity = TrophyRarity.getByName(trophyRarityName) ?: return
+        val internalName = event.itemStack.getInternalName()
+        val (trophyFish, trophyRarity) = TrophyFish.getRarityPairOrNull(internalName) ?: return
+        val baseFilletValue = trophyFish.fillets[trophyRarity] ?: return
 
         val multiplier = if (GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld()) event.itemStack.count else 1
-        val filletValue = info.getFilletValue(rarity) * multiplier
+        val filletPrice = multiplier * baseFilletValue * MAGMA_FISH.getPrice()
 
-        val filletPrice = filletValue * MAGMA_FISH.getPrice()
-        event.toolTip.add("§7Fillet: §8${filletValue.addSeparators()} Magmafish §7(§6${filletPrice.shortFormat()}§7)")
+        event.toolTip.add("§7Fillet: §8${baseFilletValue.addSeparators()} Magmafish §7(§6${filletPrice.shortFormat()}§7)")
     }
 
     @HandleEvent

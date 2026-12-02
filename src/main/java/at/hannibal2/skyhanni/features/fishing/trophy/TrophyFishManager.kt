@@ -2,6 +2,8 @@ package at.hannibal2.skyhanni.features.fishing.trophy
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.ConfigManager
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator.ConfigFixEvent
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.TrophyFishInfo
 import at.hannibal2.skyhanni.data.jsonobjects.repo.TrophyFishJson
@@ -20,6 +22,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.defaultStyleConstructor
 import at.hannibal2.skyhanni.utils.compat.setHoverShowText
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import com.google.gson.JsonObject
 import net.minecraft.network.chat.Style
 
 @SkyHanniModule
@@ -79,6 +82,31 @@ object TrophyFishManager {
         get() = ProfileStorageData.profileSpecific?.crimsonIsle?.trophyFishes
 
     private var loadedPV = false
+
+    @HandleEvent
+    fun onConfigFix(event: ConfigFixEvent) {
+        val storageBase = "#profile.crimsonIsle"
+        event.move(150, "$storageBase.trophyFishes", "$storageBase.trophyFish")
+        event.transform(150, "$storageBase.trophyFish") { element ->
+            JsonObject().apply {
+                element.asJsonObject.entrySet().forEach { (oldDisplayName, trophyRarityMap) ->
+                    @Suppress("DEPRECATION")
+                    val resolvedFish: TrophyFish = TrophyFish.getByCustomDisplayNameOrNull(oldDisplayName) ?: run {
+                        ErrorManager.crashInDevEnv("Fish not found for \"$oldDisplayName\"")
+                        return@forEach
+                    }
+
+                    val parsedMap = runCatching {
+                        ConfigManager.gson.toJsonTree(trophyRarityMap)
+                    }.onFailure { error ->
+                        ErrorManager.crashInDevEnv("Could not parse trophy rarity map:\n$error\n\n$trophyRarityMap")
+                    }.getOrNull() ?: return@forEach
+
+                    this.add(resolvedFish.name, parsedMap)
+                }
+            }
+        }
+    }
 
     @HandleEvent
     fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
