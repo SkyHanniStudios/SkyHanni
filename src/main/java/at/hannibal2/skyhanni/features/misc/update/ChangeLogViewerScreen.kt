@@ -66,6 +66,9 @@ class ChangeLogViewerScreen : SkyHanniBaseScreen() {
         val height = 4 * this.height / 5
         val xTranslate = this.width / 10
         val yTranslate = this.height / 10
+        // Ends the list 2 px before the right and bottom edge of the background rect
+        val listWidth = width - 4
+        val listHeight = height - 9
 
         drawDefaultBackground(mouseX, mouseY, partialTicks)
         DrawContextUtils.translate(xTranslate - 2.0, yTranslate - 2.0)
@@ -101,11 +104,11 @@ class ChangeLogViewerScreen : SkyHanniBaseScreen() {
                             true,
                         ) // If startVersion == endVersion
                         ).descendingMap()
-                    scrollList = makeScrollList(changelogList, width, height)
+                    scrollList = makeScrollList(changelogList, listWidth, listHeight)
                     ChangelogViewer.shouldMakeNewList = false
                 }
                 scrollList
-            }.renderXYAligned(0, 0, width, height)
+            }.renderXYAligned(0, 5, listWidth, listHeight)
             DrawContextUtils.translate(0f, -5f)
             val topOfGui = -buttonPanel.height - 5
             DrawContextUtils.translate(0f, topOfGui.toFloat())
