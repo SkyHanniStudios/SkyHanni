@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.OwnInventoryArmorUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.EntityClickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.features.misc.effects.NonGodPotEffectDisplay
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -84,7 +84,7 @@ object GummyWarning {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityClick(event: EntityClickEvent) {
         if (!isEnabled()) return
-        if (event.action != ATTACK) return
+        if (event.action != EntityClickEvent.ActionType.ATTACK) return
         if (!holdingSlayerWeapon) return
 
         if (!hasHabanero && !inSmolderingArea) return

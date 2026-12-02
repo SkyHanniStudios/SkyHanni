@@ -326,7 +326,7 @@ object HoppityEggsManager {
                 actionName = actionName,
                 action = action,
             )
-        } else ChatUtils.notifyOrDisable(message, unclaimedEggsConfig::warningsEnabled)
+        } else ChatUtils.chat(message, replaceSameMessage = true)
         TitleManager.sendTitle("§e$amount Hoppity Eggs!")
         SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
     }

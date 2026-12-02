@@ -23,7 +23,7 @@ open class IconConfig(
     @ConfigOption(
         name = "Pet Icon",
         desc = "Show an icon of your current pet.\n" +
-            "§cRequired for any options below to work§r.",
+            "§cRequired for any options below to work§7.",
     )
     @ConfigEditorBoolean
     @ConfigOrder(10)

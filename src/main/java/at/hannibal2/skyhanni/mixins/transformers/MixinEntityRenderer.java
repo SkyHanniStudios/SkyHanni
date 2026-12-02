@@ -73,8 +73,8 @@ public abstract class MixinEntityRenderer {
         index = 3
     )
     private Component modifyRenderLabelIfPresentArgs(Component text) {
-        if (SkyBlockUtils.isInSkyBlock() && EntityRenderDispatcherHookKt.getEntity() instanceof Entity entity) {
-            return EntityData.getHealthDisplay(entity, text);
+        if (SkyBlockUtils.isInSkyBlock()) {
+            return EntityData.getHealthDisplay(text);
         }
         return text;
     }

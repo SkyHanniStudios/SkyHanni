@@ -2,8 +2,8 @@ package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
-import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
+import at.hannibal2.skyhanni.events.entity.EntityTransparencyActiveEvent
+import at.hannibal2.skyhanni.events.entity.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.features.fishing.SeaCreatureDetectionApi.seaCreature
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
@@ -14,12 +14,12 @@ object CommonSeaCreatureHider {
     private val config get() = SkyHanniMod.feature.fishing.commonSeaCreatureHider
 
     @HandleEvent
-    private fun onEntityTransparencyFeatureActive(event: EntityTransparencyFeatureActiveEvent) {
+    fun onEntityTransparencyActive(event: EntityTransparencyActiveEvent) {
         event.setActive(isEnabled())
     }
 
     @HandleEvent
-    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
+    fun onEntityTransparency(event: EntityTransparencyTickEvent<LivingEntity>) {
         if (!isEnabled()) return
 
         val entity = event.entity
