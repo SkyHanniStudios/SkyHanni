@@ -349,12 +349,6 @@ object FishingApi {
 
     private fun getAllowedBlocks() = if (holdingLavaRod) lavaBlocks else waterBlocks
 
-    fun getFilletPerTrophy(internalName: NeuInternalName): Int {
-        val info = TrophyFishManager.getInfo(internalName)
-        val trophyFish = TrophyFish.getByInternalNameOrNull(internalName)
-        return info?.getFilletValue(rarity) ?: 0
-    }
-
     fun isFishing(checkRodInHand: Boolean = true) =
         (IsFishingDetection.isFishing || (checkRodInHand && holdingRod)) && !DungeonApi.inDungeon()
 

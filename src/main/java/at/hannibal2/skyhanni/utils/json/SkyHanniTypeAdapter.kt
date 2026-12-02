@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardTypeAdapter
+import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelApiTrophyFish
 import at.hannibal2.skyhanni.data.jsonobjects.other.NbtBoolean
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NEURaritySpecificPetNums
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuPetNums
@@ -96,6 +97,7 @@ enum class SkyHanniTypeAdapter(
     NBT_BOOLEAN(NbtBoolean::class.java),
     VEC(LorenzVec::class.java),
     TROPHY_RARITY(TrophyRarity::class.java),
+    HYPIXEL_TROPHY_FISH(HypixelApiTrophyFish::class.java),
     NEU_RECIPE_COMPONENT(NeuRecipeComponent::class.java),
     NEU_ABSTRACT_RECIPE(
         NeuAbstractRecipe::class.java,

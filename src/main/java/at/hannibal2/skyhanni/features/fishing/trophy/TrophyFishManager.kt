@@ -78,7 +78,7 @@ object TrophyFishManager {
         TrophyFishDisplay.update()
     }
 
-    val fish: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>>?
+    val fish: MutableMap<TrophyFish, MutableMap<TrophyRarity, Int>>?
         get() = ProfileStorageData.profileSpecific?.crimsonIsle?.trophyFishes
 
     private var loadedPV = false

@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.TrophyFishJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.LorenzRarity
@@ -17,22 +18,22 @@ import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 enum class TrophyFish(
     val displayName: String,
     val rarity: LorenzRarity,
-    internalNameBaseOverride: String? = null,
+    private val hypixelApiName: String? = null,
     private vararg val oldNames: String,
 ) {
     BLOBFISH("Blobfish", COMMON),
     GUSHER("Gusher", COMMON),
-    OBFUSCATED_1("Obfuscated-1", COMMON, oldNames = arrayOf("obfuscatedfish1")),
+    OBFUSCATED_1("Obfuscated-1", COMMON, hypixelApiName = "obfuscated_fish_1", oldNames = arrayOf("obfuscatedfish1")),
     STEAMING_HOT_FLOUNDER("Steaming-Hot Flounder", COMMON),
     SULPHUR_SKITTER("Sulphur Skitter", COMMON),
 
     FLYFISH("Flyfish", UNCOMMON),
-    OBFUSCATED_2("Obfuscated-2", UNCOMMON, oldNames = arrayOf("obfuscatedfish2")),
+    OBFUSCATED_2("Obfuscated-2", UNCOMMON, hypixelApiName = "obfuscated_fish_2", oldNames = arrayOf("obfuscatedfish2")),
     SLUGFISH("Slugfish", UNCOMMON),
 
-    LAVAHORSE("Lavahorse", RARE),
+    LAVA_HORSE("Lavahorse", RARE, oldNames = arrayOf("lavahorse")),
     MANA_RAY("Mana Ray", RARE),
-    OBFUSCATED_3("Obfuscated-3", RARE, oldNames = arrayOf("obfuscatedfish3")),
+    OBFUSCATED_3("Obfuscated-3", RARE, hypixelApiName = "obfuscated_fish_3", oldNames = arrayOf("obfuscatedfish3")),
     VANILLE("Vanille", RARE),
     VOLCANIC_STONEFISH("Volcanic Stonefish", RARE),
 
@@ -44,16 +45,22 @@ enum class TrophyFish(
     GOLDEN_FISH("Golden Fish", LEGENDARY),
     ;
 
+    val apiName: String get() = hypixelApiName ?: this.name.lowercase()
+
     private val internalNameBase by lazy {
-        internalNameBaseOverride ?: this.name
+        hypixelApiName?.uppercase() ?: this.name
     }
 
-    val internalNames: Map<NeuInternalName, TrophyRarity> by lazy {
+    private val internalNames: Map<NeuInternalName, TrophyRarity> by lazy {
         TrophyRarity.entries.associateBy { "${internalNameBase}_${it.name}".toInternalName() }
     }
 
-    private val _fillets: MutableMap<TrophyRarity, Int> = enumMapOf()
-    val fillets get() = _fillets.toMap()
+    fun getInternalNameOrNull(rarity: TrophyRarity): NeuInternalName? = internalNames.entries.firstNotNullOfOrNull {
+        if (it.value == rarity) it.key
+        else null
+    }
+
+    private val fillets: MutableMap<TrophyRarity, Int> = enumMapOf()
 
     var description: String? = null
         private set
@@ -85,6 +92,10 @@ enum class TrophyFish(
             it to resolvedRarity
         }
 
+        fun getFilletPerTrophy(internalName: NeuInternalName): Int = getRarityPairOrNull(internalName)?.let { (fish, rarity) ->
+            fish.fillets[rarity]
+        } ?: 0
+
         @HandleEvent
         fun onRepoReload(event: RepositoryReloadEvent) = repoReloadSettings.launch {
             event.getConstantAsync<TrophyFishJson>("TrophyFish").trophyFish.forEach { (nameString, info) ->
@@ -92,7 +103,7 @@ enum class TrophyFish(
                     it.description = info.description
                     it.rate = info.rate
                     info.fillet.forEach { (trophyRarity, filletCount) ->
-                        it._fillets[trophyRarity] = filletCount
+                        it.fillets[trophyRarity] = filletCount
                     }
                 }
             }
