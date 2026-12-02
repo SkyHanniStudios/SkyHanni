@@ -20,6 +20,11 @@
     + Can show every biome, the current biome first, or only the current biome with a one-line summary for the rest.
     + Can hide already caught shards and the shard icons.
 
+#### Events
+
++ Added Pig Pet Warning. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6701)
+   + During Year of the Pig, warn when using a Shiny Orb without a Pig Pet equipped.
+
 #### Misc
 
 + Added Muted Narrator Warning. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6663)
@@ -40,6 +45,7 @@
 #### Chat
 
 + Added an opt-out for contributors who do not want to count toward Achievements or trigger the Discover Contributor Message. - Empa (https://github.com/hannibal002/SkyHanni/pull/6556)
++ Added click to warp to the Stonks Auction One Minute Warning. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6700)
 
 #### Fishing
 
@@ -61,6 +67,7 @@
 
 + Added an option to render Diana Burrow Waypoints as block outlines with an adjustable width. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6460)
 + Added customizable colors for Diana Burrow Waypoints and the Line To Next Burrow, separately for Start, Mob and Treasure Burrows. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6460)
++ Added click to disable to the Hoppity Eggs Warn When Unclaimed message. - zumbiepig (https://github.com/SkyHanniStudios/SkyHanni/pull/5912)
 
 #### Combat
 
@@ -73,6 +80,7 @@
 + Added a way for Contributors to opt out of the chat message other players get on first seeing a Contributor. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6581)
 + Improved `/shcalc` to support the 'x' symbol for multiplication. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6603)
 + Added fox sounds to Chat Sound Responses. - Empa (https://github.com/SkyHanniStudios/SkyHanni/pull/6640)
++ Made config descriptions more color-consistent. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6690)
 
 ### Fixes
 
@@ -89,6 +97,8 @@
 + Fixed Slayer features (Time to Kill, Line to Tarantula Boss) not detecting your own Slayer boss. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6637)
    + This fix may not work for the Vampire Slayer due to apparent inconsistencies in the Rift.
 + Fixed Vampire Slayer features not detecting the boss after a Hypixel change. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6593)
++ Fixed coins from claiming sold auctions being counted as mob kill coins in trackers like Slayer Profit Tracker and Ghost Tracker. - akinsoft (https://github.com/SkyHanniStudios/SkyHanni/pull/6683)
++ Fixed Ghost Tracker not tracking ghost drops. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6695)
 
 #### Events
 
@@ -108,6 +118,7 @@
 + Fixed Old SkyBlock Menu Fishing Bag using the old command /fishingbag, changing it to use /baitsack. - Shana (https://github.com/hannibal002/SkyHanni/pull/6597)
 + Fixed catches without a chat message not contributing towards the catch count in the Fishing Profit Tracker. - SuperClash (https://github.com/SkyHanniStudios/SkyHanni/pull/6599)
 + Fixed Sea Creature Lootshare Sphere flickering above 20 FPS. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6689)
++ Fixed catches not counting in the Fishing Profit Tracker when reeling in and casting again too quickly. - SuperClash (https://github.com/SkyHanniStudios/SkyHanni/pull/6624)
 
 #### Inventory
 
@@ -122,10 +133,14 @@
    + Mainly fixes the Sack Item Display, other displays may be affected as well.
 + Fixed item rendering for custom Hypixel item models. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6650)
 + Fixed Personal Compactor Overlay not showing Personal Deletor items past the 12th slot after Hypixel increased the maximum number of items. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6634)
++ Fixed being kicked from the server when clicking an item in a SkyHanni display to search it in the Bazaar or view its recipe. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6715)
++ Fixed Magical Power Display not working in the new Accessory Bag. - MonkeyTFS (https://github.com/SkyHanniStudios/SkyHanni/pull/6705)
++ Fixed some items not respecting price source in Estimated Item Value. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6477)
 
 #### Farming
 
 + Fixed the Kernel donation message from Feast Chef Ted not being hidden. - Shana (https://github.com/hannibal002/SkyHanni/pull/6546)
++ Fixed a typo in the Custom Angles config. - meeeeeooooow (https://github.com/SkyHanniStudios/SkyHanni/pull/6698)
 
 #### Command
 
@@ -159,11 +174,12 @@
 + Fixed Muted Narrator Warning showing when the narrator is off. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6693)
 + Fixed saving the config causing lag spikes. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6688)
    + This happened every minute.
++ Fixed Fix Colored Particles making God Potion particles a single color instead of random colors. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6553)
++ Fixed Stonks Auction Timer not showing your bid until you hovered over the Stonks Auction item. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6699)
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
 + Renamed most variables of RepoPatternGroup. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6527)
-
 + Added a Copy Sack Items feature that copies Sack contents to the clipboard. - jani (https://github.com/SkyHanniStudios/SkyHanni/pull/6609)
 + Added a Reviews section to CONTRIBUTING.md that explains who reviews pull requests and which approvals count. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6607)
 + Corrected grammar in CONTRIBUTING.md and spelling in test text. - IGrindDiana77 (https://github.com/SkyHanniStudios/SkyHanni/pull/6568)
@@ -206,6 +222,12 @@
 + Bumped Gradle to 9.9.1. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6686)
 + Merged annotation-processors package into buildSrc. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6686)
 + Removed Position.renderStrings and Position.renderString0. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6664)
++ Added Primary Function names for all entity events. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6639)
++ Added SkyHanniEntityEvent and SkyHanniLivingEntityEvent interfaces. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6639)
++ Changed the Fabric Loom plugin to the modern variant instead of the remap variant. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6702)
++ Standardized Entity events to use new interfaces. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6639)
+   + In practice this means that any Entity event should now have a real Entity linked to it.
++ Updated Stonecutter to 0.10. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6702)
 
 ### Removed Features
 

@@ -149,7 +149,10 @@ enum class SkyHanniTypeAdapters(
     ),
     RARITY(
         LorenzRarity::class.java,
-        SimpleStringTypeAdapter.forEnum<LorenzRarity>(),
+        SimpleStringTypeAdapter(
+            serializer = { name },
+            deserializer = { LorenzRarity.getByNameOrError(replace(" ", "_")) },
+        ),
     ),
     ISLAND_TYPE(
         IslandType::class.java,
