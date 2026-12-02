@@ -26,7 +26,7 @@ class JacobFarmingContestConfig {
     @Expose
     @ConfigOption(
         name = "Open On Elite",
-        desc = "Open the contest on §eeliteskyblock.com§r when pressing this key in Jacob's menu or the calendar."
+        desc = "Open the contest on §eeliteskyblock.com§7 when pressing this key in Jacob's menu or the calendar."
     )
     @ConfigEditorKeyMapping
     var openOnElite = InputConstants.UNKNOWN

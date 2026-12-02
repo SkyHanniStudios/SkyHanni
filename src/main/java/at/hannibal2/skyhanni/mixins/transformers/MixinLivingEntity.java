@@ -1,8 +1,9 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.events.entity.generic.EntityDeathEvent;
-import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent;
+import at.hannibal2.skyhanni.events.entity.EntityDeathEvent;
+import at.hannibal2.skyhanni.events.entity.EntityEquipmentChangeEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +22,6 @@ public abstract class MixinLivingEntity {
 
     @Inject(method = "setItemSlot", at = @At("TAIL"))
     public void setItemStack(EquipmentSlot equipment, ItemStack itemStack, CallbackInfo ci) {
-        new EntityEquipmentUpdateEvent<>((LivingEntity) (Object) this, equipment, itemStack).post();
+        new EntityEquipmentChangeEvent<>((Entity) (Object) this, equipment.getId(), itemStack).post();
     }
 }

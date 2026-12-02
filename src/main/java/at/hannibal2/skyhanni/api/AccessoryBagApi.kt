@@ -14,11 +14,12 @@ object AccessoryBagApi {
 
     /**
      * REGEX-TEST: Accessory Bag
-     * REGEX-TEST: (1/6) Accessory Bag
+     * REGEX-TEST: Accessory Bag (1/2)
+     * REGEX-TEST: Accessory Bag (909/394294)
      */
     private val inventoryNamePattern by patternGroup.pattern(
         "inventory.name",
-        "(?:\\(\\d+\\/\\d+\\) )?Accessory Bag",
+        "Accessory Bag(?: \\(\\d+\\/\\d+\\))?",
     )
 
     fun isAccessoryBag(inventoryName: String): Boolean = inventoryNamePattern.matches(inventoryName)

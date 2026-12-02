@@ -1,6 +1,6 @@
-package at.hannibal2.skyhanni.events.entity.generic
+package at.hannibal2.skyhanni.events.entity
 
-import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
+import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
 import at.hannibal2.skyhanni.utils.LorenzVec
 import net.minecraft.world.entity.LivingEntity
 
@@ -11,10 +11,9 @@ import net.minecraft.world.entity.LivingEntity
  * @param newLocation Entity's current location as the event is being fired.
  * @param distance Amount of distance the entity moved between oldLocation and newLocation.
  */
-@PrimaryFunction("onEntityMove")
 class EntityMoveEvent<T : LivingEntity>(
-    entity: T,
+    val entity: T,
     val oldLocation: LorenzVec,
     val newLocation: LorenzVec,
     val distance: Double,
-) : SkyHanniLivingEntityEvent<T>(entity)
+) : GenericSkyHanniEvent<T>(entity.javaClass)

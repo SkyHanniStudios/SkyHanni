@@ -179,23 +179,24 @@ object CityProjectFeatures {
 
     private fun materialRow(internalName: NeuInternalName, amount: Long): Renderable {
         val stack = internalName.getItemStack()
+        val name = internalName.repoItemName
         val price = internalName.getPrice() * amount
 
         return Renderable.horizontal {
             addString(" §7- ")
             addItemStack(stack)
-            add(materialLink(internalName, amount))
+            add(materialLink(name, amount))
             addString(" §7(§6${price.shortFormat()}§7)")
         }
     }
 
-    private fun materialLink(item: NeuInternalName, amount: Long): Renderable = Renderable.optionalLink(
-        "${item.repoItemName} §ex${amount.addSeparators()}",
+    private fun materialLink(name: String, amount: Long): Renderable = Renderable.optionalLink(
+        "$name §ex${amount.addSeparators()}",
         {
             if (MinecraftCompat.screen is SignEditScreen) {
                 SignUtils.setTextIntoSign("$amount")
             } else {
-                BazaarApi.searchForBazaarItemOrRecipe(item, amount)
+                BazaarApi.searchForBazaarItemOrRecipe(name, amount)
             }
         },
     ) { inInventory }
