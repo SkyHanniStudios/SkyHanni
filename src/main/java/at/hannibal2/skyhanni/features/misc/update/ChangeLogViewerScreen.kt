@@ -102,6 +102,7 @@ class ChangeLogViewerScreen : SkyHanniBaseScreen() {
                         ) // If startVersion == endVersion
                         ).descendingMap()
                     scrollList = makeScrollList(changelogList, width, height)
+                    ChangelogViewer.shouldMakeNewList = false
                 }
                 scrollList
             }.renderXYAligned(0, 0, width, height)

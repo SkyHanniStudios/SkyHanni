@@ -115,6 +115,7 @@ object ChangelogViewer {
                     }
             }
         }
+        shouldMakeNewList = true
     }
 
     private fun formatChangelog(body: String): Map<String, List<String>> =
