@@ -30,7 +30,6 @@ import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.reflect.KMutableProperty0
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("TooManyFunctions", "unused", "MemberVisibilityCanBePrivate")
 internal object RenderableUtils {
