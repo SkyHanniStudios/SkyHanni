@@ -6,10 +6,13 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import at.hannibal2.skyhanni.utils.system.LazyVar
+import com.mojang.blaze3d.platform.InputConstants
 
 @SkyHanniModule
 object DungeonSpiritLeapOverlay {
@@ -32,16 +35,22 @@ object DungeonSpiritLeapOverlay {
     private fun onKeyPress(event: KeyDownEvent) {
         if (!isEnabled() || !config.spiritLeapKeybindConfig.enableKeybind) return
         val screen = MinecraftCompat.screen as? DungeonSpiritLeapScreen ?: return
-        screen.leap(spiritLeapKeybinds.indexOf(event.keyCode))
+        screen.leap(spiritLeapKeybinds.indexOf(event.key))
     }
 
-    internal val spiritLeapKeybinds
-        get() = intArrayOf(
-            config.spiritLeapKeybindConfig.keybindOption1,
-            config.spiritLeapKeybindConfig.keybindOption2,
-            config.spiritLeapKeybindConfig.keybindOption3,
-            config.spiritLeapKeybindConfig.keybindOption4,
-        )
+    private fun getSpiritLeapKeybinds() = with(config.spiritLeapKeybindConfig) {
+        listOf(keybindOption1, keybindOption2, keybindOption3, keybindOption4)
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onAnyToggled(config.spiritLeapKeybindConfig) {
+            spiritLeapKeybinds = getSpiritLeapKeybinds()
+        }
+    }
+
+    internal var spiritLeapKeybinds: List<InputConstants.Key> by LazyVar(::getSpiritLeapKeybinds)
+        private set
 
     internal fun leapToPlayer(player: PlayerStackInfo) {
         val playerInfo = player.playerInfo ?: return

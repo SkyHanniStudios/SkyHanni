@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import com.mojang.blaze3d.platform.InputConstants
 
 object SkyHanniScreenTheme {
 
@@ -45,7 +46,7 @@ object SkyHanniScreenTheme {
         height: Int,
         scrollValue: ScrollValue,
         velocity: Double = 2.0,
-        button: Int? = null,
+        button: InputConstants.Key? = null,
         bypassChecks: Boolean = false,
         horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
     ): Renderable = Renderable.scrollList(

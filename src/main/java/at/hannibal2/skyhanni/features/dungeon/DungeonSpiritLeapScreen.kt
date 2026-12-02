@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.utils.AbstractCustomMenuScreen
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.InventoryUtils.getUpperItems
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -44,8 +44,8 @@ class DungeonSpiritLeapScreen(menu: ChestMenu, title: Component) : AbstractCusto
     override fun onDrawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
         players = readPlayers()
         val display = buildDisplay(players)
-        Position((width - display.width) / 2, (height - display.height) / 2)
-            .renderRenderable(display, posLabel = "Spirit Leap Overlay", addToGuiManager = false)
+        val renderPosition = Position((width - display.width) / 2, (height - display.height) / 2)
+        renderPosition.renderRenderable(display, posLabel = "Spirit Leap Overlay", addToGuiManager = false)
     }
 
     fun leap(index: Int) {
@@ -53,7 +53,7 @@ class DungeonSpiritLeapScreen(menu: ChestMenu, title: Component) : AbstractCusto
     }
 
     private fun readPlayers(): List<PlayerStackInfo> = buildList {
-        for ((slot, stack) in getMenu().getUpperItems()) {
+        for ((slot, stack) in menu.getUpperItems()) {
             if (stack.getLore().isEmpty()) continue
             val name = stack.hoverName.formattedTextCompatLeadingWhiteLessResets().cleanPlayerName()
             add(PlayerStackInfo(DungeonApi.getPlayerInfo(name), stack, slot.index))
@@ -125,7 +125,7 @@ class DungeonSpiritLeapScreen(menu: ChestMenu, title: Component) : AbstractCusto
         if (!showHint) return Renderable.placeholder(width = 10, height = (12 * scaleFactor).toInt())
         return Renderable.drawInsideRoundedRectOutline(
             Renderable.text(
-                KeyboardManager.getKeyName(keybinds[index]),
+                keybinds[index].fullDisplayName,
                 scaleFactor * 0.9 + 0.7,
                 verticalAlign = VerticalAlignment.CENTER,
             ),
