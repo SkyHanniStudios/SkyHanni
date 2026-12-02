@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.PlayerUtils
@@ -24,10 +25,10 @@ import kotlin.time.Duration.Companion.seconds
 object DungeonCreationCooldown {
     private val config get() = SkyHanniMod.feature.dungeon.creationCooldown
 
-    /**
-     * @regexTest §r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§aThe Catacombs§r§e, §r§eFloor I§r§e!
-     * @regexTest §r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§c§lMM§r§c The Catacombs§r§e, §r§eFloor I§r§e!
-     */
+    @RegexTest(
+        "§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§aThe Catacombs§r§e, §r§eFloor I§r§e!",
+        "§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§c§lMM§r§c The Catacombs§r§e, §r§eFloor I§r§e!",
+    )
     private val join by RepoPattern.group("dungeon.join").pattern(
         "dungeon.join",
         ".*\n§r(?<player>.*)§r§f §r§eentered §r(?:.*)?The Catacombs§r§e,.*\n.*",

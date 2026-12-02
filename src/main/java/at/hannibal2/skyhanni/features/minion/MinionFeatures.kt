@@ -26,6 +26,7 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.player.ClickAction
 import at.hannibal2.skyhanni.events.player.PlayerInteractionEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -81,42 +82,34 @@ object MinionFeatures {
 
     private val patternGroup = RepoPattern.group("minion")
 
-    /**
-     * @regexTest You have upgraded your Minion to Tier V
-     */
+    @RegexTest("You have upgraded your Minion to Tier V")
     private val minionUpgradePattern by patternGroup.pattern(
         "chat.upgrade-colorless",
         "You have upgraded your Minion to Tier (?<tier>.*)",
     )
 
-    /**
-     * @regexTest You received 3,520,690 coins!
-     */
+    @RegexTest("You received 3,520,690 coins!")
     private val minionCoinPattern by patternGroup.pattern(
         "chat.coin-colorless",
         "You received (?<coins>[,\\d.]+) coins!",
     )
 
-    /**
-     * @regexTest You picked up a minion!
-     */
+    @RegexTest("You picked up a minion!")
     private val minionPickupPattern by patternGroup.pattern(
         "chat.pickup",
         "You picked up a minion!",
     )
 
-    /**
-     * @regexTest You placed a minion!
-     */
+    @RegexTest("You placed a minion!")
     private val minionPlacePattern by patternGroup.pattern(
         "chat.place",
         "You placed a minion!",
     )
 
-    /**
-     * @regexTest Redstone Minion IV
-     * @regexTest Chicken Minion XI
-     */
+    @RegexTest(
+        "Redstone Minion IV",
+        "Chicken Minion XI",
+    )
     private val minionTitlePattern by patternGroup.pattern(
         "title",
         "Minion [^➜]",
@@ -126,9 +119,7 @@ object MinionFeatures {
         "^Collect All$",
     )
 
-    /**
-     * @regexTest You applied the eyedrops on the minion and ran out!
-     */
+    @RegexTest("You applied the eyedrops on the minion and ran out!")
     val eyedropsRanOutPattern by patternGroup.pattern(
         "eyedrops.ranout",
         "You applied the eyedrops on the minion and ran out!",

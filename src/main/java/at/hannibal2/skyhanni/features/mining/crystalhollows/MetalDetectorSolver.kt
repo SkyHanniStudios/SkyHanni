@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -45,19 +46,17 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object MetalDetectorSolver {
 
-    /**
-     * @regexTest §7§65,453/5,078❤     §a927§a❈ Defense     §3§lTREASURE: §b79.2m§r
-     */
+    @RegexTest("§7§65,453/5,078❤     §a927§a❈ Defense     §3§lTREASURE: §b79.2m§r")
     private val metalDetectorDistancePattern by RepoPattern.pattern(
         "mining.crystalnucleus.metaldetector.treasure",
         ".*§3§lTREASURE: §b(?<distance>.*)m",
     )
 
-    /**
-     * @regexTest §aYou found §r§a☘ Flawed Jade Gemstone §r§8x4 §r§awith your §r§cMetal Detector§r§a!
-     * @regexTest §aYou found §r§dGemstone Powder §r§8x147 §r§awith your §r§cMetal Detector§r§a!
-     * @regexTest §aYou found §r§cScavenged Diamond Axe §r§awith your §r§cMetal Detector§r§a!
-     */
+    @RegexTest(
+        "§aYou found §r§a☘ Flawed Jade Gemstone §r§8x4 §r§awith your §r§cMetal Detector§r§a!",
+        "§aYou found §r§dGemstone Powder §r§8x147 §r§awith your §r§cMetal Detector§r§a!",
+        "§aYou found §r§cScavenged Diamond Axe §r§awith your §r§cMetal Detector§r§a!",
+    )
     private val treasureFoundPattern by RepoPattern.pattern(
         "mining.crystalnucleus.metaldetector.treasurefound",
         "§aYou found .*with your §r§cMetal Detector§r§a!",

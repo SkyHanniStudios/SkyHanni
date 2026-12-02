@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.IslandLeaveEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -31,9 +32,7 @@ object MotesSession {
 
     private val patternGroup = RepoPattern.group("rift.everywhere.motes")
 
-    /**
-     * @regexTestWrapped " Lifetime Motes: 593,922"
-     */
+    @RegexTest(" Lifetime Motes: 593,922")
     private val lifetimeMotesPattern by patternGroup.pattern(
         "lifetime-nocolor",
         "\\s+Lifetime Motes: (?<motes>[\\d,.]+)",

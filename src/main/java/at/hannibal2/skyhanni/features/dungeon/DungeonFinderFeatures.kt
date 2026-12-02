@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi.DungeonClass
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -36,18 +37,16 @@ object DungeonFinderFeatures {
     //  Repo group and patterns
     private val patternGroup = RepoPattern.group("dungeon.finder.new")
 
-    /**
-     * @regexTest Note: 3m comp carry
-     */
+    @RegexTest("Note: 3m comp carry")
     private val pricePattern by patternGroup.pattern(
         "price",
         "(?i).*(?:[0-9]{2,3}K|[0-9]{1,3}M|[0-9]+\\.[0-9]M|[0-9] ?MIL).*",
     )
 
-    /**
-     * @regexTest Note: 3m comp carry
-     * @regexTest Note: 250k comp carry
-     */
+    @RegexTest(
+        "Note: 3m comp carry",
+        "Note: 250k comp carry",
+    )
     private val carryPattern by patternGroup.pattern(
         "carry",
         "(?i).*(?:CARRY|CARY|CARRIES|CARIES|COMP|TO CATA [0-9]{2}).*",
@@ -57,47 +56,41 @@ object DungeonFinderFeatures {
         "(?i).*(?:PERM|VC|DISCORD).*",
     )
 
-    /**
-     * @regexTestWrapped " 4sn_: Archer (29)"
-     * @regexTestWrapped " kaydo_odyak: Berserk (26)"
-     * @regexTestWrapped " ItsKind: Berserk (38)"
-     * @regexTestWrapped " sphxia: Tank (36)"
-     * @regexTestWrapped " Skept1x: Mage (35)"
-     * @regexTestWrapped " Mewlius: Archer (41)"
-     */
+    @RegexTest(
+        " 4sn_: Archer (29)",
+        " kaydo_odyak: Berserk (26)",
+        " ItsKind: Berserk (38)",
+        " sphxia: Tank (36)",
+        " Skept1x: Mage (35)",
+        " Mewlius: Archer (41)",
+    )
     private val memberPattern by patternGroup.pattern(
         "member.colorless",
         " (?<playerName>.*): (?<className>.*?) \\(.*?(?<level>\\d+).*?\\)",
     )
 
-    /**
-     * @regexTest Requires a Class at Level 25!
-     */
+    @RegexTest("Requires a Class at Level 25!")
     private val ineligiblePattern by patternGroup.pattern(
         "ineligible",
         "Requires .*$|You don't meet the requirement!|Complete previous floor first!$",
     )
 
-    /**
-     * @regexTest Note: s+ clear first
-     */
+    @RegexTest("Note: s+ clear first")
     private val notePattern by patternGroup.pattern(
         "note",
         "Note: (?<note>.*)",
     )
 
-    /**
-     * @regexTest The Catacombs
-     * @regexTest MM The Catacombs
-     */
+    @RegexTest(
+        "The Catacombs",
+        "MM The Catacombs",
+    )
     private val floorTypePattern by patternGroup.pattern(
         "floor.type",
         "The Catacombs.*|.*MM The Catacombs.*",
     )
 
-    /**
-     * @regexTest JohnRealNoob's Party
-     */
+    @RegexTest("JohnRealNoob's Party")
     private val checkIfPartyPattern by patternGroup.pattern(
         "check.if.party",
         ".*'s Party",
@@ -115,18 +108,16 @@ object DungeonFinderFeatures {
         "Select Floor",
     )
 
-    /**
-     * @regexTest The Catacombs - Entrance
-     */
+    @RegexTest("The Catacombs - Entrance")
     private val entranceFloorPattern by patternGroup.pattern(
         "entrance.colorless",
         ".*Entrance",
     )
 
-    /**
-     * @regexTest Floor VII
-     * @regexTest Floor: Floor VII
-     */
+    @RegexTest(
+        "Floor VII",
+        "Floor: Floor VII",
+    )
     private val floorPattern by patternGroup.pattern(
         "floor",
         "Floor:? .*",
@@ -136,34 +127,28 @@ object DungeonFinderFeatures {
         "Any",
     )
 
-    /**
-     * @regexTest Master Mode The Catacombs
-     * @regexTest MM The Catacombs
-     */
+    @RegexTest(
+        "Master Mode The Catacombs",
+        "MM The Catacombs",
+    )
     private val masterModeFloorPattern by patternGroup.pattern(
         "floor.mastermode",
         "(?:MM|.*Master Mode) The Catacombs.*",
     )
 
-    /**
-     * @regexTest Dungeon: The Catacombs
-     */
+    @RegexTest("Dungeon: The Catacombs")
     private val dungeonFloorPattern by patternGroup.pattern(
         "floor.dungeon",
         "Dungeon: .*",
     )
 
-    /**
-     * @regexTest Floor VII
-     */
+    @RegexTest("Floor VII")
     private val floorNumberPattern by patternGroup.pattern(
         "floor.number",
         ".* (?<floorNum>[IV\\d]+)",
     )
 
-    /**
-     * @regexTest Currently Selected: Mage
-     */
+    @RegexTest("Currently Selected: Mage")
     private val getDungeonClassPattern by patternGroup.pattern(
         "get.dungeon.class",
         "Currently Selected: (?<class>.*)",

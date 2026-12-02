@@ -19,6 +19,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.GardenApi.getItemStackCopy
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -79,35 +80,31 @@ object HarvestFeastManager {
     private val fetchingFeastDataMutex = Mutex()
     private val sendingFeastDataMutex = Mutex()
 
-    /**
-     * @regexTest Harvest Feast
-     * @regexTest Grand Feast
-     */
+    @RegexTest(
+        "Harvest Feast",
+        "Grand Feast",
+    )
     private val feastInventoryPattern by patternGroup.pattern(
         "main.menu",
         "(?:Harvest|(?<grand>Grand)) Feast",
     )
 
-    /**
-     * @regexTest All Crops
-     */
+    @RegexTest("All Crops")
     private val allCropsInventoryPattern by patternGroup.pattern(
         "main.allcrops",
         "All Crops",
     )
 
-    /**
-     * @regexTest Out of season until the next Feast!
-     */
+    @RegexTest("Out of season until the next Feast!")
     private val outOfSeasonPattern by patternGroup.pattern(
         "crop.outofseason",
         "Out of season until the next Feast!",
     )
 
-    /**
-     * @regexTest Will be in-season in 20h!
-     * @regexTest Will be in-season in 13m!
-     */
+    @RegexTest(
+        "Will be in-season in 20h!",
+        "Will be in-season in 13m!",
+    )
     private val willBeInSeasonPattern by patternGroup.pattern(
         "crop.willbe",
         "Will be in-season in (?<time>.+)!",

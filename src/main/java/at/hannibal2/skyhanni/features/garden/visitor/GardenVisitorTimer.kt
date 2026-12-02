@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.garden.pests.PestKillEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorArrivalEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.farming.GardenCropSpeed
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -36,10 +37,10 @@ object GardenVisitorTimer {
 
     private val config get() = VisitorApi.config.timer
 
-    /**
-     * @regexTestWrapped " Next Visitor: 11m"
-     * @regexTestWrapped " Next Visitor: Queue Full!"
-     */
+    @RegexTest(
+        " Next Visitor: 11m",
+        " Next Visitor: Queue Full!",
+    )
     private val timePattern by RepoPattern.pattern(
         "garden.visitor.timer.time.new.colorless",
         " Next Visitor: (?<info>.*)",

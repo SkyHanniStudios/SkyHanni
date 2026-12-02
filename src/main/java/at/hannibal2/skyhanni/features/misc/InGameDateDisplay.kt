@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -23,19 +24,19 @@ object InGameDateDisplay {
 
     private val patternGroup = RepoPattern.group("misc.ingametime")
 
-    /**
-     * @regexTest Spring 26th
-     * @regexTest Early Winter 1st
-     */
+    @RegexTest(
+        "Spring 26th",
+        "Early Winter 1st",
+    )
     private val monthAndDatePattern by patternGroup.pattern(
         "date",
         ".*(?:(?:Early|Late) )?(?:Winter|Spring|Summer|Autumn) [0-9]{1,2}(?:nd|rd|th|st)?.*",
     )
 
-    /**
-     * @regexTest 8:30am ☀
-     * @regexTest 11:40pm ☽
-     */
+    @RegexTest(
+        "8:30am ☀",
+        "11:40pm ☽",
+    )
     private val timeSymbolsPattern by patternGroup.pattern(
         "symbols",
         "[☀☽࿇]",

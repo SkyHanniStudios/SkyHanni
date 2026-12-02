@@ -28,6 +28,7 @@ import at.hannibal2.skyhanni.features.garden.pests.PestType
 import at.hannibal2.skyhanni.features.garden.pests.SprayType
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.features.garden.tracker.PestProfitTracker.drawDisplay
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -77,18 +78,18 @@ object PestProfitTracker : SkyHanniBucketedItemTracker<PestType, PestProfitTrack
 
     private val patternGroup = RepoPattern.group("garden.pests.tracker")
 
-    /**
-     * @regexTest §6§lRARE DROP! §9Mutant Nether Wart §8x9 §e(§e+134)
-     * @regexTest §6§lPET DROP! §r§6Slug §e(§e+78)
-     * @regexTest §r§6§lPET DROP! §r§6Slug §r§e(+140)
-     * @regexTest §6§lPET DROP! §6Slug §e(§e+145)
-     * @regexTest §6§lRARE DROP! §aWings of Harmony Vinyl §e(§e+139.5)
-     * @regexTest §6§lRARE DROP! §r§aNot Just a Pest Vinyl §r§6(Cocoaleech)
-     * @regexTest §6§lRARE DROP! §aDynaMITES Vinyl §e(§e+130)
-     * @regexFail §6§lRARE CROP! §aCane Knot §e(§e+139.5)
-     */
     // Harvest Feast drops are handled elsewhere; they're added here if determined to come from a pest.
     // This pattern intentionally does not match them.
+    @RegexTest(
+        "§6§lRARE DROP! §9Mutant Nether Wart §8x9 §e(§e+134)",
+        "§6§lPET DROP! §r§6Slug §e(§e+78)",
+        "§r§6§lPET DROP! §r§6Slug §r§e(+140)",
+        "§6§lPET DROP! §6Slug §e(§e+145)",
+        "§6§lRARE DROP! §aWings of Harmony Vinyl §e(§e+139.5)",
+        "§6§lRARE DROP! §r§aNot Just a Pest Vinyl §r§6(Cocoaleech)",
+        "§6§lRARE DROP! §aDynaMITES Vinyl §e(§e+130)",
+        fails = ["§6§lRARE CROP! §aCane Knot §e(§e+139.5)"],
+    )
     @Suppress("MaxLineLength")
     private val pestRareDropPattern by patternGroup.pattern(
         "raredrop",

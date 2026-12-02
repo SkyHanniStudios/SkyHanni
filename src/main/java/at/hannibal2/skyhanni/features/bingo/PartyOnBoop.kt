@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.Direction
 import at.hannibal2.skyhanni.data.hypixel.chat.event.PrivateMessageChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -19,9 +20,7 @@ object PartyOnBoop {
     private val config get() = SkyHanniMod.feature.misc.boopParty
     private val patternGroup = RepoPattern.group("bingo")
 
-    /**
-     * @regexTest Boop!
-     */
+    @RegexTest("Boop!")
     private val boopPattern by patternGroup.pattern(
         "boop.colorless",
         "Boop!",

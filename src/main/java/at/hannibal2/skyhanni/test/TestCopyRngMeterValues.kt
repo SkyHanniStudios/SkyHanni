@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -19,13 +20,13 @@ object TestCopyRngMeterValues {
 
     private val patternGroup = RepoPattern.group("test.dev.copyrng")
 
-    /**
-     * @regexTest Slayer XP: 20,625/7,917
-     * @regexTest Dungeon Score: 489,850/75,000
-     * @regexTest Frozen Corpse XP: 20,625/60,000
-     * @regexTest Experimental XP: 20,105/150,000
-     * @regexTest Nucleus XP: 202,105/320,000
-     */
+    @RegexTest(
+        "Slayer XP: 20,625/7,917",
+        "Dungeon Score: 489,850/75,000",
+        "Frozen Corpse XP: 20,625/60,000",
+        "Experimental XP: 20,105/150,000",
+        "Nucleus XP: 202,105/320,000",
+    )
     private val rngScorePattern by patternGroup.pattern(
         "rngscore",
         "(?:(?:Slayer|Experimental|Nucleus|Frozen Corpse) XP|Dungeon Score): [\\d,.kM]+/(?<xp>[\\d,.kM]+)",

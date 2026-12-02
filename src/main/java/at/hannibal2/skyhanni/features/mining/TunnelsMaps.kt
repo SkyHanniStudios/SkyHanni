@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ColorUtils.getFirstColorCode
@@ -115,18 +116,16 @@ object TunnelsMaps {
     }
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest Glacite Collector
-     */
+    @RegexTest("Glacite Collector")
     private val collectorCommissionPattern by RepoPattern.pattern(
         "mining.commisson.collector.colorless",
         "(?<what>\\w+(?: \\w+)?) Collector",
     )
 
-    /**
-     * @regexTest - 277 Glacite Powder
-     * @regexTest - 1,010 Glacite Powder
-     */
+    @RegexTest(
+        "- 277 Glacite Powder",
+        "- 1,010 Glacite Powder",
+    )
     private val glacitePattern by RepoPattern.pattern(
         "mining.commisson.reward.glacite.colorless",
         "- [\\d,]+ Glacite Powder",

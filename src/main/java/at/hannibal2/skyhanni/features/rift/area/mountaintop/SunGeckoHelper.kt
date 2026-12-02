@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -41,27 +42,27 @@ object SunGeckoHelper {
     private val modifiers: MutableSet<Modifiers> = mutableSetOf()
     private val patternGroup = RepoPattern.group("rift.area.mountaintop.sun-gecko")
 
-    /**
-     * @regexTest §a[⬛⬛⬛⬜§c⬜ §e§lx2 §c⬜⬜⬜⬜⬜]
-     * @regexTest §c[⬜⬜⬜⬜⬜ §e§lx1 §c⬜⬜⬜⬜⬜]
-     * @regexTest §a[⬛⬛⬛⬛§c⬛ §e§lx1 §c⬛⬜⬜⬜⬜]
-     * @regexTest §a[⬛⬛⬛⬛⬛ §e§lx1 §a⬛§c⬛⬛⬜⬜]
-     * @regexTest §a[⬛⬛⬛⬛⬛ §e§lx1 §c§c⬛⬛⬜⬜⬜]
-     * @regexTest §a[⬛⬛⬛§c⬛⬛ §e§lx2 §c⬛⬛⬛⬜⬜]
-     */
+    @RegexTest(
+        "§a[⬛⬛⬛⬜§c⬜ §e§lx2 §c⬜⬜⬜⬜⬜]",
+        "§c[⬜⬜⬜⬜⬜ §e§lx1 §c⬜⬜⬜⬜⬜]",
+        "§a[⬛⬛⬛⬛§c⬛ §e§lx1 §c⬛⬜⬜⬜⬜]",
+        "§a[⬛⬛⬛⬛⬛ §e§lx1 §a⬛§c⬛⬛⬜⬜]",
+        "§a[⬛⬛⬛⬛⬛ §e§lx1 §c§c⬛⬛⬜⬜⬜]",
+        "§a[⬛⬛⬛§c⬛⬛ §e§lx2 §c⬛⬛⬛⬜⬜]",
+    )
     private val sunGeckoActionBar by patternGroup.pattern(
         "actionbar",
         "(?<firstHalf>§[ac]\\[.*) §e§lx(?<combo>\\d+) (?<secondHalf>§[ac].*)]",
     )
 
-    /**
-     * @regexTest §f                           §r§c§lACTIVE MODIFIERS!
-     * @regexTest §f                           §r§c§lACTIVE MODIFIERS!
-     * @regexTest §f                           §r§c§lACTIVE MODIFIERS!
-     * @regexTest §f                           §r§c§lACTIVE MODIFIERS!
-     * @regexTest §f                           §r§c§lACTIVE MODIFIERS!
-     * @regexTestWrapped "                           §r§c§lACTIVE MODIFIERS!"
-     */
+    @RegexTest(
+        "§f                           §r§c§lACTIVE MODIFIERS!",
+        "§f                           §r§c§lACTIVE MODIFIERS!",
+        "§f                           §r§c§lACTIVE MODIFIERS!",
+        "§f                           §r§c§lACTIVE MODIFIERS!",
+        "§f                           §r§c§lACTIVE MODIFIERS!",
+        "                           §r§c§lACTIVE MODIFIERS!",
+    )
     private val sunGeckoActiveModifiers by patternGroup.pattern(
         "modifiers",
         "(?:§.)* {27}§r§c§lACTIVE MODIFIERS!",

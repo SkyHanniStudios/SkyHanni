@@ -26,6 +26,7 @@ import at.hannibal2.skyhanni.features.event.hoppity.summary.HoppityEventSummary.
 import at.hannibal2.skyhanni.features.event.hoppity.summary.HoppityEventSummary.getYearStats
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFShopPrice.menuNamePattern
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -62,12 +63,12 @@ private typealias DTType = HoppityLiveDisplayConfig.HoppityDateTimeDisplayType
 @SkyHanniModule
 object HoppityLiveDisplay {
 
-    /**
-     * @regexTest Hoppity's Collection
-     * @regexTest (1/2) Hoppity's Collection
-     * @regexTest Chocolate Factory Milestones
-     * @regexTest Chocolate Shop Milestones
-     */
+    @RegexTest(
+        "Hoppity's Collection",
+        "(1/2) Hoppity's Collection",
+        "Chocolate Factory Milestones",
+        "Chocolate Shop Milestones",
+    )
     private val miscCfInventoryPatterns by CFApi.patternGroup.pattern(
         "cf.inventory",
         "(?:\\(\\d*\\/\\d*\\) )?Hoppity's Collection|Chocolate (?:Factory|Shop) Milestones|Rabbit Hitman",

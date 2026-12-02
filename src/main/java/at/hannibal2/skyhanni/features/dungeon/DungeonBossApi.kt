@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossPhaseChangeEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi.dungeonFloor
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -34,84 +35,66 @@ object DungeonBossApi {
 
     private val patternGroup = RepoPattern.group("dungeon.boss.message")
 
-    /**
-     * @regexTest §c[BOSS] Sadan§r§f: So you made it all the way here... Now you wish to defy me? Sadan?!
-     */
+    @RegexTest("§c[BOSS] Sadan§r§f: So you made it all the way here... Now you wish to defy me? Sadan?!")
     private val terracottaStartPattern by patternGroup.pattern(
         "f6.terracotta",
         "§c\\[BOSS] Sadan§r§f: So you made it all the way here\\.\\.\\. Now you wish to defy me\\? Sadan\\?!",
     )
 
-    /**
-     * @regexTest §c[BOSS] Sadan§r§f: ENOUGH!
-     */
+    @RegexTest("§c[BOSS] Sadan§r§f: ENOUGH!")
     private val giantsStartPattern by patternGroup.pattern(
         "f6.giants",
         "§c\\[BOSS] Sadan§r§f: ENOUGH!",
     )
 
-    /**
-     * @regexTest §c[BOSS] Sadan§r§f: You did it. I understand now, you have earned my respect.
-     */
+    @RegexTest("§c[BOSS] Sadan§r§f: You did it. I understand now, you have earned my respect.")
     private val sadanStartPattern by patternGroup.pattern(
         "f6.sadan",
         "§c\\[BOSS] Sadan§r§f: You did it\\. I understand now, you have earned my respect\\.",
     )
 
-    /**
-     * @regexTest §4[BOSS] Maxor§r§c: §r§cWELL! WELL! WELL! LOOK WHO'S HERE!
-     */
+    @RegexTest("§4[BOSS] Maxor§r§c: §r§cWELL! WELL! WELL! LOOK WHO'S HERE!")
     private val maxorStartPattern by patternGroup.pattern(
         "f7.maxor",
         "§4\\[BOSS] Maxor§r§c: §r§cWELL! WELL! WELL! LOOK WHO'S HERE!",
     )
 
-    /**
-     * @regexTest §4[BOSS] Storm§r§c: §r§cPathetic Maxor, just like expected.
-     */
+    @RegexTest("§4[BOSS] Storm§r§c: §r§cPathetic Maxor, just like expected.")
     private val stormStartPattern by patternGroup.pattern(
         "f7.storm",
         "§4\\[BOSS] Storm§r§c: §r§cPathetic Maxor, just like expected\\.",
     )
 
-    /**
-     * @regexTest §4[BOSS] Goldor§r§c: §r§cWho dares trespass into my domain?
-     */
+    @RegexTest("§4[BOSS] Goldor§r§c: §r§cWho dares trespass into my domain?")
     private val goldorStartPattern by patternGroup.pattern(
         "f7.goldor.start",
         "§4\\[BOSS] Goldor§r§c: §r§cWho dares trespass into my domain\\?",
     )
 
-    /**
-     * @regexTest §bmartimavocado§r§a activated a lever! (§r§c7§r§a/7)
-     * @regexTest §bmartimavocado§r§a completed a device! (§r§c3§r§a/8)
-     * @regexTest §bmartimavocado§r§a activated a terminal! (§r§c4§r§a/7)
-     */
+    @RegexTest(
+        "§bmartimavocado§r§a activated a lever! (§r§c7§r§a/7)",
+        "§bmartimavocado§r§a completed a device! (§r§c3§r§a/8)",
+        "§bmartimavocado§r§a activated a terminal! (§r§c4§r§a/7)",
+    )
     @Suppress("MaxLineLength")
     val goldorTerminalPattern by patternGroup.pattern(
         "f7.goldor.terminalcomplete",
         "§.(?<playerName>\\w+)§r§a (?:activated|completed) a (?<type>lever|terminal|device)! \\(§r§c(?<currentTerminal>\\d)§r§a/(?<total>\\d)\\)",
     )
 
-    /**
-     * @regexTest §aThe Core entrance is opening!
-     */
+    @RegexTest("§aThe Core entrance is opening!")
     private val goldor5StartPattern by patternGroup.pattern(
         "f7.goldor.5",
         "§aThe Core entrance is opening!",
     )
 
-    /**
-     * @regexTest §4[BOSS] Necron§r§c: §r§cYou went further than any human before, congratulations.
-     */
+    @RegexTest("§4[BOSS] Necron§r§c: §r§cYou went further than any human before, congratulations.")
     private val necronStartPattern by patternGroup.pattern(
         "f7.necron.start",
         "§4\\[BOSS] Necron§r§c: §r§cYou went further than any human before, congratulations\\.",
     )
 
-    /**
-     * @regexTest §4[BOSS] Necron§r§c: §r§cAll this, for nothing...
-     */
+    @RegexTest("§4[BOSS] Necron§r§c: §r§cAll this, for nothing...")
     private val witherKingStartPattern by patternGroup.pattern(
         "m7.witherking",
         "§4\\[BOSS] Necron§r§c: §r§cAll this, for nothing\\.\\.\\.",

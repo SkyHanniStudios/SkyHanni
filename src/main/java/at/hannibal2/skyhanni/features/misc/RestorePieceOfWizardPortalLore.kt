@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
@@ -19,9 +20,7 @@ object RestorePieceOfWizardPortalLore {
 
     private val item = "WIZARD_PORTAL_MEMENTO".toInternalName()
 
-    /**
-     * @regexTest Earned by: [MVP+] Throwpo
-     */
+    @RegexTest("Earned by: [MVP+] Throwpo")
     private val earnedPattern by RepoPattern.pattern(
         "misc.restore.wizard.portal.earned",
         "Earned by:.*"

@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.BossbarUpdateEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -41,33 +42,25 @@ object MiningEventTracker {
     private val miningSendStatic = ApiStaticPostPath("$MINING_URL/set", MINING_API_NAME)
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest §e§lPASSIVE EVENT §b§l§D§LBETTER TOGETHER §e§lRUNNING FOR §a§l06:34§r
-     */
+    @RegexTest("§e§lPASSIVE EVENT §b§l§D§LBETTER TOGETHER §e§lRUNNING FOR §a§l06:34§r")
     private val bossbarPassivePattern by patternGroup.pattern(
         "bossbar.passive",
         "§e§lPASSIVE EVENT (?<event>.+) §e§lRUNNING FOR §a§l(?<time>\\S+)§r",
     )
 
-    /**
-     * @regexTest §e§lEVENT §6§LRAFFLE §e§lACTIVE IN §b§lFAR RESERVE §e§lfor §a§l01:03§r
-     */
+    @RegexTest("§e§lEVENT §6§LRAFFLE §e§lACTIVE IN §b§lFAR RESERVE §e§lfor §a§l01:03§r")
     private val bossbarActivePattern by patternGroup.pattern(
         "bossbar.active",
         "§e§lEVENT (?<event>.+) §e§lACTIVE IN (?<area>.+) §e§lfor §a§l(?<time>\\S+)§r",
     )
 
-    /**
-     * @regexTest §f                    §r§d§lBETTER TOGETHER STARTED!
-     */
+    @RegexTest("§f                    §r§d§lBETTER TOGETHER STARTED!")
     private val eventStartedPattern by patternGroup.pattern(
         "started",
         "(?:§.)*\\s+(?:§.)+§l(?<event>.+) STARTED!",
     )
 
-    /**
-     * @regexTest §f                      §r§d§lBETTER TOGETHER ENDED!
-     */
+    @RegexTest("§f                      §r§d§lBETTER TOGETHER ENDED!")
     private val eventEndedPattern by patternGroup.pattern(
         "ended",
         "(?:§.)*\\s+(?:§.)+§l(?<event>.+) ENDED!",

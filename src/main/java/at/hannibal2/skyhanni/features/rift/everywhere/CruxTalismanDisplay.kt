@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -23,12 +24,12 @@ object CruxTalismanDisplay {
 
     private val config get() = RiftApi.config.cruxTalisman
 
-    /**
-     * @regexTestWrapped "  §23 §2Shy§7: §e88§7/§a100 §7kills"
-     * @regexTestWrapped "  §82 §8Shadow§7: §e42§7/§a50 §7kills"
-     * @regexTestWrapped "  §e- §eVolt§7: §e6§7/§a10 §7kills"
-     * @regexTestWrapped "  4 Puff§7: §a§lMAXED"
-     */
+    @RegexTest(
+        "  §23 §2Shy§7: §e88§7/§a100 §7kills",
+        "  §82 §8Shadow§7: §e42§7/§a50 §7kills",
+        "  §e- §eVolt§7: §e6§7/§a10 §7kills",
+        "  4 Puff§7: §a§lMAXED",
+    )
     @Suppress("MaxLineLength")
     private val progressPattern by RepoPattern.pattern(
         "rift.everywhere.crux.progress",

@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.api
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.DialogueResponseSentEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketSentEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
@@ -16,9 +17,7 @@ import java.util.Optional
 object NpcApi {
     private val patternGroup = RepoPattern.group("npc-api")
 
-    /**
-     * @regexTest skyblock:dialogue_response
-     */
+    @RegexTest("skyblock:dialogue_response")
     private val dialogueResponseIdPattern by patternGroup.pattern(
         "dialogue.response",
         "skyblock:dialogue_response"

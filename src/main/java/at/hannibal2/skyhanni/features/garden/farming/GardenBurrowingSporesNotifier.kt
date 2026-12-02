@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.ItemBlink
@@ -21,9 +22,7 @@ object GardenBurrowingSporesNotifier {
     private val config get() = GardenApi.config
     private val patternGroup = RepoPattern.group("garden.burrowingspores")
 
-    /**
-     * @regexTest §6§lVERY RARE CROP! §r§f§r§9Burrowing Spores
-     */
+    @RegexTest("§6§lVERY RARE CROP! §r§f§r§9Burrowing Spores")
     private val sporeDropMessage by patternGroup.pattern(
         "drop",
         "§6§lVERY RARE CROP! (?:§.)*§9Burrowing Spores",

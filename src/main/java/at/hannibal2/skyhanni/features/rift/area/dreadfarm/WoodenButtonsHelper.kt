@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.rift.RiftApi.isBlowgun
 import at.hannibal2.skyhanni.features.rift.everywhere.EnigmaSoulWaypoints.soulLocations
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
@@ -37,10 +38,10 @@ object WoodenButtonsHelper {
 
     private val patternGroup = RepoPattern.group("rift.area.dreadfarm.buttons")
 
-    /**
-     * @regexTest §eYou have hit §r§b1/56 §r§eof the wooden buttons!
-     * @regexTest §eYou have hit §r§b10/56 §r§eof the wooden buttons!
-     */
+    @RegexTest(
+        "§eYou have hit §r§b1/56 §r§eof the wooden buttons!",
+        "§eYou have hit §r§b10/56 §r§eof the wooden buttons!",
+    )
     private val buttonHitPattern by patternGroup.pattern(
         "hit",
         "§eYou have hit §r§b\\d+/56 §r§eof the wooden buttons!",

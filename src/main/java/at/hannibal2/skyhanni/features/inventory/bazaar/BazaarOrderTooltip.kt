@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.bazaar.BazaarOrdersLoadedEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -22,12 +23,13 @@ object BazaarOrderTooltip {
     /**
      * Buy orders name the sellers, sell offers name the buyers, and both switch to a singular
      * header while only one player is involved.
-     *
-     * @regexTest Vendors:
-     * @regexTest Single vendor:
-     * @regexTest Customers:
-     * @regexTest Single customer:
      */
+    @RegexTest(
+        "Vendors:",
+        "Single vendor:",
+        "Customers:",
+        "Single customer:",
+    )
     private val tradePartnerHeaderPattern by patternGroup.pattern(
         "tradepartners.colorless",
         "(?:Vendors|Single vendor|Customers|Single customer):",

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.recipe.NeuRecipeType
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.ItemNameResolver
@@ -23,11 +24,11 @@ object ViewRecipeCommand {
 
     private val config get() = SkyHanniMod.feature.misc.commands
 
-    /**
-     * @regexTest /viewrecipe aspect of the end
-     * @regexTest /viewrecipe aspect_of_the_end
-     * @regexTest /viewrecipe ASPECT_OF_THE_END
-     */
+    @RegexTest(
+        "/viewrecipe aspect of the end",
+        "/viewrecipe aspect_of_the_end",
+        "/viewrecipe ASPECT_OF_THE_END",
+    )
     private val pattern by RepoPattern.pattern(
         "commands.viewrecipe",
         "/viewrecipe (?<item>.*)",

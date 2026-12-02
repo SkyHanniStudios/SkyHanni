@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.inventory.AttemptedInventoryCloseEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -24,30 +25,26 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object HoppityRabbitTheFishChecker {
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest Chocolate Breakfast Egg
-     * @regexTest Chocolate Lunch Egg
-     * @regexTest Chocolate Dinner Egg
-     * @regexTest Chocolate Brunch Egg
-     * @regexTest Chocolate Déjeuner Egg
-     * @regexTest Chocolate Supper Egg
-     */
+    @RegexTest(
+        "Chocolate Breakfast Egg",
+        "Chocolate Lunch Egg",
+        "Chocolate Dinner Egg",
+        "Chocolate Brunch Egg",
+        "Chocolate Déjeuner Egg",
+        "Chocolate Supper Egg",
+    )
     val mealEggInventoryPattern by CFApi.patternGroup.pattern(
         "inventory.mealegg.name",
         "(?:§.)*Chocolate (?:Breakfast|Lunch|Dinner|Brunch|Déjeuner|Supper) Egg.*",
     )
 
-    /**
-     * @regexTest §cRabbit the Fish
-     */
+    @RegexTest("§cRabbit the Fish")
     private val rabbitTheFishItemPattern by CFApi.patternGroup.pattern(
         "item.rabbitthefish",
         "(?:§.)*Rabbit the Fish",
     )
 
-    /**
-     * @regexTest Click to open Chocolate Factory!
-     */
+    @RegexTest("Click to open Chocolate Factory!")
     private val openCfSlotLorePattern by CFApi.patternGroup.pattern(
         "inventory.mealegg.continue",
         "(?:§.)*Click to open Chocolate Factory!",

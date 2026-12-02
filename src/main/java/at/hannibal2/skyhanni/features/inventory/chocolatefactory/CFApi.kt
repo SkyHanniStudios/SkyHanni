@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityCollectionStats
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.CFDataLoader
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.CFUpgrade
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -53,38 +54,38 @@ object CFApi {
 
     // <editor-fold desc="Patterns">
 
-    /**
-     * @regexTest Hoppity
-     * @regexTest Chocolate Factory Milestones
-     */
+    @RegexTest(
+        "Hoppity",
+        "Chocolate Factory Milestones",
+    )
     private val chocolateFactoryInventoryNamePattern by patternGroup.pattern(
         "inventory.name",
         "Hoppity|Chocolate Factory Milestones",
     )
 
-    /**
-     * @regexTest §a§lPROMOTE §8➜ §7[208§7] §dExecutive
-     * @regexTest §a§lUPGRADE §8➜ §aRabbit Barn CCXXI
-     */
+    @RegexTest(
+        "§a§lPROMOTE §8➜ §7[208§7] §dExecutive",
+        "§a§lUPGRADE §8➜ §aRabbit Barn CCXXI",
+    )
     private val upgradeLorePattern by patternGroup.pattern(
         "item.lore.upgrade",
         "§a§l(?:UPGRADE|PROMOTE) §8➜ (?:§7\\[(?<nextlevel>\\d+)§7] )?(?<upgradename>.*?) ?(?<nextlevelalt>[IVXLCDM]*)\$",
     )
 
-    /**
-     * @regexTest §bRabbit Bro§8 - §7[220§7] §bBoard Member
-     * @regexTest §6Rabbit Dog§8 - §7[190§7] §6Director
-     * @regexTest §dRabbit Daddy§8 - §7[201§7] §dExecutive
-     */
+    @RegexTest(
+        "§bRabbit Bro§8 - §7[220§7] §bBoard Member",
+        "§6Rabbit Dog§8 - §7[190§7] §6Director",
+        "§dRabbit Daddy§8 - §7[201§7] §dExecutive",
+    )
     private val employeeNamePattern by patternGroup.pattern(
         "item.name.employee",
         "(?<employee>(?:§.+)+Rabbit .*)§8 - §7\\[\\d*§7] .*",
     )
 
-    /**
-     * @regexTest §7You caught a stray §6§lGolden Rabbit§7! §7You caught a glimpse of §6El Dorado§7, ...
-     * @regexTest §7You caught a stray §9Fish the Rabbit§7
-     */
+    @RegexTest(
+        "§7You caught a stray §6§lGolden Rabbit§7! §7You caught a glimpse of §6El Dorado§7, ...",
+        "§7You caught a stray §9Fish the Rabbit§7",
+    )
     val caughtRabbitPattern by patternGroup.pattern(
         "rabbit.caught",
         ".*§7You caught.*",

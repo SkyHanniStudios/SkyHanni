@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.SackApi
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.SackOpenEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.matchAllStyledComponents
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -46,10 +47,10 @@ object SackDisplay {
     private val config get() = SkyHanniMod.feature.inventory.sackDisplay
     private val patternGroup = RepoPattern.group("inventory.sack.display")
 
-    /**
-     * @regexTest Stored: 60.5k/60.5k
-     * @regexTest Stored: 28,183/60.5k
-     */
+    @RegexTest(
+        "Stored: 60.5k/60.5k",
+        "Stored: 28,183/60.5k",
+    )
     private val storedPattern by patternGroup.pattern(
         "stored",
         "Stored: (?<stored>[\\d.,]+[kKmMbB]?)/(?<total>[\\d.,]+[kKmMbB]?)",

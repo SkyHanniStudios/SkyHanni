@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -20,25 +21,19 @@ object CropUpgrades {
 
     private val patternGroup = RepoPattern.group("garden.cropupgrades")
 
-    /**
-     * @regexTest §7Current Tier: §e7§7/§a9
-     */
+    @RegexTest("§7Current Tier: §e7§7/§a9")
     private val tierPattern by patternGroup.pattern(
         "tier",
         "§7Current Tier: §.(?<level>\\d)§7/§a9",
     )
 
-    /**
-     * @regexTestWrapped "  §r§6§lCROP UPGRADE §eNether Wart§7 #7"
-     */
+    @RegexTest("  §r§6§lCROP UPGRADE §eNether Wart§7 #7")
     private val chatUpgradePattern by patternGroup.pattern(
         "chatupgrade",
         "\\s+§r§6§lCROP UPGRADE §e(?<crop>[\\w ]+)§7 #(?<tier>\\d)",
     )
 
-    /**
-     * @regexTest Crop Upgrades
-     */
+    @RegexTest("Crop Upgrades")
     private val inventoryNamePattern by patternGroup.pattern(
         "inventory",
         "Crop Upgrades",

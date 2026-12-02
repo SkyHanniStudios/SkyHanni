@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.PurseChangeCause
 import at.hannibal2.skyhanni.events.PurseChangeEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatDouble
 import at.hannibal2.skyhanni.utils.NumberUtil.million
@@ -21,28 +22,30 @@ import kotlin.time.Duration.Companion.seconds
 object PurseApi {
     private val patternGroup = RepoPattern.group("data.purse")
 
-    /**
-     * @regexTest Piggy: §6423,085,766
-     * @regexTest Purse: §6423,085,776 §e(+5)
-     */
+    @RegexTest(
+        "Piggy: §6423,085,766",
+        "Purse: §6423,085,776 §e(+5)",
+    )
     val coinsPattern by patternGroup.pattern(
         "coins",
         "(?:§.)*(?:Piggy|Purse): §6(?<coins>[\\d,.]+)(?: ?(?:§.)*\\([+-](?<earned>[\\d,.]+)\\)?|.*)?$",
     )
 
-    /**
-     * @regexTest Piggy: §6423,085,766
-     * @regexTest §6§fPiggy: §6301,788§j§6,444
-     */
+    @RegexTest(
+        "Piggy: §6423,085,766",
+        "§6§fPiggy: §6301,788§j§6,444",
+    )
     val piggyPattern by patternGroup.pattern(
         "piggy",
         "(?:§.)*Piggy: (?<coins>.*)",
     )
 
-    /**
-     * REGEX-TEST: You collected 1,732,500 coins from selling [Lvl 18] Griffin to [VIP+] NottJeff in an auction!
-     * REGEX-FAIL: [YOUTUBE] Akinsoft collected an auction for 1,732,500 coins!
-     */
+    @RegexTest(
+        "You collected 1,732,500 coins from selling [Lvl 18] Griffin to [VIP+] NottJeff in an auction!",
+        fails = [
+            "[YOUTUBE] Akinsoft collected an auction for 1,732,500 coins!",
+        ]
+    )
     private val auctionHouseSaleClaimPattern by patternGroup.pattern(
         "auctionhouse.saleclaim",
         "^You collected (?<coins>[\\d,]+) coins from selling .+ in an auction!$",

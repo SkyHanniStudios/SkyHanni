@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.effects.EffectDurationChangeEvent
 import at.hannibal2.skyhanni.events.effects.EffectDurationChangeType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -42,115 +43,97 @@ object EffectApi {
     // <editor-fold desc="Patterns">
     private val patternGroup = RepoPattern.group("api.effects")
 
-    /**
-     * @regexTest God Potion: 4d
-     */
+    @RegexTest("God Potion: 4d")
     private val godPotTabPattern by patternGroup.pattern(
         "tab.god-pot",
         "God Potion: (?<time>[dhms0-9 ]+)",
     )
 
-    /**
-     * @regexTest SCHLURP! The effects of the Hot Chocolate Mixin have been extended by 86h 24m!
-     * They will pause if your God Potion expires.
-     */
+    // They will pause if your God Potion expires.
+    @RegexTest("SCHLURP! The effects of the Hot Chocolate Mixin have been extended by 86h 24m!")
     private val hotChocolateMixinConsumePattern by patternGroup.pattern(
         "chat.hot-chocolate-mixin-consume",
         ".*Hot Chocolate Mixin have been extended by (?<time>[dhms0-9 ]*)!.*",
     )
 
-    /**
-     * @regexTest GULP! The God Potion grants you powers for 28h 48m!
-     * @regexTest SIP! The God Potion grants you powers for 28h 48m!
-     * @regexTest SLURP! The God Potion grants you powers for 28h 48m!
-     */
+    @RegexTest(
+        "GULP! The God Potion grants you powers for 28h 48m!",
+        "SIP! The God Potion grants you powers for 28h 48m!",
+        "SLURP! The God Potion grants you powers for 28h 48m!",
+    )
     private val godPotConsumePattern by patternGroup.pattern(
         "chat.god-pot-consume",
         ".*God Potion grants you powers for (?<time>[dhms0-9 ]*)!.*",
     )
 
-    /**
-     * @regexTestWrapped " Press TAB or type /effects to view your active effects!"
-     */
+    @RegexTest(" Press TAB or type /effects to view your active effects!")
     private val effectsUsageHint by patternGroup.pattern(
         "chat.effects-hint",
         " Press TAB or type /effects to view your active effects!",
     )
 
-    /**
-     * @regexTest (1/2) Active Effects
-     */
+    @RegexTest("(1/2) Active Effects")
     private val effectsInventoryPattern by patternGroup.pattern(
         "inventory.title",
         "(?:\\(\\d+/\\d+\\) )?Active Effects",
     )
 
-    /**
-     * @regexTest Filter
-     */
+    @RegexTest("Filter")
     private val filterPattern by patternGroup.pattern(
         "inventory.filter",
         "Filter",
     )
 
-    /**
-     * @regexTest ▶ God Potion Effects
-     */
+    @RegexTest("▶ God Potion Effects")
     private val godPotEffectsFilterSelectPattern by patternGroup.pattern(
         "inventory.filter.god-pot-selected",
         "▶ God Potion Effects",
     )
 
-    /**
-     * @regexTest Remaining: 105:01:34
-     */
+    @RegexTest("Remaining: 105:01:34")
     private val potionRemainingLoreTimerPattern by patternGroup.pattern(
         "inventory.effect-remaining",
         "Remaining: (?<time>[\\d:]+)",
     )
 
-    /**
-     * @regexTestWrapped " Repellent: MAX (12s)"
-     * @regexTestWrapped " Repellent: Regular (58m)"
-     * @regexTestWrapped " Repellent: Max (58m)"
-     */
+    @RegexTest(
+        " Repellent: MAX (12s)",
+        " Repellent: Regular (58m)",
+        " Repellent: Max (58m)",
+    )
     private val repellentPattern by patternGroup.pattern(
         "tab.repellent",
         "(?: +)?Repellent: (?<tier>\\w+)?(?: \\((?<time>[dhms0-9 ]+)\\))?",
     )
 
-    /**
-     * @regexTestWrapped " Smoldering Polarization I: 58s"
-     * @regexTestWrapped " Wisp's Ice-Flavored Water I: 29m"
-     * @regexTestWrapped "     Mushed Glowy Tonic I 43m"
-     * @regexTest Wisp's Ice-Flavored Water I 10m
-     */
+    @RegexTest(
+        " Smoldering Polarization I: 58s",
+        " Wisp's Ice-Flavored Water I: 29m",
+        "     Mushed Glowy Tonic I 43m",
+        "Wisp's Ice-Flavored Water I 10m",
+    )
     private val tabEffectPattern by patternGroup.pattern(
         "tab.effect",
         " *(?<effect>[\\w\\-' ]+ (?<tier>[IVXLC]+)) ?(?:|[: ])+(?<time>[dhms0-9 ]+)",
     )
 
-    /**
-     * @regexTest Lushlilac Bonbon: 12h
-     * @regexTest Prime Lushlilac Bonbon: 18h
-     * @regexTest Prime Lushlilac Bonbon: 17h 58m
-     */
+    @RegexTest(
+        "Lushlilac Bonbon: 12h",
+        "Prime Lushlilac Bonbon: 18h",
+        "Prime Lushlilac Bonbon: 17h 58m",
+    )
     private val saltTabPattern by patternGroup.pattern(
         "tab.salt",
         " (?<effect>[\\w\\-' ]+)*: *(?<time>[dhms0-9 ]+)",
     )
 
-    /**
-     * @regexTest You have 10 non-god effects.
-     */
+    @RegexTest("You have 10 non-god effects.")
     private val effectsCountPattern by patternGroup.pattern(
         "footer.effects-count",
         "You have (?<count>\\d+) non-god effects\\.",
     )
 
-    /**
-     * @regexTest Active Effects
-     */
+    @RegexTest("Active Effects")
     private val activeEffectsFooterPattern by patternGroup.pattern(
         "footer.title",
         "Active Effects",

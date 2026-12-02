@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getTooltip
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.ordinal
@@ -24,10 +25,10 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object TrophyFishMessages {
     private val config get() = SkyHanniMod.feature.fishing.trophyFishing.chatMessages
 
-    /**
-     * @regexTest §6 §r§6§lTROPHY FISH! §r§fYou caught §r§fBlobfish §r§8§lBRONZE§r§f!
-     * @regexTest §6 §r§6§lTROPHY FISH! §r§fYou caught §r§9Lavahorse §r§7§lSILVER§r§f!
-     */
+    @RegexTest(
+        "§6 §r§6§lTROPHY FISH! §r§fYou caught §r§fBlobfish §r§8§lBRONZE§r§f!",
+        "§6 §r§6§lTROPHY FISH! §r§fYou caught §r§9Lavahorse §r§7§lSILVER§r§f!",
+    )
     @Suppress("MaxLineLength")
     val trophyFishPattern by RepoPattern.pattern(
         "fishing.trophy.trophyfish",

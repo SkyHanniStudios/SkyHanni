@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -53,97 +54,83 @@ object DragonFeatures {
     private val scoreBoardGroup = repoGroup.group("scoreboard")
     private val tabListGroup = repoGroup.group("tablist-nocolor")
 
-    /**
-     * @regexTest §5☬ §r§dYou placed a Summoning Eye! §r§7(§r§e2§r§7/§r§a8§r§7)
-     * @regexTest §5☬ §r§dYou placed a Summoning Eye! Brace yourselves! §r§7(§r§a8§r§7/§r§a8§r§7)
-     */
+    @RegexTest(
+        "§5☬ §r§dYou placed a Summoning Eye! §r§7(§r§e2§r§7/§r§a8§r§7)",
+        "§5☬ §r§dYou placed a Summoning Eye! Brace yourselves! §r§7(§r§a8§r§7/§r§a8§r§7)",
+    )
     @Suppress("MaxLineLength")
     private val eyePlacedPattern by chatGroup.pattern(
         "eye.placed.you",
         "§5☬ §r§dYou placed a Summoning Eye! §r§7\\(§r§e\\d§r§7\\/§r§a8§r§7\\)|§5☬ §r§dYou placed a Summoning Eye! Brace yourselves! §r§7\\(§r§a8§r§7\\/§r§a8§r§7\\)",
     )
 
-    /**
-     * @regexTest §5You recovered a Summoning Eye!
-     */
+    @RegexTest("§5You recovered a Summoning Eye!")
     private val eyeRemovedPattern by chatGroup.pattern("eye.removed.you", "§5You recovered a Summoning Eye!")
 
-    /**
-     * @regexTest §5☬ §r§dThe Dragon Egg has spawned!
-     */
+    @RegexTest("§5☬ §r§dThe Dragon Egg has spawned!")
     private val eggSpawnedPattern by chatGroup.pattern("egg.spawn", "§5☬ §r§dThe Dragon Egg has spawned!")
 
-    /**
-     * @regexTest §f                      §r§6§lPROTECTOR DRAGON DOWN!
-     */
+    @RegexTest("§f                      §r§6§lPROTECTOR DRAGON DOWN!")
     private val endStartLineDragonPattern by chatGroup.pattern(
         "end.boss",
         "§f +§r§6§l(?<dragon>$dragonNamesAsRegexUppercase) DRAGON DOWN!",
     )
 
-    /**
-     * @regexTest §f                    §r§6§lENDSTONE PROTECTOR DOWN!
-     */
+    @RegexTest("§f                    §r§6§lENDSTONE PROTECTOR DOWN!")
     private val endStartLineProtectorPattern by protectorRepoGroup.pattern(
         "chat.end.boss",
         "§f +§r§6§lENDSTONE PROTECTOR DOWN!",
     )
 
-    /**
-     * @regexTest §f                   §r§eYour Damage: §r§a88,966 §r§7(Position #5)
-     * @regexTest §f                 §r§eYour Damage: §r§a3,198,068 §r§7(Position #1)
-     */
+    @RegexTest(
+        "§f                   §r§eYour Damage: §r§a88,966 §r§7(Position #5)",
+        "§f                 §r§eYour Damage: §r§a3,198,068 §r§7(Position #1)",
+    )
     @Suppress("MaxLineLength")
     private val endPositionPattern by chatGroup.pattern(
         "end.position",
         "§f +§r§eYour Damage: §r§a(?<damage>[\\d.,]+) (?:§r§d§l\\(NEW RECORD!\\) )?§r§7\\(Position #(?<position>\\d+)\\)",
     )
 
-    /**
-     * @regexTest §f             §r§e§l1st Damager §r§7- §r§a[VIP] Jarre07§r§f §r§7- §r§e9,659,033
-     * @regexTest §f          §r§6§l2nd Damager §r§7- §r§b[MVP§r§9+§r§b] FlamingZoom§r§f §r§7- §r§e1,459,691
-     * @regexTest §f          §r§c§l3rd Damager §r§7- §r§b[MVP§r§f+§r§b] Dustbringer§r§f §r§7- §r§e1,091,163
-     * @regexTest §f              §r§e§l1st Damager §r§7- §r§a[VIP] filip_zd§r§f §r§7- §r§e3,965,533
-     */
+    @RegexTest(
+        "§f             §r§e§l1st Damager §r§7- §r§a[VIP] Jarre07§r§f §r§7- §r§e9,659,033",
+        "§f          §r§6§l2nd Damager §r§7- §r§b[MVP§r§9+§r§b] FlamingZoom§r§f §r§7- §r§e1,459,691",
+        "§f          §r§c§l3rd Damager §r§7- §r§b[MVP§r§f+§r§b] Dustbringer§r§f §r§7- §r§e1,091,163",
+        "§f              §r§e§l1st Damager §r§7- §r§a[VIP] filip_zd§r§f §r§7- §r§e3,965,533",
+    )
     @Suppress("MaxLineLength")
     private val endLeaderboardPattern by chatGroup.pattern(
         "end.place",
         "§f +§r§.§l(?<position>\\d+).. Damager §r§7- §r§.(?:\\[[^ ]+\\] )?(?<name>.*)§r§. §r§7- §r§e(?<damage>[\\d.,]+)",
     )
 
-    /**
-     * @regexTest §f                       §r§eZealots Contributed: §r§a27§r§e/100
-     */
+    @RegexTest("§f                       §r§eZealots Contributed: §r§a27§r§e/100")
     private val endZealotsPattern by protectorRepoGroup.pattern(
         "chat.end.zealot",
         "§f +§r§eZealots Contributed: §r§a(?<amount>\\d+)§r§e/100",
     )
 
-    /**
-     * @regexTest §5☬ §r§d§lThe §r§5§c§lProtector Dragon§r§d§l has spawned!
-     * @regexTest §5☬ §r§d§lThe §r§5§c§lYoung Dragon§r§d§l has spawned!
-     */
+    @RegexTest(
+        "§5☬ §r§d§lThe §r§5§c§lProtector Dragon§r§d§l has spawned!",
+        "§5☬ §r§d§lThe §r§5§c§lYoung Dragon§r§d§l has spawned!",
+    )
     private val dragonSpawnPattern by chatGroup.pattern(
         "spawn",
         "§5☬ §r§d§lThe §r§5§c§l(?<dragon>$dragonNamesAsRegex) Dragon§r§d§l has spawned!",
     )
 
-    /**
-     * @regexTest Your Damage: §c2,003.2
-     */
+    @RegexTest("Your Damage: §c2,003.2")
     private val scoreDamagePattern by scoreBoardGroup.pattern("damage", "Your Damage: §c(?<damage>[\\w,.]+)")
 
-    /**
-     * @regexTest Dragon HP: §a14,659,354 §c❤
-     */
+    @RegexTest("Dragon HP: §a14,659,354 §c❤")
     private val scoreDragonPattern by scoreBoardGroup.pattern("dragon", "Dragon HP: .*")
 
-    /**
-     * @regexTestWrapped " JamBeastie: 7.4M"
-     * @regexTestWrapped " 42069HzMonitor: 3M"
-     * @regexTestWrapped " ItsJxxxxx2001: 457k"
-     * @regexTestWrapped " Thunderblade73: 12.3k"
-     */
+    @RegexTest(
+        " JamBeastie: 7.4M",
+        " 42069HzMonitor: 3M",
+        " ItsJxxxxx2001: 457k",
+        " Thunderblade73: 12.3k",
+    )
     private val tabDamagePattern by tabListGroup.pattern(
         "fight.player",
         "\\s(?<name>.+): (?<damage>[\\d.]+[kM]?)${SkyblockStat.HEALTH.hypixelIcon}",

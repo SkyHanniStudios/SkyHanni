@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.experiments.TableSuperpairDataUpdatedEvent
 import at.hannibal2.skyhanni.events.experiments.TableTaskStartedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -36,37 +37,33 @@ object ExperimentationSuperpairApi {
     }
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest GUARDIAN;4
-     */
+    @RegexTest("GUARDIAN;4")
     private val guardianPetInternalNamePattern by ExperimentationTableApi.patternGroup.pattern(
         "guardian.pet.internalname",
         "GUARDIAN;\\d"
     )
 
-    /**
-     * @regexTest §8?
-     * @regexTest §eClick any button!
-     * @regexTest §bClick a second button!
-     * @regexTest §dNext button is instantly rewarded!
-     */
+    @RegexTest(
+        "§8?",
+        "§eClick any button!",
+        "§bClick a second button!",
+        "§dNext button is instantly rewarded!",
+    )
     val unknownSuperpairsClickPattern by ExperimentationTableApi.patternGroup.pattern(
         "superpairs.unknown-click",
         "(?:§.)+(?:\\?|(?:Click a(?: seco)?n[dy]|Next) button(?: is instantly rewarded)?!?)"
     )
 
-    /**
-     * @regexTest Superpairs Powerup
-     */
+    @RegexTest("Superpairs Powerup")
     private val powerupLorePattern by ExperimentationTableApi.patternGroup.pattern(
         "powerups.lore",
         "(?i).*powerup.*",
     )
 
-    /**
-     * @regexTest Remaining Clicks: 22
-     * @regexTest Remaining Clicks: 0
-     */
+    @RegexTest(
+        "Remaining Clicks: 22",
+        "Remaining Clicks: 0",
+    )
     private val remainingClicksPattern by ExperimentationTableApi.patternGroup.pattern(
         "clicks",
         "Remaining Clicks: (?<clicks>\\d+)",

@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.features.misc.effects.NonGodPotEffectDisplay
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -35,10 +36,10 @@ object GummyWarning {
     private var lastWarningShown = SimpleTimeMark.farPast()
     private var hasHabanero = false
 
-    /**
-     * @regexTest Smoldering Tomb
-     * @regexTest The Wasteland
-     */
+    @RegexTest(
+        "Smoldering Tomb",
+        "The Wasteland",
+    )
     private val smolderingAreaPattern by RepoPattern.pattern(
         "slayer.gummy.smoldering-area",
         "Smoldering Tomb|The Wasteland",

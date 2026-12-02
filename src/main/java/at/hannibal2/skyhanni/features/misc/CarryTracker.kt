@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.SlayerEntityDeathEvent
 import at.hannibal2.skyhanni.features.slayer.SlayerType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -51,17 +52,13 @@ object CarryTracker {
 
     private val patternGroup = RepoPattern.group("carry")
 
-    /**
-     * @regexTest §6Trade completed with §r§b[MVP§r§c+§r§b] ClachersHD§r§f§r§6!
-     */
+    @RegexTest("§6Trade completed with §r§b[MVP§r§c+§r§b] ClachersHD§r§f§r§6!")
     private val tradeCompletedPattern by patternGroup.pattern(
         "trade.completed",
         "§6Trade completed with (?<name>.*)§r§6!",
     )
 
-    /**
-     * @regexTestWrapped " §r§a§l+ §r§6500k coins"
-     */
+    @RegexTest(" §r§a§l+ §r§6500k coins")
     private val rawNamePattern by patternGroup.pattern(
         "trade.coins.gained",
         " §r§a§l\\+ §r§6(?<coins>.*) coins",

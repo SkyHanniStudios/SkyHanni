@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.CrimsonIsleReputationApi
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.nether.reputationhelper.FactionType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -29,11 +30,11 @@ object AvoriusHelper {
 
     private val cupOfBloodPrimitiveStack by lazy { CUP_OF_BLOOD.makePrimitiveStack() }
 
-    /**
-     * @regexTest [NPC] Avorius: I am quite thirsty all the time, it's a rare condition.
-     * @regexTest [NPC] Avorius: There is no sunlight either, it would be quite accommodating for a Vampire.
-     * @regexTest [NPC] Avorius: Why are you looking at me that way? I am not a Vampire, you are!
-     */
+    @RegexTest(
+        "[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.",
+        "[NPC] Avorius: There is no sunlight either, it would be quite accommodating for a Vampire.",
+        "[NPC] Avorius: Why are you looking at me that way? I am not a Vampire, you are!",
+    )
     private val avoriusLines by RepoPattern.list(
         "crimson.avorius.helper",
         "\\[NPC] Avorius: I am quite thirsty all the time, it's a rare condition\\.",

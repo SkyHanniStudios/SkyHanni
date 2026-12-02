@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.ItemBuyApi.buy
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -40,29 +41,29 @@ object CoralFishHelper {
 
     private val patternGroup = RepoPattern.group("misc.coral.fish")
 
-    /**
-     * @regexTest Nope the Fish
-     * @regexTest Cluck the Fish
-     * @regexTest Herring the Fish
-     */
+    @RegexTest(
+        "Nope the Fish",
+        "Cluck the Fish",
+        "Herring the Fish",
+    )
     private val coralFishNamePattern by patternGroup.pattern(
         "name.colorless",
         "\\w+ the Fish",
     )
 
-    /**
-     * @regexTest Fish Shown: 1/31
-     * @regexTest Fish Shown: 15/31
-     */
+    @RegexTest(
+        "Fish Shown: 1/31",
+        "Fish Shown: 15/31",
+    )
     private val coralFishFoundPattern by patternGroup.pattern(
         "shown",
         "Fish Shown: (?<found>\\d+)/(?<total>\\d+)",
     )
 
-    /**
-     * @regexTest (1/31) Fish Family
-     * @regexTest (15/31) Fish Family
-     */
+    @RegexTest(
+        "(1/31) Fish Family",
+        "(15/31) Fish Family",
+    )
     private val coralMenuPattern by patternGroup.pattern(
         "inventory",
         "\\(\\d+/\\d+\\) Fish Family",

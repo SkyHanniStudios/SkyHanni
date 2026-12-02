@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.slayer
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatchers
@@ -22,11 +23,11 @@ object HideMobNames {
         "\uE070\uE071\uE072\uE073\uE074\uE075\uE076\uE077\uE078\uE079\uE07A\uE07B" +
             "\uE07C\uE07D\uE07E\uE018\uE07F\uE080\uE081\uE082\uE083\uE084\uE085\uE086\uE087"
 
-    /**
-     * @regexTest [Lv1]  Graveyard Zombie 100/100❤
-     * @regexTest [Lv30]  Crypt Ghoul 2,000/2,000❤
-     * @regexTest [Lv1]  Zombie Villager 120/120❤
-     */
+    @RegexTest(
+        "[Lv1]  Graveyard Zombie 100/100❤",
+        "[Lv30]  Crypt Ghoul 2,000/2,000❤",
+        "[Lv1]  Zombie Villager 120/120❤",
+    )
     private val hideMobNamePatterns by RepoPattern.list(
         "slayer.hidemobname",
 

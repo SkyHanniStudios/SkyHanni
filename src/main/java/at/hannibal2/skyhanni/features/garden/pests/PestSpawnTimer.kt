@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.features.garden.pests.PestApi.lastPestSpawnTime
 import at.hannibal2.skyhanni.features.inventory.loadout.LoadoutApi
 import at.hannibal2.skyhanni.features.inventory.wardrobe.ArmorWardrobeApi
 import at.hannibal2.skyhanni.features.inventory.wardrobe.EquipmentWardrobeApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
@@ -48,21 +49,19 @@ object PestSpawnTimer {
     private val patternGroup = RepoPattern.group("garden.pests")
     private val cooldownOverMessageId = ChatUtils.getUniqueMessageId()
 
-    /**
-     * @regexTestWrapped " Cooldown: READY"
-     * @regexTestWrapped " Cooldown: 1m 58s"
-     * @regexTestWrapped " Cooldown: 1m"
-     * @regexTestWrapped " Cooldown: 58s"
-     * @regexTestWrapped " Cooldown: MAX PESTS"
-     */
+    @RegexTest(
+        " Cooldown: READY",
+        " Cooldown: 1m 58s",
+        " Cooldown: 1m",
+        " Cooldown: 58s",
+        " Cooldown: MAX PESTS",
+    )
     private val pestCooldownPattern by patternGroup.pattern(
         "cooldowntime-no-color",
         """\sCooldown: (?<time>\d{1,2}[ms](?: \d{1,2}s?)?)?(?<ready>READY)?(?<maxPests>MAX PESTS)?.*""",
     )
 
-    /**
-     * @regexTestWrapped " Alive: 8"
-     */
+    @RegexTest(" Alive: 8")
     private val maxPestsAlivePattern by patternGroup.pattern(
         "max-pests-alive",
         """\sAlive: 8""",

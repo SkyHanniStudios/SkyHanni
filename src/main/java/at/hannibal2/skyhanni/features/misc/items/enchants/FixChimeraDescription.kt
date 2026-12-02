@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.misc.items.enchants
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatIntOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -13,10 +14,10 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object FixChimeraDescription {
     private val patternGroup = RepoPattern.group("data.collection.api")
 
-    /**
-     * @regexTest Copies 60% of your active
-     * @regexTest Copies 80% of your active
-     */
+    @RegexTest(
+        "Copies 60% of your active",
+        "Copies 80% of your active",
+    )
     private val percentagePattern by patternGroup.pattern(
         "fix.chimera-description",
         ".*Copies (?<percentage>.*)% of your active.*",

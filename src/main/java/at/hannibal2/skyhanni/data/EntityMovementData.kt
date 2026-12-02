@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.SkyHanniWarpEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -23,11 +24,11 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object EntityMovementData {
 
-    /**
-     * @regexTest §7Sending a visit request...
-     * @regexTest §7Finding player...
-     * @regexTest §7Warping you to your SkyBlock island...
-     */
+    @RegexTest(
+        "§7Sending a visit request...",
+        "§7Finding player...",
+        "§7Warping you to your SkyBlock island...",
+    )
     private val warpingPattern by RepoPattern.pattern(
         "data.entity.warping",
         "§7(?:Warping|Warping you to your SkyBlock island|Warping using transfer token|Finding player|Sending a visit request)\\.\\.\\.",

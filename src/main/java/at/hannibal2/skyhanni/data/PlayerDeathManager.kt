@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.player.PlayerDeathEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -11,12 +12,12 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 @SkyHanniModule
 object PlayerDeathManager {
 
-    /**
-     * @regexTestWrapped " ☠ ZeroHazel was killed by Ashfang."
-     * @regexTestWrapped " ☠ You fell into the void."
-     * @regexTestWrapped " ☠ You burned to death."
-     * @regexTestWrapped " ☠ You were killed by Bladesoul."
-     */
+    @RegexTest(
+        " ☠ ZeroHazel was killed by Ashfang.",
+        " ☠ You fell into the void.",
+        " ☠ You burned to death.",
+        " ☠ You were killed by Bladesoul.",
+    )
     private val deathMessagePattern by RepoPattern.pattern(
         "chat.player.death-nocolor",
         " ☠ (?<name>\\w+) (?<reason>.+)",

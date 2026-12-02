@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -19,17 +20,13 @@ object ComposterInventoryNumbers {
 
     private val patternGroup = RepoPattern.group("garden.composter.inventory.numbers")
 
-    /**
-     * @regexTest §2§l§m      §f§l§m              §r §e37,547.5§6/§e130k
-     */
+    @RegexTest("§2§l§m      §f§l§m              §r §e37,547.5§6/§e130k")
     private val valuePattern by patternGroup.pattern(
         "value",
         ".* §e(?<having>.*)§6/(?<total>.*)",
     )
 
-    /**
-     * @regexTest §7§7Compost Available: §a62
-     */
+    @RegexTest("§7§7Compost Available: §a62")
     private val amountPattern by patternGroup.pattern(
         "amount",
         "§7§7Compost Available: §a(?<amount>.*)",

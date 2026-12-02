@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.local.HotxTree
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatLong
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -257,6 +258,7 @@ enum class HotfData(
     ),
     ;
 
+    @Suppress("RepoPatternRegexTestMissing")
     override val guiNamePattern by patternGroup.pattern("perk.name.${name.lowercase().replace("_", "")}", guiName)
 
     override val printName = name.allLettersFirstUppercase()
@@ -311,94 +313,76 @@ enum class HotfData(
             }
 
         // <editor-fold desc="Patterns">
-        /**
-         * @regexTest SELECTED
-         * @regexTest ENABLED
-         */
+        @RegexTest(
+            "SELECTED",
+            "ENABLED",
+        )
         override val enabledPattern: Pattern by patternGroup.pattern(
             "perk.enable",
             """ENABLED|SELECTED""",
         )
 
-        /**
-         * @regexTest Heart of the Forest
-         */
+        @RegexTest("Heart of the Forest")
         override val inventoryPattern: Pattern by patternGroup.pattern(
             "inventory",
             """Heart of the Forest""",
         )
 
-        /**
-         * @regexTest §7Level 21§8/50
-         */
+        @RegexTest("§7Level 21§8/50")
         override val levelPattern: Pattern by patternGroup.pattern(
             "perk.level",
             "(?:§.)*Level (?<level>\\d+).*",
         )
 
-        /**
-         * @regexTest Forest!
-         * @regexTest Requires Strength Boost
-         * @regexTest Requires Damage Boost
-         * @regexTest Requires Tier 5
-         * @regexTest Click to unlock!
-         */
+        @RegexTest(
+            "Forest!",
+            "Requires Strength Boost",
+            "Requires Damage Boost",
+            "Requires Tier 5",
+            "Click to unlock!",
+        )
         override val notUnlockedPattern: Pattern by patternGroup.pattern(
             "perk.notunlocked",
             """Requires.*|.*Forest!|Click to unlock!""",
         )
 
-        /**
-         * @regexTest Heart of the Forest
-         */
+        @RegexTest("Heart of the Forest")
         override val heartItemPattern: Pattern by patternGroup.pattern(
             "inventory.heart",
             """Heart of the Forest""",
         )
 
-        /**
-         * @regexTest Reset Heart of the Forest
-         */
+        @RegexTest("Reset Heart of the Forest")
         override val resetItemPattern: Pattern by patternGroup.pattern(
             "inventory.reset",
             """Reset Heart of the Forest""",
         )
 
-        /**
-         * @regexTest Tokens of the Forest: 0
-         */
+        @RegexTest("Tokens of the Forest: 0")
         override val heartTokensPattern: Pattern by patternGroup.pattern(
             "inventory.heart.token",
             """Tokens of the Forest: (?<token>\d+)""",
         )
 
-        /**
-         * @regexTestWrapped "  - 5 Token of the Forest"
-         */
+        @RegexTest("  - 5 Token of the Forest")
         override val resetTokensPattern: Pattern by patternGroup.pattern(
             "inventory.reset.token",
             """\s*-\s*(?<token>\d+) Token of the Forest""",
         )
 
-        /**
-         * @regexTestWrapped " You have reset your Heart of the Forest! Your Perks and Abilities have been reset."
-         */
+        @RegexTest(" You have reset your Heart of the Forest! Your Perks and Abilities have been reset.")
         override val resetChatPattern by patternGroup.pattern(
             "reset.chat",
             """\s*You have reset your Heart of the Forest! Your Perks and Abilities have been reset\.""",
         )
 
-        /**
-         * @regexTest Forest Whispers: 25,271
-         */
+        @RegexTest("Forest Whispers: 25,271")
         private val whisperHeartPattern by patternGroup.pattern(
             "whisper.heart",
             """Forest Whispers: (?<whisper>[\d,]*)""",
         )
 
-        /**
-         * @regexTestWrapped " - 114,060 Forest Whispers"
-         */
+        @RegexTest(" - 114,060 Forest Whispers")
         private val whisperResetPattern by patternGroup.pattern(
             "whisper.reset",
             """\s+-\s*(?<whisper>[\d,]*) Forest Whispers""",

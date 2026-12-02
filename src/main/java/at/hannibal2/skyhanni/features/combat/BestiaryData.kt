@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.combat.BestiaryConfig.DisplayTypeEntry
 import at.hannibal2.skyhanni.config.features.combat.BestiaryConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.data.BestiaryApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -37,19 +38,17 @@ object BestiaryData {
 
     private val patternGroup = RepoPattern.group("combat.bestiary")
 
-    /**
-     * @regexTest Overall Progress: 100% (MAX!)
-     * @regexTest Families Completed: 100%
-     */
+    @RegexTest(
+        "Overall Progress: 100% (MAX!)",
+        "Families Completed: 100%",
+    )
     private val completedPattern by patternGroup.list(
         "completed",
         "Overall Progress: 100% \\(MAX!\\)",
         "Families Completed: 100%",
     )
 
-    /**
-     * @regexTest Overall Progress: HIDDEN
-     */
+    @RegexTest("Overall Progress: HIDDEN")
     private val hiddenProgressPattern by patternGroup.pattern(
         "hiddenprogress",
         "Overall Progress: HIDDEN",

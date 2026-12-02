@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -42,20 +43,20 @@ object MinionCraftHelper {
 
     private val patternGroup = RepoPattern.group("bingo.minion")
 
-    /**
-     * @regexTest Sheep Minion X
-     * @regexTest Wheat Minion IV
-     */
+    @RegexTest(
+        "Sheep Minion X",
+        "Wheat Minion IV",
+    )
     private val minionNamePattern by patternGroup.pattern(
         "name",
         "(?<name>.*) Minion (?<number>.*)",
     )
 
-    /**
-     * @regexTest (1/3) Crafted Minions
-     * @regexTest (2/3) Crafted Minions
-     * @regexTest (3/3) Crafted Minions
-     */
+    @RegexTest(
+        "(1/3) Crafted Minions",
+        "(2/3) Crafted Minions",
+        "(3/3) Crafted Minions",
+    )
     private val craftedMinionsInventoryPattern by patternGroup.pattern(
         "inventory",
         "(?:\\(\\d/\\d\\) )?Crafted Minions",

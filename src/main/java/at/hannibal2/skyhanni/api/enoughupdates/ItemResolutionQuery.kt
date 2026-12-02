@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -58,27 +59,25 @@ class ItemResolutionQuery {
 
         private val patternGroup = RepoPattern.group("misc.itemresolution")
 
-        /**
-         * @regexTest §r§7[Lvl 100] §r§6Scatha
-         * @regexTest §r§7[Lvl 200] §r§6Golden Dragon§5 ✦
-         */
+        @RegexTest(
+            "§r§7[Lvl 100] §r§6Scatha",
+            "§r§7[Lvl 200] §r§6Golden Dragon§5 ✦",
+        )
         private val petPattern by patternGroup.pattern(
             "pet",
             "(?:§.)*\\[Lvl (?<level>\\d+)] (?:§.)*§(?<rarity>.)(?<name>[^§]+)(?:(?:§.)* ✦)?",
         )
 
-        /**
-         * @regexTest §aCondor
-         * @regexTest §aCondor §d§lNEW SHARD
-         */
+        @RegexTest(
+            "§aCondor",
+            "§aCondor §d§lNEW SHARD",
+        )
         private val shardPattern by patternGroup.pattern(
             "shard",
             "(?<name>§.[^§]+)(?: §d§lNEW SHARD)?",
         )
 
-        /**
-         * @regexTest ENCHANTMENT_LOOTING_5
-         */
+        @RegexTest("ENCHANTMENT_LOOTING_5")
         private val bazaarEnchantmentPattern by patternGroup.pattern(
             "bazaar.enchantment",
             "ENCHANTMENT_(?<name>\\D*)_(?<tier>\\d+)",

@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.inventory
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -14,33 +15,25 @@ import net.minecraft.network.chat.Component
 object FixIronman {
     private val patternGroup = RepoPattern.group("data.fixironman")
 
-    /**
-     * @regexTest Select a Special Mode
-     */
+    @RegexTest("Select a Special Mode")
     private val selectModePattern by patternGroup.pattern(
         "selectmode",
         "Select a Special Mode",
     )
 
-    /**
-     * @regexTest Profile Management
-     */
+    @RegexTest("Profile Management")
     private val profileManagementPattern by patternGroup.pattern(
         "profilemanagement",
         "Profile Management",
     )
 
-    /**
-     * @regexTest Visit liron150
-     */
+    @RegexTest("Visit liron150")
     private val visitPattern by patternGroup.pattern(
         "visit",
         "Visit .*",
     )
 
-    /**
-     * @regexTest SkyBlock Leveling
-     */
+    @RegexTest("SkyBlock Leveling")
     private val sbLevelingPattern by patternGroup.pattern(
         "sbleveling",
         "SkyBlock Leveling",

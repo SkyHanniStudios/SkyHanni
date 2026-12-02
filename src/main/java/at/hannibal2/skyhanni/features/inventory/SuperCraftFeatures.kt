@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.GetFromSackApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SackApi
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -16,10 +17,10 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 @SkyHanniModule
 object SuperCraftFeatures {
 
-    /**
-     * @regexTest §eYou Supercrafted §r§r§r§aEnchanted Ender Pearl§r§e!
-     * @regexTest §eYou Supercrafted §r§r§r§9Enchanted Mithril §r§8x3§r§e!
-     */
+    @RegexTest(
+        "§eYou Supercrafted §r§r§r§aEnchanted Ender Pearl§r§e!",
+        "§eYou Supercrafted §r§r§r§9Enchanted Mithril §r§8x3§r§e!",
+    )
     val craftedPattern by RepoPattern.pattern(
         "inventory.supercrafting.craft.new",
         "§eYou Supercrafted §r§r§r§.(?<item>[^§]+)(?:§r§8x(?<amount>[\\d,]+))?§r§e!",

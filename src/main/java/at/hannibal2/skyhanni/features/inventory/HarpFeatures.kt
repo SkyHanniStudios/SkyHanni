@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -42,10 +43,10 @@ object HarpFeatures {
 
     private val patternGroup = RepoPattern.group("harp")
 
-    /**
-     * @regexTest Harp - Amazing Grace
-     * @regexFail Harpy ➜ Instant Buy
-     */
+    @RegexTest(
+        "Harp - Amazing Grace",
+        fails = ["Harpy ➜ Instant Buy"],
+    )
     private val inventoryTitlePattern by patternGroup.pattern(
         "inventory",
         "Harp -.*",

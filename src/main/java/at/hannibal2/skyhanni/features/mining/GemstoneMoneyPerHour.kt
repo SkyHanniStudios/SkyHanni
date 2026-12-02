@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.config.features.mining.GemstoneMoneyPerHourConfig
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -34,18 +35,16 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object GemstoneMoneyPerHour {
 
-    /**
-     * @regexTest §d§lPRISTINE! §r§fYou found §r§a☘ Flawed Jade Gemstone §r§8x20§r§f!
-     * @regexTest §d§lPRISTINE! §r§fYou found §r§a❈ Flawed Amethyst Gemstone §r§8x16§r§f!
-     */
+    @RegexTest(
+        "§d§lPRISTINE! §r§fYou found §r§a☘ Flawed Jade Gemstone §r§8x20§r§f!",
+        "§d§lPRISTINE! §r§fYou found §r§a❈ Flawed Amethyst Gemstone §r§8x16§r§f!",
+    )
     private val pristineMessagePattern by RepoPattern.pattern(
         "mining.pristine",
         "§d§lPRISTINE! §r§fYou found §r§a. Flawed (?<gemstone>\\w+) Gemstone §r§8x(?<amount>\\d+)§r§f!",
     )
 
-    /**
-     * @regexTest rough jade gem
-     */
+    @RegexTest("rough jade gem")
     private val roughGemstoneNamePattern by RepoPattern.pattern(
         "mining.roughgemstone",
         "rough (?<gemstone>\\w+) gem",

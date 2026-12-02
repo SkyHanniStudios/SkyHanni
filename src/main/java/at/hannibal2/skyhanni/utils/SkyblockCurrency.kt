@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.CurrencyApi.getFromStorage
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PurseApi
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
@@ -210,16 +211,16 @@ enum class SkyblockCurrency(
 
     @SkyHanniModule
     companion object {
-        /**
-         * @regexTest 5,000 Bits
-         * @regexTest 40 Pests
-         * @regexTest 250 Copper
-         * @regexTest 1,940,000 Coins
-         * @regexTest 29.1 Coins
-         * @regexTest 46,559,892,200 Chocolate
-         * @regexTest 400 Gems
-         * @regexTest 75 Pelts
-         */
+        @RegexTest(
+            "5,000 Bits",
+            "40 Pests",
+            "250 Copper",
+            "1,940,000 Coins",
+            "29.1 Coins",
+            "46,559,892,200 Chocolate",
+            "400 Gems",
+            "75 Pelts",
+        )
         private val amountPattern by RepoPattern.pattern(
             "utils.currency.amount",
             "(?<amount>[\\d,.]+) (?<name>[\\w' ]+)",

@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.features.garden.CropCollectionType
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.tracker.CropFeverTracker.drawDisplay
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -92,26 +93,22 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
 
     private val patternGroup = RepoPattern.group("garden.cropfever")
 
-    /**
-     * @regexTest RARE DROP! You dropped 48x Enchanted Melon Slice!
-     * @regexTest UNCOMMON DROP! You dropped 24x Enchanted Melon Slice!
-     */
+    @RegexTest(
+        "RARE DROP! You dropped 48x Enchanted Melon Slice!",
+        "UNCOMMON DROP! You dropped 24x Enchanted Melon Slice!",
+    )
     private val rngDrop by patternGroup.pattern(
         "drop",
         "^(?<rarity>[\\w ]+)! You dropped (?<amount>\\d+)x (?<crop>[\\w ]+)!",
     )
 
-    /**
-     * @regexTest WOAH! You caught a case of the CROP FEVER for 60 seconds!
-     */
+    @RegexTest("WOAH! You caught a case of the CROP FEVER for 60 seconds!")
     private val cropFeverStart by patternGroup.pattern(
         "start",
         "^WOAH! You caught a case of the CROP FEVER for 60 seconds!",
     )
 
-    /**
-     * @regexTest GONE! Your CROP FEVER has been cured!
-     */
+    @RegexTest("GONE! Your CROP FEVER has been cured!")
     private val cropFeverEnd by patternGroup.pattern(
         "end",
         "^GONE! Your CROP FEVER has been cured!",

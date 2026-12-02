@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.PurseChangeEvent
 import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.item.ShardEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -100,10 +101,10 @@ object ItemPickupLog {
 
     private val patternGroup = RepoPattern.group("itempickuplog")
 
-    /**
-     * @regexTest Mite Gel x33
-     * @regexTest Sludge Juice
-     */
+    @RegexTest(
+        "Mite Gel x33",
+        "Sludge Juice",
+    )
     private val shopPattern by patternGroup.pattern(
         "shoppattern",
         "^(?<itemName>.+?)(?: x\\d+)?\$",

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.pets.PetChangeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -21,10 +22,10 @@ import kotlin.time.Duration.Companion.seconds
 object CurrentPetApi {
     val patternGroup = RepoPattern.group("misc.pet")
 
-    /**
-     * @regexTest §aYou summoned your §r§dRabbit§r§9 ✦§r§a!
-     * @regexTest §aYou summoned your §r§6Golden Dragon§r§a!
-     */
+    @RegexTest(
+        "§aYou summoned your §r§dRabbit§r§9 ✦§r§a!",
+        "§aYou summoned your §r§6Golden Dragon§r§a!",
+    )
     private val chatSummonPattern by patternGroup.pattern(
         "chat.summon",
         "§aYou summoned your §r§(?<rarity>.)(?<pet>[^§]+)(?:§r(?<skin>§. ✦))?§r§a!",

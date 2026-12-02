@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.features.event.hoppity.HoppityCollectionData
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityCollectionStats
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityEggsManager
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -29,9 +30,7 @@ object CFBarnManager {
     private val profileStorage get() = CFApi.profileStorage
     private val virtualCountHolder = TimeLimitedCache<String, Int>(5.seconds)
 
-    /**
-     * @regexTest §c§lBARN FULL! §fOlivette §7got §ccrushed§7! §6+290,241 Chocolate
-     */
+    @RegexTest("§c§lBARN FULL! §fOlivette §7got §ccrushed§7! §6+290,241 Chocolate")
     private val rabbitCrashedPattern by CFApi.patternGroup.pattern(
         "rabbit.crushed",
         "§c§lBARN FULL! §f\\D+ §7got §ccrushed§7! §6\\+(?<amount>[\\d,]+) Chocolate",

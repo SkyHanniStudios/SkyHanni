@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.utils
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesManager
 import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
 import at.hannibal2.skyhanni.data.model.SkyblockStat
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
@@ -139,9 +140,7 @@ object ItemNameResolver {
         return internalName.takeIf { it.getItemStackOrNull() != null }
     }
 
-    /**
-     * @regexTest ULTIMATE_DUPLEX;5
-     */
+    @RegexTest("ULTIMATE_DUPLEX;5")
     private val duplexPattern by patternGroup.pattern(
         "enchantment.duplex",
         "ULTIMATE_DUPLEX;(?<tier>\\d+)",

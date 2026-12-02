@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -48,28 +49,29 @@ object BeachBallTracker {
 
     private val patternGroup = RepoPattern.group("event.year-of-the-seal.beach-ball-tracker")
 
-    /**
-     * @regexTest AW MAN! You kept the Bouncy Beach Ball in the air for 0 bounces and earned 1 Fishy Treat!
-     * @regexTest INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!
-     */
+    @RegexTest(
+        "AW MAN! You kept the Bouncy Beach Ball in the air for 0 bounces and earned 1 Fishy Treat!",
+        "INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!",
+    )
     private val normalResultPattern by patternGroup.pattern(
         "result.normal",
         ".*You kept the Bouncy Beach Ball in the air for \\d+ bounces and earned (?<treats>\\d+) Fishy Treat.*",
     )
 
-    /**
-     * @regexTest AW MAN! The Giant Bouncy Beach Ball was kept in the air for 0 bounces and 0 unique players have participated, rewarding you with 5 extra Fishy Treats!
-     */
+    @RegexTest(
+        "AW MAN! The Giant Bouncy Beach Ball was kept in the air for 0 bounces and 0 unique players have participated, rewarding you wit" +
+            "h 5 extra Fishy Treats!",
+    )
     private val giantResultPattern by patternGroup.pattern(
         "result.giant",
         ".*The Giant Bouncy Beach Ball was kept in the air for \\d+ bounces and " +
             "\\d+ unique players have participated, rewarding you with (?<treats>\\d+) extra Fishy Treats.*",
     )
 
-    /**
-     * @regexTest BOUNCE BONANZA! Keep the Bouncy Beach Ball in the air for as long as you can by bouncing it on your head!
-     * @regexTest BOUNCE BONANZA EX! Keep the Giant Bouncy Beach Ball in the air for 60 seconds by bouncing it on your and other players heads!
-     */
+    @RegexTest(
+        "BOUNCE BONANZA! Keep the Bouncy Beach Ball in the air for as long as you can by bouncing it on your head!",
+        "BOUNCE BONANZA EX! Keep the Giant Bouncy Beach Ball in the air for 60 seconds by bouncing it on your and other players heads!",
+    )
     private val startPattern by patternGroup.pattern(
         "start",
         ".*BOUNCE BONANZA(?: EX)?! Keep the (?:Giant )?Bouncy Beach Ball in the air .*",

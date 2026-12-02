@@ -7,15 +7,14 @@ import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.inventory.EquipmentSlot
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.SafeItemStack
 
 @SkyHanniModule
 object EquipmentWardrobeApi : AbstractWardrobeApi() {
 
-    /**
-     * @regexTest (1/2) Equipment Sets
-     */
+    @RegexTest("(1/2) Equipment Sets")
     override val inventoryPattern by patternGroup.pattern(
         "equipment.name",
         "\\((?<currentPage>\\d+)/\\d+\\) Equipment Sets",

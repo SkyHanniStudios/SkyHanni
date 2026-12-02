@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.nether.CrimsonMinibossRespawnTimer.MiniBoss.Companion.isSpawned
 import at.hannibal2.skyhanni.features.nether.CrimsonMinibossRespawnTimer.MiniBoss.Companion.isSpawningSoon
 import at.hannibal2.skyhanni.features.nether.CrimsonMinibossRespawnTimer.MiniBoss.Companion.isTimerKnown
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.isInside
@@ -36,17 +37,13 @@ object CrimsonMinibossRespawnTimer {
 
     private val patternGroup = RepoPattern.group("crimson.miniboss")
 
-    /**
-     * @regexTest §c§lBEWARE - Bladesoul Is Spawning.
-     */
+    @RegexTest("§c§lBEWARE - Bladesoul Is Spawning.")
     private val spawnPattern by patternGroup.pattern(
         "spawn",
         "§c§lBEWARE - (?<name>.+) Is Spawning\\.",
     )
 
-    /**
-     * @regexTest §f                            §r§6§lBLADESOUL DOWN!
-     */
+    @RegexTest("§f                            §r§6§lBLADESOUL DOWN!")
     private val downPattern by patternGroup.pattern(
         "down",
         "§f\\s*§r§6§l(?<name>.+) DOWN!",

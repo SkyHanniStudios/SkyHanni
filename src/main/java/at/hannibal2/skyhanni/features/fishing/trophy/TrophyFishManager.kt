@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.TrophyFishJson
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -28,25 +29,19 @@ object TrophyFishManager {
 
     private val patternGroup = RepoPattern.group("fishing.trophyfish")
 
-    /**
-     * @regexTest Gold ✔ (1)
-     */
+    @RegexTest("Gold ✔ (1)")
     private val odgerRankPattern by patternGroup.pattern(
         "odger.rank.colorless",
         "(?: +)?(?<rarity>.*) ✔ \\((?<amount>.*)\\)",
     )
 
-    /**
-     * @regexTest Diamond ✖
-     */
+    @RegexTest("Diamond ✖")
     private val odgerRankEmptyPattern by patternGroup.pattern(
         "odger.rank.empty.colorless",
         "(?: +)?(?<rarity>.*) ✖",
     )
 
-    /**
-     * @regexTest Trophy Fish
-     */
+    @RegexTest("Trophy Fish")
     private val odgerInventoryNamePattern by patternGroup.pattern(
         "odger.inventory",
         "Trophy Fish",

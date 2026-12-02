@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketSentEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -40,9 +41,7 @@ object OwnInventoryData {
     private var inventorySnapshot = InventorySnapshot()
     private var dirty = false
 
-    /**
-     * @regexTest §aMoved §r§e10 Wheat§r§a from your Sacks to your inventory.
-     */
+    @RegexTest("§aMoved §r§e10 Wheat§r§a from your Sacks to your inventory.")
     private val sackToInventoryChatPattern by RepoPattern.pattern(
         "data.owninventory.chat.movedsacktoinventory",
         "§aMoved §r§e\\d* (?<name>.*)§r§a from your Sacks to your inventory.",

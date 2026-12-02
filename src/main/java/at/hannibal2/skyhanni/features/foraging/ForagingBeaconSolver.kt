@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.features.foraging.ForagingBeaconSolver.BeaconColor.
 import at.hannibal2.skyhanni.features.foraging.ForagingBeaconSolver.BeaconColor.Companion.getLoreColorOrNull
 import at.hannibal2.skyhanni.features.foraging.ForagingBeaconSolver.BeaconPitch.Companion.getBeaconPitchOrNull
 import at.hannibal2.skyhanni.features.foraging.ForagingBeaconSolver.BeaconSpeed.Companion.getBeaconSpeedOrNull
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EnumUtils.toFormattedName
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -62,35 +63,31 @@ object ForagingBeaconSolver {
     private val patternGroup = RepoPattern.group("foraging.beacon")
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest Current color: Red
-     * @regexTest Current color: Light Blue
-     */
+    @RegexTest(
+        "Current color: Red",
+        "Current color: Light Blue",
+    )
     private val beaconCurrentColorPattern by patternGroup.pattern(
         "color",
         "Current color: (?<color>[\\w ]+)",
     )
 
-    /**
-     * @regexTest Current speed: 3
-     */
+    @RegexTest("Current speed: 3")
     private val beaconCurrentSpeedPattern by patternGroup.pattern(
         "speed",
         "Current speed: (?<speed>\\d+)",
     )
 
-    /**
-     * @regexTest Current pitch: Low
-     */
+    @RegexTest("Current pitch: Low")
     private val beaconCurrentPitchPattern by patternGroup.pattern(
         "pitch",
         "Current pitch: (?<pitch>\\w+)",
     )
 
-    /**
-     * @regexTest Upgrade Signal Strength
-     * @regexTest Tune Frequency
-     */
+    @RegexTest(
+        "Upgrade Signal Strength",
+        "Tune Frequency",
+    )
     private val beaconInventoryNamePattern by patternGroup.pattern(
         "inventory",
         "(?<upgrade>Upgrade Signal Strength)|Tune Frequency",

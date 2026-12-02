@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.misc.EnchantedClockHelper.BoostType.Companion.filterStatusSlots
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -38,42 +39,40 @@ object EnchantedClockHelper {
     private val config get() = SkyHanniMod.feature.misc.enchantedClock
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest Enchanted Time Clock
-     */
+    @RegexTest("Enchanted Time Clock")
     val enchantedClockPattern by patternGroup.pattern(
         "inventory.name",
         "Enchanted Time Clock",
     )
 
-    /**
-     * @regexTest §6§lTIME WARP! §r§aYou have successfully warped time for your Chocolate Factory!
-     * @regexTest §6§lTIME WARP! §r§aYou have successfully warped time for your minions!
-     * @regexTest §6§lTIME WARP! §r§aYou have successfully warped time for your forges!
-     * @regexTest §6§lTIME WARP! §r§aYou have successfully warped time for your aging items!
-     * @regexTest §6§lTIME WARP! §r§aYou have successfully warped time for your training pets!
-     * @regexTest §6§lTIME WARP! §r§aYou have successfully warped time for your pets being taken care of by Kat!
-     */
+    @RegexTest(
+        "§6§lTIME WARP! §r§aYou have successfully warped time for your Chocolate Factory!",
+        "§6§lTIME WARP! §r§aYou have successfully warped time for your minions!",
+        "§6§lTIME WARP! §r§aYou have successfully warped time for your forges!",
+        "§6§lTIME WARP! §r§aYou have successfully warped time for your aging items!",
+        "§6§lTIME WARP! §r§aYou have successfully warped time for your training pets!",
+        "§6§lTIME WARP! §r§aYou have successfully warped time for your pets being taken care of by Kat!",
+    )
     private val boostUsedChatPattern by patternGroup.pattern(
         "chat.boostused",
         "§6§lTIME WARP! §r§aYou have successfully warped time for your (?<usagestring>.+?)!",
     )
 
-    /**
-     * @regexTest §7Status: §c§lCHARGING
-     * @regexTest §7Status: §e§lPROBLEM
-     * @regexTest §7Status: §a§lREADY
-     */
+    @RegexTest(
+        "§7Status: §c§lCHARGING",
+        "§7Status: §e§lPROBLEM",
+        "§7Status: §a§lREADY",
+    )
     private val statusLorePattern by patternGroup.pattern(
         "boost.status",
         "§7Status: §(?<color>[a-f])§l(?<status>.+)",
     )
 
-    /**
-     * @regexTest §7§cOn cooldown: 20 hours
-     * @regexTest §7§cOn cooldown: 41 minutes
-     * @regexTest §7§cOn cooldown: 0 minutes
-     */
+    @RegexTest(
+        "§7§cOn cooldown: 20 hours",
+        "§7§cOn cooldown: 41 minutes",
+        "§7§cOn cooldown: 0 minutes",
+    )
     private val cooldownLorePattern by patternGroup.pattern(
         "boost.cooldown",
         "(?:§.)*On cooldown: (?<count>[\\d,]+) (?<type>[A-Za-z]+?)s?\\b",

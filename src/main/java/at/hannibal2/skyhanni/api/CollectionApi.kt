@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -29,55 +30,53 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object CollectionApi {
     private val patternGroup = RepoPattern.group("data.collection.api")
 
-    /**
-     * @regexTest Farming Collections
-     * @regexTest Carrot Collection
-     */
+    @RegexTest(
+        "Farming Collections",
+        "Carrot Collection",
+    )
     private val collectionInventoryPattern by patternGroup.pattern(
         "collections",
         ".+ Collections?",
     )
 
-    /**
-     * @regexTestWrapped "                          43,649/50k"
-     * @regexTest Total collected: 277,252
-     */
+    @RegexTest(
+        "                          43,649/50k",
+        "Total collected: 277,252",
+    )
     private val counterPattern by patternGroup.pattern(
         "counter.new",
         ".* (?<amount>[\\d,]*)(?:/.*)?",
     )
 
-    /**
-     * @regexTest Total collected: 261,390
-     * @regexTest Total Collected: 2,012,418
-     */
+    @RegexTest(
+        "Total collected: 261,390",
+        "Total Collected: 2,012,418",
+    )
     private val singleCounterPattern by patternGroup.pattern(
         "singlecounter.new",
         "Total [c|C]ollected: (?<amount>.*)",
     )
 
-    /**
-     * @regexTest [MVP+] oxsss: 1.9M
-     * @regexTest [VIP] oxsss: 0
-     * @regexTest oxsss: 0
-     */
+    @RegexTest(
+        "[MVP+] oxsss: 1.9M",
+        "[VIP] oxsss: 0",
+        "oxsss: 0",
+    )
     val playerCounterPattern by patternGroup.pattern(
         "playercounter.new",
         "(?:\\[[^]]+(?:\\+)?] |)(?<name>[^§]{2,16}): (?<amount>.+)",
     )
 
-    /**
-     * @regexTest Progress to Raw Chicken IX: 25.7§6%
-     * @regexTest Total Collected: 1,917,287
-     */
+    @RegexTest(
+        "Progress to Raw Chicken IX: 25.7§6%",
+        "Total Collected: 1,917,287",
+    )
     val collectionNotMaxedPattern by patternGroup.pattern(
         "collections.notmaxed.new",
         "Progress to .+|Total Collected: .+",
     )
 
-    /**
-     * @regexTest §7Progress to Nether Wart I: §e46§6%
-     */
+    @RegexTest("§7Progress to Nether Wart I: §e46§6%")
     private val collectionTier0Pattern by patternGroup.pattern(
         "tierzero",
         "§7Progress to .* I: .*",

@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.garden.GardenNextJacobContest
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EnumUtils
@@ -50,9 +51,7 @@ object JacobFarmingContestsInventory {
     // Render the contests a tick delayed to feel smoother
     private var hideEverything = true
 
-    /**
-     * @regexTest §7You placed in the §c§lBRONZE §7bracket!
-     */
+    @RegexTest("§7You placed in the §c§lBRONZE §7bracket!")
     private val medalPattern by RepoPattern.pattern(
         "garden.jacob.contests.inventory.medal",
         "§7You placed in the (?<medal>.*) §7bracket!",

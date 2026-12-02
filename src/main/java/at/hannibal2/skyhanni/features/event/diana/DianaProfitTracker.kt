@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.itemabilities.CrownOfAvariceCounter.isAvariceConsuming
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -43,34 +44,28 @@ object DianaProfitTracker {
 
     private val patternGroup = RepoPattern.group("diana.chat")
 
-    /**
-     * @regexTest You dug out a Griffin Burrow!
-     * @regexTest You finished the Griffin burrow chain! (4/4)
-     */
+    @RegexTest(
+        "You dug out a Griffin Burrow!",
+        "You finished the Griffin burrow chain! (4/4)",
+    )
     private val chatDugOutPattern by patternGroup.pattern(
         "burrow.dug.colorless",
         "(?:You dug out a Griffin Burrow!|You finished the Griffin burrow chain!).*",
     )
 
-    /**
-     * @regexTest Wow! You dug out 1,000 coins!
-     */
+    @RegexTest("Wow! You dug out 1,000 coins!")
     private val chatDugOutCoinsPattern by patternGroup.pattern(
         "coins.colorless",
         "Wow! You dug out (?<coins>[\\d,.]+) coins!",
     )
 
-    /**
-     * @regexTest RARE DROP! You dug out a Griffin Feather!
-     */
+    @RegexTest("RARE DROP! You dug out a Griffin Feather!")
     private val griffinFeatherDropPattern by patternGroup.pattern(
         "griffin.feather.drop",
         "RARE DROP! You dug out a Griffin Feather!",
     )
 
-    /**
-     * @regexTest Follow the arrows to find the treasure!
-     */
+    @RegexTest("Follow the arrows to find the treasure!")
     private val treasureArrowPattern by patternGroup.pattern(
         "treasure.arrow",
         "Follow the arrows to find the treasure!",

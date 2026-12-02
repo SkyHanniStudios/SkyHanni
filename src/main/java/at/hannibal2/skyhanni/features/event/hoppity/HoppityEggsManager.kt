@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.features.event.hoppity.HoppityEggType.Companion.res
 import at.hannibal2.skyhanni.features.event.hoppity.summary.HoppityEventSummary
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -44,68 +45,62 @@ object HoppityEggsManager {
     private val nextHuntMessageId = ChatUtils.getUniqueMessageId()
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§9Chocolate Lunch Egg §r§don a ledge next to the stairs up§r§d!
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§aChocolate Dinner Egg §r§dbehind Emissary Sisko§r§d!
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§9Chocolate Lunch Egg §r§dnear the Diamond Essence Shop§r§d!
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§6Chocolate Brunch Egg §r§don a lower platform§r§d!
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§9Chocolate Déjeuner Egg §r§don the arms of the Amethyst statue§r§d!
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§aChocolate Supper Egg §r§dunderneath the stairwell§r§d!
-     */
+    @RegexTest(
+        "§d§lHOPPITY'S HUNT §r§dYou found a §r§9Chocolate Lunch Egg §r§don a ledge next to the stairs up§r§d!",
+        "§d§lHOPPITY'S HUNT §r§dYou found a §r§aChocolate Dinner Egg §r§dbehind Emissary Sisko§r§d!",
+        "§d§lHOPPITY'S HUNT §r§dYou found a §r§9Chocolate Lunch Egg §r§dnear the Diamond Essence Shop§r§d!",
+        "§d§lHOPPITY'S HUNT §r§dYou found a §r§6Chocolate Brunch Egg §r§don a lower platform§r§d!",
+        "§d§lHOPPITY'S HUNT §r§dYou found a §r§9Chocolate Déjeuner Egg §r§don the arms of the Amethyst statue§r§d!",
+        "§d§lHOPPITY'S HUNT §r§dYou found a §r§aChocolate Supper Egg §r§dunderneath the stairwell§r§d!",
+    )
     val eggFoundPattern by CFApi.patternGroup.pattern(
         "egg.found",
         "§d§lHOPPITY'S HUNT §r§dYou found a §r§.Chocolate (?<meal>[\\wé]+) Egg §r§d(?<note>.*)§r§d!",
     )
 
-    /**
-     * @regexTest §d§lHOPPITY'S HUNT §r§dYou found a §r§cHitman Egg§r§d!
-     */
+    @RegexTest("§d§lHOPPITY'S HUNT §r§dYou found a §r§cHitman Egg§r§d!")
     val hitmanEggFoundPattern by CFApi.patternGroup.pattern(
         "egg.found.hitman",
         "§d§lHOPPITY'S HUNT §r§dYou found a (?:§.)+Hitman Egg(?:§.)+!",
     )
 
-    /**
-     * @regexTest §aYou bought §r§9Casanova §r§afor §r§6970,000 Coins§r§a!
-     * @regexTest §aYou bought §r§fHeidie §r§afor §r§6194,000 Coins§r§a!
-     * @regexTest §aYou bought §r§aBubbles§r§a!
-     */
+    @RegexTest(
+        "§aYou bought §r§9Casanova §r§afor §r§6970,000 Coins§r§a!",
+        "§aYou bought §r§fHeidie §r§afor §r§6194,000 Coins§r§a!",
+        "§aYou bought §r§aBubbles§r§a!",
+    )
     val eggBoughtPattern by CFApi.patternGroup.pattern(
         "egg.bought",
         "§aYou bought §r(?<rabbitname>.*?)(?: §r§afor §r§6(?<cost>[\\d,]*) Coins)?§r§a!",
     )
 
-    /**
-     * @regexTest §D§LHOPPITY'S HUNT §7You found §fArnie §7(§F§LCOMMON§7)!
-     * @regexTest §D§LHOPPITY'S HUNT §7You found §aPenelope §7(§A§LUNCOMMON§7)!
-     * @regexTest §D§LHOPPITY'S HUNT §7You found §6Solomon §7(§6§LLEGENDARY§7)!
-     */
+    @RegexTest(
+        "§D§LHOPPITY'S HUNT §7You found §fArnie §7(§F§LCOMMON§7)!",
+        "§D§LHOPPITY'S HUNT §7You found §aPenelope §7(§A§LUNCOMMON§7)!",
+        "§D§LHOPPITY'S HUNT §7You found §6Solomon §7(§6§LLEGENDARY§7)!",
+    )
     val rabbitFoundPattern by CFApi.patternGroup.pattern(
         "rabbit.found",
         "§D§LHOPPITY'S HUNT §7You found (?<name>.*) §7\\(§.§L(?<rarity>.*)§7\\)!",
     )
 
-    /**
-     * @regexTest §d§lNEW RABBIT! §6+2 Chocolate §7and §6+0.003x Chocolate §7per second!
-     * @regexTest §d§lNEW RABBIT! §6+0.02x Chocolate §7per second!
-     * @regexTest §d§lNEW RABBIT! §7Your §dTime Tower §7charge time is now §a7h§7!
-     */
+    @RegexTest(
+        "§d§lNEW RABBIT! §6+2 Chocolate §7and §6+0.003x Chocolate §7per second!",
+        "§d§lNEW RABBIT! §6+0.02x Chocolate §7per second!",
+        "§d§lNEW RABBIT! §7Your §dTime Tower §7charge time is now §a7h§7!",
+    )
     val newRabbitFound by CFApi.patternGroup.pattern(
         "rabbit.found.new",
         "§d§lNEW RABBIT! (?:(?:§6\\+(?<chocolate>.*) Chocolate §7and )?§6\\+(?<perSecond>.*)x Chocolate §7per second!|(?<other>.*))",
     )
 
-    /**
-     * @regexTest §7§lDUPLICATE RABBIT! §6+6,759,912 Chocolate
-     */
+    @RegexTest("§7§lDUPLICATE RABBIT! §6+6,759,912 Chocolate")
     val duplicateRabbitFound by CFApi.patternGroup.pattern(
         "rabbit.duplicate",
         "§7§lDUPLICATE RABBIT! §6\\+(?<amount>[\\d,]+) Chocolate",
     )
 
-    /**
-     * @regexTest [NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.
-     */
+    @RegexTest("[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.")
     val hoppityVisitorAccepted by CFApi.patternGroup.pattern(
         "hoppity.visitor.accepted",
         "\\[NPC\\] Hoppity: Simply exquisite.+"
@@ -116,19 +111,19 @@ object HoppityEggsManager {
         "§cThere are no hidden Chocolate Rabbit Eggs nearby! Try again later!",
     )
 
-    /**
-     * @regexTest §d§lHOPPITY'S HUNT §r§dA §r§9Chocolate Lunch Egg §r§dhas appeared!
-     * @regexTest §d§lHOPPITY'S HUNT §r§dA §r§aChocolate Déjeune Egg §r§dhas appeared!
-     */
+    @RegexTest(
+        "§d§lHOPPITY'S HUNT §r§dA §r§9Chocolate Lunch Egg §r§dhas appeared!",
+        "§d§lHOPPITY'S HUNT §r§dA §r§aChocolate Déjeune Egg §r§dhas appeared!",
+    )
     private val eggSpawnedPattern by CFApi.patternGroup.pattern(
         "egg.spawned",
         "§d§lHOPPITY'S HUNT §r§dA §r§.Chocolate (?<meal>[\\wé]+) Egg §r§dhas appeared!",
     )
 
-    /**
-     * @regexTest §cYou have already collected this Chocolate Breakfast Egg§r§c! Try again when it respawns!
-     * @regexTest §cYou have already collected this Chocolate Déjeune Egg§r§c! Try again when it respawns!
-     */
+    @RegexTest(
+        "§cYou have already collected this Chocolate Breakfast Egg§r§c! Try again when it respawns!",
+        "§cYou have already collected this Chocolate Déjeune Egg§r§c! Try again when it respawns!",
+    )
     private val eggAlreadyCollectedPattern by CFApi.patternGroup.pattern(
         "egg.alreadycollected",
         "§cYou have already collected this Chocolate (?<meal>[\\wé]+) Egg§r§c! Try again when it respawns!",

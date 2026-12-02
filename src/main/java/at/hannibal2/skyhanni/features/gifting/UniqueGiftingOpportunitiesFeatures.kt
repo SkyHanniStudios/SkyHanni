@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
@@ -32,9 +33,7 @@ object UniqueGiftingOpportunitiesFeatures {
 
     private val patternGroup = RepoPattern.group("event.winter.uniquegifts")
 
-    /**
-     * @regexTest +1 Unique Gift given! To oBlazin!
-     */
+    @RegexTest("+1 Unique Gift given! To oBlazin!")
     private val giftedPattern by patternGroup.pattern(
         "gifted.colorless",
         "\\+1 Unique Gift given! To (?<player>.+)!",

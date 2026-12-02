@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.PlayerUtils
@@ -26,11 +27,11 @@ object DungeonCleanEnd {
 
     private val config get() = SkyHanniMod.feature.dungeon.cleanEnd
 
-    /**
-     * @regexTest §f                §r§cMaster Mode The Catacombs §r§8- §r§eFloor III
-     * @regexTest §f                        §r§cThe Catacombs §r§8- §r§eFloor VI
-     * @regexTest §f                §r§cMaster Mode The Catacombs §r§8- §r§eFloor II
-     */
+    @RegexTest(
+        "§f                §r§cMaster Mode The Catacombs §r§8- §r§eFloor III",
+        "§f                        §r§cThe Catacombs §r§8- §r§eFloor VI",
+        "§f                §r§cMaster Mode The Catacombs §r§8- §r§eFloor II",
+    )
     private val catacombsPattern by RepoPattern.pattern(
         "dungeon.end.chests.spawned",
         "(?:§f)? *§r§c(?:Master Mode )?The Catacombs §r§8- §r§eFloor .*",

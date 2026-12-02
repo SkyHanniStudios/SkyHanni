@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
@@ -88,19 +89,17 @@ object DungeonLividFinder {
         "Frog" to LorenzColor.DARK_GREEN,
     )
 
-    /**
-     * @regexTest §2﴾ §2§lLivid§r§r §a7M§c❤ §2﴿
-     * @regexTest §5﴾ §5§lLivid§r§r §a7M§c❤ §5﴿
-     * @regexTest §5﴾ §e§5 §5§lLivid§r§r §a7M§c❤ §5﴿
-     */
+    @RegexTest(
+        "§2﴾ §2§lLivid§r§r §a7M§c❤ §2﴿",
+        "§5﴾ §5§lLivid§r§r §a7M§c❤ §5﴿",
+        "§5﴾ §e§5 §5§lLivid§r§r §a7M§c❤ §5﴿",
+    )
     private val lividArmorStandNamePattern by RepoPattern.pattern(
         "dungeon.f5.livid.armorstand",
         "§(?<colorCode>.)﴾ (?:§e\uE07B§5\uE073 )?§.§lLivid.*",
     )
 
-    /**
-     * @regexTest Doctor Livid
-     */
+    @RegexTest("Doctor Livid")
     private val lividNamePattern by RepoPattern.pattern(
         "dungeon.f5.livid.name",
         "^(?<name>\\w+) Livid$",

@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.CroesusChestType
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInCroesusMenu
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInstanceChestGUI
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DiscountUtils.getDiscountedPrice
@@ -53,92 +54,84 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object InstanceChestProfit {
     private val patternGroup = RepoPattern.group("combat.instance-chest-profit")
 
-    /**
-     * @regexTest §6Kraken Shard §8x1
-     * @regexTest §6Apex Dragon Shard §8x1
-     */
+    @RegexTest(
+        "§6Kraken Shard §8x1",
+        "§6Apex Dragon Shard §8x1",
+    )
     private val attributeShardPattern by patternGroup.pattern(
         "attributeshard",
         "§.(?<name>.+ Shard) §.x(?<count>\\d+)",
     )
 
-    /**
-     * @regexTest §dCrimson Essence §8x250
-     * @regexTest §dUndead Essence §8x10
-     * @regexTest §dWither Essence §8x8
-     */
+    @RegexTest(
+        "§dCrimson Essence §8x250",
+        "§dUndead Essence §8x10",
+        "§dWither Essence §8x8",
+    )
     private val essencePattern by patternGroup.pattern(
         "essence",
         "§.(?<name>\\w+ Essence) §.x(?<count>\\d+)",
     )
 
-    /**
-     * @regexTest §6500,000 Coins
-     * @regexTest §6100,000 Coins
-     * @regexTest §6250,00 Coins
-     */
+    @RegexTest(
+        "§6500,000 Coins",
+        "§6100,000 Coins",
+        "§6250,00 Coins",
+    )
     private val coinsPattern by patternGroup.pattern(
         "coins",
         "§6(?<amount>.*) Coins",
     )
 
-    /**
-     * @regexTest §9Dungeon Chest Key
-     */
+    @RegexTest("§9Dungeon Chest Key")
     private val dungeonChestKey by patternGroup.pattern(
         "dungeonchestkey",
         "§9Dungeon Chest Key",
     )
 
-    /**
-     * @regexTest §6Infernal Kuudra Key
-     * @regexTest §5Burning Kuudra Key
-     * @regexTest §9Kuudra Key
-     */
+    @RegexTest(
+        "§6Infernal Kuudra Key",
+        "§5Burning Kuudra Key",
+        "§9Kuudra Key",
+    )
     private val kuudraChestKey by patternGroup.pattern(
         "kuudrachestkey",
         "§.(?:\\w+ )?Kuudra Key",
     )
 
-    /**
-     * @regexTest §aReroll Shard
-     */
+    @RegexTest("§aReroll Shard")
     private val fakeItemNamePattern by patternGroup.pattern(
         "fakeitemname",
         "§aReroll Shard",
     )
 
 
-    /**
-     * @regexTest §61,000,000 Coins
-     * @regexTest §aFREE
-     * @regexTest §6250,000 Coins
-     */
+    @RegexTest(
+        "§61,000,000 Coins",
+        "§aFREE",
+        "§6250,000 Coins",
+    )
     private val chestCostCroesus by patternGroup.pattern(
         "croesuscost",
         "§6(?<amount>.*) Coins|§aFREE",
     )
 
-    /**
-     * @regexTest §aAlready opened!'
-     */
+    @RegexTest("§aAlready opened!'")
     private val alreadyOpened by patternGroup.pattern(
         "alreadyopened",
         "§aAlready opened!",
     )
 
-    /**
-     * @regexTest §d§lWisdom I§f
-     * @regexTest §d§lCombo I§f
-     */
+    @RegexTest(
+        "§d§lWisdom I§f",
+        "§d§lCombo I§f",
+    )
     private val bookColorFixer by patternGroup.pattern(
         "bookcolorfixnew",
         "(?<item>.+)(?:§.)+",
     )
 
-    /**
-     * @regexTest §eRequires a Dungeon Chest Key
-     */
+    @RegexTest("§eRequires a Dungeon Chest Key")
     private val requiresDungeonChestKeyPattern by patternGroup.pattern(
         "requiresadungeonchestkey",
         "§eRequires a Dungeon Chest Key",

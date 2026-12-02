@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.DailyQu
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.QuestLoader
 import at.hannibal2.skyhanni.features.nether.reputationhelper.kuudra.DailyKuudraBossHelper
 import at.hannibal2.skyhanni.features.nether.reputationhelper.miniboss.DailyMiniBossHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
@@ -38,11 +39,11 @@ object CrimsonIsleReputationHelper {
     private var dirty = true
     var tabListQuestsMissing = false
 
-    /**
-     * @regexTestWrapped " ✖ Rescue Mission"
-     * @regexTestWrapped " ✔ Digested Mushrooms x20"
-     * @regexTestWrapped " ✖ Slugfish x1"
-     */
+    @RegexTest(
+        " ✖ Rescue Mission",
+        " ✔ Digested Mushrooms x20",
+        " ✖ Slugfish x1",
+    )
     val tabListQuestPattern by RepoPattern.pattern(
         "crimson.reputationhelper.tablist.quest-no-color",
         "\\s*(?<status>[✖✔]) (?<name>.+?)(?: x(?<amount>\\d+))?$",

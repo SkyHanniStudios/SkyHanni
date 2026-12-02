@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -31,9 +32,7 @@ object DungeonCopilot {
         ".* has started the dungeon countdown. The dungeon will begin in 1 minute.",
     )
 
-    /**
-     * @regexTest §a§r§bCalMWolfs§r§a opened a §r§8§lWITHER §r§adoor!
-     */
+    @RegexTest("§a§r§bCalMWolfs§r§a opened a §r§8§lWITHER §r§adoor!")
     private val witherDoorPattern by patternGroup.pattern(
         "wither.door",
         ".* opened a §r§8§lWITHER §r§adoor!",

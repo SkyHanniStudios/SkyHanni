@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.mining.fossilexcavator
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
@@ -14,9 +15,7 @@ object ExcavatorTooltipHider {
 
     private val config get() = SkyHanniMod.feature.mining.fossilExcavator.tooltipHider
 
-    /**
-     * @regexTest §6Dirt
-     */
+    @RegexTest("§6Dirt")
     private val dirtPattern by RepoPattern.pattern(
         "excavator.dirt.name",
         "Dirt",

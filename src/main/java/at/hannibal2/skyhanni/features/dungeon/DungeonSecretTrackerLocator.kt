@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BezierFitter
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -31,10 +32,10 @@ object DungeonSecretTrackerLocator {
 
     private val patternGroup = RepoPattern.group("dungeon.secrettracker")
 
-    /**
-     * @regexTest There's a secret 11 blocks in front of you!
-     * @regexTest There's a secret 38 blocks in front of you and 15 blocks above you!
-     */
+    @RegexTest(
+        "There's a secret 11 blocks in front of you!",
+        "There's a secret 38 blocks in front of you and 15 blocks above you!",
+    )
     private val secretTrackerMessagePattern by patternGroup.pattern(
         "message.colorless",
         "There's a secret (?<distance>\\d+) blocks(?:.+and (?<distance2>\\d+) blocks)?",

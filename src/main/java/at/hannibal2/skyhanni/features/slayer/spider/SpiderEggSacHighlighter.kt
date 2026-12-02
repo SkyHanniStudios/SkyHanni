@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.features.slayer.SlayerType
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
@@ -23,10 +24,10 @@ object SpiderEggSacHighlighter {
     private val config get() = SlayerApi.config.spider
     private val highlightedEggSacs = mutableSetOf<ArmorStand>()
 
-    /**
-     * @regexTest 5s 1/3
-     * @regexTest 12s 3/4
-     */
+    @RegexTest(
+        "5s 1/3",
+        "12s 3/4",
+    )
     private val eggSacTimerPattern by RepoPattern.pattern(
         "slayer.spider.eggsac.timer",
         "\\d+s \\d+/\\d+",

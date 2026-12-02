@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.CrystalNucleusLootEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -24,17 +25,13 @@ object CrystalNucleusApi {
     private val patternGroup = RepoPattern.group("mining.crystalnucleus")
     private val config get() = SkyHanniMod.feature.mining.crystalNucleusTracker
 
-    /**
-     * @regexTestWrapped "  §r§5§lCRYSTAL NUCLEUS LOOT BUNDLE"
-     */
+    @RegexTest("  §r§5§lCRYSTAL NUCLEUS LOOT BUNDLE")
     private val startPattern by patternGroup.pattern(
         "loot.start",
         " \\s*§r§5§lCRYSTAL NUCLEUS LOOT BUNDLE.*",
     )
 
-    /**
-     * @regexTest §3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-     */
+    @RegexTest("§3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬")
     private val endPattern by patternGroup.pattern(
         "loot.end",
         "§3§l▬{64}",

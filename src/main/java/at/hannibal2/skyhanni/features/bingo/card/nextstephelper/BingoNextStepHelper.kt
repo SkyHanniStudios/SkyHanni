@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.ObtainCrys
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.PartialProgressItemsStep
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.ProgressionStep
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.SkillLevelStep
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -46,9 +47,7 @@ object BingoNextStepHelper {
         " *§r§e(?<crystalName>Topaz|Sapphire|Jade|Amethyst|Amber) Crystal",
     )
 
-    /**
-     * @regexTest Reach 1,000 Ink Sac Collection.
-     */
+    @RegexTest("Reach 1,000 Ink Sac Collection.")
     private val collectionPattern by patternGroup.pattern(
         "collection",
         "Reach (?<amount>[0-9]+(?:,\\d+)*) (?<name>.*) Collection\\.",
@@ -59,9 +58,7 @@ object BingoNextStepHelper {
         "Obtain a (?<name>\\w+) Crystal in the Crystal Hollows\\.",
     )
 
-    /**
-     * @regexTest Obtain level 10 in the Foraging Skill.
-     */
+    @RegexTest("Obtain level 10 in the Foraging Skill.")
     private val skillPattern by patternGroup.pattern(
         "skill",
         "Obtain level (?<level>.*) in the (?<skill>.*) Skill.",

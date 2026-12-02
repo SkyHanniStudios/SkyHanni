@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -28,9 +29,7 @@ abstract class AbstractWardrobeApi {
         @JvmStatic
         protected val patternGroup = RepoPattern.group("inventory.wardrobe")
 
-        /**
-         * @regexTest Slot 4: Equipped
-         */
+        @RegexTest("Slot 4: Equipped")
         val equippedSlotPattern by patternGroup.pattern(
             "equippedslot.colorless",
             "Slot \\d+: Equipped",

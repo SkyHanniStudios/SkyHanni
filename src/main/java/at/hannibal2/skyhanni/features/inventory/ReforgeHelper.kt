@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStatList
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -64,19 +65,19 @@ object ReforgeHelper {
         "Click to reforge!",
     )
 
-    /**
-     * @regexTest You reforged your Gentle Dreadlord Sword into a Heroic Dreadlord Sword!
-     * @regexTest You applied a Recombobulator 3000 to your Heroic Dreadlord Sword!
-     */
+    @RegexTest(
+        "You reforged your Gentle Dreadlord Sword into a Heroic Dreadlord Sword!",
+        "You applied a Recombobulator 3000 to your Heroic Dreadlord Sword!",
+    )
     private val reforgeChatSuccessPattern by patternGroup.pattern(
         "chat.success.colorless",
         "You reforged your .+ into an? .+!|You applied an? .+ to your .+!",
     )
 
-    /**
-     * @regexTest Wait a moment before reforging again!
-     * @regexTest Whoa! Slow down there!
-     */
+    @RegexTest(
+        "Wait a moment before reforging again!",
+        "Whoa! Slow down there!",
+    )
     private val reforgeChatFailPattern by patternGroup.pattern(
         "chat.fail.colorless",
         "Wait a moment before reforging again!|Whoa! Slow down there!",

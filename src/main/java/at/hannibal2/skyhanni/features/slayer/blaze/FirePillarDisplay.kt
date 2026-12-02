@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchGroup
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -18,9 +19,7 @@ object FirePillarDisplay {
 
     private val config get() = SlayerApi.config.blazes
 
-    /**
-     * @regexTest §6§l2s §c§l8 hits
-     */
+    @RegexTest("§6§l2s §c§l8 hits")
     private val entityNamePattern by RepoPattern.pattern(
         "slayer.blaze.firepillar.entityname",
         "§6§l(?<seconds>.*)s §c§l8 hits",

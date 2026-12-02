@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.features.inventory.ItemDisplayOverlayFeatures.isSelected
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi.getArmorKuudraTier
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi.isKuudraArmor
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
@@ -26,10 +27,10 @@ object ItemStars {
 
     private val patternGroup = RepoPattern.group("inventory.itemstars")
 
-    /**
-     * @regexTest §6Ancient Terror Leggings §d✪✪§6✪✪✪
-     * @regexTest §dRenowned Burning Crimson Helmet §6✪✪✪✪✪
-     */
+    @RegexTest(
+        "§6Ancient Terror Leggings §d✪✪§6✪✪✪",
+        "§dRenowned Burning Crimson Helmet §6✪✪✪✪✪",
+    )
     private val starPattern by patternGroup.pattern(
         "stars",
         "^(?<name>.+) (?<stars>(?:(?:§.)?✪)+)",

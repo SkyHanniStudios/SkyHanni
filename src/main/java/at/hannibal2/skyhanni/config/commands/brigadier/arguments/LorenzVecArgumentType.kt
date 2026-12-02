@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.config.commands.brigadier.arguments
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -74,23 +75,23 @@ sealed class LorenzVecArgumentType : ArgumentType<LorenzVec> {
 
         private val patternGroup = RepoPattern.group("commands.brigadier.arguments.lorenzvec")
 
-        /**
-         * @regexTest LorenzVec(-91.7, 70.0, 29.3)
-         * @regexTest LorenzVec(1, 2, 3)
-         * @regexTest LorenzVec(0.0, 0.0, 0.0)
-         * @regexTest LorenzVec(-78.8, 68.0, -28.7)
-         */
+        @RegexTest(
+            "LorenzVec(-91.7, 70.0, 29.3)",
+            "LorenzVec(1, 2, 3)",
+            "LorenzVec(0.0, 0.0, 0.0)",
+            "LorenzVec(-78.8, 68.0, -28.7)",
+        )
         private val lorenzVecPattern by patternGroup.pattern(
             "lorenz",
             "LorenzVec\\((?<x>-?\\d+(?:\\.\\d+)?),\\s*(?<y>-?\\d+(?:\\.\\d+)?),\\s*(?<z>-?\\d+(?:\\.\\d+)?)\\)",
         )
 
-        /**
-         * @regexTest x=-262.0, y=58.0, z=117.0
-         * @regexTest x: -598, y: 138, z: 235
-         * @regexTest x:-598,y:138,z:235
-         * @regexTest x=-49, y=79, z=-151
-         */
+        @RegexTest(
+            "x=-262.0, y=58.0, z=117.0",
+            "x: -598, y: 138, z: 235",
+            "x:-598,y:138,z:235",
+            "x=-49, y=79, z=-151",
+        )
         private val namedParameterPattern by patternGroup.pattern(
             "named-parameter",
             "x[=:]\\s*(?<x>-?\\d+(?:\\.\\d+)?),\\s*y[=:]\\s*(?<y>-?\\d+(?:\\.\\d+)?),\\s*z[=:]\\s*(?<z>-?\\d+(?:\\.\\d+)?)",
@@ -102,33 +103,34 @@ sealed class LorenzVecArgumentType : ArgumentType<LorenzVec> {
          * `\u202f` in the pattern so it stays readable, but the regex tests below have to contain
          * the literal character. Do not replace it with a normal space, the pattern would stop
          * matching what the wiki actually produces.
-         *
-         * @regexTest -541, 94, 227
-         * @regexTest 1, 2, 3
          */
+        @RegexTest(
+            "-541, 94, 227",
+            "1, 2, 3",
+        )
         private val wikiPattern by patternGroup.pattern(
             "wiki",
             "(?<x>-?\\d+),\\u202f(?<y>-?\\d+),\\u202f(?<z>-?\\d+)",
         )
 
-        /**
-         * @regexTest 1 2 3
-         * @regexTest -4 0 5
-         * @regexTest ~ 64 ~
-         * @regexTest 1.0 2.5 -3
-         * @regexTest -1.7 ~ ~
-         * @regexTest 0.0 0.0 0.0
-         */
+        @RegexTest(
+            "1 2 3",
+            "-4 0 5",
+            "~ 64 ~",
+            "1.0 2.5 -3",
+            "-1.7 ~ ~",
+            "0.0 0.0 0.0",
+        )
         private val spacePattern by patternGroup.pattern(
             "space",
             "(?<x>~|-?\\d+(?:\\.\\d+)?)\\s+(?<y>~|-?\\d+(?:\\.\\d+)?)\\s+(?<z>~|-?\\d+(?:\\.\\d+)?)",
         )
 
-        /**
-         * @regexTest -49, 79, -151
-         * @regexTest -49,79,-151
-         * @regexTest 1.5, 2, -3.25
-         */
+        @RegexTest(
+            "-49, 79, -151",
+            "-49,79,-151",
+            "1.5, 2, -3.25",
+        )
         private val commaPattern by patternGroup.pattern(
             "comma",
             "(?<x>-?\\d+(?:\\.\\d+)?),\\s*(?<y>-?\\d+(?:\\.\\d+)?),\\s*(?<z>-?\\d+(?:\\.\\d+)?)",
@@ -136,12 +138,13 @@ sealed class LorenzVecArgumentType : ArgumentType<LorenzVec> {
 
         /**
          * Last in [patterns], because a bare colon triple is indistinguishable from a chat timestamp.
-         *
-         * @regexTest -78.8:68.0:-28.7
-         * @regexTest 1:2:3
-         * @regexTest ~:64:~
-         * @regexTest ~:~:~
          */
+        @RegexTest(
+            "-78.8:68.0:-28.7",
+            "1:2:3",
+            "~:64:~",
+            "~:~:~",
+        )
         private val colonPattern by patternGroup.pattern(
             "colon",
             "(?<x>~|-?\\d+(?:\\.\\d+)?):(?<y>~|-?\\d+(?:\\.\\d+)?):(?<z>~|-?\\d+(?:\\.\\d+)?)",

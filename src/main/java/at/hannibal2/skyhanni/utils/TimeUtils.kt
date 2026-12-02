@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.data.ScoreboardData
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -121,11 +122,11 @@ object TimeUtils {
     fun getDurationOrNull(string: String): Duration? = getMillis(string.preFixDurationString())
 
 
-    /**
-     * @regexTest 12:00 am
-     * @regexTest 11:59 pm
-     * @regexTest 12:41 am
-     */
+    @RegexTest(
+        "12:00 am",
+        "11:59 pm",
+        "12:41 am",
+    )
     private val skyblockTimePattern by patternGroup.pattern(
         "24-hour-time",
         "(?<hour>\\d+):(?<minute>\\d+)\\s*(?<period>am|pm)"

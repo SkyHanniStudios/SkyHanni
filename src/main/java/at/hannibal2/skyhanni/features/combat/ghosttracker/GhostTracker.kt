@@ -24,6 +24,7 @@ import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -119,46 +120,42 @@ object GhostTracker {
 
     private val patternGroup = RepoPattern.group("combat.ghosttracker")
 
-    /**
-     * @regexTest RARE DROP! Sorrow (+210%  Magic Find)
-     * @regexTest RARE DROP! Sorrow (+210  Magic Find)
-     * @regexTest RARE DROP! Sorrow (+183 Magic Find)
-     * @regexTest RARE DROP! Plasma (+183 Magic Find)
-     */
+    @RegexTest(
+        "RARE DROP! Sorrow (+210%  Magic Find)",
+        "RARE DROP! Sorrow (+210  Magic Find)",
+        "RARE DROP! Sorrow (+183 Magic Find)",
+        "RARE DROP! Plasma (+183 Magic Find)",
+    )
     private val itemDropPattern by patternGroup.pattern(
         "itemdrop.colorless",
         "RARE DROP! (?<item>.+) \\(\\+(?<mf>\\d+)%? ?${SkyblockStat.MAGIC_FIND.hypixelIcon} Magic Find\\)",
     )
 
-    /**
-     * @regexTest Your Kill Combo has expired! You reached a 32 Kill Combo!
-     * @regexTest Your Kill Combo has expired! You reached a 1,187 Kill Combo!
-     */
+    @RegexTest(
+        "Your Kill Combo has expired! You reached a 32 Kill Combo!",
+        "Your Kill Combo has expired! You reached a 1,187 Kill Combo!",
+    )
     private val killComboEndPattern by patternGroup.pattern(
         "killcombo.end.colorless",
         "Your Kill Combo has expired! You reached a (?<kill>[\\d,.]+) Kill Combo!",
     )
 
-    /**
-     * @regexTest The ghost's death materialized 1,000,000 coins from the mists!
-     */
+    @RegexTest("The ghost's death materialized 1,000,000 coins from the mists!")
     private val bagOfCashPattern by patternGroup.pattern(
         "bagofcash.colorless",
         "The ghost's death materialized 1,000,000 coins from the mists!",
     )
 
-    /**
-     * @regexTestWrapped " Ghost 21: 29,614/40,000"
-     * @regexTestWrapped " Ghost 15: 12,449/12,500"
-     */
+    @RegexTest(
+        " Ghost 21: 29,614/40,000",
+        " Ghost 15: 12,449/12,500",
+    )
     private val bestiaryTablistPattern by patternGroup.pattern(
         "tablist.bestiary-no-color",
         "\\s*Ghost (?<level>\\d+|[XVI]+): (?<kills>[\\d,.]+)\\/(?<killsToNext>[\\d,.]+)",
     )
 
-    /**
-     * @regexTestWrapped " Ghost 25: MAX"
-     */
+    @RegexTest(" Ghost 25: MAX")
     private val maxBestiaryTablistPattern by patternGroup.pattern(
         "tablist.bestiarymax-no-color",
         "\\s*Ghost (?<level>\\d+|[XVI]+): MAX",

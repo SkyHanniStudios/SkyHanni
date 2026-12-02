@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -38,9 +39,7 @@ object KingTalismanHelper {
 
     private val patternGroup = RepoPattern.group("mining.kingtalisman")
 
-    /**
-     * @regexTest §7You have received a §r§fKing Talisman§r§7!
-     */
+    @RegexTest("§7You have received a §r§fKing Talisman§r§7!")
     private val talismanPattern by patternGroup.pattern(
         "talisman",
         "§7You have received a §r§fKing Talisman§r§7!",

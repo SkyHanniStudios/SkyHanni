@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.bazaar.BazaarOrdersLoadedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -40,21 +41,21 @@ object BazaarOrderApi {
     private val buyOrders get() = storage?.buyOrders
     private val sellOffers get() = storage?.sellOffers
 
-    /**
-     * @regexTest §a§lBUY §fWheat
-     * @regexTest §a§lBUY §aMagma Slug Shard
-     * @regexTest §a§lBUY §dWither Essence
-     */
+    @RegexTest(
+        "§a§lBUY §fWheat",
+        "§a§lBUY §aMagma Slug Shard",
+        "§a§lBUY §dWither Essence",
+    )
     private val itemNamePattern by patternGroup.pattern(
         "itemname",
         "§.§l(?<type>BUY|SELL) (?<name>.*)",
     )
 
-    /**
-     * @regexTest Order amount: 50x
-     * @regexTest Order amount: 2,000x
-     * @regexTest Offer amount: 50x
-     */
+    @RegexTest(
+        "Order amount: 50x",
+        "Order amount: 2,000x",
+        "Offer amount: 50x",
+    )
     private val amountPattern by patternGroup.pattern(
         "amount.colorless",
         "(?:Order|Offer) amount: (?<amount>[\\d,]+)x",
@@ -63,66 +64,63 @@ object BazaarOrderApi {
     /**
      * The bazaar omits this line entirely while nothing of the order has been traded yet.
      * Large numbers are abbreviated and rounded, so only the progress text is exact.
-     *
-     * @regexTest Filled: 26/50 (52%)
-     * @regexTest Filled: 59/59 100%!
-     * @regexTest Filled: 4/1.5k (0.3%)
-     * @regexTest Filled: 34/1.9k (1.8%)
-     * @regexTest Filled: 1.2k/1.5k (80%)
-     * @regexTest Filled: 1.9k/1.9k 100%!
      */
+    @RegexTest(
+        "Filled: 26/50 (52%)",
+        "Filled: 59/59 100%!",
+        "Filled: 4/1.5k (0.3%)",
+        "Filled: 34/1.9k (1.8%)",
+        "Filled: 1.2k/1.5k (80%)",
+        "Filled: 1.9k/1.9k 100%!",
+    )
     private val filledPattern by patternGroup.pattern(
         "filled.colorless",
         "Filled: (?<filled>[\\d,.k]+)/[\\d,.k]+ (?<progress>\\S+)",
     )
 
-    /**
-     * @regexTest You have 6 items to claim!
-     * @regexTest You have 20 items to claim!
-     */
+    @RegexTest(
+        "You have 6 items to claim!",
+        "You have 20 items to claim!",
+    )
     private val claimablePattern by patternGroup.pattern(
         "claimable.colorless",
         "You have (?<amount>[\\d,]+) items? to claim!",
     )
 
-    /**
-     * @regexTest Price per unit: 521.7 coins
-     * @regexTest Price per unit: 2,082.3 coins
-     */
+    @RegexTest(
+        "Price per unit: 521.7 coins",
+        "Price per unit: 2,082.3 coins",
+    )
     private val pricePerUnitPattern by patternGroup.pattern(
         "price.colorless",
         "Price per unit: (?<price>[\\d,.]+) coins",
     )
 
-    /**
-     * @regexTest By: [MVP+] hannibal2
-     * @regexTest By: hannibal2
-     */
+    @RegexTest(
+        "By: [MVP+] hannibal2",
+        "By: hannibal2",
+    )
     val ownerPattern by patternGroup.pattern(
         "owner.colorless",
         "By: (?:\\[[^]]+] )?(?<name>\\S+)",
     )
 
-    /**
-     * @regexTest [Bazaar] Buy Order Setup! 1x Coal for 4.4 coins.
-     * @regexTest [Bazaar] Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.
-     */
+    @RegexTest(
+        "[Bazaar] Buy Order Setup! 1x Coal for 4.4 coins.",
+        "[Bazaar] Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.",
+    )
     private val orderSetupPattern by patternGroup.pattern(
         "chat.setup.colorless",
         "\\[Bazaar] Buy Order Setup! (?<amount>[\\d,]+)x (?<item>.*) for [\\d,.]+ coins\\.",
     )
 
-    /**
-     * @regexTest [Bazaar] Claimed 24x Nessie Shard worth 4.8M coins bought for 202k each!
-     */
+    @RegexTest("[Bazaar] Claimed 24x Nessie Shard worth 4.8M coins bought for 202k each!")
     private val claimedPattern by patternGroup.pattern(
         "chat.claimed.colorless",
         "\\[Bazaar] Claimed (?<amount>[\\d,]+)x (?<item>.*) worth .* coins bought for .* each!",
     )
 
-    /**
-     * @regexTest [Bazaar] Cancelled! Refunded 12,345 coins from cancelling Buy Order!
-     */
+    @RegexTest("[Bazaar] Cancelled! Refunded 12,345 coins from cancelling Buy Order!")
     val cancelledPattern by patternGroup.pattern(
         "chat.cancelled.colorless",
         "\\[Bazaar] Cancelled! Refunded (?<coins>.*) coins from cancelling Buy Order!",

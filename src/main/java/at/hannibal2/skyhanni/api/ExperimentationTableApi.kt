@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.events.experiments.TableTaskStartedEvent
 import at.hannibal2.skyhanni.events.experiments.TableXPBottleUsedEvent
 import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -67,104 +68,92 @@ object ExperimentationTableApi {
     val patternGroup = RepoPattern.group("enchanting.experiments")
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest Superpairs (Metaphysical)
-     * @regexTest Chronomatron (Metaphysical)
-     * @regexTest Ultrasequencer (Metaphysical)
-     * @regexTest Experimentation Table
-     * @regexTest Experiment Over
-     * @regexTest Superpairs Rewards
-     */
+    @RegexTest(
+        "Superpairs (Metaphysical)",
+        "Chronomatron (Metaphysical)",
+        "Ultrasequencer (Metaphysical)",
+        "Experimentation Table",
+        "Experiment Over",
+        "Superpairs Rewards",
+    )
     private val inventoriesPattern by patternGroup.pattern(
         "inventories",
         "(?:Superpairs|Chronomatron|Ultrasequencer) ?(?:\\(.+\\)|➜ Stakes|Rewards)|Experiment(?:ation Tabl| [Oo]v)er?",
     )
 
-    /**
-     * @regexTestWrapped " §r§8+§r§5Metaphysical Serum"
-     * @regexTestWrapped " §r§8+§r§3149k Enchanting Exp"
-     * @regexTest §8 +§r§3400k Enchanting Exp
-     * @regexTestWrapped " §r§8+§r§327k Enchanting Exp"
-     * @regexTest §r§8+§r§7[Lvl 1] §r§5Guardian
-     */
+    @RegexTest(
+        " §r§8+§r§5Metaphysical Serum",
+        " §r§8+§r§3149k Enchanting Exp",
+        "§8 +§r§3400k Enchanting Exp",
+        " §r§8+§r§327k Enchanting Exp",
+        "§r§8+§r§7[Lvl 1] §r§5Guardian",
+    )
     private val experimentsDropPattern by patternGroup.pattern(
         "drop",
         "^(?: |§. ?)(?:§.)*\\+(?:§.)+(?:\\[Lvl 1] (?:§r)?)?(?<reward>.*)\$",
     )
 
-    /**
-     * @regexTest You claimed the Superpairs rewards!
-     */
+    @RegexTest("You claimed the Superpairs rewards!")
     private val claimMessagePattern by patternGroup.pattern(
         "claim",
         "You claimed the \\S+ rewards!",
     )
 
-    /**
-     * @regexTest 131k Enchanting Exp
-     * @regexTest 42,000 Enchanting Exp
-     * @regexTest 300,000 Enchanting Exp
-     * @regexTest 151,000 Enchanting Exp
-     */
+    @RegexTest(
+        "131k Enchanting Exp",
+        "42,000 Enchanting Exp",
+        "300,000 Enchanting Exp",
+        "151,000 Enchanting Exp",
+    )
     private val enchantingExpPattern by patternGroup.pattern(
         "exp",
         "(?:§.)*(?<amount>(?:\\d+|\\d+,\\d+)[MBk]?) Enchanting Exp",
     )
 
-    /**
-     * @regexTest Titanic Experience Bottle
-     * @regexTest Grand Experience Bottle
-     */
+    @RegexTest(
+        "Titanic Experience Bottle",
+        "Grand Experience Bottle",
+    )
     private val experienceBottleChatPattern by patternGroup.pattern(
         "chat.xpbottle",
         "(?:Colossal |Titanic |Grand |\\b)Experience Bottle",
     )
 
-    /**
-     * @regexTest TITANIC_EXP_BOTTLE
-     */
+    @RegexTest("TITANIC_EXP_BOTTLE")
     val experienceBottlePattern by patternGroup.pattern(
         "xpbottle",
         "(?:COLOSSAL_|TITANIC_|GRAND_|\\b)EXP_BOTTLE",
     )
 
-    /**
-     * @regexTest ☕ You bought a bonus charge for the Experimentation Table! (1/3)
-     */
+    @RegexTest("☕ You bought a bonus charge for the Experimentation Table! (1/3)")
     val experimentRenewPattern by patternGroup.pattern(
         "renew",
         "☕ You bought a bonus charge for the Experimentation Table! \\((?<current>\\d)/3\\)",
     )
 
-    /**
-     * @regexTest §d§kXX§5 ULTRA-RARE BOOK! §d§kXX
-     */
+    @RegexTest("§d§kXX§5 ULTRA-RARE BOOK! §d§kXX")
     private val ultraRarePattern by patternGroup.pattern(
         "ultrarare",
         "§d§kXX§5 ULTRA-RARE BOOK! §d§kXX",
     )
 
-    /**
-     * @regexTest §9Smite VII
-     */
+    @RegexTest("§9Smite VII")
     private val bookPattern by patternGroup.pattern(
         "book",
         "§9(?<enchant>.*)",
     )
 
-    /**
-     * @regexTest §dGuardian
-     * @regexTest §9Guardian§e
-     * @regexTest §5Guardian
-     */
+    @RegexTest(
+        "§dGuardian",
+        "§9Guardian§e",
+        "§5Guardian",
+    )
     private val guardianPetNamePattern by patternGroup.pattern(
         "guardianpet",
         "§(?<color>[956d])Guardian.*",
     )
 
-    /**
-     * @regexTest §7Stakes: §dMetaphysical
-     */
+    @RegexTest("§7Stakes: §dMetaphysical")
     private val expOverStakesLorePattern by patternGroup.pattern(
         "inventory.experiment-over.stakes",
         "§7Stakes: (?:§.)+(?<stakes>.*)",
@@ -180,46 +169,44 @@ object ExperimentationTableApi {
         "§eClick to claim rewards!",
     )
 
-    /**
-     * @regexTest §8 +§8 §7[Lvl 1] §5Guardian
-     * @regexTest §8 +§3300,000 Enchanting Exp (Stakes)
-     * @regexTest §8 +§3151,000 Enchanting Exp (Pairs)
-     * @regexTest §8 +§8 §9Growth VI
-     * @regexTest §8 +§3300,000 Enchanting Exp (Stakes)
-     * @regexTest §8 +§3172,000 Enchanting Exp (Pairs)
-     * @regexTest §8 +§3300,000 Enchanting Exp (Stakes)
-     * @regexTest §8 +§8 §9Titanic Experience Bottle
-     * @regexTest §8 +§8 §7[Lvl 1] §6Guardian
-     * @regexTest §8 +§8 §aGrand Experience Bottle
-     * @regexTest §8 +§8 §9Blast Protection VI
-     */
+    @RegexTest(
+        "§8 +§8 §7[Lvl 1] §5Guardian",
+        "§8 +§3300,000 Enchanting Exp (Stakes)",
+        "§8 +§3151,000 Enchanting Exp (Pairs)",
+        "§8 +§8 §9Growth VI",
+        "§8 +§3300,000 Enchanting Exp (Stakes)",
+        "§8 +§3172,000 Enchanting Exp (Pairs)",
+        "§8 +§3300,000 Enchanting Exp (Stakes)",
+        "§8 +§8 §9Titanic Experience Bottle",
+        "§8 +§8 §7[Lvl 1] §6Guardian",
+        "§8 +§8 §aGrand Experience Bottle",
+        "§8 +§8 §9Blast Protection VI",
+    )
     private val expOverRewardsLorePattern by patternGroup.pattern(
         "inventory.experiment-over.rewards",
         "§8 \\+(?:§.| )*(?:\\[Lvl \\d+] )?(?<reward>.*?)(?=\\s\\((?:Stakes|Pairs)\\)|\$)(?:\\s\\((?:Stakes|Pairs)\\))?",
     )
 
-    /**
-     * @regexTest Superpairs (Metaphysical)
-     * @regexTest Chronomatron (Metaphysical)
-     * @regexTest Ultrasequencer (Metaphysical)
-     */
+    @RegexTest(
+        "Superpairs (Metaphysical)",
+        "Chronomatron (Metaphysical)",
+        "Ultrasequencer (Metaphysical)",
+    )
     private val currentTypeAndTierPattern by patternGroup.pattern(
         "inventory.experiment.current-type-and-tier",
         "(?<type>Superpairs|Chronomatron|Ultrasequencer) \\((?<tier>.*)\\)",
     )
 
-    /**
-     * @regexTest Superpairs Rewards
-     * @regexTest Experiment Over
-     */
+    @RegexTest(
+        "Superpairs Rewards",
+        "Experiment Over",
+    )
     val expOverInventoryPattern by patternGroup.pattern(
         "inventory.experiment-over",
         "Experiment [Oo]ver|Superpairs Rewards",
     )
 
-    /**
-     * @regexTest Bottles of Enchanting
-     */
+    @RegexTest("Bottles of Enchanting")
     val bottlesOfEnchantingInventoryPattern by patternGroup.pattern(
         "inventory.bottles-of-enchanting",
         "Bottles of Enchanting",

@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -43,12 +44,13 @@ object CarnivalReminder {
 
     private val patternGroup = RepoPattern.group("carnival.tickets")
 
-    /** @regexTest §aYou claimed §r§aCarnival Ticket §r§8x25§r§a!
-     */
+    @RegexTest("§aYou claimed §r§aCarnival Ticket §r§8x25§r§a!")
     private val ticketClaimedPattern by patternGroup.pattern("claimed", "§aYou claimed §r§aCarnival Ticket §r§8x25§r§a!")
 
-    /** @regexTest §e[NPC] §aCarnival Leader§f: §rYou've already claimed your §aCarnival Tickets §ffor §btoday§f, but I'm happy to answer any questions you might have.
-     */
+    @RegexTest(
+        "§e[NPC] §aCarnival Leader§f: §rYou've already claimed your §aCarnival Tickets §ffor §btoday§f, but I'm happy to answer any ques" +
+            "tions you might have.",
+    )
     @Suppress("MaxLineLength")
     private val alreadyClaimedPattern by patternGroup.pattern(
         "already",

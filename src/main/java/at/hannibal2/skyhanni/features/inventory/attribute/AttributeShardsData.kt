@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.item.ShardEvent
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.events.item.ShardSource
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -79,67 +80,65 @@ object AttributeShardsData {
     private val patternGroup = RepoPattern.group("inventory.attributeshards")
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest (1/3) Oddities ➜ Shards
-     * @regexTest Oddities ➜ Shards
-     */
+    @RegexTest(
+        "(1/3) Oddities ➜ Shards",
+        "Oddities ➜ Shards",
+    )
     val bazaarShardsInventoryPattern by patternGroup.pattern(
         "bazaar.shards.inventory",
         """(?:\(\d+/\d+\) )?Oddities ➜ Shards""",
     )
 
-    /**
-     * @regexTest Attribute Menu
-     * @regexTest (1/3) Attribute Menu
-     * @regexTest (11/13) Attribute Menu
-     */
+    @RegexTest(
+        "Attribute Menu",
+        "(1/3) Attribute Menu",
+        "(11/13) Attribute Menu",
+    )
     private val attributeMenuPattern by patternGroup.pattern(
         "attribute-menu",
         """(?:\(\d+/\d+\) )?Attribute Menu""",
     )
 
-    /**
-     * @regexTest Hunting Box
-     * @regexTest (1/3) Hunting Box
-     * @regexTest (10/13) Hunting Box
-     */
+    @RegexTest(
+        "Hunting Box",
+        "(1/3) Hunting Box",
+        "(10/13) Hunting Box",
+    )
     private val huntingBoxPattern by patternGroup.pattern(
         "hunting-box",
         """(?:\(\d+/\d+\) )?Hunting Box""",
     )
 
-    /**
-     * @regexTest Hunting Box
-     * @regexTest (1/3) Hunting Box
-     * @regexTest (10/13) Hunting Box
-     */
+    @RegexTest(
+        "Hunting Box",
+        "(1/3) Hunting Box",
+        "(10/13) Hunting Box",
+    )
     private val huntingBoxPagePattern by patternGroup.pattern(
         "hunting-box.page",
         """(?:\((?<page>\d+)/(?<pages>\d+)\) )?Hunting Box""",
     )
 
-    /**
-     * @regexTest Query: hey
-     * @regexTest Query: Voracious Spider
-     */
+    @RegexTest(
+        "Query: hey",
+        "Query: Voracious Spider",
+    )
     private val huntingBoxSearchQueryPattern by patternGroup.pattern(
         "hunting-box.search-query.colorless",
         "Query: .+",
     )
 
-    /**
-     * @regexTest Confirm Fusion
-     */
+    @RegexTest("Confirm Fusion")
     private val confirmFusionPattern by patternGroup.pattern(
         "confirm-fusion",
         "Confirm Fusion",
     )
 
-    /**
-     * @regexTest Fusion Box
-     * @regexTest (1/3) Fusion Box
-     * @regexTest (10/13) Fusion Box
-     */
+    @RegexTest(
+        "Fusion Box",
+        "(1/3) Fusion Box",
+        "(10/13) Fusion Box",
+    )
     private val fusionBoxPattern by patternGroup.pattern(
         "fusion-box",
         """(?:\(\d+/\d+\) )?Fusion Box""",
@@ -150,88 +149,84 @@ object AttributeShardsData {
         "Shard Fusion",
     )
 
-    /**
-     * @regexTest Nature Elemental
-     * @regexTest Berry Eater IX
-     * @regexTest Essence of Ice I
-     * @regexTest Advanced Mode
-     */
+    @RegexTest(
+        "Nature Elemental",
+        "Berry Eater IX",
+        "Essence of Ice I",
+        "Advanced Mode",
+    )
     val attributeShardNamePattern by patternGroup.pattern(
         "name.colorless",
         "(?<name>.+?) ?(?<tier>[IVXL]+)?$",
     )
 
-    /**
-     * @regexTest Enabled: Yes
-     * @regexTest Enabled: No
-     */
+    @RegexTest(
+        "Enabled: Yes",
+        "Enabled: No",
+    )
     private val attributeStatePattern by patternGroup.pattern(
         "state.colorless",
         "Enabled: (?<state>.+)",
     )
 
-    /**
-     * @regexTest Syphon 1 shard to unlock!
-     * @regexTest Syphon 1 shard to level up!
-     * @regexTest Syphon 3 shards to level up!
-     */
+    @RegexTest(
+        "Syphon 1 shard to unlock!",
+        "Syphon 1 shard to level up!",
+        "Syphon 3 shards to level up!",
+    )
     private val syphonAmountPattern by patternGroup.pattern(
         "syphon.amount.colorless",
         """Syphon (?<amount>\d+) shards? to (?:level up|unlock)!""",
     )
 
-    /**
-     * @regexTest Veil (Combat)
-     * @regexTest Yummy X (Foraging)
-     */
+    @RegexTest(
+        "Veil (Combat)",
+        "Yummy X (Foraging)",
+    )
     private val attributeShardNameLorePattern by patternGroup.pattern(
         "name.lore.colorless",
         """(?<name>.+?) ?(?<tier>[IVXL]+)? \(\w+\)$""",
     )
 
-    /**
-     * @regexTest Owned: 1 Shard
-     * @regexTest Owned: 3 Shards
-     * @regexTest Owned: 71 Shards
-     * @regexTest Owned: 1,729 Shards
-     */
+    @RegexTest(
+        "Owned: 1 Shard",
+        "Owned: 3 Shards",
+        "Owned: 71 Shards",
+        "Owned: 1,729 Shards",
+    )
     val amountOwnedPattern by patternGroup.pattern(
         "owned.colorless",
         """Owned: (?<amount>[\d,]+) Shards?""",
     )
 
-    /**
-     * @regexTest Required to fuse: 5
-     */
+    @RegexTest("Required to fuse: 5")
     val requiredToFusePattern by patternGroup.pattern(
         "fuse.required.colorless",
         """Required to fuse: (?<amount>\d+)""",
     )
 
-    /**
-     * @regexTest +1 Arthropod Ruler Attribute (Level 1) - 2 more to upgrade!
-     * @regexTest +1 Arthropod Ruler Attribute (Level 2) - 3 more to upgrade!
-     * @regexTest +2 Essence of Ice Attribute (Level 2) - 1 more to upgrade!
-     * @regexTest +6 Ender Ruler Attribute (Level 3) - 3 more to upgrade!
-     * @regexFail +43 Essence of Ice Attribute (Level 10) MAXED
-     */
+    @RegexTest(
+        "+1 Arthropod Ruler Attribute (Level 1) - 2 more to upgrade!",
+        "+1 Arthropod Ruler Attribute (Level 2) - 3 more to upgrade!",
+        "+2 Essence of Ice Attribute (Level 2) - 1 more to upgrade!",
+        "+6 Ender Ruler Attribute (Level 3) - 3 more to upgrade!",
+        fails = ["+43 Essence of Ice Attribute (Level 10) MAXED"],
+    )
     private val shardSyphonedPattern by patternGroup.pattern(
         "chat.syphoned.colorless",
         """\+(?<amount>\d+) (?<attributeName>.+) Attribute \(Level (?<level>\d+)\) - (?<untilNext>\d+) more to upgrade!""",
     )
 
-    /**
-     * @regexTest +43 Essence of Ice Attribute (Level 10) MAXED
-     * @regexFail +2 Essence of Ice Attribute (Level 2) - 1 more to upgrade!
-     */
+    @RegexTest(
+        "+43 Essence of Ice Attribute (Level 10) MAXED",
+        fails = ["+2 Essence of Ice Attribute (Level 2) - 1 more to upgrade!"],
+    )
     private val shardSyphonedMaxedPattern by patternGroup.pattern(
         "chat.syphoned.maxed.colorless",
         """\+(?<amount>\d+) (?<attributeName>.+) Attribute \(Level (?<level>\d+)\) MAXED""",
     )
 
-    /**
-     * @regexTest and 7 more...
-     */
+    @RegexTest("and 7 more...")
     private val andMoreMessagePattern by patternGroup.pattern(
         "chat.and.more.colorless",
         """and (?<amount>\d+) more\.\.\.""",
@@ -242,122 +237,114 @@ object AttributeShardsData {
         "Advanced Mode unlocked at 30",
     )
 
-    /**
-     * @regexTest Nature Elemental is now enabled!
-     */
+    @RegexTest("Nature Elemental is now enabled!")
     private val attributeEnabledPattern by patternGroup.pattern(
         "chat.enabled.colorless",
         "(?<attributeName>.+) is now enabled!",
     )
 
-    /**
-     * @regexTest Nature Elemental is now disabled!
-     */
+    @RegexTest("Nature Elemental is now disabled!")
     private val attributeDisabledPattern by patternGroup.pattern(
         "chat.disabled.colorless",
         "(?<attributeName>.+) is now disabled!",
     )
 
-    /**
-     * @regexTest You caught x2 Bal Shards!
-     * @regexTest You caught a Birries Shard!
-     * @regexTest You caught an Invisibug Shard!
-     * @regexTest You caught an Invisibug Shard!
-     * @regexTest You caught x2 Hideonleaf Shards!
-     * @regexTest You caught x2 Voracious Spider Shards!
-     */
+    @RegexTest(
+        "You caught x2 Bal Shards!",
+        "You caught a Birries Shard!",
+        "You caught an Invisibug Shard!",
+        "You caught an Invisibug Shard!",
+        "You caught x2 Hideonleaf Shards!",
+        "You caught x2 Voracious Spider Shards!",
+    )
     private val caughtShardsPattern by patternGroup.pattern(
         "caught.shards.colorless",
         """You caught(?: [an]+)?(?: x(?<amount>\d+))? (?<shardName>.+) Shards?!""",
     )
 
-    /**
-     * @regexTest  GOOD CATCH! You caught Water Snake Shard x3!
-     * @regexTest  GREAT CATCH! You caught Giant Water Bug Shard x3!
-     * @regexTest  GOOD CATCH! You caught a Water Snake Shard!
-     */
+    @RegexTest(
+        " GOOD CATCH! You caught Water Snake Shard x3!",
+        " GREAT CATCH! You caught Giant Water Bug Shard x3!",
+        " GOOD CATCH! You caught a Water Snake Shard!",
+    )
     private val caughtMultipleShardsPattern by patternGroup.pattern(
         "caught-multiple.shards",
         """\uE025 .+ CATCH! You caught(?: [an]+)? (?<shardName>.+) Shard(?: x(?<amount>\d+))?!"""
     )
 
-    /**
-     * @regexTest LOOT SHARE You received a Glacite Walker Shard for assisting Mealoan!
-     * @regexTest LOOT SHARE You received 2 Mossybit Shards for assisting FallenYeti!
-     * @regexTest LOOT SHARE! You received 2x Parakeet Shard from meowgirlemily catching a Parakeet!
-     * @regexTest LOOT SHARE! You received an Areita Shard from VirulentNyx catching an Areita!
-     */
+    @RegexTest(
+        "LOOT SHARE You received a Glacite Walker Shard for assisting Mealoan!",
+        "LOOT SHARE You received 2 Mossybit Shards for assisting FallenYeti!",
+        "LOOT SHARE! You received 2x Parakeet Shard from meowgirlemily catching a Parakeet!",
+        "LOOT SHARE! You received an Areita Shard from VirulentNyx catching an Areita!",
+    )
     private val lootShareShardPattern by patternGroup.pattern(
         "loot.share.shard.colorless",
         """LOOT SHARE!? You received (?:an?|(?<amount>\d+)x?) (?<shardName>.+) Shards? (?:for assisting .*|from .*)!""",
     )
 
-    /**
-     * @regexTest FUSION! You obtained Bolt Shard x2!
-     * @regexTest FUSION! You obtained Bolt Shard x2! NEW!
-     * @regexTest FUSION! You obtained a Tadgang Shard!
-     * @regexTest FUSION! You obtained a Tadgang Shard! NEW!
-     */
+    @RegexTest(
+        "FUSION! You obtained Bolt Shard x2!",
+        "FUSION! You obtained Bolt Shard x2! NEW!",
+        "FUSION! You obtained a Tadgang Shard!",
+        "FUSION! You obtained a Tadgang Shard! NEW!",
+    )
     private val fusionShardPattern by patternGroup.pattern(
         "fusion.shard.colorless",
         """FUSION! You obtained(?: an?)? (?<shardName>.+) Shard(?: x(?<amount>\d+))?!(?: NEW!)?""",
     )
 
-    /**
-     * @regexTest CHARM! You charmed the Haggard and received 3 Haggard Shards!
-     * @regexTest CHARM! You charmed the Slug and received 1 Keeled Slug Shard!
-     */
+    @RegexTest(
+        "CHARM! You charmed the Haggard and received 3 Haggard Shards!",
+        "CHARM! You charmed the Slug and received 1 Keeled Slug Shard!",
+    )
     private val charmedShardPattern by patternGroup.pattern(
         "charmed.shard.colorless",
         """CHARM! You charmed the .+ and received (?<amount>\d+) (?<shardName>.+) Shards?!""",
     )
 
-    /**
-     * @regexTest You sent an Invisibug Shard to your Hunting Box.
-     * @regexTest You sent 6 Voracious Spider Shards to your Hunting Box.
-     * @regexTest You sent a Voracious Spider Shard to your Hunting Box.
-     * @regexTest You sent a Verdant Shard to your Hunting Box.
-     */
+    @RegexTest(
+        "You sent an Invisibug Shard to your Hunting Box.",
+        "You sent 6 Voracious Spider Shards to your Hunting Box.",
+        "You sent a Voracious Spider Shard to your Hunting Box.",
+        "You sent a Verdant Shard to your Hunting Box.",
+    )
     private val sentToHuntingBoxPattern by patternGroup.pattern(
         "sent.to.hunting.box.colorless",
         """You sent (?:an?|(?<amount>\d+)) (?<shardName>.+) Shards? to your Hunting Box.""",
     )
 
-    /**
-     * @regexTest CAPTURE! You caught a Strongarm and gained a Strongarm Shard!
-     * @regexTest CAPTURE! You caught a Gimmiegold and gained a Gimmiegold Shard!
-     * @regexTest CAPTURE! You caught an Areita and gained an Areita Shard!
-     * @regexTest CAPTURE! You caught a Solsnatcher and gained 2x Solsnatcher Shard!
-     * @regexTest CAPTURE! You found Hideyho, and as a reward he gave you a Hideyho Shard!
-     * @regexTest CAPTURE! You found Hideyho, and as a reward he gave you 4x Hideyho Shard!
-     * @regexTest CAPTURE! You found the Hideyho, and as a reward it gave you 4x Hideyho Shard!
-     */
+    @RegexTest(
+        "CAPTURE! You caught a Strongarm and gained a Strongarm Shard!",
+        "CAPTURE! You caught a Gimmiegold and gained a Gimmiegold Shard!",
+        "CAPTURE! You caught an Areita and gained an Areita Shard!",
+        "CAPTURE! You caught a Solsnatcher and gained 2x Solsnatcher Shard!",
+        "CAPTURE! You found Hideyho, and as a reward he gave you a Hideyho Shard!",
+        "CAPTURE! You found Hideyho, and as a reward he gave you 4x Hideyho Shard!",
+        "CAPTURE! You found the Hideyho, and as a reward it gave you 4x Hideyho Shard!",
+    )
     @Suppress("MaxLineLength")
     private val capturedShardPattern by patternGroup.pattern(
         "captured.shard",
         """CAPTURE! You (?:caught an?|found) .+ and (?:gained|as a reward (?:he|she|they|it) gave you) (?:an?|(?<amount>\d+)x) (?<shardName>.+) Shard!""",
     )
 
-    /**
-     * @regexTest FLOOR DROP! You found Litterbug Shard on the ground!
-     * @regexTest FLOOR DROP! You found Solsnatcher Shard on the ground!
-     */
+    @RegexTest(
+        "FLOOR DROP! You found Litterbug Shard on the ground!",
+        "FLOOR DROP! You found Solsnatcher Shard on the ground!",
+    )
     private val floorDropShardPattern by patternGroup.pattern(
         "floor-drop.shard",
         "FLOOR DROP! You found (?<shardName>.+) Shard on the ground!",
     )
 
-    /**
-     * @regexTest You have been given a Gimmiegold!
-     */
+    @RegexTest("You have been given a Gimmiegold!")
     private val givenShardsPattern by patternGroup.pattern(
         "given.shards",
         "You have been given a (?<shardName>.+)!",
     )
 
-    /**
-     * @regexTest SHARD! Your contribution earned you the End Stone Protector Shard!
-     */
+    @RegexTest("SHARD! Your contribution earned you the End Stone Protector Shard!")
     private val bossShardPattern by patternGroup.pattern(
         "boss.shard",
         "SHARD! Your contribution earned you the (?<shardName>.+) Shard!",

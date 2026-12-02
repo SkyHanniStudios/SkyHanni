@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.chat
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.features.chat.CrystalNucleusConfig.CrystalNucleusMessageTypes
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
@@ -32,121 +33,109 @@ object CrystalNucleusChatFilter {
     private var lastKeeper = ""
     private var inCompListPreamble = false
 
-    /**
-     * @regexTest §3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-     */
+    @RegexTest("§3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬")
     private val runCompletedWrapperPattern by patternGroup.pattern(
         "run.completed",
         "§3§l▬{64}",
     )
 
-    /**
-     * @regexTest §5§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-     */
+    @RegexTest("§5§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬")
     private val crystalCollectedWrapperPattern by patternGroup.pattern(
         "crystal.collected.wrapper",
         "§5§l▬{64}",
     )
 
-    /**
-     * @regexTest §f                       §r§5§l✦ CRYSTAL FOUND §r§7(1§r§7/5§r§7)
-     */
+    @RegexTest("§f                       §r§5§l✦ CRYSTAL FOUND §r§7(1§r§7/5§r§7)")
     private val crystalCollectedCountPattern by patternGroup.pattern(
         "crystal.collected.count",
         "§f *§r§5§l✦ CRYSTAL FOUND §r§7\\((?<count>\\d)§r§7/5§r§7\\)",
     )
 
-    /**
-     * @regexTest §f                              §r§5Amethyst Crystal
-     * @regexTest §f                              §r§bSapphire Crystal
-     * @regexTest §f                                §r§6Amber Crystal
-     * @regexTest §f                                §r§eTopaz Crystal
-     * @regexTest §f                                §r§aJade Crystal
-     */
+    @RegexTest(
+        "§f                              §r§5Amethyst Crystal",
+        "§f                              §r§bSapphire Crystal",
+        "§f                                §r§6Amber Crystal",
+        "§f                                §r§eTopaz Crystal",
+        "§f                                §r§aJade Crystal",
+    )
     private val crystalCollectedIdentifierPattern by patternGroup.pattern(
         "crystal.collected.id",
         "§f *§r(?<crystal>.* Crystal) *",
     )
 
-    /**
-     * @regexTest §5§l✦ §r§dYou placed the §r§bSapphire Crystal§r§d!
-     */
+    @RegexTest("§5§l✦ §r§dYou placed the §r§bSapphire Crystal§r§d!")
     private val crystalPlacedPattern by patternGroup.pattern(
         "crystal.placed",
         "§5§l✦ §r§dYou placed the §r(?<crystal>.* Crystal)§r§d!",
     )
 
-    /**
-     * @regexTest §aYou found §r§cScavenged Diamond Axe §r§awith your §r§cMetal Detector§r§a!
-     * @regexTest §aYou found §r§cScavenged Emerald Hammer §r§awith your §r§cMetal Detector§r§a!
-     * @regexTest §aYou found §r§a☘ Flawed Jade Gemstone §r§8x2 §r§awith your §r§cMetal Detector§r§a!
-     */
+    @RegexTest(
+        "§aYou found §r§cScavenged Diamond Axe §r§awith your §r§cMetal Detector§r§a!",
+        "§aYou found §r§cScavenged Emerald Hammer §r§awith your §r§cMetal Detector§r§a!",
+        "§aYou found §r§a☘ Flawed Jade Gemstone §r§8x2 §r§awith your §r§cMetal Detector§r§a!",
+    )
     private val scavengeLootPattern by patternGroup.pattern(
         "divan.scavenge",
         "§aYou found §r(?<loot>.*) §r§awith your §r§cMetal Detector§r§a!",
     )
 
-    /**
-     * @regexTest §6§lPICK IT UP!
-     */
+    @RegexTest("§6§lPICK IT UP!")
     private val scavengeSecondaryPattern by patternGroup.pattern(
         "divan.scavenge.secondary",
         "§6§lPICK IT UP!",
     )
 
-    /**
-     * @regexTest §e[NPC] §6Keeper of Gold§f: §rExcellent! You have returned the §cScavenged Golden Hammer §rto its rightful place!
-     * @regexTest §e[NPC] §6Keeper of Diamond§f: §rExcellent! You have returned the §cScavenged Diamond Axe §rto its rightful place!
-     * @regexTest §e[NPC] §6Keeper of Emerald§f: §rExcellent! You have returned the §cScavenged Emerald Hammer §rto its rightful place!
-     * @regexTest §e[NPC] §6Keeper of Lapis§f: §rYou found all of the items! Behold... the §aJade Crystal§r!
-     */
+    @RegexTest(
+        "§e[NPC] §6Keeper of Gold§f: §rExcellent! You have returned the §cScavenged Golden Hammer §rto its rightful place!",
+        "§e[NPC] §6Keeper of Diamond§f: §rExcellent! You have returned the §cScavenged Diamond Axe §rto its rightful place!",
+        "§e[NPC] §6Keeper of Emerald§f: §rExcellent! You have returned the §cScavenged Emerald Hammer §rto its rightful place!",
+        "§e[NPC] §6Keeper of Lapis§f: §rYou found all of the items! Behold... the §aJade Crystal§r!",
+    )
     private val genericKeeperMessage by patternGroup.pattern(
         "npc.keeper",
         "§e\\[NPC\\] §6Keeper of (?<keepertype>.*)§f: §r(?<message>.*)",
     )
 
-    /**
-     * @regexTest Thanks for bringing me the §9Synthetic Heart§r! Bring me 5 more components to fix the giant!
-     * @regexTest Thanks for bringing me the §9Robotron Reflector§r! Bring me 5 more components to fix the giant!
-     * @regexTest Thanks for bringing me the §9Superlite Motor§r! Bring me 4 more components to fix the giant!
-     * @regexTest Thanks for bringing me the §9Synthetic Heart§r! Bring me 3 more components to fix the giant!
-     * @regexTest Thanks for bringing me the §9FTX 3070§r! Bring me 2 more components to fix the giant!
-     * @regexTest Thanks for bringing me the §9Electron Transmitter§r! Bring me one more component to fix the giant!
-     * @regexTest §rYou've brought me all of the components!
-     * @regexTest §rYou've brought me all of the components... I think? To be honest, I kind of lost count...
-     * @regexTest Wait a minute. This will work just fine.
-     */
+    @RegexTest(
+        "Thanks for bringing me the §9Synthetic Heart§r! Bring me 5 more components to fix the giant!",
+        "Thanks for bringing me the §9Robotron Reflector§r! Bring me 5 more components to fix the giant!",
+        "Thanks for bringing me the §9Superlite Motor§r! Bring me 4 more components to fix the giant!",
+        "Thanks for bringing me the §9Synthetic Heart§r! Bring me 3 more components to fix the giant!",
+        "Thanks for bringing me the §9FTX 3070§r! Bring me 2 more components to fix the giant!",
+        "Thanks for bringing me the §9Electron Transmitter§r! Bring me one more component to fix the giant!",
+        "§rYou've brought me all of the components!",
+        "§rYou've brought me all of the components... I think? To be honest, I kind of lost count...",
+        "Wait a minute. This will work just fine.",
+    )
     @Suppress("MaxLineLength")
     private val componentSubmittedPattern by patternGroup.pattern(
         "precursor.submitted",
         "(?:Wait a minute. This will work just fine.|You've brought me all|me the (?<component>.*)§r! Bring me (?<remaining>\\d|one) more).*",
     )
 
-    /**
-     * @regexTest §rThat's not one of the components I need! Bring me one of the missing components:
-     */
+    @RegexTest("§rThat's not one of the components I need! Bring me one of the missing components:")
     private val componentListPreamblePattern by patternGroup.pattern(
         "component.list.preamble",
         "§rThat's not one of the components I need! Bring me one of the missing components:",
     )
 
-    /**
-     * @regexTestWrapped "  §r§9FTX 3070"
-     * @regexTestWrapped "  §r§9Electron Transmitter"
-     * @regexTestWrapped "  §r§9Superlite Motor"
-     * @regexTestWrapped "  §r§9Synthetic Heart"
-     * @regexTestWrapped "  §r§9Control Switch"
-     * @regexTestWrapped "  §r§9Robotron Reflector"
-     */
+    @RegexTest(
+        "  §r§9FTX 3070",
+        "  §r§9Electron Transmitter",
+        "  §r§9Superlite Motor",
+        "  §r§9Synthetic Heart",
+        "  §r§9Control Switch",
+        "  §r§9Robotron Reflector",
+    )
     private val componentListPattern by patternGroup.pattern(
         "component.list",
         " {2}§r§9(?<component>.*)",
     )
 
-    /**
-     * @regexTest §8§oWhew! That was a close one, better get out of here...
-     * @regexTest §cThe Goblin King's §r§afoul stench §r§chas dissipated!
-     */
+    @RegexTest(
+        "§8§oWhew! That was a close one, better get out of here...",
+        "§cThe Goblin King's §r§afoul stench §r§chas dissipated!",
+    )
     private val goblinGuardExitMessagePattern by patternGroup.pattern(
         "goblin.guard.exit",
         "§8§oWhew! That was a close one, better get out of here\\.{3}|§cThe Goblin King's §r§afoul stench §r§chas dissipated!",

@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.garden.CropType.Companion.getTurboCrop
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -53,9 +54,7 @@ object FarmingFortuneDisplay {
 
     private val patternGroup = RepoPattern.group("garden.fortunedisplay")
 
-    /**
-     * @regexTestWrapped " Farming Fortune: 1234"
-     */
+    @RegexTest(" Farming Fortune: 1234")
     private val universalTabFortunePattern by patternGroup.pattern(
         "tablist.universal-no-color",
         " Farming Fortune: ${FARMING_FORTUNE.hypixelIcon}(?<fortune>\\d+)",
@@ -67,9 +66,7 @@ object FarmingFortuneDisplay {
         " (?<crop>${enumJoinToPattern<CropType> { it.cropName }}) Fortune: ${FARMING_FORTUNE.hypixelIcon}(?<fortune>\\d+)",
     )
 
-    /**
-     * @regexTest §7You have §6+12 Wheat Fortune
-     */
+    @RegexTest("§7You have §6+12 Wheat Fortune")
     private val collectionPattern by patternGroup.pattern(
         "collection",
         "§7You have §6\\+(?<ff>\\d{1,3})${FARMING_FORTUNE.hypixelIcon} .*",
@@ -85,29 +82,25 @@ object FarmingFortuneDisplay {
         "Tiered Bonus: .* [(](?<pieces>.*)/4[)]",
     )
 
-    /**
-     * @regexTest §7Piece Bonus: §6+10
-     */
+    @RegexTest("§7Piece Bonus: §6+10")
     private val lotusAbilityPattern by patternGroup.pattern(
         "lotusability",
         "§7Piece Bonus: §6+(?<bonus>.*)${FARMING_FORTUNE.hypixelIcon}",
     )
 
-    /**
-     * @regexTest §7Fermento Armor. §7Grants §60 Farming
-     */
     // todo make pattern work on Melon and Cropie armor
+    @RegexTest("§7Fermento Armor. §7Grants §60 Farming")
     private val armorAbilityFortunePattern by patternGroup.pattern(
         "armorabilityfortune",
         "§7.*§7Grants §6(?<bonus>.*)${FARMING_FORTUNE.hypixelIcon}.*",
     )
 
-    /**
-     * @regexTestWrapped " Bonus: INACTIVE"
-     * @regexTestWrapped " Bonus: +200 29m"
-     * @regexTestWrapped " Bonus: +200 5m 2s"
-     * @regexTestWrapped " Bonus: +200 8s"
-     */
+    @RegexTest(
+        " Bonus: INACTIVE",
+        " Bonus: +200 29m",
+        " Bonus: +200 5m 2s",
+        " Bonus: +200 8s",
+    )
     private val pestFortuneBuffPattern by patternGroup.pattern(
         "pestfortunebuff-no-color",
         " Bonus: (?<inactive>INACTIVE)?(?:\\+(?<fortune>\\d+)${FARMING_FORTUNE.hypixelIcon} (?<time>.*))?.*",

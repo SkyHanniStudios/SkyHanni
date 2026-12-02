@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
@@ -25,26 +26,24 @@ object BitsPerCookieVisual {
 
     private val patternGroup = RepoPattern.group("cookie.bits.new")
 
-    /**
-     * @regexTest §dBooster Cookie
-     * @regexFail §6Booster Cookie
-     */
+    @RegexTest(
+        "§dBooster Cookie",
+        fails = ["§6Booster Cookie"],
+    )
     private val wrongCookiePattern by patternGroup.pattern(
         "wrong", "§[de]Booster Cookie",
     )
 
-    /**
-     * @regexTest Amount: 1x
-     * @regexTest Amount: 1x
-     * @regexTest Booster Cookie x6
-     */
+    @RegexTest(
+        "Amount: 1x",
+        "Amount: 1x",
+        "Booster Cookie x6",
+    )
     private val amountPattern by patternGroup.pattern(
         "amount", "(?:Booster Cookie x|Amount: )(?<amount>\\d+).*",
     )
 
-    /**
-     * @regexTest 4 days:
-     */
+    @RegexTest("4 days:")
     private val timePattern by patternGroup.pattern(
         "time", "4 days:",
     )

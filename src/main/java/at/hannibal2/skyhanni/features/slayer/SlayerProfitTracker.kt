@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.slayer.SlayerChangeEvent
 import at.hannibal2.skyhanni.features.misc.ReplaceRomanNumerals
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -47,9 +48,7 @@ object SlayerProfitTracker {
     private var baseSlayerType = ""
     private val trackers = mutableMapOf<String, SkyHanniItemTracker<Data>>()
 
-    /**
-     * @regexTest Took 1.9k coins from your bank for auto-slayer...
-     */
+    @RegexTest("Took 1.9k coins from your bank for auto-slayer...")
     private val autoSlayerBankPattern by RepoPattern.pattern(
         "slayer.autoslayer.bank.chat.colorless",
         "Took (?<coins>.+) coins from your bank for auto-slayer\\.\\.\\.",

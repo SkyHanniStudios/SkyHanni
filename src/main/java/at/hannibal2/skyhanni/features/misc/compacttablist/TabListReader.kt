@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.TablistFooterUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -32,77 +33,67 @@ object TabListReader {
 
     private var inUpgrades = false
 
-    /**
-     * @regexTest [164] CalMWolfs ᛝ♲
-     * @regexTest [328] vayness ☠
-     */
+    @RegexTest(
+        "[164] CalMWolfs ᛝ♲",
+        "[328] vayness ☠",
+    )
     val usernamePattern by patternGroup.pattern(
         "username",
         "^\\[(?<sblevel>\\d+)] (?:\\[\\w+] )?(?<username>\\w+)",
     )
 
-    /**
-     * @regexTest You have a God Potion active! 12 Hours
-     */
+    @RegexTest("You have a God Potion active! 12 Hours")
     private val godPotPattern by patternGroup.pattern(
         "effects.godpot.colorless",
         "You have a God Potion active! (?<timer>[\\w ]+)",
     )
 
-    /**
-     * @regexTest Active Effects
-     */
+    @RegexTest("Active Effects")
     private val activeEffectPattern by patternGroup.pattern(
         "effects.active.colorless",
         "Active Effects",
     )
 
-    /**
-     * @regexTest No effects active. Drink Potions or splash them on the
-     * @regexTest ground to buff yourself!
-     */
+    @RegexTest(
+        "No effects active. Drink Potions or splash them on the",
+        "ground to buff yourself!",
+    )
     private val noActiveEffectsPattern by patternGroup.pattern(
         "effects.active.none",
         "No effects active\\. Drink Potions or splash them on the|ground to buff yourself!",
     )
 
-    /**
-     * @regexTest You have 1 active effect. Use "/effects" to see it!
-     * @regexTest You have 1 non-god effects.
-     */
+    @RegexTest(
+        "You have 1 active effect. Use \"/effects\" to see it!",
+        "You have 1 non-god effects.",
+    )
     private val effectCountPattern by patternGroup.pattern(
         "effects.count.colorless",
         "You have (?<effectCount>[0-9]+) (?:active|non-god) effects?.*",
     )
 
-    /**
-     * @regexTest Cookie Buff
-     */
+    @RegexTest("Cookie Buff")
     private val cookiePattern by patternGroup.pattern(
         "cookie.colorless",
         "Cookie Buff",
     )
 
-    /**
-     * @regexTest Not active! Obtain booster cookies from the community
-     * @regexTest shop in the hub.
-     */
+    @RegexTest(
+        "Not active! Obtain booster cookies from the community",
+        "shop in the hub.",
+    )
     private val noCookiePattern by patternGroup.pattern(
         "cookie.inactive",
         "Not active! Obtain booster cookies from the community|shop in the hub\\.",
     )
 
-    /**
-     * @regexTest Dungeon Buffs
-     */
+    @RegexTest("Dungeon Buffs")
     private val dungeonBuffPattern by patternGroup.pattern(
         "dungeonbuff.colorless",
         "Dungeon Buffs",
     )
 
-    /**
-     * @regexTest Use "/effects" to see them!
-     */
+    @RegexTest("Use \"/effects\" to see them!")
     private val effectsUseCommandPattern by patternGroup.pattern(
         "effects.usecommand.colorless",
         "Use \"/effects\".*",
@@ -113,9 +104,7 @@ object TabListReader {
         "Upgrades",
     )
 
-    /**
-     * @regexTest Wardrobe Slots IV 5 Days
-     */
+    @RegexTest("Wardrobe Slots IV 5 Days")
     private val upgradesPattern by patternGroup.pattern(
         "upgrades",
         "(?<firstPart>[A-Za-z ]+)(?<secondPart> [\\w ]+)",

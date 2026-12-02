@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.rift.area.dreadfarm.WoodenButtonsHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -57,43 +58,37 @@ object EnigmaSoulWaypoints {
 
     private val patternGroup = RepoPattern.group("rift.everywhere.enigma-souls")
 
-    /**
-     * @regexTest Enigma: Tough Bark
-     * @regexTest ✔ Enigma: Woods Flower Pot
-     */
+    @RegexTest(
+        "Enigma: Tough Bark",
+        "✔ Enigma: Woods Flower Pot",
+    )
     private val enigmaTitlePattern by patternGroup.pattern(
         "title",
         "(?:✔ )?Enigma: (?<name>.+)",
     )
 
-    /**
-     * @regexTest ✖ Not completed yet!
-     */
+    @RegexTest("✖ Not completed yet!")
     private val notCompletedPattern by patternGroup.pattern(
         "not-completed",
         "✖ Not completed yet!",
     )
 
-    /**
-     * @regexTest To Rift Guide ➜ Wyld Woods
-     */
+    @RegexTest("To Rift Guide ➜ Wyld Woods")
     private val guideAreaPattern by patternGroup.pattern(
         "guide-area",
         "To Rift Guide ➜ (?<area>.+)",
     )
 
-    /**
-     * @regexTest SOUL! You unlocked an Enigma Soul!
-     * @regexTest You have already found that Enigma Soul!
-     */
+    @RegexTest(
+        "SOUL! You unlocked an Enigma Soul!",
+        "You have already found that Enigma Soul!",
+    )
     private val foundPattern by patternGroup.pattern(
         "found",
         "SOUL! You unlocked an Enigma Soul!|You have already found that Enigma Soul!",
     )
 
-    /**
-     * @regexTest Rift Guide ➜ Enigma Souls
-     */
+    @RegexTest("Rift Guide ➜ Enigma Souls")
     private val inventoryNamePattern by patternGroup.pattern(
         "inventory",
         ".*Enigma Souls$",

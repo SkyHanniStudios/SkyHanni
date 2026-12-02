@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -24,9 +25,7 @@ object DungeonsRaceGuide {
 
     private val CANCEL_RACE_ITEM = "CANCEL_RACE_ITEM".toInternalName()
 
-    /**
-     * @regexTest §D§LPRECURSOR RUINS RACE §e00:05.443            §b1577/1577✎ Mana
-     */
+    @RegexTest("§D§LPRECURSOR RUINS RACE §e00:05.443            §b1577/1577✎ Mana")
     private val raceActivePattern by RepoPattern.pattern(
         "dungeon.race.active",
         "§.§.(?<race>[\\w ]+) RACE §.[\\d:.]+",

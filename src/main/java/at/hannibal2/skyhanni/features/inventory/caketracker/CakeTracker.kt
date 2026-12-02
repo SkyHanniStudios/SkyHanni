@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -57,58 +58,52 @@ object CakeTracker {
     private val patternGroup = RepoPattern.group("inventory.cake-tracker")
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest §cNew Year Cake (Year 360)
-     * @regexTest §cNew Year Cake (Year 1,000)
-     * @regexTest §f§f§cNew Year Cake (Year 330)
-     * @regexTest §f§f§cNew Year Cake (Year 49)
-     */
+    @RegexTest(
+        "§cNew Year Cake (Year 360)",
+        "§cNew Year Cake (Year 1,000)",
+        "§f§f§cNew Year Cake (Year 330)",
+        "§f§f§cNew Year Cake (Year 49)",
+    )
     private val cakeNamePattern by patternGroup.pattern(
         "cake.name",
         "(?:§f§f)?§cNew Year Cake \\(Year (?<year>[\\d,]+)\\)",
     )
 
-    /**
-     * @regexTest §eYou purchased §r§f§r§f§r§cNew Year Cake (Year 143) §r§efor §r§62,000,000 coins§r§e!
-     */
+    @RegexTest("§eYou purchased §r§f§r§f§r§cNew Year Cake (Year 143) §r§efor §r§62,000,000 coins§r§e!")
     private val cakePurchasedPattern by patternGroup.pattern(
         "cake.purchased",
         "§eYou purchased (?:§.)*New Year Cake \\(Year (?<year>[\\d,]+)\\) (?:§.)*for (?:§.)+(?<coins>[\\d,]+) coins(?:§.)+!",
     )
 
-    /**
-     * @regexTest Ender Chest (2/9)
-     * @regexTest Jumbo Backpack (Slot #6)
-     * @regexTest New Year Cake Bag
-     * @regexTest Large Chest
-     * @regexTest Chest
-     */
+    @RegexTest(
+        "Ender Chest (2/9)",
+        "Jumbo Backpack (Slot #6)",
+        "New Year Cake Bag",
+        "Large Chest",
+        "Chest",
+    )
     private val cakeContainerPattern by patternGroup.pattern(
         "cake.container",
         "Ender Chest \\(\\d{1,2}/\\d{1,2}\\)|.*Backpack(?:§r)? \\(Slot #\\d{1,2}\\)|New Year Cake Bag|(?:Large )?Chest",
     )
 
-    /**
-     * @regexTest Auctions Browser
-     * @regexTest Auctions: "Test"
-     * @regexTest Auctions: "New Year Cake (Year
-     */
+    @RegexTest(
+        "Auctions Browser",
+        "Auctions: \"Test\"",
+        "Auctions: \"New Year Cake (Year",
+    )
     private val auctionBrowserPattern by patternGroup.pattern(
         "auction.search",
         "Auctions Browser|Auctions: \".*",
     )
 
-    /**
-     * @regexTest Auctions: "New Year C
-     */
+    @RegexTest("Auctions: \"New Year C")
     private val auctionCakeSearchPattern by patternGroup.pattern(
         "auction.cakesearch",
         "Auctions: \"New Year C.*",
     )
 
-    /**
-     * @regexTest §aYou claimed a §r§cNew Year Cake§r§a!
-     */
+    @RegexTest("§aYou claimed a §r§cNew Year Cake§r§a!")
     private val cakeBakerClaimedPattern by patternGroup.pattern(
         "cake.baker.claimed",
         "§aYou claimed a (?:§.)*New Year Cake(?:§.)*!",

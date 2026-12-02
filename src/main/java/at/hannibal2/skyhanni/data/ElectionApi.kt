@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
@@ -49,34 +50,28 @@ object ElectionApi {
 
     private val patternGroup = RepoPattern.group("mayorapi")
 
-    /**
-     * @regexTest Schedules an extra §bFishing Festival §7event during the year.
-     */
+    @RegexTest("Schedules an extra §bFishing Festival §7event during the year.")
     val foxyExtraEventPattern by patternGroup.pattern(
         "foxy.extraevent",
         "Schedules an extra §.(?<event>.*) §.event during the year\\.",
     )
 
-    /**
-     * @regexTest The election room is now closed. Clerk Seraphine is doing a final count of the votes...
-     */
+    @RegexTest("The election room is now closed. Clerk Seraphine is doing a final count of the votes...")
     private val electionOverPattern by patternGroup.pattern(
-        "election.over",
-        "§eThe election room is now closed\\. Clerk Seraphine is doing a final count of the votes\\.\\.\\.",
+        "election.over.colorless",
+        "The election room is now closed\\. Clerk Seraphine is doing a final count of the votes\\.{3}",
     )
 
-    /**
-     * @regexTest §dMayor Jerry
-     * @regexTest §cMayor Aatrox
-     */
+    @RegexTest(
+        "§dMayor Jerry",
+        "§cMayor Aatrox",
+    )
     private val mayorHeadPattern by patternGroup.pattern(
         "mayor.head",
         "§.Mayor (?<name>.*)",
     )
 
-    /**
-     * @regexTest §9Perkpocalypse Perks:
-     */
+    @RegexTest("§9Perkpocalypse Perks:")
     private val perkpocalypsePerksPattern by patternGroup.pattern(
         "perkpocalypse",
         "§9Perkpocalypse Perks:",
@@ -162,7 +157,7 @@ object ElectionApi {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (electionOverPattern.matches(event.message)) {
+        if (electionOverPattern.matches(event.cleanMessage)) {
             lastMayor = currentMayor
             currentMayor = ElectionCandidate.UNKNOWN
             currentMinister = null

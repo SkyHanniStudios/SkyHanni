@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.kuudra.KuudraCompleteEvent
 import at.hannibal2.skyhanni.events.kuudra.KuudraEnterEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.removePrefix
@@ -20,10 +21,10 @@ object KuudraApi {
 
     private val patternGroup = RepoPattern.group("data.kuudra")
 
-    /**
-     * @regexTestWrapped " §7⏣ §cKuudra's Hollow §8(T5)"
-     * @regexTestWrapped " §7⏣ §cKuudra's Hollow §8(T2)"
-     */
+    @RegexTest(
+        " §7⏣ §cKuudra's Hollow §8(T5)",
+        " §7⏣ §cKuudra's Hollow §8(T2)",
+    )
     private val tierPattern by patternGroup.pattern(
         "scoreboard.tier",
         " §7⏣ §cKuudra's Hollow §8\\(T(?<tier>\\d+)\\)",
@@ -33,24 +34,24 @@ object KuudraApi {
         "§.\\s*(?:§.)*KUUDRA DOWN!",
     )
 
-    /**
-     * @regexTest BURNING_AURORA_CHESTPLATE
-     * @regexTest CRIMSON_LEGGINGS
-     * @regexTest FIERY_CRIMSON_LEGGINGS
-     * @regexTest TERROR_CHESTPLATE
-     */
+    @RegexTest(
+        "BURNING_AURORA_CHESTPLATE",
+        "CRIMSON_LEGGINGS",
+        "FIERY_CRIMSON_LEGGINGS",
+        "TERROR_CHESTPLATE",
+    )
     private val kuudraArmorPattern by patternGroup.pattern(
         "internalname.armor",
         "(?<tier>HOT|BURNING|FIERY|INFERNAL|)_?(?<type>AURORA|CRIMSON|TERROR|HOLLOW|FERVOR)_(?:HELMET|CHESTPLATE|LEGGINGS|BOOTS)",
     )
 
-    /**
-     * Hypixel currently duplicate the word Chest in the inventory name (NOT ITEM STACKS) of Kuudra chests in Croesus/Vesuvius
-     * @regexTest Paid Chest
-     * @regexTest Paid Chest Chest
-     * @regexTest Free Chest
-     * @regexTest Free Chest Chest
-     */
+    // Hypixel currently duplicate the word Chest in the inventory name (NOT ITEM STACKS) of Kuudra chests in Croesus/Vesuvius
+    @RegexTest(
+        "Paid Chest",
+        "Paid Chest Chest",
+        "Free Chest",
+        "Free Chest Chest",
+    )
     private val kuudraChestPattern by patternGroup.pattern(
         "kuudrachest",
         "(?<chesttype>(?:Paid|Free) Chest)(?: Chest)?",

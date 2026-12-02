@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.SkyHanniRenderEntityEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
@@ -14,17 +15,13 @@ import net.minecraft.world.entity.decoration.ArmorStand
 object TeleportPadCompactName {
     private val patternGroup = RepoPattern.group("misc.teleportpad")
 
-    /**
-     * @regexTest §a✦ §aWarp To §9Blue
-     */
+    @RegexTest("§a✦ §aWarp To §9Blue")
     private val namePattern by patternGroup.pattern(
         "name",
         "§.✦ §aWarp To (?<name>.*)",
     )
 
-    /**
-     * @regexTest §c✦ §cNo Destination
-     */
+    @RegexTest("§c✦ §cNo Destination")
     private val noNamePattern by patternGroup.pattern(
         "noname",
         "§.✦ §cNo Destination",

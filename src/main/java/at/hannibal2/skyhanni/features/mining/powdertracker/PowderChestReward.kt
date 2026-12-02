@@ -205,6 +205,7 @@ enum class PowderChestReward(val displayName: String, pattern: String) {
     ),
     ;
 
+    @Suppress("RepoPatternRegexTestMissing")
     val chatPattern by RepoPattern.pattern(
         "mining.powder.tracker.reward.${this.patternName()}.colorless",
         pattern,

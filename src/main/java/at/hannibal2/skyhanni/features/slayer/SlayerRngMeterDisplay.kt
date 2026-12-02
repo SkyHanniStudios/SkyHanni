@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -62,9 +63,7 @@ object SlayerRngMeterDisplay {
         "§aYou set your §r.* RNG Meter §r§ato drop §r.*§a!",
     )
 
-    /**
-     * @regexTest §aEnchanted Book (§d§lDuplex I§a)
-     */
+    @RegexTest("§aEnchanted Book (§d§lDuplex I§a)")
     private val bookFormatPattern by patternGroup.pattern(
         "book.format",
         "§aEnchanted Book \\((?<name>.*)§a\\)",

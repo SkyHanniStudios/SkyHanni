@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.fishing.FishingCatchEvent
 import at.hannibal2.skyhanni.events.fishing.SeaCreatureFishEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -52,10 +53,10 @@ object FishingProfitTracker {
 
     val config get() = SkyHanniMod.feature.fishing.fishingProfitTracker
 
-    /**
-     * @regexTest  GOOD CATCH! You caught 36,064 Coins!
-     * @regexTest  GREAT CATCH! You caught 133,431 Coins!
-     */
+    @RegexTest(
+        " GOOD CATCH! You caught 36,064 Coins!",
+        " GREAT CATCH! You caught 133,431 Coins!",
+    )
     private val coinsChatPattern by RepoPattern.pattern(
         "fishing.tracker.chat.coins.colorless",
         "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught (?<coins>[\\d,]+) Coins!",

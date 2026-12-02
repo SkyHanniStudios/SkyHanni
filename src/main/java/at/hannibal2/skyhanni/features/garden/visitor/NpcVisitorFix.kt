@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorOpenEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -28,10 +29,10 @@ import kotlin.time.Duration.Companion.seconds
 object NpcVisitorFix {
     private val staticVisitors = listOf("Jacob", "Anita")
 
-    /**
-     * @regexTest §aChanging Barn skin to §r§fDefault§r§a!
-     * @regexTest §aChanging Barn skin to §r§5Mansion Heights§r§a!
-     */
+    @RegexTest(
+        "§aChanging Barn skin to §r§fDefault§r§a!",
+        "§aChanging Barn skin to §r§5Mansion Heights§r§a!",
+    )
     private val barnSkinChangePattern by RepoPattern.pattern(
         "garden.barn.skin.change",
         "§aChanging Barn skin to §r.*",

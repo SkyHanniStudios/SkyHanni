@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
 import at.hannibal2.skyhanni.utils.compat.replace
@@ -16,13 +17,13 @@ object ColorfulItemStats {
 
     private val patternGroup = RepoPattern.group("misc.itemstats")
 
-    /**
-     * @regexTest Crit Chance: +30%
-     * @regexTest Magic Find: +54.52
-     * @regexTest Rift Time: +60s
-     * @regexTest Strength: +60 (+20) (+40) (+199.2)
-     * @regexFail Health: +1000❤
-     */
+    @RegexTest(
+        "Crit Chance: +30%",
+        "Magic Find: +54.52",
+        "Rift Time: +60s",
+        "Strength: +60 (+20) (+40) (+199.2)",
+        fails = ["Health: +1000❤"],
+    )
     private val genericStat by patternGroup.pattern(
         "generic-stats-no-color",
         "(?<stat>[a-zA-Z ]+): (?<bonus>[-+]?[\\d.,%s]+)(?:\\s|$)",

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils.getUpperItems
@@ -23,18 +24,16 @@ object AuctionsHighlighter {
 
     private val patternGroup = RepoPattern.group("auctions.highlight")
 
-    /**
-     * @regexTest §7Buy it now: §62,599,999,999 coins
-     */
+    @RegexTest("§7Buy it now: §62,599,999,999 coins")
     val buyItNowPattern by patternGroup.pattern(
         "buyitnow",
         "§7Buy it now: §6(?<coins>.*) coins",
     )
 
-    /**
-     * @regexTest §7Starting bid: §6985,000,000 coins
-     * @regexTest §7Top bid: §667 coins
-     */
+    @RegexTest(
+        "§7Starting bid: §6985,000,000 coins",
+        "§7Top bid: §667 coins",
+    )
     val auctionPattern by patternGroup.pattern(
         "auction",
         "§7(?:Starting bid|Top bid): §6(?<coins>.*) coins",

@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.garden.contests.rewards.ContestRewardSet
 import at.hannibal2.skyhanni.events.garden.contests.rewards.ContestRewardsClaimedEvent
 import at.hannibal2.skyhanni.features.garden.AnitaMedalProfit
 import at.hannibal2.skyhanni.features.garden.CropType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -26,77 +27,71 @@ object CompactJacobClaim {
     private val patternGroup = RepoPattern.group("chat.jacobcompact")
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTestWrapped "  FARMING CONTEST REWARDS CLAIMED"
-     */
+    @RegexTest("  FARMING CONTEST REWARDS CLAIMED")
     private val openingPattern by patternGroup.pattern(
         "opening.colorless",
         " {2}FARMING CONTEST REWARDS CLAIMED",
     )
 
-    /**
-     * @regexTestWrapped "   » Sunflower Contest on Autumn 31st, Year 472"
-     * @regexTestWrapped "   » Melon Slice Contest on Early Spring 17th, Year 473"
-     */
+    @RegexTest(
+        "   » Sunflower Contest on Autumn 31st, Year 472",
+        "   » Melon Slice Contest on Early Spring 17th, Year 473",
+    )
     private val specificContestLine by patternGroup.pattern(
         "contest.specific",
         " {3}» (?<crop>[\\w ]+) Contest on (?<season>[\\w ]+) (?<day>\\d+[stndh]{2,3}), Year (?<year>\\d+)",
     )
 
-    /**
-     * @regexTestWrapped "  REWARDS"
-     */
+    @RegexTest("  REWARDS")
     private val rewardsHeaderPattern by patternGroup.pattern(
         "rewards.colorless",
         " {2}REWARDS",
     )
 
-    /**
-     * @regexTestWrapped "    Jacob's Ticket x271"
-     * @regexTestWrapped "    Carnival Ticket x21"
-     * @regexTestWrapped "    Carnival Ticket"
-     */
+    @RegexTest(
+        "    Jacob's Ticket x271",
+        "    Carnival Ticket x21",
+        "    Carnival Ticket",
+    )
     private val ticketPattern by patternGroup.pattern(
         "tickets.colorless",
         " {4}(?<type>Jacob's|Carnival) Ticket(?: x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTestWrapped "    1x Turbo-Cacti I Book"
-     * @regexTestWrapped "    1x Turbo-Pumpkin I Book"
-     * @regexTestWrapped "    4x Turbo-Wheat I Book"
-     * @regexTestWrapped "    6x Turbo-Mushrooms I Book"
-     * @regexTestWrapped "    1x Turbo-Warts I Book"
-     * @regexTestWrapped "    1x Turbo-Sunflower I Book"
-     */
+    @RegexTest(
+        "    1x Turbo-Cacti I Book",
+        "    1x Turbo-Pumpkin I Book",
+        "    4x Turbo-Wheat I Book",
+        "    6x Turbo-Mushrooms I Book",
+        "    1x Turbo-Warts I Book",
+        "    1x Turbo-Sunflower I Book",
+    )
     private val bookPattern by patternGroup.pattern(
         "book.colorless",
         " {4}(?<amount>[\\d,]+)x Turbo-(?<crop>[^ ]+) I Book",
     )
 
-    /**
-     * @regexTestWrapped "    +8 gold medals"
-     * @regexTestWrapped "    +7 silver medals"
-     * @regexTestWrapped "    +5 bronze medals"
-     * @regexTestWrapped "    +1 gold medal"
-     */
+    @RegexTest(
+        "    +8 gold medals",
+        "    +7 silver medals",
+        "    +5 bronze medals",
+        "    +1 gold medal",
+    )
     private val medalsPattern by patternGroup.pattern(
         "medals.colorless",
         " {4}\\+(?<amount>[\\d,]+) (?<type>[^ ]+) medals?",
     )
 
-    /**
-     * @regexTestWrapped "    +2,293 Bits"
-     */
+    @RegexTest("    +2,293 Bits")
     private val bitsPattern by patternGroup.pattern(
         "bits.colorless",
         " {4}\\+(?<amount>[\\d,]+) Bits",
     )
 
-    /**
-     * @regexTestWrapped "    Overclocker 3000"
-     * @regexTestWrapped "    Overclocker 3000 x4"
-     */
+    @RegexTest(
+        "    Overclocker 3000",
+        "    Overclocker 3000 x4",
+    )
     private val overclockerPattern by patternGroup.pattern(
         "overclocker",
         " {4}Overclocker 3000(?: x(?<count>\\d+))?",

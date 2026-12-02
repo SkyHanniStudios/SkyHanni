@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.events.garden.pests.PestUpdateEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlot
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -78,61 +79,53 @@ object PestApi {
 
     val patternGroup = RepoPattern.group("garden.pests-api")
 
-    /**
-     * @regexTestWrapped " §7 §aThe Garden §4§l§7 x1"
-     * @regexTestWrapped " §7 §cThe Garden §4§l§7 x8"
-     */
+    @RegexTest(
+        " §7 §aThe Garden §4§l§7 x1",
+        " §7 §cThe Garden §4§l§7 x8",
+    )
     private val pestsInScoreboardPattern by patternGroup.pattern(
         "scoreboard.pests",
         " §7. §[ac]The Garden §4§l[\uE07F\uE018]§7 x(?<pests>.*)",
     )
 
-    /**
-     * @regexTestWrapped " §7 §aPlot §7- §b22a"
-     * @regexTestWrapped " §7 §aThe Garden"
-     */
+    @RegexTest(
+        " §7 §aPlot §7- §b22a",
+        " §7 §aThe Garden",
+    )
     private val noPestsInScoreboardPattern by patternGroup.pattern(
         "scoreboard.no-pests",
         " §7. §a(?:The Garden|Plot §7- §b.+)$",
     )
 
-    /**
-     * @regexTestWrapped "   §aPlot §7- §b4 §4§l§7 x1"
-     */
+    @RegexTest("   §aPlot §7- §b4 §4§l§7 x1")
     private val pestsInPlotScoreboardPattern by patternGroup.pattern(
         "scoreboard.plot.pests",
         "\\s*(?:§.)*Plot (?:§.)*- (?:§.)*(?<plot>.+) (?:§.)*[\uE07F\uE018](?:§.)* x(?<pests>\\d+)",
     )
 
-    /**
-     * @regexTestWrapped " §aPlot §7- §b3"
-     */
+    @RegexTest(" §aPlot §7- §b3")
     private val noPestsInPlotScoreboardPattern by patternGroup.pattern(
         "scoreboard.plot.no-pests",
         "\\s*(?:§.)*Plot (?:§.)*- (?:§.)*(?<plot>.{1,3})$",
     )
 
-    /**
-     * @regexTest §4§l §cThis plot has §25 §2 Pests§c!
-     */
+    @RegexTest("§4§l §cThis plot has §25 §2 Pests§c!")
     private val pestInventoryPattern by patternGroup.pattern(
         "inventory",
         "§4§l[\uE07F\uE018] §cThis plot has §.(?<amount>\\d+) §2[\uE07F\uE018] Pests?§c!",
     )
 
-    /**
-     * @regexTestWrapped " Plots: 4, 12, 13, 18, 20"
-     */
+    @RegexTest(" Plots: 4, 12, 13, 18, 20")
     private val infestedPlotsTabListPattern by patternGroup.pattern(
         "tablist.infected-plots-no-color",
         "\\sPlots: (?<plots>.*)",
     )
 
-    /**
-     * @regexTest §eYou received §a7x Enchanted Potato §efor killing a §2Locust§e!
-     * @regexTest §eYou received §a6x Enchanted Cocoa Beans §efor killing a §2Moth§e!
-     * @regexTest §eYou received §a64x Enchanted Sugar §efor killing a §2Mosquito§e!
-     */
+    @RegexTest(
+        "§eYou received §a7x Enchanted Potato §efor killing a §2Locust§e!",
+        "§eYou received §a6x Enchanted Cocoa Beans §efor killing a §2Moth§e!",
+        "§eYou received §a64x Enchanted Sugar §efor killing a §2Mosquito§e!",
+    )
     val pestDeathChatPattern by patternGroup.pattern(
         "chat.pest-death",
         "§eYou received §a(?<amount>[0-9]*)x (?<item>.*) §efor killing an? §2(?<pest>.*)§e!",
@@ -142,37 +135,33 @@ object PestApi {
         "§cThere are not any Pests on your Garden right now! Keep farming!",
     )
 
-    /**
-     * @regexTest §9§lPEST TRAP #3§r
-     * @regexTest §5§lMOUSE TRAP #2§r
-     * @regexTest §6§lVERMIN TRAP #2
-     */
+    @RegexTest(
+        "§9§lPEST TRAP #3§r",
+        "§5§lMOUSE TRAP #2§r",
+        "§6§lVERMIN TRAP #2",
+    )
     private val pestTrapPattern by patternGroup.pattern(
         "entity.pest-trap",
         "(?:§.)+§l(?<type>PEST|MOUSE|VERMIN) TRAP(?: #(?<number>\\d+))?(?:§.)*",
     )
 
-    /**
-     * @regexTest Stereo Harmony
-     */
+    @RegexTest("Stereo Harmony")
     private val stereoInventoryPattern by patternGroup.pattern(
         "stereo.inventory",
         "Stereo Harmony",
     )
     val stereoInventory = InventoryDetector { stereoInventoryPattern }
 
-    /**
-     * @regexTest §7Now Playing: §aWings of Harmony §8(Moth)
-     * @regexTest §7Now Playing: §a§cNone
-     */
+    @RegexTest(
+        "§7Now Playing: §aWings of Harmony §8(Moth)",
+        "§7Now Playing: §a§cNone",
+    )
     val stereoPlayingPattern by patternGroup.pattern(
         "stereo.playing",
         "§7Now Playing: (?:§.)*(?<vinyl>[^§]+).*",
     )
 
-    /**
-     * @regexTest PLAYING
-     */
+    @RegexTest("PLAYING")
     val stereoPlayingItemPattern by patternGroup.pattern(
         "stereo.playing.item",
         "PLAYING",

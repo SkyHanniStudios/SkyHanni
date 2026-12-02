@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.features.garden.TooltipTweaksConfig.CropTool
 import at.hannibal2.skyhanni.events.minecraft.ToolTipEvent
 import at.hannibal2.skyhanni.features.garden.FarmingFortuneDisplay.getAbilityFortune
 import at.hannibal2.skyhanni.features.garden.GardenApi.getCropType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -23,10 +24,10 @@ object ToolTooltipTweaks {
 
     private val config get() = GardenApi.config.tooltipTweak
 
-    /**
-     * @regexTest §7Farming Fortune: §6+88.5 §9(+8)
-     * @regexTest §7Farming Fortune: §6+73 §9(+30) §d(+8)
-     */
+    @RegexTest(
+        "§7Farming Fortune: §6+88.5 §9(+8)",
+        "§7Farming Fortune: §6+73 §9(+30) §d(+8)",
+    )
     private val farmingFortunePattern by RepoPattern.pattern(
         "garden.tooltip.farmingfortune",
         "§7Farming Fortune: §6",

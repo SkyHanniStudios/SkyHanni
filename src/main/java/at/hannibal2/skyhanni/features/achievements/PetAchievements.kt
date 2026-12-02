@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -19,9 +20,7 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 @SkyHanniModule
 object PetAchievements {
 
-    /**
-     * @regexTest Your Pet Score: 435
-     */
+    @RegexTest("Your Pet Score: 435")
     private val petScorePattern by AchievementManager.patternGroup.pattern(
         "pet-score",
         "Your Pet Score: (?<score>\\d+)",

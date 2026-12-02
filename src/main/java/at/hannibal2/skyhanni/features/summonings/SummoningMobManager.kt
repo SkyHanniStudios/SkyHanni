@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.SkyHanniRenderEntityEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -43,27 +44,25 @@ object SummoningMobManager {
 
     private val patternGroup = RepoPattern.group("summoning.mobs")
 
-    /**
-     * @regexTest §aYou have spawned your Tank Zombie §r§asoul! §r§d(249 Mana)
-     */
+    @RegexTest("§aYou have spawned your Tank Zombie §r§asoul! §r§d(249 Mana)")
     private val spawnPattern by patternGroup.pattern(
         "spawn",
         "§aYou have spawned your .+ §r§asoul! §r§d\\(\\d+ Mana\\)",
     )
 
-    /**
-     * @regexTest §cYou have despawned your monster!
-     * @regexTest §cYou have despawned your monsters!
-     */
+    @RegexTest(
+        "§cYou have despawned your monster!",
+        "§cYou have despawned your monsters!",
+    )
     private val despawnPattern by patternGroup.pattern(
         "despawn",
         "§cYou have despawned your monsters?!",
     )
 
-    /**
-     * @regexTest §cThe Seraph recalled your 3 summoned allies!
-     * @regexTest §cThe Seraph recalled your 10 summoned allies!
-     */
+    @RegexTest(
+        "§cThe Seraph recalled your 3 summoned allies!",
+        "§cThe Seraph recalled your 10 summoned allies!",
+    )
     private val seraphRecallPattern by patternGroup.pattern(
         "seraphrecall",
         "§cThe Seraph recalled your \\d+ summoned allies!",

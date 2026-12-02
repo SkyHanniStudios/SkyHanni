@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.features.bingo.BingoApi
 import at.hannibal2.skyhanni.features.chat.playerchat.PlayerChatFilter
 import at.hannibal2.skyhanni.features.misc.MarkedPlayerManager
 import at.hannibal2.skyhanni.features.misc.compacttablist.AdvancedPlayerList
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ColorUtils.getFirstColorCode
@@ -48,14 +49,14 @@ object PlayerNameFormatter {
 
     private val patternGroup = RepoPattern.group("data.chat.player.name")
 
-    /**
-     * @regexTest §7☢ §r§b[MVP§d+§b] hannibal2
-     * @regexTest §7☢ §r§b[MVP§d+§b] hannibal2
-     * @regexTest §7☢ §r§bhannibal2
-     * @regexTest §7☢ §rhannibal2
-     * @regexTest §7☢ §b[MVP§c+§b] hannibal2
-     * @regexTest ♫ §b[MVP§d+§b] lrg89
-     */
+    @RegexTest(
+        "§7☢ §r§b[MVP§d+§b] hannibal2",
+        "§7☢ §r§b[MVP§d+§b] hannibal2",
+        "§7☢ §r§bhannibal2",
+        "§7☢ §rhannibal2",
+        "§7☢ §b[MVP§c+§b] hannibal2",
+        "♫ §b[MVP§d+§b] lrg89",
+    )
     private val emblemPattern by patternGroup.pattern(
         "emblem",
         "(?<emblem>(?:§.){0,2}.) (?<author>.*)",

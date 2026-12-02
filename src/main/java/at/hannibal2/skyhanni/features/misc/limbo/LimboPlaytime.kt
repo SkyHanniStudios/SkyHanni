@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils
@@ -30,20 +31,18 @@ object LimboPlaytime {
     private var setMinutes = false
     private val patternGroup = RepoPattern.group("misc.limbo.tooltip")
 
-    /**
-     * @regexTest 28 minutes
-     */
+    @RegexTest("28 minutes")
     private val minutesPattern by patternGroup.pattern(
         "minutes.new",
         "(?<minutes>[\\d.,]+) minutes.*$",
     )
 
-    /**
-     * @regexTest 687.7 hours
-     * @regexTest 304.7 hours
-     * @regexTest 61 hours
-     * @regexTest 21.1 hours
-     */
+    @RegexTest(
+        "687.7 hours",
+        "304.7 hours",
+        "61 hours",
+        "21.1 hours",
+    )
     private val hoursPattern by patternGroup.pattern(
         "hours.new",
         "(?<hours>[\\d.,]+) hours.*$",

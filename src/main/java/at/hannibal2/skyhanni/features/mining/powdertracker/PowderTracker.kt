@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.data.MiningEventsApi
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.PowderEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -38,18 +39,16 @@ object PowderTracker {
 
     private val patternGroup = RepoPattern.group("mining.powder.tracker")
 
-    /**
-     * @regexTestWrapped "  CHEST LOCKPICKED "
-     * @regexTestWrapped "  CHEST LOCKPICKED"
-     */
+    @RegexTest(
+        "  CHEST LOCKPICKED ",
+        "  CHEST LOCKPICKED",
+    )
     private val pickedPattern by patternGroup.pattern(
         "picked.colorless",
         " *CHEST LOCKPICKED *",
     )
 
-    /**
-     * @regexTest COMPACT! You found an Enchanted Hard Stone!
-     */
+    @RegexTest("COMPACT! You found an Enchanted Hard Stone!")
     private val compactedPattern by patternGroup.pattern(
         "compacted.colorless",
         "COMPACT! You found an Enchanted Hard Stone!",

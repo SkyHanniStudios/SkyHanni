@@ -31,6 +31,7 @@ import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFBarnManager
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.stray.CFStrayTracker
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.stray.CFStrayTracker.duplicateDoradoStrayPattern
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.stray.CFStrayTracker.duplicatePseudoStrayPattern
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -60,95 +61,81 @@ import kotlin.time.Duration.Companion.seconds
 object HoppityApi {
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest §f1st Chocolate Milestone
-     * @regexTest §915th Chocolate Milestone
-     * @regexTest §622nd Chocolate Milestone
-     */
+    @RegexTest(
+        "§f1st Chocolate Milestone",
+        "§915th Chocolate Milestone",
+        "§622nd Chocolate Milestone",
+    )
     private val milestoneNamePattern by CFApi.patternGroup.pattern(
         "rabbit.milestone",
         "(?:§.)*?(?<milestone>\\d{1,2})[a-z]{2} Chocolate Milestone",
     )
 
-    /**
-     * @regexTest §6§lGolden Rabbit §8- §aSide Dish
-     */
+    @RegexTest("§6§lGolden Rabbit §8- §aSide Dish")
     private val sideDishNamePattern by CFApi.patternGroup.pattern(
         "rabbit.sidedish",
         "(?:§.)*?Golden Rabbit (?:§.)?- (?:§.)?Side Dish",
     )
 
-    /**
-     * @regexTest §7Reach §6300B Chocolate §7all-time to
-     * @regexTest §7Reach §61k Chocolate §7all-time to unlock
-     */
+    @RegexTest(
+        "§7Reach §6300B Chocolate §7all-time to",
+        "§7Reach §61k Chocolate §7all-time to unlock",
+    )
     private val allTimeLorePattern by CFApi.patternGroup.pattern(
         "milestone.alltime",
         "§7Reach §6(?<amount>[\\d.MBk]*) Chocolate §7all-time.*",
     )
 
-    /**
-     * @regexTest §7Spend §6150B Chocolate §7in the
-     * @regexTest §7Spend §62M Chocolate §7in the §6Chocolate
-     */
+    @RegexTest(
+        "§7Spend §6150B Chocolate §7in the",
+        "§7Spend §62M Chocolate §7in the §6Chocolate",
+    )
     private val shopLorePattern by CFApi.patternGroup.pattern(
         "milestone.shop",
         "§7Spend §6(?<amount>[\\d.MBk]*) Chocolate §7in.*",
     )
 
-    /**
-     * @regexTest hoppity
-     */
+    @RegexTest("hoppity")
     private val hoppityNpcIdPattern by CFApi.patternGroup.pattern(
         "hoppity.npc.id",
         "hoppity",
     )
 
-    /**
-     * @regexTest r_2_1
-     */
+    @RegexTest("r_2_1")
     private val hoppityAcceptResponsePattern by CFApi.patternGroup.pattern(
         "hoppity.response.accept",
         "r_2_1",
     )
 
-    /**
-     * @regexTest §eClick to claim!
-     */
+    @RegexTest("§eClick to claim!")
     private val claimableMilestonePattern by CFApi.patternGroup.pattern(
         "milestone.claimable",
         "§eClick to claim!",
     )
 
-    /**
-     * @regexTest Chocolate Factory
-     * @regexTest Chocolate Shop Milestones
-     * @regexTest Chocolate Factory Milestones
-     */
+    @RegexTest(
+        "Chocolate Factory",
+        "Chocolate Shop Milestones",
+        "Chocolate Factory Milestones",
+    )
     private val miscProcessInvPattern by CFApi.patternGroup.pattern(
         "inventory.misc",
         "(?:§.)*Chocolate (?:Shop |Factory ?)(?:Milestones)?",
     )
 
-    /**
-     * @regexTest Chocolate Factory
-     */
+    @RegexTest("Chocolate Factory")
     val chocolateFactoryInvPattern by CFApi.patternGroup.pattern(
         "inventory.chocolatefactory",
         "Chocolate Factory",
     )
 
-    /**
-     * @regexTest Rabbit Hitman
-     */
+    @RegexTest("Rabbit Hitman")
     val hitmanInventoryPattern by CFApi.patternGroup.pattern(
         "hitman.inventory",
         "(?:§.)*Rabbit Hitman",
     )
 
-    /**
-     * @regexTest Hoppity
-     */
+    @RegexTest("Hoppity")
     private val hoppityInventoryPattern by CFApi.patternGroup.pattern(
         "hoppity.inventory",
         "Hoppity",

@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.diana.RareDianaMobFoundEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -60,20 +61,18 @@ object DianaApi {
 
     private val patternGroup = RepoPattern.group("event-diana")
 
-    /**
-     * @regexTest Minos Inquisitor
-     * @regexTest Sphinx
-     * @regexTest King Minos
-     * @regexTest Manticore
-     */
+    @RegexTest(
+        "Minos Inquisitor",
+        "Sphinx",
+        "King Minos",
+        "Manticore",
+    )
     private val rareDianaMobNamePattern by patternGroup.pattern(
         "rare-mob-name",
         "(?:Minos Inquisitor|Sphinx|King Minos|Manticore)\\s*",
     )
 
-    /**
-     * @regexTest The mythological ritual isn't active!
-     */
+    @RegexTest("The mythological ritual isn't active!")
     private val ritualNotActivePattern by patternGroup.pattern(
         "ritual-not-active",
         "The mythological ritual isn't active!",

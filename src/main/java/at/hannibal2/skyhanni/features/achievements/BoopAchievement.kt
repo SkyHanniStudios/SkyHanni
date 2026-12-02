@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
@@ -16,10 +17,10 @@ import net.minecraft.ChatFormatting
 @SkyHanniModule
 object BoopAchievement {
 
-    /**
-     * @regexTest To [MVP+] Bloxigus: Boop!
-     * @regexTest To qtLuna: Boop!
-     */
+    @RegexTest(
+        "To [MVP+] Bloxigus: Boop!",
+        "To qtLuna: Boop!",
+    )
     private val boopPattern by AchievementManager.patternGroup.pattern(
         "boop",
         "To .*: Boop!",

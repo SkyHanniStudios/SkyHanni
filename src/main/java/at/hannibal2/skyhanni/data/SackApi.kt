@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.SackOpenEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -58,81 +59,77 @@ object SackApi {
     val inventory = InventoryDetector { sackPattern }
 
     // <editor-fold desc="Patterns">
-    /**
-     * @regexTest Fishing Sack
-     * @regexTest Enchanted Agronomy Sack
-     */
+    @RegexTest(
+        "Fishing Sack",
+        "Enchanted Agronomy Sack",
+    )
     private val sackPattern by patternGroup.pattern(
         "sack",
         "^(?:.* Sack|Enchanted .* Sack)$",
     )
 
-    /**
-     * @regexTest §7Stored: §e28,183§7/60.5k
-     * @regexTest §7Stored: §80§7/60.5k
-     */
+    @RegexTest(
+        "§7Stored: §e28,183§7/60.5k",
+        "§7Stored: §80§7/60.5k",
+    )
     @Suppress("MaxLineLength")
     private val numPattern by patternGroup.pattern(
         "number",
         "(?:(?:§[0-9a-f](?<level>I{1,3})§7:)?|(?:§7Stored:)?) (?<color>§[0-9a-f])(?<stored>[0-9.,kKmMbB]+)§7/(?<total>\\d+(?:[0-9.,]+)?[kKmMbB]?)",
     )
 
-    /**
-     * @regexTestWrapped " Rough: 78,999 (78,999)"
-     * @regexTestWrapped " Rough: 78,999 (78,999)"
-     * @regexTestWrapped " Flawed: 604 (48,320)"
-     * @regexTestWrapped " Fine: 35 (224,000)"
-     * @regexTestWrapped " Amount: 5,968"
-     */
+    @RegexTest(
+        " Rough: 78,999 (78,999)",
+        " Rough: 78,999 (78,999)",
+        " Flawed: 604 (48,320)",
+        " Fine: 35 (224,000)",
+        " Amount: 5,968",
+    )
     @Suppress("MaxLineLength")
     private val gemstoneCountPattern by patternGroup.pattern(
         "gemstone.count.colorless",
         " *(?<quality>[A-z]*): (?<stored>\\d+(?:\\.\\d+)?(?:(?:,\\d+)?)+[kKmM]?)(?: \\(\\d+(?:\\.\\d+)?(?:(?:,\\d+)?)+[kKmM]?\\))?",
     )
 
-    /**
-     * @regexTest  Rough Jade Gemstone
-     * @regexTest  Rough Jade Gemstone
-     * @regexTest  Rough Amber Gemstone
-     * @regexTest  Rough Topaz Gemstone
-     * @regexTest  Rough Sapphire Gemstone
-     * @regexTest  Rough Amethyst Gemstone
-     * @regexTest  Rough Jasper Gemstone
-     * @regexTest  Rough Ruby Gemstone
-     * @regexTest  Rough Opal Gemstone
-     * @regexTest  Rough Onyx Gemstone
-     * @regexTest  Rough Aquamarine Gemstone
-     * @regexTest  Flawed Citrine Gemstone
-     * @regexTest  Fine Peridot Gemstone
-     * @regexTest Topaz Gemstones
-     */
+    @RegexTest(
+        " Rough Jade Gemstone",
+        " Rough Jade Gemstone",
+        " Rough Amber Gemstone",
+        " Rough Topaz Gemstone",
+        " Rough Sapphire Gemstone",
+        " Rough Amethyst Gemstone",
+        " Rough Jasper Gemstone",
+        " Rough Ruby Gemstone",
+        " Rough Opal Gemstone",
+        " Rough Onyx Gemstone",
+        " Rough Aquamarine Gemstone",
+        " Flawed Citrine Gemstone",
+        " Fine Peridot Gemstone",
+        "Topaz Gemstones",
+    )
     private val gemstoneItemNamePattern by patternGroup.pattern(
         "gemstone.name.colorless",
         "(?:. )?(?:(?:Rough|Flawed|Fine) )?(?<gem>[^ ]+) Gemstones?",
     )
 
-    /**
-     * @regexTest ▶ No filter
-     * @regexTest ▶ Rough
-     * @regexTest ▶ Flawed
-     * @regexTest ▶ Fine
-     */
+    @RegexTest(
+        "▶ No filter",
+        "▶ Rough",
+        "▶ Flawed",
+        "▶ Fine",
+    )
     private val gemstoneFilterPattern by patternGroup.pattern(
         "gemstone.filter.colorless",
         "▶ (?<quality>.*)",
     )
 
-    /**
-     * @regexTestWrapped " -11 Fish Bait (Bait Sack)"
-     */
+    @RegexTest(" -11 Fish Bait (Bait Sack)")
     private val sackChangePattern by patternGroup.pattern(
         "change",
         """ *(?<delta>[+-][\d,]+) (?<item>.+) \((?<sacks>.+)\)""",
     )
 
-    /**
-     * @regexTest COMMON_HOOK
-     */
+    @RegexTest("COMMON_HOOK")
     private val ignoreInternalNamePattern by patternGroup.pattern(
         "ignore.internal-name",
         "COMMON_HOOK",

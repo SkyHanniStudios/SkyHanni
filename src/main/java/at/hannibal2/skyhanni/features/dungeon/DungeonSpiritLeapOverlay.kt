@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.features.dungeon.spiritleap.SpiritLeapColorConfig
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -45,10 +46,10 @@ object DungeonSpiritLeapOverlay {
     private val config get() = SkyHanniMod.feature.dungeon.spiritLeapOverlay
     private val colorConfig get() = config.colorConfig
 
-    /**
-     * @regexTest Spirit Leap
-     * @regexTest Teleport to Player
-     */
+    @RegexTest(
+        "Spirit Leap",
+        "Teleport to Player",
+    )
     private val inventoryMenuPattern by DungeonApi.patternGroup.pattern(
         "spirit-leap.menu",
         "Spirit Leap|Teleport to Player",

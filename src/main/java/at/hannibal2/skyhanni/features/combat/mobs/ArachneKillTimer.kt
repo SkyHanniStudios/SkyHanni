@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.chat.ArachneChatMessageHider
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -20,33 +21,25 @@ object ArachneKillTimer {
 
     private val patternGroup = RepoPattern.group("chat.arachne")
 
-    /**
-     * @regexTest §c[BOSS] Arachne§r§f: A befitting welcome!
-     */
+    @RegexTest("§c[BOSS] Arachne§r§f: A befitting welcome!")
     private val arachneCallingSpawnedPattern by patternGroup.pattern(
         "calling.spawned",
         "§c\\[BOSS] Arachne§r§f: A befitting welcome!",
     )
 
-    /**
-     * @regexTest §c[BOSS] Arachne§r§f: With your sacrifice.
-     */
+    @RegexTest("§c[BOSS] Arachne§r§f: With your sacrifice.")
     private val arachneCrystalSpawnedPattern by patternGroup.pattern(
         "crystal.spawned",
         "§c\\[BOSS] Arachne§r§f: With your sacrifice.",
     )
 
-    /**
-     * @regexTest §f                              §r§6§lARACHNE DOWN!
-     */
+    @RegexTest("§f                              §r§6§lARACHNE DOWN!")
     private val arachneDeathPattern by patternGroup.pattern(
         "dead",
         ".*§r§6§lARACHNE DOWN!",
     )
 
-    /**
-     * @regexTest §f                 §r§eYour Damage: §r§a1,155,000 §r§7(Position #1)
-     */
+    @RegexTest("§f                 §r§eYour Damage: §r§a1,155,000 §r§7(Position #1)")
     private val arachneDamagePattern by patternGroup.pattern(
         "damage",
         ".*§r§eYour Damage: §r§a[0-9,]+ §r§7\\(Position #[0-9,]+\\)",

@@ -11,6 +11,7 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import java.io.OutputStreamWriter
+import java.util.regex.Pattern
 
 class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
 
@@ -21,6 +22,7 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
         val entry: String,
         val matches: List<String>,
         val fails: List<String>,
+        val delegated: Boolean = true,
     )
 
     override fun processSymbols(resolver: Resolver): List<KSAnnotated> {
@@ -41,49 +43,54 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
     private fun toRecord(symbol: KSAnnotated, annotation: KSAnnotation): Record? {
         val matches = annotation.strings(RegexTest::matches.name)
         val fails = annotation.strings(RegexTest::fails.name)
-        val property = annotation.argument(RegexTest::property.name) as? String ?: ""
         if (matches.isEmpty() && fails.isEmpty()) {
             logger.error("@RegexTest needs at least one string in matches or fails", symbol)
             return null
         }
         return when {
-            symbol is KSPropertyDeclaration -> propertyRecord(symbol, property, matches, fails)
-            symbol is KSClassDeclaration && symbol.classKind == ClassKind.ENUM_ENTRY -> entryRecord(symbol, property, matches, fails)
+            symbol is KSPropertyDeclaration -> propertyRecord(symbol, matches, fails)
+            symbol is KSClassDeclaration && symbol.classKind == ClassKind.ENUM_ENTRY -> entryRecord(symbol, matches, fails)
             else -> {
-                logger.error("@RegexTest is only valid on a delegated pattern property or an enum entry", symbol)
+                logger.error("@RegexTest is only valid on a property or an enum entry", symbol)
                 null
             }
         }
     }
 
-    private fun propertyRecord(symbol: KSPropertyDeclaration, property: String, matches: List<String>, fails: List<String>): Record? {
+    private fun propertyRecord(symbol: KSPropertyDeclaration, matches: List<String>, fails: List<String>): Record? {
         val owner = symbol.parentDeclaration as? KSClassDeclaration
-        if (owner == null || !symbol.isDelegated()) {
-            logger.error("@RegexTest is only valid on a delegated pattern property inside a class or object", symbol)
+        if (owner == null) {
+            logger.error("@RegexTest is only valid on a property inside a class or object", symbol)
             return null
         }
-        if (property.isNotEmpty()) {
-            logger.error("@RegexTest property is only valid on an enum entry", symbol)
+        val delegated = symbol.isDelegated()
+        if (!delegated && !symbol.holdsPatterns()) {
+            logger.error("@RegexTest on a property without a delegate needs a Pattern, a String, or a List of either", symbol)
             return null
         }
-        return Record(owner.loadClass(), owner.binaryName(), symbol.simpleName.asString(), "", matches, fails)
+        return Record(owner.loadClass(), owner.binaryName(), symbol.simpleName.asString(), "", matches, fails, delegated)
     }
 
-    private fun entryRecord(symbol: KSClassDeclaration, property: String, matches: List<String>, fails: List<String>): Record? {
+    private fun KSPropertyDeclaration.holdsPatterns(): Boolean {
+        val type = type.resolve()
+        val name = type.declaration.qualifiedName?.asString()
+        if (name in patternTypes) return true
+        if (name != List::class.qualifiedName) return false
+        return type.arguments.firstOrNull()?.type?.resolve()?.declaration?.qualifiedName?.asString() in patternTypes
+    }
+
+    private fun entryRecord(symbol: KSClassDeclaration, matches: List<String>, fails: List<String>): Record? {
         val enumClass = symbol.parentDeclaration as? KSClassDeclaration ?: return null
         val delegated = enumClass.declarations
             .filterIsInstance<KSPropertyDeclaration>()
             .filter { it.isDelegated() }
             .map { it.simpleName.asString() }
             .toList()
-        val target = when {
-            property.isNotEmpty() -> property.takeIf { it in delegated }
-            else -> delegated.singleOrNull()
-        }
+        val target = delegated.singleOrNull()
         if (target == null) {
             logger.error(
-                "@RegexTest on an enum entry must name one delegated property of ${enumClass.simpleName.asString()} " +
-                    "through property, candidates: $delegated",
+                "@RegexTest on an enum entry needs ${enumClass.simpleName.asString()} to have exactly one delegated property, " +
+                    "found: $delegated",
                 symbol,
             )
             return null
@@ -98,6 +105,7 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
         Record::entry.name to entry.toJson(),
         Record::matches.name to matches.toJson(),
         Record::fails.name to fails.toJson(),
+        Record::delegated.name to delegated.toString(),
     ).joinToString(",", "{", "}") { (name, value) -> "${name.toJson()}:$value" }
 
     private fun List<String>.toJson(): String = joinToString(",", "[", "]") { it.toJson() }
@@ -134,6 +142,7 @@ class RegexTestProcessor(environment: SymbolProcessorEnvironment) : BaseProcesso
     }
 
     companion object {
+        private val patternTypes = setOf(Pattern::class.qualifiedName, Regex::class.qualifiedName, String::class.qualifiedName)
         private const val RESOURCE_PATH = "assets/skyhanni/regextests"
         private const val RESOURCE_EXTENSION = "json"
         private const val NESTED_SEPARATOR = "$"

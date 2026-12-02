@@ -22,6 +22,7 @@ import at.hannibal2.skyhanni.features.event.hoppity.HoppityCollectionStats
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityEggType
 import at.hannibal2.skyhanni.features.event.hoppity.summary.HoppityEventSummary.StatString
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -51,9 +52,7 @@ typealias MappedStatStrings = Map<HoppityStat, MutableList<StatString>>
 @SkyHanniModule
 @Suppress("LargeClass")
 object HoppityEventSummary {
-    /**
-     * @regexTest §d§lHOPPITY'S HUNT §r§7You found §r§cRabbit the Fish§r§7!
-     */
+    @RegexTest("§d§lHOPPITY'S HUNT §r§7You found §r§cRabbit the Fish§r§7!")
     private val rabbitTheFishPattern by CFApi.patternGroup.pattern(
         "rabbit.thefish",
         "(?:§.)*HOPPITY'S HUNT (?:§.)*You found (?:§.)*Rabbit the Fish(?:§.)*!.*",

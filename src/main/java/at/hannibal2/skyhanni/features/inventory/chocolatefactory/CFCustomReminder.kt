@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.CFDataLoader
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -57,24 +58,22 @@ object CFCustomReminder {
 
     private val patternGroup = RepoPattern.group("inventory.chocolate.factory")
 
-    /**
-     * @regexTest §cRequires 400B all-time Chocolate!
-     */
+    @RegexTest("§cRequires 400B all-time Chocolate!")
     private val milestoneCostLorePattern by patternGroup.pattern(
         "milestone.cost",
         "§cRequires (?<amount>.*) all-time Chocolate!",
     )
 
-    /**
-     * @regexTest §cYou don't have enough Chocolate!
-     * @regexTest §cYou don't have the required items!
-     * @regexTest §cYou must collect 300B all-time Chocolate!
-     */
+    @RegexTest(
+        "§cYou don't have enough Chocolate!",
+        "§cYou don't have the required items!",
+        "§cYou must collect 300B all-time Chocolate!",
+    )
     private val chatMessagePattern by patternGroup.list(
         "chat.hide",
         "§cYou don't have enough Chocolate!",
         "§cYou don't have the required items!",
-        "§cYou must collect (.*) all-time Chocolate!",
+        "§cYou must collect .* all-time Chocolate!",
     )
 
     @HandleEvent

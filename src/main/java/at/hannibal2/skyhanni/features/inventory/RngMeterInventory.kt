@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -19,9 +20,7 @@ object RngMeterInventory {
 
     private val config get() = SkyHanniMod.feature.inventory.rngMeter
 
-    /**
-     * @regexTest §8Catacombs (F1)
-     */
+    @RegexTest("§8Catacombs (F1)")
     private val floorPattern by RepoPattern.pattern(
         "rngmeterinventory.floor.name",
         "(?:§.)*Catacombs \\((?<floor>.*)\\)",

@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.config.features.chat.PowderMiningConfig.SimplePowde
 import at.hannibal2.skyhanni.config.features.chat.PowderMiningConfig.SimplePowderMiningRewardTypes.WISHING_COMPASS
 import at.hannibal2.skyhanni.config.features.chat.PowderMiningConfig.SimplePowderMiningRewardTypes.YOGGIE
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -34,223 +35,195 @@ object PowderMiningChatFilter {
     // TODO rename to "openedRewards" ?
     private var unclosedRewards = false
 
-    /**
-     * @regexTest §aYou uncovered a treasure chest!
-     */
+    @RegexTest("§aYou uncovered a treasure chest!")
     private val uncoverChestPattern by patternGroup.pattern(
         "warning.chestuncover",
         "§aYou uncovered a treasure chest!",
     )
 
-    /**
-     * @regexTest §6You have successfully picked the lock on this chest!
-     */
+    @RegexTest("§6You have successfully picked the lock on this chest!")
     private val successfulPickPattern by patternGroup.pattern(
         "warning.successpick",
         "§6You have successfully picked the lock on this chest!",
     )
 
-    /**
-     * @regexTest §cThis chest has already been looted.
-     */
+    @RegexTest("§cThis chest has already been looted.")
     private val alreadyLootedPattern by patternGroup.pattern(
         "warning.alreadylooted",
         "§cThis chest has already been looted\\.",
     )
 
-    /**
-     * @regexTest §cYou need a tool with a §r§aBreaking Power §r§cof §r§66§r§c to mine Ruby Gemstone Block§r§c! Speak to §r§dFragilis §r§cby the entrance to the Crystal Hollows to learn more!
-     * @regexTest §cYou need a tool with a §r§aBreaking Power §r§cof §r§64§r§c to mine Mithril§r§c! Speak to §r§dFragilis §r§cby the entrance to the Crystal Hollows to learn more!
-     */
+    @RegexTest(
+        "§cYou need a tool with a §r§aBreaking Power §r§cof §r§66§r§c to mine Ruby Gemstone Block§r§c! Speak to §r§dFragilis §r§cby the " +
+            "entrance to the Crystal Hollows to learn more!",
+        "§cYou need a tool with a §r§aBreaking Power §r§cof §r§64§r§c to mine Mithril§r§c! Speak to §r§dFragilis §r§cby the entrance to " +
+            "the Crystal Hollows to learn more!",
+    )
     @Suppress("MaxLineLength")
     private val breakingPowerPattern by patternGroup.pattern(
         "warning.breakingpower",
         "§cYou need a tool with a §r§aBreaking Power §r§cof (?:§.)*\\d+§r§c to mine .+",
     )
 
-    /**
-     * @regexTest §e§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-     * @regexTest §d§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-     */
+    @RegexTest(
+        "§e§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬",
+        "§d§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬",
+    )
     private val chestWrapperPattern by patternGroup.pattern(
         "powder.chestwrapper",
         "^§[ed]§l▬{64}\$",
     )
 
-    /**
-     * @regexTestWrapped "  §r§6§lCHEST LOCKPICKED"
-     */
+    @RegexTest("  §r§6§lCHEST LOCKPICKED")
     private val lockPickedPattern by patternGroup.pattern(
         "powder.picked",
         ".*§r§6§lCHEST LOCKPICKED.*",
     )
 
-    /**
-     * @regexTestWrapped "  §r§5§lLOOT CHEST COLLECTED"
-     */
+    @RegexTest("  §r§5§lLOOT CHEST COLLECTED")
     private val lootChestCollectedPattern by patternGroup.pattern(
         "lootchest.collected",
         ".*§r§5§lLOOT CHEST COLLECTED.*",
     )
 
-    /**
-     * @regexTestWrapped "  §r§a§lREWARDS"
-     */
+    @RegexTest("  §r§a§lREWARDS")
     private val rewardHeaderPattern by patternGroup.pattern(
         "reward.header",
         ".*§r§[af]§lREWARDS.*",
     )
 
-    /**
-     * @regexTestWrapped "    §r§a§r§aGreen Goblin Egg"
-     * @regexTestWrapped "    §r§9Goblin Egg"
-     * @regexTestWrapped "    §r§dDiamond Essence"
-     * @regexTestWrapped "    §r§dGold Essence"
-     * @regexTestWrapped "    §r§dGold Essence §r§8x3"
-     * @regexTestWrapped "    §r§dGemstone Powder §r§8x537"
-     * @regexTestWrapped "    §r§dDiamond Essence §r§8x2"
-     * @regexTestWrapped "    §r§2Mithril Powder §r§8x153"
-     * @regexTestWrapped "    §r§5Treasurite"
-     * @regexTestWrapped "    §r§f⸕ Rough Amber Gemstone §r§8x24"
-     * @regexTestWrapped "    §r§f❤ Rough Ruby Gemstone §r§8x24"
-     * @regexTestWrapped "    §r§f❈ Rough Amethyst Gemstone §r§8x24"
-     * @regexTestWrapped "    §r§9§r§eYellow Goblin Egg"
-     * @regexTestWrapped "    §r§a⸕ Flawed Amber Gemstone"
-     * @regexTestWrapped "    §r§aWishing Compass §r§8x3"
-     * @regexTestWrapped "    §r§a⸕ Flawed Amber Gemstone §r§8x2"
-     */
+    @RegexTest(
+        "    §r§a§r§aGreen Goblin Egg",
+        "    §r§9Goblin Egg",
+        "    §r§dDiamond Essence",
+        "    §r§dGold Essence",
+        "    §r§dGold Essence §r§8x3",
+        "    §r§dGemstone Powder §r§8x537",
+        "    §r§dDiamond Essence §r§8x2",
+        "    §r§2Mithril Powder §r§8x153",
+        "    §r§5Treasurite",
+        "    §r§f⸕ Rough Amber Gemstone §r§8x24",
+        "    §r§f❤ Rough Ruby Gemstone §r§8x24",
+        "    §r§f❈ Rough Amethyst Gemstone §r§8x24",
+        "    §r§9§r§eYellow Goblin Egg",
+        "    §r§a⸕ Flawed Amber Gemstone",
+        "    §r§aWishing Compass §r§8x3",
+        "    §r§a⸕ Flawed Amber Gemstone §r§8x2",
+    )
     val genericMiningRewardMessage by patternGroup.pattern(
         "reward.generic",
         " {4}(?<reward>§.+?[^§]*)(?: §r§8x(?<amount>[\\d,]+))?\$",
     )
 
-    /**
-     * @regexTest §r§2Mithril Powder §r§8x153
-     * @regexTest §r§dGemstone Powder §r§8x537
-     */
+    @RegexTest(
+        "§r§2Mithril Powder §r§8x153",
+        "§r§dGemstone Powder §r§8x537",
+    )
     private val powderRewardPattern by patternGroup.pattern(
         "reward.powder",
         "§r§[d2](?:Gemstone|Mithril) Powder(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§dGold Essence
-     * @regexTest §r§dGold Essence §r§8x3
-     * @regexTest §r§dDiamond Essence §r§8x2
-     * @regexTest §r§dDiamond Essence
-     */
+    @RegexTest(
+        "§r§dGold Essence",
+        "§r§dGold Essence §r§8x3",
+        "§r§dDiamond Essence §r§8x2",
+        "§r§dDiamond Essence",
+    )
     private val essenceRewardPattern by patternGroup.pattern(
         "reward.essence",
         "§r§d(?:Gold|Diamond) Essence(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§9Ascension Rope
-     */
+    @RegexTest("§r§9Ascension Rope")
     private val ascensionRopeRewardPattern by patternGroup.pattern(
         "reward.ascensionrope",
         "§r§9Ascension Rope(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§aWishing Compass
-     */
+    @RegexTest("§r§aWishing Compass")
     private val wishingCompassRewardPattern by patternGroup.pattern(
         "reward.wishingcompass",
         "§r§aWishing Compass(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§aOil Barrel
-     */
+    @RegexTest("§r§aOil Barrel")
     private val oilBarrelRewardPattern by patternGroup.pattern(
         "reward.oilbarrel",
         "§r§aOil Barrel(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§fPrehistoric Egg
-     */
+    @RegexTest("§r§fPrehistoric Egg")
     private val prehistoricEggPattern by patternGroup.pattern(
         "reward.prehistoricegg",
         "§r§fPrehistoric Egg(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§5Pickonimbus 2000
-     */
+    @RegexTest("§r§5Pickonimbus 2000")
     private val pickonimbusPattern by patternGroup.pattern(
         "reward.pickonimbus",
         "§r§5Pickonimbus 2000(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§6Jungle Heart
-     */
+    @RegexTest("§r§6Jungle Heart")
     private val jungleHeartPattern by patternGroup.pattern(
         "reward.jungleheart",
         "§r§6Jungle Heart(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§aSludge Juice
-     */
+    @RegexTest("§r§aSludge Juice")
     private val sludgeJuicePattern by patternGroup.pattern(
         "reward.sludgejuice",
         "§r§aSludge Juice(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§aYoggie
-     */
+    @RegexTest("§r§aYoggie")
     private val yoggiePattern by patternGroup.pattern(
         "reward.yoggie",
         "§r§aYoggie(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§9FTX 3070
-     * @regexTest §r§9Synthetic Heart
-     * @regexTest §r§9Control Switch
-     * @regexTest §r§9Robotron Reflector
-     * @regexTest §r§9Electron Transmitter
-     * @regexTest §r§9Superlite Motor
-     */
+    @RegexTest(
+        "§r§9FTX 3070",
+        "§r§9Synthetic Heart",
+        "§r§9Control Switch",
+        "§r§9Robotron Reflector",
+        "§r§9Electron Transmitter",
+        "§r§9Superlite Motor",
+    )
     @Suppress("MaxLineLength")
     private val robotPartsPattern by patternGroup.pattern(
         "reward.robotparts",
         "§r§9(?:FTX 3070|Synthetic Heart|Control Switch|Robotron Reflector|Electron Transmitter|Superlite Motor)(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§5Treasurite
-     */
+    @RegexTest("§r§5Treasurite")
     private val treasuritePattern by patternGroup.pattern(
         "reward.treasurite",
         "§r§5Treasurite(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§9§r§cRed Goblin Egg
-     * @regexTest §r§9§r§3Blue Goblin Egg
-     * @regexTest §r§9Goblin Egg
-     * @regexTest §r§9Goblin Egg §r§8x2
-     * @regexTest §r§a§r§aGreen Goblin Egg
-     * @regexTest §r§9§r§eYellow Goblin Egg
-     */
+    @RegexTest(
+        "§r§9§r§cRed Goblin Egg",
+        "§r§9§r§3Blue Goblin Egg",
+        "§r§9Goblin Egg",
+        "§r§9Goblin Egg §r§8x2",
+        "§r§a§r§aGreen Goblin Egg",
+        "§r§9§r§eYellow Goblin Egg",
+    )
     private val goblinEggPattern by patternGroup.pattern(
         "reward.goblineggs",
         "(?:§.)*(?<color>[a-zA-Z]+)? ?Goblin Egg(?: §r§8x(?<amount>[\\d,]+))?",
     )
 
-    /**
-     * @regexTest §r§f❈ Rough Amethyst Gemstone §r§8x24
-     * @regexTest §r§a❈ Flawed Amethyst Gemstone §r§8x4
-     * @regexTest §r§9⸕ Fine Amber Gemstone
-     * @regexTest §r§5⸕ Flawless Amber Gemstone
-     * @regexTest §r§f❁ Rough Jasper Gemstone §r§8x24
-     * @regexTest §r§a❁ Flawed Jasper Gemstone
-     */
+    @RegexTest(
+        "§r§f❈ Rough Amethyst Gemstone §r§8x24",
+        "§r§a❈ Flawed Amethyst Gemstone §r§8x4",
+        "§r§9⸕ Fine Amber Gemstone",
+        "§r§5⸕ Flawless Amber Gemstone",
+        "§r§f❁ Rough Jasper Gemstone §r§8x24",
+        "§r§a❁ Flawed Jasper Gemstone",
+    )
     @Suppress("MaxLineLength")
     private val gemstonePattern by patternGroup.pattern(
         "reward.gemstone",

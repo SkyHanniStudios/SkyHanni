@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LocationUtils
@@ -37,25 +38,19 @@ object PhantomleafSolver {
 
     private val patternGroup = RepoPattern.group("garden.greenhouse.phantomleaf")
 
-    /**
-     * @regexTest [CROP] Phantomleaf: Poof! Try and find me!
-     */
+    @RegexTest("[CROP] Phantomleaf: Poof! Try and find me!")
     private val startPattern by patternGroup.pattern(
         "poof",
         "Phantomleaf: Poof! Try and find me!",
     )
 
-    /**
-     * @regexTest [CROP] Phantomleaf: You found me!
-     */
+    @RegexTest("[CROP] Phantomleaf: You found me!")
     private val successPattern by patternGroup.pattern(
         "found",
         "Phantomleaf: You found me!",
     )
 
-    /**
-     * @regexTest [CROP] Phantomleaf: That's not me! Better luck next time!
-     */
+    @RegexTest("[CROP] Phantomleaf: That's not me! Better luck next time!")
     private val failPattern by patternGroup.pattern(
         "failure",
         "Phantomleaf: " +

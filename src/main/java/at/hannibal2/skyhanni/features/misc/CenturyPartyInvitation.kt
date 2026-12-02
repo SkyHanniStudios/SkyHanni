@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobData
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -38,44 +39,38 @@ object CenturyPartyInvitation {
 
     private val chatGroup = RepoPattern.group("misc.century-party-invitation")
 
-    /**
-     * @regexTest §r§8[§a136§8] §7_seagullz_ §e⛃§r
-     */
+    @RegexTest("§r§8[§a136§8] §7_seagullz_ §e⛃§r")
     private val playerRankColorPattern by chatGroup.pattern(
         "nametag.player-color",
         ".*\\[§(?<color>.).*\\] .*",
     )
 
-    /**
-     * @regexTest §d§lPARTY! §r§7Iskc__§r§7§r§e's SkyBlock level color is §r§f§r§8[§r§f40§r§8] - [§r§f79§r§8] §r§fWhite§r§e!
-     */
+    @RegexTest("§d§lPARTY! §r§7Iskc__§r§7§r§e's SkyBlock level color is §r§f§r§8[§r§f40§r§8] - [§r§f79§r§8] §r§fWhite§r§e!")
     private val chatPartyAddPattern by chatGroup.pattern(
         "chat-message.party-add",
         "§d§lPARTY! .* SkyBlock level color is .*\\[.*\\] - \\[.*\\] §r§(?<color>.).*§e!",
     )
 
-    /**
-     * @regexTest §aYou had already gained the bonus, so... at least everyone is now invited!
-     */
+    @RegexTest("§aYou had already gained the bonus, so... at least everyone is now invited!")
     private val chatFoundAllPattern by chatGroup.pattern(
         "chat-message.found-all",
         "§aYou had already gained the bonus, so\\.\\.\\. at least everyone is now invited!",
     )
 
-    /**
-     * @regexTest §7Level colors missing:
-     * @regexTest §7Level color missing:
-     */
+    @RegexTest(
+        "§7Level colors missing:",
+        "§7Level color missing:",
+    )
     private val itemMissingLineSeparatorPattern by chatGroup.pattern(
         "item-lore.missing-color-separator",
         "§7Level colors? missing:",
     )
 
-    /**
-     * @regexTest §8[§e80§8] - [§e119§8] §eYellow
-     * @regexTest §8[§c440§8] - [§c479§8] §cRed
-     * @regexTest §8[§4480§8]+ §4Dark Red
-     */
+    @RegexTest(
+        "§8[§e80§8] - [§e119§8] §eYellow",
+        "§8[§c440§8] - [§c479§8] §cRed",
+        "§8[§4480§8]+ §4Dark Red",
+    )
     private val itemMissingColorLinePattern by chatGroup.pattern(
         "item-lore.missing-color-line",
         "§8\\[.*]\\+?(?: - \\[.*])? §(?<color>.).*",

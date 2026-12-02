@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.misc.ReplaceRomanNumerals
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.CachedItemData.Companion.cachedData
@@ -457,10 +458,12 @@ object ItemUtils {
 
     fun SafeItemStack.getItemRarityOrCommon() = getItemRarityOrNull() ?: LorenzRarity.COMMON
 
+    @Suppress("RepoPatternRegexTestMissing")
     private val itemCategoryRepoCheckPattern by RepoPattern.pattern(
         "itemcategory.repocheck",
         ItemCategory.entries.joinToString(separator = "|") { it.name },
     )
+    @Suppress("RepoPatternRegexTestMissing")
     private val rarityCategoryRepoCheckPattern by RepoPattern.pattern(
         "rarity.repocheck",
         LorenzRarity.entries.joinToString(separator = "|") { it.name },
@@ -608,10 +611,10 @@ object ItemUtils {
         return makePair(input, itemName, matcher)
     }
 
-    /**
-     * @regexTest §fEnchanted Book (Lapidary I)
-     * @regexTest §fEnchanted Book (Ice Cold I§r§f)
-     */
+    @RegexTest(
+        "§fEnchanted Book (Lapidary I)",
+        "§fEnchanted Book (Ice Cold I§r§f)",
+    )
     private val enchantedBookPattern by RepoPattern.pattern(
         "item.enchantedbook",
         "(?:§f)?Enchanted Book \\((?<item>.+)\\)",

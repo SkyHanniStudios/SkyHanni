@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.TitleReceivedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -33,10 +34,10 @@ object BlazeSlayerDaggerHelper {
 
     private val config get() = SlayerApi.config.blazes.hellion
 
-    /**
-     * @regexTest §cStrike using the §r§f§lSPIRIT §r§cattunement on your dagger!
-     * @regexTest §cStrike using the §r§8§lASHEN §r§cattunement on your dagger!
-     */
+    @RegexTest(
+        "§cStrike using the §r§f§lSPIRIT §r§cattunement on your dagger!",
+        "§cStrike using the §r§8§lASHEN §r§cattunement on your dagger!",
+    )
     private val attunementPattern by RepoPattern.pattern(
         "slayer.blaze.dagger.attunement",
         "§cStrike using the §r.+ §r§cattunement on your dagger!",

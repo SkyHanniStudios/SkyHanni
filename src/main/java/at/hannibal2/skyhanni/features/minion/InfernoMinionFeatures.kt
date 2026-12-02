@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.minion.MinionFeatures.MINION_FUEL_SLOT
 import at.hannibal2.skyhanni.features.minion.MinionFeatures.MINION_PICKUP_SLOT
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -22,15 +23,17 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object InfernoMinionFeatures {
     private val config get() = SkyHanniMod.feature.misc.minions
 
-    /**
-     * @regexTest Inferno Minion I
-     * @regexTest Inferno Minion II
-     * @regexTest Inferno Minion IX
-     * @regexTest Inferno Minion VIII
-     * @regexTest Inferno Minion 1
-     * @regexFail Inferno Minion Recipes
-     * @regexFail Inferno Minion -> Capsaicin Eyed
-     */
+    @RegexTest(
+        "Inferno Minion I",
+        "Inferno Minion II",
+        "Inferno Minion IX",
+        "Inferno Minion VIII",
+        "Inferno Minion 1",
+        fails = [
+            "Inferno Minion Recipes",
+            "Inferno Minion -> Capsaicin Eyed",
+        ],
+    )
     val infernoMinionTitlePattern by RepoPattern.pattern(
         "minion.infernominiontitle",
         "Inferno Minion (?:[IVX]{1,4}|\\d+)$",

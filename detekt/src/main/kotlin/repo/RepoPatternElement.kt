@@ -1,8 +1,10 @@
 package repo
 
 import at.hannibal2.skyhanni.skyhannimodule.RegexTest
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtAnnotated
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
+import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtCollectionLiteralExpression
@@ -45,7 +47,6 @@ class RepoPatternElement private constructor(
         val matches: MutableList<String> = mutableListOf(),
         val fails: MutableList<String> = mutableListOf(),
         val errors: MutableList<String> = mutableListOf(),
-        var property: String = "",
     )
 
     companion object {
@@ -58,7 +59,6 @@ class RepoPatternElement private constructor(
         private val arrayFunctions = setOf("arrayOf")
         private val annotationName = RegexTest::class.simpleName
         private val failsName = RegexTest::fails.name
-        private val propertyName = RegexTest::property.name
 
         internal fun KtPropertyDelegate.asRepoPatternElement(): RepoPatternElement? {
             val expression = this.expression as? KtDotQualifiedExpression ?: return null
@@ -101,6 +101,12 @@ class RepoPatternElement private constructor(
         }
 
         private fun KtExpression.asTestStringOrNull(): String? {
+            if (this is KtBinaryExpression) {
+                if (operationToken != KtTokens.PLUS) return null
+                val start = left?.asTestStringOrNull() ?: return null
+                val rest = right?.asTestStringOrNull() ?: return null
+                return start + rest
+            }
             val template = this as? KtStringTemplateExpression ?: return null
             if (template.entries.any { it is KtStringTemplateEntryWithExpression }) return null
             return template.entries.joinToString("") { entry ->
@@ -122,10 +128,6 @@ class RepoPatternElement private constructor(
             for (argument in valueArguments) {
                 val expression = argument.getArgumentExpression() ?: continue
                 val name = argument.getArgumentName()?.asName?.asString()
-                if (name == propertyName) {
-                    parsed.property = expression.asTestStringOrNull().orEmpty()
-                    continue
-                }
                 val target = if (name == failsName) parsed.fails else parsed.matches
                 for (element in expression.elements()) {
                     val test = element.asTestStringOrNull()
@@ -152,13 +154,9 @@ class RepoPatternElement private constructor(
             property.regexTestEntries().forEach { it.parse().mergeInto() }
 
             val enumClass = (property.containingClassOrObject as? KtClass)?.takeIf { it.isEnum() } ?: return result
-            val delegated = enumClass.getProperties().filter { it.hasDelegate() }
+            if (enumClass.getProperties().singleOrNull { it.hasDelegate() } != property) return result
             for (entry in enumClass.declarations.filterIsInstance<KtEnumEntry>()) {
-                for (annotation in entry.regexTestEntries()) {
-                    val parsed = annotation.parse()
-                    val target = parsed.property.ifEmpty { delegated.singleOrNull()?.name }
-                    if (target == property.name) parsed.mergeInto()
-                }
+                entry.regexTestEntries().forEach { it.parse().mergeInto() }
             }
             return result
         }

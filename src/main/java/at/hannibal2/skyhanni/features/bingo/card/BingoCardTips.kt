@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.bingo.BingoApi
 import at.hannibal2.skyhanni.features.bingo.BingoApi.getData
 import at.hannibal2.skyhanni.features.bingo.card.goals.GoalType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -33,25 +34,19 @@ object BingoCardTips {
         "Bingo Card",
     )
 
-    /**
-     * @regexTest Reward
-     */
+    @RegexTest("Reward")
     private val rewardPattern by patternGroup.pattern(
         "reward",
         "Reward",
     )
 
-    /**
-     * @regexTest Contribution Rewards
-     */
+    @RegexTest("Contribution Rewards")
     private val contributionRewardsPattern by patternGroup.pattern(
         "reward.contribution",
         "Contribution Rewards.*",
     )
 
-    /**
-     * @regexTest Row #4
-     */
+    @RegexTest("Row #4")
     private val rowNamePattern by patternGroup.pattern(
         "row.name",
         "Row #.*",

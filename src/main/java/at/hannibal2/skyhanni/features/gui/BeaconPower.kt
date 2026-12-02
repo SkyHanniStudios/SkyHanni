@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.RegexUtils.matchGroup
@@ -40,17 +41,13 @@ object BeaconPower {
         "Beacon Deactivated - No Power Remaining",
     )
 
-    /**
-     * @regexTest Power Remaining: 0d 5h 53m 12s
-     */
+    @RegexTest("Power Remaining: 0d 5h 53m 12s")
     private val timeRemainingPattern by patternGroup.pattern(
         "time",
         "Power Remaining: (?<time>.+)",
     )
 
-    /**
-     * @regexTest Current Stat: +5✯ Magic Find
-     */
+    @RegexTest("Current Stat: +5✯ Magic Find")
     private val boostedStatPattern by patternGroup.pattern(
         "stat",
         "Current Stat: (?<stat>.+)",

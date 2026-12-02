@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -67,9 +68,7 @@ object BitsApi {
     private val patternGroup = RepoPattern.group("data.bits")
 
     // Scoreboard patterns
-    /**
-     * @regexTest Bits: §b140,965
-     */
+    @RegexTest("Bits: §b140,965")
     val bitsScoreboardPattern by patternGroup.pattern(
         "scoreboard",
         "^Bits: §b(?<amount>[\\d,.]+).*$",
@@ -78,28 +77,27 @@ object BitsApi {
     // Chat patterns
     private val bitsChatGroup = patternGroup.group("chat")
 
-    /**
-     * @regexTest §eYou gained §317,664 Bits Available §ecompounded from all your §epreviously eaten §6cookies§e! Click here to open §6cookie menu§e!
-     */
+    @RegexTest(
+        "§eYou gained §317,664 Bits Available §ecompounded from all your §epreviously eaten §6cookies§e! Click here to open §6cookie men" +
+            "u§e!",
+    )
     @Suppress("MaxLineLength")
     private val bitsFromFameRankUpChatPattern by bitsChatGroup.pattern(
         "rankup.bits",
         "§eYou gained §3(?<amount>.*) Bits Available §ecompounded from all your §epreviously eaten §6cookies§e! Click here to open §6cookie menu§e!",
     )
 
-    /**
-     * @regexTest §6  §6§lFAME RANK UP §eStatesperson
-     */
+    @RegexTest("§6  §6§lFAME RANK UP §eStatesperson")
     private val fameRankUpPattern by bitsChatGroup.pattern(
         "rankup.rank",
         "[§\\w\\s]+FAME RANK UP (?:§.)+(?<rank>.*)",
     )
 
-    /**
-     * @regexTest §eYou consumed a §6Booster Cookie§e! §dYummy!
-     * @regexTest §eYou consumed a §6Booster Cookie§e!
-     * @regexTest §eYou consumed a §6Booster Cookie§e! §dDivine!
-     */
+    @RegexTest(
+        "§eYou consumed a §6Booster Cookie§e! §dYummy!",
+        "§eYou consumed a §6Booster Cookie§e!",
+        "§eYou consumed a §6Booster Cookie§e! §dDivine!",
+    )
     private val boosterCookieAte by bitsChatGroup.pattern(
         "boostercookieate",
         "§eYou consumed a §6Booster Cookie§e!.*",
@@ -108,33 +106,25 @@ object BitsApi {
     // GUI patterns
     private val bitsGuiGroup = patternGroup.group("gui")
 
-    /**
-     * @regexTest §7Bits Available: §b19,176
-     */
+    @RegexTest("§7Bits Available: §b19,176")
     private val bitsAvailableMenuPattern by bitsGuiGroup.pattern(
         "availablemenu",
         "§7Bits Available: §b(?<toClaim>[\\d,]+)(?:§3.+)?",
     )
 
-    /**
-     * @regexTest §7Bits Purse: §b283,149
-     */
+    @RegexTest("§7Bits Purse: §b283,149")
     private val bitsPurseMenuPattern by bitsGuiGroup.pattern(
         "bitsmenu",
         "^§7Bits Purse: §b(?<amount>[\\d,.]+)",
     )
 
-    /**
-     * @regexTest §7Your rank: §eAttaché
-     */
+    @RegexTest("§7Your rank: §eAttaché")
     private val fameRankSBMenuPattern by bitsGuiGroup.pattern(
         "sbmenufamerank",
         "§7Your rank: §e(?<rank>.*)",
     )
 
-    /**
-     * @regexTestWrapped " §7Duration: §a140d 8h 35m 36s"
-     */
+    @RegexTest(" §7Duration: §a140d 8h 35m 36s")
     private val cookieDurationPattern by bitsGuiGroup.pattern(
         "cookieduration",
         "\\s*§7Duration: §a(?<time>.*)",
@@ -145,18 +135,16 @@ object BitsApi {
         " §7Status: §cNot active!",
     )
 
-    /**
-     * @regexTest §7§cYou do not currently have a
-     * @regexTest §cBooster Cookie active!
-     */
+    @RegexTest(
+        "§7§cYou do not currently have a",
+        "§cBooster Cookie active!",
+    )
     private val noCookieActiveCookieMenuPattern by bitsGuiGroup.pattern(
         "cookiemenucookieactive",
         "§7§cYou do not currently have a|§cBooster Cookie active!",
     )
 
-    /**
-     * @regexTest §7Fame Rank: §eAttaché
-     */
+    @RegexTest("§7Fame Rank: §eAttaché")
     private val fameRankCommunityShopPattern by bitsGuiGroup.pattern(
         "communityshopfamerank",
         "§7Fame Rank: §e(?<rank>.*)",
@@ -172,19 +160,19 @@ object BitsApi {
         "Bits",
     )
 
-    /**
-     * @regexTest Community Shop
-     * @regexTest Booster Cookie
-     */
+    @RegexTest(
+        "Community Shop",
+        "Booster Cookie",
+    )
     private val fameRankGuiNamePattern by bitsGuiGroup.pattern(
         "famerankmenuname",
         "^Community Shop|Booster Cookie$",
     )
 
-    /**
-     * @regexTest Community Shop
-     * @regexTest Fame Rank
-     */
+    @RegexTest(
+        "Community Shop",
+        "Fame Rank",
+    )
     private val fameRankGuiStackPattern by bitsGuiGroup.pattern(
         "famerankmenustack",
         "^Community Shop|Fame Rank$",
@@ -200,10 +188,10 @@ object BitsApi {
         "Museum Rewards",
     )
 
-    /**
-     * @regexTest §7§7Milestone: §e11§6/§e30
-     * @regexTest §7§7Milestone: §e20§6/§e40
-     */
+    @RegexTest(
+        "§7§7Milestone: §e11§6/§e30",
+        "§7§7Milestone: §e20§6/§e40",
+    )
     private val museumMilestonePattern by bitsGuiGroup.pattern(
         "museummilestone",
         "(?:§.)*Milestone: §e(?<milestone>\\d+)§6/§e\\d+",

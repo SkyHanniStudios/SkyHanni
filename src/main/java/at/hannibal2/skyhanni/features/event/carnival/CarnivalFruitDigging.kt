@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
@@ -51,54 +52,50 @@ object CarnivalFruitDigging {
 
     private val patternGroup = RepoPattern.group("event.carnival")
 
-    /**
-     * @regexTest [NPC] Carnival Pirateman: Good luck, matey!
-     */
+    @RegexTest("[NPC] Carnival Pirateman: Good luck, matey!")
     private val startPattern by patternGroup.pattern(
         "fruitdigging.started",
         "^\\[NPC] Carnival Pirateman: Good luck, matey!$",
     )
 
-    /**
-     * @regexTestWrapped "                               Fruit Digging"
-     */
+    @RegexTest("                               Fruit Digging")
     private val endPattern by patternGroup.pattern(
         "fruitdigging.end",
         " {31}Fruit Digging",
     )
 
-    /**
-     * @regexTest TREASURE! There is a Durian nearby.
-     * @regexTest TREASURE! There is an Apple nearby.
-     */
+    @RegexTest(
+        "TREASURE! There is a Durian nearby.",
+        "TREASURE! There is an Apple nearby.",
+    )
     private val treasurePattern by patternGroup.pattern(
         "fruitdigging.treasure",
         "^TREASURE! There is an? (?<fruit>.*) nearby\\.$",
     )
 
-    /**
-     * @regexTest TREASURE! There are no fruits nearby!
-     * @regexTest ANCHOR! There are no fruits nearby!
-     */
+    @RegexTest(
+        "TREASURE! There are no fruits nearby!",
+        "ANCHOR! There are no fruits nearby!",
+    )
     private val noFruitsNearbyPattern by patternGroup.pattern(
         "fruitdigging.nofruitsnearby",
         "^(?:TREASURE|ANCHOR)! There are no fruits nearby!$",
     )
 
-    /**
-     * @regexTest MINES! There is 1 bomb hidden nearby.
-     * @regexTest MINES! There are 2 bombs hidden nearby.
-     */
+    @RegexTest(
+        "MINES! There is 1 bomb hidden nearby.",
+        "MINES! There are 2 bombs hidden nearby.",
+    )
     private val minesPattern by patternGroup.pattern(
         "fruitdigging.mines",
         "^MINES! There (?:is|are) (?<bombs>\\d+) bombs? hidden nearby\\.$",
     )
 
-    /**
-     * @regexTest Pomegranate (+300)
-     * @regexTest Bomb
-     * @regexTest Rum
-     */
+    @RegexTest(
+        "Pomegranate (+300)",
+        "Bomb",
+        "Rum",
+    )
     private val revealFruitPattern by patternGroup.pattern(
         "fruitdigging.reveal",
         "^(?<name>[A-Za-z ]+)(?: \\(\\+\\d+\\))?$",

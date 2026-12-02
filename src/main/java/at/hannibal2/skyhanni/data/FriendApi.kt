@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.FriendRequestDeclinedEvent
 import at.hannibal2.skyhanni.events.FriendRequestExpiredEvent
 import at.hannibal2.skyhanni.events.FriendRequestSentEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -31,66 +32,52 @@ import kotlin.time.Duration.Companion.minutes
 object FriendApi {
     private val patternGroup = RepoPattern.group("data.friends")
 
-    /**
-     * @regexTest §r§eYou removed §r§b[MVP§r§d+§r§b] Throwpo§r§e from your friends list!§r§9§m
-     */
+    @RegexTest("§r§eYou removed §r§b[MVP§r§d+§r§b] Throwpo§r§e from your friends list!§r§9§m")
     private val removedFriendPattern by patternGroup.pattern(
         "remove",
         ".*\n§r§eYou removed §r(?<name>.*)§e from your friends list!§r§9§m\n.*",
     )
 
-    /**
-     * @regexTest §aYou are now friends with §r§b[MVP§r§d+§r§b] Throwpo
-     */
+    @RegexTest("§aYou are now friends with §r§b[MVP§r§d+§r§b] Throwpo")
     private val addedFriendPattern by patternGroup.pattern(
         "add",
         "§aYou are now friends with (?<name>.*)",
     )
 
-    /**
-     * @regexTest §r§b[MVP§r§c+§r§b] hannibal2§r§e is no longer a best friend!§r§9§m
-     */
+    @RegexTest("§r§b[MVP§r§c+§r§b] hannibal2§r§e is no longer a best friend!§r§9§m")
     private val noBestFriendPattern by patternGroup.pattern(
         "removebest",
         ".*\n§r(?<name>.*)§e is no longer a best friend!§r§9§m\n.*",
     )
 
-    /**
-     * @regexTest §r§b[MVP§r§c+§r§b] hannibal2§r§a is now a best friend!§r§9§m
-     */
+    @RegexTest("§r§b[MVP§r§c+§r§b] hannibal2§r§a is now a best friend!§r§9§m")
     private val bestFriendPattern by patternGroup.pattern(
         "addbest",
         ".*\n(?<name>.*)§a is now a best friend!§r§9§m\n.*",
     )
 
-    /**
-     * @regexTest §eClick here to view §bThrowpo§e's profile
-     */
+    @RegexTest("§eClick here to view §bThrowpo§e's profile")
     private val rawNamePattern by patternGroup.pattern(
         "rawname",
         "\n§eClick here to view §.(?<name>.*)§e's profile",
     )
 
-    /**
-     * @regexTest /viewprofile 503450fc-72c2-4e87-8243-94e264977437
-     */
+    @RegexTest("/viewprofile 503450fc-72c2-4e87-8243-94e264977437")
     private val readFriendListPattern by patternGroup.pattern(
         "readfriends",
         "/viewprofile (?<uuid>.*)",
     )
 
-    /**
-     * @regexTest The friend request to ouppy has expired.
-     * @regexTest Your friend request to Eisengolem has expired.
-     */
+    @RegexTest(
+        "The friend request to ouppy has expired.",
+        "Your friend request to Eisengolem has expired.",
+    )
     private val friendRequestExpiredPattern by patternGroup.pattern(
         "friend-request-expired",
         "(?:The|Your) friend request to (?<name>.*) has expired.",
     )
 
-    /**
-     * @regexTest You sent a friend request to enbylae!
-     */
+    @RegexTest("You sent a friend request to enbylae!")
     private val friendRequestSentPattern by patternGroup.pattern(
         "friend-request-sent",
         "You sent a friend request to (?<name>.*)!",

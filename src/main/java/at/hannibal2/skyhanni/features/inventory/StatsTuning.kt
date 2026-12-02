@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.MaxwellApi
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -21,9 +22,7 @@ object StatsTuning {
 
     private val config get() = SkyHanniMod.feature.inventory.statsTuning
 
-    /**
-     * @regexTest §7Stat has: §e3 points
-     */
+    @RegexTest("§7Stat has: §e3 points")
     private val statPointsPattern by RepoPattern.pattern(
         "inventory.statstuning.points",
         "§7Stat has: §e(?<amount>\\d+) points?",

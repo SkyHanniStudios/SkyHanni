@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.jsonobjects.repo.WikiJson
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -34,10 +35,10 @@ object WikiManager {
 
     val wiki get() = data.unofficial
 
-    /**
-     * @regexTest Close
-     * @regexTest Go Back
-     */
+    @RegexTest(
+        "Close",
+        "Go Back",
+    )
     private val ignoredKeybindItemPattern by RepoPattern.pattern(
         "commands.wiki.ignored-item",
         "Close|Go Back",

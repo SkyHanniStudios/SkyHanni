@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -27,32 +28,32 @@ object CompactExperimentRewards {
 
     private val patternGroup = RepoPattern.group("chat.experiments.compact")
 
-    /**
-     * @regexTest Superpairs (Metaphysical)
-     * @regexTest Superpairs Rewards
-     */
+    @RegexTest(
+        "Superpairs (Metaphysical)",
+        "Superpairs Rewards",
+    )
     private val experimentInventoriesPattern by patternGroup.pattern(
         "inventories",
         "(?:Superpairs|Chronomatron|Ultrasequencer) (?:\\(.+\\)|➜ Stakes|Rewards)|Experimentation Table",
     )
 
-    /**
-     * @regexTest §eYou claimed the §r§dUltrasequencer §r§erewards!
-     * @regexTest §eYou claimed the §r§cUltrasequencer §r§erewards!
-     */
+    @RegexTest(
+        "§eYou claimed the §r§dUltrasequencer §r§erewards!",
+        "§eYou claimed the §r§cUltrasequencer §r§erewards!",
+    )
     private val claimMessagePattern by patternGroup.pattern(
         "message",
         "(?<message>§eYou claimed the §r§.\\S+ §r§erewards!)",
     )
 
-    /**
-     * @regexTest §8 +§r§3600k Enchanting Exp
-     * @regexTestWrapped " §r§8+§r§3132k Enchanting Exp"
-     * @regexTestWrapped " §r§8+§r§aThunderlord V"
-     * @regexTestWrapped " §r§8+§r§3143k Enchanting Exp"
-     * @regexTestWrapped " §r§8+§r§aGrand Experience Bottle"
-     * @regexTestWrapped " §r§8+§r§aCaster V"
-     */
+    @RegexTest(
+        "§8 +§r§3600k Enchanting Exp",
+        " §r§8+§r§3132k Enchanting Exp",
+        " §r§8+§r§aThunderlord V",
+        " §r§8+§r§3143k Enchanting Exp",
+        " §r§8+§r§aGrand Experience Bottle",
+        " §r§8+§r§aCaster V",
+    )
     private val experimentsDropPattern by patternGroup.pattern(
         "drop",
         "^(?:§8 \\+| §r§8\\+)(?<reward>.*)\$",

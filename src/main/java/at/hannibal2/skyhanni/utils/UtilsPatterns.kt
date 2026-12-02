@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EnumUtils.enumJoinToPattern
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -12,59 +13,57 @@ object UtilsPatterns {
     // COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL|ULTIMATE
     private val rarities = enumJoinToPattern<LorenzRarity> { it.rawName }
 
-    /**
-     * @regexTest a MYTHIC ACCESSORY a
-     * @regexTest a SHINY MYTHIC DUNGEON CHESTPLATE a
-     * @regexTest a VERY SPECIAL HATCESSORY a
-     * @regexTest SHINY LEGENDARY DUNGEON BOOTS
-     * @regexTest LEGENDARY DUNGEON BOOTS
-     * @regexTest EPIC BOOTS
-     * @regexTest COMMON
-     * @regexTest COMMON COMBAT SHARD (ID C9)
-     * @regexTest EPIC WATER SHARD (ID E5)
-     * @regexTest Rarity: LEGENDARY
-     * @regexTest Rarity: RARE
-     * @regexTest a DIVINE a
-     * @regexTest LEGENDARY DUNGEON ITEM
-     * @regexTest a MYTHIC DUNGEON ITEM a
-     * @regexTest LEGENDARY SLAYER SWORD
-     */
+    @RegexTest(
+        "a MYTHIC ACCESSORY a",
+        "a SHINY MYTHIC DUNGEON CHESTPLATE a",
+        "a VERY SPECIAL HATCESSORY a",
+        "SHINY LEGENDARY DUNGEON BOOTS",
+        "LEGENDARY DUNGEON BOOTS",
+        "EPIC BOOTS",
+        "COMMON",
+        "COMMON COMBAT SHARD (ID C9)",
+        "EPIC WATER SHARD (ID E5)",
+        "Rarity: LEGENDARY",
+        "Rarity: RARE",
+        "a DIVINE a",
+        "LEGENDARY DUNGEON ITEM",
+        "a MYTHIC DUNGEON ITEM a",
+        "LEGENDARY SLAYER SWORD",
+    )
     @Suppress("MaxLineLength")
     val rarityLoreLinePattern by patternGroup.pattern(
         "item.lore.rarity.line.colorless",
         "^(?:Rarity: )?(?:a )?(?:SHINY )?(?<rarity>$rarities)(?: (?:DUNGEON|SLAYER))? ?(?<itemCategory>[A-Z].*?|)(?: a)?(?: \\(ID \\w\\d+\\))?$",
     )
 
-    /**
-     * @regexTest RARE CROP
-     * @regexTest RARE CROPS
-     */
+    @RegexTest(
+        "RARE CROP",
+        "RARE CROPS",
+    )
     val notRarityLoreLinePattern by patternGroup.pattern(
         "item.lore.not-rarity.line",
         "^RARE CROPS?$",
     )
 
-    /**
-     * @regexTest §5Abiphone XIII Pro Giga
-     */
+    @RegexTest("§5Abiphone XIII Pro Giga")
     val abiPhonePattern by patternGroup.pattern(
         "item.name.abiphone",
         ".{2}Abiphone .*",
     )
 
-    /**
-     * @regexTest §fEnchanted Book
-     * @regexTest §f§f§fEnchanted Book
-     */
+    @RegexTest(
+        "§fEnchanted Book",
+        "§f§f§fEnchanted Book",
+    )
     val enchantedBookPattern by patternGroup.pattern(
         "item.name.enchanted.book",
         "(?:§.)+Enchanted Book",
     )
 
-    /**
-     * @regexTest Obfuscated
-     * @regexTest Hot Bait
-     */
+    @RegexTest(
+        "Obfuscated",
+        "Hot Bait",
+    )
     val baitPattern by patternGroup.pattern(
         "item.name.bait",
         "^Obfuscated.*|.* Bait$",
@@ -75,11 +74,11 @@ object UtilsPatterns {
         "^(?<format>(?:§.)*)(?<name>[^§]+) (?<level>[IVXL]+)(?: Book)?$",
     )
 
-    /**
-     * @regexTest duplex i
-     * @regexTest ultimate wise v
-     * @regexTest chimera 2
-     */
+    @RegexTest(
+        "duplex i",
+        "ultimate wise v",
+        "chimera 2",
+    )
     val cleanEnchantedNamePattern by patternGroup.pattern(
         "item.enchantment.clean.name",
         "(?i)(?<name>.*) (?<level>[IVXL]+|[0-9]+)",
@@ -90,10 +89,10 @@ object UtilsPatterns {
         ".*Potion",
     )
 
-    /**
-     * @regexTest 8x Enchanted Pork
-     * @regexTestWrapped "  §810x §r§bGlacite Jewel"
-     */
+    @RegexTest(
+        "8x Enchanted Pork",
+        "  §810x §r§bGlacite Jewel",
+    )
     val readAmountBeforePattern by patternGroup.pattern(
         "item.amount.front",
         "(?:(?: +§8)?(?:\\+§.)?(?<amount>[\\d.,]+[km]?)x? )?(?<name>.*)",
@@ -114,9 +113,7 @@ object UtilsPatterns {
         "(?<important>.*?)(?:§[f7r])*: .*",
     )
 
-    /**
-     * @regexTest 8[§r§2164§r§8] §r§7❤ §r§a[VIP§6+§a] Heaven_Reaper§f§r§f: stop
-     */
+    @RegexTest("8[§r§2164§r§8] §r§7❤ §r§a[VIP§6+§a] Heaven_Reaper§f§r§f: stop")
     val chatUsernamePattern by patternGroup.pattern(
         "string.chatusername",
         "^(?:§\\w\\[§\\w\\d+§\\w] )?(?:(?:§\\w)+\\S )?(?<rankedName>(?:§\\w\\[\\w.+] )?(?:§\\w)?(?<username>\\w+))(?: (?:§\\w)?\\[.+?])?",
@@ -126,53 +123,49 @@ object UtilsPatterns {
         "^M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})",
     )
 
-    /**
-     * @regexTest §5Large Enchanted Husbandry Sack
-     */
+    @RegexTest("§5Large Enchanted Husbandry Sack")
     val sackPattern by patternGroup.pattern(
         "item.sack",
         ".*Sack",
     )
 
-    /**
-     * @regexTest §5§kX§5 Rift-Transferable §kX
-     */
+    @RegexTest("§5§kX§5 Rift-Transferable §kX")
     val riftTransferablePattern by patternGroup.pattern(
         "item.rift.transferable",
         "§5§kX§5 Rift-Transferable §kX",
     )
-    /**
-     * @regexTest §5§kX§5 Rift-Exportable §kX
-     * @regexTest §5§kX§5 Rift-Exported §kX
-     */
+    @RegexTest(
+        "§5§kX§5 Rift-Exportable §kX",
+        "§5§kX§5 Rift-Exported §kX",
+    )
     val riftExportablePattern by patternGroup.pattern(
         "item.rift.exportable",
         "§5§kX§5 Rift-Export(?:able|ed) §kX",
     )
 
-    /**
-     * @regexTest Late Winter
-     * @regexTest Early Spring
-     * @regexTest Summer
-     */
+    @RegexTest(
+        "Late Winter",
+        "Early Spring",
+        "Summer",
+    )
     val seasonPattern by patternGroup.pattern(
         "skyblocktime.season",
         "(?:Early |Late )?(?<season>Spring|Summer|Autumn|Winter)",
     )
 
-    /**
-     * @regexTest §l§r§e§lProfile: §r§aApple §r§7♲
-     * @regexTest §l§r§e§lProfile: §r§aNot Allowed To Quit Skyblock Ever Again
-     */
+    @RegexTest(
+        "§l§r§e§lProfile: §r§aApple §r§7♲",
+        "§l§r§e§lProfile: §r§aNot Allowed To Quit Skyblock Ever Again",
+    )
     val tabListProfilePattern by patternGroup.pattern(
         "tablist.profile",
         "(?:§.)+Profile: §r§a(?<profile>[\\w\\s]+[^ §]).*",
     )
 
-    /**
-     * @regexTest oxsss
-     * @regexTest Gillsplash
-     */
+    @RegexTest(
+        "oxsss",
+        "Gillsplash",
+    )
     val playerNamePattern by patternGroup.pattern(
         "string.playername",
         "[a-zA-Z0-9_]{2,16}",
@@ -190,14 +183,14 @@ object UtilsPatterns {
 
     val skyblockMenuInventory = InventoryDetector { skyblockMenuGuiPattern }
 
-    /**
-     * @regexTest §7Source: §fVerdant Shard §8(C11)
-     * @regexTest §7Source: §9Drowned Shard §8(R18)
-     * @regexTest §7Source: §5Barbarian Duke X Shard §8(E27)
-     * @regexTest §7Source: §6Galaxy Fish Shard §8(L41)
-     * @regexTest §7Source: §6Starborn Shard §8(L44)
-     * @regexTest §7Source: §fSea Archer Shard §8(C14)
-     */
+    @RegexTest(
+        "§7Source: §fVerdant Shard §8(C11)",
+        "§7Source: §9Drowned Shard §8(R18)",
+        "§7Source: §5Barbarian Duke X Shard §8(E27)",
+        "§7Source: §6Galaxy Fish Shard §8(L41)",
+        "§7Source: §6Starborn Shard §8(L44)",
+        "§7Source: §fSea Archer Shard §8(C14)",
+    )
     val attributeSourcePattern by patternGroup.pattern(
         "attribute.shard.source",
         "§7Source: §.(?<source>.+) Shard §8\\(\\w\\d+\\)"

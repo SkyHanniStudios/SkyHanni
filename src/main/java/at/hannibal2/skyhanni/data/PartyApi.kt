@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.PartyChatEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils
@@ -23,106 +24,82 @@ object PartyApi {
 
     private val patternGroup = RepoPattern.group("data.party")
 
-    /**
-     * @regexTest §eYou have joined §b[MVP§d+§b] Throwpo's §eparty!
-     */
+    @RegexTest("§eYou have joined §b[MVP§d+§b] Throwpo's §eparty!")
     private val youJoinedPartyPattern by patternGroup.pattern(
         "you.joined",
         "§eYou have joined (?<name>.*)'s? §eparty!",
     )
 
-    /**
-     * @regexTest §b[MVP§d+§b] Throwpo §ejoined the party.
-     */
+    @RegexTest("§b[MVP§d+§b] Throwpo §ejoined the party.")
     private val othersJoinedPartyPattern by patternGroup.pattern(
         "others.joined",
         "(?<name>.*) §ejoined the party\\.",
     )
 
-    /**
-     * @regexTest §eYou'll be partying with: §a[VIP] FungalBeatle550
-     */
+    @RegexTest("§eYou'll be partying with: §a[VIP] FungalBeatle550")
     private val othersInThePartyPattern by patternGroup.pattern(
         "others.inparty",
         "§eYou'll be partying with: (?<names>.*)",
     )
 
-    /**
-     * @regexTest §7246sweets §ehas left the party.
-     */
+    @RegexTest("§7246sweets §ehas left the party.")
     private val otherLeftPattern by patternGroup.pattern(
         "others.left",
         "(?<name>.*) §ehas left the party\\.",
     )
 
-    /**
-     * @regexTest §7riblets §ehas been removed from the party.
-     */
+    @RegexTest("§7riblets §ehas been removed from the party.")
     private val otherKickedPattern by patternGroup.pattern(
         "others.kicked",
         "(?<name>.*) §ehas been removed from the party\\.",
     )
 
-    /**
-     * @regexTest §eKicked §b[MVP§d+§b] Throwpo§e because they were offline.
-     */
+    @RegexTest("§eKicked §b[MVP§d+§b] Throwpo§e because they were offline.")
     private val otherOfflineKickedPattern by patternGroup.pattern(
         "others.offline",
         "§eKicked (?<name>.*) because they were offline\\.",
     )
 
-    /**
-     * @regexTest §b[MVP§d+§b] Throwpo §ewas removed from your party because they disconnected.
-     */
+    @RegexTest("§b[MVP§d+§b] Throwpo §ewas removed from your party because they disconnected.")
     private val otherDisconnectedPattern by patternGroup.pattern(
         "others.disconnect",
         "(?<name>.*) §ewas removed from your party because they disconnected\\.",
     )
 
-    /**
-     * @regexTest The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left
-     */
+    @RegexTest("The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left")
     private val transferOnLeavePattern by patternGroup.pattern(
         "others.transfer.leave",
         "The party was transferred to (?<newowner>.*) because (?<name>.*) left",
     )
 
-    /**
-     * @regexTest The party was transferred to [MVP+] Throwpo by [MVP+] CalMWolfs
-     */
+    @RegexTest("The party was transferred to [MVP+] Throwpo by [MVP+] CalMWolfs")
     val transferVoluntaryPattern by patternGroup.pattern(
         "others.transfer.voluntary",
         "The party was transferred to (?<newowner>.*) by (?<name>.*)",
     )
 
-    /**
-     * @regexTest §b[MVP§d+§b] Throwpo §ehas disbanded the party!
-     */
+    @RegexTest("§b[MVP§d+§b] Throwpo §ehas disbanded the party!")
     private val disbandedPattern by patternGroup.pattern(
         "others.disband",
         ".* §ehas disbanded the party!",
     )
 
-    /**
-     * @regexTest §eYou have been kicked from the party by §b[MVP§d+§b] Throwpo §e
-     */
+    @RegexTest("§eYou have been kicked from the party by §b[MVP§d+§b] Throwpo §e")
     private val kickedPattern by patternGroup.pattern(
         "you.kicked",
         "§eYou have been kicked from the party by .* §e",
     )
 
-    /**
-     * @regexTest §6Party Members (2)
-     */
+    @RegexTest("§6Party Members (2)")
     private val partyMembersStartPattern by patternGroup.pattern(
         "members.start",
         "§6Party Members \\(\\d+\\)",
     )
 
-    /**
-     * @regexTest Party Members: [MVP+] Throwpo ●
-     * @regexTest Party Leader: [MVP+] CalMWolfs ●
-     */
+    @RegexTest(
+        "Party Members: [MVP+] Throwpo ●",
+        "Party Leader: [MVP+] CalMWolfs ●",
+    )
     private val partyMemberListPattern by patternGroup.pattern(
         "members.list.withkind",
         "Party (?<kind>Leader|Moderators|Members): (?<names>.*)",
@@ -132,9 +109,7 @@ object PartyApi {
         "§dParty Finder §f> (?<name>.*?) §ejoined the group! \\(§[a-fA-F0-9]+Combat Level \\d+§e\\)",
     )
 
-    /**
-     * @regexTest §dParty Finder §f> §bGhostsTM §ejoined the dungeon group! (§bArcher Level 9§e)
-     */
+    @RegexTest("§dParty Finder §f> §bGhostsTM §ejoined the dungeon group! (§bArcher Level 9§e)")
     private val dungeonFinderJoinPattern by patternGroup.pattern(
         "dungeonfinder.join",
         "§dParty Finder §f> (?<name>.*?) §ejoined the dungeon group! \\(§[a-fA-F0-9].* Level \\d+§[a-fA-F0-9]\\)",

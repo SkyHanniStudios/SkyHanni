@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
@@ -33,12 +34,12 @@ object GrowthCycle {
 
     val patternGroup = RepoPattern.group("garden.greenhouse.growthcycle")
 
-    /**
-     * @regexTest Next Stage: 1h 40m 20s
-     * @regexTest Next Stage: 40m 20s
-     * @regexTest Next Stage: 20m 1s
-     * @regexTest Next Stage: 20s
-     */
+    @RegexTest(
+        "Next Stage: 1h 40m 20s",
+        "Next Stage: 40m 20s",
+        "Next Stage: 20m 1s",
+        "Next Stage: 20s",
+    )
     val nextStagePattern by patternGroup.pattern(
         "nextstage",
         "Next Stage: (?<time>(?:\\d\\d?[hms] ?)+)",

@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -28,91 +29,96 @@ object CompactStarlynSisters {
     private val config get() = SkyHanniMod.feature.foraging.starlynContest
     private val patternGroup = RepoPattern.group("foraging.starlyn-contest")
 
-    /**
-     * @regexTest §e[NPC] §bAgatha§f: §rYou reached the §r§lCOMMON §fBracket in my contest!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou reached the §a§lUNCOMMON §fBracket in my contest!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou reached the §9§lRARE §fBracket in my contest!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou reached the §9§lEPIC §fBracket in my contest!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou reached the §9§lLEGENDARY §fBracket in my contest!
-     */
+    @RegexTest(
+        "§e[NPC] §bAgatha§f: §rYou reached the §r§lCOMMON §fBracket in my contest!",
+        "§e[NPC] §bAgatha§f: §rYou reached the §a§lUNCOMMON §fBracket in my contest!",
+        "§e[NPC] §bAgatha§f: §rYou reached the §9§lRARE §fBracket in my contest!",
+        "§e[NPC] §bAgatha§f: §rYou reached the §9§lEPIC §fBracket in my contest!",
+        "§e[NPC] §bAgatha§f: §rYou reached the §9§lLEGENDARY §fBracket in my contest!",
+    )
     private val startContestResultsPattern by patternGroup.pattern(
         "start-results",
         "§e\\[NPC] (?<foragingSister>[\\S ]+)§f: §rYou reached the (?<formattingCode>§.)(?:§.)?(?<bracket>\\w+) §fBracket in my contest!"
     )
 
-    /**
-     * @regexTest §e[NPC] §bAgatha§f: §rYou earned a total of §b230 §fpoints!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou earned a total of §b2,506 §fpoints!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou earned a total of §b700 §fpoints! That's a new §d§lPERSONAL BEST§f!
-     * @regexTest §e[NPC] §bAgatha§f: §rYou earned a total of §b123,700 §fpoints! That's a new §d§lPERSONAL BEST§f!
-     */
+    @RegexTest(
+        "§e[NPC] §bAgatha§f: §rYou earned a total of §b230 §fpoints!",
+        "§e[NPC] §bAgatha§f: §rYou earned a total of §b2,506 §fpoints!",
+        "§e[NPC] §bAgatha§f: §rYou earned a total of §b700 §fpoints! That's a new §d§lPERSONAL BEST§f!",
+        "§e[NPC] §bAgatha§f: §rYou earned a total of §b123,700 §fpoints! That's a new §d§lPERSONAL BEST§f!",
+    )
     @Suppress("MaxLineLength")
     private val pointsEarnedPattern by patternGroup.pattern(
         "points-earned",
         "§e\\[NPC] (?<foragingSister>[\\S ]+)§f: §rYou earned a total of (?<pointsString>§.(?<pointsInteger>[\\d,]+)) §fpoints!(?<personalBest> That's a new (?:§.)*PERSONAL BEST(?:§.)?!)?"
     )
 
-    /**
-     * @regexTest §e[NPC] §bAgatha§f: §rYour previous Personal Best was §b687§f.
-     * @regexTest §e[NPC] §bAgatha§f: §rYour previous Personal Best was §b6,487§f.
-     * @regexTest §e[NPC] §bPlaceholder Name§f: §rYour previous Personal Best was §b6,487§f.
-     */
+    @RegexTest(
+        "§e[NPC] §bAgatha§f: §rYour previous Personal Best was §b687§f.",
+        "§e[NPC] §bAgatha§f: §rYour previous Personal Best was §b6,487§f.",
+        "§e[NPC] §bPlaceholder Name§f: §rYour previous Personal Best was §b6,487§f.",
+    )
     @Suppress("MaxLineLength")
     private val previousBestPattern by patternGroup.pattern(
         "previous-best",
         "(?:§.)*\\[NPC] (?<foragingSister>[\\S ]+)(?:§.)*: (?:§.)*Your previous Personal Best was (?<previousBest>(?:§.)*(?<prevBestInt>[\\d,]+))(?:§.)*\\."
     )
 
-    /***
-     * @regexTest §e[NPC] §bAgatha§f: §rCome see me at §2Murkwater Loch §fto claim your rewards!
-     * @regexTest §e[NPC] §bPlaceholder Name§f: §rCome see me at §2Murkwater Loch §fto claim your rewards!
-     */
+    @RegexTest(
+        "§e[NPC] §bAgatha§f: §rCome see me at §2Murkwater Loch §fto claim your rewards!",
+        "§e[NPC] §bPlaceholder Name§f: §rCome see me at §2Murkwater Loch §fto claim your rewards!",
+    )
     @Suppress("MaxLineLength")
     private val seeMePattern by patternGroup.pattern(
         "claim-rewards",
         "(?:§.)*\\[NPC] (?<foragingSister>[\\S ]+)(?:§.)*: (?:§.)*Come see me at (?<location>(?:§.)*.+) (?:§.)*to claim your rewards!"
     )
 
-    /**
-     * @regexTest §6§lPERSONAL BEST§f: You increased your §bFig §fCollection by §b5,129 §fduring the contest! That's §a5,129 §fmore than your previous best!
-     * @regexTest §6§lPERSONAL BEST§f: You increased your §bFig §fCollection by §b129 §fduring the contest! That's §a0 §fmore than your previous best!
-     * @regexTest §6§lPERSONAL BEST§f: You increased your §bFig §fCollection by §b434,325,129 §fduring the contest! That's §a234,455,129 §fmore than your previous best!
-     */
+    @RegexTest(
+        "§6§lPERSONAL BEST§f: You increased your §bFig §fCollection by §b5,129 §fduring the contest! That's §a5,129 §fmore than your pre" +
+            "vious best!",
+        "§6§lPERSONAL BEST§f: You increased your §bFig §fCollection by §b129 §fduring the contest! That's §a0 §fmore than your previous " +
+            "best!",
+        "§6§lPERSONAL BEST§f: You increased your §bFig §fCollection by §b434,325,129 §fduring the contest! That's §a234,455,129 §fmore t" +
+            "han your previous best!",
+    )
     @Suppress("MaxLineLength")
     private val duringContestPersonalBestPattern by patternGroup.pattern(
         "collection-personal-best",
         "(?:§.)*PERSONAL BEST(?:§.)*: You increased your (?<woodTypeDisplay>(?:§.)*(?<woodType>\\w+)) (?:§.)*Collection by (?<duringContestDisplay>(?:§.)*(?<duringContest>[\\d,]+)) (?:§.)*during the contest! That's (?<aLotMore>(?:§.)*(?<byHowMuch>[\\d,]+)) (?:§.)*more than your previous best!"
     )
 
-    /**
-     * @regexTest §6Your total §2∮ Sweep §6is now increased by §21.28%§6!
-     * @regexTest §6Your total §2∮ Sweep §6is now increased by §210%§6!
-     */
+    @RegexTest(
+        "§6Your total §2∮ Sweep §6is now increased by §21.28%§6!",
+        "§6Your total §2∮ Sweep §6is now increased by §210%§6!",
+    )
     @Suppress("MaxLineLength")
     private val sweepIncreasePattern by patternGroup.pattern(
         "sweep-from-collection-pb",
         "(?:§.)*Your total (?:§.)*. Sweep (?:§.)*is now increased by (?<sweepIncreaseDisplay>(?:§.)*(?<sweepIncreasePercent>[\\d.]+)%)(?:§.)*!",
     )
 
-    /**
-     * @regexTest §e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e5129 §fFig logs collected in my Contest§f!
-     * @regexTest §e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e5,129 §fFig logs collected in my Contest§f!
-     * @regexTest §e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e1,235,129 §fFig logs collected in my Contest§f!
-     * @regexTest §e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e129 §fFig logs collected in my Contest§f!
-     * @regexTest §e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e2,678 §fMangrove logs collected in my Contest§f!
-     * @regexTest §e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e22,989 §fFig logs collected in my Contest§f!
-     */
+    @RegexTest(
+        "§e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e5129 §fFig logs collected in my Contest§f!",
+        "§e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e5,129 §fFig logs collected in my Contest§f!",
+        "§e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e1,235,129 §fFig logs collected in my Contes" +
+            "t§f!",
+        "§e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e129 §fFig logs collected in my Contest§f!",
+        "§e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e2,678 §fMangrove logs collected in my Conte" +
+            "st§f!",
+        "§e[NPC] §bAgatha§f: §6§lPERSONAL BEST§f! You've surpassed your previous record of §e22,989 §fFig logs collected in my Contest§f!",
+    )
     @Suppress("MaxLineLength")
     private val sisterCollPBDuringContestPattern by patternGroup.pattern(
         "coll-pb-during-contest",
         "(?:§.)*\\[NPC] (?<foragingSister>(?:§.)*[\\w ]+)(?:§.)*: (?:§.)*PERSONAL BEST(?:§.)*! You've surpassed your previous record of (?:§.)*§e(?<previousRecord>[\\d,]+) (?:§.)*(?<woodType>[\\S ]+) logs collected in my Contest(?:§.)*!",
     )
 
-    /**
-     * @regexTest §e[NPC] §bAgatha§f: §rKeep it up!
-     * @regexTest §e[NPC] §bAgatha§f: §fKeep it up!
-     * @regexTest §e[NPC] §bAgatha§f: Keep it up!
-     */
+    @RegexTest(
+        "§e[NPC] §bAgatha§f: §rKeep it up!",
+        "§e[NPC] §bAgatha§f: §fKeep it up!",
+        "§e[NPC] §bAgatha§f: Keep it up!",
+    )
     @Suppress("MaxLineLength")
     private val sisterKeepItUpPattern by patternGroup.pattern(
         "keep-it-up-during-contest",

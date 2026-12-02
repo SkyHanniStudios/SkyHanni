@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.hypixel.HypixelLeaveEvent
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiJoinEvent
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
 import at.hannibal2.skyhanni.events.minecraft.ScoreboardTitleUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -30,10 +31,10 @@ object HypixelLocationApi {
 
     private val patternGroup = RepoPattern.group("api.hypixellocation")
 
-    /**
-     * @regexTest legacylobby3
-     * @regexTest lobby1
-     */
+    @RegexTest(
+        "legacylobby3",
+        "lobby1",
+    )
     private val lobbyTypePattern by patternGroup.pattern(
         "lobbytype",
         "(?<lobbyType>.*lobby)\\d+",

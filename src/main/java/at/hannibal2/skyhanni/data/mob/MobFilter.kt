@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.mob.MobData.MobResult.Companion.makeMobResult
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.baseMaxHealth
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
@@ -60,42 +61,44 @@ object MobFilter {
     @Language("RegExp")
     private val level = "(?:\\[Lv(?<level>\\d+)\\] )?"
 
-    /**
-     * @regexTest Wither Husk 500M
-     * @regexTest [Lv10] ⚓♃ Sea Guardian 4,250/5,000
-     */
+    @RegexTest(
+        "Wither Husk 500M",
+        "[Lv10] ⚓♃ Sea Guardian 4,250/5,000",
+    )
     val mobNameFilter by patternGroup.pattern(
         "filter.basic",
         "$level$mobType(?<corrupted>.Corrupted )?(?<name>[^ᛤ]*)(?: ᛤ)? [\\dBMk.,${SkyblockStat.HEALTH.hypixelIcon}]+",
     )
 
-    /**
-     * @regexTest [Lv655] ☠ Voidgloom Seraph IV 94 Hits
-     * @regexTest [Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤
-     * @regexTest [Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤
-     * @regexTest [Lv377] ☠ Atoned Horror 4.1M/10M❤
-     * @regexTest [Lv396] ☠ Conjoined Brood 12.4M/20M❤
-     * @regexFail [Lv183] ☠ Voidling Fanatic 750k/750k❤
-     * @regexFail [Lv305] ☠ Voidling Extremist 7.3M/8M❤
-     * @regexFail [Lv186] ☠ Primordial Minion 1.5M/1.5M❤
-     * @regexFail [Lv11] ☠ Voracious Spider 430/430❤
-     */
+    @RegexTest(
+        "[Lv655] ☠ Voidgloom Seraph IV 94 Hits",
+        "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
+        "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤",
+        "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
+        "[Lv396] ☠ Conjoined Brood 12.4M/20M❤",
+        fails = [
+            "[Lv183] ☠ Voidling Fanatic 750k/750k❤",
+            "[Lv305] ☠ Voidling Extremist 7.3M/8M❤",
+            "[Lv186] ☠ Primordial Minion 1.5M/1.5M❤",
+            "[Lv11] ☠ Voracious Spider 430/430❤",
+        ],
+    )
     val slayerNameFilter by patternGroup.pattern(
         "filter.slayer",
         "^(?:\\[Lv(?<level>\\d+)\\] )?(?<mobType>[^\\w\\s✯\\-]+ )?. (?<name>.*)(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood)) \\d+.*",
     )
 
-    /**
-     * @regexTest ﴾ Storm ﴿
-     * @regexTest ﴾ [Lv200] aMage Outlawa 70M/70M ﴿
-     * @regexTest ﴾ [Lv500] Magma Boss █████████████████████████ ﴿
-     * @regexTest ﴾ [Lv200] Bladesoul 50M/50M ﴿
-     * @regexTest ﴾ [Lv300] Arachne 20,000/20,000 ﴿
-     * @regexTest ﴾ [Lv500] Arachne 100k/100k ﴿
-     * @regexTest ﴾ [Lv200] Barbarian Duke X 70M/70M ﴿
-     * @regexTest ﴾ [Lv100] Endstone Protector 4.6M/5M ﴿
-     * @regexTest ﴾ [Lv400] Thunder 29M/35M ﴿
-     */
+    @RegexTest(
+        "﴾ Storm ﴿",
+        "﴾ [Lv200] aMage Outlawa 70M/70M ﴿",
+        "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
+        "﴾ [Lv200] Bladesoul 50M/50M ﴿",
+        "﴾ [Lv300] Arachne 20,000/20,000 ﴿",
+        "﴾ [Lv500] Arachne 100k/100k ﴿",
+        "﴾ [Lv200] Barbarian Duke X 70M/70M ﴿",
+        "﴾ [Lv100] Endstone Protector 4.6M/5M ﴿",
+        "﴾ [Lv400] Thunder 29M/35M ﴿",
+    )
     val bossMobNameFilter by patternGroup.pattern(
         "filter.boss",
         "^. $level$mobType(?<name>[^ᛤ\n]*?)(?: ᛤ)?(?: [\\d\\/BMk.,${SkyblockStat.HEALTH.hypixelIcon}]+| █+)? .$",
@@ -115,12 +118,12 @@ object MobFilter {
         "^(?:(?<points>\\d+) pts|(?<empty>\\w+))$",
     )
 
-    /**
-     * @regexTest [Lv1]  Throwpo's Green Jerry 3 Hits
-     * @regexTest [Lv1]  RecluseFang's Green Jerry 3 Hits
-     * @regexTest [Lv1]  aThunderblade73's Green Jerrya 7 Hits
-     * @regexTest [Lv1]  aThunderblade73's Golden Jerrya 7 Hits
-     */
+    @RegexTest(
+        "[Lv1]  Throwpo's Green Jerry 3 Hits",
+        "[Lv1]  RecluseFang's Green Jerry 3 Hits",
+        "[Lv1]  aThunderblade73's Green Jerrya 7 Hits",
+        "[Lv1]  aThunderblade73's Golden Jerrya 7 Hits",
+    )
     val jerryPattern by patternGroup.pattern(
         "jerry",
         "(?:\\[\\w+(?<level>\\d+)] )?... (?:(?:a(?=a ))?(?<owner>\\w+)'s (?<name>\\w+ Jerrya?)) \\d+ Hits",
@@ -140,30 +143,28 @@ object MobFilter {
         "§c(?:Cubie|Maggie|Cubert|Cübe|Cubette|Magmalene|Lucky 7|8ball|Mega Cube|Super Cube)(?: ᛤ)? §a\\d+§8\\/§a\\d+§c${SkyblockStat.HEALTH.hypixelIcon}",
     )
 
-    /**
-     * @regexTest Ernor's SLAYER BOSS
-     * @regexTest cutelybarks' SLAYER BOSS
-     */
+    @RegexTest(
+        "Ernor's SLAYER BOSS",
+        "cutelybarks' SLAYER BOSS",
+    )
     val summonOwnerPattern by patternGroup.pattern(
         "pattern.summon.owner",
         "(?<name>\\w+)'s? SLAYER BOSS",
     )
 
-    /**
-     * @regexTest SHINY PIG
-     */
+    @RegexTest("SHINY PIG")
     val shinyPig by patternGroup.pattern(
         "pattern.shiny",
         "SHINY PIG",
     )
 
-    /**
-     * @regexTest §8[§7Lv1§8] §5Horse
-     * @regexTest §8[§7Lv52§8] §eArmadillo
-     * @regexTest §8[§7Lv12§8] §eSkeleton Horse
-     * @regexTest §8[§7Lv49§8] §ePig
-     * @regexTest §8[§7Lv64§8] §eRat
-     */
+    @RegexTest(
+        "§8[§7Lv1§8] §5Horse",
+        "§8[§7Lv52§8] §eArmadillo",
+        "§8[§7Lv12§8] §eSkeleton Horse",
+        "§8[§7Lv49§8] §ePig",
+        "§8[§7Lv64§8] §eRat",
+    )
     val illegalEntitiesPattern by patternGroup.pattern(
         "pattern.pet.entities",
         "^§8\\[§7Lv\\d+§8] §.(?<name>Horse|Armadillo|Skeleton Horse|Pig|Rat)$",

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -27,21 +28,21 @@ object AuctionHouseCopyUnderbidPrice {
 
     private val patternGroup = RepoPattern.group("auctions.underbid")
 
-    /**
-     * @regexTest §7Buy it now: §61,000,000,000 coins
-     * @regexTest §7Starting bid: §6200,000,000 coins
-     * @regexTest §7Top bid: §6220,000 coins
-     */
+    @RegexTest(
+        "§7Buy it now: §61,000,000,000 coins",
+        "§7Starting bid: §6200,000,000 coins",
+        "§7Top bid: §6220,000 coins",
+    )
     private val auctionPricePattern by patternGroup.pattern(
         "price",
         "§7(?:Buy it now|Starting bid|Top bid): §6(?<coins>[0-9,]+) coins",
     )
 
-    /**
-     * @regexTest Auctions Browser
-     * @regexTest Manage Auctions
-     * @regexTest Auctions: "aaa"
-     */
+    @RegexTest(
+        "Auctions Browser",
+        "Manage Auctions",
+        "Auctions: \"aaa\"",
+    )
     private val allowedInventoriesPattern by patternGroup.pattern(
         "allowedinventories",
         "Auctions Browser|Manage Auctions|Auctions: \".*\"?",

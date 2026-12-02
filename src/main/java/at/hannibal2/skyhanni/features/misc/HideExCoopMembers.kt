@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -37,9 +38,7 @@ object HideExCoopMembers {
 
     private val patternGroup = RepoPattern.group("data.hiddenmembers")
 
-    /**
-     * @regexTest Historic Members
-     */
+    @RegexTest("Historic Members")
     private val inventoryPattern by patternGroup.pattern(
         "inventory.historic",
         "Historic Members",

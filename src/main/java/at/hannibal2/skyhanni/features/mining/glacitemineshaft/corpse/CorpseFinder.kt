@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.mining.CorpseFoundEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -26,16 +27,16 @@ object CorpseFinder {
 
     private const val MARK_AS_FOUND_TICKS_THRESHOLD = 10
 
-    /**
-     * @regexTestWrapped " Lapis: NOT LOOTED"
-     * @regexTestWrapped " Tungsten: NOT LOOTED"
-     * @regexTestWrapped " Umber: NOT LOOTED"
-     * @regexTestWrapped " Vanguard: NOT LOOTED"
-     * @regexTestWrapped " Lapis: LOOTED"
-     * @regexTestWrapped " Tungsten: LOOTED"
-     * @regexTestWrapped " Umber: LOOTED"
-     * @regexTestWrapped " Vanguard: LOOTED"
-     */
+    @RegexTest(
+        " Lapis: NOT LOOTED",
+        " Tungsten: NOT LOOTED",
+        " Umber: NOT LOOTED",
+        " Vanguard: NOT LOOTED",
+        " Lapis: LOOTED",
+        " Tungsten: LOOTED",
+        " Umber: LOOTED",
+        " Vanguard: LOOTED",
+    )
     private val tabWidgetCorpsePattern by RepoPattern.pattern(
         "mining.glacitemineshaft.tabwidgetcorpse",
         "\\s*(?<corpse>\\w+): (?:NOT )?LOOTED\\s*",

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiRenderItemEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.drawSlotText
@@ -20,18 +21,18 @@ object ExperimentationXPOverlay {
 
     private val patternGroup = RepoPattern.group("enchanting.experiments")
 
-    /**
-     * @regexTest §331k Enchanting Exp
-     * @regexTest §3143k Enchanting Exp
-     * @regexTest §350k Enchanting Exp
-     * @regexTest §341k Enchanting Exp
-     * @regexTest §3137k Enchanting Exp
-     * @regexTest §3142k Enchanting Exp
-     * @regexTest §3130k Enchanting Exp
-     * @regexTest §36.5k Enchanting Exp
-     * @regexTest §35.5k Enchanting Exp
-     * @regexTest §33.5k Enchanting Exp
-     */
+    @RegexTest(
+        "§331k Enchanting Exp",
+        "§3143k Enchanting Exp",
+        "§350k Enchanting Exp",
+        "§341k Enchanting Exp",
+        "§3137k Enchanting Exp",
+        "§3142k Enchanting Exp",
+        "§3130k Enchanting Exp",
+        "§36.5k Enchanting Exp",
+        "§35.5k Enchanting Exp",
+        "§33.5k Enchanting Exp",
+    )
     private val enchantingXPPattern by patternGroup.pattern(
         "enchantingxp",
         "§3(?<xp>[\\d.]+)k Enchanting Exp",
