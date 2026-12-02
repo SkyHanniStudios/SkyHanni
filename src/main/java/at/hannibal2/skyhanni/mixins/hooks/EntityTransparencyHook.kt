@@ -1,13 +1,21 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation
+import com.mojang.blaze3d.vertex.PoseStack
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
+import net.minecraft.client.model.Model
 import net.minecraft.client.renderer.Sheets
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.entity.state.EntityRenderState
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+import net.minecraft.client.renderer.rendertype.RenderType
+import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.resources.model.geometry.BakedQuad
 import net.minecraft.util.ARGB
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.PlayerSkin
 
 object EntityTransparencyHook {
 
@@ -56,4 +64,39 @@ object EntityTransparencyHook {
     }
 
     private fun Int.withMaxAlpha(alpha: Int) = ARGB.color(minOf(ARGB.alpha(this), alpha), this)
+
+    @JvmStatic
+    fun <S : Any> submitTranslucentCape(
+        collector: SubmitNodeCollector,
+        model: Model<in S>,
+        state: S,
+        poseStack: PoseStack,
+        renderType: RenderType?,
+        lightCoords: Int,
+        overlayCoords: Int,
+        outlineColor: Int,
+        crumblingOverlay: ModelFeatureRenderer.CrumblingOverlay?,
+        original: Operation<Void?>,
+        skin: PlayerSkin,
+    ) {
+        if (!isTranslucent()) {
+            original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor, crumblingOverlay)
+            return
+        }
+        val cape = skin.cape() ?: return
+
+        val translucentType = RenderTypes.entityTranslucentCullItemTarget(cape.texturePath())
+        collector.submitModel(
+            model,
+            state,
+            poseStack,
+            translucentType,
+            lightCoords,
+            overlayCoords,
+            applyAlpha(-1),
+            null,
+            outlineColor,
+            crumblingOverlay,
+        )
+    }
 }

@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,13 +45,7 @@ public abstract class MixinCapeLayer {
         Operation<Void> original,
         @Local(name = "skin") PlayerSkin skin
     ) {
-        if (!EntityTransparencyHook.isTranslucent()) {
-            original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor, crumblingOverlay);
-            return;
-        }
-        if (skin == null || skin.cape() == null) return;
-
-        RenderType translucent = RenderTypes.entityTranslucentCullItemTarget(skin.cape().texturePath());
-        collector.submitModel(model, state, poseStack, translucent, lightCoords, overlayCoords, EntityTransparencyHook.applyAlpha(-1), null, outlineColor, crumblingOverlay);
+        EntityTransparencyHook.submitTranslucentCape(collector, model, state, poseStack, renderType, lightCoords, overlayCoords,
+            outlineColor, crumblingOverlay, original, skin);
     }
 }
