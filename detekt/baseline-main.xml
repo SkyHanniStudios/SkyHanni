@@ -337,12 +337,6 @@
     <ID>PrivateEventListener:BlobbercystsHighlight.kt:BlobbercystsHighlight$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:BlockData.kt:BlockData$@HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true) fun onBlockReceivePacket</ID>
     <ID>PrivateEventListener:BlockNotSpawnable.kt:BlockNotSpawnable$@HandleEvent fun onSlotClick</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onGuiContainerPreDraw</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onInventoryClose</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onTick</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:BloodTimer.kt:BloodTimer$@HandleEvent fun onChatReceived</ID>
     <ID>PrivateEventListener:BonusPestChanceDisplay.kt:BonusPestChanceDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:BonusPestChanceDisplay.kt:BonusPestChanceDisplay$@HandleEvent fun onWorldChange</ID>
@@ -491,7 +485,6 @@
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:ChangelogViewer.kt:ChangelogViewer$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:ChatClickActionManager.kt:ChatClickActionManager$@HandleEvent fun onCommandRegistration</ID>
