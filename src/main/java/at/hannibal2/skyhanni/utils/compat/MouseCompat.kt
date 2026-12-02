@@ -44,10 +44,12 @@ object MouseCompat {
      * internal function, use [at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld]
      */
     internal fun isButtonDown(button: Int): Boolean {
+        if (button !in buttonStates.indices) return false
         return buttonStates[button]
     }
 
     private fun setButtonState(button: Int, down: Boolean) {
+        if (button !in buttonStates.indices) return
         buttonStates[button] = down
     }
 
