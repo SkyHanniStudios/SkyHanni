@@ -47,12 +47,14 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.renderables.toSearchable
 import at.hannibal2.skyhanni.utils.tracker.SkyHanniBucketedItemTracker
 import net.minecraft.network.chat.Component
+import java.util.regex.Matcher
 import kotlin.time.Duration.Companion.seconds
 
 private typealias DropCategory = ForagingTrackerConfig.TreeGiftBonusDropCategory
+private typealias TreeType = ForagingTrackerLegacy.TreeType
 
 @SkyHanniModule
-object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeType, ForagingTrackerLegacy.BucketData>(
+object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLegacy.BucketData>(
     "Foraging Tracker",
     { ForagingTrackerLegacy.BucketData() },
     { it.foraging.trackerData },
@@ -122,7 +124,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
+    private fun onItemAdd(event: ItemAddEvent) {
         if (!isInIsland() || event.source != ItemAddManager.Source.COMMAND) return
         event.addItemFromEvent()
     }
@@ -134,7 +136,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     private data class LogSackChange(
-        val treeType: ForagingTrackerLegacy.TreeType,
+        val treeType: TreeType,
         val delta: Int,
         val deltaEnchanted: Int,
     )
@@ -161,7 +163,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private fun SackChangeEvent.extractLogs(): List<LogSackChange> = sackChanges.asSequence()
         .filter { it.delta > 0 }.mapNotNull { change ->
             ForagingTrackerLegacy.logInternalNamePattern.matchMatcher(change.internalName.asString()) {
-                val type = ForagingTrackerLegacy.TreeType.byNameOrNull(group("treeType"))
+                val type = TreeType.byNameOrNull(group("treeType"))
                     ?: return@matchMatcher null
                 val enchanted = groupOrNull("enchanted") != null
                 LogSackChange(
@@ -175,12 +177,11 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     // Chat FSM
     private var openLootLoop = false
     private var openBonusGiftLoop = false
-    private var treeType: ForagingTrackerLegacy.TreeType? = null
-    private var lastTreeGiftAt: SimpleTimeMark = SimpleTimeMark.farPast()
+    private var treeType: TreeType? = null
     private val loot = mutableMapOf<NeuInternalName, Int>()
 
     @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isInIsland()) return
         event.tryReadLoot()
         event.tryBlock()
@@ -190,7 +191,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private var currentStretchingSticks = 0
 
     @HandleEvent(OwnInventoryItemUpdateEvent::class)
-    fun onOwnInventoryItemUpdate() {
+    private fun onOwnInventoryItemUpdate() {
         if (!isInIsland()) return
         val treeType = treeType ?: return
 
@@ -213,7 +214,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private var dropsJsonCategories: List<DropCategoryData> = emptyList()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         dropsJson = event.getConstant<TreeGiftBonusDropsJson>("foraging/TreeGiftBonusDrops")
         val dropsJson = dropsJson ?: return
         dropsJsonCategories = buildList {
@@ -230,19 +231,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         val dropsJson = dropsJson ?: return
 
         ForagingTrackerLegacy.openCloseRewardPattern.matchMatcher(message) {
-            openLootLoop = !openLootLoop
-            if (openLootLoop) {
-                openBonusGiftLoop = false
-                lastTreeGiftAt = SimpleTimeMark.now()
-            } else {
-                sendTreeGiftStats()
-                val treeType = treeType ?: ForagingTrackerLegacy.TreeType.FIG
-                loot.forEach { (item, count) ->
-                    addItem(treeType, item, count, command = false)
-                }
-                loot.clear()
-            }
-            if (config.displayTreeGifts != FULL_GIFT) blockedReason = "TREE_GIFT"
+            toggleTreeGift()
         }
         if (!openLootLoop) return
 
@@ -252,50 +241,67 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         }
 
         ForagingTrackerLegacy.percentageContributedPattern.matchMatcher(message) {
-            val percentage = group("percentage").formatDoubleOrNull() ?: return@matchMatcher
-            val percentColor = group("percentColor")
-            lastPercentString = "$percentColor$percentage%"
-            val type = group("type")
-            treeType = ForagingTrackerLegacy.TreeType.byNameOrNull(type)
-            val treeType = treeType ?: return@matchMatcher
-            modify {
-                it.treesCut.addOrPut(treeType, 1)
-                it.wholeTreesCut.addOrPut(treeType, percentage / 100.0)
-            }
+            readContribution()
         }
 
         ForagingTrackerLegacy.rewardsGainedPattern.matchMatcher(message) {
-            group("count").formatIntOrNull()?.let { lastRewardCount = it }
-            val dataSibling = chatComponent.siblings.firstOrNull() ?: return@matchMatcher
-            dataSibling.getHoverLootPairs().forEach { (item, amount) ->
-                loot.addOrPut(item, amount)
-            }
+            readRewardsGained(chatComponent)
         }
 
         ForagingTrackerLegacy.phantomSpawnPattern.matchMatcher(message) {
-            val mob = group("phantom")
-
-            if (dropsJson.mobs.contains(mob) && config.compactGiftBonusDropsList.contains(DropCategory.MOBS))
-                rareDrops.add("A wild §d$mob §fappeared!")
+            readPhantomSpawn(dropsJson)
         }
 
-        if (!openBonusGiftLoop)
-            return
+        if (openBonusGiftLoop) readBonusGiftReward()
+    }
 
+    private fun SkyHanniChatEvent.Allow.toggleTreeGift() {
+        openLootLoop = !openLootLoop
+        if (openLootLoop) {
+            openBonusGiftLoop = false
+        } else {
+            sendTreeGiftStats()
+            val treeType = treeType ?: TreeType.FIG
+            loot.forEach { (item, count) ->
+                addItem(treeType, item, count, command = false)
+            }
+            loot.clear()
+        }
+        if (config.displayTreeGifts != FULL_GIFT) blockedReason = "TREE_GIFT"
+    }
+
+    private fun Matcher.readContribution() {
+        val percentage = group("percentage").formatDoubleOrNull() ?: return
+        val percentColor = group("percentColor")
+        lastPercentString = "$percentColor$percentage%"
+        val type = group("type")
+        treeType = TreeType.byNameOrNull(type)
+        val treeType = treeType ?: return
+        modify {
+            it.treesCut.addOrPut(treeType, 1)
+            it.wholeTreesCut.addOrPut(treeType, percentage / 100.0)
+        }
+    }
+
+    private fun Matcher.readRewardsGained(component: Component) {
+        group("count").formatIntOrNull()?.let { lastRewardCount = it }
+        val dataSibling = component.siblings.firstOrNull() ?: return
+        dataSibling.getHoverLootPairs().forEach { (item, amount) ->
+            loot.addOrPut(item, amount)
+        }
+    }
+
+    private fun Matcher.readPhantomSpawn(dropsJson: TreeGiftBonusDropsJson) {
+        val mob = group("phantom")
+
+        if (dropsJson.mobs.contains(mob) && config.compactGiftBonusDropsList.contains(MOBS)) {
+            rareDrops.add("A wild §d$mob §fappeared!")
+        }
+    }
+
+    private fun SkyHanniChatEvent.Allow.readBonusGiftReward() {
         val item = ForagingTrackerLegacy.bonusGiftRewardPattern.matchMatcher(message) { group("item") } ?: return
-        var itemInternalName = ForagingTrackerLegacy.enchantedBookPattern.matchMatcher(item) {
-            val book = group("book")
-            val tier = group("tier").romanToDecimal()
-            NeuInternalName.fromItemNameOrNull("$book $tier")
-        } ?: NeuInternalName.fromItemNameOrNull(item) ?: return
-
-        /**
-         * this is a failsafe in the event of runes lacking sufficient NEU repo data to automagically
-         * fetch their correct internal names, and thus translating their in-game names into internal
-         * names literally
-         */
-        if (itemInternalName.startsWith(("◆_")))
-            itemInternalName = itemInternalName.replace("◆_", "AXE_")
+        val itemInternalName = resolveBonusGiftItemOrNull(item) ?: return
 
         loot.addOrPut(itemInternalName, 1)
 
@@ -305,6 +311,23 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         }
         if (inCategoryList) rareDrops.add(item)
     }
+
+    private fun resolveBonusGiftItemOrNull(item: String): NeuInternalName? {
+        val bookInternalName = ForagingTrackerLegacy.enchantedBookPattern.matchMatcher(item) {
+            val book = group("book")
+            val tier = group("tier").romanToDecimal()
+            NeuInternalName.fromItemNameOrNull("$book $tier")
+        }
+
+        val rawInternalName = bookInternalName ?: NeuInternalName.fromItemNameOrNull(item)
+        return rawInternalName?.fixRuneInternalName()
+    }
+
+    /**
+     * Runes without NEU repo data resolve to their literal name with a ◆_ prefix.
+     * Swaps it for AXE_, the prefix of their repo internal names.
+     */
+    private fun NeuInternalName.fixRuneInternalName(): NeuInternalName = if (startsWith("◆_")) replace("◆_", "AXE_") else this
 
     private fun SkyHanniChatEvent.Allow.tryBlock() {
         if (config.displayTreeGifts == FULL_GIFT || !openLootLoop) return
@@ -323,23 +346,27 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
             } ?: return@forEach
             ChatUtils.debug("found hover loot: $item x$amountString")
             val amount = amountString.formatIntOrNull() ?: return@forEach
-            when (item) {
-                "HOTF Experience" -> modify {
-                    it.hotfExperience.addOrPut(treeType, amount.toLong())
-                }
+            addHoverLoot(item, treeType, amount)
+        }
+    }
 
-                "Foraging Experience" -> modify {
-                    it.foragingExperience.addOrPut(treeType, amount.toLong())
-                }
+    private fun MutableSet<Pair<NeuInternalName, Int>>.addHoverLoot(item: String, treeType: TreeType, amount: Int) {
+        when (item) {
+            "HOTF Experience" -> modify {
+                it.hotfExperience.addOrPut(treeType, amount.toLong())
+            }
 
-                "Forest Whispers" -> modify {
-                    it.forestWhispers.addOrPut(treeType, amount.toLong())
-                }
+            "Foraging Experience" -> modify {
+                it.foragingExperience.addOrPut(treeType, amount.toLong())
+            }
 
-                else -> NeuInternalName.fromItemNameOrNull(item)?.let {
-                    ChatUtils.debug("Adding hover loot: $it x$amount")
-                    add(it to amount)
-                }
+            "Forest Whispers" -> modify {
+                it.forestWhispers.addOrPut(treeType, amount.toLong())
+            }
+
+            else -> NeuInternalName.fromItemNameOrNull(item)?.let {
+                ChatUtils.debug("Adding hover loot: $it x$amount")
+                add(it to amount)
             }
         }
     }
@@ -366,7 +393,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     @HandleEvent
-    fun onIslandLeave() {
+    private fun onIslandLeave() {
         if (!isInIsland()) return
         firstUpdate()
     }
@@ -374,7 +401,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private fun isInIsland() = IslandTypeTag.FORAGING_CUSTOM_TREES.isInIsland()
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shresetforagingtracker") {
             description = "Resets the Foraging Tracker."
             category = CommandCategory.USERS_RESET
@@ -383,7 +410,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     @HandleEvent
-    fun onItemInHandChange(event: ItemInHandChangeEvent) {
+    private fun onItemInHandChange(event: ItemInHandChangeEvent) {
         if (!isInIsland()) return
         val isAxe = event.newItem.getItemStack().getItemCategoryOrNull() == ItemCategory.AXE
         if (isAxe != hasHeldAxe) {
