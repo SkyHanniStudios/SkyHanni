@@ -264,9 +264,6 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTracker.B
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
     private fun onSackChange(event: SackChangeEvent) {
-    @HandleEvent
-    private fun onSackChange(event: SackChangeEvent) {
-        if (!isInIsland()) return
         event.addLogs()
     }
 
