@@ -115,6 +115,7 @@ object ChangelogViewer {
                     }
             }
         }
+        shouldMakeNewList = true
     }
 
     private fun formatChangelog(body: String): Map<String, List<String>> =
@@ -166,66 +167,62 @@ object ChangelogViewer {
         .replace("§l§9(?:Version|SkyHanni)[^\r\n]*\r\n".toRegex(), "") // Remove version from body
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shchangelog") {
             description = "Shows the specified changelog. No arguments shows the latest changelog."
             category = CommandCategory.USERS_ACTIVE
-
-            simpleCallback { runChangelog(null, null) }
-
+            simpleCallback { runChangelog(since = null, until = null) }
             literal("show") {
-                argCallback("version", BrigadierArguments.string()) { versionStr ->
-                    val v = parseVersion(versionStr) ?: return@argCallback
-                    showChangelog(v, v)
+                argCallback("version", BrigadierArguments.word()) { input ->
+                    val version = parseVersion(input) ?: return@argCallback
+                    runChangelog(since = version, until = version)
                 }
             }
-
             literal("since") {
-                argCallback("version", BrigadierArguments.string()) { versionStr ->
-                    val since = parseVersion(versionStr) ?: return@argCallback
-                    runChangelog(since, null)
+                argCallback("version", BrigadierArguments.word()) { input ->
+                    val since = parseVersion(input) ?: return@argCallback
+                    runChangelog(since = since, until = null)
                 }
             }
-
             literal("until") {
-                argCallback("version", BrigadierArguments.string()) { versionStr ->
-                    val until = parseVersion(versionStr) ?: return@argCallback
-                    runChangelog(null, until)
+                argCallback("version", BrigadierArguments.word()) { input ->
+                    val until = parseVersion(input) ?: return@argCallback
+                    runChangelog(since = null, until = until)
                 }
             }
-
-            arg("sinceVersion", BrigadierArguments.string()) { sinceArg ->
-                argCallback("untilVersion", BrigadierArguments.string()) { untilStr ->
-                    val since = parseVersion(getArg(sinceArg)) ?: return@argCallback
-                    val until = parseVersion(untilStr) ?: return@argCallback
-                    runChangelog(since, until)
-                }
+            arg("sinceVersion", BrigadierArguments.word()) { sinceArg ->
                 callback {
                     val since = parseVersion(getArg(sinceArg)) ?: return@callback
-                    runChangelog(since, null)
+                    runChangelog(since = since, until = null)
+                }
+                argCallback("untilVersion", BrigadierArguments.word()) { untilInput ->
+                    val since = parseVersion(getArg(sinceArg)) ?: return@argCallback
+                    val until = parseVersion(untilInput) ?: return@argCallback
+                    runChangelog(since = since, until = until)
                 }
             }
         }
-    }
-
-    private fun runChangelog(since: ModVersion?, until: ModVersion?) {
-        val resolvedSince = since ?: ModVersion.fromString(SkyHanniMod.VERSION)
-        val resolvedUntil = until ?: ModVersion.fromString(UpdateManager.getNextVersion() ?: SkyHanniMod.VERSION)
-        if (resolvedUntil < resolvedSince) {
-            ChatUtils.userError("until '$resolvedUntil' is less than since '$resolvedSince'")
-            return
-        }
-        showChangelog(resolvedSince, resolvedUntil)
     }
 
     private fun parseVersion(input: String): ModVersion? {
         val version = ModVersion.fromString(input)
-        return if (!version.isValid()) {
-            ChatUtils.userError(
-                "'$input' is not a valid mod version. Version syntax: 'Major.Minor.Patch', " +
-                    "anything not written is assumed 0. E.g. 1.1 = 1.1.0",
-            )
-            null
-        } else version
+        if (version.isValid()) return version
+        ChatUtils.userError(
+            "'$input' is not a valid mod version. Version Syntax is: 'Major.Beta.Patch' " +
+                "anything not written is assumed 0. Eg: 1.1 = 1.1.0",
+        )
+        return null
+    }
+
+    private fun runChangelog(since: ModVersion?, until: ModVersion?) {
+        val sinceVersion = since ?: ModVersion.fromString(SkyHanniMod.VERSION)
+        val untilVersion =
+            until ?: UpdateManager.getNextVersion()?.let { ModVersion.fromString(it) } ?: ModVersion.fromString(SkyHanniMod.VERSION)
+
+        if (untilVersion < sinceVersion) {
+            ChatUtils.userError("'until' version $untilVersion is lower than 'since' version $sinceVersion.")
+            return
+        }
+        showChangelog(sinceVersion, untilVersion)
     }
 }
