@@ -139,7 +139,13 @@ enum class SkyHanniTypeAdapter(
         SimpleStringTypeAdapter(NeuItems::saveNBTData, NeuItems::loadNBTData),
     ),
     INTERNAL_NAME(NeuInternalName::class.java),
-    RARITY(LorenzRarity::class.java),
+    RARITY(
+        LorenzRarity::class.java,
+        SimpleStringTypeAdapter(
+            serializer = { name },
+            deserializer = { LorenzRarity.getByNameOrError(replace(" ", "_")) },
+        ),
+    ),
     ISLAND_TYPE(IslandType::class.java, IslandType.UNKNOWN),
     CROP_TYPE(CropType::class.java, CropType.WHEAT),
     PEST_TYPE(PestType::class.java, PestType.UNKNOWN),
