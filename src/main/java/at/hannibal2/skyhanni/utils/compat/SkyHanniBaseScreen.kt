@@ -1,6 +1,8 @@
 package at.hannibal2.skyhanni.utils.compat
 
 import at.hannibal2.skyhanni.data.ToolTipData
+import at.hannibal2.skyhanni.utils.InputKeys
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
@@ -20,30 +22,41 @@ abstract class SkyHanniBaseScreen(title: Component = Component.empty()) : Screen
     }
 
     override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) =
-        guarded("rendering background") { extractMenuBackground(context) }
+        guarded("rendering background") {
+            extractMenuBackground(context)
+        }
 
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
-        guarded("clicking mouse") { onMouseClicked(click.x.toInt(), click.y.toInt(), click.button()) }
+        guarded("clicking mouse") {
+            val mouseButton = InputConstants.Type.MOUSE.getOrCreate(click.button())
+            onMouseClicked(click.x.toInt(), click.y.toInt(), mouseButton)
+        }
         postHandleMouseInput()
         return super.mouseClicked(click, doubled)
     }
 
-    open fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {}
+    open fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key) {}
 
     override fun keyPressed(input: KeyEvent): Boolean {
-        guarded("typing key") { onKeyTyped(null, input.key) }
+        guarded("typing key") {
+            onKeyTyped(null, InputKeys.keyEvent(input))
+        }
         return super.keyPressed(input)
     }
 
     override fun charTyped(input: CharacterEvent): Boolean {
-        guarded("typing key") { onKeyTyped(input.codepoint.toChar(), null) }
+        guarded("typing key") {
+            onKeyTyped(input.codepoint.toChar(), null)
+        }
         return super.charTyped(input)
     }
 
-    open fun onKeyTyped(typedChar: Char?, keyCode: Int?) {}
+    open fun onKeyTyped(typedChar: Char?, key: InputConstants.Key?) {}
 
     override fun mouseReleased(click: MouseButtonEvent): Boolean {
-        guarded("releasing mouse") { onMouseReleased(click.x.toInt(), click.y.toInt(), click.button()) }
+        guarded("releasing mouse") {
+            onMouseReleased(click.x.toInt(), click.y.toInt(), click.button())
+        }
         postHandleMouseInput()
         return super.mouseReleased(click)
     }
@@ -52,12 +65,15 @@ abstract class SkyHanniBaseScreen(title: Component = Component.empty()) : Screen
 
     override fun mouseDragged(click: MouseButtonEvent, mouseX: Double, mouseY: Double): Boolean {
         // TODO idk if mouseX is correct or if it should be click.x
-        guarded("clicking and moving mouse") { onMouseClickMove(mouseX.toInt(), mouseY.toInt(), click.button(), 0L) }
+        val mouseButton = InputConstants.Type.MOUSE.getOrCreate(click.button())
+        guarded("clicking and moving mouse") {
+            onMouseClickMove(mouseX.toInt(), mouseY.toInt(), mouseButton, 0L)
+        }
         postHandleMouseInput()
         return super.mouseDragged(click, mouseX, mouseY)
     }
 
-    open fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseButton: Int, timeSinceLastClick: Long) {}
+    open fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key, timeSinceLastClick: Long) {}
 
     override fun mouseMoved(mouseX: Double, mouseY: Double) {
         postHandleMouseInput()

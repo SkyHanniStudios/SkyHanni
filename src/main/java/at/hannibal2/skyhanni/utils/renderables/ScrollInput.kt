@@ -1,16 +1,17 @@
 package at.hannibal2.skyhanni.utils.renderables
 
-import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
+import com.mojang.blaze3d.platform.InputConstants
 
 abstract class ScrollInput(
     protected val scrollValue: ScrollValue,
     protected val minValue: Int,
     protected val maxValue: Int,
     protected val velocity: Double,
-    protected val dragScrollMouseButton: Int?,
+    protected val dragScrollMouseButton: InputConstants.Key?,
     startValue: Double?,
 ) {
 
@@ -60,7 +61,7 @@ abstract class ScrollInput(
             minHeight: Int,
             maxHeight: Int,
             velocity: Double,
-            dragScrollMouseButton: Int?,
+            dragScrollMouseButton: InputConstants.Key? = null,
             startValue: Double? = null,
         ) : ScrollInput(scrollValue, minHeight, maxHeight, velocity, dragScrollMouseButton, startValue) {
             override fun update(isValid: Boolean) {
@@ -70,7 +71,7 @@ abstract class ScrollInput(
                 if (
                     dragScrollMouseButton != null &&
                     scrollValue.thumbGrabOffset == null &&
-                    MouseCompat.isButtonDown(dragScrollMouseButton) &&
+                    dragScrollMouseButton.isKeyHeld() &&
                     consumeMouseMoveEvent()
                 ) {
                     scroll += MouseCompat.getEventDY() * velocity
@@ -85,18 +86,18 @@ abstract class ScrollInput(
             }
 
             fun updateThumbDrag(localMouseY: Int?, overTrack: Boolean, thumbY: Int, thumbHeight: Int, trackHeight: Int) {
-                val held = LEFT_MOUSE.isKeyHeld()
+                val held = InputKeys.MOUSE_BUTTON_LEFT.isKeyHeld()
                 val pressed = held && !scrollValue.wasLeftMouseHeld
                 scrollValue.wasLeftMouseHeld = held
                 if (!held) {
-                    if (scrollValue.thumbGrabOffset != null) LEFT_MOUSE.isKeyClicked()
+                    if (scrollValue.thumbGrabOffset != null) InputKeys.MOUSE_BUTTON_LEFT.isKeyClicked()
                     scrollValue.thumbGrabOffset = null
                     return
                 }
                 val mouseY = localMouseY ?: return
                 val grabOffset = scrollValue.thumbGrabOffset ?: run {
                     if (!overTrack || !pressed) return
-                    LEFT_MOUSE.isKeyClicked()
+                    InputKeys.MOUSE_BUTTON_LEFT.isKeyClicked()
                     (mouseY - thumbY).takeIf { it in 0 until thumbHeight } ?: (thumbHeight / 2)
                 }
                 scrollValue.thumbGrabOffset = grabOffset
