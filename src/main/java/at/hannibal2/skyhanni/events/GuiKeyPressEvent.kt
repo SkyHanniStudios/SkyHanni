@@ -19,13 +19,15 @@ import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
  * Cancelling it stops the screen from handling the input.
  *
  * @param guiContainer The container screen that received the input.
+ * @param hoveredStack The hovered ItemStack if provided directly externally.
  */
 @PrimaryFunction("onGuiKeyPress")
 sealed class GuiKeyPressEvent(
     val guiContainer: SkyHanniGuiContainer,
+    private val hoveredStack: SafeItemStack? = null,
 ) : CancellableSkyHanniEvent() {
     val stackUnderCursor: SafeItemStack? by lazy {
-        InventoryCompat.stackUnderCursor()
+        hoveredStack ?: InventoryCompat.stackUnderCursor()
     }
 
     /**
@@ -38,7 +40,8 @@ sealed class GuiKeyPressEvent(
     @PrimaryFunction("onGuiKeyboardKeyPress")
     class GuiKeyboardKeyPressEvent(
         guiContainer: SkyHanniGuiContainer,
-    ) : GuiKeyPressEvent(guiContainer)
+        hoveredStack: SafeItemStack? = null,
+    ) : GuiKeyPressEvent(guiContainer, hoveredStack)
 
     /**
      * Fired when a mouse button is pressed or clicked while a container screen is open.
@@ -50,5 +53,6 @@ sealed class GuiKeyPressEvent(
     @PrimaryFunction("onGuiMouseButtonPress")
     class GuiMouseButtonPressEvent(
         guiContainer: SkyHanniGuiContainer,
-    ) : GuiKeyPressEvent(guiContainer)
+        hoveredStack: SafeItemStack? = null,
+    ) : GuiKeyPressEvent(guiContainer, hoveredStack)
 }
