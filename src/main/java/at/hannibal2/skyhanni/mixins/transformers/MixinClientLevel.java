@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent;
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent;
 import at.hannibal2.skyhanni.features.misc.ParticleHider;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
