@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getFilletValue
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.features.skillprogress.SkillType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemCategory
@@ -74,31 +75,29 @@ object FishingApi {
         }
     }
 
-    /**
-     * REGEX-TEST: BRONZE_HUNTER_HELMET
-     * REGEX-TEST: SILVER_HUNTER_CHESTPLATE
-     * REGEX-TEST: GOLD_HUNTER_LEGGINGS
-     * REGEX-TEST: DIAMOND_HUNTER_BOOTS
-     */
+    @RegexTest(
+        "BRONZE_HUNTER_HELMET",
+        "SILVER_HUNTER_CHESTPLATE",
+        "GOLD_HUNTER_LEGGINGS",
+        "DIAMOND_HUNTER_BOOTS",
+    )
     private val trophyArmorNames by RepoPattern.pattern(
         "fishing.trophyfishing.armor",
         "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)_HUNTER_(?:HELMET|CHESTPLATE|LEGGINGS|BOOTS)",
     )
 
-    /**
-     * REGEX-TEST: EMBER_HELMET
-     * REGEX-TEST: EMBER_CHESTPLATE
-     * REGEX-TEST: EMBER_LEGGINGS
-     * REGEX-TEST: EMBER_BOOTS
-     */
+    @RegexTest(
+        "EMBER_HELMET",
+        "EMBER_CHESTPLATE",
+        "EMBER_LEGGINGS",
+        "EMBER_BOOTS",
+    )
     private val emberArmorNames by RepoPattern.pattern(
         "fishing.trophyfishing.emberarmor",
         "EMBER_(?:HELMET|CHESTPLATE|LEGGINGS|BOOTS)",
     )
 
-    /**
-     * REGEX-TEST: Bait Remaining: 49
-     */
+    @RegexTest("Bait Remaining: 49")
     private val baitRemainingPattern by RepoPattern.pattern(
         "fishing.bait.inventory",
         "Bait Remaining: (?<amount>[\\d,]+)",

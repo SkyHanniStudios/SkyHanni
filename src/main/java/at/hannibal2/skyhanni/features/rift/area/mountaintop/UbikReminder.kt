@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AutoUpdatingItemStack
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -38,21 +39,19 @@ object UbikReminder {
 
     private val storage get() = ProfileStorageData.profileSpecific?.rift
 
-    /**
-     * REGEX-TEST: Split or Steal
-     */
+    @RegexTest("Split or Steal")
     private val inventoryPattern by patternGroup.pattern(
         "inventory",
         "Split or Steal",
     )
 
-    /**
-     * REGEX-TEST: SPLIT! You need to wait 1h 23m 45s before you can play again.
-     * REGEX-TEST: SPLIT! You need to wait 1h 23m before you can play again.
-     * REGEX-TEST: SPLIT! You need to wait 12m 34s before you can play again.
-     * REGEX-TEST: SPLIT! You need to wait 12m before you can play again.
-     * REGEX-TEST: SPLIT! You need to wait 12s before you can play again.
-     */
+    @RegexTest(
+        "SPLIT! You need to wait 1h 23m 45s before you can play again.",
+        "SPLIT! You need to wait 1h 23m before you can play again.",
+        "SPLIT! You need to wait 12m 34s before you can play again.",
+        "SPLIT! You need to wait 12m before you can play again.",
+        "SPLIT! You need to wait 12s before you can play again.",
+    )
     private val cooldownPattern by patternGroup.pattern(
         "cooldown",
         "SPLIT! You need to wait (?<duration>.+) before you can play again\\.",

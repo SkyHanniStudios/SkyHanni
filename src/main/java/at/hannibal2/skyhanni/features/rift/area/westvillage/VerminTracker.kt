@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -35,34 +36,28 @@ object VerminTracker {
 
     private val patternGroup = RepoPattern.group("rift.area.westvillage.vermintracker")
 
-    /**
-     * REGEX-TEST: §eYou vacuumed a §r§aSilverfish§r§e!
-     */
+    @RegexTest("§eYou vacuumed a §r§aSilverfish§r§e!")
     private val silverfishPattern by patternGroup.pattern(
         "silverfish",
         ".*§eYou vacuumed a §.*Silverfish.*",
     )
 
-    /**
-     * REGEX-TEST: §eYou vacuumed a §r§aSpider§r§e!
-     */
+    @RegexTest("§eYou vacuumed a §r§aSpider§r§e!")
     private val spiderPattern by patternGroup.pattern(
         "spider",
         ".*§eYou vacuumed a §.*Spider.*",
     )
 
-    /**
-     * REGEX-TEST: §eYou vacuumed a §r§aFly§r§e!
-     */
+    @RegexTest("§eYou vacuumed a §r§aFly§r§e!")
     private val flyPattern by patternGroup.pattern(
         "fly",
         ".*§eYou vacuumed a §.*Fly.*",
     )
 
-    /**
-     * REGEX-TEST: Vermin Bin: 27 Silverfishes
-     * REGEX-TEST: Vermin Bin: 19 Flies
-     */
+    @RegexTest(
+        "Vermin Bin: 27 Silverfishes",
+        "Vermin Bin: 19 Flies",
+    )
     private val verminBinPattern by patternGroup.pattern(
         "binline-nocolor",
         "Vermin Bin: (?<count>\\d+) (?<vermin>\\w+)",

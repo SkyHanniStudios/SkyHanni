@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboard
 import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardConfigElement
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -62,42 +63,34 @@ object MaxwellApi {
 
     private val patternGroup = RepoPattern.group("data.maxwell")
 
-    /**
-     * REGEX-TEST: §eYou selected the §aSighted §epower for your §aAccessory Bag§e!
-     */
+    @RegexTest("§eYou selected the §aSighted §epower for your §aAccessory Bag§e!")
     private val chatPowerPattern by patternGroup.pattern(
         "chat.power",
         "§eYou selected the §a(?<power>.*) §e(?:power )?for your §aAccessory Bag§e!",
     )
 
-    /**
-     * REGEX-TEST: §eYour selected power was set to §r§aSighted§r§e!
-     */
+    @RegexTest("§eYour selected power was set to §r§aSighted§r§e!")
     private val chatPowerUnlockedPattern by patternGroup.pattern(
         "chat.power.unlocked",
         "§eYour selected power was set to (?:§r)*§a(?<power>.*)(?:§r)*§e!",
     )
 
-    /**
-     * REGEX-TEST: §7Selected Power: §aSighted
-     */
+    @RegexTest("§7Selected Power: §aSighted")
     private val inventoryPowerPattern by patternGroup.pattern(
         "inventory.power",
         "§7Selected Power: §a(?<power>.*)",
     )
 
-    /**
-     * REGEX-TEST: §7Accessory Power: §6419
-     */
+    @RegexTest("§7Accessory Power: §6419")
     private val inventoryMPPattern by patternGroup.pattern(
         "inventory.magicalpower",
         "§7Accessory Power: §6(?<mp>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: (1/2) Accessory Bag Thaumaturgy
-     * REGEX-TEST: Accessory Bag Thaumaturgy
-     */
+    @RegexTest(
+        "(1/2) Accessory Bag Thaumaturgy",
+        "Accessory Bag Thaumaturgy",
+    )
     private val thaumaturgyGuiPattern by patternGroup.pattern(
         "gui.thaumaturgy",
         "(?:\\(\\d/\\d\\) )?Accessory Bag Thaumaturgy",
@@ -111,9 +104,7 @@ object MaxwellApi {
         "§(?<color>.)\\+(?<amount>[^ ]+)(?<icon>.) (?<name>.+)",
     )
 
-    /**
-     * REGEX-TEST: §7Total: §6419 Accessory Power
-     */
+    @RegexTest("§7Total: §6419 Accessory Power")
     private val thaumaturgyMagicalPowerPattern by patternGroup.pattern(
         "gui.thaumaturgy.magicalpower",
         "§7Total: §6(?<mp>[\\d.,]+) Accessory Power",
@@ -123,10 +114,10 @@ object MaxwellApi {
         "Stats Tuning",
     )
 
-    /**
-     * REGEX-TEST: §7You have: §b1,347 §7+ §b6 ✎
-     * REGEX-TEST: §7You have: §a812 §7+ §a3 ❈
-     */
+    @RegexTest(
+        "§7You have: §b1,347 §7+ §b6 ✎",
+        "§7You have: §a812 §7+ §a3 ❈",
+    )
     private val statsTuningDataPattern by patternGroup.pattern(
         "thaumaturgy.statstuning",
         "§7You have: .+ §7\\+ §(?<color>.)(?<amount>[^ ]+) (?<icon>.)",
@@ -148,32 +139,28 @@ object MaxwellApi {
         "(?:§.)*Visit Maxwell in the Hub to learn",
     )
 
-    /**
-     * REGEX-TEST: §aAccessory Bag
-     */
+    @RegexTest("§aAccessory Bag")
     private val accessoryBagStack by patternGroup.pattern(
         "stack.accessorybag",
         "§.Accessory Bag",
     )
 
-    /**
-     * REGEX-TEST: §7§c§cRequires §aRedstone Collection II§c.
-     */
+    @RegexTest("§7§c§cRequires §aRedstone Collection II§c.")
     private val redstoneCollectionRequirementPattern by patternGroup.pattern(
         "collection.redstone.requirement",
         "(?:§.)*Requires (?:§.)*Redstone Collection I+(?:§.)*\\.",
     )
 
-    /**
-     * REGEX-TEST: ❤ Health
-     * REGEX-TEST: ❈ Defense
-     * REGEX-TEST: ✦ Speed
-     * REGEX-TEST: ❁ Strength
-     * REGEX-TEST: ☠ Crit Damage
-     * REGEX-TEST: ☣ Crit Chance
-     * REGEX-TEST: ⚔ Attack Speed
-     * REGEX-TEST: ✎ Intelligence
-     */
+    @RegexTest(
+        "❤ Health",
+        "❈ Defense",
+        "✦ Speed",
+        "❁ Strength",
+        "☠ Crit Damage",
+        "☣ Crit Chance",
+        "⚔ Attack Speed",
+        "✎ Intelligence",
+    )
     private val tuningNamePattern by patternGroup.pattern(
         "tuning.name",
         ". (?<name>.+)",

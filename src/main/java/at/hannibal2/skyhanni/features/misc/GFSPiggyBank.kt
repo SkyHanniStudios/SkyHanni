@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.GetFromSackApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack.Companion.makePrimitiveStack
@@ -18,17 +19,13 @@ object GFSPiggyBank {
 
     private val patternGroup = RepoPattern.group("misc.piggybank")
 
-    /**
-     * REGEX-TEST: §cYou died and your piggy bank cracked!
-     */
+    @RegexTest("§cYou died and your piggy bank cracked!")
     private val crackedPattern by patternGroup.pattern(
         "cracked",
         "§cYou died and your piggy bank cracked!",
     )
 
-    /**
-     * REGEX-TEST: §cYou died, lost 50,000 coins and your piggy bank broke!
-     */
+    @RegexTest("§cYou died, lost 50,000 coins and your piggy bank broke!")
     private val brokePattern by patternGroup.pattern(
         "broke",
         "§cYou died, lost [\\d.,]* coins and your piggy bank broke!",

@@ -25,6 +25,7 @@ import at.hannibal2.skyhanni.features.skillprogress.SkillUtil.calculateSkillLeve
 import at.hannibal2.skyhanni.features.skillprogress.SkillUtil.getLevelExact
 import at.hannibal2.skyhanni.features.skillprogress.SkillUtil.getSkillInfo
 import at.hannibal2.skyhanni.features.skillprogress.SkillUtil.xpRequiredForLevel
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -56,94 +57,80 @@ import kotlin.time.Duration.Companion.seconds
 object SkillApi {
     private val patternGroup = RepoPattern.group("api.skilldisplay")
 
-    /**
-     * REGEX-TEST: +1.1 Mining (48.39%)
-     */
+    @RegexTest("+1.1 Mining (48.39%)")
     private val skillPercentPattern by patternGroup.pattern(
         "skill.percent",
         "\\+(?<gained>[\\d.,]+) (?<skillName>.+) \\((?<progress>[\\d.,]+)%\\)",
     )
 
-    /**
-     * REGEX-TEST: +6.3 Foraging (24/750)
-     * REGEX-TEST: +207.2 Hunting (5,183,244/0)
-     */
+    @RegexTest(
+        "+6.3 Foraging (24/750)",
+        "+207.2 Hunting (5,183,244/0)",
+    )
     private val skillMultiplierPattern by patternGroup.pattern(
         "skill.multiplier",
         "\\+(?<gained>[\\d.,]+) (?<skillName>.+) \\((?<current>[\\d.,]+)\\/(?<needed>[\\d,.]+[kmb]?)\\)",
     )
 
-    /**
-     * REGEX-TEST: ☺ You claimed 2,500 Foraging XP from the Jerry Box!
-     */
+    @RegexTest("☺ You claimed 2,500 Foraging XP from the Jerry Box!")
     private val jerryBoxSkillXpPattern by patternGroup.pattern(
         "chat.jerry-box.skillxp",
         ".*You claimed (?<gained>[\\d,]+) (?<skillName>\\w+) XP from the Jerry Box!",
     )
 
-    /**
-     * REGEX-TEST: COMMON! +500 Combat XP gift with [VIP] sn0wfxll!
-     */
+    @RegexTest("COMMON! +500 Combat XP gift with [VIP] sn0wfxll!")
     private val giftSkillXpPattern by patternGroup.pattern(
         "chat.gift.skillxp",
         "(?:COMMON|RARE|SWEET|SANTA(?: TIER)?|PARTY(?: TIER)?)! \\+(?<gained>[\\d,]+) (?<skillName>[\\w ]+) XP gift with .*!?",
     )
 
-    /**
-     * REGEX-TEST: LILY-SPLOSION!
-     * REGEX-TEST: LILI-SPLOSION!
-     */
+    @RegexTest(
+        "LILY-SPLOSION!",
+        "LILI-SPLOSION!",
+    )
     private val lilySplosionStartPattern by patternGroup.pattern(
         "chat.lily-splosion.start",
         "LIL[YI]-SPLOSION!",
     )
 
-    /**
-     * REGEX-TEST: +120 Fishing Experience
-     */
+    @RegexTest("+120 Fishing Experience")
     private val lilySplosionSkillXpPattern by patternGroup.pattern(
         "chat.lily-splosion.skillxp",
         "\\+(?<gained>[\\d,]+) (?<skillName>\\w+) Experience",
     )
 
     // TODO find out whats going on here
-    /**
-     * WRAPPED-REGEX-TEST: " Farming 35: 12.4%"
-     */
+    @RegexTest(" Farming 35: 12.4%")
     private val skillTabPattern by patternGroup.pattern(
         "skill.tab.colorless",
         " (?<type>\\w+)(?: (?<level>\\d+))?: (?<progress>[0-9.]+)%",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " Farming 60: MAX"
-     * WRAPPED-REGEX-TEST: " Mining 60: MAX"
-     */
+    @RegexTest(
+        " Farming 60: MAX",
+        " Mining 60: MAX",
+    )
     private val maxSkillTabPattern by patternGroup.pattern(
         "skill.tab.max.colorless",
         " (?<type>\\w+) (?<level>\\d+): MAX",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " Mining 14: 22,922/75k"
-     * WRAPPED-REGEX-TEST: " Combat 49: 7,678/4M"
-     */
+    @RegexTest(
+        " Mining 14: 22,922/75k",
+        " Combat 49: 7,678/4M",
+    )
     private val skillTabNoPercentPattern by patternGroup.pattern(
         "skill.tab.nopercent.colorless",
         " (?<type>\\w+)(?: (?<level>\\d+))?: (?<current>[0-9,.]+)/(?<needed>[\\d,.]+[kMB]?+)",
     )
 
-    /**
-     * REGEX-TEST: Max Skill level reached!
-     */
+    @RegexTest("Max Skill level reached!")
     private val skillMaxLevelMenuPattern by patternGroup.pattern(
         "skill.menu.maxreached",
         "Max Skill level reached!"
     )
 
-    /**
-     * REGEX-TEST: Your Skills
-     */
+    @RegexTest("Your Skills")
     private val skillMenuNamePattern by patternGroup.pattern(
         "skill.menu.name",
         "Your Skills"

@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.bingo.BingoApi
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.allMatchesComponent
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
@@ -41,27 +42,25 @@ object HypixelData {
 
     private val patternGroup = RepoPattern.group("data.hypixeldata")
 
-    /**
-     * REGEX-TEST: [441] Throwpo ♲
-     */
+    @RegexTest("[441] Throwpo ♲")
     private val playerAmountOnIslandPattern by patternGroup.pattern(
         "playeramount.onisland-nocolor",
         "^\\[\\w+] .*",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " §a✌ §7(§a11§7/20)"
-     * WRAPPED-REGEX-TEST: " §a✌ §7(§e1/1§7)"
-     */
+    @RegexTest(
+        " §a✌ §7(§a11§7/20)",
+        " §a✌ §7(§e1/1§7)",
+    )
     private val scoreboardVisitingAmountPattern by patternGroup.pattern(
         "scoreboard.visiting.amount",
         "\\s+§.✌ §.\\(§.(?<currentamount>\\d+)(?:§.)?/(?<maxamount>\\d+)(?:§.)?\\)",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " §7⏣ §bVillage"
-     * WRAPPED-REGEX-TEST: " §5ф §dWizard Tower"
-     */
+    @RegexTest(
+        " §7⏣ §bVillage",
+        " §5ф §dWizard Tower",
+    )
     private val skyblockAreaPattern by patternGroup.pattern(
         "skyblock.area",
         "\\s*§\\d(?<symbol>.) §(?<color>.)(?<area>.*)",

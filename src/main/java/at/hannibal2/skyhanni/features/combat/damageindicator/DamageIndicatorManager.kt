@@ -26,6 +26,7 @@ import at.hannibal2.skyhanni.features.rift.area.colosseum.BacteApi.currentPhase
 import at.hannibal2.skyhanni.features.slayer.blaze.HellionShield
 import at.hannibal2.skyhanni.features.slayer.blaze.HellionShieldHelper.setHellionShield
 import at.hannibal2.skyhanni.features.slayer.spider.SlayerSpiderFeatures
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.test.command.CopyNearbyEntitiesCommand
@@ -88,20 +89,20 @@ object DamageIndicatorManager {
 
     private val patternGroup = RepoPattern.group("combat.damageindicator")
 
-    /**
-     * REGEX-TEST: 86761
-     * REGEX-TEST: ✧3470472✧
-     */
+    @RegexTest(
+        "86761",
+        "✧3470472✧",
+    )
     private val damagePattern by patternGroup.pattern(
         "damage",
         "[✧✯]?\\d+[⚔+✧❤♞☄✷ﬗ✯]*",
     )
 
-    /**
-     * REGEX-TEST: §8[§7Lv655§8] §5 §5Voidgloom Seraph IV §f§l94 Hits
-     * REGEX-TEST: §8[§7Lv655§8] §5 §5Voidgloom Seraph IV §c§l33 Hits
-     * REGEX-TEST: §c☠ §bVoidgloom Seraph IV §d§l1 Hit
-     */
+    @RegexTest(
+        "§8[§7Lv655§8] §5 §5Voidgloom Seraph IV §f§l94 Hits",
+        "§8[§7Lv655§8] §5 §5Voidgloom Seraph IV §c§l33 Hits",
+        "§c☠ §bVoidgloom Seraph IV §d§l1 Hit",
+    )
     private val enderSlayerHitsNumberPattern by patternGroup.pattern(
         "enderslayer.hits",
         ".* §.§l(?<hits>\\d+) Hits?",

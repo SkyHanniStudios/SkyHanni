@@ -22,6 +22,7 @@ import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.mining.MineshaftPityDisplay.PityBlock.Companion.getPity
 import at.hannibal2.skyhanni.features.mining.MineshaftPityDisplay.PityBlock.Companion.getPityBlock
 import at.hannibal2.skyhanni.features.mining.OreType.Companion.getOreType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -101,9 +102,7 @@ object MineshaftPityDisplay {
 
     private val patternGroup = RepoPattern.group("mineshaft.pity")
 
-    /**
-     * WRAPPED-REGEX-TEST: " Glacite Mineshafts: 124/2,000"
-     */
+    @RegexTest(" Glacite Mineshafts: 124/2,000")
     private val tabPityPattern by patternGroup.pattern(
         "tablist",
         " Glacite Mineshafts: (?<pity>[\\d,]+)/2,000",

@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.Calculator
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -50,26 +51,22 @@ object TheGreatSpook {
 
     private val patternGroup = RepoPattern.group("event.greatspook")
 
-    /**
-     * REGEX-TEST: QUICK MATHS! Solve: (10*2)+12*5
-     * REGEX-TEST: QUICK MATHS! Solve: 12x11
-     */
+    @RegexTest(
+        "QUICK MATHS! Solve: (10*2)+12*5",
+        "QUICK MATHS! Solve: 12x11",
+    )
     private val mathFearMessagePattern by patternGroup.pattern(
         "chat.math.colorless",
         "QUICK MATHS! Solve: (?<math>.*)",
     )
 
-    /**
-     * REGEX-TEST: [FEAR] Public Speaking Demon: Speak PlasticEating!
-     */
+    @RegexTest("[FEAR] Public Speaking Demon: Speak PlasticEating!")
     private val speakingFearMessagePattern by patternGroup.pattern(
         "chat.speaking.colorless",
         "\\[FEAR] Public Speaking Demon: (?:Speak|Say something interesting) (?<name>.*)!",
     )
 
-    /**
-     * REGEX-TEST: FEAR. A Primal Fear has been summoned!
-     */
+    @RegexTest("FEAR. A Primal Fear has been summoned!")
     private val primalFearSpawnPattern by patternGroup.pattern(
         "mob.spawn.colorless",
         "FEAR\\. A Primal Fear has been summoned!",

@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatchers
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -14,14 +15,14 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object XPInInventories {
     private val config get() = SkyHanniMod.feature.misc
 
-    /**
-     * REGEX-TEST: 0 Exp Levels
-     * REGEX-TEST: 10 XP Levels
-     * REGEX-TEST: Starting cost: 350 XP Levels
-     */
+    @RegexTest(
+        "0 Exp Levels",
+        "10 XP Levels",
+        "Starting cost: 350 XP Levels",
+    )
     private val xpLevelsPattern by RepoPattern.list(
         "misc.xp-in-inventory.exp-levels.new",
-        "(?<xp>\\d+) (Exp|XP) Levels",
+        "(?<xp>\\d+) (?:Exp|XP) Levels",
         "Starting cost: (?<xp>\\d+) XP Levels",
     )
 

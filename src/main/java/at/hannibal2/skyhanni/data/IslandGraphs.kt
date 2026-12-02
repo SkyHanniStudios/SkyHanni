@@ -22,6 +22,7 @@ import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaBackend
 import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaFeatures
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigateAllApi
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -161,11 +162,11 @@ object IslandGraphs {
 
     private val patternGroup = RepoPattern.group("data.island.navigation")
 
-    /**
-     * REGEX-TEST: Dwarven Base Camp
-     * REGEX-FAIL: Forge
-     * REGEX-TEST: Fossil Research Center
-     */
+    @RegexTest(
+        "Dwarven Base Camp",
+        "Fossil Research Center",
+        fails = ["Forge"],
+    )
     private val glaciteTunnelsPattern by patternGroup.pattern(
         "glacitetunnels",
         "Glacite Tunnels|Dwarven Base Camp|Great Glacite Lake|Fossil Research Center",

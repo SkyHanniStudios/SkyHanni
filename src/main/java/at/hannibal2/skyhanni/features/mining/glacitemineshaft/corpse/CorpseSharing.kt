@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.PartyApi
 import at.hannibal2.skyhanni.data.hypixel.chat.event.PartyChatEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.PlayerAllChatEvent
 import at.hannibal2.skyhanni.features.mining.glacitemineshaft.MineshaftWaypointManager
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
@@ -19,11 +20,11 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 @SkyHanniModule
 object CorpseSharing {
 
-    /**
-     * REGEX-TEST: x: -164, y: 8, z: -154 | (Lapis Corpse)
-     * REGEX-TEST: x: 141, y: 14, z: -131
-     * REGEX-TEST: x: -9, y: 135, z: 20 | (Tungsten Corpse)
-     */
+    @RegexTest(
+        "x: -164, y: 8, z: -154 | (Lapis Corpse)",
+        "x: 141, y: 14, z: -131",
+        "x: -9, y: 135, z: 20 | (Tungsten Corpse)",
+    )
     private val mineshaftCoordsPattern by RepoPattern.pattern(
         "mineshaft.corpse.coords",
         "x: (?<x>-?\\d+), y: (?<y>-?\\d+), z: (?<z>-?\\d+)(?:.+)?",

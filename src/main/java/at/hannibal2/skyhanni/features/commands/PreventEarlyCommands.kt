@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -30,9 +31,7 @@ object PreventEarlyCommands {
     private var worldChanged: SimpleTimeMark = SimpleTimeMark.farPast()
     private var lastCommand: String? = null
 
-    /**
-     * REGEX-TEST: §cYou may only use this command after 4s on the server!
-     */
+    @RegexTest("§cYou may only use this command after 4s on the server!")
     private val cooldownPattern by RepoPattern.pattern(
         "commands.cooldown",
         "§cYou may only use this command after (?<cooldown>\\d+)s on the server!",

@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -25,10 +26,10 @@ object BonusPestChanceDisplay {
 
     private val patternGroup = RepoPattern.group("garden.bonuspestchance")
 
-    /**
-     * WRAPPED-REGEX-TEST: " Bonus Pest Chance: 70"
-     * WRAPPED-REGEX-TEST: " Bonus Pest Chance: 100"
-     */
+    @RegexTest(
+        " Bonus Pest Chance: 70",
+        " Bonus Pest Chance: 100",
+    )
     private val bonusPestChancePattern by patternGroup.pattern(
         "widget-no-color",
         "\\s+Bonus Pest Chance: ${SkyblockStat.BONUS_PEST_CHANCE.hypixelIcon}(?<amount>[\\d,.]+)",

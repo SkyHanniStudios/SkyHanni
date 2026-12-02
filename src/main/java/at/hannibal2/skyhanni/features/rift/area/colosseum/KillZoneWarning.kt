@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.title.TitleManager.TitleAddType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -25,12 +26,12 @@ object KillZoneWarning {
 
     private val patternGroup = RepoPattern.group("rift.colosseum.bacte")
 
-    /**
-     * REGEX-TEST: §a⚠ §r§cGet back in the arena or you will DIE! §r§a⚠
-     * REGEX-TEST: §a⚠ §r§cGet back in the arena or you will DIE!!! §r§a⚠
-     * REGEX-TEST: §a⚠ §r§cGet back in the arena or you will DIE!!!!!! §r§a⚠
-     * REGEX-TEST: §a⚠ §r§cGet back in the arena or you will DIE!!!!!!!!!!!! §r§a⚠
-     */
+    @RegexTest(
+        "§a⚠ §r§cGet back in the arena or you will DIE! §r§a⚠",
+        "§a⚠ §r§cGet back in the arena or you will DIE!!! §r§a⚠",
+        "§a⚠ §r§cGet back in the arena or you will DIE!!!!!! §r§a⚠",
+        "§a⚠ §r§cGet back in the arena or you will DIE!!!!!!!!!!!! §r§a⚠",
+    )
     private val killZonePattern by patternGroup.pattern(
         "chat.kill-zone",
         "§a⚠ §r§cGet back in the arena or you will DIE(?<exclamation>!+) §r§a⚠"

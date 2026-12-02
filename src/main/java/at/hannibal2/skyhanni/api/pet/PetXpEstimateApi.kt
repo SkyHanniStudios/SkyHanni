@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
 import at.hannibal2.skyhanni.features.skillprogress.SkillType
 import at.hannibal2.skyhanni.features.skillprogress.SkillUtil.getSkillInfo
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -40,17 +41,13 @@ object PetXpEstimateApi {
 
     private val patternGroup = RepoPattern.group("misc.pet.xp-estimator")
 
-    /**
-     * REGEX-TEST: Your Squid leveled up to level 19!
-     */
+    @RegexTest("Your Squid leveled up to level 19!")
     private val petLevelUpPattern by patternGroup.pattern(
         "chat.level-up.clean",
         "Your (?<pet>.+) leveled up to level (?<level>\\d+)!",
     )
 
-    /**
-     * REGEX-TEST: Pet Exp Boost: +0.5%
-     */
+    @RegexTest("Pet Exp Boost: +0.5%")
     private val beastmasterPetXpPattern by patternGroup.pattern(
         "inventory.beastmaster.petxp",
         "Pet Exp Boost: \\+(?<amount>[\\d.]+)%",

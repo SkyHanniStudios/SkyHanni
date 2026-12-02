@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -58,17 +59,13 @@ object CarnivalZombieShootout {
 
     private val patternGroup = RepoPattern.group("event.carnival")
 
-    /**
-     * REGEX-TEST: [NPC] Carnival Cowboy: Good luck, pal!
-     */
+    @RegexTest("[NPC] Carnival Cowboy: Good luck, pal!")
     private val startPattern by patternGroup.pattern(
         "shootout.start",
         "\\[NPC] Carnival Cowboy: Good luck, pal!",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "                             Zombie Shootout"
-     */
+    @RegexTest("                             Zombie Shootout")
     private val endPattern by patternGroup.pattern(
         "shootout.end",
         " {29}Zombie Shootout",

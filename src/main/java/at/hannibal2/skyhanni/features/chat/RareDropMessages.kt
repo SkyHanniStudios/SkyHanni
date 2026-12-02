@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat.MAGIC_FIND
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.misc.UserLuckBreakdown
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ChatUtils.chatMessage
@@ -41,66 +42,60 @@ object RareDropMessages {
     private val repoGroup = RepoPattern.group("raredrop")
     private val petGroup = repoGroup.group("pet")
 
-    /**
-     * REGEX-TEST: §6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168% §r§b✯ Magic Find§r§b)
-     * REGEX-TEST: §6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168 §r§b✯ Magic Find§r§b)
-     * REGEX-TEST: §6§lPET DROP! §r§5Slug §6(§6+1300☘)
-     * REGEX-TEST: §6§lPET DROP! §r§6Rat
-     */
+    @RegexTest(
+        "§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168% §r§b✯ Magic Find§r§b)",
+        "§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168 §r§b✯ Magic Find§r§b)",
+        "§6§lPET DROP! §r§5Slug §6(§6+1300☘)",
+        "§6§lPET DROP! §r§6Rat",
+    )
     private val petDroppedPattern by petGroup.pattern(
         "droppedmessage",
         "(?<start>(?:§.)*PET DROP! )(?:§.)*§(?<rarityColor>.)(?<petName>[^§(.]+)(?<end>(?: .*)?)",
     )
 
-    /**
-     * REGEX-TEST: §6 §r§6§lGREAT CATCH! §r§fYou caught a §r§7[Lvl 1] §r§aSquid§r§f!
-     */
+    @RegexTest("§6 §r§6§lGREAT CATCH! §r§fYou caught a §r§7[Lvl 1] §r§aSquid§r§f!")
     @Suppress("MaxLineLength")
     private val petFishedPattern by petGroup.pattern(
         "fishedmessage",
         "(?<start>(?:§.)*${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?:§.)*(?:GOOD|GREAT|OUTSTANDING) CATCH! (?:§.)*You caught a (?:§.)*\\[Lvl 1] )(?:§.)*§(?<rarityColor>.)(?<petName>[^§(.]+)(?<end>.*)",
     )
 
-    /**
-     * REGEX-TEST: §aYou claimed a §5Tarantula Pet§a! §r§aYou can manage your Pets in the §r§fPets Menu§r§a in your §r§fSkyBlock Menu§r§a.
-     */
+    @RegexTest("§aYou claimed a §5Tarantula Pet§a! §r§aYou can manage your Pets in the §r§fPets Menu§r§a in your §r§fSkyBlock Menu§r§a.")
     private val petClaimedPattern by petGroup.pattern(
         "claimedmessage",
         "(?<start>(?:§.)*You claimed a )(?:§.)*§(?<rarityColor>.)(?<petName>[^§(.]+)(?<end>.*You can manage your Pets.*)",
     )
 
-    /**
-     * REGEX-TEST: §b[MVP§r§c+§r§b] Empa_§r§f §r§ehas obtained §r§a§r§7[Lvl 1] §r§6Bal§r§e!
-     */
+    @RegexTest("§b[MVP§r§c+§r§b] Empa_§r§f §r§ehas obtained §r§a§r§7[Lvl 1] §r§6Bal§r§e!")
     private val petObtainedPattern by petGroup.pattern(
         "obtainedmessage",
         "(?<start>.*has obtained (?:§.)*\\[Lvl 1] )(?:§.)*§(?<rarityColor>.)(?<petName>[^§(.]+)(?<end>.*)",
     )
 
-    /**
-     * REGEX-TEST: SMITE;6
-     * REGEX-TEST: ENDER_SLAYER;7
-     * REGEX-TEST: ULTIMATE_REITERATE;1
-     */
+    @RegexTest(
+        "SMITE;6",
+        "ENDER_SLAYER;7",
+        "ULTIMATE_REITERATE;1",
+    )
     private val slayerBookIDPattern by repoGroup.pattern(
         "slayerbook",
         "SMITE;[67]|ENDER_SLAYER;[67]|MANA_STEAL;1|SMARTY_PANTS;1|BANE_OF_ARTHROPODS;6|CRITICAL;6|FIRE_ASPECT;3|ULTIMATE_REITERATE;1",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] Oringo§f: §b✆ §f§r§8• §fBlue Whale Pet
-     * REGEX-TEST: §e[NPC] Oringo§f: §b✆ §f§r§8• §5Giraffe Pet
-     */
+    @RegexTest(
+        "§e[NPC] Oringo§f: §b✆ §f§r§8• §fBlue Whale Pet",
+        "§e[NPC] Oringo§f: §b✆ §f§r§8• §5Giraffe Pet",
+    )
     private val oringoPattern by petGroup.pattern(
         "oringomessage",
         "(?<start>§e\\[NPC] Oringo§f: §b✆ §f§r§8• )§(?<rarityColor>.)(?<petName>[^§(.]+)(?<end> Pet)",
     )
 
-    /**
-     * REGEX-TEST: RARE DROP! Enchanted Book
-     * REGEX-TEST: RARE DROP! Enchanted Book (+208% ✯ Magic Find)
-     * REGEX-TEST: RARE DROP! Enchanted Book (+208 ✯ Magic Find)
-     */
+    @RegexTest(
+        "RARE DROP! Enchanted Book",
+        "RARE DROP! Enchanted Book (+208% ✯ Magic Find)",
+        "RARE DROP! Enchanted Book (+208 ✯ Magic Find)",
+    )
     private val enchantedBookPattern by repoGroup.pattern(
         "enchantedbook.colorless",
         "RARE DROP! Enchanted Book(?: \\(\\+\\d+%? ${MAGIC_FIND.hypixelIcon} Magic Find\\))?.*",

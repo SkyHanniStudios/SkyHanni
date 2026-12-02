@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.slayer.SlayerProgressChangeEvent
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.misc.effects.NonGodPotEffectDisplay
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -46,25 +47,19 @@ object RemainingSlayerKills {
 
     private val patternGroup = RepoPattern.group("slayer.remaining-kills")
 
-    /**
-     * REGEX-TEST: (120/500) Atomic Slayer
-     */
+    @RegexTest("(120/500) Atomic Slayer")
     private val progressPattern by patternGroup.pattern(
         "progress",
         "\\((?<current>[\\d,.]+[kmb]?)\\/(?<max>[\\d,.]+[kmb]?)\\) .*",
     )
 
-    /**
-     * REGEX-TEST: Your Kill Combo has expired! You reached a 3 Kill Combo!
-     */
+    @RegexTest("Your Kill Combo has expired! You reached a 3 Kill Combo!")
     private val comboExpiredPattern by patternGroup.pattern(
         "combo.expired",
         "Your Kill Combo has expired! You reached a .* Kill Combo!",
     )
 
-    /**
-     * REGEX-TEST: +20 Kill Combo +15☯ Combat Wisdom
-     */
+    @RegexTest("+20 Kill Combo +15☯ Combat Wisdom")
     private val killCombatWisdomPattern by patternGroup.pattern(
         "kill-combat-wisdom",
         "\\+\\d+ Kill Combo \\+(?<wisdom>\\d+)☯ Combat Wisdom",

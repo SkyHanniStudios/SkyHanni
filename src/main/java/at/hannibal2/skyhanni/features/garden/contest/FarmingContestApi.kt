@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.garden.farming.FarmingContestEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -30,43 +31,35 @@ object FarmingContestApi {
 
     private val patternGroup = RepoPattern.group("garden.farming.contest")
 
-    /**
-     * REGEX-TEST: Spring 31st, Year 494
-     */
+    @RegexTest("Spring 31st, Year 494")
     private val timePattern by patternGroup.pattern(
         "time.colorless",
         "(?<month>.*) (?<day>.*)(?:rd|st|nd|th), Year (?<year>.*)",
     )
 
-    /**
-     * REGEX-TEST: Carrot Contest
-     */
+    @RegexTest("Carrot Contest")
     private val cropPattern by patternGroup.pattern(
         "crop.colorless",
         "(?<crop>.*) Contest",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " ○ Cocoa Beans 15m14s"
-     */
+    @RegexTest(" ○ Cocoa Beans 15m14s")
     private val sidebarCropPattern by patternGroup.pattern(
         "sidebarcrop.colorless",
         "\\s*(?:○|${SkyblockStat.FARMING_FORTUNE.hypixelIcon}) (?<crop>.*) .*",
     )
 
-    /**
-     * REGEX-TEST: Claim multiple farming contest
-     */
+    @RegexTest("Claim multiple farming contest")
     private val bulkClaimFarmingPattern by patternGroup.pattern(
         "bulkclaim.colorless",
         "Claim multiple farming contest",
     )
 
-    /**
-     * REGEX-TEST: (1/2) Your Contests
-     * REGEX-TEST: (2/2) Your Contests
-     * REGEX-TEST: Your Contests
-     */
+    @RegexTest(
+        "(1/2) Your Contests",
+        "(2/2) Your Contests",
+        "Your Contests",
+    )
     val yourContestsPattern by patternGroup.pattern(
         "yourcontests",
         "(?:\\(\\d+/\\d+\\) )?Your Contests",

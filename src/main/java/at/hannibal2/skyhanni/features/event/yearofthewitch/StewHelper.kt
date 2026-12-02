@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacks
 import at.hannibal2.skyhanni.events.GuiContainerEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -37,17 +38,13 @@ import net.minecraft.world.item.Items
 object StewHelper {
     private val patternGroup = RepoPattern.group("event.year-of-the-witch")
 
-    /**
-     * REGEX-TEST: Warmed Flakes x64
-     */
+    @RegexTest("Warmed Flakes x64")
     private val stewItemNamePattern by patternGroup.pattern(
         "stew-item",
         "(?<item>.*) x(?<amount>\\d+)",
     )
 
-    /**
-     * REGEX-TEST: Witches Stew
-     */
+    @RegexTest("Witches Stew")
     private val stewInventoryPattern by patternGroup.pattern(
         "stew-inventory",
         "Witches Stew",

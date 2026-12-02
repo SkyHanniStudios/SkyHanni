@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.diana.BurrowDugEvent
 import at.hannibal2.skyhanni.events.diana.BurrowGuessEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.BlockUtils.isInLoadedChunk
@@ -78,33 +79,33 @@ object GriffinBurrowHelper {
 
     private val patternGroup = RepoPattern.group("event.diana.mythological.burrows")
 
-    /**
-     * REGEX-TEST: §eYou finished the Griffin burrow chain! §r§7(8/8)
-     * REGEX-TEST: §eYou dug out a Griffin Burrow! §r§7(4/8)
-     */
+    @RegexTest(
+        "§eYou finished the Griffin burrow chain! §r§7(8/8)",
+        "§eYou dug out a Griffin Burrow! §r§7(4/8)",
+    )
     private val burrowDugPattern by patternGroup.pattern(
         "burrow-dug-capture",
         "§eYou (?<type>finished the Griffin burrow chain!|dug out a Griffin Burrow!) §r§7\\((?<current>\\d+)/(?<max>\\d+)\\)",
     )
 
-    /**
-     * REGEX-TEST: §c§lUh oh! §r§eYou dug out a §r§2Gaia Construct§r§e!
-     * REGEX-TEST: §c§lOi! §r§eYou dug out a §r§2Minos Inquisitor§r§e!
-     * REGEX-TEST: §c§lOi! §r§eYou dug out §r§2Siamese Lynxes§r§e!
-     * REGEX-TEST: §c§lWoah! §r§eYou dug out a §r§2Cretan Bull§r§e!
-     * REGEX-TEST: §c§lDanger! §r§eYou dug out a §r§2Cretan Bull§r§e!
-     */
+    @RegexTest(
+        "§c§lUh oh! §r§eYou dug out a §r§2Gaia Construct§r§e!",
+        "§c§lOi! §r§eYou dug out a §r§2Minos Inquisitor§r§e!",
+        "§c§lOi! §r§eYou dug out §r§2Siamese Lynxes§r§e!",
+        "§c§lWoah! §r§eYou dug out a §r§2Cretan Bull§r§e!",
+        "§c§lDanger! §r§eYou dug out a §r§2Cretan Bull§r§e!",
+    )
     val genericMythologicalSpawnPattern by patternGroup.pattern(
         "generic-spawn",
         "§c§l(?:Oh|Uh oh|Yikes|Oi|Good Grief|Danger|Woah)! §r§eYou dug out (?:a )?(?:§[a-f0-9r])*(?<creatureType>[\\w\\s]+)§r§e!",
     )
 
-    /**
-     * REGEX-TEST: §6§lRARE DROP! §r§eYou dug out a §r§9Mythos Fragment§r§e!
-     * REGEX-TEST: §6§lWow! §r§eYou dug out §r§6120,000 coins§r§e!
-     * REGEX-TEST: §6§lRARE DROP! §r§eYou dug out a §r§9Griffin Feather§r§e!
-     * braided griffin feather may be crazy rare or smth
-     */
+    // braided griffin feather may be crazy rare or smth
+    @RegexTest(
+        "§6§lRARE DROP! §r§eYou dug out a §r§9Mythos Fragment§r§e!",
+        "§6§lWow! §r§eYou dug out §r§6120,000 coins§r§e!",
+        "§6§lRARE DROP! §r§eYou dug out a §r§9Griffin Feather§r§e!",
+    )
     val treasureDugPattern by patternGroup.pattern(
         "treasure-dug",
         "§6§l(?:RARE DROP!|Wow!) §r§eYou dug out(?: a)? §r§?.+§r§e!",

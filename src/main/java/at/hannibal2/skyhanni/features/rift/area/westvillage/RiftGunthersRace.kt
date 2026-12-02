@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
@@ -26,28 +27,26 @@ object RiftGunthersRace {
 
     private val patternGroup = RepoPattern.group("rift.area.westvillage.riftrace")
 
-    /**
-     * REGEX-TEST: §3§lRIFT RACING §r§eRace started! Good luck!
-     */
+    @RegexTest("§3§lRIFT RACING §r§eRace started! Good luck!")
     private val raceStartedPattern by patternGroup.pattern(
         "start",
         "§3§lRIFT RACING §r§eRace started! Good luck!",
     )
 
-    /**
-     * REGEX-TEST: §3§lRIFT RACING §r§eRace finished in 00:36.539!
-     * REGEX-TEST: §3§lRIFT RACING §r§eRace finished in §r§300:32.794§r§e! §r§3§lPERSONAL BEST!
-     */
+    @RegexTest(
+        "§3§lRIFT RACING §r§eRace finished in 00:36.539!",
+        "§3§lRIFT RACING §r§eRace finished in §r§300:32.794§r§e! §r§3§lPERSONAL BEST!",
+    )
     private val raceFinishedPattern by patternGroup.pattern(
         "finish",
         "§3§lRIFT RACING §r§eRace finished in (?:§.)*\\d+:\\d+.\\d+(?:§.)*!.*",
     )
 
-    /**
-     * REGEX-TEST: §3§lRIFT RACING §r§cRace cancelled!
-     * REGEX-TEST: §3§lRIFT RACING §r§cRace cancelled! Time limit reached!
-     * REGEX-TEST: §3§lRIFT RACING §r§cRace cancelled! You left the racing area!
-     */
+    @RegexTest(
+        "§3§lRIFT RACING §r§cRace cancelled!",
+        "§3§lRIFT RACING §r§cRace cancelled! Time limit reached!",
+        "§3§lRIFT RACING §r§cRace cancelled! You left the racing area!",
+    )
     private val raceCancelledPattern by patternGroup.pattern(
         "cancel",
         "§3§lRIFT RACING §r§cRace cancelled!.*",

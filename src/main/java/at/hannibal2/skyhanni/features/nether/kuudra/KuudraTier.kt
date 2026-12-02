@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.nether.kuudra
 
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.quest.KuudraQuest
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.quest.QuestState
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -37,10 +38,10 @@ enum class KuudraTier(val displayName: String) {
     companion object {
         private val patternGroup = RepoPattern.group("crimson.kuudra")
 
-        /**
-         * REGEX-TEST: Kill Kuudra Basic Tier
-         * REGEX-TEST: Kill Kuudra Fiery Tier
-         */
+        @RegexTest(
+            "Kill Kuudra Basic Tier",
+            "Kill Kuudra Fiery Tier",
+        )
         private val kuudraQuestPattern by patternGroup.pattern(
             "quest.identifier",
             "Kill Kuudra (?<tier>\\w+) Tier"

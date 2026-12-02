@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.chat.ShortenCoins.formatChatCoins
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -25,11 +26,11 @@ object BazaarCancelledBuyOrderClipboard {
 
     private val patternGroup = RepoPattern.group("bazaar.cancelledorder")
 
-    /**
-     * REGEX-TEST: from 50x missing items.
-     * REGEX-TEST: 22x missing items.
-     * REGEX-TEST: coins from 2,000x missing items.
-     */
+    @RegexTest(
+        "from 50x missing items.",
+        "22x missing items.",
+        "coins from 2,000x missing items.",
+    )
     private val lastAmountPattern by patternGroup.pattern(
         "lastamount.colorless",
         "(?:coins from |from |)(?<amount>.*)x missing items\\.",

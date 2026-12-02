@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorArrivalEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -35,26 +36,22 @@ object GardenVisitorChat {
     private val patternGroup = RepoPattern.group("garden.visitor.chat")
     private var allowedChatMessageVisitors: Set<String> = emptySet()
 
-    /**
-     * REGEX-TEST: §a§r§aBanker Broadjaw §r§ehas arrived on your §r§aGarden§r§e!
-     */
+    @RegexTest("§a§r§aBanker Broadjaw §r§ehas arrived on your §r§aGarden§r§e!")
     private val visitorArrivePattern by patternGroup.pattern(
         "visitorarrive",
         ".* §r§ehas arrived on your §r§[ba]Garden§r§e!",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] §r§9Queen Mismyla§r§f: §r§fOh, you refuse to work as well? I should have known.
-     * REGEX-TEST: §e[NPC] §r§aResident Snooty§r§f: §r§fI don't really converse with your kind, but today I'll make an exception.
-     */
+    @RegexTest(
+        "§e[NPC] §r§9Queen Mismyla§r§f: §r§fOh, you refuse to work as well? I should have known.",
+        "§e[NPC] §r§aResident Snooty§r§f: §r§fI don't really converse with your kind, but today I'll make an exception.",
+    )
     private val visitorChatMessagePattern by patternGroup.pattern(
         "visitorchat",
         "§e\\[NPC] §r(?<color>§.)?(?<name>.*)§r§f: §r.*",
     )
 
-    /**
-     * REGEX-TEST: §aYou gave some of the required items!
-     */
+    @RegexTest("§aYou gave some of the required items!")
     private val partialAcceptedPattern by patternGroup.pattern(
         "partialaccepted",
         "§aYou gave some of the required items!",

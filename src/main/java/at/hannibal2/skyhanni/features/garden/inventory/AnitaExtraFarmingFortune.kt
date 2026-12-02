@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
@@ -32,41 +33,31 @@ object AnitaExtraFarmingFortune {
 
     private val anitaInventoryDetector = InventoryDetector { anitaInventoryPattern }
 
-    /**
-     * REGEX-TEST: Anita
-     */
+    @RegexTest("Anita")
     private val anitaInventoryPattern by patternGroup.pattern(
         "inventory",
         "Anita",
     )
 
-    /**
-     * REGEX-TEST: Extra Farming Fortune
-     */
+    @RegexTest("Extra Farming Fortune")
     private val extraFarmingFortunePattern by patternGroup.pattern(
         "extrafarmingfortune",
         "Extra Farming Fortune",
     )
 
-    /**
-     * REGEX-TEST: Jacob's Ticket x450
-     */
+    @RegexTest("Jacob's Ticket x450")
     private val realAmountPattern by patternGroup.pattern(
         "realamount.new",
         "Jacob's Ticket x(?<realAmount>.*)",
     )
 
-    /**
-     * REGEX-TEST: You have: +4 Farming Fortune
-     */
+    @RegexTest("You have: +4 Farming Fortune")
     private val farmingFortunePattern by patternGroup.pattern(
         "farmingfortune",
         "You have: \\+(?<farmingFortune>\\d+)${SkyblockStat.FARMING_FORTUNE.hypixelIcon} Farming Fortune",
     )
 
-    /**
-     * REGEX-TEST: Click to trade!
-     */
+    @RegexTest("Click to trade!")
     private val clickToTradePattern by patternGroup.pattern(
         "clicktotrade",
         "Click to trade!",

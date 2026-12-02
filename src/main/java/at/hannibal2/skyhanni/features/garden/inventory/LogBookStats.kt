@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -21,27 +22,23 @@ object LogBookStats {
 
     private val patternGroup = RepoPattern.group("garden.inventory.logbook")
 
-    /**
-     * REGEX-TEST: Times Visited: 22
-     */
+    @RegexTest("Times Visited: 22")
     private val visitedPattern by patternGroup.pattern(
         "visited.colorless",
         "Times Visited: (?<timesVisited>[0-9,.]+)",
     )
 
-    /**
-     * REGEX-TEST: Offers Accepted: 21
-     */
+    @RegexTest("Offers Accepted: 21")
     private val acceptedPattern by patternGroup.pattern(
         "accepted.colorless",
         "Offers Accepted: (?<timesAccepted>[0-9,.]+)",
     )
 
-    /**
-     * REGEX-TEST: Visitor's Logbook
-     * REGEX-TEST: (1/5) Visitor's Logbook
-     * REGEX-TEST: (10/11) Visitor's Logbook
-     */
+    @RegexTest(
+        "Visitor's Logbook",
+        "(1/5) Visitor's Logbook",
+        "(10/11) Visitor's Logbook",
+    )
     private val inventoryNamePattern by patternGroup.pattern(
         "inventory-name",
         "(?:\\(\\d+/\\d+\\) )?Visitor's Logbook",

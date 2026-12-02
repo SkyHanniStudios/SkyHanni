@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -55,25 +56,19 @@ object FastFairySoulsPathfinder {
     private val pathfindCoroutine = CoroutineSettings("fairy souls pathfind")
     private val patternGroup = RepoPattern.group("misc.fairy-souls")
 
-    /**
-     * REGEX-TEST: You have already found that Fairy Soul!
-     */
+    @RegexTest("You have already found that Fairy Soul!")
     private val duplicatePattern by patternGroup.pattern(
         "chat.duplicate.colorless",
         "^You have already found that Fairy Soul!$",
     )
 
-    /**
-     * REGEX-TEST: SOUL! You found a Fairy Soul!
-     */
+    @RegexTest("SOUL! You found a Fairy Soul!")
     private val newPattern by patternGroup.pattern(
         "chat.new.colorless",
         "^SOUL! You found a Fairy Soul!$",
     )
 
-    /**
-     * REGEX-TEST: Fairy Souls: 11/11
-     */
+    @RegexTest("Fairy Souls: 11/11")
     private val loreSoulPattern by patternGroup.pattern(
         "new.colorless",
         "Fairy Souls: (?<found>.*)\\/(?<total>.*)",

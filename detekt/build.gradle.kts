@@ -9,6 +9,7 @@ plugins {
 
 dependencies {
     compileOnly(libs.detekt.api)
+    compileOnly(files(rootProject.layout.projectDirectory.file("buildSrc/build/libs/buildSrc.jar")))
     ksp(libs.autoservice.ksp)
     implementation(libs.autoservice.annotations)
     implementation(libs.detektrules.ktlint)

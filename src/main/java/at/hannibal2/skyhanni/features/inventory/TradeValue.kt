@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.inventory.ChestValue.ChestItem
 import at.hannibal2.skyhanni.features.inventory.ChestValue.addToList
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -39,18 +40,16 @@ object TradeValue {
     private var otherDisplay = emptyList<Renderable>()
     private var yourDisplay = emptyList<Renderable>()
 
-    /**
-     * WRAPPED-REGEX-TEST: " §71"
-     * WRAPPED-REGEX-TEST: " §8(1,000)"
-     */
+    @RegexTest(
+        " §71",
+        " §8(1,000)",
+    )
     private val coinPattern by RepoPattern.pattern(
         "inventory.tradevalue.coins",
         "§(?<type>[87])\\(?(?<number>[^)]*)\\)?",
     )
 
-    /**
-     * REGEX-TEST: You     1
-     */
+    @RegexTest("You     1")
     private val tradeMenuPattern by RepoPattern.pattern(
         "inventory.tradevalue.menu",
         "You {5}.*",

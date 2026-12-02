@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -16,19 +17,17 @@ object OdgerTotalCaught {
 
     private val patternGroup = RepoPattern.group("fishing.trophy.odger")
 
-    /**
-     * REGEX-TEST: Discovered
-     */
+    @RegexTest("Discovered")
     private val discoveredPattern by patternGroup.pattern(
         "discovered.new",
         "Discovered",
     )
 
-    /**
-     * REGEX-TEST: Bronze ✖
-     * REGEX-TEST: Bronze ✔ (4)
-     * REGEX-TEST: Bronze ✔ (4)
-     */
+    @RegexTest(
+        "Bronze ✖",
+        "Bronze ✔ (4)",
+        "Bronze ✔ (4)",
+    )
     private val bronzePattern by patternGroup.pattern(
         "bronze.new",
         "^Bronze.*",

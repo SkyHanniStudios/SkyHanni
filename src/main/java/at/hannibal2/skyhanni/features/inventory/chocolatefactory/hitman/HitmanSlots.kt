@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi.hitmanInventoryPattern
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.toSingleLineLore
@@ -22,9 +23,7 @@ import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRender
 @SkyHanniModule
 object HitmanSlots {
 
-    /**
-     * REGEX-TEST: §7Hitman can store more eggs you miss! §7Cost §620,000,000 Coins §eClick to purchase!
-     */
+    @RegexTest("§7Hitman can store more eggs you miss! §7Cost §620,000,000 Coins §eClick to purchase!")
     private val slotCostPattern by CFApi.patternGroup.pattern(
         "hitman.slotcost",
         ".*§7Cost §6(?<cost>[\\d,]+) Coins.*",

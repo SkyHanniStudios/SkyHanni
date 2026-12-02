@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -15,10 +16,10 @@ object GardenWarpCommands {
 
     private val config get() = GardenApi.config.gardenCommands
 
-    /**
-     * REGEX-TEST: /tp 3
-     * REGEX-TEST: /tp barn
-     */
+    @RegexTest(
+        "/tp 3",
+        "/tp barn",
+    )
     private val tpPlotPattern by RepoPattern.pattern(
         "garden.warpcommand.tpplot",
         "/tp (?<plot>.*)",

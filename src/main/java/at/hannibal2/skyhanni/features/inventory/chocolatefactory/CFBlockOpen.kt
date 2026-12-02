@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.events.effects.EffectDurationChangeEvent
 import at.hannibal2.skyhanni.events.effects.EffectDurationChangeType
 import at.hannibal2.skyhanni.features.event.hoppity.MythicRabbitPetWarning
 import at.hannibal2.skyhanni.features.misc.EnchantedClockHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -34,23 +35,23 @@ object CFBlockOpen {
     private val profileStorage get() = ProfileStorageData.profileSpecific
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: /cf
-     * REGEX-TEST: /cf test
-     * REGEX-TEST: /chocolatefactory
-     * REGEX-TEST: /chocolatefactory123456789
-     * REGEX-TEST: /factory
-     * REGEX-TEST: /CF
-     */
+    @RegexTest(
+        "/cf",
+        "/cf test",
+        "/chocolatefactory",
+        "/chocolatefactory123456789",
+        "/factory",
+        "/CF",
+    )
     private val commandPattern by RepoPattern.pattern(
         "inventory.chocolatefactory.opencommand",
         "(?i)\\/(?:cf|(?:chocolate)?factory)(?: .*)?",
     )
 
-    /**
-     * REGEX-TEST: §6Chocolate Factory
-     * REGEX-TEST: §6Open Chocolate Factory
-     */
+    @RegexTest(
+        "§6Chocolate Factory",
+        "§6Open Chocolate Factory",
+    )
     private val openCfItemPattern by RepoPattern.pattern(
         "inventory.chocolatefactory.openitem",
         "§6(?:Open )?Chocolate Factory",

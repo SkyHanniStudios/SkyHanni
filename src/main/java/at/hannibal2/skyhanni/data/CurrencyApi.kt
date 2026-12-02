@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.NpcTradeEvent
 import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardPattern
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -38,110 +39,90 @@ object CurrencyApi {
 
     private val patternGroup = RepoPattern.group("data.currency")
 
-    /**
-     * REGEX-TEST: You have: 1,005 Gems
-     */
+    @RegexTest("You have: 1,005 Gems")
     private val gemsAmountPattern by patternGroup.pattern(
         "gems.amount",
         "You have: (?<amount>[\\d,]+) Gems",
     )
 
-    /**
-     * REGEX-TEST: Pelts: 815
-     */
+    @RegexTest("Pelts: 815")
     private val peltsAmountPattern by patternGroup.pattern(
         "pelts.amount",
         "Pelts: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: Vacuum Bag: 2,161  Pests
-     */
+    @RegexTest("Vacuum Bag: 2,161  Pests")
     private val pestsAmountPattern by patternGroup.pattern(
         "pests.amount",
         "Vacuum Bag: (?<amount>[\\d,]+) [\uE07F\uE018] Pests",
     )
 
-    /**
-     * REGEX-TEST: GOLD medals: 174
-     * REGEX-TEST: SILVER medals: 16
-     * REGEX-TEST: BRONZE medals: 6
-     */
+    @RegexTest(
+        "GOLD medals: 174",
+        "SILVER medals: 16",
+        "BRONZE medals: 6",
+    )
     private val medalAmountPattern by patternGroup.pattern(
         "medal.amount",
         "(?<type>GOLD|SILVER|BRONZE) medals: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: Premium Safari Tickets: 0
-     * REGEX-TEST: First-Class Safari Tickets: 1,024
-     */
+    @RegexTest(
+        "Premium Safari Tickets: 0",
+        "First-Class Safari Tickets: 1,024",
+    )
     private val safariTicketItemPattern by patternGroup.pattern(
         "safariticket.item",
         "(?<type>[\\w-]+) Safari Tickets: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: - Basic: 1
-     * REGEX-TEST: - First-Class: 0
-     */
+    @RegexTest(
+        "- Basic: 1",
+        "- First-Class: 0",
+    )
     private val safariTicketSignPattern by patternGroup.pattern(
         "safariticket.sign",
         "- (?<type>Basic|Economy|Premium|First-Class): (?<amount>[\\d,]+)",
     )
 
-    /**
-     * The lore only writes "Tokens", the item this line belongs to is what makes it unambiguous.
-     *
-     * REGEX-TEST: Carnival Tokens
-     */
+    // The lore only writes "Tokens", the item this line belongs to is what makes it unambiguous.
+    @RegexTest("Carnival Tokens")
     private val carnivalTokenItemPattern by patternGroup.pattern(
         "carnivaltoken.item",
         "Carnival Tokens",
     )
 
-    /**
-     * REGEX-TEST: Your Tokens: 2,136
-     */
+    @RegexTest("Your Tokens: 2,136")
     private val carnivalTokenAmountPattern by patternGroup.pattern(
         "carnivaltoken.amount",
         "Your Tokens: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * The Grand Bakery item states how many kernels the player owns.
-     *
-     * REGEX-TEST: Grand Bakery
-     */
+    // The Grand Bakery item states how many kernels the player owns.
+    @RegexTest("Grand Bakery")
     private val kernelItemPattern by patternGroup.pattern(
         "kernel.item",
         "Grand Bakery",
     )
 
-    /**
-     * REGEX-TEST: Your Kernels: 12
-     */
+    @RegexTest("Your Kernels: 12")
     private val kernelAmountPattern by patternGroup.pattern(
         "kernel.amount",
         "Your Kernels: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * Only Ted is confirmed, the npc name is left open so another feast chef still matches.
-     *
-     * REGEX-TEST: [NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.
-     */
+    // Only Ted is confirmed, the npc name is left open so another feast chef still matches.
+    @RegexTest("[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.")
     private val kernelGainPattern by patternGroup.pattern(
         "kernel.gain",
         "\\[NPC] [\\w ]+: Thanks for the donation! I've added a Kernel to your purse\\.",
     )
 
-    /**
-     * The type is read as written, so a new kind of essence needs no code change.
-     *
-     * REGEX-TEST: Your Undead Essence: 28,439
-     * REGEX-TEST: Your Wither Essence: 1,204
-     */
+    // The type is read as written, so a new kind of essence needs no code change.
+    @RegexTest(
+        "Your Undead Essence: 28,439",
+        "Your Wither Essence: 1,204",
+    )
     private val essenceAmountPattern by patternGroup.pattern(
         "essence.amount",
         "Your (?<type>[\\w ]+) Essence: (?<amount>[\\d,]+)",
@@ -150,10 +131,11 @@ object CurrencyApi {
     /**
      * The widget header has no amount and is skipped by the pattern. A shortened number like
      * "17k" is skipped as well, the amount group does not match it.
-     *
-     * WRAPPED-REGEX-TEST: " Undead: 28,439"
-     * WRAPPED-REGEX-TEST: " Crimson: 12"
      */
+    @RegexTest(
+        " Undead: 28,439",
+        " Crimson: 12",
+    )
     private val essenceWidgetPattern by patternGroup.pattern(
         "essence.widget",
         "\\s*(?<type>[\\w ]+): (?<amount>[\\d,]+)",
@@ -236,7 +218,7 @@ object CurrencyApi {
         }
     }
 
-    /** The widget lists one line per essence type below its header. */
+    // The widget lists one line per essence type below its header.
     private fun readEssenceWidget(lines: List<String>) {
         for (line in lines) {
             essenceWidgetPattern.matchMatcher(line) {

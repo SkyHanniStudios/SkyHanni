@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.CorpseLootedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ItemUtils
@@ -17,31 +18,27 @@ object CorpseLoot {
     private val patternGroup = RepoPattern.group("mining.mineshaft")
     private val chatPatternGroup = patternGroup.group("chat")
 
-    /**
-     * WRAPPED-REGEX-TEST: "  §r§b§l§r§9§lLAPIS §r§b§lCORPSE LOOT!"
-     * WRAPPED-REGEX-TEST: "  §r§b§l§r§7§lTUNGSTEN §r§b§lCORPSE LOOT!"
-     * WRAPPED-REGEX-TEST: "  §r§b§l§r§6§lUMBER §r§b§lCORPSE LOOT!"
-     * WRAPPED-REGEX-TEST: "  §r§b§l§r§f§lVANGUARD §r§b§lCORPSE LOOT!"
-     */
+    @RegexTest(
+        "  §r§b§l§r§9§lLAPIS §r§b§lCORPSE LOOT!",
+        "  §r§b§l§r§7§lTUNGSTEN §r§b§lCORPSE LOOT!",
+        "  §r§b§l§r§6§lUMBER §r§b§lCORPSE LOOT!",
+        "  §r§b§l§r§f§lVANGUARD §r§b§lCORPSE LOOT!",
+    )
     private val startPattern by chatPatternGroup.pattern(
         "start",
         " {2}§r§b§l§r§(?<color>.)§l(?<name>.*) §r§b§lCORPSE LOOT! ?"
     )
 
-    /**
-     * REGEX-TEST: §a§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-     */
+    @RegexTest("§a§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬")
     private val endPattern by chatPatternGroup.pattern("end", "§a§l▬{64}")
 
-    /**
-     * WRAPPED-REGEX-TEST: "    §r§9☠ Fine Onyx Gemstone §r§8x2"
-     * WRAPPED-REGEX-TEST: "    §r§fEnchanted Book (Ice Cold I§r§f)"
-     */
+    @RegexTest(
+        "    §r§9☠ Fine Onyx Gemstone §r§8x2",
+        "    §r§fEnchanted Book (Ice Cold I§r§f)",
+    )
     private val itemPattern by chatPatternGroup.pattern("item", " {4}§r(?<item>.+)")
 
-    /**
-     * REGEX-TEST: LUCKY! Your Resourceful perk saved your key from being consumed!
-     */
+    @RegexTest("LUCKY! Your Resourceful perk saved your key from being consumed!")
     private val resourceFulPerkProcPattern by chatPatternGroup.pattern(
         "resourceful",
         "LUCKY! Your Resourceful perk saved your key from being consumed!"

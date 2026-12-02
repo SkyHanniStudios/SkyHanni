@@ -77,10 +77,7 @@ sealed class RepoPattern : CommonPatternInfo<String, Pattern>() {
          * Obtain a reference to a [Pattern] backed by either a local regex, or a remote regex.
          * Check the documentation of [RepoPattern] for more information.
          *
-         * This method supports "Open regex101.com" using [LivePlugin](https://plugins.jetbrains.com/plugin/7282-liveplugin).
-         * To use it, install LivePlugin, enable "Run plugins on IDE start" and "Run project specific plugins".
-         * Now you can use ALT+ENTER while hovering over a [pattern] call using your text cursor to access the "Open in regex101.com" intention.
-         * Add a KDoc comment to the associated variable containing lines starting with `REGEX-TEST: ` to pre-fill examples.
+         * See also [at.hannibal2.skyhanni.skyhannimodule.RegexTest]
          */
         fun pattern(key: String, @Language("RegExp") fallback: String): RepoPattern {
             return RepoPatternManager.of(key, fallback)

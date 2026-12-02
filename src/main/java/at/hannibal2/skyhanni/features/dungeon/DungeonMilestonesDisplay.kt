@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -22,10 +23,10 @@ object DungeonMilestonesDisplay {
 
     private val config get() = SkyHanniMod.feature.dungeon
 
-    /**
-     * REGEX-TEST: Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s
-     * REGEX-TEST: Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s
-     */
+    @RegexTest(
+        "Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s",
+        "Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s",
+    )
     private val milestonePattern by RepoPattern.pattern(
         "dungeon.milestone.colorless",
         ".*Milestone .: You have (?:tanked and )?(?:dealt|healed) *.*so far! .*",

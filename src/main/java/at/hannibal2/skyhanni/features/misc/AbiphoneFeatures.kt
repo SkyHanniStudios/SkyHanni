@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.chat.TabCompletionEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -26,12 +27,12 @@ object AbiphoneFeatures {
     val patternGroup = RepoPattern.group("misc.abiphone")
     private var acceptUUID: String? = null
 
-    /**
-     * REGEX-TEST: §a✆ RING... §r §r§2§l[PICK UP]
-     * REGEX-TEST: §a✆ RING... RING... §r §r§2§l[PICK UP]
-     * REGEX-TEST: §a✆ RING... RING... RING... §r §r§2§l[PICK UP]
-     * REGEX-TEST: §a✆ RING... RING... RING...
-     */
+    @RegexTest(
+        "§a✆ RING... §r §r§2§l[PICK UP]",
+        "§a✆ RING... RING... §r §r§2§l[PICK UP]",
+        "§a✆ RING... RING... RING... §r §r§2§l[PICK UP]",
+        "§a✆ RING... RING... RING...",
+    )
     private val callRingPattern by patternGroup.pattern(
         "call.ring",
         "§a✆ (?:RING\\.{3} ?){1,3}(?:§r §r§2§l\\[PICK UP])?",

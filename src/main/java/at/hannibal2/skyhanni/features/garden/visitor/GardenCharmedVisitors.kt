@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorOpenEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -23,9 +24,7 @@ object GardenCharmedVisitors {
 
     private const val VINYL_SLOT = 48
 
-    /**
-     * REGEX-TEST: This Visitor has been Charmed! ❤
-     */
+    @RegexTest("This Visitor has been Charmed! ❤")
     private val charmedItemNamePattern by patternGroup.pattern(
         "name",
         "This Visitor has been Charmed!.*",

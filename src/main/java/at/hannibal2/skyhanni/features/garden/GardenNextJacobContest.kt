@@ -22,6 +22,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi.getItemStackCopy
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -102,43 +103,43 @@ object GardenNextJacobContest {
         fetchContestsIfAble()
     }
 
-    /**
-     * REGEX-TEST: §aDay 1
-     * REGEX-TEST: §aDay 31
-     */
+    @RegexTest(
+        "§aDay 1",
+        "§aDay 31",
+    )
     val dayPattern by patternGroup.pattern(
         "day",
         "§aDay (?<day>.*)",
     )
 
-    /**
-     * REGEX-TEST: Early Spring, Year 351
-     * REGEX-TEST: Late Summer, Year 351
-     * REGEX-TEST: Autumn, Year 351
-     */
+    @RegexTest(
+        "Early Spring, Year 351",
+        "Late Summer, Year 351",
+        "Autumn, Year 351",
+    )
     val monthPattern by patternGroup.pattern(
         "month",
         "(?<month>(?:\\w+ )?(?:Summer|Spring|Winter|Autumn)), Year (?<year>\\d+)",
     )
 
     // This pattern covers both the tab list widget, and calendar item lore.
-    /**
-     * REGEX-TEST: ○ Cactus
-     * REGEX-TEST:  Carrot
-     * REGEX-TEST: ○ Melon
-     * WRAPPED-REGEX-TEST: "  Mushroom"
-     * WRAPPED-REGEX-TEST: " ○ Pumpkin"
-     * WRAPPED-REGEX-TEST: " ○ Wheat"
-     */
+    @RegexTest(
+        "○ Cactus",
+        " Carrot",
+        "○ Melon",
+        "  Mushroom",
+        " ○ Pumpkin",
+        " ○ Wheat",
+    )
     private val cropPattern by patternGroup.pattern(
         "crop-no-color",
         " ?(?:○|(?<boosted>${SkyblockStat.FARMING_FORTUNE.hypixelIcon})) (?<crop>.*)",
     )
 
-    /**
-     * REGEX-TEST: Jacob's Contest: 19m left
-     * REGEX-TEST: Jacob's Contest: 8m left
-     */
+    @RegexTest(
+        "Jacob's Contest: 19m left",
+        "Jacob's Contest: 8m left",
+    )
     private val timeLeftPattern by patternGroup.pattern(
         "time-left-no-color",
         "Jacob's Contest: (?<timeleft>\\d+[smh]+) left",

@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.garden.farming.CropMilestoneUpdateEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils.chat
 import at.hannibal2.skyhanni.utils.ChatUtils.clickableChat
@@ -33,44 +34,40 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object CropMilestonesApi {
     private val patternGroup = RepoPattern.group("data.garden.milestone")
 
-    /**
-     * REGEX-TEST: §7Harvest §fWheat §7on your Garden to
-     * REGEX-TEST: §7Harvest §fCocoa Beans §7on your
-     */
+    @RegexTest(
+        "§7Harvest §fWheat §7on your Garden to",
+        "§7Harvest §fCocoa Beans §7on your",
+    )
     private val cropPattern by patternGroup.pattern(
         "crop",
         "§7Harvest §f(?<name>.*) §7on .*",
     )
 
-    /**
-     * REGEX-TEST: §7Total: §a36,967,397
-     */
+    @RegexTest("§7Total: §a36,967,397")
     val totalPattern by patternGroup.pattern(
         "total",
         "§7Total: §a(?<name>.*)",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " Cocoa Beans 31: 68%"
-     * WRAPPED-REGEX-TEST: " Potato 32: 97.7%"
-     */
+    @RegexTest(
+        " Cocoa Beans 31: 68%",
+        " Potato 32: 97.7%",
+    )
     val tabListPercentPattern by patternGroup.pattern(
         "tablist.percent-no-color",
         " (?<crop>[\\w ]+) (?<tier>\\d+): (?<percentage>.*)%",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " Potato 46: MAX"
-     * WRAPPED-REGEX-TEST: " Cocoa Beans 46: MAX"
-     */
+    @RegexTest(
+        " Potato 46: MAX",
+        " Cocoa Beans 46: MAX",
+    )
     val tabListMaxPattern by patternGroup.pattern(
         "tablist.max-no-color",
         " (?<crop>[\\w ]+) (?<tier>\\d+): MAX",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  §r§b§lGARDEN MILESTONE §3Melon §845➜§346"
-     */
+    @RegexTest("  §r§b§lGARDEN MILESTONE §3Melon §845➜§346")
     val levelUpPattern by patternGroup.pattern(
         "levelup",
         " {2}§r§b§lGARDEN MILESTONE §3(?<crop>.*) §8.*➜§3(?<tier>.*)",

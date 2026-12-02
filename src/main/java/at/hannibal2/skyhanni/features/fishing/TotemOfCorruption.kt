@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
@@ -57,18 +58,16 @@ object TotemOfCorruption {
         "Totem of Corruption",
     )
 
-    /**
-     * REGEX-TEST: Remaining: 2m 30s
-     * REGEX-TEST: Remaining: 5s
-     */
+    @RegexTest(
+        "Remaining: 2m 30s",
+        "Remaining: 5s",
+    )
     private val timeRemainingPattern by patternGroup.pattern(
         "timeremaining-nocolor",
         "Remaining: (?:(?<min>\\d+)m )?(?<sec>\\d+)s",
     )
 
-    /**
-     * REGEX-TEST: Owner: hannibal2
-     */
+    @RegexTest("Owner: hannibal2")
     private val ownerPattern by patternGroup.pattern(
         "owner-nocolor",
         "Owner: (?<owner>.+)",

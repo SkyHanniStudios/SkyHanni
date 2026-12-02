@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -35,17 +36,13 @@ object StonksAuctionTimer {
 
     private val patternGroup = RepoPattern.group("event.stonksauction")
 
-    /**
-     * REGEX-TEST: Successfully placed your Stonk bid of 2,000,002 Coins!
-     */
+    @RegexTest("REGEX-TEST: Successfully placed your Stonk bid of 2,000,002 Coins!")
     private val bidPlacedPattern by patternGroup.pattern(
         "bid.placed",
         "Successfully placed your Stonk bid of (?<amount>[\\d,]+) Coins!",
     )
 
-    /**
-     * REGEX-TEST: Successfully increased your Stonk bid by 200,000 Coins!
-     */
+    @RegexTest("Successfully increased your Stonk bid by 200,000 Coins!")
     private val bidIncreasedPattern by patternGroup.pattern(
         "bid.increased",
         "Successfully increased your Stonk bid by (?<amount>[\\d,]+) Coins!",

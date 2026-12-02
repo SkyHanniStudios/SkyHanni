@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils.clickSlot
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
@@ -19,9 +20,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @SkyHanniModule
 object SnakeGame {
 
-    /**
-     * REGEX-TEST: Snake
-     */
+    @RegexTest("Snake")
     private val pattern by RepoPattern.pattern(
         "abiphone.snake.name",
         "Snake|Eat 8 apples to win!"

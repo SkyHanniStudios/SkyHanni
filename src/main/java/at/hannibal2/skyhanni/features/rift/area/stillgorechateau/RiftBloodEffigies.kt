@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.RawScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
@@ -54,27 +55,25 @@ object RiftBloodEffigies {
 
     private val patternGroup = RepoPattern.group("rift.area.stillgore.effegies")
 
-    /**
-     * REGEX-TEST: §eRespawn §c14m59s §7(or click!)
-     * REGEX-TEST: §eRespawn §c1s §7(or click!)
-     */
+    @RegexTest(
+        "§eRespawn §c14m59s §7(or click!)",
+        "§eRespawn §c1s §7(or click!)",
+    )
     private val effigiesTimerPattern by patternGroup.pattern(
         "respawn",
         "§eRespawn §c(?<time>.*) §7\\(or click!\\)",
     )
 
-    /**
-     * REGEX-TEST: §eBreak it!
-     */
+    @RegexTest("§eBreak it!")
     private val effigiesBreakPattern by patternGroup.pattern(
         "break",
         "§eBreak it!",
     )
 
-    /**
-     * REGEX-TEST: Effigies: §c⧯§c⧯§c⧯§c⧯§c⧯§c⧯
-     * REGEX-TEST: Effigies: §c⧯§c⧯§c⧯§c⧯§c⧯§7⧯
-     */
+    @RegexTest(
+        "Effigies: §c⧯§c⧯§c⧯§c⧯§c⧯§c⧯",
+        "Effigies: §c⧯§c⧯§c⧯§c⧯§c⧯§7⧯",
+    )
     val heartsPattern by patternGroup.pattern(
         "heart",
         "Effigies: (?<hearts>(?:(?:§[7c])?⧯)*)",

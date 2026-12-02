@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.intoSpan
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.matchStyledMatcher
@@ -30,57 +31,55 @@ import net.minecraft.world.item.Items
 object BestiaryApi {
     private val patternGroup = RepoPattern.group("combat.bestiary.data")
 
-    /**
-     * REGEX-TEST: Progress to Tier 14: 26%
-     * REGEX-TEST: Progress to Tier XV: 57.1%
-     */
+    @RegexTest(
+        "Progress to Tier 14: 26%",
+        "Progress to Tier XV: 57.1%",
+    )
     private val tierProgressPattern by patternGroup.pattern(
         "tierprogress.colorless",
         "Progress to Tier [\\dIVXC]+: [\\d.]+%",
     )
 
-    /**
-     * REGEX-TEST: Overall Progress: 55.2%
-     * REGEX-TEST: Overall Progress: 100% (MAX!)
-     */
+    @RegexTest(
+        "Overall Progress: 55.2%",
+        "Overall Progress: 100% (MAX!)",
+    )
     private val overallProgressPattern by patternGroup.pattern(
         "overallprogress.colorless",
         "Overall Progress: [\\d.]+%(?: \\(MAX!\\))?",
     )
 
-    /**
-     * REGEX-TEST: 9/10
-     * REGEX-TEST: 6/6
-     */
+    @RegexTest(
+        "9/10",
+        "6/6",
+    )
     private val progressPattern by patternGroup.pattern(
         "progress.colorless",
         "(?<current>[0-9kKmMbB,.]+)/(?<needed>[0-9kKmMbB,.]+\$)",
     )
 
-    /**
-     * REGEX-TEST: (1/2) Bestiary ➜ The Catacombs
-     * REGEX-TEST: Bestiary ➜ Dwarven Mines
-     * REGEX-TEST: Bestiary ➜ Spider's Den
-     * REGEX-TEST: Fishing ➜ Spooky
-     */
+    @RegexTest(
+        "(1/2) Bestiary ➜ The Catacombs",
+        "Bestiary ➜ Dwarven Mines",
+        "Bestiary ➜ Spider's Den",
+        "Fishing ➜ Spooky",
+    )
     private val inventoryTitlePattern by patternGroup.pattern(
         "title.colorless",
         "^(?:\\(\\d+/\\d+\\) )?(?<parent>[^➜]+) ➜ (?<category>.+)\$",
     )
 
-    /**
-     * REGEX-TEST: Search Results
-     */
+    @RegexTest("Search Results")
     private val inventorySearchResultsPattern by patternGroup.pattern(
         "title.search-results.colorless",
         "^Search Results$",
     )
 
-    /**
-     * REGEX-TEST: Bestiary
-     * REGEX-TEST: Bestiary ➜ Fishing
-     * REGEX-TEST: Bestiary ➜ Critter Safari
-     */
+    @RegexTest(
+        "Bestiary",
+        "Bestiary ➜ Fishing",
+        "Bestiary ➜ Critter Safari",
+    )
     private val inventoryCategoryOfCategoryPattern by patternGroup.list(
         "category-of-category.colorless",
         "^Bestiary$",
@@ -88,71 +87,61 @@ object BestiaryApi {
         "^Bestiary ➜ Critter Safari$",
     )
 
-    /**
-     * REGEX-TEST: Cave Spider
-     * REGEX-TEST: Cave Spider IV
-     * REGEX-TEST: Cave Spider 5
-     * REGEX-TEST: Blobfish XIV
-     */
+    @RegexTest(
+        "Cave Spider",
+        "Cave Spider IV",
+        "Cave Spider 5",
+        "Blobfish XIV",
+    )
     private val mobLevelPattern by patternGroup.pattern(
         "mob.level.colorless",
         "^(?<name>.+?)(?: (?<level>[IVX0-9]+))?\$",
     )
 
-    /**
-     * REGEX-TEST: Kills: 1,234
-     * REGEX-TEST: Kills: 9,876,543
-     */
+    @RegexTest(
+        "Kills: 1,234",
+        "Kills: 9,876,543",
+    )
     private val killsLinePattern by patternGroup.pattern(
         "kills.line.colorless",
         "Kills: (?<kills>[0-9,.]+)",
     )
 
-    /**
-     * REGEX-TEST: [Lv40] Endermite
-     * REGEX-TEST: [Lv37] Endermite
-     * REGEX-TEST: [Lv50] Nest Enderman
-     */
+    @RegexTest(
+        "[Lv40] Endermite",
+        "[Lv37] Endermite",
+        "[Lv50] Nest Enderman",
+    )
     private val mobVariantPattern by patternGroup.pattern(
         "mob.variant.colorless",
         """^\[Lv(?<level>\d+)] (?<name>.+)""",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "                    9/10"
-     */
+    @RegexTest("                    9/10")
     private val progressBarLinePattern by patternGroup.pattern(
         "progress.bar.line",
         " {20}.*",
     )
 
-    /**
-     * REGEX-TEST: You haven't unlocked this Family yet!
-     */
+    @RegexTest("You haven't unlocked this Family yet!")
     private val notUnlockedFamilyPattern by patternGroup.pattern(
         "progress.not-unlocked-family.colorless",
         "You haven't unlocked this Family yet!",
     )
 
-    /**
-     * REGEX-TEST: Overall Progress: SHOWN
-     */
+    @RegexTest("Overall Progress: SHOWN")
     private val overallProgressShownPattern by patternGroup.pattern(
         "progress.overall-shown",
         "Overall Progress: SHOWN",
     )
 
-    /**
-     * REGEX-TEST: Families Found 9/10
-     */
+    @RegexTest("Families Found 9/10")
     private val familyFoundPattern by patternGroup.pattern(
         "family.found.colorless",
         "\\s*Families Found.*",
     )
 
-    /**
-     * REGEX-TEST: Families Completed 6/10
-     */
+    @RegexTest("Families Completed 6/10")
     private val familyCompletedPattern by patternGroup.pattern(
         "family.completed.colorless",
         "\\s*Families Completed.*",

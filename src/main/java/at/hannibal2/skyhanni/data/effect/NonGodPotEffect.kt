@@ -213,6 +213,7 @@ enum class NonGodPotEffect(
 
     private val patternName = name.lowercase().replace("_", "-")
 
+    @Suppress("RepoPatternRegexTestMissing")
     val tablistNamePattern by RepoPattern.pattern(
         "misc.nongodpot.effects.tabname-$patternName",
         tabListName,
@@ -235,6 +236,7 @@ enum class NonGodPotEffect(
         },
     )
 
+    @Suppress("RepoPatternRegexTestMissing")
     val inventoryItemNamePattern by RepoPattern.pattern(
         "misc.nongodpot.effects.inventoryitemname.$patternName",
         inventoryItemName,

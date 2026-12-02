@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.pets
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrEmpty
@@ -18,10 +19,10 @@ object PetNametag {
 
     private val config get() = SkyHanniMod.feature.misc.pets.nametag
 
-    /**
-     * REGEX-TEST: §8[§7Lv99§8] §6Ammonite
-     * REGEX-TEST: §8[§7Lv100§8] §dEndermite§5 ✦
-     */
+    @RegexTest(
+        "§8[§7Lv99§8] §6Ammonite",
+        "§8[§7Lv100§8] §dEndermite§5 ✦",
+    )
     private val petNametagPattern by RepoPattern.pattern(
         "pet.nametag",
         "(?<start>§8\\[§7Lv(?<lvl>\\d+)§8]) (?<rarity>§.)(?<pet>[\\w\\s]+)(?<skin>§. ✦)?",

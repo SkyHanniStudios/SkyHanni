@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.diana.BurrowDetectEvent
 import at.hannibal2.skyhanni.events.diana.BurrowDugEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -28,9 +29,7 @@ object GriffinBurrowParticleFinder {
 
     private val patternGroup = RepoPattern.group("event.diana.mythological.burrows")
 
-    /**
-     * REGEX-TEST: §eYou finished the Griffin burrow chain! §r§7(4/4)
-     */
+    @RegexTest("§eYou finished the Griffin burrow chain! §r§7(4/4)")
     private val finishedChainPattern by patternGroup.pattern(
         "chain-finished",
         "§eYou finished the Griffin burrow chain! §r§7\\(\\d+/\\d+\\)",

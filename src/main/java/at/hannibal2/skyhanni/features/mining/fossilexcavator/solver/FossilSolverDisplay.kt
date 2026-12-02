@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
 import at.hannibal2.skyhanni.features.mining.fossilexcavator.FossilExcavatorApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -33,17 +34,13 @@ object FossilSolverDisplay {
     private val patternGroup = RepoPattern.group("mining.fossilexcavator")
     private val labelRenderable by lazy { Renderable.text("§eExcavator solver GUI") }
 
-    /**
-     * REGEX-TEST: Chisel Charges Remaining: 3
-     */
+    @RegexTest("Chisel Charges Remaining: 3")
     private val chargesRemainingPattern by patternGroup.pattern(
         "chargesremaining",
         "Chisel Charges Remaining: (?<charges>\\d+)",
     )
 
-    /**
-     * REGEX-TEST: Fossil Excavation Progress: 8.3%
-     */
+    @RegexTest("Fossil Excavation Progress: 8.3%")
     private val fossilProgressPattern by patternGroup.pattern(
         "fossilprogress",
         "Fossil Excavation Progress: (?<progress>[\\d.]+%)",

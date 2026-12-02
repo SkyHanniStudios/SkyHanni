@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -72,25 +73,19 @@ object QuiverApi {
     private val patternGroup = RepoPattern.group("data.quiver")
     private val chatGroup = patternGroup.group("chat")
 
-    /**
-     * REGEX-TEST: §aYou set your selected arrow type to §r§fFlint Arrow§r§a!
-     */
+    @RegexTest("§aYou set your selected arrow type to §r§fFlint Arrow§r§a!")
     private val selectPattern by chatGroup.pattern(
         "select",
         "§aYou set your selected arrow type to §.(?<arrow>.*)§a!",
     )
 
-    /**
-     * REGEX-TEST: §aJax forged §r§fFlint Arrow§r§8 x386 §r§afor §r§61,930 Coins§r§a!
-     */
+    @RegexTest("§aJax forged §r§fFlint Arrow§r§8 x386 §r§afor §r§61,930 Coins§r§a!")
     private val fillUpJaxPattern by chatGroup.pattern(
         "fillupjax",
         "(?:§.)*Jax forged (?:§.)*(?<type>.*?)(?:§.)* x(?<amount>[\\d,]+)(?: (?:§.)*for (?:§.)*(?<coins>[\\d,]+) Coins)?(?:§.)*!",
     )
 
-    /**
-     * REGEX-TEST: §aYou filled your quiver with §f1,253 §aextra arrows!
-     */
+    @RegexTest("§aYou filled your quiver with §f1,253 §aextra arrows!")
     private val fillUpPattern by chatGroup.pattern(
         "fillup",
         "§aYou filled your quiver with §f(?<flintAmount>.*) §aextra arrows!",
@@ -100,9 +95,7 @@ object QuiverApi {
         "§aCleared your quiver!|§c§lYour quiver is now completely empty!",
     )
 
-    /**
-     * REGEX-TEST: §c§lQUIVER! §cYou have run out of §fFlint Arrows§c!
-     */
+    @RegexTest("§c§lQUIVER! §cYou have run out of §fFlint Arrows§c!")
     private val arrowRanOutPattern by chatGroup.pattern(
         "ranout",
         "§c§lQUIVER! §cYou have run out of §f(?<type>.*)s§c!",
@@ -117,24 +110,20 @@ object QuiverApi {
     )
 
     // Bows that don't use the players arrows, checked using the SkyBlock ID
-    /**
-     * REGEX-TEST: BOSS_SPIRIT_BOW
-     * REGEX-TEST: CRYPT_BOW
-     */
+    @RegexTest(
+        "BOSS_SPIRIT_BOW",
+        "CRYPT_BOW",
+    )
     private val fakeBowsPattern by patternGroup.pattern("fakebows", "BOSS_SPIRIT_BOW|CRYPT_BOW")
     private val quiverInventoryNamePattern by patternGroup.pattern("quivername", "Quiver")
 
-    /**
-     * REGEX-TEST: Active Arrow: Flint Arrow (2880)
-     */
+    @RegexTest("Active Arrow: Flint Arrow (2880)")
     private val quiverInventoryPattern by patternGroup.pattern(
         "quiver.inventory",
         "Active Arrow: (?<type>.*) \\((?<amount>[\\d,]+)\\)",
     )
 
-    /**
-     * REGEX-TEST: Arrows Remaining: 1,327
-     */
+    @RegexTest("Arrows Remaining: 1,327")
     private val quiverPreviewAmountPattern by patternGroup.pattern(
         "quiver.preview.amount",
         "Arrows Remaining: (?<amount>[\\d,]+)",

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -20,10 +21,10 @@ object SkillExperience {
 
     private val patternGroup = RepoPattern.group("data.skill")
 
-    /**
-     * REGEX-TEST: §3+6.3 Foraging (24/750)
-     * REGEX-TEST: §3+207.2 Hunting (5,183,244/0)
-     */
+    @RegexTest(
+        "§3+6.3 Foraging (24/750)",
+        "§3+207.2 Hunting (5,183,244/0)",
+    )
     private val actionBarPattern by patternGroup.pattern(
         "actionbar",
         ".*§3\\+.* (?<skill>.*) \\((?<overflow>.*)/(?<needed>.*)\\).*",

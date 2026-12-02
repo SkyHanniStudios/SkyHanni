@@ -50,6 +50,7 @@ enum class Relay(
     ),
     ;
 
+    @Suppress("RepoPatternRegexTestMissing")
     val chatPattern by RepoPattern.pattern(
         "relay.chat." + relayName.takeWhile { it != ' ' },
         chatMessage

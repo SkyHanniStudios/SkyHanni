@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EssenceUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -48,19 +49,19 @@ object CarnivalShopHelper {
 
     private val patternGroup = RepoPattern.group("inventory.carnival-shop-helper")
 
-    /**
-     * REGEX-TEST: §7Your Tokens: §a1,234,567
-     * REGEX-TEST: §7Your Tokens: §a0
-     */
+    @RegexTest(
+        "§7Your Tokens: §a1,234,567",
+        "§7Your Tokens: §a0",
+    )
     private val currentTokenCountPattern by patternGroup.pattern(
         "carnival.tokens.current",
         ".*§7Your Tokens: §a(?<tokens>[\\d,]*)",
     )
 
-    /**
-     * REGEX-TEST: §8Souvenir Shop
-     * REGEX-TEST: §8Carnival Perks
-     */
+    @RegexTest(
+        "§8Souvenir Shop",
+        "§8Carnival Perks",
+    )
     private val overviewInventoryNamesPattern by patternGroup.pattern(
         "carnival.overviewinventories",
         "(?:§.)*(?:Souvenir Shop|Carnival Perks)",

@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.EntityUtils.getSkinTexture
@@ -55,25 +56,19 @@ object TrevorFeatures {
     private val patternGroup = RepoPattern.group("misc.trevor")
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: [NPC] Trevor: You can find your TRACKABLE animal near the §eDesert Mountain.
-     */
+    @RegexTest("[NPC] Trevor: You can find your TRACKABLE animal near the §eDesert Mountain.")
     private val trapperPattern by patternGroup.pattern(
         "trapper",
         "\\[NPC] Trevor: You can find your (?<rarity>.*) animal near the (?<location>.*)\\.",
     )
 
-    /**
-     * REGEX-TEST: The target is around 40 blocks above, at a 45 degrees angle!
-     */
+    @RegexTest("The target is around 40 blocks above, at a 45 degrees angle!")
     private val talbotPatternAbove by patternGroup.pattern(
         "above",
         "The target is around (?<height>.*) blocks above, at a (?<angle>.*) degrees angle!",
     )
 
-    /**
-     * REGEX-TEST: The target is around 15 blocks below, at a 30 degrees angle!
-     */
+    @RegexTest("The target is around 15 blocks below, at a 30 degrees angle!")
     private val talbotPatternBelow by patternGroup.pattern(
         "below",
         "The target is around (?<height>.*) blocks below, at a (?<angle>.*) degrees angle!",
@@ -83,9 +78,7 @@ object TrevorFeatures {
         "You are at the exact height!",
     )
 
-    /**
-     * REGEX-TEST: Location: Mushroom Gorge
-     */
+    @RegexTest("Location: Mushroom Gorge")
     private val locationPattern by patternGroup.pattern(
         "zone",
         "Location: (?<zone>.*)",

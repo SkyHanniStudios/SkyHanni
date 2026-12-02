@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.slayer.SlayerStateChangeEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.AreaNode
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.slayer.SlayerType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -51,33 +52,25 @@ object SlayerApi {
     private val GRACE_COCOON_TIME = 6.seconds
 
     // <editor-fold desc="Patterns">
-    /**
-     * WRAPPED-REGEX-TEST: "  SLAYER QUEST STARTED!"
-     */
+    @RegexTest("  SLAYER QUEST STARTED!")
     private val questStartPattern by patternGroup.pattern(
         "quest.start",
         "\\s*SLAYER QUEST STARTED!",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  SLAYER QUEST COMPLETE!"
-     */
+    @RegexTest("  SLAYER QUEST COMPLETE!")
     private val questCompletePattern by patternGroup.pattern(
         "quest.complete",
         "\\s*SLAYER QUEST COMPLETE!",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  SLAYER QUEST FAILED!"
-     */
+    @RegexTest("  SLAYER QUEST FAILED!")
     private val questFailedPattern by patternGroup.pattern(
         "quest.failed",
         "\\s*SLAYER QUEST FAILED!",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  YOU COCOONED YOUR SLAYER BOSS"
-     */
+    @RegexTest("  YOU COCOONED YOUR SLAYER BOSS")
     private val cocoonPattern by patternGroup.pattern(
         "cocooned.colorless",
         "\\s+YOU COCOONED YOUR SLAYER BOSS",

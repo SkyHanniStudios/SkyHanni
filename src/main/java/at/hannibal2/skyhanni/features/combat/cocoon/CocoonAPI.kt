@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.features.fishing.LivingSeaCreatureData
 import at.hannibal2.skyhanni.features.fishing.SeaCreatureDetectionApi.seaCreature
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.inventory.EquipmentSlot
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
@@ -63,11 +64,11 @@ object CocoonAPI {
     /*
      The "an Enderman" test is forward-proofing only, as Hypixel currently always sends "a".
      */
-    /**
-     * REGEX-TEST: CAUGHT! You cocooned a Crypt Ghoul!
-     * REGEX-TEST: CAUGHT! You cocooned a Enderman!
-     * REGEX-TEST: CAUGHT! You cocooned an Enderman!
-     */
+    @RegexTest(
+        "CAUGHT! You cocooned a Crypt Ghoul!",
+        "CAUGHT! You cocooned a Enderman!",
+        "CAUGHT! You cocooned an Enderman!",
+    )
     private val cocoonChatMessage by patternGroup.pattern(
         "spawn",
         "CAUGHT! You cocooned an? (?<name>[\\w ]+)!",
