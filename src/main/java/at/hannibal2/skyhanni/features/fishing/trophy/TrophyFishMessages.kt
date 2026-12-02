@@ -6,10 +6,13 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.fishing.trophyfishing.ChatMessagesConfig.DesignFormat
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.title.TitleManager
+import at.hannibal2.skyhanni.events.chat.AbstractChatEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getTooltip
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.NeuInternalName
+import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.ordinal
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -25,26 +28,31 @@ object TrophyFishMessages {
     private val config get() = SkyHanniMod.feature.fishing.trophyFishing.chatMessages
 
     /**
-     * REGEX-TEST: §6 §r§6§lTROPHY FISH! §r§fYou caught §r§fBlobfish §r§8§lBRONZE§r§f!
-     * REGEX-TEST: §6 §r§6§lTROPHY FISH! §r§fYou caught §r§9Lavahorse §r§7§lSILVER§r§f!
+     * REGEX-TEST:  TROPHY FISH! You caught Blobfish BRONZE!
+     * REGEX-TEST:  TROPHY FISH! You caught Lavahorse SILVER!
+     * REGEX-TEST:  TROPHY FISH! You caught a Golden Fish BRONZE!
      */
     @Suppress("MaxLineLength")
     val trophyFishPattern by RepoPattern.pattern(
-        "fishing.trophy.trophyfish",
-        "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught §r(?<displayName>§[0-9a-f](?:§k)?[\\w -]+) §r(?<displayRarity>§[0-9a-f]§l\\w+)§r§f!",
+        "fishing.trophy.trophyfish.colorless",
+        "\uE02A TROPHY FISH! You caught (?:a )?(?<displayName>[\\w -]+) (?<displayRarity>[A-Z]+)!",
     )
+
+    private fun getCaughtFishDataOrNull(
+        cleanChatMessage: String
+    ): Pair<NeuInternalName, TrophyRarity>? = trophyFishPattern.matchMatcher(cleanChatMessage) {
+            val displayName = group("displayName")
+            val displayRarity = group("displayRarity").lowercase()
+            val resolvedRarity = TrophyRarity.getByName(displayRarity) ?: return@matchMatcher null
+            TrophyFishApi.getInternalName(displayName).toInternalName() to resolvedRarity
+        } ?: return null
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
-            group("displayName").replace("§k", "") to group("displayRarity")
-        } ?: return
-
-        val internalName = TrophyFishApi.getInternalName(displayName)
-        val rarity = TrophyRarity.getByName(displayRarity.lowercase().removeColor()) ?: return
+        val (internalName, rarity) = getCaughtFishDataOrNull(event.cleanMessage) ?: return
 
         val trophyFishes = TrophyFishManager.fish ?: return
-        val trophyFishCounts = trophyFishes.getOrPut(internalName) { mutableMapOf() }
+        val trophyFishCounts = trophyFishes.getOrPut(internalName, ::mutableMapOf)
         val amount = trophyFishCounts.addOrPut(rarity, 1)
         TrophyFishCaughtEvent(internalName, rarity).post()
 
@@ -58,9 +66,8 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
-            group("displayName").replace("§k", "") to
-                group("displayRarity")
+        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.cleanMessage) {
+            group("displayName") to group("displayRarity")
         } ?: return
 
         val internalName = TrophyFishApi.getInternalName(displayName)

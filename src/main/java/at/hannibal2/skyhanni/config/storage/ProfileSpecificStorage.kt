@@ -965,7 +965,7 @@ class ProfileSpecificStorage(
         var kuudraTiersDone: MutableList<String> = mutableListOf()
 
         @Expose
-        var trophyFishes: MutableMap<String, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+        var trophyFishes: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>> = mutableMapOf()
 
         @Expose
         var reputation: MutableMap<FactionType, Int> = mutableMapOf()

@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
+import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.defaultStyleConstructor
@@ -74,7 +75,7 @@ object TrophyFishManager {
         TrophyFishDisplay.update()
     }
 
-    val fish: MutableMap<String, MutableMap<TrophyRarity, Int>>?
+    val fish: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>>?
         get() = ProfileStorageData.profileSpecific?.crimsonIsle?.trophyFishes
 
     private var loadedPV = false
@@ -184,17 +185,15 @@ object TrophyFishManager {
         ChatUtils.chat(message)
     }
 
-    private var trophyFishInfo = mapOf<String, TrophyFishInfo>()
+    private var trophyFishInfo = mapOf<NeuInternalName, TrophyFishInfo>()
 
-    fun getInfo(internalName: String): TrophyFishInfo? = trophyFishInfo[internalName]
-
-    fun getInfoByName(name: String) = trophyFishInfo.values.find { it.displayName == name }
+    fun getInfo(internalName: NeuInternalName): TrophyFishInfo? = trophyFishInfo[internalName]
 
     fun TrophyFishInfo.getFilletValue(rarity: TrophyRarity): Int {
         return fillet.getOrDefault(rarity, -1)
     }
 
-    fun getTooltip(internalName: String): Style? {
+    fun getTooltip(internalName: NeuInternalName): Style? {
         val display = TrophyFishApi.hoverInfo(internalName) ?: return null
         return defaultStyleConstructor.setHoverShowText(display)
     }

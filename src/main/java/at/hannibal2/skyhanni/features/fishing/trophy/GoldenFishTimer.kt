@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
+import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.fishing.FishingApi.isLavaRod
@@ -62,35 +63,35 @@ object GoldenFishTimer {
     private val patternGroup = RepoPattern.group("fishing.goldenfish")
 
     /**
-     * REGEX-TEST: §9You spot a §r§6Golden Fish §r§9surface from beneath the lava!
+     * REGEX-TEST: You spot a Golden Fish surface from beneath the lava!
      */
     private val spawnPattern by patternGroup.pattern(
-        "spawn",
-        "§9You spot a §r§6Golden Fish §r§9surface from beneath the lava!",
+        "spawn.colorless",
+        "You spot a Golden Fish surface from beneath the lava!",
     )
 
     /**
-     * REGEX-TEST: §9The §r§6Golden Fish §r§9escapes your hook but looks weakened.
+     * REGEX-TEST: The Golden Fish escapes your hook but looks weakened.
      */
     private val interactPattern by patternGroup.pattern(
-        "interact",
-        "§9The §r§6Golden Fish §r§9escapes your hook but looks weakened\\.",
+        "interact.colorless",
+        "The Golden Fish escapes your hook but looks weakened\\.",
     )
 
     /**
-     * REGEX-TEST: §9The §r§6Golden Fish §r§9is weak!
+     * REGEX-TEST: The Golden Fish is weak!
      */
     private val weakPattern by patternGroup.pattern(
-        "weak",
-        "§9The §r§6Golden Fish §r§9is weak!",
+        "weak.colorless",
+        "The Golden Fish is weak!",
     )
 
     /**
-     * REGEX-TEST: §9The §r§6Golden Fish §r§9swims back beneath the lava...
+     * REGEX-TEST: The Golden Fish swims back beneath the lava...
      */
     private val despawnPattern by patternGroup.pattern(
-        "despawn",
-        "§9The §r§6Golden Fish §r§9swims back beneath the lava\\.\\.\\.",
+        "despawn.colorless",
+        "The Golden Fish swims back beneath the lava\\.{3}",
     )
 
     private const val GOLDFIN_SHARD_ID = "SHARD_GOLDFIN"
@@ -144,17 +145,16 @@ object GoldenFishTimer {
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isActive()) return
-        if (spawnPattern.matches(event.message)) {
+        if (spawnPattern.matches(event.cleanMessage)) return handle().also {
             lastChatMessage = SimpleTimeMark.now()
-            handle()
-            return
         }
-        if (interactPattern.matches(event.message)) {
+
+        if (interactPattern.matches(event.cleanMessage)) {
             goldenFishDespawnTimer = DESPAWN_TIME.fromServerNow()
             interactions++
             return
         }
-        if (weakPattern.matches(event.message)) {
+        if (weakPattern.matches(event.cleanMessage)) {
             goldenFishDespawnTimer = DESPAWN_TIME.fromServerNow()
             val entity = confirmedGoldenFishEntity ?: return
             if (config.highlight) RenderLivingEntityHelper.setEntityColor(
@@ -163,7 +163,7 @@ object GoldenFishTimer {
             ) { true }
             return
         }
-        if (despawnPattern.matches(event.message)) {
+        if (despawnPattern.matches(event.cleanMessage)) {
             timePossibleSpawnBase = ServerTimeMark.now()
             removeGoldenFish()
             return
@@ -342,6 +342,13 @@ object GoldenFishTimer {
         val entity = event.entity as? ArmorStand ?: return
 
         DelayedRun.runDelayed(1.seconds) { checkGoldenFish(entity) }
+    }
+
+    @HandleEvent
+    fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
+        if (event.trophyFishName.startsWith("golden_fish")) {
+
+        }
     }
 
     @HandleEvent

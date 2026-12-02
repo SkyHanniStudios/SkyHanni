@@ -1,12 +1,14 @@
 package at.hannibal2.skyhanni.features.fishing.trophy
 
+import at.hannibal2.skyhanni.utils.NeuInternalName
+import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.splitLines
 
 object TrophyFishApi {
 
-    fun hoverInfo(internalName: String): String? {
+    fun hoverInfo(internalName: NeuInternalName): String? {
         val trophyFishes = TrophyFishManager.fish ?: return null
         val info = TrophyFishManager.getInfo(internalName) ?: return null
         val counts = trophyFishes[internalName].orEmpty()
@@ -27,9 +29,9 @@ object TrophyFishApi {
 
     private val regex = "[- ]".toRegex()
 
-    fun getInternalName(displayName: String): String {
+    fun getInternalName(displayName: String): NeuInternalName {
         return displayName.replace("Obfuscated", "Obfuscated Fish")
-            .replace(regex, "").lowercase().removeColor()
+            .replace(regex, "").lowercase().removeColor().toInternalName()
     }
 
 
