@@ -85,8 +85,17 @@ class AuctionHouseConfig {
 
     @Expose
     @ConfigOption(
+        name = "Show Missing Accessories in the Accessory Bag",
+        desc = "Replaces gray dye accessory placeholders in the Accessory Bag with their actual items."
+    )
+    @ConfigEditorBoolean
+    @FeatureToggle
+    var accessoryBagShowMissing: Boolean = false
+
+    @Expose
+    @ConfigOption(
         name = "Accessory Bag Search",
-        desc = "Shows icons for missing accessories in the Accessory Bag. Right-click to search on the Auction House."
+        desc = "Right-click a missing accessory to search for it on the Auction House."
     )
     @ConfigEditorBoolean
     @FeatureToggle

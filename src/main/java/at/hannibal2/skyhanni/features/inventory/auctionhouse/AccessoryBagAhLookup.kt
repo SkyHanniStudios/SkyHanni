@@ -28,7 +28,8 @@ import kotlin.time.Duration.Companion.seconds
 object AccessoryBagAhLookup {
 
     private val config get() = SkyHanniMod.feature.inventory.auctions
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.accessoryBagAhLookup
+    private fun isEnabledDisplay() = SkyBlockUtils.inSkyBlock && config.accessoryBagShowMissing
+    private fun isEnabledSearch() = SkyBlockUtils.inSkyBlock && config.accessoryBagAhLookup
 
     private const val GREY_OPACITY = 175
     private var lastClick = SimpleTimeMark.farPast()
@@ -43,7 +44,7 @@ object AccessoryBagAhLookup {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onAccessoryBagUpdate(event: AccessoryBagUpdateEvent) {
-        if (!isEnabled()) return
+        if (!isEnabledDisplay() && !isEnabledSearch()) return
         accessoryItems.clear()
 
         for ((slot, stack) in event.inventoryItems) {
@@ -73,7 +74,7 @@ object AccessoryBagAhLookup {
 
     @HandleEvent(GuiContainerEvent.ForegroundDrawnEvent::class, onlyOnSkyblock = true)
     private fun onForegroundDrawn() {
-        if (!isEnabled()) return
+        if (!isEnabledDisplay()) return
         if (accessoryItems.isEmpty()) return
 
         for (slot in InventoryUtils.getItemsInOpenChest()) {
@@ -85,7 +86,7 @@ object AccessoryBagAhLookup {
 
     @HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGH)
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
-        if (!isEnabled()) return
+        if (!isEnabledSearch()) return
         val accessoryItem = accessoryItems[event.slotId] ?: return
         if (!event.mouseType.isRightClick()) return
 
@@ -104,7 +105,7 @@ object AccessoryBagAhLookup {
 
     @HandleEvent
     private fun replaceItem(event: ReplaceItemEvent) {
-        if (!isEnabled()) return
+        if (!isEnabledDisplay()) return
         if (event.inventory is Inventory) return
         val accessoryItem = accessoryItems[event.slot] ?: return
         event.replace(accessoryItem.displayStack)
