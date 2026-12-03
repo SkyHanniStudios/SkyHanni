@@ -53,30 +53,32 @@ typealias CategoryName = String
 @SkyHanniModule
 object FishingProfitTracker {
 
+    private val patternGroup = RepoPattern.group("fishing.tracker")
+
     val config get() = SkyHanniMod.feature.fishing.fishingProfitTracker
 
     /**
      * REGEX-TEST:  GOOD CATCH! You caught 36,064 Coins!
      * REGEX-TEST:  GREAT CATCH! You caught 133,431 Coins!
      */
-    private val coinsChatPattern by RepoPattern.pattern(
-        "fishing.tracker.chat.coins.colorless",
+    private val coinsChatPattern by patternGroup.pattern(
+        "chat.coins.colorless",
         "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught (?<coins>[\\d,]+) Coins!",
     )
 
     /*
      * REGEX-TEST:  GREAT CATCH! You caught an Ice Essence x28!
      */
-    private val essenceChatCatchPattern by RepoPattern.pattern(
-        "fishing.tracker.chat.essence.colorless",
+    private val essenceChatCatchPattern by patternGroup.pattern(
+        "chat.essence",
         "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught an? (?<type>\\w+) Essence x(?<count>[\\d]+)!",
     )
 
     /**
      * REGEX-TEST: 66,043/5,824     +1 Ice Essence     3,295/3,295 §3600     124/124
      */
-    private val essenceActionBarPattern by RepoPattern.pattern(
-        "fishing.tracker.actionbar.essence.colorless",
+    private val essenceActionBarPattern by patternGroup.pattern(
+        "actionbar.essence",
         "\\+(?<count>[\\d,]+) (?<type>\\w+) Essence"
     )
 
