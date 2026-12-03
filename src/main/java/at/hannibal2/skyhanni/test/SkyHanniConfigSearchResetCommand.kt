@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.utils.ReflectionUtils.makeAccessible
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.json.Shimmy
 import com.google.gson.JsonElement
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.observer.Property
 import java.io.File
 import java.lang.reflect.Field
@@ -41,8 +42,6 @@ object SkyHanniConfigSearchResetCommand {
 
     private var lastCommand = emptyArray<String>()
 
-    private val defaultConfig by lazy { SkyHanniConfig() }
-
     private fun runCommand(args: Array<String>): String = if (args.isEmpty()) {
         "§cThis is a powerful config-edit command, only use it if you know what you are doing!"
     } else when (args[0].lowercase()) {
@@ -53,20 +52,19 @@ object SkyHanniConfigSearchResetCommand {
         else -> "§c/shconfig <search;reset;set;toggle>"
     }
 
-    fun resetCommand(args: Array<String>): String {
+    private fun resetCommand(args: Array<String>): String {
         if (args.size != 2) return "§c/shconfig reset <config element>"
         val term = args[1]
         if (term.startsWith("playerSpecific")) return "§cCannot reset playerSpecific! Use §e/shconfig set §cinstead."
         if (term.startsWith("profileSpecific")) return "§cCannot reset profileSpecific! Use §e/shconfig set §cinstead."
 
         try {
-            val (field, defaultObject, _) = getComplexField(term, defaultConfig)
-            val (_, _, parent) = getComplexField(term, SkyHanniMod.feature)
+            val target = resolveReset(term, SkyHanniConfig())
             val affectedElements = findConfigElements({ it.startsWith("$term.") }, { true }).size
             if (affectedElements > 3 && !args.contentEquals(lastCommand)) {
                 return "§cThis will change $affectedElements config elements! Use the command again to confirm."
             }
-            field.set(parent, defaultObject)
+            target.assign()
             return "§eSuccessfully reset config element '$term'"
         } catch (e: Throwable) {
             ErrorManager.logErrorWithData(
@@ -76,6 +74,17 @@ object SkyHanniConfigSearchResetCommand {
             )
             return "§cCould not reset config element '$term'"
         }
+    }
+
+    private class ResetTarget(private val field: Field, private val defaultValue: Any, private val parent: Any) {
+        fun assign() = field.set(parent, defaultValue)
+    }
+
+    // defaultRoot must not outlive the command, its objects end up in the live config
+    private fun resolveReset(term: String, defaultRoot: SkyHanniConfig): ResetTarget {
+        val (field, defaultValue, _) = getComplexField(term, defaultRoot)
+        val (_, _, parent) = getComplexField(term, SkyHanniMod.feature)
+        return ResetTarget(field, defaultValue, parent)
     }
 
     private fun searchCommand(args: Array<String>): String {
@@ -315,6 +324,7 @@ object SkyHanniConfigSearchResetCommand {
         v is Char || // 'x'
         v is Number || // Int, Long, Double, Float, Byte, Short, BigDecimal
         v is String || // "hello"
+        v is InputConstants.Key || // keybinds
         v is Map<*, *> || // any Map<_, _>
         v is Collection<*> || // List, Set, Queue
         v is TemporalAccessor || // LocalDate, Instant, LocalTime
@@ -326,7 +336,6 @@ object SkyHanniConfigSearchResetCommand {
         v is File || // java.io.File
         v.javaClass.isArray || // Array<*>, IntArray, String[]
         v.javaClass.isEnum // any enum type
-
 
     private fun Any.getClassName(): String {
         if (this is Property<*>) {
@@ -354,34 +363,72 @@ object SkyHanniConfigSearchResetCommand {
         }
     }
 
-    private fun Any.getObjectName(): String = when {
-        this is Position -> {
+    private fun Any.getObjectName(): String = when (this) {
+        is Position -> {
             val x = getPrivateFieldValue("x")
             val y = getPrivateFieldValue("y")
             val scale = getPrivateFieldValue("scale")
             "($x, $y, $scale)"
         }
-        this is String && isEmpty() -> "<empty string>"
-        this is String -> "'$this'"
-        this is Property<*> -> getPrivateFieldValue("value").getObjectName()
-        this is Int -> addSeparators()
-        this is Long -> addSeparators()
-        this is Runnable -> "<Runnable>"
+        is String if isEmpty() -> "<empty string>"
+        is String -> "'$this'"
+        is Property<*> -> getPrivateFieldValue("value").getObjectName()
+        is Int -> addSeparators()
+        is Long -> addSeparators()
+        is Runnable -> "<Runnable>"
         else -> toString()
     }
 
-    fun getDefaultValue(path: String): Any {
-        val (_, value, _) = getComplexField(path, defaultConfig)
-        return value
-    }
-
-    val allKeybinds: Set<String> by lazy {
+    // paths are relative to the config root, without the "config." prefix
+    private val allKeybinds: Set<String> by lazy {
         buildSet {
-            ConfigUtils.traverseConfig(defaultConfig) { _, field, path ->
+            ConfigUtils.traverseConfig(SkyHanniConfig()) { _, field, path ->
                 if (field.getAnnotation(ConfigEditorKeyMapping::class.java) != null) {
                     add(path)
                 }
             }
+        }
+    }
+
+    private fun resetAllKeybinds() {
+        val keybinds = allKeybinds
+        if (keybinds.isEmpty()) {
+            ErrorManager.logErrorStateWithData(
+                "Could not reset SkyHanni keybinds",
+                "no keybind paths found in the config",
+                ignoreErrorCache = true,
+            )
+            return
+        }
+
+        val defaultRoot = SkyHanniConfig()
+        val failures = mutableMapOf<String, Throwable>()
+        for (path in keybinds) {
+            val term = "config.$path"
+            try {
+                resolveReset(term, defaultRoot).assign()
+            } catch (e: Throwable) {
+                failures[term] = e
+            }
+        }
+
+        val firstFailure = failures.values.firstOrNull()
+        if (firstFailure == null) {
+            ChatUtils.chat("§aSuccessfully reset all ${keybinds.size} SkyHanni keybinds")
+            return
+        }
+        val resetCount = keybinds.size - failures.size
+        if (resetCount > 0) {
+            ChatUtils.chat("§eReset $resetCount of ${keybinds.size} SkyHanni keybinds")
+        }
+        ErrorManager.logErrorWithData(
+            firstFailure, "Could not reset ${failures.size} SkyHanni keybinds",
+            "failed paths" to failures.keys.joinToString(", "),
+            ignoreErrorCache = true,
+        )
+        // ErrorManager takes one throwable, so the other failures go to the log
+        for ((term, e) in failures.entries.drop(1)) {
+            SkyHanniMod.logger.warn("Could not reset keybind '$term'", e)
         }
     }
 
@@ -403,13 +450,7 @@ object SkyHanniConfigSearchResetCommand {
             aliases = listOf("shkeybindreset")
             simpleCallback {
                 CoroutineSettings("Resetting all keybinds").launch {
-                    for (keybind in allKeybinds) {
-                        // TODO: Have some bulk reset command
-                        resetCommand(
-                            arrayOf("reset", "config.$keybind"),
-                        )
-                    }
-                    ChatUtils.chat("§aSuccessfully reset all SkyHanni Keybinds")
+                    resetAllKeybinds()
                 }
             }
         }
