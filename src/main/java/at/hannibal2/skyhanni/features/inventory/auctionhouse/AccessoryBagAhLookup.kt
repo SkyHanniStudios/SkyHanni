@@ -21,7 +21,6 @@ import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ChestMenu
@@ -50,13 +49,14 @@ object AccessoryBagAhLookup {
         accessoryItems.clear()
 
         for ((slot, stack) in event.inventoryItems) {
+            // owned accessories have an internal name and are skipped
+            // loop handles missing ones with no internal name since they are placeholder items
             if (stack.getInternalNameOrNull() != null) continue
 
             val name = stack.cleanName
             if (name.isBlank()) continue
 
-            val coloredName = stack.hoverName.formattedTextCompatLeadingWhiteLessResets()
-            val resolved = NeuInternalName.fromItemNameOrNull(coloredName) ?: continue
+            val resolved = NeuInternalName.fromItemNameOrNull(name) ?: continue
             val displayStack = resolved.getItemStack().copy()
                 .editItemInfo(stack.hoverName, stack.getLoreComponent())
 
