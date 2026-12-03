@@ -27,14 +27,14 @@ class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProces
             return logger.error("$annotationName is only valid on enum classes", symbol)
         }
         val source = symbol.containingFile ?: return
-        val enumName = symbol.qualifiedName?.asString() ?: return
+        val qualifiedName = symbol.qualifiedName?.asString() ?: return
         val names = symbol.declarations.filterIsInstance<KSClassDeclaration>()
             .filter { it.classKind == ClassKind.ENUM_ENTRY }
             .map { it.simpleName.asString() }
             .associateWith { it.toTypeName() }
         val clashes = names.entries.groupBy({ it.value }, { it.key }).filterValues { it.size > 1 }
         clashes.forEach { (name, entries) ->
-            logger.error("Entries ${entries.joinToString()} of $enumName convert to the same type name $name", symbol)
+            logger.error("Entries ${entries.joinToString()} of $qualifiedName convert to the same type name $name", symbol)
         }
         if (clashes.isNotEmpty()) return
 
@@ -42,8 +42,9 @@ class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProces
         val typeName = "${symbol.simpleName.asString()}Type"
         val qualifiedTypeName = "$packageName.$typeName"
         if (resolver.getClassDeclarationByName(qualifiedTypeName) != null || !generatedTypes.add(qualifiedTypeName)) {
-            return logger.error("$annotationName on $enumName needs the type name $qualifiedTypeName, which is already taken", symbol)
+            return logger.error("$annotationName on $qualifiedName needs the type name $qualifiedTypeName, which is already taken", symbol)
         }
+        val enumName = qualifiedName.removePrefix("$packageName.").takeUnless { it.substringBefore('.') in names.values } ?: qualifiedName
         codeGenerator.createNewFile(Dependencies(false, source), packageName, typeName).bufferedWriter().use {
             it.write(render(packageName, typeName, enumName, names))
         }
@@ -54,7 +55,9 @@ class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProces
     private fun render(packageName: String, typeName: String, enumName: String, names: Map<String, String>) = buildString {
         appendLine("package $packageName")
         appendLine()
-        appendLine("sealed interface $typeName : $VIRTUAL_ENUM_ENTRY<$enumName> {")
+        appendLine("import $VIRTUAL_ENUM_ENTRY")
+        appendLine()
+        appendLine("sealed interface $typeName : ${VIRTUAL_ENUM_ENTRY.substringAfterLast('.')}<$enumName> {")
         names.forEach { (entry, name) ->
             appendLine("    data object $name : $typeName {")
             appendLine("        override val entry: $enumName get() = $enumName.$entry")
