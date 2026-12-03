@@ -13,7 +13,6 @@ import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.validate
 import java.io.File
 import java.io.OutputStreamWriter
 
@@ -118,11 +117,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         isDirty: Boolean,
         primaryFunctionNames: Set<String>,
     ): KSClassDeclaration? {
-        if (!symbol.validate(apiFeatures = apiFeatures)) {
-            logger.warn("Symbol is not valid: $symbol")
-            symbol.containingFile?.filePath?.let(failedFilePaths::add)
-            return null
-        }
         if (symbol !is KSClassDeclaration) {
             logger.error("@SkyHanniModule is only valid on class declarations", symbol)
             return null
@@ -148,8 +142,9 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         handleEvent: KSAnnotation,
         event: KSType,
     ) {
-        val eventParameterType = function.extensionReceiver?.resolve()
-            ?: function.parameters.firstOrNull()?.type?.resolve()
+        val eventParameterType = (function.extensionReceiver ?: function.parameters.firstOrNull()?.type)?.resolve()?.let { type ->
+            (type.declaration as? KSClassDeclaration)?.takeUnless { type.isMarkedNullable }?.asStarProjectedType() ?: type
+        }
         val parameterCount = function.parameters.size + if (function.extensionReceiver != null) 1 else 0
         val hasPrimaryFunction = function.simpleName.asString() in primaryFunctionNames
         val hasExplicitEventSpec = handleEvent.hasExplicitEventSpec()
