@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.features.inventory.auctionhouse
+package at.hannibal2.skyhanni.features.inventory
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
@@ -25,9 +25,9 @@ import net.minecraft.world.entity.player.Inventory
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
-object AccessoryBagAhLookup {
+object MissingAccessoryHelper {
 
-    private val config get() = SkyHanniMod.feature.inventory.auctions
+    private val config get() = SkyHanniMod.feature.inventory.accessoryBag
     private fun isEnabledDisplay() = SkyBlockUtils.inSkyBlock && config.accessoryBagShowMissing
     private fun isEnabledSearch() = SkyBlockUtils.inSkyBlock && config.accessoryBagAhLookup
 
@@ -72,7 +72,7 @@ object AccessoryBagAhLookup {
         accessoryItems.clear()
     }
 
-    @HandleEvent(GuiContainerEvent.ForegroundDrawnEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onForegroundDrawn() {
         if (!isEnabledDisplay()) return
         if (accessoryItems.isEmpty()) return

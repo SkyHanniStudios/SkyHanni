@@ -82,22 +82,4 @@ class AuctionHouseConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var auctionOutbid: Boolean = false
-
-    @Expose
-    @ConfigOption(
-        name = "Show Missing Accessories in the Accessory Bag",
-        desc = "Replaces gray dye accessory placeholders in the Accessory Bag with their actual items."
-    )
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var accessoryBagShowMissing: Boolean = false
-
-    @Expose
-    @ConfigOption(
-        name = "Accessory Bag Search",
-        desc = "Right-click a missing accessory to search for it on the Auction House."
-    )
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var accessoryBagAhLookup: Boolean = false
 }
