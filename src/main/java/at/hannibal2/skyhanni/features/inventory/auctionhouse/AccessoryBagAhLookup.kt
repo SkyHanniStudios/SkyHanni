@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.events.AccessoryBagUpdateEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -22,6 +21,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ChestMenu
@@ -55,7 +55,8 @@ object AccessoryBagAhLookup {
             val name = stack.cleanName
             if (name.isBlank()) continue
 
-            val resolved = NeuInternalName.fromItemNameOrNull(name) ?: continue
+            val coloredName = stack.hoverName.formattedTextCompatLeadingWhiteLessResets()
+            val resolved = NeuInternalName.fromItemNameOrNull(coloredName) ?: continue
             val displayStack = resolved.getItemStack().copy()
                 .editItemInfo(stack.hoverName, stack.getLoreComponent())
 
