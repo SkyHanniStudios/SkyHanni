@@ -57,12 +57,8 @@ class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProces
         appendLine()
         appendLine("import $VIRTUAL_ENUM_ENTRY")
         appendLine()
-        appendLine("sealed interface $typeName : ${VIRTUAL_ENUM_ENTRY.substringAfterLast('.')}<$enumName> {")
-        names.forEach { (entry, name) ->
-            appendLine("    data object $name : $typeName {")
-            appendLine("        override val entry: $enumName get() = $enumName.$entry")
-            appendLine("    }")
-        }
+        appendLine("sealed class $typeName(override val entry: $enumName) : ${VIRTUAL_ENUM_ENTRY.substringAfterLast('.')}<$enumName> {")
+        names.forEach { (entry, name) -> appendLine("    data object $name : $typeName($enumName.$entry)") }
         appendLine("    companion object {")
         appendLine("        fun of(entry: $enumName): $typeName = when (entry) {")
         names.forEach { (entry, name) -> appendLine("            $enumName.$entry -> $name") }
