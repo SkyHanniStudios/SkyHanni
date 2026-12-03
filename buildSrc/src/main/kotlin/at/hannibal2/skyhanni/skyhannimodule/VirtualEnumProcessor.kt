@@ -8,6 +8,7 @@ import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 
+private const val VIRTUAL_ENUM_COMPANION = "at.hannibal2.skyhanni.utils.VirtualEnumCompanion"
 private const val VIRTUAL_ENUM_ENTRY = "at.hannibal2.skyhanni.utils.VirtualEnumEntry"
 
 class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
@@ -55,15 +56,12 @@ class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProces
     private fun render(packageName: String, typeName: String, enumName: String, names: Map<String, String>) = buildString {
         appendLine("package $packageName")
         appendLine()
+        appendLine("import $VIRTUAL_ENUM_COMPANION")
         appendLine("import $VIRTUAL_ENUM_ENTRY")
         appendLine()
         appendLine("sealed class $typeName(override val entry: $enumName) : ${VIRTUAL_ENUM_ENTRY.substringAfterLast('.')}<$enumName> {")
         names.forEach { (entry, name) -> appendLine("    data object $name : $typeName($enumName.$entry)") }
-        appendLine("    companion object {")
-        appendLine("        fun of(entry: $enumName): $typeName = when (entry) {")
-        names.forEach { (entry, name) -> appendLine("            $enumName.$entry -> $name") }
-        appendLine("        }")
-        appendLine("    }")
+        appendLine("    companion object : ${VIRTUAL_ENUM_COMPANION.substringAfterLast('.')}<$enumName, $typeName>($typeName::class)")
         appendLine("}")
     }
 }
