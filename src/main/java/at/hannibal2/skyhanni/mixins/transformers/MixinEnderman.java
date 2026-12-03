@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinEnderman {
     @Inject(method = "teleport(DDD)Z", at = @At(value = "HEAD"), cancellable = true)
     private void onLivingUpdate(double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
-        //~ if < 26.3 'Enderman' -> 'EnderMan'
+        //~ if < 26.3 '(Enderman)' -> '(EnderMan)'
         if (new EndermanTeleportAnimationEvent((Enderman) (Object) this).post().isCancelled()) cir.setReturnValue(false);
     }
 }
