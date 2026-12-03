@@ -59,6 +59,7 @@ class VirtualEnumProcessor(environment: SymbolProcessorEnvironment) : BaseProces
         appendLine("import $VIRTUAL_ENUM_COMPANION")
         appendLine("import $VIRTUAL_ENUM_ENTRY")
         appendLine()
+        appendLine("@Suppress(\"UNUSED\")")
         appendLine("sealed class $typeName(override val entry: $enumName) : ${VIRTUAL_ENUM_ENTRY.substringAfterLast('.')}<$enumName> {")
         names.forEach { (entry, name) -> appendLine("    data object $name : $typeName($enumName.$entry)") }
         appendLine("    companion object : ${VIRTUAL_ENUM_COMPANION.substringAfterLast('.')}<$enumName, $typeName>($typeName::class)")
