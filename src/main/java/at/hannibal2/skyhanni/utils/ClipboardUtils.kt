@@ -45,7 +45,7 @@ object ClipboardUtils {
         //? if >= 26.3 {
         SDLError.SDL_ClearError()
         val clipboard = ClipboardManager().getClipboard()
-       shouldRetry = !SDLError.SDL_GetError().isNullOrEmpty();
+        shouldRetry = !SDLError.SDL_GetError().isNullOrEmpty()
         //?} else {
         /*val clipboard = ClipboardManager().getClipboard(Minecraft.getInstance().window) { _, _ ->
             shouldRetry = true
