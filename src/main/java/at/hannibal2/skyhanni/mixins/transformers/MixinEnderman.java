@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinEnderman {
     @Inject(method = "teleport(DDD)Z", at = @At(value = "HEAD"), cancellable = true)
     private void onLivingUpdate(double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
-        if (new EndermanTeleportAnimationEvent((EnderMan) (Object) this).post().isCancelled()) cir.setReturnValue(false);
+        if (new EndermanTeleportAnimationEvent((Enderman) (Object) this).post().isCancelled()) cir.setReturnValue(false);
     }
 }
