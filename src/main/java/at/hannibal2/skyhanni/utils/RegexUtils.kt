@@ -44,13 +44,21 @@ object RegexUtils {
 
     inline fun <T> Pattern.matchAll(list: List<String>, consumer: Matcher.() -> T) {
         for (line in list) {
-            matcher(line).let { if (it.find()) { val _ = consumer(it) } }
+            matcher(line).let {
+                if (it.find()) {
+                    val _ = consumer(it)
+                }
+            }
         }
     }
 
     inline fun <T> Pattern.matchAllComponents(list: List<Component>, consumer: Matcher.(Component) -> T) {
         for (line in list) {
-            matcher(line.string).let { if (it.find()) { val _ = consumer(it, line) } }
+            matcher(line.string).let {
+                if (it.find()) {
+                    val _ = consumer(it, line)
+                }
+            }
         }
     }
 
