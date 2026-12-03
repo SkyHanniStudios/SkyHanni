@@ -7,13 +7,13 @@ import at.hannibal2.skyhanni.data.SackApi
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
-import org.lwjgl.glfw.GLFW
 
 @SkyHanniModule
 object TrophyFishFillet {
@@ -28,7 +28,7 @@ object TrophyFishFillet {
             it != 0
         } ?: return
 
-        val multiplier = if (GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld()) event.itemStack.count else 1
+        val multiplier = if (InputKeys.KEY_LSHIFT.isKeyHeld()) event.itemStack.count else 1
         val filletPrice = multiplier * baseFilletValue * MAGMA_FISH.getPrice()
 
         event.toolTip.add("§7Fillet: §8${baseFilletValue.addSeparators()} Magmafish §7(§6${filletPrice.shortFormat()}§7)")
