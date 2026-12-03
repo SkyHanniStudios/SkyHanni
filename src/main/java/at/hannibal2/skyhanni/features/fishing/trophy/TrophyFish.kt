@@ -55,6 +55,8 @@ enum class TrophyFish(
         TrophyRarity.entries.associateBy { "${internalNameBase}_${it.name}".toInternalName() }
     }
 
+    fun isFamily(internalName: NeuInternalName) = internalName in internalNames
+
     fun getInternalNameOrNull(rarity: TrophyRarity): NeuInternalName? = internalNames.entries.firstNotNullOfOrNull {
         if (it.value == rarity) it.key
         else null

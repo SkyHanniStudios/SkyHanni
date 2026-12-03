@@ -170,7 +170,7 @@ object GoldenFishTimer {
         }
         TrophyFishMessages.trophyFishPattern.matchMatcher(event.message) {
             val internalName = TrophyFishApi.getInternalName(group("displayName"))
-            if (internalName != "goldenfish") return@matchMatcher
+            if (!TrophyFish.GOLDEN_FISH.isFamily(internalName)) return@matchMatcher
             timePossibleSpawnBase = ServerTimeMark.now()
             removeGoldenFish()
             return
