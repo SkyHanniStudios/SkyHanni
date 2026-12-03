@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.jsonobjects.repo.FishingProfitItemsJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
+import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -26,11 +27,13 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
+import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addSearchString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.addButton
@@ -61,7 +64,24 @@ object FishingProfitTracker {
         "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught (?<coins>[\\d,]+) Coins!",
     )
 
+    /*
+     * REGEX-TEST:  GREAT CATCH! You caught an Ice Essence x28!
+     */
+    private val essenceChatCatchPattern by RepoPattern.pattern(
+        "fishing.tracker.chat.essence.colorless",
+        "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught an? (?<type>\\w+) Essence x(?<count>[\\d]+)!",
+    )
+
+    /**
+     * REGEX-TEST: 66,043/5,824     +1 Ice Essence     3,295/3,295 §3600     124/124
+     */
+    private val essenceActionBarPattern by RepoPattern.pattern(
+        "fishing.tracker.actionbar.essence.colorless",
+        "\\+(?<count>[\\d,]+) (?<type>\\w+) Essence"
+    )
+
     private var lastCatchTime = SimpleTimeMark.farPast()
+    private var lastActionBarEssence: Pair<NeuInternalName, Int>? = null
     private val tracker = SkyHanniItemTracker(
         "Fishing Profit Tracker",
         ::Data,
@@ -209,9 +229,34 @@ object FishingProfitTracker {
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!isEnabled()) return
+
+        // Don't need to addCatch() here since FishingCatchEvent will be posted and increment it there
+
         coinsChatPattern.matchMatcher(event.cleanMessage) {
             tryAddItem(NeuInternalName.SKYBLOCK_COIN, group("coins").formatInt(), command = false)
-            // Don't need to addCatch() here since FishingCatchEvent will be posted and increment it there
+        }
+        essenceChatCatchPattern.matchMatcher(event.cleanMessage) {
+            val type = "ESSENCE_${group("type").uppercase()}".toInternalName()
+            tryAddItem(type, group("count").formatInt(), command = false)
+        }
+    }
+
+    // Every time we get a health change, it'll resend the action bar with
+    // the essence message so ignore it until the essence count changes, it
+    // disappears, or we get a different essence.
+    @HandleEvent
+    private fun onActionBar(event: ActionBarUpdateEvent) {
+        if (!isEnabled()) return
+        essenceActionBarPattern.findMatcher(event.actionBar.removeColor()) {
+            val type = "ESSENCE_${group("type").uppercase()}".toInternalName()
+            val count = group("count").formatInt()
+            if (lastActionBarEssence == (type to count))
+                return
+            lastActionBarEssence = (type to count)
+            tryAddItem(type, count, false)
+        } ?: run {
+            lastActionBarEssence = null
         }
     }
 
@@ -242,6 +287,7 @@ object FishingProfitTracker {
     @HandleEvent
     fun onWorldChange() {
         lastCatchTime = SimpleTimeMark.farPast()
+        lastActionBarEssence = null
     }
 
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
