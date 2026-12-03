@@ -127,7 +127,7 @@ stonecutter parameters {
 
     replacements {
         string(current.parsed < "26.3") {
-            replace("import net.minecraft.world.entity.monster.Enderman;", "import net.minecraft.world.entity.monster.EnderMan as Enderman;")
+            replace("import net.minecraft.world.entity.monster.Enderman;", "import net.minecraft.world.entity.monster.EnderMan;")
             replace("import net.minecraft.world.entity.monster.Enderman", "import net.minecraft.world.entity.monster.EnderMan as Enderman")
 
             val renderpearlApis = setOf(
