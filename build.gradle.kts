@@ -34,7 +34,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -517,7 +517,7 @@ tasks.withType<Detekt>().configureEach {
     if (target != primaryTarget) {
         enabled = false
         setSource(files())
-        classpath.setFrom()
+        libraries.setFrom()
         friendPaths.setFrom()
         return@configureEach
     }
