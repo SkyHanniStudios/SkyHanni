@@ -170,7 +170,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
             internalArg(name, argument, suggestions) { action(BrigadierArgument.of(name)) }
             return
         }
-        val (literalNames, argName) = name.splitLastWhitespace()
+        val [literalNames, argName] = name.splitLastWhitespace()
         literal(literalNames) {
             internalArg(argName, argument, suggestions) { action(BrigadierArgument.of<T>(argName)) }
         }
