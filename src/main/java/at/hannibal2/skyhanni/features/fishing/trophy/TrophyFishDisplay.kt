@@ -59,7 +59,7 @@ object TrophyFishDisplay {
     }
 
     @HandleEvent
-    fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
+    fun onTrophyFishCaught(event: TrophyFishCaughtEvent<*>) {
         TrophyFishManager.loadMissingTrophyFish()
         recentlyDroppedTrophies[getInternalName(event.trophyFishName)] = event.rarity
         update()

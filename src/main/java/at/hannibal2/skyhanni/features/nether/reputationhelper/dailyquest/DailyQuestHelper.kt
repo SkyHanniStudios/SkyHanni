@@ -177,7 +177,7 @@ object DailyQuestHelper {
     }
 
     @HandleEvent
-    fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
+    fun onTrophyFishCaught(event: TrophyFishCaughtEvent<*>) {
         val fishQuest = getQuest<TrophyFishQuest>() ?: return
         if (fishQuest.state != QuestState.ACCEPTED && fishQuest.state != QuestState.READY_TO_COLLECT) return
         val fishName = fishQuest.fishName

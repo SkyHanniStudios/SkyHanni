@@ -345,10 +345,7 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
-        if (event.trophyFishName.startsWith("golden_fish")) {
-
-        }
+    fun onTrophyFishCaught(event: TrophyFishCaughtEvent<TrophyFishType.GoldenFish>) {
     }
 
     @HandleEvent
