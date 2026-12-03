@@ -1062,5 +1062,10 @@ object ItemUtils {
         }
     }
 
+    fun SafeItemStack.getSkullSignature(): String? {
+        if (item != Items.PLAYER_HEAD) return null
+        return this.get(DataComponents.PROFILE)?.partialProfile()?.properties?.get("textures")?.firstOrNull()?.signature
+    }
+
     fun SafeItemStack.takeUnlessEmpty(): SafeItemStack? = takeUnless { it.isEmpty }
 }
