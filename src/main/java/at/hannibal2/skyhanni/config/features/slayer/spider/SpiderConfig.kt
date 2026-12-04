@@ -19,7 +19,7 @@ class SpiderConfig {
     @Expose
     @ConfigOption(name = "Line To Tarantula Boss", desc = "")
     @Accordion
-    val lineToTaraBoss: LineToSlayer = LineToSlayer()
+    val lineToBoss: LineToSlayer = LineToSlayer()
 
     @Expose
     @ConfigOption(name = "Mark When Invincible", desc = "Highlight the Tarantula Slayer tier 5 when the hatchlings are alive.")
@@ -61,8 +61,8 @@ class SpiderConfig {
     companion object {
         @HandleEvent
         private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-            event.move(150, "slayer.spider.lineToBoss", "slayer.spider.lineToTaraBoss.showLine")
-            event.move(150, "slayer.spider.slayerLineWidth", "slayer.spider.lineToTaraBoss.lineWidth")
+            event.move(150, "slayer.spider.lineToBoss", "slayer.spider.lineToBoss.showLine")
+            event.move(150, "slayer.spider.slayerLineWidth", "slayer.spider.lineToBoss.lineWidth")
         }
     }
 
