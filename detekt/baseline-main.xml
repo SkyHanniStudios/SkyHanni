@@ -98,7 +98,6 @@
     <ID>MultilineLoop:SkyblockStat.kt:SkyblockStat.Companion$for (entry in entries) { val matchResult = pattern(entry).matchMatcher(line) { groupOrNull("value")?.replace("[,%]".toRegex(), "")?.toDouble() } ?: continue entry.lastKnownValue = matchResult entry.lastSource = type entry.lastAssignment = SimpleTimeMark.now() break // Exit the inner loop once a match is found }</ID>
     <ID>MultilineLoop:TabWidget.kt:TabWidget.Companion$when { PLAYER_LIST.pattern.matches(header) -&gt; if (playerListFound) removeIndexes.add(index - removeIndexes.size) else playerListFound = true INFO.pattern.matches(header) -&gt; if (infoFound) removeIndexes.add(index - removeIndexes.size) else infoFound = true }</ID>
     <ID>NoNameShadowing:ChatManager.kt:ChatManager$reason</ID>
-    <ID>NoNameShadowing:CommandUtils.kt:CommandUtils$start</ID>
     <ID>NoNameShadowing:FarmingWeightData.kt:FarmingWeightData$type</ID>
     <ID>NoNameShadowing:GuiOptionEditorUpdateCheck.kt:GuiOptionEditorUpdateCheck$width</ID>
     <ID>NoNameShadowing:HoppityCollectionStats.kt:HoppityCollectionStats${ val displayAmount = it.amount.shortFormat() val operationFormat = when (milestoneType) { HoppityEggType.CHOCOLATE_SHOP_MILESTONE -&gt; "spending" HoppityEggType.CHOCOLATE_FACTORY_MILESTONE -&gt; "reaching" else -&gt; "" // Never happens } // List indexing is weird existingLore[replaceIndex - 1] = "§7Obtained by $operationFormat §6$displayAmount" existingLore[replaceIndex] = "§7all-time §6Chocolate." return existingLore }</ID>
@@ -274,12 +273,6 @@
     <ID>PrivateEventListener:BlobbercystsHighlight.kt:BlobbercystsHighlight$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:BlockData.kt:BlockData$@HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true) fun onBlockReceivePacket</ID>
     <ID>PrivateEventListener:BlockNotSpawnable.kt:BlockNotSpawnable$@HandleEvent fun onSlotClick</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onGuiContainerPreDraw</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onInventoryClose</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onTick</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:BloodTimer.kt:BloodTimer$@HandleEvent fun onChatReceived</ID>
     <ID>PrivateEventListener:BonusPestChanceDisplay.kt:BonusPestChanceDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:BonusPestChanceDisplay.kt:BonusPestChanceDisplay$@HandleEvent fun onWorldChange</ID>
@@ -404,7 +397,6 @@
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:ChangelogViewer.kt:ChangelogViewer$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:ChatClickActionManager.kt:ChatClickActionManager$@HandleEvent fun onCommandRegistration</ID>
@@ -2622,8 +2614,6 @@
     <ID>UselessCallOnNotNull:EssenceShopHelper.kt:EssenceShopHelper$essenceHeaderStack?.hoverName.formattedTextCompatLeadingWhiteLessResets().orEmpty()</ID>
     <ID>UselessCallOnNotNull:IslandExceptions.kt:IslandExceptions$armorStand?.name.formattedTextCompatLessResets().orEmpty()</ID>
     <ID>UselessCallOnNotNull:ScoreboardData.kt:ScoreboardData$MinecraftCompat.localWorldOrNull?.scoreboard?.getSidebarObjective()?.displayName.formattedTextCompat().orEmpty()</ID>
-    <ID>VarCouldBeVal:CommandBuilder.kt:ComplexCommandBuilder$private var realDescription: String = ""</ID>
-    <ID>VarCouldBeVal:RepoPatternGui.kt:RepoPatternGui$private var searchCache = ObservableList(mutableListOf&lt;RepoPatternInfo&gt;())</ID>
     <ID>VarCouldBeVal:RepoPatternManager.kt:RepoPatternManager$/** * Map containing all keys and their repo patterns. Used for filling in new regexes after an update, and for * checking duplicate registrations. */ private var usedKeys: NavigableMap&lt;String, CommonPatternInfo&lt;*, *&gt;&gt; = TreeMap()</ID>
     <ID>VarCouldBeVal:SkyHanniItemTracker.kt:SkyHanniItemTracker$private var scrollValue = ScrollValue()</ID>
     <ID>Wrapping:Calculator.kt:Calculator$(</ID>

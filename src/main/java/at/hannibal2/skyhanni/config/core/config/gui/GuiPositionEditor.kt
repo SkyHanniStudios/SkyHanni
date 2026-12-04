@@ -34,7 +34,7 @@ import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
-import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
+import at.hannibal2.skyhanni.utils.compat.SkyHanniCanvasScreen
 import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import at.hannibal2.skyhanni.utils.renderables.RenderableTooltips
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
@@ -50,7 +50,7 @@ class GuiPositionEditor(
     private val border: Int,
     private val oldScreen: SkyHanniGuiContainer? = null,
     private val chestGuiPositions: Set<Position> = emptySet(),
-) : SkyHanniBaseScreen() {
+) : SkyHanniCanvasScreen() {
 
     private val config get() = SkyHanniMod.feature.gui
     private var grabbedX = 0
@@ -174,7 +174,7 @@ class GuiPositionEditor(
     private fun getEditorScaledHeight() = Minecraft.getInstance().window.guiScaledHeight
     private fun getEditorScaledWidth() = Minecraft.getInstance().window.guiScaledWidth
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key) {
         for (i in positions.indices.reversed()) {
             val position = positions[i]
             val handled = position.withPositionMetrics {
@@ -182,7 +182,7 @@ class GuiPositionEditor(
 
                 val (mouseX, mouseY) = GuiScreenUtils.mousePos
 
-                when (key) {
+                when (mouseButton) {
                     InputKeys.MOUSE_BUTTON_RIGHT -> position.jumpToConfigOptions()
                     InputKeys.MOUSE_BUTTON_LEFT -> if (!position.clicked) {
                         clickedPos = i
@@ -191,7 +191,6 @@ class GuiPositionEditor(
                         grabbedY = mouseY
                     }
                     config.keyBindReset -> position.resetPositionAndScale()
-                    else -> {}
                 }
 
                 true
@@ -267,7 +266,7 @@ class GuiPositionEditor(
         }
     }
 
-    override fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseKey: InputConstants.Key, timeSinceLastClick: Long) {
+    override fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key, timeSinceLastClick: Long) {
         for (position in positions) {
             if (!position.clicked) continue
 
