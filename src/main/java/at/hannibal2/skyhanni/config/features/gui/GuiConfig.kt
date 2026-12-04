@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.config.features.misc.cosmetic.CosmeticConfig
 import at.hannibal2.skyhanni.data.GuiEditManager.openGuiPositionEditor
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.utils.InputKeys
+import at.hannibal2.skyhanni.utils.OSUtils
 import com.google.gson.annotations.Expose
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
@@ -212,4 +213,11 @@ class GuiConfig {
     )
     @ConfigEditorBoolean
     var hideGuiInDebugMenu: Boolean = true
+
+    @ConfigOption(
+        name = "Removed Feature",
+        desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",
+    )
+    @ConfigEditorButton(buttonText = "Download the Mod")
+    val customScoreboardMod: Runnable = Runnable { OSUtils.openBrowser("https://modrinth.com/mod/skyblock-custom-scoreboard") }
 }
