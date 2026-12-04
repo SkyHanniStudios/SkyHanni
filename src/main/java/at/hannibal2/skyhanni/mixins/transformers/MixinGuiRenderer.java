@@ -29,6 +29,7 @@ public abstract class MixinGuiRenderer {
     public void computeChromaBufferSlice(
         CallbackInfo ci) {
         GuiRendererHook.INSTANCE.computeChromaBufferSlice();
+        GuiRendererHook.INSTANCE.uploadShapeData();
     }
 
     @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
@@ -36,6 +37,7 @@ public abstract class MixinGuiRenderer {
         CallbackInfo ci,
         @Local RenderPass renderPass) {
         GuiRendererHook.INSTANCE.insertChromaSetUniform(renderPass);
+        GuiRendererHook.INSTANCE.bindShapeData(renderPass);
     }
 
     @WrapOperation(
