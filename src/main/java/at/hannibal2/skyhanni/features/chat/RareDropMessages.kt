@@ -201,7 +201,7 @@ object RareDropMessages {
             simpleCallback {
                 ChatUtils.chat("§6§lRARE DROP! §r§fEnchanted Book §r§b(+§r§b208% §r§b${MAGIC_FIND.hypixelIcon} Magic Find§r§b)", prefix = false)
                 ChatUtils.chat("Testing Enchanted Book Name")
-                onItemAdd(ItemAddEvent(SourceType.ItemAdd,"ANGLER;6".toInternalName(), 1))
+                onItemAdd(ItemAddEvent(SourceType.ItemAdd, "ANGLER;6".toInternalName(), 1))
             }
         }
     }
