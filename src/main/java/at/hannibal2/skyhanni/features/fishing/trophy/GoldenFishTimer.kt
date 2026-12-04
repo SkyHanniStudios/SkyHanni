@@ -8,7 +8,8 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -20,21 +21,17 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.ConfigUtils
-import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
-import at.hannibal2.skyhanni.utils.RecalculatingValue
-import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.ServerTimeMark
 import at.hannibal2.skyhanni.utils.ServerTimeMark.Companion.fromServerNow
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
@@ -49,7 +46,6 @@ import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRender
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -96,35 +92,9 @@ object GoldenFishTimer {
 
     private const val GOLDFIN_SHARD_ID = "SHARD_GOLDFIN"
     private const val MAX_INTERACTIONS = 3
-    private val TIMEOUT = 10.seconds
     private val DESPAWN_TIME = 1.minutes
+    private val DESPAWN_GRACE = 10.seconds
     private val MAX_ROD_TIME = 3.minutes
-
-    private val goldBaitLevel get() = AttributeShardsData.getActiveLevel(GOLDFIN_SHARD_ID)
-    private val minimumSpawnTime get() = 8.minutes - (30.seconds * goldBaitLevel)
-    private val maximumSpawnTime get() = 12.minutes - (30.seconds * goldBaitLevel)
-
-    private var lastFishEntity = SimpleTimeMark.farPast()
-    private var lastChatMessage = SimpleTimeMark.farPast()
-
-    private var lastGoldenFishTime = ServerTimeMark.farPast()
-
-    private var lastRodThrowTime = ServerTimeMark.farPast()
-    private var goldenFishDespawnTimer = ServerTimeMark.farFuture()
-    private var timePossibleSpawnBase = ServerTimeMark.farFuture()
-    private val timePossibleSpawn by RecalculatingValue(1.seconds) {
-        timePossibleSpawnBase + minimumSpawnTime
-    }
-
-    private val isFishing get() = FishingApi.isFishing() || lastRodThrowTime.passedSince() < MAX_ROD_TIME
-    private var hasLavaRodInInventory = false
-
-    private fun checkGoldenFish(entity: ArmorStand) {
-        if (!entity.wearingSkullTexture(GOLDEN_FISH_SKULL_TEXTURE)) return
-        possibleGoldenFishEntity = entity
-        lastFishEntity = SimpleTimeMark.now()
-        handle()
-    }
 
     private val GOLDEN_FISH_SKULL_TEXTURE by SkullTextureHolder.texture("GOLDEN_FISH")
     private val goldenFishSkullItem = ItemUtils.repoSkullProvider(
@@ -132,66 +102,119 @@ object GoldenFishTimer {
         uuid = "b7fdbe67-cd00-4683-b9fa-9e3e17738254",
         repoSkullId = "GOLDEN_FISH",
     )
-    private var interactions = 0
-    private var goingDownInit = true
-    private var goingDownPost = false
-    private var hasWarnedRod = false
+    private val weakColor = LorenzColor.GREEN.toColor().addAlpha(100)
 
-    private var possibleGoldenFishEntity: LivingEntity? = null
-    private var confirmedGoldenFishEntity: LivingEntity? = null
+    private class ActiveFish(var entity: ArmorStand?) {
+        var interactions = 0
+        var despawnTime = DESPAWN_TIME.fromServerNow()
+
+        val isWeak get() = interactions >= MAX_INTERACTIONS
+    }
+
+    private enum class BobberPhase { SINKING, RISING, SETTLED }
+
+    private var activeFish: ActiveFish? = null
+    private var lastSeenEntity: ArmorStand? = null
+    private var lastGoldenFishTime = ServerTimeMark.farPast()
+
+    private var bobberPhase = BobberPhase.SINKING
+    private var lastRodThrowTime = ServerTimeMark.farPast()
+    private var timePossibleSpawnBase = ServerTimeMark.farFuture()
+    private var hasWarnedRod = false
+    private var hasLavaRodInInventory = false
 
     private var display: Renderable? = null
 
-    @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!isActive()) return
-        if (spawnPattern.matches(event.cleanMessage)) return handle().also {
-            lastChatMessage = SimpleTimeMark.now()
-        }
+    private val goldBaitLevel get() = AttributeShardsData.getActiveLevel(GOLDFIN_SHARD_ID)
+    private val minimumSpawnTime get() = 8.minutes - (30.seconds * goldBaitLevel)
+    private val maximumSpawnTime get() = 12.minutes - (30.seconds * goldBaitLevel)
+    private val timePossibleSpawn get() = timePossibleSpawnBase + minimumSpawnTime
 
-        if (interactPattern.matches(event.cleanMessage)) {
-            goldenFishDespawnTimer = DESPAWN_TIME.fromServerNow()
-            interactions++
-            return
-        }
-        if (weakPattern.matches(event.cleanMessage)) {
-            goldenFishDespawnTimer = DESPAWN_TIME.fromServerNow()
-            val entity = confirmedGoldenFishEntity ?: return
-            if (config.highlight) RenderLivingEntityHelper.setEntityColor(
-                entity,
-                LorenzColor.GREEN.toColor().addAlpha(100),
-            ) { true }
-            return
-        }
-        if (despawnPattern.matches(event.cleanMessage)) {
-            timePossibleSpawnBase = ServerTimeMark.now()
-            removeGoldenFish()
-            return
-        }
-        TrophyFishMessages.trophyFishPattern.matchMatcher(event.message) {
-            val internalName = TrophyFishApi.getInternalName(group("displayName"))
-            if (!TrophyFish.GOLDEN_FISH.isFamily(internalName)) return@matchMatcher
-            timePossibleSpawnBase = ServerTimeMark.now()
-            removeGoldenFish()
-            return
+    private val isFishing get() = FishingApi.isFishing() || lastRodThrowTime.passedSince() < MAX_ROD_TIME
+
+    @HandleEvent
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!isEnabled()) return
+        val message = event.cleanMessage
+        when {
+            spawnPattern.matches(message) -> startFish()
+            interactPattern.matches(message) -> (activeFish ?: startFish()).registerInteraction()
+            weakPattern.matches(message) -> (activeFish ?: startFish()).registerInteraction(MAX_INTERACTIONS)
+            despawnPattern.matches(message) -> endFish()
         }
     }
 
     @HandleEvent
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
-        if (!isActive()) return
-        if (!config.nametag) return
-        val entity = confirmedGoldenFishEntity ?: return
+    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent<TrophyFishType.GoldenFish>) = endFish()
+
+    @HandleEvent
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
+        if (!isEnabled() || !event.isHead) return
+        val entity = event.entity
+        if (!entity.wearingSkullTexture(GOLDEN_FISH_SKULL_TEXTURE)) return
+        lastSeenEntity = entity
+        activeFish?.takeIf { it.entity == null }?.attach(entity)
+    }
+
+    @HandleEvent
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<ArmorStand>) {
+        val entity = event.entity
+        if (lastSeenEntity == entity) lastSeenEntity = null
+        val fish = activeFish?.takeIf { it.entity == entity } ?: return
+        RenderLivingEntityHelper.removeEntityColor(entity)
+        fish.entity = null
+    }
+
+    private fun startFish(): ActiveFish = ActiveFish(entity = null).also { fish ->
+        endFish()
+        activeFish = fish
+        lastGoldenFishTime = ServerTimeMark.now()
+        lastSeenEntity?.takeIf { it.isAlive }?.let { fish.attach(it) }
+        ChatUtils.debug("Found Golden Fish!")
+        updateDisplay()
+    }
+
+    private fun endFish() {
+        val fish = activeFish ?: return
+        fish.entity?.let { RenderLivingEntityHelper.removeEntityColor(it) }
+        activeFish = null
+        lastSeenEntity = null
+        timePossibleSpawnBase = ServerTimeMark.now()
+        updateDisplay()
+    }
+
+    private fun ActiveFish.attach(newEntity: ArmorStand) {
+        entity = newEntity
+        if (isWeak) highlight()
+    }
+
+    private fun ActiveFish.registerInteraction(newInteractions: Int = interactions + 1) {
+        interactions = newInteractions.coerceAtMost(MAX_INTERACTIONS)
+        despawnTime = DESPAWN_TIME.fromServerNow()
+        if (isWeak) highlight()
+        updateDisplay()
+    }
+
+    private fun ActiveFish.highlight() {
+        val entity = entity ?: return
+        RenderLivingEntityHelper.setEntityColor(entity, weakColor) { config.highlight }
+    }
+
+    @HandleEvent
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+        if (!isActive() || !config.nametag) return
+        val fish = activeFish ?: return
+        val entity = fish.entity ?: return
 
         val location = event.exactLocation(entity).add(y = 2.5)
         if (location.distanceToPlayer() > 20) return
-        event.drawString(location.add(y = 0.5), "§b${(goldenFishDespawnTimer + 1.seconds).timeUntil().format()}", false)
-        if (interactions >= MAX_INTERACTIONS) event.drawString(location.add(y = 0.25), "§cPULL", false)
-        event.drawString(location, "§6Golden Fish §a($interactions/$MAX_INTERACTIONS)", false)
+        event.drawString(location.add(y = 0.5), "§b${(fish.despawnTime + 1.seconds).timeUntil().format()}", false)
+        if (fish.isWeak) event.drawString(location.add(y = 0.25), "§cPULL", false)
+        event.drawString(location, "§6Golden Fish §a(${fish.interactions}/$MAX_INTERACTIONS)", false)
     }
 
     @HandleEvent
-    fun onGuiRenderOverlay() {
+    private fun onGuiRenderOverlay() {
         if (!isActive()) return
         display?.let {
             config.position.renderRenderable(it, posLabel = "Golden Fish Timer")
@@ -201,26 +224,24 @@ object GoldenFishTimer {
     private fun updateDisplay() {
         display = when (config.displayDesign) {
             GoldenFishTimerConfig.DesignFormat.COMPACT -> buildCompactDisplay()
-            GoldenFishTimerConfig.DesignFormat.DETAILED -> buildDisplay(false)
-            GoldenFishTimerConfig.DesignFormat.DETAILED_WITH_ICON -> buildDisplay(true)
+            GoldenFishTimerConfig.DesignFormat.DETAILED -> buildDisplay(icon = false)
+            GoldenFishTimerConfig.DesignFormat.DETAILED_WITH_ICON -> buildDisplay(icon = true)
             GoldenFishTimerConfig.DesignFormat.OFF -> null
         }
     }
 
-    private fun buildCompactDisplay(): Renderable {
-        return Renderable.horizontal {
-            add(Renderable.item(goldenFishSkullItem))
-            addHorizontalSpacer()
-            addString(
-                if (isGoldenFishActive()) {
-                    "§aSpawned! ${formattedTimeUntilDespawn()}"
-                } else if (timePossibleSpawn.isFarFuture() || timePossibleSpawn.isInFuture()) {
-                    formattedTimeUntilSpawn()
-                } else {
-                    "§a${formattedTimeSinceAvailable()} §7(${formattedChance()}§7)"
-                },
-            )
-        }
+    private fun buildCompactDisplay(): Renderable = Renderable.horizontal {
+        add(Renderable.item(goldenFishSkullItem))
+        addHorizontalSpacer()
+        val fish = activeFish
+        addString(
+            when {
+                fish != null -> "§aSpawned! ${fish.formattedTimeUntilDespawn()}"
+                timePossibleSpawn.isFarFuture() -> "§cCast rod to start!"
+                timePossibleSpawn.isInFuture() -> formattedTimeUntilSpawn()
+                else -> "§a${formattedTimeSinceAvailable()} §7(${formattedChance()}§7)"
+            },
+        )
     }
 
     private fun buildDisplay(icon: Boolean): Renderable = Renderable.horizontal {
@@ -234,31 +255,7 @@ object GoldenFishTimer {
         }
         val text = buildList {
             add("§6§lGolden Fish Timer")
-            if (!isGoldenFishActive()) {
-                if (lastGoldenFishTime.isFarPast()) {
-                    add("§7Last Golden Fish: §cNone this session")
-                } else {
-                    add("§7Last Golden Fish: §b${lastGoldenFishTime.passedSince().formatTime()}")
-                }
-                if (lastRodThrowTime.isFarPast()) {
-                    add("§7Last Rod Throw: §cNone yet")
-                } else {
-                    add(
-                        "§7Last Rod Throw: §b${lastRodThrowTime.passedSince().formatTime()} " +
-                            "§3(${(lastRodThrowTime + MAX_ROD_TIME + 1.seconds).timeUntil().formatTime()})",
-                    )
-                }
-                if (timePossibleSpawn.isFarFuture()) add("§7Can spawn in: §cUnknown")
-                else if (timePossibleSpawn.isInFuture()) {
-                    add(formattedTimeUntilSpawn())
-                } else {
-                    add(formattedTimeSinceAvailable())
-                    add("§7Chance: ${formattedChance()}")
-                }
-            } else {
-                add("§7Interactions: §b$interactions/$MAX_INTERACTIONS")
-                add(formattedTimeUntilDespawn())
-            }
+            activeFish?.let { addAll(it.activeLines()) } ?: addAll(waitingLines())
         }
         add(
             Renderable.vertical(
@@ -269,14 +266,35 @@ object GoldenFishTimer {
         )
     }
 
+    private fun ActiveFish.activeLines(): List<String> = listOf(
+        "§7Interactions: §b$interactions/$MAX_INTERACTIONS",
+        formattedTimeUntilDespawn(),
+    )
 
-    private fun formattedTimeUntilDespawn(): String =
-        "§7Despawns in: §b${(goldenFishDespawnTimer + 1.seconds).timeUntil().formatTime()}"
+    private fun waitingLines(): List<String> = buildList {
+        val lastFish = lastGoldenFishTime.takeIfInitialized()?.let { "§b${it.passedSince().formatTime()}" }
+        add("§7Last Golden Fish: ${lastFish ?: "§cNone this session"}")
+
+        val lastThrow = lastRodThrowTime.takeIfInitialized()?.let {
+            "§b${it.passedSince().formatTime()} §3(${(it + MAX_ROD_TIME + 1.seconds).timeUntil().formatTime()})"
+        }
+        add("§7Last Rod Throw: ${lastThrow ?: "§cNone yet"}")
+
+        when {
+            timePossibleSpawn.isFarFuture() -> add("§7Can spawn in: §cUnknown")
+            timePossibleSpawn.isInFuture() -> add(formattedTimeUntilSpawn())
+            else -> {
+                add(formattedTimeSinceAvailable())
+                add("§7Chance: ${formattedChance()}")
+            }
+        }
+    }
+
+    private fun ActiveFish.formattedTimeUntilDespawn(): String =
+        "§7Despawns in: §b${(despawnTime + 1.seconds).timeUntil().formatTime()}"
 
     private fun formattedTimeUntilSpawn(): String =
-        if (!timePossibleSpawn.isFarFuture()) {
-            "§7Can spawn in: §b${(timePossibleSpawn + 1.seconds).timeUntil().formatTime()}"
-        } else "§cCast rod to start!"
+        "§7Can spawn in: §b${(timePossibleSpawn + 1.seconds).timeUntil().formatTime()}"
 
     private fun formattedTimeSinceAvailable(): String =
         "§7Can spawn since: §b${timePossibleSpawn.passedSince().formatTime()}"
@@ -288,9 +306,10 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         hasLavaRodInInventory = InventoryUtils.containsInLowerInventoryInternalName { it.isLavaRod() }
+        if (activeFish?.let { it.despawnTime.passedSince() > DESPAWN_GRACE } == true) endFish()
 
         if (!isActive()) return
 
@@ -313,56 +332,42 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isActive()) return
         // This makes it only count as the rod being throw into lava if the rod goes down, up, and down again.
         // Not confirmed that this is correct, but it's the best solution found.
         val bobber = FishingApi.bobber ?: return
         if (!bobber.isInLava || bobber.tickCount < 5) return
-        if (bobber.deltaMovement.y > 0 && goingDownInit) goingDownInit = false
-        else if (bobber.deltaMovement.y < 0 && !goingDownInit && !goingDownPost) {
-            hasWarnedRod = false
-            goingDownPost = true
-            lastRodThrowTime = ServerTimeMark.now()
-            if (timePossibleSpawnBase.isFarFuture()) timePossibleSpawnBase = ServerTimeMark.now()
+        val verticalMovement = bobber.deltaMovement.y
+        when {
+            verticalMovement > 0 && bobberPhase == BobberPhase.SINKING -> bobberPhase = BobberPhase.RISING
+            verticalMovement < 0 && bobberPhase == BobberPhase.RISING -> {
+                bobberPhase = BobberPhase.SETTLED
+                hasWarnedRod = false
+                lastRodThrowTime = ServerTimeMark.now()
+                if (timePossibleSpawnBase.isFarFuture()) timePossibleSpawnBase = ServerTimeMark.now()
+            }
         }
     }
 
     @HandleEvent(FishingBobberCastEvent::class)
-    fun onBobberThrow() {
+    private fun onBobberCast() {
         if (!isActive()) return
-        goingDownInit = true
-        goingDownPost = false
+        bobberPhase = BobberPhase.SINKING
     }
 
     @HandleEvent
-    fun onEntityHealthUpdate(event: EntityMaxHealthUpdateEvent) {
-        if (!isActive()) return
-        if (isGoldenFishActive()) return
-        val entity = event.entity as? ArmorStand ?: return
-
-        DelayedRun.runDelayed(1.seconds) { checkGoldenFish(entity) }
-    }
-
-    @HandleEvent
-    fun onTrophyFishCaught(event: TrophyFishCaughtEvent<TrophyFishType.GoldenFish>) {
-    }
-
-    @HandleEvent
-    fun onWorldChange() {
-        lastChatMessage = SimpleTimeMark.farPast()
-        lastFishEntity = SimpleTimeMark.farPast()
+    private fun onWorldChange() {
+        endFish()
+        lastSeenEntity = null
         lastGoldenFishTime = ServerTimeMark.farPast()
-        possibleGoldenFishEntity = null
         lastRodThrowTime = ServerTimeMark.farPast()
         timePossibleSpawnBase = ServerTimeMark.farFuture()
-        interactions = 0
         display = null
-        removeGoldenFish()
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(
             97,
             "fishing.trophyFishing.goldenFishTimer.showHead",
@@ -375,47 +380,28 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onDebugDataCollect(event: DebugDataCollectEvent) {
+    private fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Golden Fish Timer")
         if (!isEnabled()) {
             event.addIrrelevant("Not Enabled")
-        } else {
-            event.addIrrelevant {
-                add("lastChatMessage: ${lastChatMessage.passedSince().format()}")
-                add("lastFishEntity: ${lastFishEntity.passedSince().format()}")
-                add("lastGoldenFishTime: ${lastGoldenFishTime.passedSince().format()}")
-                add("lastRodThrowTime: ${lastRodThrowTime.passedSince().format()}")
-                add("goldenFishDespawnTimer: ${goldenFishDespawnTimer.timeUntil().format()}")
-                add("timePossibleSpawn: ${timePossibleSpawn.timeUntil().format()}")
-                add("goldBaitLevel: $goldBaitLevel")
-                add("interactions: $interactions")
-                add("goingDownInit: $goingDownInit")
-                add("goingDownPost: $goingDownPost")
-                add("hasWarnedRod: $hasWarnedRod")
-                add("possibleGoldenFishEntity: $possibleGoldenFishEntity")
-                add("confirmedGoldenFishEntity: $confirmedGoldenFishEntity")
+            return
+        }
+        event.addIrrelevant {
+            add("lastGoldenFishTime: ${lastGoldenFishTime.passedSince().format()}")
+            add("lastRodThrowTime: ${lastRodThrowTime.passedSince().format()}")
+            add("timePossibleSpawn: ${timePossibleSpawn.timeUntil().format()}")
+            add("goldBaitLevel: $goldBaitLevel")
+            add("bobberPhase: $bobberPhase")
+            add("hasWarnedRod: $hasWarnedRod")
+            add("hasLavaRodInInventory: $hasLavaRodInInventory")
+            add("lastSeenEntity: $lastSeenEntity")
+            add("activeFish: ${activeFish != null}")
+            activeFish?.let {
+                add("  entity: ${it.entity}")
+                add("  interactions: ${it.interactions}")
+                add("  despawnTime: ${it.despawnTime.timeUntil().format()}")
             }
         }
-    }
-
-    private fun removeGoldenFish() {
-        goldenFishDespawnTimer = ServerTimeMark.farFuture()
-        confirmedGoldenFishEntity?.let {
-            confirmedGoldenFishEntity = null
-            RenderLivingEntityHelper.removeEntityColor(it)
-        }
-    }
-
-    private fun handle() {
-        if (lastChatMessage.passedSince() > TIMEOUT || lastFishEntity.passedSince() > TIMEOUT) return
-        lastFishEntity = SimpleTimeMark.farPast()
-        lastChatMessage = SimpleTimeMark.farPast()
-        lastGoldenFishTime = ServerTimeMark.now()
-        interactions = 0
-        ChatUtils.debug("Found Golden Fish!")
-        confirmedGoldenFishEntity = possibleGoldenFishEntity
-        possibleGoldenFishEntity = null
-        goldenFishDespawnTimer = DESPAWN_TIME.fromServerNow()
     }
 
     private fun Duration.formatTime(): String {
@@ -423,9 +409,6 @@ object GoldenFishTimer {
         return duration.format(showMilliSeconds = false, showSmallerUnits = true)
     }
 
-    private fun isGoldenFishActive() = confirmedGoldenFishEntity != null
-
     private fun isEnabled() = config.enabled && (IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.isStrandedProfile)
     private fun isActive() = isEnabled() && isFishing && hasLavaRodInInventory
-
 }

@@ -22,7 +22,7 @@ object TrophyFishFillet {
     private val config get() = SkyHanniMod.feature.fishing.trophyFishing
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onToolTip(event: ToolTipTextEvent) {
+    private fun onToolTip(event: ToolTipTextEvent) {
         if (!config.filletTooltip || SackApi.inventory.isInside()) return
         val baseFilletValue = TrophyFish.getFilletPerTrophy(event.itemStack.getInternalName()).takeIf {
             it != 0
@@ -35,7 +35,7 @@ object TrophyFishFillet {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(2, "fishing.trophyFilletTooltip", "fishing.trophyFishing.filletTooltip")
     }
 }

@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.data.jsonobjects.other
 
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.utils.KSerializable
-import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.json.SkyHanniAdaptable
 import com.google.gson.JsonObject
@@ -52,9 +52,9 @@ data class HypixelApiTrophyFishTypeData(
 @KSerializable
 data class HypixelApiTrophyFish(
     @Expose @SerializedName("total_caught") val totalCaught: Int,
-    val caught: Map<TrophyFish, HypixelApiTrophyFishTypeData> = enumMapOf(),
+    val caught: TrophyFishManager.HypixelFishMap = enumMapOf(),
     @Expose @SerializedName("last_caught") val lastCaught: String? = null,
-) : SkyHanniAdaptable<HypixelApiTrophyFish>{
+) : SkyHanniAdaptable<HypixelApiTrophyFish> {
     private constructor(json: JsonObject) : this(
         totalCaught = json.get("total_caught").asInt,
         caught = json.readHypixelTrophyFish(),
@@ -70,7 +70,7 @@ data class HypixelApiTrophyFish(
          * that 'groups together,' the fish of the same name, before flattening the entries into [HypixelApiTrophyFishTypeData].
          */
         private fun JsonObject.readHypixelTrophyFish() = TrophyFish.entries.associateWith { enumFish ->
-            val baseKey = enumFish.apiName
+            val baseKey = enumFish.name.lowercase()
             val rarityMap = TrophyRarity.entries.associateWith { enumRarity ->
                 val rarityKey = "${baseKey}_${enumRarity.name.lowercase()}"
                 runCatching { this[rarityKey].asInt }.getOrNull() ?: 0

@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraTier
 import at.hannibal2.skyhanni.features.nether.reputationhelper.CrimsonIsleReputationHelper
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.quest.DojoQuest
@@ -180,9 +181,7 @@ object DailyQuestHelper {
     fun onTrophyFishCaught(event: TrophyFishCaughtEvent<*>) {
         val fishQuest = getQuest<TrophyFishQuest>() ?: return
         if (fishQuest.state != QuestState.ACCEPTED && fishQuest.state != QuestState.READY_TO_COLLECT) return
-        val fishName = fishQuest.fishName
-
-        if (event.trophyFishName == fishName) {
+        if (TrophyFish.getByDisplayNameOrNull(fishQuest.fishName) == event.virtual.entry) {
             updateProcessQuest(fishQuest, fishQuest.haveAmount + 1)
         }
     }
