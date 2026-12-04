@@ -14,7 +14,7 @@ import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
 import at.hannibal2.skyhanni.utils.MobUtils
-import at.hannibal2.skyhanni.utils.MobUtils.isDefaultValue
+import at.hannibal2.skyhanni.utils.MobUtils.isDefaultName
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
@@ -139,10 +139,16 @@ object MobFilter {
         "pattern.jerry.magma.cube",
         "§c(?:Cubie|Maggie|Cubert|Cübe|Cubette|Magmalene|Lucky 7|8ball|Mega Cube|Super Cube)(?: ᛤ)? §a\\d+§8\\/§a\\d+§c${SkyblockStat.HEALTH.hypixelIcon}",
     )
+
+    /**
+     * REGEX-TEST: Ernor's SLAYER BOSS
+     * REGEX-TEST: cutelybarks' SLAYER BOSS
+     */
     val summonOwnerPattern by patternGroup.pattern(
         "pattern.summon.owner",
-        ".*Spawned by: (?<name>.*).*",
+        "(?<name>\\w+)'s? SLAYER BOSS",
     )
+
     /**
      * REGEX-TEST: SHINY PIG
      */
@@ -255,7 +261,7 @@ object MobFilter {
         val extraEntityList = generateSequence(nextEntity) {
             MobUtils.getNextEntity(it, 1) as? LivingEntity
         }.takeWhileInclusive { entity ->
-            !(entity is ArmorStand && !entity.isDefaultValue()) && MobData.entityToMob[entity]?.also {
+            !(entity is ArmorStand && !entity.isDefaultName()) && MobData.entityToMob[entity]?.also {
                 caughtSkyblockMob = it
             }?.run { false } ?: true
         }.toList()
@@ -266,7 +272,7 @@ object MobFilter {
 
         val armorStand = extraEntityList.lastOrNull() as? ArmorStand ?: return MobResult.notYetFound
 
-        if (armorStand.isDefaultValue()) return MobResult.notYetFound
+        if (armorStand.isDefaultName()) return MobResult.notYetFound
         return createSkyblockMob(baseEntity, armorStand, extraEntityList.dropLast(1))?.let { MobResult.found(it) }
             ?: MobResult.notYetFound
     }
