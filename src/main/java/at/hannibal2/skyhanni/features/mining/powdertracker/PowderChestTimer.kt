@@ -121,7 +121,7 @@ object PowderChestTimer {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
-    private fun onBlockClick(event: BlockClickEvent) {
+    private fun onBlockClick(event: BlockClickEvent<*>) {
         if (!isEnabled()) return
 
         val location = event.position

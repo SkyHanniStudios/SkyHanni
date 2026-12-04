@@ -45,7 +45,7 @@ object TimiteHelper {
     private var doubleTimeShooting = false
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockHit(event: BlockClickEvent) {
+    fun onBlockHit(event: BlockClickEvent<*>) {
         if (!isEnabled() || !config.evolutionTimer) return
         if (InventoryUtils.itemInHandId != TIME_GUN) return
         if (event.clickType != InteractClick.RIGHT_CLICK) return

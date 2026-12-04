@@ -32,7 +32,7 @@ object SlayerSpiderFeatures {
     private fun Mob.isRightTier() = category == MobCategory.SLAYER && (levelOrTier in 3..5) && name == "Tarantula Broodfather"
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         if (event.action != ATTACK) return
         val mob = event.entity.mob ?: return
         if (mob in allTier) {

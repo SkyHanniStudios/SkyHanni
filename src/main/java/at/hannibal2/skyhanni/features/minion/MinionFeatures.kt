@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.InteractClick
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.achievements.Achievement
@@ -160,16 +161,13 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    private fun onEntityClick(event: EntityClickEvent) {
-        if (event.clickType != InteractClick.RIGHT_CLICK) return
-
+    private fun onEntityClick(event: EntityClickEvent<InteractClickType.RightClick>) {
         lastClickedEntity = event.entity.getLorenzVec()
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    fun onBlockClick(event: BlockClickEvent) {
-        if (event.clickType != InteractClick.RIGHT_CLICK) return
-
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.RightClick>) {
+        // todo filter for only chests clicked
         lastStorage = event.position
     }
 

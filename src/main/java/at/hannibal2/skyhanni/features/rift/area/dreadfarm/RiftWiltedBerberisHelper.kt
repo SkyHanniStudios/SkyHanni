@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.InteractClick
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.WiltedBerberisLocationsJson
 import at.hannibal2.skyhanni.events.BlockClickEvent
@@ -246,9 +247,8 @@ object RiftWiltedBerberisHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
         if (!isEnabled() || !config.respawnSequence) return
-        if (event.clickType != InteractClick.LEFT_CLICK) return
         if (event.blockState.block != Blocks.DEAD_BUSH) return
 
         for (seq in fieldSequences.values) {

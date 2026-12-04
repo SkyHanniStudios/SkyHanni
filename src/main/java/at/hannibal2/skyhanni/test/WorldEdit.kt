@@ -64,7 +64,7 @@ object WorldEdit {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<*>) {
         if (!isEnabled()) return
         if (event.itemInHand?.getItemId() != "WOOD_AXE") return
 

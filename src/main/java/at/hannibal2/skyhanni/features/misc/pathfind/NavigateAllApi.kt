@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.misc.pathfind
 import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.InteractClick
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.events.ItemClickEvent
@@ -275,8 +276,7 @@ object NavigateAllApi {
     }
 
     @HandleEvent
-    private fun onItemClick(event: ItemClickEvent) {
-        if (event.clickType != InteractClick.LEFT_CLICK) return
+    private fun onItemClick(event: ItemClickEvent<InteractClickType.LeftClick>) {
         if (continueNavigationCondition != NavigationCondition.Manual) return
         if (!currentlyNavigating) return
         val target = currentTarget ?: return

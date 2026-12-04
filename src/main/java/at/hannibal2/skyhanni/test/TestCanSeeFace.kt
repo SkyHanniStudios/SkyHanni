@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.InteractClick
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
@@ -73,7 +74,7 @@ object TestCanSeeFace {
             }
         }
 
-        fun resetFromClickedBlock(event: BlockClickEvent) {
+        fun resetFromClickedBlock(event: BlockClickEvent<*>) {
             this.reset()
             blockPos = event.position.floor()
             refreshAABBsFromBlockState()
@@ -207,8 +208,8 @@ object TestCanSeeFace {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent) {
-        if (!enabled || event.clickType != InteractClick.LEFT_CLICK) return
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
+        if (!enabled) return
         if (!faceCheckContext.waitingForPunch) return
         faceCheckContext.resetFromClickedBlock(event)
         ChatUtils.chat("Starting face check for block at ${event.position}.", replaceSameMessage = true)

@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.data.InteractClick
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.SafeItemStack
 
@@ -18,4 +19,7 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
  * @param clickType Whether it was a left or a right click.
  */
 @PrimaryFunction("onItemClick")
-class ItemClickEvent(itemInHand: SafeItemStack?, clickType: InteractClick) : WorldClickEvent(itemInHand, clickType)
+class ItemClickEvent<C : InteractClickType>(
+    clickType: C,
+    itemInHand: SafeItemStack?,
+) : WorldClickEvent<C>(clickType, itemInHand)

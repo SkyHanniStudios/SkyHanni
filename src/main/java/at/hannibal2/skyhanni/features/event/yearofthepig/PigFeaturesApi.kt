@@ -185,7 +185,7 @@ object PigFeaturesApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         if (!isYearOfThePig()) return
 
         if (InventoryUtils.getItemInHand()?.getInternalNameOrNull() != SHINY_ORB_ITEM) return

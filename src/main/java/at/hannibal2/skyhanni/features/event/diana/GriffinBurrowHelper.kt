@@ -569,7 +569,7 @@ object GriffinBurrowHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    private fun onBlockClick(event: BlockClickEvent) {
+    private fun onBlockClick(event: BlockClickEvent<*>) {
         if (!isEnabled()) return
         if (!DianaApi.hasSpadeInHand()) return
 

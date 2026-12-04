@@ -90,7 +90,7 @@ object LivingCaveSnakeFeatures {
     private var lastClickedBlock: LorenzVec? = null
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<*>) {
         if (!isEnabled()) return
 
         lastClickedBlock = event.position
@@ -101,10 +101,8 @@ object LivingCaveSnakeFeatures {
         if (event.clickType == InteractClick.RIGHT_CLICK) {
             if (InventoryUtils.itemInHandId == FROZEN_WATER_PUNGI)
                 snake.lastCalmTime = SimpleTimeMark.now()
-        } else {
-            if (InventoryUtils.itemInHandId in pickaxes) {
-                snake.lastHitTime = SimpleTimeMark.now()
-            }
+        } else if (InventoryUtils.itemInHandId in pickaxes) {
+            snake.lastHitTime = SimpleTimeMark.now()
         }
     }
 

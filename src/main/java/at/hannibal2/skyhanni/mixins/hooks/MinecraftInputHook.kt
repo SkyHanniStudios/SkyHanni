@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import at.hannibal2.skyhanni.data.InteractClick
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
@@ -39,11 +40,12 @@ object MinecraftInputHook {
 
         if (currentBlockPos == position) return false
 
-        val clickCancelled =
-            ItemClickEvent(InventoryUtils.getItemInHand(), InteractClick.LEFT_CLICK).post().isCancelled
+        val clickTypeInternal = InteractClickType.of(InteractClick.LEFT_CLICK)
+        val itemInHand = InventoryUtils.getItemInHand()
+        val clickCancelled = ItemClickEvent(clickTypeInternal, itemInHand).post().isCancelled
 
         return BlockClickEvent(
-            InteractClick.LEFT_CLICK,
+            clickTypeInternal,
             position.toLorenzVec(),
             InventoryUtils.getItemInHand(),
         ).also {
@@ -60,16 +62,16 @@ object MinecraftInputHook {
 
         val itemInHand = InventoryUtils.getItemInHand()
 
-        val clickCancelled = ItemClickEvent(itemInHand, clickType).post().isCancelled
+        val internalClickType = InteractClickType.of(clickType)
+        val clickCancelled = ItemClickEvent(internalClickType, itemInHand).post().isCancelled
 
         return when (hitResult.type) {
-            HitResult.Type.MISS ->
-                clickCancelled
+            HitResult.Type.MISS -> clickCancelled
 
             HitResult.Type.BLOCK -> {
                 val pos = (hitResult as BlockHitResult).blockPos
                 BlockClickEvent(
-                    clickType,
+                    internalClickType,
                     pos.toLorenzVec(),
                     itemInHand,
                 ).also {
@@ -79,7 +81,7 @@ object MinecraftInputHook {
 
             HitResult.Type.ENTITY -> {
                 EntityClickEvent(
-                    clickType,
+                    internalClickType,
                     entityAction,
                     (hitResult as EntityHitResult).entity,
                     itemInHand,

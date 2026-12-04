@@ -131,9 +131,6 @@ enum class CropType(
 
     override fun toString(): String = cropName
 
-    val patternKeyName = name.lowercase().replace('_', '.')
-    val niceName = name.lowercase().replace('_', ' ')
-
     companion object {
 
         fun getByNameOrNull(itemName: String): CropType? {
@@ -167,7 +164,7 @@ enum class CropType(
             }
         }
 
-        fun BlockClickEvent.getCropType(): CropType? =
+        fun BlockClickEvent<*>.getCropType(): CropType? =
             blockState.getCropType(position)
 
         fun getTimeFlower(): CropType {

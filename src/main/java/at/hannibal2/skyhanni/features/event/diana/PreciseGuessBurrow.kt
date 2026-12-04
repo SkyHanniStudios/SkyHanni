@@ -73,7 +73,7 @@ object PreciseGuessBurrow {
     private var lastLavaParticle = SimpleTimeMark.farPast()
 
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<*>) {
         if (!isEnabled()) return
         if (!DianaApi.hasSpadeInHand()) return
         if (event.clickType != InteractClick.RIGHT_CLICK) {

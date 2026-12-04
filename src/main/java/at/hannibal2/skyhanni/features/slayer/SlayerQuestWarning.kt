@@ -115,18 +115,11 @@ object SlayerQuestWarning {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<*>) {
         val internalName = event.itemInHand?.getInternalNameOrNull()
-
         if (event.clickType == InteractClick.RIGHT_CLICK) {
-            if (internalName in teleportItems) {
-                // ignore harmless teleportation
-                return
-            }
-            if (internalName == null) {
-                // ignore harmless right click
-                return
-            }
+            // ignore harmless right click + teleportation
+            if (internalName == null || internalName in teleportItems) return
         }
         lastWeaponUse = SimpleTimeMark.now()
     }

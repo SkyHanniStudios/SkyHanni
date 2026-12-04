@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.garden.tracker
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.GardenBpsTrackerConfig.GardenUptimeDisplayText
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
@@ -41,7 +42,7 @@ object GardenBpsTracker {
     }
 
     @HandleEvent
-    fun onCropBreak(event: CropClickEvent) {
+    fun onCropBreak(event: CropClickEvent<InteractClickType.LeftClick>) {
         blockBreaksLastFiveTicks++
     }
 
