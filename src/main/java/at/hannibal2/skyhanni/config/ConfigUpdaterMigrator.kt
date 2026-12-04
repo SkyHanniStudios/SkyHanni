@@ -141,7 +141,7 @@ object ConfigUpdaterMigrator {
             oldParentElement.remove(op.last())
         }
 
-        fun remove(since: Int, oldPath: String, onRemove: (JsonObject) -> Unit = {}) {
+        fun remove(since: Int, oldPath: String, onRemove: (JsonElement) -> Unit = {}) {
             if (since <= oldVersion) {
                 logger.log("Skipping removal of $oldPath ($since <= $oldVersion)")
                 return
@@ -177,7 +177,7 @@ object ConfigUpdaterMigrator {
                 return
             }
             oldParentElement.remove(op.last())
-            onRemove(oldParentElement)
+            onRemove(oldElem)
         }
     }
 
