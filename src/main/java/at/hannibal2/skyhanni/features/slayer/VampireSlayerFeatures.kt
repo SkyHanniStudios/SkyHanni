@@ -299,7 +299,7 @@ object VampireSlayerFeatures {
     @HandleEvent(onlyOnIsland = THE_RIFT)
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
-        if (config.drawLine) {
+        if (configBoss.line.showLine) {
             for (trackedBoss in trackedBosses) {
                 event.renderBossLine(trackedBoss)
             }
@@ -320,8 +320,8 @@ object VampireSlayerFeatures {
         if (!boss.canBeSeen(MAX_SLAYER_DISTANCE)) return
         drawLineToCrosshair(
             exactLocation(boss).up(PlayerUtils.SNEAKING_EYE_HEIGHT),
-            config.lineColor,
-            config.lineWidth,
+            configBoss.line.color,
+            configBoss.line.lineWidth,
             true,
         )
     }
