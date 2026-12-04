@@ -24,6 +24,8 @@ internal object SkyHanniItemRenderCoordinator {
         }
     }
 
+    // Items actively spinning re-render every frame, same as Mojang's isAnimated path.
+    // Items that have been stable for this many frames are committed to the atlas.
     private const val SETTLE_FRAMES = 4
     private const val IDLE_EVICT_FRAMES = 100
     private const val SCALE_EPSILON = 0.01f

@@ -17,7 +17,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph.GlyphInstance
 import net.minecraft.client.renderer.state.gui.GlyphRenderState
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
-
 object GuiRendererHook {
     private val chromaUniform = SkyHanniChromaUniform()
     private var chromaBufferSlice: GpuBufferSlice? = null
