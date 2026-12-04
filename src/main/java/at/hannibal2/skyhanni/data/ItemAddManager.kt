@@ -109,13 +109,13 @@ object ItemAddManager {
     }
 
     private fun Source.addItem(internalName: NeuInternalName, amount: Int) {
-        ItemAddEvent(internalName, amount, this).post()
+        ItemAddEvent(SourceType.of(this), internalName, amount).post()
     }
 
-    private val recentItems = mutableMapOf<ItemAddEvent, SimpleTimeMark>()
+    private val recentItems = mutableMapOf<ItemAddEvent<*>, SimpleTimeMark>()
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
+    fun onItemAdd(event: ItemAddEvent<*>) {
         recentItems[event] = SimpleTimeMark.now()
         recentItems.evictOldestEntry(15)
     }

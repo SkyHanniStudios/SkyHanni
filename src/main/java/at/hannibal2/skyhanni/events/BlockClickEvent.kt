@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
@@ -15,9 +14,8 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 open class BlockClickEvent<C : InteractClickType>(
     interactClickType: C,
     val position: LorenzVec,
-    itemInHand: SafeItemStack?
-) :
-    WorldClickEvent<C>(interactClickType, itemInHand) {
+    itemInHand: SafeItemStack?,
+) : WorldClickEvent<C>(interactClickType, itemInHand) {
 
     val blockState by lazy { position.getBlockStateAt() }
 }

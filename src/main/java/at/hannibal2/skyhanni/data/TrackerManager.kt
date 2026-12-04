@@ -105,7 +105,8 @@ object TrackerManager {
         }
 
         commandEditTrackerSuccess = false
-        ItemAddEvent(internalName, amount, ItemAddManager.Source.COMMAND).post()
+        val sourceType = SourceType.of(ItemAddManager.Source.COMMAND)
+        ItemAddEvent(sourceType, internalName, amount).post()
     }
 
     @HandleEvent
@@ -118,8 +119,8 @@ object TrackerManager {
     }
 
     @HandleEvent(priority = HandleEvent.LOWEST)
-    fun onItemAdd(event: ItemAddEvent) {
-        if (event.source != ItemAddManager.Source.COMMAND || event.isCancelled) return
+    fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+        if (event.isCancelled) return
         if (!commandEditTrackerSuccess) {
             ChatUtils.userError("Could not edit the Item Tracker! Does this item belong to this tracker? Is the tracker active right now?")
         }

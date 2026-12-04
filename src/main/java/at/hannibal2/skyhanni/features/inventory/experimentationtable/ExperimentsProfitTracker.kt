@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.ItemAddManager
+import at.hannibal2.skyhanni.data.SourceType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -80,8 +80,8 @@ object ExperimentsProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    private fun onItemAdd(event: ItemAddEvent) {
-        if (!isEnabled() || !config.enabled || event.source != ItemAddManager.Source.COMMAND) return
+    private fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+        if (!isEnabled() || !config.enabled) return
         tracker.addItem(event.internalName, event.amount, command = true)
     }
 
