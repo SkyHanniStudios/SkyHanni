@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.inventory.AttemptedInventoryCloseEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
+import at.hannibal2.skyhanni.events.render.gui.RenderingTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
@@ -156,7 +157,9 @@ object KeyboardManager {
         false
     }
 
-    fun KeyMapping.isKeyClicked(): Boolean = key.isKeyClicked()
+    private val freshMousePresses = mutableSetOf<InputConstants.Key>()
+    fun KeyMapping.isKeyClickedThisFrame(): Boolean = key.isKeyClickedThisFrame()
+    fun InputConstants.Key.isKeyClickedThisFrame() = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
 
     private fun getKeyName(key: InputConstants.Key): String {
         if (key == InputConstants.UNKNOWN) return "NONE"
@@ -168,6 +171,19 @@ object KeyboardManager {
             collapsedDisplayName.startsWith("key.keyboard.") -> collapsedDisplayName.removePrefix("key.keyboard.").capitalize()
             else -> collapsedDisplayName
         }
+    }
+
+    @HandleEvent
+    private fun onKeyDown(event: KeyDownEvent) {
+        if (event.key.type != MOUSE) return
+        freshMousePresses.add(event.key)
+    }
+
+    @HandleEvent
+    private fun onRenderingTick(event: RenderingTickEvent) {
+        if (event.startPhase) return
+        freshMousePresses.clear()
+        lockedKeys.removeIf { it.type == MOUSE && !it.isKeyHeld() }
     }
 
     val InputConstants.Key.fullDisplayName: String

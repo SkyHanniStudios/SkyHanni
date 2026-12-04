@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils.compat
 
-import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.utils.InputKeys
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
@@ -12,106 +12,68 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
 @Suppress("UnusedParameter", "TooManyFunctions")
-abstract class SkyHanniBaseScreen(title: Component = Component.empty()) : Screen(title) {
+abstract class SkyHanniBaseScreen(title: Component = Component.empty()) : Screen(title), SkyHanniScreenHooks {
 
     val mc: Minecraft = Minecraft.getInstance()
 
     override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         super.extractRenderState(context, mouseX, mouseY, delta)
-        postDrawScreen(context, mouseX, mouseY, delta)
+        drawGuarded(context, mouseX, mouseY, delta)
     }
 
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
-        try {
-            this.extractMenuBackground(context)
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while rendering background", "screen" to this)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) =
+        guarded("rendering background") {
+            extractMenuBackground(context)
         }
-    }
-
-    private fun postDrawScreen(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-        DrawContextUtils.setContext(context)
-        try {
-            onDrawScreen(mouseX, mouseY, partialTicks)
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while drawing screen", "screen" to this)
-        }
-        DrawContextUtils.clearContext()
-    }
-
-    open fun onDrawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
 
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
-        postMouseClicked(click.x.toInt(), click.y.toInt(), click.button())
+        guarded("clicking mouse") {
+            val mouseButton = InputConstants.Type.MOUSE.getOrCreate(click.button())
+            onMouseClicked(click.x.toInt(), click.y.toInt(), mouseButton)
+        }
         postHandleMouseInput()
         return super.mouseClicked(click, doubled)
     }
 
-    private fun postMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {
-        try {
-            val key = InputKeys.mouse(mouseButton)
-            onMouseClicked(originalMouseX, originalMouseY, key)
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while clicking mouse", "screen" to this)
-        }
-    }
-
-    open fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {}
+    open fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key) {}
 
     override fun keyPressed(input: KeyEvent): Boolean {
-        val key = InputKeys.keyEvent(input)
-        postKeyTyped(null, key)
+        guarded("typing key") {
+            onKeyTyped(null, InputKeys.keyEvent(input))
+        }
         return super.keyPressed(input)
     }
 
     override fun charTyped(input: CharacterEvent): Boolean {
-        postKeyTyped(input.codepoint.toChar(), null)
-        return super.charTyped(input)
-    }
-
-    private fun postKeyTyped(typedChar: Char?, key: InputConstants.Key?) {
-        try {
-            onKeyTyped(typedChar, key)
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while typing key", "screen" to this)
+        guarded("typing key") {
+            onKeyTyped(input.codepoint.toChar(), null)
         }
+        return super.charTyped(input)
     }
 
     open fun onKeyTyped(typedChar: Char?, key: InputConstants.Key?) {}
 
     override fun mouseReleased(click: MouseButtonEvent): Boolean {
-        postMouseReleased(click.x.toInt(), click.y.toInt(), click.button())
+        guarded("releasing mouse") {
+            onMouseReleased(click.x.toInt(), click.y.toInt(), click.button())
+        }
         postHandleMouseInput()
         return super.mouseReleased(click)
-    }
-
-    private fun postMouseReleased(originalMouseX: Int, originalMouseY: Int, state: Int) {
-        try {
-            onMouseReleased(originalMouseX, originalMouseY, state)
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while releasing mouse", "screen" to this)
-        }
     }
 
     open fun onMouseReleased(originalMouseX: Int, originalMouseY: Int, state: Int) {}
 
     override fun mouseDragged(click: MouseButtonEvent, mouseX: Double, mouseY: Double): Boolean {
         // TODO idk if mouseX is correct or if it should be click.x
-        postMouseClickMove(mouseX.toInt(), mouseY.toInt(), click.button(), 0L)
+        val mouseButton = InputConstants.Type.MOUSE.getOrCreate(click.button())
+        guarded("clicking and moving mouse") {
+            onMouseClickMove(mouseX.toInt(), mouseY.toInt(), mouseButton, 0L)
+        }
         postHandleMouseInput()
         return super.mouseDragged(click, mouseX, mouseY)
     }
 
-    private fun postMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseButton: Int, timeSinceLastClick: Long) {
-        try {
-            val key = InputKeys.mouse(clickedMouseButton)
-            onMouseClickMove(originalMouseX, originalMouseY, key, timeSinceLastClick)
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while clicking and moving mouse", "screen" to this)
-        }
-    }
-
-    open fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseKey: InputConstants.Key, timeSinceLastClick: Long) {}
+    open fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key, timeSinceLastClick: Long) {}
 
     override fun mouseMoved(mouseX: Double, mouseY: Double) {
         postHandleMouseInput()
@@ -123,42 +85,21 @@ abstract class SkyHanniBaseScreen(title: Component = Component.empty()) : Screen
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)
     }
 
-    private fun postHandleMouseInput() {
-        try {
-            onHandleMouseInput()
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while handling mouse input", "screen" to this)
-        }
-    }
+    private fun postHandleMouseInput() = guarded("handling mouse input") { onHandleMouseInput() }
 
     open fun onHandleMouseInput() {}
 
     override fun onClose() {
         super.onClose()
-        postGuiClosed()
-    }
-
-    private fun postGuiClosed() {
-        try {
-            guiClosed()
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while closing GUI", "screen" to this)
-        }
+        guarded("closing GUI") { guiClosed() }
     }
 
     open fun guiClosed() {}
 
     override fun init() {
+        ToolTipData.lastSlot = null
         super.init()
-        postInitGui()
-    }
-
-    private fun postInitGui() {
-        try {
-            onInitGui()
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(e, "Error while initializing GUI", "screen" to this)
-        }
+        guarded("initializing GUI") { onInitGui() }
     }
 
     open fun onInitGui() {}
