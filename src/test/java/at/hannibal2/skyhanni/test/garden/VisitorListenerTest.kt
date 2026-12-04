@@ -77,7 +77,7 @@ class VisitorListenerTest {
         verify(exactly = 0) { VisitorApi.removeVisitor("§fJacob") }
     }
 
-    private fun fakeTabWidget(lines: List<String>): WidgetUpdateEvent {
-        return WidgetUpdateEvent(TabWidget.VISITORS, lines.map { Component.literal(it) })
+    private fun fakeTabWidget(lines: List<String>): WidgetUpdateEvent<*> {
+        return WidgetUpdateEvent<TabWidgetType.Visitors>(TabWidget.VISITORS, lines.map { Component.literal(it) })
     }
 }
