@@ -66,7 +66,7 @@ class GuiConfig {
         name = "Removed Feature",
         desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",
     )
-    @ConfigEditorButton(buttonText = "Download the Mod")
+    @ConfigEditorButton(buttonText = "Download Mod")
     val customScoreboardMod: Runnable = Runnable { OSUtils.openBrowser("https://modrinth.com/mod/skyblock-custom-scoreboard") }
 
     @Expose
