@@ -16,10 +16,12 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
+import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SoundUtils
-import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
+import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
@@ -28,8 +30,8 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.core.particles.ParticleTypes
-import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -58,6 +60,17 @@ object WolfSlayerFeatures {
         "(?:☠ )?(?:Warrior|Ranger|Howling|Explosive) Wolf",
     )
 
+    /**
+     * The timer stand above the boss, the dark red number is the Bloodfrenzy count.
+     * REGEX-TEST: §aVulnerable (2s) §41 §c03:18
+     * REGEX-TEST: §aVulnerable (5s) §aProtected (80%) §c03:49
+     * REGEX-TEST: §c03:58
+     */
+    private val timerStandPattern by patternGroup.pattern(
+        "timer-stand",
+        ".*?(?:§4(?<count>\\d+) )?§c\\d+:\\d+",
+    )
+
     /** Boss and minion mobs whose owner stand has not been seen yet. */
     private val pending = mutableSetOf<Mob>()
     private var boss: Mob? = null
@@ -73,7 +86,7 @@ object WolfSlayerFeatures {
     private var hiddenTicks = 0
     private val lastPositions = mutableMapOf<Mob, LorenzVec>()
     private val fastTicks = mutableMapOf<Mob, Int>()
-    private var bloodfrenzyDisplay: Display.TextDisplay? = null
+    private var timerStand: ArmorStand? = null
     private var bloodfrenzyAlerted = false
 
     private fun isEnabled() = boss != null && (config.highlight || config.drawLine)
@@ -109,7 +122,7 @@ object WolfSlayerFeatures {
         hiddenTicks = 0
         lastPositions.clear()
         fastTicks.clear()
-        bloodfrenzyDisplay = null
+        timerStand = null
         bloodfrenzyAlerted = false
     }
 
@@ -126,15 +139,18 @@ object WolfSlayerFeatures {
         (minions + listOfNotNull(boss)).forEach { mob ->
             mob.highlight(config.highlightColor.toColor()) { config.highlight && target === mob.baseEntity }
         }
-        val stand = boss?.armorStand?.getLorenzVec()
-        bloodfrenzyDisplay = stand?.getEntitiesNearby<Display.TextDisplay>(1.5)
-            ?.filter { it.y > stand.y }
-            ?.minByOrNull { it.getLorenzVec().distance(stand) }
+        timerStand = boss?.armorStand?.getLorenzVec()?.getEntitiesNearby<ArmorStand>(1.0)
+            ?.firstOrNull { timerStandPattern.matches(it.name.formattedTextCompatLessResets()) }
+    }
+
+    private fun bloodfrenzyStacks(): Int? {
+        val name = timerStand?.name?.formattedTextCompatLessResets() ?: return null
+        return timerStandPattern.matchMatcher(name) { groupOrNull("count")?.toInt() } ?: 0
     }
 
     private fun checkBloodfrenzyAlert() {
         if (!config.bloodfrenzyAlert) return
-        val stacks = bloodfrenzyDisplay?.text?.string?.split(' ', '/')?.firstNotNullOfOrNull { it.toIntOrNull() } ?: 0
+        val stacks = bloodfrenzyStacks() ?: 0
         if (stacks < config.bloodfrenzyAlertStacks) {
             bloodfrenzyAlerted = false
             return
@@ -210,8 +226,7 @@ object WolfSlayerFeatures {
     @HandleEvent
     private fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (boss == null || !config.bloodfrenzyDisplay) return
-        val text = bloodfrenzyDisplay?.text?.formattedTextCompat()?.takeIf { it.isNotBlank() } ?: return
-        val line = if (text.contains("Bloodfrenzy")) text else "§cBloodfrenzy: §f$text"
-        config.bloodfrenzyPosition.renderRenderable(Renderable.text(line), posLabel = "Bloodfrenzy")
+        val stacks = bloodfrenzyStacks() ?: return
+        config.bloodfrenzyPosition.renderRenderable(Renderable.text("§cBloodfrenzy: §4$stacks"), posLabel = "Bloodfrenzy")
     }
 }

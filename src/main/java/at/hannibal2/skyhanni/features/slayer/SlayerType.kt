@@ -67,7 +67,7 @@ enum class SlayerType(
 enum class SlayerMiniBossType(vararg names: String) {
     REVENANT("Revenant Sycophant", "Revenant Champion", "Deformed Revenant", "Atoned Champion", "Atoned Revenant"),
     TARANTULA("Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula", "Primordial Jockey", "Primordial Viscount"),
-    SVEN("Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul"),
+    SVEN("Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul"),
     VOIDLING("Voidling Devotee", "Voidling Radical", "Voidcrazed Maniac"),
     INFERNAL("Flare Demon", "Kindleheart Demon", "Burningsoul Demon"),
     ;
