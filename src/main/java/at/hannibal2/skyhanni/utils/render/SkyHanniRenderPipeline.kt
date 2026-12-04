@@ -5,6 +5,8 @@ import at.hannibal2.skyhanni.compat.IrisCompat
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.PosColorNormal
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.commonChromaUniforms
+import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
+import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniShapeData
 import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.pipeline.BindGroupLayout
 import com.mojang.blaze3d.pipeline.BlendFunction
@@ -29,6 +31,7 @@ enum class SkyHanniRenderPipeline(
     uniforms: Map<String, UniformType> = emptyMap(),
     depthWrite: Boolean = true,
     val irisProgram: IrisCompat.IrisProgram = IrisCompat.IrisProgram.BASIC,
+    usesShapeData: Boolean = false,
 ) {
     LINES(
         snippet = RenderPipelines.LINES_SNIPPET,
@@ -95,40 +98,42 @@ enum class SkyHanniRenderPipeline(
     ),
     ROUNDED_RECT_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = SkyHanniVertexFormats.POSITION_COLOR_ROUNDED,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_deferred",
         depthWrite = false,
+        usesShapeData = true,
     ),
     ROUNDED_RECT_OUTLINE_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = SkyHanniVertexFormats.POSITION_COLOR_ROUNDED,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_outline_deferred",
         depthWrite = false,
+        usesShapeData = true,
     ),
     CIRCLE_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = SkyHanniVertexFormats.POSITION_COLOR_ROUNDED,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "circle_deferred",
         depthWrite = false,
+        usesShapeData = true,
     ),
     ROUNDED_TEXTURED_RECT_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = SkyHanniVertexFormats.POSITION_TEX_ROUNDED,
+        vFormat = DefaultVertexFormat.POSITION_TEX,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_texture_deferred",
         sampler = "Sampler0",
         depthWrite = false,
         irisProgram = IrisCompat.IrisProgram.TEXTURED,
+        usesShapeData = true,
     ),
     RADIAL_GRADIENT_CIRCLE_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = SkyHanniVertexFormats.POSITION_ROUNDED_GRADIENT,
+        vFormat = DefaultVertexFormat.POSITION,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "radial_gradient_circle_deferred",
         depthWrite = false,
+        usesShapeData = true,
     ),
     GUI_TEXTURED_TRANSLUCENT(
         snippet = RenderPipelines.GUI_SNIPPET,
@@ -152,11 +157,14 @@ enum class SkyHanniRenderPipeline(
                 vertexShaderPath?.let { withVertexShader(SkyHanniMod.id(it)) }
                 fragmentShaderPath?.let { withFragmentShader(SkyHanniMod.id(it)) }
 
-                if (sampler != null || uniforms.isNotEmpty()) {
+                if (sampler != null || uniforms.isNotEmpty() || usesShapeData) {
                     withBindGroupLayout(
                         BindGroupLayout.builder().apply {
                             sampler?.let(this::withSampler)
                             uniforms.forEach(this::withUniform)
+                            if (usesShapeData) {
+                                withUniform(SkyHanniShapeData.UNIFORM_NAME, UniformType.TEXEL_BUFFER, SkyHanniShapeData.FORMAT)
+                            }
                         }.build(),
                     )
                 }
@@ -173,6 +181,6 @@ enum class SkyHanniRenderPipeline(
 private object SkyHanniRenderPipelineUtils {
     val MATRICES_PROJECTION_SNIPPET = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION).buildSnippet()
 
-    val commonChromaUniforms = mapOf("SkyHanniChromaUniforms" to UniformType.UNIFORM_BUFFER)
+    val commonChromaUniforms = mapOf(SkyHanniChromaUniform.UNIFORM_NAME to UniformType.UNIFORM_BUFFER)
     val PosColorNormal: VertexFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
 }
