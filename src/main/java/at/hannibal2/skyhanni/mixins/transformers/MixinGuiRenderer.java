@@ -5,9 +5,7 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState;
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderPass;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -29,26 +27,12 @@ import java.util.Map;
 
 @Mixin(GuiRenderer.class)
 public abstract class MixinGuiRenderer {
-    @Inject(method = "executeDrawRange", at = @At("HEAD"))
-    public void computeChromaBufferSlice(
-        CallbackInfo ci) {
-        GuiRendererHook.INSTANCE.computeChromaBufferSlice();
-    }
-
-    //~ if < 26.2 'shift = At.Shift.AFTER' -> 'ordinal = 1'
-    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
-    public void insertChromaSetUniform(
-        CallbackInfo ci,
-        @Local RenderPass renderPass) {
-        GuiRendererHook.INSTANCE.insertChromaSetUniform(renderPass);
-    }
-
     @WrapOperation(
         method = "addElementToMesh",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;")
     )
     public RenderPipeline replacePipeline(GuiElementRenderState state, Operation<RenderPipeline> original) {
-        return GuiRendererHook.INSTANCE.replacePipeline(state, original);
+        return GuiRendererHook.INSTANCE.replaceTranslucentBlitPipeline(state, original);
     }
 
     @Unique

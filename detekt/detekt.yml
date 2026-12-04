@@ -197,6 +197,8 @@ potential-bugs:
         active: true
     UnreachableCode:
         active: false
+    ImplicitDefaultLocale:
+        active: false
     IgnoredReturnValue:
         active: true
         ignoreFunctionCall:
