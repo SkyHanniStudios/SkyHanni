@@ -2792,10 +2792,6 @@
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:SkyHanniTracker.kt:SkyHanniTracker.Companion$@HandleEvent fun onTick</ID>
-    <ID>PrivateEventListener:SkyMartCopperPrice.kt:SkyMartCopperPrice$@HandleEvent fun onChestGuiRender</ID>
-    <ID>PrivateEventListener:SkyMartCopperPrice.kt:SkyMartCopperPrice$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:SkyMartCopperPrice.kt:SkyMartCopperPrice$@HandleEvent fun onInventoryClose</ID>
-    <ID>PrivateEventListener:SkyMartCopperPrice.kt:SkyMartCopperPrice$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:SkyblockGuideHighlightFeature.kt:SkyblockGuideHighlightFeature$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:SkyblockGuideHighlightFeature.kt:SkyblockGuideHighlightFeature.Companion$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:SkyblockGuideHighlightFeature.kt:SkyblockGuideHighlightFeature.Companion$@HandleEvent fun onInventoryClose</ID>
