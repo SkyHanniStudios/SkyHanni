@@ -127,6 +127,13 @@ class GuiConfig {
     @Accordion
     val inGameDate: InGameDateConfig = InGameDateConfig()
 
+    @ConfigOption(
+        name = "Removed Feature",
+        desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",
+    )
+    @ConfigEditorButton(buttonText = "Download the Mod")
+    val customScoreboardMod: Runnable = Runnable { OSUtils.openBrowser("https://modrinth.com/mod/skyblock-custom-scoreboard") }
+
     @Expose
     @ConfigOption(name = "Beacon Power", desc = "Display the current beacon power duration and what stat is boosted.")
     @ConfigEditorBoolean
@@ -213,11 +220,4 @@ class GuiConfig {
     )
     @ConfigEditorBoolean
     var hideGuiInDebugMenu: Boolean = true
-
-    @ConfigOption(
-        name = "Removed Feature",
-        desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",
-    )
-    @ConfigEditorButton(buttonText = "Download the Mod")
-    val customScoreboardMod: Runnable = Runnable { OSUtils.openBrowser("https://modrinth.com/mod/skyblock-custom-scoreboard") }
 }
