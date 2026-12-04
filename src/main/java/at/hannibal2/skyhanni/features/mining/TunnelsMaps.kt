@@ -163,12 +163,12 @@ object TunnelsMaps {
     private var clickTranslate = mapOf<Int, String>()
     private var isCommission = false
     private var lastDisplayHash: Int = 0
-    private var display: List<Renderable> = listOf()
+    private var display: List<Renderable> = emptyList()
 
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
-        clickTranslate = mapOf()
+        clickTranslate = emptyMap()
         if (!commissionInvPattern.matches(event.inventoryName)) return
         clickTranslate = event.inventoryItems.mapNotNull { (slotId, item) ->
             val lore = item.getCleanLore()
@@ -207,7 +207,7 @@ object TunnelsMaps {
 
     @HandleEvent
     private fun onInventoryClose() {
-        clickTranslate = mapOf()
+        clickTranslate = emptyMap()
     }
 
     @HandleEvent

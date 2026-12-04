@@ -17,6 +17,8 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.add
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addAll
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
@@ -42,7 +44,7 @@ object CarnivalFruitDigging {
 
     private var isPlayingFruitDigging = false
     private var lastSquareDug: GamePos? = null
-    private var remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
+    private val remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
 
     private val solver = FruitDiggingSolver(GRID_LENGTH)
     private var recommendation: FruitDiggingSolver.Recommendation? = null
@@ -443,7 +445,10 @@ object CarnivalFruitDigging {
     fun resetData() {
         isPlayingFruitDigging = false
         gameGrid = GameGrid()
-        remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
+        remainingFruit.clear()
+        Fruit.entries.associateWith { it.count }.forEach {
+            remainingFruit[it.key] = it.value
+        }
         lastSquareDug = null
         recommendation = null
         solverDirty = false

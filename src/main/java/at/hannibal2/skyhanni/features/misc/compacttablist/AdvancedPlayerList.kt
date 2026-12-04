@@ -119,10 +119,9 @@ object AdvancedPlayerList {
             else -> prepare
         }
 
-        var newPlayerList = sorted.map { it.key }.toMutableList()
-        if (config.reverseSort) {
-            newPlayerList = newPlayerList.reversed().toMutableList()
-        }
+        val newPlayerList = sorted.map { it.key }.let {
+            if (config.reverseSort) it.reversed() else it
+        }.toMutableList()
         if (extraTitles > 0 && newPlayerList.size >= 19) {
             newPlayerList.add(19, original.first())
         }

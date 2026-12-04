@@ -57,7 +57,7 @@ object QuiverApi {
             arrowAmount[this.internalName] = value
         }
 
-    private var arrows: List<ArrowType> = listOf()
+    private var arrows: List<ArrowType> = emptyList()
 
     var wearingSkeletonMasterChestplate = false
         private set
@@ -67,7 +67,8 @@ object QuiverApi {
     private val SKELETON_MASTER_CHESTPLATE = "SKELETON_MASTER_CHESTPLATE".toInternalName()
 
     var NONE_ARROW_TYPE: ArrowType? = null
-    private var FLINT_ARROW_TYPE: ArrowType? = null
+        private set
+    private var flintArrowType: ArrowType? = null
 
     private val patternGroup = RepoPattern.group("data.quiver")
     private val chatGroup = patternGroup.group("chat")
@@ -180,8 +181,8 @@ object QuiverApi {
         fillUpPattern.matchMatcher(message) {
             val flintAmount = group("flintAmount").formatInt()
 
-            FLINT_ARROW_TYPE?.let { it.amount += flintAmount }
-            if (currentArrow == FLINT_ARROW_TYPE) {
+            flintArrowType?.let { it.amount += flintAmount }
+            if (currentArrow == flintArrowType) {
                 postUpdateEvent()
             }
             return
@@ -390,7 +391,7 @@ object QuiverApi {
         arrows = arrowData.arrows.map { ArrowType(it.value.arrow, it.key.toInternalName()) }
 
         NONE_ARROW_TYPE = getArrowByNameOrNull("NONE".toInternalName())
-        FLINT_ARROW_TYPE = getArrowByNameOrNull("ARROW".toInternalName())
+        flintArrowType = getArrowByNameOrNull("ARROW".toInternalName())
     }
 
     class UnknownArrowType(message: String) : Exception(message)

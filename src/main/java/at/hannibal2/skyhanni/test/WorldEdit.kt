@@ -44,23 +44,17 @@ object WorldEdit {
         }
 
     fun copyToClipboard(useModern: Boolean) {
-        ClipboardUtils.copyToClipboard(generateCodeSnippet(useModern))
+        ClipboardUtils.copyToClipboard(generateCodeSnippet())
         ChatUtils.chat("Copied text to clipboard.")
     }
 
-    private const val legacyBlockPos = "net.minecraft.util.BlockPos"
-    private const val modernBlockPos = "net.minecraft.util.math.BlockPos"
-    private const val legacyAABB = "net.minecraft.util.AxisAlignedBB"
-    private const val modernAABB = "net.minecraft.util.math.Box"
+    private const val BLOCK_POS = "net.minecraft.util.math.BlockPos"
+    private const val MATH_BOX = "net.minecraft.util.math.Box"
 
-    private fun generateCodeSnippet(useModern: Boolean): String {
-        val blockPosText = if (useModern) modernBlockPos else legacyBlockPos
-        val aabbText = if (useModern) modernAABB else legacyAABB
-        var text = ""
-        leftPos?.run { text += "val redLeft = $blockPosText($x, $y, $z)\n" }
-        rightPos?.run { text += "val blueRight = $blockPosText($x, $y, $z)\n" }
-        aabb?.run { text += "val aabb = $aabbText($minX, $minY, $minZ, $maxX, $maxY, $maxZ)\n" }
-        return text
+    private fun generateCodeSnippet(): String = buildString {
+        leftPos?.run { append("val redLeft = $BLOCK_POS($x, $y, $z)\n") }
+        rightPos?.run { append("val blueRight = $BLOCK_POS($x, $y, $z)\n") }
+        aabb?.run { append("val aabb = $MATH_BOX($minX, $minY, $minZ, $maxX, $maxY, $maxZ)\n") }
     }
 
     @HandleEvent

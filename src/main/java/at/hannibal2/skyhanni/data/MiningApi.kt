@@ -504,7 +504,7 @@ object MiningApi {
         surroundingMinedBlocks.clear()
         lastClickedPos = null
         pickobulusMinedBlocks.clear()
-        currentAreaOreBlocks = setOf()
+        currentAreaOreBlocks = emptySet()
         resetOreEvent()
         resetPickobulusEvent()
         lastOreMinedTime = SimpleTimeMark.farPast()

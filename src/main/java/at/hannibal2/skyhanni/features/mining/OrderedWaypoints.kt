@@ -48,14 +48,6 @@ object OrderedWaypoints {
     private var lastCloser = 0
     private var loadJob: Job? = null
 
-    @HandleEvent(HypixelJoinEvent::class)
-    fun onHypixelJoin() {
-        if (SkyHanniMod.orderedWaypointsRoutesData.routes == null) {
-            SkyHanniMod.orderedWaypointsRoutesData.routes = mutableMapOf()
-            saveConfig()
-        }
-    }
-
     fun saveConfig() {
         SkyHanniMod.configManager.saveConfig(ConfigFileType.ROUTES, "Save file")
     }

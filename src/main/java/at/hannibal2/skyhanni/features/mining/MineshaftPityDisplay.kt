@@ -95,7 +95,7 @@ object MineshaftPityDisplay {
 
     var lastMineshaftSpawn = SimpleTimeMark.farPast()
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     private const val MAX_COUNTER = 2000
 

@@ -64,7 +64,7 @@ object FossilSolverDisplay {
     private var isNotPossible = false
     private var isCompleted = false
 
-    private var inventoryItemNames = listOf<String>()
+    private var inventoryItemNames = emptyList<String>()
 
     private const val NOT_POSSIBLE_STRING = "§cNo possible fossils on board."
     private const val SOLVED_STRING = "§aFossil found, get all the loot you can."
