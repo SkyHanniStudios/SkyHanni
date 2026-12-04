@@ -47,7 +47,7 @@ object ActiveBossTransparency {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
         if (!isActive()) return
         val entity = event.entity
 
@@ -79,7 +79,6 @@ object ActiveBossTransparency {
 
                 if (!config.applyToPlayers) return
             }
-            if (category == MobCategory.PLAYER && !config.applyToPlayers) return
         }
 
         event.newTransparency = config.transparencyLevel.coerceIn(15, 70)
