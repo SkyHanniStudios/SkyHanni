@@ -66,6 +66,7 @@ object EntityTransparencyHook {
     private fun Int.withMaxAlpha(alpha: Int) = ARGB.color(minOf(ARGB.alpha(this), alpha), this)
 
     @JvmStatic
+    @Suppress("ForbiddenVoid")
     fun <S : Any> submitTranslucentCape(
         collector: SubmitNodeCollector,
         model: Model<in S>,
