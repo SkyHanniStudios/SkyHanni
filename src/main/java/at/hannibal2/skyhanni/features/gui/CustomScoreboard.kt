@@ -12,7 +12,7 @@ import at.hannibal2.skyhanni.utils.StringFileHandler
 @SkyHanniModule
 object CustomScoreboard {
     private val legacyFile by lazy {
-            SkyHanniMod.configDir.resolve("legacy-custom-scoreboard.json")
+        SkyHanniMod.configDir.resolve("legacy-custom-scoreboard.json")
     }
 
     @HandleEvent
