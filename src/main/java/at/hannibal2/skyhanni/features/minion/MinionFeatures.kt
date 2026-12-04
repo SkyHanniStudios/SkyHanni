@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.achievements.Achievement
@@ -161,14 +161,14 @@ object MinionFeatures {
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
     private fun onEntityClick(event: EntityClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+        if (event.clickType != InteractClick.RIGHT_CLICK) return
 
         lastClickedEntity = event.entity.getLorenzVec()
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
     fun onBlockClick(event: BlockClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+        if (event.clickType != InteractClick.RIGHT_CLICK) return
 
         lastStorage = event.position
     }

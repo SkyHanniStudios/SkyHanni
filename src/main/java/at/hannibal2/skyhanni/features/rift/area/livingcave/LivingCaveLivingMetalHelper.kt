@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.livingcave
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
@@ -30,7 +30,7 @@ object LivingCaveLivingMetalHelper {
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onBlockClick(event: BlockClickEvent) {
         if (!isEnabled()) return
-        if (event.clickType == InteractClickType.LEFT_CLICK) {
+        if (event.clickType == InteractClick.LEFT_CLICK) {
             val name = event.blockState.block.toString()
             if (name.contains("lapis_ore")) {
                 lastClicked = event.position

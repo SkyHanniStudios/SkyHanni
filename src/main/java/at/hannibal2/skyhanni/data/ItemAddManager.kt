@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.inventory.SuperCraftFeatures.craftedPattern
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnum
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -38,6 +39,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object ItemAddManager {
+    @VirtualEnum
     enum class Source(val displayName: String) {
         ITEM_ADD("Picked up in inventory"),
         SACKS("Went into Sacks"),

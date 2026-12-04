@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.api.event.CancellableSkyHanniEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.utils.SafeItemStack
 
 /**
@@ -14,4 +14,4 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
  * @param itemInHand The item held by the player at the time of the click, or null if the hand is empty.
  * @param clickType Whether it was a left or a right click.
  */
-open class WorldClickEvent(val itemInHand: SafeItemStack?, val clickType: InteractClickType) : CancellableSkyHanniEvent()
+open class WorldClickEvent(val itemInHand: SafeItemStack?, val clickType: InteractClick) : CancellableSkyHanniEvent()

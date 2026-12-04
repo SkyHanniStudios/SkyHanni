@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events.entity.generic
 
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.events.WorldClickEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.SafeItemStack
@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Entity
  */
 @PrimaryFunction("onEntityClick")
 class EntityClickEvent(
-    clickType: InteractClickType,
+    clickType: InteractClick,
     val action: ActionType,
     val entity: Entity,
     itemInHand: SafeItemStack?,

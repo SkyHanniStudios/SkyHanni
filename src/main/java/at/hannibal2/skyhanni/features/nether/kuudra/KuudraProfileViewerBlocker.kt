@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.nether.kuudra
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -18,7 +18,7 @@ object KuudraProfileViewerBlocker {
     private fun onEntityClick(event: EntityClickEvent) {
         if (!config.disableProfileViewerInKuudra) return
 
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+        if (event.clickType != InteractClick.RIGHT_CLICK) return
         if (event.entity !is Player) return
         if (event.entity.isNpc()) return
 

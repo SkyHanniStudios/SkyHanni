@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
@@ -184,7 +184,7 @@ object HoppityEggLocator {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onItemClick(event: ItemClickEvent) {
         val item = event.itemInHand ?: return
-        if (event.clickType != InteractClickType.RIGHT_CLICK || !item.isLocatorItem) return
+        if (event.clickType != InteractClick.RIGHT_CLICK || !item.isLocatorItem) return
 
         if (!isEnabled()) return
         if (lastClick.passedSince() < 5.seconds) return
