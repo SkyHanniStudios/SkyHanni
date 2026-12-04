@@ -41,7 +41,7 @@ object SkyMartBrassPrice {
             val table = mutableListOf<DisplayTableEntry>()
             for ((slot, item) in event.inventoryItems) {
                 val costs = item.readLoreCosts()
-                val brass  = costs.firstOrNull { it.internalName == SKYBLOCK_COPPER }?.amount
+                val brass = costs.firstOrNull { it.internalName == SKYBLOCK_COPPER }?.amount
                     ?: continue
                 val otherItemsPrice = costs
                     .filter { it.internalName != SKYBLOCK_COPPER }
@@ -112,7 +112,7 @@ object SkyMartBrassPrice {
             JsonPrimitive((it.asDouble / 1.851).roundTo(1))
         }
         event.move(150, "$newbase.copperPrice", "$newbase.brassPrice")
-        event.move (150, "$newbase.copperPricePos", "$newbase.brassPricePos")
+        event.move(150, "$newbase.copperPricePos", "$newbase.brassPricePos")
     }
 
     private fun isEnabled() = GardenApi.inGarden() && config.brassPrice
