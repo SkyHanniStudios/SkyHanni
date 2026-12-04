@@ -37,7 +37,7 @@ enum class TrophyFish(
     VANILLE("Vanille", RARE),
     VOLCANIC_STONEFISH("Volcanic Stonefish", RARE),
 
-    KARATE_FISH("Karate-Fish", EPIC),
+    KARATE_FISH("Karate Fish", EPIC),
     MOLDFIN("Moldfin", EPIC),
     SKELETON_FISH("Skeleton Fish", EPIC),
     SOUL_FISH("Soul Fish", EPIC),
@@ -46,21 +46,19 @@ enum class TrophyFish(
     ;
 
     val coloredName: String by lazy { "${rarity.chatColorCode}$displayName" }
-
-    private val internalNames: Map<NeuInternalName, TrophyRarity> by lazy {
-        TrophyRarity.entries.associateBy { "${name}_${it.name}".toInternalName() }
+    val internalNames: Map<TrophyRarity, NeuInternalName> by lazy {
+        TrophyRarity.entries.associateWith { "${name}_${it.name}".toInternalName() }
     }
 
     override fun toJsonString(): String = name
 
-    fun getInternalNameOrNull(rarity: TrophyRarity): NeuInternalName? = internalNames.entries.firstOrNull { it.value == rarity }?.key
-
     private val fillets: MutableMap<TrophyRarity, Int> = enumMapOf()
-
     var description: String? = null
         private set
     var rate: Int? = null
         private set
+
+    fun getFilletPer(trophyRarity: TrophyRarity) = fillets[trophyRarity] ?: 0
 
     @SkyHanniModule
     companion object : SkyHanniAdaptable.Factory<TrophyFish> {
@@ -70,6 +68,14 @@ enum class TrophyFish(
             "unknown trophy fish json '$json'",
         )
 
+        fun getByInternalNameOrNull(internalName: NeuInternalName): Pair<TrophyFish, TrophyRarity>? = entries.firstOrNull { fish ->
+            fish.internalNames.containsValue(internalName)
+        }?.let { fish ->
+            val rarityString = internalName.asString().split("_").last()
+            val resolvedRarity = TrophyRarity.getByName(rarityString) ?: return@let null
+            fish to resolvedRarity
+        }
+
         fun getByDisplayNameOrNull(displayName: String): TrophyFish? = displayName.lowercase().let { testName ->
             entries.firstOrNull {
                 it.displayName.lowercase() == testName ||
@@ -77,15 +83,6 @@ enum class TrophyFish(
                     it.name.lowercase().replace("_", "") == testName
             }
         }
-
-        private fun getRarityPairOrNull(internalName: NeuInternalName): Pair<TrophyFish, TrophyRarity>? =
-            entries.firstNotNullOfOrNull { fish ->
-                fish.internalNames[internalName]?.let { fish to it }
-            }
-
-        fun getFilletPerTrophy(internalName: NeuInternalName): Int = getRarityPairOrNull(internalName)?.let { (fish, rarity) ->
-            fish.fillets[rarity]
-        } ?: 0
 
         @HandleEvent
         private fun onRepoReload(event: RepositoryReloadEvent) = repoReloadSettings.launch {
@@ -96,6 +93,9 @@ enum class TrophyFish(
                     fillets.putAll(info.fillet)
                 }
             }
+            // Called from here so we are sure to have the data
+            TrophyFishManager.loadMissingTrophyFish()
+            TrophyFishDisplay.update()
         }
     }
 }

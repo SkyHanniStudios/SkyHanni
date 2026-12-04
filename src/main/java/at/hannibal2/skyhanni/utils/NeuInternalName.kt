@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
@@ -38,6 +39,8 @@ value class NeuInternalName private constructor(
         internalName.endsWith("_LEGGINGS")
 
     fun isEssence(): Boolean = internalName.startsWith("ESSENCE_")
+
+    fun isTrophyFish(): Boolean = TrophyFish.getByInternalNameOrNull(this) != null
 
     fun getItemCategoryOrNull(): ItemCategory? =
         categoryCache.getOrPut(this) { getItemStackOrNull()?.getItemCategoryOrNull() ?: return null }

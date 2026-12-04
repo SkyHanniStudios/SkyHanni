@@ -9,7 +9,7 @@ import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
-import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
+import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -24,9 +24,11 @@ object TrophyFishFillet {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onToolTip(event: ToolTipTextEvent) {
         if (!config.filletTooltip || SackApi.inventory.isInside()) return
-        val baseFilletValue = TrophyFish.getFilletPerTrophy(event.itemStack.getInternalName()).takeIf {
-            it != 0
+        val itemInternalName = event.itemStack.getInternalNameOrNull()?.takeIf {
+            it.isTrophyFish()
         } ?: return
+        val (fish, rarity) = TrophyFish.getByInternalNameOrNull(itemInternalName) ?: return
+        val baseFilletValue = fish.getFilletPer(rarity)
 
         val multiplier = if (InputKeys.KEY_LSHIFT.isKeyHeld()) event.itemStack.count else 1
         val filletPrice = multiplier * baseFilletValue * MAGMA_FISH.getPrice()

@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelApiTrophyFishTypeData
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
-import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -72,12 +71,6 @@ object TrophyFishManager {
             savedStorage.putIfAbsent(it, enumMapOf()) == null
         }
     } ?: 0
-
-    @HandleEvent(RepositoryReloadEvent::class)
-    private fun onRepoReload() {
-        loadMissingTrophyFish()
-        TrophyFishDisplay.update()
-    }
 
     @HandleEvent
     private fun onConfigFix(event: ConfigFixEvent) {
@@ -174,5 +167,5 @@ object TrophyFishManager {
         return rarity to amount
     }
 
-    fun getTooltip(fish: TrophyFish): Style? = TrophyFishApi.hoverInfo(fish)?.let(defaultStyleConstructor::setHoverShowText)
+    fun getTooltip(fish: TrophyFish): Style? = TrophyFishApi.hoverInfo(fish)?.let { defaultStyleConstructor.setHoverShowText(it) }
 }

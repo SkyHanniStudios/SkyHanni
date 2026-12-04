@@ -130,9 +130,19 @@ object TrophyFishDisplay {
         TrophySorting.NAME -> fish.displayName
     }
 
+    private val TextPart.rarity: TrophyRarity?
+        get() = when (this) {
+            TextPart.BRONZE -> TrophyRarity.BRONZE
+            TextPart.SILVER -> TrophyRarity.SILVER
+            TextPart.GOLD -> TrophyRarity.GOLD
+            TextPart.DIAMOND -> TrophyRarity.DIAMOND
+            else -> null
+        }
+
     private fun createRow(fish: TrophyFish, counts: Map<TrophyRarity, Int>): List<Renderable> {
         val tips = TrophyFishApi.hoverInfo(fish)?.split("\n")
         val highlighted = recentlyCaught[fish]?.takeIf { config.highlightNew.get() }
+        val totalColor = if (highlighted != null) "§a" else "§5"
 
         fun text(string: String): Renderable = Renderable.text(string).let { text ->
             tips?.let { Renderable.hoverTips(text, tips = it) } ?: text
@@ -144,14 +154,10 @@ object TrophyFishDisplay {
         }
 
         return config.textOrder.get().map { part ->
-            when (part) {
-                TextPart.ICON -> fish.getInternalNameOrNull(TrophyRarity.BRONZE)?.let { Renderable.item(it) } ?: text("")
+            part.rarity?.let(::amount) ?: when (part) {
+                TextPart.ICON -> fish.internalNames[TrophyRarity.BRONZE]?.let { Renderable.item(it) } ?: text("")
                 TextPart.NAME -> text(fish.coloredName)
-                TextPart.BRONZE -> amount(TrophyRarity.BRONZE)
-                TextPart.SILVER -> amount(TrophyRarity.SILVER)
-                TextPart.GOLD -> amount(TrophyRarity.GOLD)
-                TextPart.DIAMOND -> amount(TrophyRarity.DIAMOND)
-                TextPart.TOTAL -> text("${if (highlighted != null) "§a" else "§5"}${counts.values.sum().addSeparators()}")
+                else -> text("$totalColor${counts.values.sum().addSeparators()}")
             }
         }
     }

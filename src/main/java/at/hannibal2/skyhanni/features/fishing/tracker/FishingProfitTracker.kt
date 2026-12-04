@@ -94,7 +94,8 @@ object FishingProfitTracker {
 
         override fun getCustomPricePer(internalName: NeuInternalName, tracker: SkyHanniTracker<*, *>): Double {
             return if (internalName.getItemCategoryOrNull() == ItemCategory.TROPHY_FISH) {
-                tracker.getPricePer(MAGMA_FISH) * TrophyFish.getFilletPerTrophy(internalName)
+                val (fish, rarity) = TrophyFish.getByInternalNameOrNull(internalName) ?: return 0.0
+                tracker.getPricePer(MAGMA_FISH) * fish.getFilletPer(rarity)
             } else super.getCustomPricePer(internalName, tracker)
         }
     }

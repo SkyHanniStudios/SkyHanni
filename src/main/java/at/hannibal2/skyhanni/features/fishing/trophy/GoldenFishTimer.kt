@@ -223,10 +223,10 @@ object GoldenFishTimer {
 
     private fun updateDisplay() {
         display = when (config.displayDesign) {
-            GoldenFishTimerConfig.DesignFormat.COMPACT -> buildCompactDisplay()
-            GoldenFishTimerConfig.DesignFormat.DETAILED -> buildDisplay(icon = false)
-            GoldenFishTimerConfig.DesignFormat.DETAILED_WITH_ICON -> buildDisplay(icon = true)
-            GoldenFishTimerConfig.DesignFormat.OFF -> null
+            COMPACT -> buildCompactDisplay()
+            DETAILED -> buildDisplay(icon = false)
+            DETAILED_WITH_ICON -> buildDisplay(icon = true)
+            OFF -> null
         }
     }
 
