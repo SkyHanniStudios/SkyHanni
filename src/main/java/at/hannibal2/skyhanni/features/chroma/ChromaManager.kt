@@ -81,7 +81,7 @@ object ChromaManager {
         event.registerBrigadier("shtestchroma") {
             description = "Test commands for Chroma"
             category = DEVELOPER_TEST
-            literalCallback("rest") {
+            literalCallback("reset") {
                 resetChromaSettings()
             }
             literalCallback("apply") {
