@@ -1450,9 +1450,14 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 + Added Line to Jerry. - Thunderblade73 (https://github.com/hannibal002/SkyHanni/pull/3388)
     + Shows a line to your spawned Jerry from Jerrypocalypse.
 
-#### Year of the Witch
+### Year of the Witch
 
 + Added Year of the Witch Stew Helper. - nopo (https://github.com/hannibal002/SkyHanni/pull/5315)
+
+#### Year of the Pig
+
++ Added Pig Pet Warning. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6701)
+   + During Year of the Pig, warn when using a Shiny Orb without a Pig Pet equipped.
 
 </details>
 <details open><summary>
