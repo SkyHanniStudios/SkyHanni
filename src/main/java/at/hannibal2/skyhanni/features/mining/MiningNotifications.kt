@@ -17,8 +17,8 @@ import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack.Companion.makePrimitiveStack
-import at.hannibal2.skyhanni.utils.RegexUtils.anyMatches
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
+import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.ServerTimeMark
@@ -66,19 +66,12 @@ object MiningNotifications {
      * REGEX-TEST: Pickobulus: Available
      * REGEX-TEST: Mining Speed Boost: Available
      * REGEX-TEST: Maniac Miner: Available
-     */
-    private val pickaxeAbilityReadyWidgetPattern by patternGroup.pattern(
-        "pickaxe.ability.available",
-        "\\s*(?<ability>.+): Available",
-    )
-
-    /**
      * REGEX-TEST: Pickobulus: 6s
      * REGEX-TEST: Mining Speed Boost: 106s
      */
-    private val pickaxeAbilityCooldownWidgetPattern by patternGroup.pattern(
-        "pickaxe.ability.cooldown",
-        "\\s*(?<ability>.+): (?<time>(?:\\d+[hms] ?)+)",
+    private val pickaxeAbilityWidgetPattern by patternGroup.pattern(
+        "pickaxe.ability.widget",
+        "\\s*(?<ability>.+): (?:(?<available>Available)|(?<time>(?:\\d+[hms] ?)+))",
     )
 
     /**
@@ -110,9 +103,8 @@ object MiningNotifications {
 
     private var lastUsedPickaxeAbility: String? = null
 
-    @HandleEvent
+    @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.MINING])
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!IslandTypeTag.MINING.isInIsland()) return
         if (!config.enabled) return
         val message = event.message
         when {
@@ -144,17 +136,15 @@ object MiningNotifications {
         if (!event.isWidget(TabWidget.PICKAXE_COOLDOWN)) return
         if (event.isClear()) return
 
-        if (pickaxeAbilityReadyWidgetPattern.anyMatches(event.cleanLines)) {
-            pickaxeAwaitingReset = false
-            if (!pickaxeReadyAt.isFarFuture()) notifyPickaxeReady()
-            return
+        pickaxeAbilityWidgetPattern.firstMatcher(event.cleanLines) {
+            if (groupOrNull("available") != null) {
+                pickaxeAwaitingReset = false
+                if (!pickaxeReadyAt.isFarFuture()) notifyPickaxeReady()
+            } else if (!pickaxeAwaitingReset) {
+                val cooldown = TimeUtils.getDurationOrNull(group("time")) ?: return
+                pickaxeReadyAt = cooldown.fromServerNow()
+            }
         }
-        if (pickaxeAwaitingReset) return
-
-        val cooldown = pickaxeAbilityCooldownWidgetPattern.firstMatcher(event.cleanLines) {
-            TimeUtils.getDurationOrNull(group("time"))
-        } ?: return
-        pickaxeReadyAt = cooldown.fromServerNow()
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.MINING])
