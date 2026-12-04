@@ -60,13 +60,13 @@ class ChromaConfig {
 
     companion object {
         fun defaultColors() = mutableListOf(
-            ChromaColour.fromStaticRGB(255, 0, 0, 255),
-            ChromaColour.fromStaticRGB(255, 127, 0, 255),
-            ChromaColour.fromStaticRGB(255, 255, 0, 255),
-            ChromaColour.fromStaticRGB(0, 255, 0, 255),
-            ChromaColour.fromStaticRGB(0, 0, 255, 255),
-            ChromaColour.fromStaticRGB(75, 0, 130, 255),
-            ChromaColour.fromStaticRGB(139, 0, 255, 255),
+            ChromaColour.fromStaticRGB(255, 64, 64, 255),
+            ChromaColour.fromStaticRGB(255, 159, 64, 255),
+            ChromaColour.fromStaticRGB(255, 255, 64, 255),
+            ChromaColour.fromStaticRGB(64, 255, 64, 255),
+            ChromaColour.fromStaticRGB(64, 64, 255, 255),
+            ChromaColour.fromStaticRGB(89, 32, 130, 255),
+            ChromaColour.fromStaticRGB(168, 64, 255, 255),
         )
     }
 }
