@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.test.garden
 
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorListener
@@ -77,7 +77,7 @@ class VisitorListenerTest {
         verify(exactly = 0) { VisitorApi.removeVisitor("§fJacob") }
     }
 
-    private fun fakeTabWidget(lines: List<String>): WidgetUpdateEvent<*> {
-        return WidgetUpdateEvent<TabWidgetType.Visitors>(TabWidget.VISITORS, lines.map { Component.literal(it) })
+    private fun fakeTabWidget(lines: List<String>): WidgetUpdateEvent<TabWidgetType.Visitors> {
+        return WidgetUpdateEvent(TabWidgetType.Visitors, lines.map { Component.literal(it) })
     }
 }
