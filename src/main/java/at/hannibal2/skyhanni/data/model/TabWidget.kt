@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnum
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.transformIf
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -29,6 +30,7 @@ private val patternGroup by RepoPattern.exclusiveGroup("tab.widgetcomponent.enum
  * The general info widget is broken up into multiple smaller ones.
  * The class facilitates access to the lines associated with each widget and triggers events when a widget undergoes changes or becomes invisible.
  */
+@VirtualEnum
 enum class TabWidget(
     pattern0: String,
 ) {
@@ -426,12 +428,12 @@ enum class TabWidget(
         forceNextUpdate = false
         this.lines = lines
         isActive = true
-        WidgetUpdateEvent(this, lines).post()
+        WidgetUpdateEvent(TabWidgetType.of(this), lines).post()
     }
 
     private fun postClearEvent() {
         lines = emptyList()
-        WidgetUpdateEvent(this, lines).post()
+        WidgetUpdateEvent(TabWidgetType.of(this), lines).post()
     }
 
     /** Update the state of the widget, posts the clear if [isActive] == true && [gotChecked] == false */
@@ -492,7 +494,7 @@ enum class TabWidget(
                 TabWidget.reSendEvents()
                 for (widget in entries) {
                     if (widget.isActive && !widget.sendOnThisIsland) {
-                        WidgetUpdateEvent(widget, widget.lines).post()
+                        WidgetUpdateEvent(TabWidgetType.of(widget), widget.lines).post()
                     }
                 }
             }

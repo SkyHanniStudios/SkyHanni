@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.mining.glacitemineshaft.corpse
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
@@ -102,8 +102,7 @@ object CorpseFinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (event.widget != TabWidget.FROZEN_CORPSES) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.FrozenCorpses>) {
         totalCorpseCount = event.lines.count { tabWidgetCorpsePattern.matches(it) }
     }
 

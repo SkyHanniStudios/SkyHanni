@@ -7,20 +7,18 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.PlayerSuggestions
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.features.commands.tabcomplete.PlayerNameSource
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchAll
-import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -52,9 +50,9 @@ object MarkedPlayerManager {
     private val currentLobbyPlayers = mutableSetOf<String>()
     private var personOfInterest = listOf<String>()
 
-    @HandleEvent
-    fun onEntityEnterWorld(event: EntityEnterWorldEvent<RemotePlayer>) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MARKED_PLAYERS])
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<RemotePlayer>) {
+        if (!config.highlightInWorld.get()) return
         val entity = event.entity
         val name = entity.name.formattedTextCompatLessResets().lowercase()
         if (name in playerNamesToMark) {
@@ -64,7 +62,6 @@ object MarkedPlayerManager {
     }
 
     // only gets called on command or on config change, so performance impact is minimal
-    @OptIn(AllEntitiesGetter::class)
     private fun findPlayers() {
         for (entity in EntityUtils.getPlayerEntities()) {
             if (entity in markedPlayers.values) continue
@@ -86,15 +83,11 @@ object MarkedPlayerManager {
         RenderLivingEntityHelper.setEntityColor(
             this,
             config.entityColor.get().toColor().addAlpha(127),
-            ::isEnabled,
+            config.highlightInWorld::get,
         )
     }
 
     fun isMarkedPlayer(player: String): Boolean = player.lowercase() in playerNamesToMark
-
-    @Suppress("DEPRECATION")
-    private fun isEnabled() = (SkyBlockUtils.inSkyBlock || OutsideSBFeature.MARKED_PLAYERS.isSelected()) &&
-        config.highlightInWorld.get()
 
     fun replaceInChat(string: String): String {
         if (!config.highlightInChat) return string
@@ -141,11 +134,10 @@ object MarkedPlayerManager {
         }
     }
 
-    @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MARKED_PLAYERS])
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.PlayerList>) {
+        if (!config.highlightInWorld.get()) return
         if (!config.joinLeaveMessage.enabled) return
-        if (!event.isWidget(TabWidget.PLAYER_LIST)) return
 
         currentLobbyPlayers.clear()
 
