@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.NoConfigLink
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig
-import at.hannibal2.skyhanni.config.features.gui.customscoreboard.CustomScoreboardConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.ActionBarConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.HeldItemTooltipConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.HotbarConfig
@@ -34,10 +33,6 @@ class GuiConfig {
     @Category(name = "Compact Tab List", desc = "Compact Tab List Settings")
     @Accordion
     val compactTabList: CompactTabListConfig = CompactTabListConfig()
-
-    @Expose
-    @Category(name = "Custom Scoreboard", desc = "Custom Scoreboard Settings")
-    val customScoreboard: CustomScoreboardConfig = CustomScoreboardConfig()
 
     @Expose
     @Category(name = "Chroma", desc = "Settings for Chroma text (Credit to SBA).")
