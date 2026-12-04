@@ -7,6 +7,8 @@ import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.indexOfFirstOrNull
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
 @SkyHanniModule
@@ -36,24 +38,16 @@ object OdgerTotalCaught {
 
     // Not island-gated because Odger has an Abiphone contact
     @HandleEvent(onlyOnSkyblock = true)
-    fun onToolTipEvent(event: ToolTipTextEvent) {
-        if (!TrophyFishManager.odgerInventory.isInside()) return
-        if (!config.totalFishCaught) return
-
+    private fun onToolTipEvent(event: ToolTipTextEvent) {
+        if (!config.totalFishCaught || !TrophyFishManager.odgerInventory.isInside()) return
         if (event.toolTip.none { discoveredPattern.matcher(it.string).find() }) return
 
-        val trophyFishKey = TrophyFishApi.getInternalName(event.itemStack.cleanName)
+        val resolvedFish = TrophyFish.getByDisplayNameOrNull(event.itemStack.cleanName) ?: return
+        val counts = TrophyFishManager.caughtTrophyFish?.get(resolvedFish)?.takeIfNotEmpty() ?: return
+        val bronzeLineIndex = event.toolTip.indexOfFirstOrNull { bronzePattern.matcher(it.string).find() } ?: return
 
-        val counts = TrophyFishManager.fish?.get(trophyFishKey) ?: return
-        val bestFishObtained = counts.filter { it.value > 0 }.keys.maxOrNull() ?: TrophyRarity.BRONZE
-        val bronzeLineIndex = event.toolTip.indexOfFirst { bronzePattern.matcher(it.string).find() }
-
-        if (bronzeLineIndex > 0) {
-            event.toolTip.add(bronzeLineIndex + 1, "")
-            event.toolTip.add(
-                bronzeLineIndex + 2,
-                "§7Total: ${bestFishObtained.formatCode}${counts.values.sum().addSeparators()}",
-            )
-        }
+        val bestRarity = counts.filterValues { it > 0 }.keys.maxOrNull() ?: TrophyRarity.BRONZE
+        event.toolTip.add(bronzeLineIndex + 1, "")
+        event.toolTip.add(bronzeLineIndex + 2, "§7Total: ${bestRarity.formatCode}${counts.values.sum().addSeparators()}")
     }
 }

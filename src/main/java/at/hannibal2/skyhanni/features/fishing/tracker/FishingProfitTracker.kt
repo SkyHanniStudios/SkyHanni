@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
 import at.hannibal2.skyhanni.events.fishing.FishingCatchEvent
 import at.hannibal2.skyhanni.events.fishing.SeaCreatureFishEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -93,7 +94,8 @@ object FishingProfitTracker {
 
         override fun getCustomPricePer(internalName: NeuInternalName, tracker: SkyHanniTracker<*, *>): Double {
             return if (internalName.getItemCategoryOrNull() == ItemCategory.TROPHY_FISH) {
-                tracker.getPricePer(MAGMA_FISH) * FishingApi.getFilletPerTrophy(internalName)
+                val (fish, rarity) = TrophyFish.getByInternalNameOrNull(internalName) ?: return 0.0
+                tracker.getPricePer(MAGMA_FISH) * fish.getFilletPer(rarity)
             } else super.getCustomPricePer(internalName, tracker)
         }
     }

@@ -14,9 +14,9 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.ordinal
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SoundUtils
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
@@ -25,58 +25,59 @@ object TrophyFishMessages {
     private val config get() = SkyHanniMod.feature.fishing.trophyFishing.chatMessages
 
     /**
-     * REGEX-TEST: §6 §r§6§lTROPHY FISH! §r§fYou caught §r§fBlobfish §r§8§lBRONZE§r§f!
-     * REGEX-TEST: §6 §r§6§lTROPHY FISH! §r§fYou caught §r§9Lavahorse §r§7§lSILVER§r§f!
+     * REGEX-TEST:  TROPHY FISH! You caught Blobfish BRONZE!
+     * REGEX-TEST:  TROPHY FISH! You caught Lavahorse SILVER!
+     * REGEX-TEST:  TROPHY FISH! You caught a Golden Fish BRONZE!
      */
-    @Suppress("MaxLineLength")
-    val trophyFishPattern by RepoPattern.pattern(
-        "fishing.trophy.trophyfish",
-        "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught §r(?<displayName>§[0-9a-f](?:§k)?[\\w -]+) §r(?<displayRarity>§[0-9a-f]§l\\w+)§r§f!",
+    private val trophyFishPattern by RepoPattern.pattern(
+        "fishing.trophy.trophyfish.colorless",
+        "\uE02A TROPHY FISH! You caught (?:a )?(?<displayName>[\\w -]+) (?<displayRarity>[A-Z]+)!",
     )
 
+    private fun getCaughtFishDataOrNull(cleanChatMessage: String): Pair<TrophyFish, TrophyRarity>? =
+        trophyFishPattern.matchMatcher(cleanChatMessage) {
+            val resolvedRarity = TrophyRarity.getByName(group("displayRarity")) ?: return@matchMatcher null
+            val resolvedFish = TrophyFish.getByDisplayNameOrNull(group("displayName")) ?: return@matchMatcher null
+            resolvedFish to resolvedRarity
+        }
+
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
-            group("displayName").replace("§k", "") to group("displayRarity")
-        } ?: return
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        val (caughtTrophyFish, caughtTrophyRarity) = getCaughtFishDataOrNull(event.cleanMessage) ?: return
 
-        val internalName = TrophyFishApi.getInternalName(displayName)
-        val rarity = TrophyRarity.getByName(displayRarity.lowercase().removeColor()) ?: return
+        val savedStorage = TrophyFishManager.caughtTrophyFish ?: return
+        val trophyFishCounts = savedStorage.getOrPut(caughtTrophyFish, ::enumMapOf)
+        val amount = trophyFishCounts.addOrPut(caughtTrophyRarity, 1)
+        TrophyFishCaughtEvent(TrophyFishType.of(caughtTrophyFish), caughtTrophyRarity).post()
 
-        val trophyFishes = TrophyFishManager.fish ?: return
-        val trophyFishCounts = trophyFishes.getOrPut(internalName) { mutableMapOf() }
-        val amount = trophyFishCounts.addOrPut(rarity, 1)
-        TrophyFishCaughtEvent(internalName, rarity).post()
-
-        if (shouldBlockTrophyFish(rarity, amount)) {
+        if (shouldBlockTrophyFish(caughtTrophyRarity, amount)) {
             event.blockedReason = "low_trophy_fish"
             return
         }
 
-        if (config.duplicateHider) event.chatLineId = (internalName + rarity).hashCode()
+        if (config.duplicateHider) buildString {
+            append(caughtTrophyFish.name)
+            append(caughtTrophyRarity)
+        }.let { event.chatLineId = it.hashCode() }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
-            group("displayName").replace("§k", "") to
-                group("displayRarity")
-        } ?: return
+    private fun onChat(event: SkyHanniChatEvent.Modify) {
+        val (caughtTrophyFish, caughtTrophyRarity) = getCaughtFishDataOrNull(event.cleanMessage) ?: return
 
-        val internalName = TrophyFishApi.getInternalName(displayName)
-        val rarity = TrophyRarity.getByName(displayRarity.lowercase().removeColor()) ?: return
+        val savedStorage = TrophyFishManager.caughtTrophyFish ?: return
+        val trophyFishCounts = savedStorage.getOrPut(caughtTrophyFish, ::enumMapOf)
+        val amount = trophyFishCounts[caughtTrophyRarity] ?: 1
 
-        val trophyFishes = TrophyFishManager.fish ?: return
-        val trophyFishCounts = trophyFishes.getOrPut(internalName) { mutableMapOf() }
-        val amount = trophyFishCounts[rarity] ?: 1
-
-        if (config.goldAlert && rarity == TrophyRarity.GOLD) {
-            sendTitle(displayName, displayRarity, amount)
-            if (config.playSound) SoundUtils.playBeepSound()
+        val displayName = caughtTrophyFish.displayName
+        val displayRarity = caughtTrophyRarity.formattedString.uppercase()
+        val needsTitle = when (caughtTrophyRarity) {
+            GOLD -> config.goldAlert
+            DIAMOND -> config.diamondAlert
+            else -> false
         }
-
-        if (config.diamondAlert && rarity == TrophyRarity.DIAMOND) {
-            sendTitle(displayName, displayRarity, amount)
+        if (needsTitle) {
+            TitleManager.sendTitle("$displayName ${caughtTrophyRarity.name} §8$amount§c!")
             if (config.playSound) SoundUtils.playBeepSound()
         }
 
@@ -93,33 +94,22 @@ object TrophyFishMessages {
 
         if (config.totalAmount) {
             val total = trophyFishCounts.sumAllValues()
-            edited.append((" §7(${total.addSeparators()}${total.ordinal()} total)"))
+            edited.append(" §7(${total.addSeparators()}${total.ordinal()} total)")
         }
 
-        if (config.tooltip) {
-            getTooltip(internalName)?.let {
-                edited.toFlatList(it)
-            }
-        }
+        if (config.tooltip) getTooltip(caughtTrophyFish)?.let { edited.toFlatList(it) }
 
         event.replaceComponent(edited, "TROPHY_FISH")
     }
 
-    private fun sendTitle(displayName: String, displayRarity: String?, amount: Int) {
-        val text = "$displayName $displayRarity §8$amount§c!"
-        TitleManager.sendTitle(text)
+    private fun shouldBlockTrophyFish(rarity: TrophyRarity, amount: Int) = amount != 1 && when (rarity) {
+        BRONZE -> config.bronzeHider
+        SILVER -> config.silverHider
+        else -> false
     }
 
-    private fun shouldBlockTrophyFish(rarity: TrophyRarity, amount: Int) =
-        config.bronzeHider &&
-            rarity == TrophyRarity.BRONZE &&
-            amount != 1 ||
-            config.silverHider &&
-            rarity == TrophyRarity.SILVER &&
-            amount != 1
-
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(2, "fishing.trophyCounter", "fishing.trophyFishing.chatMessages.enabled")
         event.move(2, "fishing.trophyDesign", "fishing.trophyFishing.chatMessages.design")
         event.move(2, "fishing.trophyFishTotalAmount", "fishing.trophyFishing.chatMessages.totalAmount")
