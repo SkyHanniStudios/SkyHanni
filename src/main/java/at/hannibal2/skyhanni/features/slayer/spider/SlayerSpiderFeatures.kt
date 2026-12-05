@@ -7,8 +7,8 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
@@ -32,16 +32,16 @@ object SlayerSpiderFeatures {
     private fun Mob.isRightTier() = category == MobCategory.SLAYER && (levelOrTier in 3..5) && name == "Tarantula Broodfather"
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onClickEntity(event: EntityClickEvent) {
-        if (event.action != EntityClickEvent.ActionType.ATTACK) return
-        val mob = event.clickedEntity.mob ?: return
+    private fun onEntityClick(event: EntityClickEvent) {
+        if (event.action != ATTACK) return
+        val mob = event.entity.mob ?: return
         if (mob in allTier) {
             lastClicked = mob
         }
     }
 
     @HandleEvent
-    fun onChat(event: SystemMessageEvent.Allow) {
+    private fun onSystemMessage(event: SystemMessageEvent.Allow) {
         if (event.message != "§cYou need to kill the Broodfather's hatchlings before it can be damaged again!") return
 
         val mob = lastClicked ?: return
@@ -51,7 +51,7 @@ object SlayerSpiderFeatures {
     }
 
     @HandleEvent
-    fun onPlayerMove(event: EntityMoveEvent<Spider>) {
+    private fun onEntityMove(event: EntityMoveEvent<Spider>) {
         val mob = event.entity.mob ?: return
         if (mob in stuckMobs) {
             stuckMobs.remove(mob)
