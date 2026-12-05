@@ -79,10 +79,21 @@ mutable field net/minecraft/client/gui/components/ChatComponent trimmedMessages 
 mutable field net/minecraft/core/particles/ColorParticleOption color I
 mutable field net/minecraft/world/item/ItemStack components Lnet/minecraft/core/component/PatchedDataComponentMap;
 mutable field net/minecraft/world/item/ItemStack item Lnet/minecraft/core/Holder;
+
+#? if >= 26.3 {
 accessible class net/minecraft/core/component/Removed
 accessible field net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen text Lnet/minecraft/world/level/block/entity/SignText$Mutable;
 accessible field net/minecraft/core/component/DataComponentPatch map Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
 accessible field net/minecraft/world/level/block/entity/SignText$Mutable messages [Lnet/minecraft/network/chat/Component;
+#?} else {
+#accessible field net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen text Lnet/minecraft/world/level/block/entity/SignText;
+#accessible field net/minecraft/client/renderer/RenderPipelines DEBUG_FILLED_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+#accessible field net/minecraft/client/renderer/RenderPipelines GUI_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+#accessible field net/minecraft/client/renderer/RenderPipelines LINES_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+#accessible field net/minecraft/client/renderer/RenderPipelines TEXT_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+#accessible field net/minecraft/world/level/block/entity/SignText messages [Lnet/minecraft/network/chat/Component;
+#accessible method net/minecraft/client/gui/GuiGraphicsExtractor fill (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;IIIII)V
+#?}
 accessible method com/mojang/blaze3d/vertex/BufferBuilder beginElement (I)J
 accessible field com/mojang/blaze3d/vertex/BufferBuilder vertexPointer J
 accessible field net/minecraft/client/renderer/state/gui/GuiTextRenderState backgroundColor I
