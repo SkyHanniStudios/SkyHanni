@@ -153,8 +153,10 @@ class VisualWordScreen : SkyHanniBaseScreen() {
     }
 
     fun saveChanges() {
-        ModifyVisualWords.userModifiedWords = modifiedWords
-            .map { VisualWordText.fromVisualWord(it) }.toMutableList()
+        ModifyVisualWords.userModifiedWords.let { storage ->
+            storage.clear()
+            modifiedWords.map(VisualWordText::fromVisualWord).let(storage::addAll)
+        }
         ModifyVisualWords.update()
         SkyHanniMod.configManager.saveConfig(ConfigFileType.VISUAL_WORDS, "Updated visual words")
     }
