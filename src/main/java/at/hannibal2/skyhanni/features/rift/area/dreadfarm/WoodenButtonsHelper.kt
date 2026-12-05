@@ -46,7 +46,7 @@ object WoodenButtonsHelper {
         "§eYou have hit §r§b\\d+/56 §r§eof the wooden buttons!",
     )
 
-    private var buttonLocations = mapOf<String, List<LorenzVec>>()
+    private var buttonLocations = emptyMap<String, List<LorenzVec>>()
     private val hitButtons = mutableSetOf<LorenzVec>()
     private var lastHitButton: LorenzVec? = null
     private var currentSpot: GraphNode? = null

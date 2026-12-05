@@ -64,8 +64,8 @@ object EstimatedItemValue {
 
     val gemstoneUnlockCosts = NeuGemstoneCostJson()
     var hasLegacyGemstoneSlots = emptyList<NeuInternalName>()
-    var bookBundleAmount = mapOf<String, Int>()
-    var crimsonPrestigeCosts = mapOf<String, Map<NeuInternalName, Int>>()
+    var bookBundleAmount = emptyMap<String, Int>()
+    var crimsonPrestigeCosts = emptyMap<String, Map<NeuInternalName, Int>>()
     private var currentlyShowing = false
 
     var itemValueCalculationData: ItemValueCalculationDataJson? = null

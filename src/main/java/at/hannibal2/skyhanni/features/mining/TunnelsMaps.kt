@@ -77,7 +77,7 @@ object TunnelsMaps {
     private var closestNode: GraphNode? = null
     private var path: Pair<Graph, Double>? = null
 
-    private var possibleLocations = mapOf<String, List<GraphNode>>()
+    private var possibleLocations = emptyMap<String, List<GraphNode>>()
     private val cooldowns = mutableMapOf<GraphNode, SimpleTimeMark>()
     private var active: String = ""
     private var lastBaseCampWarp: SimpleTimeMark = SimpleTimeMark.farPast()
@@ -160,7 +160,7 @@ object TunnelsMaps {
         possibleLocations.keys.firstOrNull { it.uppercase().removeColor().contains(input.uppercase()) }.orEmpty()
     }
 
-    private var clickTranslate = mapOf<Int, String>()
+    private var clickTranslate = emptyMap<Int, String>()
     private var isCommission = false
     private var lastDisplayHash: Int = 0
     private var display: List<Renderable> = emptyList()

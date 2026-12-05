@@ -16,6 +16,6 @@ class SackData {
 
     class ProfileSpecific {
         @Expose
-        var sackContents: Map<NeuInternalName, SackItem> = mapOf()
+        var sackContents: Map<NeuInternalName, SackItem> = emptyMap()
     }
 }

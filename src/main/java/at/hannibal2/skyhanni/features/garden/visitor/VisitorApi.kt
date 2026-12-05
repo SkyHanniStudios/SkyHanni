@@ -35,7 +35,7 @@ import java.awt.Color
 @SkyHanniModule
 object VisitorApi {
 
-    private var visitors = mapOf<String, Visitor>()
+    private var visitors = emptyMap<String, Visitor>()
     var inInventory = false
     var lastClickedNpc = 0
     val config get() = GardenApi.config.visitors
