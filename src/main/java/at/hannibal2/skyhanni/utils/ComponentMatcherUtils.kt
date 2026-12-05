@@ -70,7 +70,7 @@ object ComponentMatcherUtils {
     ) = list.forEach { componentLine ->
         styledMatcher(componentLine.intoSpan()).let {
             if (it.find()) {
-                val _ = consumer(it, line)
+                val _ = consumer(it, componentLine)
             }
         }
     }
