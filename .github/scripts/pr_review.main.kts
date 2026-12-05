@@ -919,8 +919,11 @@ fun runDetektMode(prNumber: String) {
                 println("Detekt workflow did not complete successfully; posted explanatory comment")
                 exitProcess(0)
             } else {
-                println("Detekt workflow concluded '$conclusion' without uploading a SARIF or a run log; nothing to review")
-                exitProcess(0)
+                error(
+                    "Detekt workflow did not complete successfully AND detekt-run.log does not exist, is null or empty. " +
+                        "(conclusion: $conclusion). " +
+                        "Check the workflow run for details.",
+                )
             }
         }
         println("No SARIF found, removing detekt label")
