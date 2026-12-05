@@ -19,8 +19,7 @@ import at.hannibal2.skyhanni.features.misc.update.UpdateManager
 import at.hannibal2.skyhanni.features.pets.PetDisplayConfigGuiManager
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConfigUtils
-import at.hannibal2.skyhanni.utils.DelayedRun
-import at.hannibal2.skyhanni.utils.IdentityCharacteristics
+import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.ReflectionUtils.makeAccessible
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -30,10 +29,12 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.gui.GuiOptionEditor
-import io.github.notenoughupdates.moulconfig.gui.editors.GuiOptionEditorKeybind
 import io.github.notenoughupdates.moulconfig.processor.BuiltinMoulConfigGuis
 import io.github.notenoughupdates.moulconfig.processor.ConfigProcessorDriver
 import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
@@ -45,7 +46,6 @@ import java.lang.reflect.Field
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.concurrent.fixedRateTimer
 import kotlin.reflect.KMutableProperty0
 import kotlin.time.Duration.Companion.days
 
@@ -81,19 +81,10 @@ class ConfigManager {
             setConfigHolder(fileType, firstLoadFile(fileType.file, fileType, clazzInstance))
         }
 
-        // TODO use SecondPassedEvent
-        fixedRateTimer(name = "skyhanni-config-auto-save", daemon = true, period = 60_000L, initialDelay = 60_000L) {
-            saveConfig(ConfigFileType.FEATURES, "auto-save-60s")
-        }
-        fixedRateTimer(name = "skyhanni-config-pending-save", daemon = true, period = 10_000L, initialDelay = 10_000L) {
-            savePendingConfigs()
-        }
-
-        val features = SkyHanniMod.feature
         recreateConfig()
 
         try {
-            findPositionLinks(features, mutableSetOf())
+            findPositionLinks()
         } catch (e: Exception) {
             ErrorManager.crashInDevEnv("Couldn't load config links") { e }
         }
@@ -106,18 +97,16 @@ class ConfigManager {
         OSUtils.deleteExpiredFiles(file, SkyHanniMod.feature.dev.configBackupExpiryTime.days)
     }
 
-    private fun findPositionLinks(obj: Any?, slog: MutableSet<IdentityCharacteristics<Any>>) {
-        if (obj == null) return
-        if (!obj.javaClass.name.startsWith("at.hannibal2.skyhanni.")) return
-        val ic = IdentityCharacteristics(obj)
-        if (ic in slog) return
-        slog.add(ic)
+    private fun findPositionLinks() {
         var missingConfigLink = false
-        for (field in obj.javaClass.declaredFields.map { it.makeAccessible() }) {
-            if (field.type != Position::class.java && field.type != PositionList::class.java) {
-                findPositionLinks(field.get(obj), slog)
-                continue
+
+        ConfigUtils.traverseConfig(SkyHanniMod.feature) { owner, field, _ ->
+            if (field.type != Position::class.java &&
+                field.type != PositionList::class.java
+            ) {
+                return@traverseConfig
             }
+
             val configLink = field.getAnnotation(ConfigLink::class.java)
             if (configLink == null) {
                 if (PlatformUtils.isDevEnvironment) {
@@ -129,14 +118,13 @@ class ConfigManager {
                         missingConfigLink = true
                     }
                 }
-                continue
+                return@traverseConfig
             }
-            if (field.type == Position::class.java) {
-                val position = field.get(obj) as Position
-                position.setLink(configLink)
-            } else if (field.type == PositionList::class.java) {
-                val list = field.get(obj) as PositionList
-                list.setLink(configLink)
+
+            val value = field.get(owner) ?: return@traverseConfig
+            when (value) {
+                is Position -> value.setLink(configLink)
+                is PositionList -> value.setLink(configLink)
             }
         }
         if (missingConfigLink) {
@@ -167,8 +155,9 @@ class ConfigManager {
                 logger.log("load-$fileName-now")
 
                 output = if (fileType == ConfigFileType.FEATURES) {
-                    val jsonObject = lenientGson.fromJson(text, com.google.gson.JsonObject::class.java)
+                    val jsonObject = lenientGson.fromJson(text, JsonObject::class.java)
                     val newJsonObject = ConfigUpdaterMigrator.fixConfig(jsonObject)
+                    fillMissingFromDefaults(defaultValue, newJsonObject, lenientGson)
                     val run = { lenientGson.fromJson(newJsonObject, defaultValue.javaClass) }
                     if (PlatformUtils.isDevEnvironment) {
                         try {
@@ -210,6 +199,19 @@ class ConfigManager {
         return output
     }
 
+    private fun fillMissingFromDefaults(defaults: Any, json: JsonObject, gson: Gson) {
+        val fields = generateSequence<Class<*>>(defaults.javaClass) { it.superclass }.flatMap { it.declaredFields.asSequence() }
+        for (field in fields.filter { it.isAnnotationPresent(Expose::class.java) }) {
+            val value = field.makeAccessible().get(defaults) ?: continue
+            val name = field.getAnnotation(SerializedName::class.java)?.value ?: field.name
+            when (val existing = json[name]) {
+                null -> json.add(name, gson.toJsonTree(value, field.genericType))
+                is JsonObject if value.javaClass.name.startsWith("at.hannibal2.skyhanni.config.") ->
+                    fillMissingFromDefaults(value, existing, gson)
+            }
+        }
+    }
+
     fun saveConfig(fileType: ConfigFileType, reason: String, now: Boolean = false) {
         if (now) {
             pendingSaves.remove(fileType)
@@ -225,20 +227,27 @@ class ConfigManager {
         }
     }
 
-    private fun writeConfig(fileType: ConfigFileType, reason: String) = DelayedRun.runOrNextTick {
-        val json = jsonHolder[fileType] ?: error("Could not find json object for $fileType")
-        saveFile(fileType.file, fileType.fileName, json, reason)
-        saveFile(fileType.backupFile, fileType.fileName, json, reason)
+    @Synchronized
+    private fun writeConfig(fileType: ConfigFileType, reason: String) {
+        val data = jsonHolder[fileType] ?: error("Could not find json object for $fileType")
+        val json = lazy { gson.toJson(data) }
+        try {
+            saveFile(fileType.file, fileType.fileName, data, json, reason)
+            saveFile(fileType.backupFile, fileType.fileName, data, json, reason)
+        } catch (e: ConcurrentModificationException) {
+            logger.log("Config changed while saving ${fileType.fileName}, retrying later: ${e.message}")
+            pendingSaves.putIfAbsent(fileType, reason)
+        }
     }
 
-    private fun saveFile(file: File, fileName: String, data: Any, reason: String) {
+    private fun saveFile(file: File, fileName: String, data: Any, json: Lazy<String>, reason: String) {
         if (disableSaving) return
         if (HypixelData.hypixelAlpha && !PlatformUtils.isDevEnvironment) return
         logger.log("saveConfig: $reason")
         try {
             logger.log("Saving $fileName file")
             file.parentFile.mkdirs()
-            StringFileHandler(file).save(gson.toJson(data))
+            StringFileHandler(file).save(json.value)
             logger.log("Saved $fileName file successfully")
         } catch (e: ClassCastException) {
             ErrorManager.logErrorWithData(
@@ -271,6 +280,7 @@ class ConfigManager {
         processor = BlockingMoulConfigProcessor()
         BuiltinMoulConfigGuis.addProcessors(processor)
         UpdateManager.injectConfigProcessor(processor)
+        KeyboardManager.injectConfigProcessor(processor)
         val driver = ConfigProcessorDriver(processor)
         driver.warnForPrivateFields = false
         driver.processConfig(features)
@@ -326,10 +336,6 @@ class BlockingMoulConfigProcessor : MoulConfigProcessor<SkyHanniConfig>(SkyHanni
             extraPath = categoryParent.split(".").last() + "."
         }
         extraPath += processedOption.getPath()
-        if (default is GuiOptionEditorKeybind) {
-            UpdateKeybinds.keybinds.add(extraPath)
-        }
-
         EnforcedConfigValues.isBlockedFromEditing(extraPath)?.let { extraMessage ->
             return GuiOptionEditorBlocked(default, extraMessage)
         }

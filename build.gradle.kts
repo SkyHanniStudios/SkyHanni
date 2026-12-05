@@ -216,7 +216,6 @@ dependencies {
 
     val reiVersion = when (target) {
         ProjectTarget.MODERN_26200 -> "26.2.820"
-        ProjectTarget.MODERN_26100 -> "26.1.819"
     }
     val reiApi = "me.shedaniel:RoughlyEnoughItems-api:$reiVersion"
     compileOnly(reiApi) { isTransitive = false }
@@ -521,12 +520,18 @@ afterEvaluate {
 }
 
 tasks.withType<Detekt>().configureEach {
+    if (target != primaryTarget) {
+        enabled = false
+        setSource(files())
+        classpath.setFrom()
+        friendPaths.setFrom()
+        return@configureEach
+    }
     source = source.matching {
         exclude { it.file.absolutePath.replace('\\', '/').contains("/build/generated/") }
     }
-    val isTargetVersion = target == primaryTarget
     val skipDetekt = project.findProperty("skipDetekt") == "true"
-    onlyIf { isTargetVersion && !skipDetekt }
+    onlyIf { !skipDetekt }
 
     val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
     val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
@@ -563,7 +568,7 @@ tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.config
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
-    dependsOn("stonecutterPrepare")
+    dependsOn("stonecutterGenerate")
 }
 
 repositories {

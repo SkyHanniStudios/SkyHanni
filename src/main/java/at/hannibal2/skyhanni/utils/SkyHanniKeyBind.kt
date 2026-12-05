@@ -16,11 +16,11 @@ import io.github.notenoughupdates.moulconfig.observer.Property
  * @param onTrigger Runs when the bound key fires in an active context.
  */
 class SkyHanniKeyBind(
-    val configOption: (SkyHanniConfig) -> Property<Int>,
+    val configOption: (SkyHanniConfig) -> Property<InputConstants.Key>,
     val condition: () -> Boolean = { true },
     val onTrigger: () -> Unit,
 ) {
-    val property: Property<Int> get() = configOption(SkyHanniMod.feature)
-    val keyCode: Int get() = property.get()
-    val isBound: Boolean get() = keyCode != InputConstants.UNKNOWN.value
+    val property: Property<InputConstants.Key> get() = configOption(SkyHanniMod.feature)
+    val key: InputConstants.Key get() = property.get()
+    val isBound: Boolean get() = key != InputConstants.UNKNOWN
 }

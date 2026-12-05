@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
-import at.hannibal2.skyhanni.utils.KeyboardManager.toInputKey
 import at.hannibal2.skyhanni.utils.coroutines.MutexUtils.tryWithLock
 import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
@@ -48,24 +47,24 @@ object SkyHanniKeyBindManager {
     }
 
     @HandleEvent
-    private fun onKeyDown(event: KeyDownEvent) = dispatch(event.keyCode, KeyBindTrigger.PRESS)
+    private fun onKeyDown(event: KeyDownEvent) = dispatch(event.key, KeyBindTrigger.PRESS)
 
     @HandleEvent
-    private fun onKeyPress(event: KeyPressEvent) = dispatch(event.keyCode, KeyBindTrigger.HOLD)
+    private fun onKeyPress(event: KeyPressEvent) = dispatch(event.key, KeyBindTrigger.HOLD)
 
-    private fun dispatch(keyCode: Int, trigger: KeyBindTrigger) = mappings.forEach { mapping ->
-        if (mapping.options.trigger == trigger && mapping.boundKeyCode == keyCode && mapping.isActive()) mapping.keyBind.onTrigger()
+    private fun dispatch(key: InputConstants.Key, trigger: KeyBindTrigger) = mappings.forEach { mapping ->
+        if (mapping.options.trigger == trigger && mapping.boundKey == key && mapping.isActive()) mapping.keyBind.onTrigger()
     }
 
     internal fun SkyHanniKeyMapping.pushKeyToConfig(key: InputConstants.Key) {
         val property = keyBind.property
-        if (property.get() != key.value) syncMutex.tryWithLock { property.set(key.value) }
+        if (property.get() != key) syncMutex.tryWithLock { property.set(key) }
     }
 
-    private fun SkyHanniKeyMapping.applyConfigKey(keyCode: Int): Boolean {
-        if (boundKeyCode == keyCode) return false
+    private fun SkyHanniKeyMapping.applyConfigKey(key: InputConstants.Key): Boolean {
+        if (boundKey == key) return false
         return syncMutex.tryWithLock {
-            setKey(keyCode.toInputKey())
+            setKey(key)
             KeyMapping.resetMapping()
         } != null
     }

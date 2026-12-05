@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.utils.KeyboardManager.toInputType
 import at.hannibal2.skyhanni.utils.SkyHanniKeyBindManager.pushKeyToConfig
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import com.mojang.blaze3d.platform.InputConstants
@@ -13,11 +12,11 @@ class SkyHanniKeyMapping(
     category: Category,
 ) : KeyMapping(
     KeyBindIds.mappingKey(options.category, options.name),
-    keyBind.keyCode.toInputType(),
-    keyBind.keyCode,
+    keyBind.key.type,
+    keyBind.key.value,
     category,
 ) {
-    val boundKeyCode: Int get() = KeyMappingHelper.getBoundKeyOf(this).value
+    val boundKey: InputConstants.Key get() = KeyMappingHelper.getBoundKeyOf(this)
 
     fun isActive(): Boolean =
         keyBind.condition() && if (MinecraftCompat.screen == null) options.context.inGame else options.context.inScreen

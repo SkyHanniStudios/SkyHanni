@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.GuiPositionMovedEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyBindContext
 import at.hannibal2.skyhanni.utils.RegisterKeyBind
 import at.hannibal2.skyhanni.utils.SignUtils.isGardenSign
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
 import org.joml.Vector2i
-import org.lwjgl.glfw.GLFW
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -39,7 +39,7 @@ object GuiEditManager {
     internal val openKeyBind = SkyHanniKeyBind(configOption = { it.gui.keyBindOpen }, onTrigger = ::onOpenHotkey)
 
     private fun onOpenHotkey() {
-        if (openKeyBind.keyCode == GLFW.GLFW_KEY_ENTER) {
+        if (openKeyBind.key == InputKeys.KEY_RETURN) {
             ChatUtils.chat("You can't use Enter as a keybind to open the gui editor!")
             return
         }
