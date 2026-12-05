@@ -143,7 +143,7 @@ data class SkyHanniGuiItemRenderState(
                     FeatureRenderDispatcher.renderAllFeatures(renderPass, frame)
                 }
         }
-        ///?} else {
+        //?} else {
         /*featureRenderDispatcher.renderAllFeatures(submitNodeStorage)
         RenderSystem.outputColorTextureOverride = null
         RenderSystem.outputDepthTextureOverride = null
