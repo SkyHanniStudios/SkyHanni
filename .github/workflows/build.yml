@@ -29,8 +29,8 @@ jobs:
             fail-fast: false
             matrix:
                 minecraft_version:
-                    - "26.1"
                     - "26.2"
+                    - "26.3"
         env:
             BUILD_STATE_PATHS: |
                 versions/${{ matrix.minecraft_version }}/build/classes
