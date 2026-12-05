@@ -40,7 +40,7 @@ import java.util.regex.Matcher
 object QuiverApi {
     private val storage get() = ProfileStorageData.profileSpecific
     var currentArrow: ArrowType?
-        get() = storage?.arrows?.currentArrow?.toInternalName()?.let { getArrowByNameOrNull(it) } ?: NONE_ARROW_TYPE
+        get() = storage?.arrows?.currentArrow?.toInternalName()?.let { getArrowByNameOrNull(it) } ?: noneArrowType
         set(value) {
             storage?.arrows?.currentArrow = value?.toString() ?: return
         }
@@ -66,7 +66,7 @@ object QuiverApi {
     const val MAX_ARROW_AMOUNT = 2880
     private val SKELETON_MASTER_CHESTPLATE = "SKELETON_MASTER_CHESTPLATE".toInternalName()
 
-    var NONE_ARROW_TYPE: ArrowType? = null
+    var noneArrowType: ArrowType? = null
         private set
     private var flintArrowType: ArrowType? = null
 
@@ -201,7 +201,7 @@ object QuiverApi {
         }
 
         arrowResetPattern.matchMatcher(message) {
-            currentArrow = NONE_ARROW_TYPE
+            currentArrow = noneArrowType
             currentAmount = 0
 
             postUpdateEvent()
@@ -390,7 +390,7 @@ object QuiverApi {
         val arrowData = event.getConstant<ArrowTypeJson>("ArrowTypes")
         arrows = arrowData.arrows.map { ArrowType(it.value.arrow, it.key.toInternalName()) }
 
-        NONE_ARROW_TYPE = getArrowByNameOrNull("NONE".toInternalName())
+        noneArrowType = getArrowByNameOrNull("NONE".toInternalName())
         flintArrowType = getArrowByNameOrNull("ARROW".toInternalName())
     }
 

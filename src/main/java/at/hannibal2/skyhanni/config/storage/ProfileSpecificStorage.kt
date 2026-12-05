@@ -81,7 +81,6 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import com.google.gson.annotations.Expose
 import net.minecraft.network.chat.Component
 import java.time.LocalDate
-import java.util.EnumMap
 import java.util.UUID
 import kotlin.time.Duration
 

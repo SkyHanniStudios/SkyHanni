@@ -32,7 +32,7 @@ object LegionBobbinOverlay {
 
     private var bobbersDistance = 30.0
     private var bobbersLimit = 5
-    private var BobbersMult = 0.2
+    private var bobbersMult = 0.2
 
     private var legionDistance = 30.0
     private var legionLimit = 20
@@ -73,7 +73,7 @@ object LegionBobbinOverlay {
         val bobbin = data["BOBBIN"]
         bobbersDistance = bobbin?.distance ?: 30.0
         bobbersLimit = bobbin?.maxAmount ?: 5
-        BobbersMult = bobbin?.perStackMultiplier ?: 0.2
+        bobbersMult = bobbin?.perStackMultiplier ?: 0.2
 
         display = null
     }
@@ -105,7 +105,7 @@ object LegionBobbinOverlay {
                 ArmorData(legion, bobbin)
             }
             newLegionBuff += data.legion * legionMult
-            newBobbinBuff += data.bobbin * BobbersMult
+            newBobbinBuff += data.bobbin * bobbersMult
         }
         armorLegionBuff = modifyValue(armorLegionBuff, newLegionBuff)
         armorBobbinBuff = modifyValue(armorBobbinBuff, newBobbinBuff)

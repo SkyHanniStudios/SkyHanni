@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.test
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -43,7 +42,7 @@ object WorldEdit {
             }
         }
 
-    fun copyToClipboard(useModern: Boolean) {
+    fun copyToClipboard() {
         ClipboardUtils.copyToClipboard(generateCodeSnippet())
         ChatUtils.chat("Copied text to clipboard.")
     }
@@ -110,13 +109,8 @@ object WorldEdit {
                         "Then use /shworldedit copy or /shworldedit reset.",
                 )
             }
-            literal("copy") {
-                argCallback("useModern", BrigadierArguments.bool()) { modern ->
-                    copyToClipboard(modern)
-                }
-                simpleCallback {
-                    copyToClipboard(false)
-                }
+            literalCallback("copy") {
+                copyToClipboard()
             }
             literalCallback("reset") {
                 leftPos = null

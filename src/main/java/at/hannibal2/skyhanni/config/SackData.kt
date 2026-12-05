@@ -16,6 +16,6 @@ class SackData {
 
     class ProfileSpecific {
         @Expose
-        val sackContents: Map<NeuInternalName, SackItem> = mutableMapOf()
+        var sackContents: Map<NeuInternalName, SackItem> = mapOf()
     }
 }

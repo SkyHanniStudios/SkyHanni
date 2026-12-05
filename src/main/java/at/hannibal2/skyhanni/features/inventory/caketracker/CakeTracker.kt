@@ -284,9 +284,9 @@ object CakeTracker {
         }
     }
 
-    private fun recalculateMissingCakes() {
-        val storage = storage ?: return
-        storage.missingCakes = ((1..currentYear).toSet() - storage.ownedCakes).toMutableSet()
+    private fun recalculateMissingCakes() = storage?.let { storage ->
+        storage.missingCakes.clear()
+        storage.ownedCakes.addAll((1..currentYear).toSet() - storage.ownedCakes)
     }
 
     private fun getCakePrice(year: Int): Double {

@@ -4,5 +4,5 @@ import com.google.gson.annotations.Expose
 
 class KnownFeaturesJson {
     @Expose
-    val knownFeatures: Map<String, List<String>> = emptyMap()
+    val knownFeatures: MutableMap<String, List<String>> = mutableMapOf()
 }

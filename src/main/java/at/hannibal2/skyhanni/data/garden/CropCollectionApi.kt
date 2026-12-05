@@ -17,7 +17,6 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
 import com.google.gson.annotations.Expose
-import java.util.EnumMap
 
 @SkyHanniModule
 object CropCollectionApi {

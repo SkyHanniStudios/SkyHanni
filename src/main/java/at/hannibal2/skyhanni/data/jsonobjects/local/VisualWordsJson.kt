@@ -5,5 +5,5 @@ import com.google.gson.annotations.Expose
 
 class VisualWordsJson {
     @Expose
-    val modifiedWords: List<VisualWord> = emptyList()
+    val modifiedWords: MutableList<VisualWord> = mutableListOf()
 }

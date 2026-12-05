@@ -32,8 +32,10 @@ object ModifyVisualWords {
         finalWordsList = modModifiedWords + userModifiedWords
         textCache.clear()
         componentCache.clear()
-        SkyHanniMod.visualWordsData.modifiedWords =
-            userModifiedWords.map { it.toVisualWord() }.toMutableList()
+        SkyHanniMod.visualWordsData.modifiedWords.let {
+            it.clear()
+            userModifiedWords.map { word -> word.toVisualWord() }.let(it::addAll)
+        }
         MinecraftCompat.hud.chat.refreshTrimmedMessages()
     }
 
