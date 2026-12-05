@@ -859,7 +859,6 @@
     <ID>PrivateEventListener:InvisibugHighlighter.kt:InvisibugHighlighter$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onRenderWorld</ID>
     <ID>PrivateEventListener:InvisibugHighlighter.kt:InvisibugHighlighter$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onTick</ID>
     <ID>PrivateEventListener:InvisibugHighlighter.kt:InvisibugHighlighter$@HandleEvent(onlyOnIsland = IslandType.GALATEA, receiveCancelled = true) fun onParticle</ID>
-    <ID>PrivateEventListener:IrisCompat.kt:IrisCompat$@HandleEvent fun onInitFinished</ID>
     <ID>PrivateEventListener:IsFishingDetection.kt:IsFishingDetection$@HandleEvent fun onBobber</ID>
     <ID>PrivateEventListener:IsFishingDetection.kt:IsFishingDetection$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:IsGiftingDetection.kt:IsGiftingDetection$@HandleEvent fun onIslandChange</ID>
@@ -1396,8 +1395,6 @@
     <ID>PrivateEventListener:TestCanSeeFace.kt:TestCanSeeFace$@HandleEvent(onlyOnSkyblock = true) fun onPlayerMove</ID>
     <ID>PrivateEventListener:TestCopyRngMeterValues.kt:TestCopyRngMeterValues$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:TestCopyRngMeterValues.kt:TestCopyRngMeterValues$@HandleEvent fun onInventoryFullyOpened</ID>
-    <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onChar</ID>
-    <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onWorldChange</ID>
@@ -1644,7 +1641,6 @@
     <ID>StatementWrapping:KuudraTier.kt:KuudraTier${ this.intLocation = location }</ID>
     <ID>StatementWrapping:KuudraTier.kt:KuudraTier${ this.intTierNumber = tierNumber }</ID>
     <ID>StatementWrapping:PetData.kt:PetData${ specifiedRarity.oneAbove() ?: specifiedRarity }</ID>
-    <ID>StatementWrapping:SkyHanniRealtimeItemSlot.kt:SkyHanniRealtimeItemSlot${ allocate(slotSize) }</ID>
     <ID>StorageVarOrVal:ChatSoundResponseConfig.kt:ChatSoundResponseConfig$@Expose @ConfigOption(name = "Sound Responses", desc = "Add animal sounds to play when certain words are said in chat.") @ConfigEditorDraggableList var soundResponses = SoundResponseTypes.entries.toMutableList()</ID>
     <ID>StorageVarOrVal:GuiConfig.kt:GuiConfig$@Expose @ConfigOption(name = "Mayor Overlay", desc = "Settings for the mayor overlay.") @Accordion var mayorOverlay = MayorOverlayConfig()</ID>
     <ID>StorageVarOrVal:SpiritLeapConfig.kt:SpiritLeapConfig$@Expose @ConfigOption( name = "Spirit Leap Colors", desc = "Configure colors for each class and dead teammates.", ) @Accordion var colorConfig = SpiritLeapColorConfig()</ID>
