@@ -174,20 +174,18 @@ object GardenVisitorDropStatistics {
             val textEntryOption = reward.toStatsTextEntryOrNull() ?: return@forEach
             val transformer: (VisitorDrops, MutableList<Renderable>) -> Unit = { storage, list ->
                 val count = storage.rewardsCount[reward] ?: 0
-                when (config.displayIcons.get()) {
-                    true -> {
-                        val stack = reward.itemStack
-                        val countFormat = "§b${count.addSeparators()}"
-                        if (config.displayNumbersFirst.get()) list.addLine {
-                            addString(countFormat)
-                            addItemStack(stack)
-                        } else list.addLine {
-                            addItemStack(stack)
-                            addString(countFormat)
-                        }
+                if (config.displayIcons.get()) {
+                    val stack = reward.itemStack
+                    val countFormat = "§b${count.addSeparators()}"
+                    if (config.displayNumbersFirst.get()) list.addLine {
+                        addString(countFormat)
+                        addItemStack(stack)
+                    } else list.addLine {
+                        addItemStack(stack)
+                        addString(countFormat)
                     }
-
-                    false -> list.addString(format(count, reward.displayName, "§b"))
+                } else {
+                    list.addString(format(count, reward.displayName, "§b"))
                 }
             }
             add(textEntryOption to transformer)

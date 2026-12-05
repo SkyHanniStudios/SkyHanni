@@ -1,9 +1,11 @@
+import org.gradle.api.HasImplicitReceiver
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    `kotlin-dsl`
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.samWithReceiver)
 }
 
 java {
@@ -19,7 +21,12 @@ repositories {
     }
 }
 
+samWithReceiver {
+    annotation(HasImplicitReceiver::class.java.name)
+}
+
 dependencies {
+    compileOnly(gradleApi())
     implementation(libs.gson)
     implementation(libs.kotlin.stdlib)
     implementation(libs.changelog.builder)
@@ -37,7 +44,8 @@ dependencies {
 tasks.withType<KotlinCompile> {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget("25"))
-        languageVersion.set(KotlinVersion.KOTLIN_2_4)
+        languageVersion.set(KotlinVersion.KOTLIN_2_5)
         apiVersion.set(KotlinVersion.KOTLIN_2_4)
+        freeCompilerArgs.add("-Xbackend-threads=0")
     }
 }
