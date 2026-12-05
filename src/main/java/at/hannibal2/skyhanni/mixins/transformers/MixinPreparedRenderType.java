@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-//? if >= 26.2 {
 import at.hannibal2.skyhanni.mixins.hooks.GuiRendererHook;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -52,4 +51,3 @@ public abstract class MixinPreparedRenderType {
         GuiRendererHook.insertChromaSetUniform(renderPass, renderPipeline);
     }
 }
-//?}

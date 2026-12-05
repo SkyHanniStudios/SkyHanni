@@ -93,14 +93,11 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
                     node.x,
                     node.y,
                     pixelSize,
-                    //~ if < 26.2 'submitNodeStorage' -> 'bufferSource'
                     submitNodeStorage,
                     featureRenderDispatcher,
                 )
                 recordPosition(key, node.x, node.y, pixelSize)
             }
-            //? if < 26.2
-            //bufferSource.endBatch()
         }
     }
 

@@ -6,26 +6,20 @@ import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.MATRICES_P
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.PosColorNormal
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.commonChromaUniforms
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import com.mojang.renderpearl.api.pipeline.BlendFunction
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import com.mojang.renderpearl.api.vertex.VertexFormat
+import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.client.renderer.RenderPipelines
 import java.util.Optional
 
 //? if >= 26.3 {
 import net.minecraft.client.renderer.oit.OitPipelineSet
 //?}
-
-//? if >= 26.2 {
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
-import net.minecraft.client.renderer.BindGroupLayouts
-//?}
-
-//? if < 26.2
-//private typealias PrimitiveTopology = VertexFormat.Mode
 
 enum class SkyHanniRenderPipeline(
     snippet: RenderPipeline.Snippet,

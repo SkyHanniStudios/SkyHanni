@@ -52,7 +52,6 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
         RenderSystem.setProjectionMatrix(bufferSlice, ProjectionType.ORTHOGRAPHIC)
 
         state.renderItemToTexture(
-            //~ if < 26.2 'submitNodeStorage' -> 'bufferSource'
             context.submitNodeStorage,
             context.featureRenderDispatcher,
             colorTextureView,

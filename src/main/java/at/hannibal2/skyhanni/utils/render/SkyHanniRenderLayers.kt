@@ -7,10 +7,6 @@ import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
 import net.minecraft.util.Util
 
-//? if < 26.2 {
-/*import at.hannibal2.skyhanni.utils.render.layers.ChromaRenderLayer
-*///?}
-
 object SkyHanniRenderLayers {
     private val FILLED = SkyHanniRenderPipeline.FILLED.createRenderType()
 
@@ -29,15 +25,11 @@ object SkyHanniRenderLayers {
     private val QUADS_XRAY = SkyHanniRenderPipeline.QUADS_XRAY.createRenderType()
 
     private val CHROMA_TEXTURED: java.util.function.Function<Identifier, RenderType> = Util.memoize { texture ->
-        //~ if < 26.2 'RenderType.create' -> 'ChromaRenderLayer'
         RenderType.create(
             "skyhanni_text_chroma",
-            //? if >= 26.2 {
             RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT())
                 .withTexture("Sampler0", texture)
                 .createRenderSetup(),
-            //?} else
-            //texture = texture,
         )
     }
 

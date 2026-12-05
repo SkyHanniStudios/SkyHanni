@@ -44,16 +44,12 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 //? if < 26.3
-//import org.joml.Matrix4f
+//
 
 //? if = 26.2 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhases
+/*import org.joml.Matrix4f
+import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhases
 import net.minecraft.client.renderer.feature.TextFeatureRenderer
-*///?}
-
-//? if < 26.2 {
-/*import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEventLegacy
 *///?}
 
 @SkyHanniModule
@@ -112,46 +108,6 @@ object WorldRenderUtils {
             0,
         )
     }
-
-    //? if < 26.2 {
-    /*private val queuedSeeThroughText = mutableListOf<SeeThroughText>()
-
-    private data class SeeThroughText(
-        val pose: Matrix4f,
-        val x: Float,
-        val y: Float,
-        val text: FormattedCharSequence,
-        val shadow: Boolean,
-        val light: Int,
-        val color: Int,
-        val backgroundColor: Int,
-    )
-
-    // See the MC-298659 note in submitOrderedText.
-    @HandleEvent
-    private fun onRenderWorldLegacy(event: SkyHanniRenderWorldEventLegacy) {
-        if (queuedSeeThroughText.isEmpty()) return
-        try {
-            val fr = Minecraft.getInstance().font
-            for (entry in queuedSeeThroughText) {
-                fr.drawInBatch(
-                    entry.text,
-                    entry.x,
-                    entry.y,
-                    entry.color,
-                    entry.shadow,
-                    entry.pose,
-                    event.bufferSource,
-                    DisplayMode.SEE_THROUGH,
-                    entry.backgroundColor,
-                    entry.light,
-                )
-            }
-        } finally {
-            queuedSeeThroughText.clear()
-        }
-    }
-    *///?}
 
     inline fun SkyHanniRenderWorldEvent.submitCustomGeometry(
         layer: RenderType,
@@ -941,7 +897,6 @@ object WorldRenderUtils {
         )
     }
 
-    //~ if < 26.2 'mainCamera()' -> 'mainCamera'
     fun getViewerPos() = exactLocation(Minecraft.getInstance().gameRenderer.mainCamera())
 
     fun AABB.expandBlock(n: Int = 1) = expand(LorenzVec.expandVector * n)
@@ -1110,6 +1065,5 @@ object WorldRenderUtils {
     /**
      * Returns true if the camera is underwater.
      */
-    //~ if < 26.2 'mainCamera()' -> 'mainCamera'
     fun isRenderingUnderwater() = Minecraft.getInstance().gameRenderer.mainCamera().fluidInCamera == FogType.WATER
 }
