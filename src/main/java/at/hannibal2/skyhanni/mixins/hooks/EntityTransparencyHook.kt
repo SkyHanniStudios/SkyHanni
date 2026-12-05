@@ -8,7 +8,8 @@ import net.minecraft.client.model.Model
 import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.entity.state.EntityRenderState
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+//?if 26.2
+//import net.minecraft.client.renderer.feature.ModelFeatureRenderer
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.resources.model.geometry.BakedQuad
@@ -49,18 +50,36 @@ object EntityTransparencyHook {
         return quads.map { quad ->
             val info = quad.materialInfo()
             val tintIndex = info.tintIndex().takeIf { it in 0 until tintCount } ?: tintCount
-            val renderType = when (info.itemRenderType()) {
-                Sheets.cutoutItemSheet() -> Sheets.translucentItemSheet()
-                Sheets.cutoutBlockItemSheet() -> Sheets.translucentBlockItemSheet()
-                else -> info.itemRenderType()
-            }
+            val material = BakedQuad.MaterialInfo(
+                info.sprite(),
+                info.layer(),
+                info.itemRenderType().toTranslucent(),
+                //? if >=26.3 {
+                info.itemGlintRenderType().toTranslucent(),
+                info.itemGlintSpecialRenderType().toTranslucent(),
+                //? }
+                tintIndex,
+                //? if >=26.3
+                info.shadeDirectionOverride(),
+                info.lightEmission(),
+            )
             BakedQuad(
                 quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                 quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
                 quad.direction(),
-                BakedQuad.MaterialInfo(info.sprite(), info.layer(), renderType, tintIndex, info.shade(), info.lightEmission()),
+                material,
             )
         }
+    }
+
+    private fun RenderType.toTranslucent(): RenderType = when (this) {
+        Sheets.cutoutItemSheet() -> Sheets.translucentItemSheet()
+        Sheets.cutoutBlockItemSheet() -> Sheets.translucentBlockItemSheet()
+        Sheets.cutoutItemGlintSheet() -> Sheets.translucentItemGlintSheet()
+        Sheets.cutoutBlockItemGlintSheet() -> Sheets.translucentBlockItemGlintSheet()
+        Sheets.cutoutItemGlintSpecialSheet() -> Sheets.translucentItemGlintSpecialSheet()
+        Sheets.cutoutBlockItemGlintSpecialSheet() -> Sheets.translucentBlockItemGlintSpecialSheet()
+        else -> this
     }
 
     private fun Int.withMaxAlpha(alpha: Int) = ARGB.color(minOf(ARGB.alpha(this), alpha), this)
@@ -76,17 +95,20 @@ object EntityTransparencyHook {
         lightCoords: Int,
         overlayCoords: Int,
         outlineColor: Int,
-        crumblingOverlay: ModelFeatureRenderer.CrumblingOverlay?,
+        //?if 26.2
+        //crumblingOverlay: ModelFeatureRenderer.CrumblingOverlay?,
         original: Operation<Void?>,
         skin: PlayerSkin,
     ) {
         if (!isTranslucent()) {
-            original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor, crumblingOverlay)
+            //~if 26.2 'outlineColor)' -> 'outlineColor, crumblingOverlay)'
+            original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor)
             return
         }
         val cape = skin.cape() ?: return
 
-        val translucentType = RenderTypes.entityTranslucentCullItemTarget(cape.texturePath())
+        //~ if 26.2 'entityTranslucentCull' -> 'entityTranslucentCullItemTarget'
+        val translucentType = RenderTypes.entityTranslucentCull(cape.texturePath())
         collector.submitModel(
             model,
             state,
@@ -97,7 +119,8 @@ object EntityTransparencyHook {
             applyAlpha(-1),
             null,
             outlineColor,
-            crumblingOverlay,
+            //?if 26.2
+            //crumblingOverlay,
         )
     }
 }
