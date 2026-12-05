@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import org.jetbrains.annotations.VisibleForTesting
 
 object SkyBlockUtils {
-
     val onHypixel get() = HypixelData.connectedToHypixel && MinecraftCompat.localPlayerExists
 
     val isOnAlphaServer get() = onHypixel && HypixelData.hypixelAlpha
@@ -20,6 +19,7 @@ object SkyBlockUtils {
     internal var testInSkyBlock: Boolean? = null
 
     @JvmStatic
+    @get:JvmName("isInSkyBlock")
     val inSkyBlock get() = testInSkyBlock ?: (onHypixel && HypixelLocationApi.inSkyblock)
 
     val inHypixelLobby get() = onHypixel && HypixelData.inLobby
