@@ -1,10 +1,8 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.SkyHanniMod;
-import at.hannibal2.skyhanni.utils.SkyBlockUtils;
+import at.hannibal2.skyhanni.features.misc.items.enchants.EnchantParser;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -53,10 +51,6 @@ public abstract class MixinItemStack {
         TooltipFlag flag,
         CallbackInfo ci
     ) {
-        if (SkyBlockUtils.isInSkyBlock()
-                && SkyHanniMod.feature.inventory.enchantParsing.hideVanillaEnchants.get()
-                && componentType == DataComponents.ENCHANTMENTS) {
-            ci.cancel();
-        }
+        EnchantParser.INSTANCE.blockVanillaEnchants(ci, componentType);
     }
 }

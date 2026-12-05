@@ -89,7 +89,7 @@ open class TextInput {
         }
 
         @JvmStatic
-        fun onMinecraftInput() = activeInstance != null
+        fun onMinecraftInput(): Boolean = activeInstance != null
 
         @JvmStatic
         fun onGuiInput(ci: CallbackInfoReturnable<Boolean>) {
