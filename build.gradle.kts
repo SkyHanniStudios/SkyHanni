@@ -88,7 +88,7 @@ serviceOf<BuildEventsListenerRegistry>().onTaskCompletion(buildProgressService)
 val buildProgressDirectory = layout.projectDirectory.dir(BuildProgress.DIRECTORY).asFile
 val buildProgressTimings = System.getenv("CI") != null || findProperty(BuildProgress.TIMING_PROPERTY) == "true"
 val kspProcessorCount = rootProject.layout.projectDirectory
-    .file("annotation-processors/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
+    .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
     .asFile.readLines().count(String::isNotBlank)
 
 val buildProgressPlugin = configurations.create("buildProgressPlugin") {
@@ -166,7 +166,8 @@ dependencies {
     minecraft("com.mojang:minecraft:$versionName")
 
     compileOnly(libs.jbAnnotations)
-    ksp(project(":annotation-processors"))?.let { compileOnly(it) }
+    ksp(buildSrcJar)
+    compileOnly(buildSrcJar)
     buildProgressPlugin(buildSrcJar)
     buildProgressJavacPlugin(libs.kotlin.stdlib)
     detektPlugins(buildSrcJar)
@@ -216,7 +217,6 @@ dependencies {
 
     val reiVersion = when (target) {
         ProjectTarget.MODERN_26200 -> "26.2.820"
-        ProjectTarget.MODERN_26100 -> "26.1.819"
     }
     val reiApi = "me.shedaniel:RoughlyEnoughItems-api:$reiVersion"
     compileOnly(reiApi) { isTransitive = false }
@@ -281,6 +281,7 @@ afterEvaluate {
 }
 
 tasks.withType<KspAATask> {
+    kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
     BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
 }
 
@@ -530,12 +531,18 @@ afterEvaluate {
 }
 
 tasks.withType<Detekt>().configureEach {
+    if (target != primaryTarget) {
+        enabled = false
+        setSource(files())
+        classpath.setFrom()
+        friendPaths.setFrom()
+        return@configureEach
+    }
     source = source.matching {
         exclude { it.file.absolutePath.replace('\\', '/').contains("/build/generated/") }
     }
-    val isTargetVersion = target == primaryTarget
     val skipDetekt = project.findProperty("skipDetekt") == "true"
-    onlyIf { isTargetVersion && !skipDetekt }
+    onlyIf { !skipDetekt }
 
     val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
     val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
@@ -572,7 +579,7 @@ tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.config
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
-    dependsOn("stonecutterPrepare")
+    dependsOn("stonecutterGenerate")
 }
 
 repositories {

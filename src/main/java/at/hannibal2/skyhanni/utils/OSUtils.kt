@@ -7,6 +7,7 @@ import net.minecraft.util.Util
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.path.deleteRecursively
 import kotlin.time.Duration
@@ -72,12 +73,14 @@ object OSUtils {
 
     private fun File.isExpired(
         expiryDuration: Duration,
-        lastModifiedTime: SimpleTimeMark = lastModifiedTime(),
+        lastModifiedTime: SimpleTimeMark,
     ): Boolean = lastModifiedTime.passedSince() > expiryDuration
 
-    private fun File.lastModifiedTime(): SimpleTimeMark = try {
+    private fun File.lastModifiedTime(): SimpleTimeMark? = try {
         val attributes = Files.readAttributes(toPath(), BasicFileAttributes::class.java)
         SimpleTimeMark(attributes.lastModifiedTime().toMillis())
+    } catch (_: NoSuchFileException) {
+        null
     } catch (e: IOException) {
         ErrorManager.logErrorWithData(
             e,
@@ -110,7 +113,7 @@ object OSUtils {
             }
 
             @Suppress("ConvertCallChainIntoSequence")
-            val recentDays = lastModified.mapNotNull { it.value.toLocalDate() }
+            val recentDays = lastModified.mapNotNull { it.value?.toLocalDate() }
                 .distinct()
                 .sortedDescending()
                 .take(3)
@@ -119,7 +122,7 @@ object OSUtils {
             root.walkBottomUp().forEach { file ->
                 when {
                     file.isFile -> {
-                        val lastModifiedTime = lastModified[file] ?: file.lastModifiedTime()
+                        val lastModifiedTime = lastModified[file] ?: file.lastModifiedTime() ?: return@forEach
                         if (lastModifiedTime.toLocalDate() in recentDays) return@forEach
 
                         if (file.isEmptyFile() || file.isExpired(expiryDuration, lastModifiedTime)) {

@@ -52,7 +52,6 @@ object RenderUtils {
         block: () -> T,
     ): T {
         RenderSystem.assertOnRenderThread()
-        //~ if < 26.2 'lighting()' -> 'lighting'
         setupFor?.let { Minecraft.getInstance().gameRenderer.lighting().setupFor(it) }
         return block()
     }
@@ -133,39 +132,6 @@ object RenderUtils {
         val x = ((GuiScreenUtils.mouseX - getAbsX()) / effectiveScale).toInt()
         val y = ((GuiScreenUtils.mouseY - getAbsY()) / effectiveScale).toInt()
         return x to y
-    }
-
-    @Deprecated("Use renderRenderable instead", ReplaceWith("renderRenderable(renderable, posLabel)"))
-    private fun Position.renderString0(string: String, offsetX: Int = 0, offsetY: Int = 0, centered: Boolean): Int =
-        DrawContextUtils.pushPopResult {
-            val display = "§f$string"
-            transform()
-            val fr = Minecraft.getInstance().font
-
-            DrawContextUtils.translate(offsetX + 1.0, offsetY + 1.0)
-
-            val finalX = if (centered) {
-                offsetX - (fr.width(string) / 2f)
-            } else 0f
-            GuiRenderUtils.drawString(display, finalX, 0f, -1)
-
-            return fr.width(display)
-        }
-
-    @Deprecated("Use renderRenderables instead", ReplaceWith("renderRenderables(renderables)"))
-    fun Position.renderStrings(list: List<String>, extraSpace: Int = 0, posLabel: String) {
-        if (list.isEmpty()) return
-
-        var offsetY = 0
-        var longestX = 0
-        for (s in list) {
-            val x = renderString0(s, offsetY = offsetY, centered = false)
-            if (x > longestX) {
-                longestX = x
-            }
-            offsetY += 10 + extraSpace
-        }
-        GuiEditManager.add(this, posLabel, longestX, offsetY)
     }
 
     fun Position.renderRenderables(
