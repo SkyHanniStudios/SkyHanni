@@ -18,7 +18,9 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
     // Frame the pool last handed this slot out; used for idle eviction
     var lastUsedFrame = -1
 
-    init { allocate(slotSize) }
+    init {
+        allocate(slotSize)
+    }
 
     private fun allocate(size: Int) {
         allocateTextures(
@@ -62,7 +64,7 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
             pixelSize = slotSize,
         )
 
-        // Blit is submitted AFTER the texture override is cleared
+        // renderItemToTexture leaves no output override behind, so the blit lands in the GUI target
         submitBlit(state, guiRenderState)
     }
 
@@ -87,7 +89,7 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
                 0f,
                 ((state.alpha * 255).roundToInt() shl 24) or 0x00FFFFFF,
                 state.scissorArea(),
-            )
+            ),
         )
     }
 }
