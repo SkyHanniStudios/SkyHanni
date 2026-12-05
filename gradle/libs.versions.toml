@@ -16,7 +16,7 @@ kotlin = "2.5.0"
 fabricLanguageKotlin = "1.14.4+kotlin.2.5.0"
 keval = "2.1.0"
 ksp = "2.3.15"
-detekt = "2.1.0-dae.2.5.0"
+detekt = "2.1.1-dae.2.5.0"
 
 devauth = "1.2.2"
 junit = "6.1.3"
