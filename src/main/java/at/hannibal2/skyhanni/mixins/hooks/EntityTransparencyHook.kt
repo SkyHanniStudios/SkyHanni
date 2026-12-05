@@ -59,7 +59,7 @@ object EntityTransparencyHook {
                 info.itemGlintSpecialRenderType().toTranslucent(),
                 //? }
                 tintIndex,
-                //? if >=26.3
+                //~if 26.2 'shadeDirectionOverride' -> 'shade'
                 info.shadeDirectionOverride(),
                 info.lightEmission(),
             )
@@ -75,10 +75,12 @@ object EntityTransparencyHook {
     private fun RenderType.toTranslucent(): RenderType = when (this) {
         Sheets.cutoutItemSheet() -> Sheets.translucentItemSheet()
         Sheets.cutoutBlockItemSheet() -> Sheets.translucentBlockItemSheet()
+        //? if >= 26.3 {
         Sheets.cutoutItemGlintSheet() -> Sheets.translucentItemGlintSheet()
         Sheets.cutoutBlockItemGlintSheet() -> Sheets.translucentBlockItemGlintSheet()
         Sheets.cutoutItemGlintSpecialSheet() -> Sheets.translucentItemGlintSpecialSheet()
         Sheets.cutoutBlockItemGlintSpecialSheet() -> Sheets.translucentBlockItemGlintSpecialSheet()
+        //?}
         else -> this
     }
 
