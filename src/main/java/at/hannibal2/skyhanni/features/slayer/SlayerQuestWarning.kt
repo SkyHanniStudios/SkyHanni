@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.SlayerApi.ActiveQuestState
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -115,18 +115,11 @@ object SlayerQuestWarning {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<*>) {
         val internalName = event.itemInHand?.getInternalNameOrNull()
-
-        if (event.clickType == InteractClickType.RIGHT_CLICK) {
-            if (internalName in teleportItems) {
-                // ignore harmless teleportation
-                return
-            }
-            if (internalName == null) {
-                // ignore harmless right click
-                return
-            }
+        if (event.clickType == InteractClick.RIGHT_CLICK) {
+            // ignore harmless right click + teleportation
+            if (internalName == null || internalName in teleportItems) return
         }
         lastWeaponUse = SimpleTimeMark.now()
     }

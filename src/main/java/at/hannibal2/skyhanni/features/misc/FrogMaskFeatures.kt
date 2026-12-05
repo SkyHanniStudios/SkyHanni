@@ -150,9 +150,8 @@ object FrogMaskFeatures {
     private val logTypes = BlockCompat.getAllLogs()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_PARK)
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
         if (!isEnabled()) return
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (event.position.getBlockAt() !in logTypes) return
 
         lastLogClick = SimpleTimeMark.now()

@@ -246,9 +246,8 @@ object RiftWiltedBerberisHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
         if (!isEnabled() || !config.respawnSequence) return
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (event.blockState.block != Blocks.DEAD_BUSH) return
 
         for (seq in fieldSequences.values) {

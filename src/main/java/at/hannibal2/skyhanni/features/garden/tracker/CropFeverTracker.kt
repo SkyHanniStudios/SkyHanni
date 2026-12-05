@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.features.garden.CropFeverTrackerConfig.CropFeverTrackerTextEntry
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.garden.CropCollectionApi.addCollectionCounter
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
@@ -152,7 +153,7 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onCropBreak(event: CropClickEvent) {
+    fun onCropBreak(event: CropClickEvent<InteractClickType.LeftClick>) {
         blocksBrokenCache.addOrPut(event.crop, 1)
         // multi crop support if people farm multiple crops during 1 crop fever
         if (isCropFever) {

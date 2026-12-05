@@ -181,9 +181,8 @@ object HoppityEggLocator {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onItemClick(event: ItemClickEvent) {
-        val item = event.itemInHand ?: return
-        if (event.clickType != InteractClickType.RIGHT_CLICK || !item.isLocatorItem) return
+    private fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
+        event.itemInHand?.takeIf { it.isLocatorItem } ?: return
 
         if (!isEnabled()) return
         if (lastClick.passedSince() < 5.seconds) return

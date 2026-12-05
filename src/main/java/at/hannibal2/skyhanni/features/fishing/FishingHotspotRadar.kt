@@ -119,9 +119,8 @@ object FishingHotspotRadar {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
         if (!isEnabled()) return
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
         val item = event.itemInHand ?: return
         if (item.getInternalNameOrNull() != HOTSPOT_RADAR) return
         if (lastParticle.passedSince() < 0.2.seconds) {

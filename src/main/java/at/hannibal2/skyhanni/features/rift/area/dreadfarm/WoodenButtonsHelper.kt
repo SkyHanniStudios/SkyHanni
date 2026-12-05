@@ -100,7 +100,7 @@ object WoodenButtonsHelper {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.RightClick>) {
         if (!checkButtons()) return
 
         val location = event.position
@@ -111,9 +111,8 @@ object WoodenButtonsHelper {
     }
 
     @HandleEvent
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
         if (!checkButtons()) return
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (!event.itemInHand.isBlowgun) return
         lastBlowgunFire = SimpleTimeMark.now()
     }
@@ -123,7 +122,7 @@ object WoodenButtonsHelper {
         buttonLocations.values.flatten().forEach { buttonLocation ->
             val blockState = buttonLocation.getBlockStateAt()
             if (blockState.block is ButtonBlock &&
-                blockState.getValue(ButtonBlock.POWERED) == true &&
+                blockState.getValue(ButtonBlock.POWERED) &&
                 buttonLocation.canBeSeen(1..3) &&
                 lastHitButton != buttonLocation &&
                 !hitButtons.contains(buttonLocation)

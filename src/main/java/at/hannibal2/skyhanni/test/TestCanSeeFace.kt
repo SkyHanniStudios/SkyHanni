@@ -73,7 +73,7 @@ object TestCanSeeFace {
             }
         }
 
-        fun resetFromClickedBlock(event: BlockClickEvent) {
+        fun resetFromClickedBlock(event: BlockClickEvent<*>) {
             this.reset()
             blockPos = event.position.floor()
             refreshAABBsFromBlockState()
@@ -207,8 +207,8 @@ object TestCanSeeFace {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent) {
-        if (!enabled || event.clickType != InteractClickType.LEFT_CLICK) return
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
+        if (!enabled) return
         if (!faceCheckContext.waitingForPunch) return
         faceCheckContext.resetFromClickedBlock(event)
         ChatUtils.chat("Starting face check for block at ${event.position}.", replaceSameMessage = true)

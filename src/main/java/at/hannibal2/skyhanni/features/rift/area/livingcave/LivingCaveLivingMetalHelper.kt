@@ -28,13 +28,11 @@ object LivingCaveLivingMetalHelper {
     private var animationStartTime = SimpleTimeMark.farPast()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
         if (!isEnabled()) return
-        if (event.clickType == InteractClickType.LEFT_CLICK) {
-            val name = event.blockState.block.toString()
-            if (name.contains("lapis_ore")) {
-                lastClicked = event.position
-            }
+        val name = event.blockState.block.toString()
+        if (name.contains("lapis_ore")) {
+            lastClicked = event.position
         }
     }
 

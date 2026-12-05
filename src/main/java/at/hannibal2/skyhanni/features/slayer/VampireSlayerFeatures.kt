@@ -190,7 +190,7 @@ object VampireSlayerFeatures {
     }
 
     @HandleEvent(onlyOnIsland = THE_RIFT)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         if (!isEnabled() || event.action != ATTACK) return
         val entity = event.entity as? RemotePlayer ?: return
         val cleanName = entity.cleanName

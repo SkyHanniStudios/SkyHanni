@@ -15,10 +15,9 @@ object KuudraProfileViewerBlocker {
     private val config get() = SkyHanniMod.feature.crimsonIsle
 
     @HandleEvent(onlyOnIsland = IslandType.KUUDRA_ARENA)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<InteractClickType.RightClick>) {
         if (!config.disableProfileViewerInKuudra) return
 
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (event.entity !is Player) return
         if (event.entity.isNpc()) return
 

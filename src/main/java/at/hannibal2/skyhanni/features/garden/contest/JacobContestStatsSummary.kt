@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.garden.contest
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.events.garden.farming.FarmingContestEvent
@@ -24,7 +25,7 @@ object JacobContestStatsSummary {
     private var startTime = SimpleTimeMark.farPast()
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN, priority = HandleEvent.HIGHEST)
-    fun onCropClick(event: CropClickEvent) {
+    fun onCropClick(event: CropClickEvent<InteractClickType.LeftClick>) {
         if (!config.enabled) return
 
         if (FarmingContestApi.inContest && event.crop == FarmingContestApi.contestCrop) {

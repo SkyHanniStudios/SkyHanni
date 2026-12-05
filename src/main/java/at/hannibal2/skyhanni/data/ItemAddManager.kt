@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.inventory.SuperCraftFeatures.craftedPattern
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnum
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -38,6 +39,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object ItemAddManager {
+    @VirtualEnum
     enum class Source(val displayName: String) {
         ITEM_ADD("Picked up in inventory"),
         SACKS("Went into Sacks"),
@@ -107,13 +109,13 @@ object ItemAddManager {
     }
 
     private fun Source.addItem(internalName: NeuInternalName, amount: Int) {
-        ItemAddEvent(internalName, amount, this).post()
+        ItemAddEvent(SourceType.of(this), internalName, amount).post()
     }
 
-    private val recentItems = mutableMapOf<ItemAddEvent, SimpleTimeMark>()
+    private val recentItems = mutableMapOf<ItemAddEvent<*>, SimpleTimeMark>()
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
+    fun onItemAdd(event: ItemAddEvent<*>) {
         recentItems[event] = SimpleTimeMark.now()
         recentItems.evictOldestEntry(15)
     }

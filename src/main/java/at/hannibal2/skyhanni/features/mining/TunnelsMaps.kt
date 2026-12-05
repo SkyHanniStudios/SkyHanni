@@ -490,9 +490,8 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    private fun onItemClick(event: ItemClickEvent) {
+    private fun onItemClick(event: ItemClickEvent<InteractClickType.LeftClick>) {
         if (!isEnabled() || !config.leftClickPigeon) return
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (event.itemInHand?.getInternalNameOrNull() != ROYAL_PIGEON) return
         nextSpot()
     }

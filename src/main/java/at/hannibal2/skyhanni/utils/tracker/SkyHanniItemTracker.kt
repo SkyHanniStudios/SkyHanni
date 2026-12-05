@@ -95,7 +95,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
         handlePossibleRareDrop(internalName, amount, message)
     }
 
-    open fun ItemAddEvent.addItemFromEvent() {
+    open fun ItemAddEvent<*>.addItemFromEvent() {
         val command = source == ItemAddManager.Source.COMMAND
         modify { data ->
             data.addItem(internalName, amount, command)
@@ -108,7 +108,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
         ChatUtils.chat("Manually $action $name: ${internalName.getPriceName(amount.absoluteValue)}")
     }
 
-    fun ItemAddEvent.logCompletedAddEvent() {
+    fun ItemAddEvent<*>.logCompletedAddEvent() {
         if (source != ItemAddManager.Source.COMMAND) return
         TrackerManager.commandEditTrackerSuccess = true
         logCommandAdd(internalName, amount)

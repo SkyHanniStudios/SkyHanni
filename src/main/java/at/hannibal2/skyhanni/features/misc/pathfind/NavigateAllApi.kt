@@ -275,8 +275,7 @@ object NavigateAllApi {
     }
 
     @HandleEvent
-    private fun onItemClick(event: ItemClickEvent) {
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
+    private fun onItemClick(event: ItemClickEvent<InteractClickType.LeftClick>) {
         if (continueNavigationCondition != NavigationCondition.Manual) return
         if (!currentlyNavigating) return
         val target = currentTarget ?: return

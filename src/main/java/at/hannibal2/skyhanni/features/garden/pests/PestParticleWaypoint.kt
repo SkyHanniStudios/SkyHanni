@@ -40,9 +40,8 @@ object PestParticleWaypoint {
     private var isGuessPlotMiddle: Boolean = false
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<InteractClickType.LeftClick>) {
         if (!isEnabled() || !PestApi.hasVacuumInHand()) return
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (PlayerUtils.isSneaking()) return
         reset()
         lastPestTrackerUse = SimpleTimeMark.now()

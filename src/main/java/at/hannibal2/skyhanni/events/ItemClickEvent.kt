@@ -18,4 +18,7 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
  * @param clickType Whether it was a left or a right click.
  */
 @PrimaryFunction("onItemClick")
-class ItemClickEvent(itemInHand: SafeItemStack?, clickType: InteractClickType) : WorldClickEvent(itemInHand, clickType)
+class ItemClickEvent<C : InteractClickType>(
+    clickType: C,
+    itemInHand: SafeItemStack?,
+) : WorldClickEvent<C>(clickType, itemInHand)

@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.dungeon
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.ClickedBlockType
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
@@ -13,6 +12,7 @@ import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.TablistFooterUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBlockClickEvent
+import at.hannibal2.skyhanni.events.dungeon.DungeonBlockType
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
@@ -499,26 +499,21 @@ object DungeonApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
-    private fun onBlockClick(event: BlockClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
-
+    private fun onBlockClick(event: BlockClickEvent<InteractClickType.RightClick>) {
         val position = event.position
-        val blockType: ClickedBlockType = when (position.getBlockAt()) {
-            Blocks.CHEST -> ClickedBlockType.CHEST
-            Blocks.TRAPPED_CHEST -> ClickedBlockType.TRAPPED_CHEST
-            Blocks.LEVER -> ClickedBlockType.LEVER
+        val blockType: DungeonBlockType = when (position.getBlockAt()) {
+            Blocks.CHEST -> DungeonBlockType.CHEST
+            Blocks.TRAPPED_CHEST -> DungeonBlockType.TRAPPED_CHEST
+            Blocks.LEVER -> DungeonBlockType.LEVER
             Blocks.PLAYER_HEAD -> {
                 val blockTexture = BlockUtils.getTextureFromSkull(position)
                 if (WITHER_ESSENCE_TEXTURE != null && blockTexture == WITHER_ESSENCE_TEXTURE) {
-                    ClickedBlockType.WITHER_ESSENCE
-                } else {
-                    return
-                }
+                    DungeonBlockType.WITHER_ESSENCE
+                } else return
             }
-
             else -> return
         }
-        DungeonBlockClickEvent(position, blockType).post()
+        DungeonBlockClickEvent(blockType, event).post()
     }
 
     data class TeamMember(

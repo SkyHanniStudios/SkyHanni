@@ -89,8 +89,7 @@ object CurrentEquipmentApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
         val item = event.itemInHand ?: return
         val category = item.getItemCategoryOrNull() ?: return
         if (category !in ItemCategory.equipment) return

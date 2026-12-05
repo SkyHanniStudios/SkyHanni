@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -64,13 +64,13 @@ object WorldEdit {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<*>) {
         if (!isEnabled()) return
         if (event.itemInHand?.getItemId() != "WOOD_AXE") return
 
-        if (event.clickType == InteractClickType.LEFT_CLICK) {
+        if (event.clickType == InteractClick.LEFT_CLICK) {
             leftPos = event.position.toBlockPos()
-        } else if (event.clickType == InteractClickType.RIGHT_CLICK) {
+        } else if (event.clickType == InteractClick.RIGHT_CLICK) {
             rightPos = event.position.toBlockPos()
         }
     }

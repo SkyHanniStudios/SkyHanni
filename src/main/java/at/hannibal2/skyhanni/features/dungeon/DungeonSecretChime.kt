@@ -21,7 +21,7 @@ object DungeonSecretChime {
     private var dungeonSecretItems = setOf<NeuInternalName>()
 
     @HandleEvent
-    private fun onDungeonClickedBlock(event: DungeonBlockClickEvent) {
+    private fun onDungeonClickedBlock(event: DungeonBlockClickEvent<*>) {
         if (!isEnabled()) return
         if (DungeonApi.inWaterRoom && event.blockType == LEVER) return
 

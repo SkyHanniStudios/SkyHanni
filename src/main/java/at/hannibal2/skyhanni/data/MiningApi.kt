@@ -272,9 +272,8 @@ object MiningApi {
     }
 
     @HandleEvent
-    private fun onBlockClick(event: BlockClickEvent) {
+    private fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (OreBlock.getByStateOrNull(event.blockState) == null) return
         val now = SimpleTimeMark.now()
         recentClickedBlocks[event.position] = now

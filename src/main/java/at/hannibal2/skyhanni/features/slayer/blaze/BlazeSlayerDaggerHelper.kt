@@ -200,10 +200,9 @@ object BlazeSlayerDaggerHelper {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
         if (!config.daggers) return
         if (clientSideClicked) return
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
         val itemInHand = event.itemInHand ?: return
         val dagger = getDaggerFromStack(itemInHand)

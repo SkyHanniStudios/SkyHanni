@@ -36,8 +36,7 @@ object FireVeilWandParticles {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
         val internalName = event.itemInHand?.getInternalName()
 
         if (AshfangFreezeCooldown.isCurrentlyFrozen()) return

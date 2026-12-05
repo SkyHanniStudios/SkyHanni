@@ -432,9 +432,8 @@ object ExperimentationTableApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onClick(event: WorldClickEvent) {
+    fun onClick(event: WorldClickEvent<InteractClickType.RightClick>) {
         if (!inDistanceToTable(15.0)) return
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
         event.itemInHand?.getInternalNameOrNull()?.takeIf {
             experienceBottlePattern.matches(it.asString())

@@ -247,10 +247,7 @@ object GardenApi {
     val toolkitInventory = InventoryDetector { toolkitInventoryPattern }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onBlockClick(event: BlockClickEvent) {
-        // TODO Reevaluate this if Hypixel ever adds right click harvest crops
-        if (event.clickType != InteractClickType.LEFT_CLICK) return
-
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
         val cropBroken = event.getCropType() ?: return
         val blockState = event.blockState
         if (cropBroken.multiplier == 1 && blockState.isBabyCrop()) return
@@ -261,7 +258,9 @@ object GardenApi {
         }
 
         lastLocation = position
-        CropClickEvent(event, cropBroken).post()
+        CropClickEvent(event, cropBroken).post().also {
+            if (it.isCancelled) event.cancel()
+        }
     }
 
     fun getExpForLevel(requestedLevel: Int): Long {

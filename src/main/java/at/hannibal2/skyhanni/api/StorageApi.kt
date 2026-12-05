@@ -206,8 +206,7 @@ object StorageApi {
         }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onBlockClick(event: BlockClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+    fun onBlockClick(event: BlockClickEvent<InteractClickType.RightClick>) {
         if (!isPrivateIslandStorageEnabled()) return
         val chest = event.blockState.block as? ChestBlock ?: return
         // Double Chest Check

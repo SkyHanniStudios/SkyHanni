@@ -83,9 +83,8 @@ object DianaFixChat {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
         if (!isEnabled()) return
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (!DianaApi.hasSpadeInHand()) return
 
         if (lastSpadeUse.passedSince() > 5.seconds) {
