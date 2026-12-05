@@ -132,7 +132,7 @@ object IslandGraphs {
     var closestNode: GraphNode? = null
         private set
 
-    private var cachedNearbyNodes = listOf<GraphNode>()
+    private var cachedNearbyNodes = emptyList<GraphNode>()
     private var lastCacheUpdate = SimpleTimeMark.farPast()
 
     private var currentTarget: LorenzVec? = null

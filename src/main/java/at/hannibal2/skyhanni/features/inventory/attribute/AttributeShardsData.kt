@@ -49,7 +49,7 @@ object AttributeShardsData {
     private val storage get() = ProfileStorageData.profileSpecific?.attributeShards
 
     private var attributeLevelling = mapOf<LorenzRarity, List<Int>>()
-    var unconsumableAttributes = listOf<String>()
+    var unconsumableAttributes = emptyList<String>()
     private var attributeInfo = mapOf<String, NeuAttributeShardData>()
     private var internalNameToShard = mapOf<NeuInternalName, String>()
     private var attributeAbilityNameToShard = mapOf<String, String>()

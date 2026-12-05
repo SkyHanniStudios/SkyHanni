@@ -32,7 +32,7 @@ class RenderEntityOutlineEvent : SkyHanniEvent() {
     /**
      * The entities we can outline. Note that this set and [entitiesToOutline] are disjoint at all times.
      */
-    var entitiesToChooseFrom: HashSet<Entity> = hashSetOf()
+    val entitiesToChooseFrom: HashSet<Entity> = hashSetOf()
 
     /**
      * Whether [entitiesToChooseFrom] has been computed already.
@@ -72,16 +72,13 @@ class RenderEntityOutlineEvent : SkyHanniEvent() {
         if (computed && !force) return
         computed = true
 
+        entitiesToChooseFrom.clear()
         @OptIn(AllEntitiesGetter::class)
-        val entities: List<Entity> = EntityUtils.getAllEntities().toList()
-        // Only render outlines around non-null entities within the camera frustum
-        entitiesToChooseFrom = HashSet(entities.size)
-        // Empty invisible armor stands are common and never render an outlineable model
-        for (entity in entities) {
-            if (!entity.isEmptyInvisibleArmorStand() && entity !is ItemFrame) {
-                entitiesToChooseFrom.add(entity)
-            }
-        }
+        EntityUtils.getEntities<ItemFrame>().filterNot {
+            // Empty invisible armor stands are common and never render an outlineable model
+            it.isEmptyInvisibleArmorStand()
+        }.let(entitiesToChooseFrom::addAll)
+
         entitiesToOutline = HashMap(entitiesToChooseFrom.size)
     }
 }

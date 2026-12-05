@@ -259,7 +259,7 @@ object UserLuckBreakdown {
     }
 
     private fun createFillerItem(): SafeItemStack {
-        return ItemUtils.createItemStack(fillerID, " ", listOf(), 1)
+        return ItemUtils.createItemStack(fillerID, " ", emptyList(), 1)
     }
 
     private fun createItemLore(type: String, luckInput: Float = 0f): Array<String> {

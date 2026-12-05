@@ -28,8 +28,11 @@ class VisualWordScreen : SkyHanniBaseScreen() {
     var currentlyEditing = false
     var currentIndex = -1
     var activeInput: TextInput? = null
-    var modifiedWords: MutableList<VisualWord> = ModifyVisualWords.userModifiedWords
-        .map { it.toVisualWord() }.toMutableList()
+    val modifiedWords: MutableList<VisualWord> by lazy {
+        ModifyVisualWords.userModifiedWords.map {
+            it.toVisualWord()
+        }.toMutableList()
+    }
 
     /**
      * Rebuilds the Renderable tree. Call on structural changes such as mode switches,

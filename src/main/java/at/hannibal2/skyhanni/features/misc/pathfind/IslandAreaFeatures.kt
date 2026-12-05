@@ -44,7 +44,7 @@ object IslandAreaFeatures {
     private var smallAreas = setOf<String>()
     private val textInput = SearchTextInput()
     private val areaNodes get() = IslandAreaBackend.areaNodes
-    private var visibleAreaNodes = listOf<AreaNode>()
+    private var visibleAreaNodes = emptyList<AreaNode>()
     private var currentTitle: TitleContext? = null
     private var lastTitleTime = SimpleTimeMark.farPast()
 

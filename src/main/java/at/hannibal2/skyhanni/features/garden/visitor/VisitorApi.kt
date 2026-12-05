@@ -150,9 +150,9 @@ object VisitorApi {
         var totalPrice: Double? = null
         var totalReward: Double? = null
         var lore: List<String> = emptyList()
-        var allRewards = listOf<NeuInternalName>()
-        var lastLore = listOf<String>()
-        var blockedLore = listOf<Component>()
+        var allRewards = emptyList<NeuInternalName>()
+        var lastLore = emptyList<String>()
+        var blockedLore = emptyList<Component>()
         var blockReason: VisitorBlockReason? = null
 
         var ignoreShoppingList: Boolean
