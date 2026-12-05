@@ -87,7 +87,7 @@ object CustomScoreboardUtils {
         "§b${getBits()}§7/§b${getBitsAvailable()}"
     } else "§b${getBits()}"
 
-    internal fun getCopper() = getGroup(ScoreboardPattern.copperPattern, getSBLines(), "copper")
+    internal fun getCopper() = getGroup(ScoreboardPattern.brassPattern, getSBLines(), "copper")
         ?: TabWidget.COPPER.matchMatcherFirstLine { group("copper") }
         ?: "0"
 
