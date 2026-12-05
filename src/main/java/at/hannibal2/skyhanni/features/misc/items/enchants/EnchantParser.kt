@@ -521,9 +521,9 @@ object EnchantParser {
     }
 
     fun blockVanillaEnchants(ci: CallbackInfo, componentType: DataComponentType<*>) {
-        if (SkyBlockUtils.inSkyBlock
-            && config.hideVanillaEnchants.get()
-            && componentType === DataComponents.ENCHANTMENTS
+        if (SkyBlockUtils.inSkyBlock &&
+            config.hideVanillaEnchants.get() &&
+            componentType === DataComponents.ENCHANTMENTS
         ) {
             ci.cancel()
         }

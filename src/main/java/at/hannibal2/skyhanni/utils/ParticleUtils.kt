@@ -37,7 +37,7 @@ object ParticleUtils {
                 zSpeed = packet.maxSpeed,
                 *///?}
                 offset = packet.toOffset(),
-                //~ if < 26.3 'overrideLimiter' -> 'isOverrideLimiter'
+                //~ if 26.2 'overrideLimiter' -> 'isOverrideLimiter'
                 longDistance = packet.overrideLimiter(),
             ).post().isCancelled
         ) {

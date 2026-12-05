@@ -1,10 +1,10 @@
 package at.hannibal2.skyhanni.utils.render
 
 import com.mojang.blaze3d.vertex.BufferBuilder
-import org.lwjgl.system.MemoryUtil
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.GpuFormat
 import com.mojang.renderpearl.api.vertex.VertexFormat
+import org.lwjgl.system.MemoryUtil
 
 object SkyHanniVertexFormats {
     @Suppress("EmptyDefaultConstructor")

@@ -6,7 +6,7 @@ import net.minecraft.client.input.KeyEvent
 @Suppress("unused")
 object InputKeys {
     fun keyboard(value: Int): InputConstants.Key =
-        //~ if < 26.3 'KEYBOARD' -> 'KEYSYM'
+        //~ if 26.2 'KEYBOARD' -> 'KEYSYM'
         InputConstants.Type.KEYBOARD.getOrCreate(value)
 
     fun mouse(button: Int): InputConstants.Key =
@@ -19,7 +19,7 @@ object InputKeys {
     fun keyEvent(event: KeyEvent): InputConstants.Key =
         InputConstants.getKey(event)
 
-    //~ if < 26.3 '0' -> '-1'
+    //~ if 26.2 '0' -> '-1'
     const val KEY_UNKNOWN = 0
     val KEY_0 = keyboard(InputConstants.KEY_0)
     val KEY_1 = keyboard(InputConstants.KEY_1)
@@ -119,7 +119,7 @@ object InputKeys {
     val KEY_LALT = keyboard(InputConstants.KEY_LALT)
     val KEY_LCONTROL = keyboard(InputConstants.KEY_LCONTROL)
     val KEY_LSHIFT = keyboard(InputConstants.KEY_LSHIFT)
-    //~ if < 26.3 'GUI' -> 'SUPER' {
+    //~ if 26.2 'GUI' -> 'SUPER' {
     val KEY_LGUI = keyboard(InputConstants.KEY_LGUI)
     val KEY_RGUI = keyboard(InputConstants.KEY_RGUI)
     //~}

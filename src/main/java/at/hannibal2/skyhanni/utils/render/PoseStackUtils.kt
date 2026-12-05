@@ -18,7 +18,7 @@ object PoseStackUtils {
         if (xRad == 0f && yRad == 0f && zRad == 0f) return false
 
         quaternionf.rotateXYZ(xRad, yRad, zRad)
-        //~ if < 26.3 'rotate' -> 'mulPose'
+        //~ if 26.2 'rotate' -> 'mulPose'
         rotate(quaternionf)
         return true
     }

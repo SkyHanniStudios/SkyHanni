@@ -23,7 +23,7 @@ public abstract class MixinClientLevel {
         }
     }
 
-    //~ if < 26.3 'addBreakingParticles' -> 'addBreakingBlockEffect'
+    //~ if 26.2 'addBreakingParticles' -> 'addBreakingBlockEffect'
     @Inject(method = "addBreakingParticles", at = @At("HEAD"), cancellable = true)
     private void onAddBlockBreakingParticles(CallbackInfo ci) {
         if (ParticleHider.shouldHideBlockParticles()) {

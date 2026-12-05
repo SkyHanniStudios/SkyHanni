@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.DynamicGpuDataStorageMapped
 class SkyHanniChromaUniform : AutoCloseable {
     private val uniformSize = Std140SizeCalculator().putFloat().putFloat().putFloat().putInt().get()
 
-    //~ if < 26.3 'DynamicGpuDataStorageMapped' -> 'DynamicUniformStorage'
+    //~ if 26.2 'DynamicGpuDataStorageMapped' -> 'DynamicUniformStorage'
     val storage = DynamicGpuDataStorageMapped<UniformValue>(
         "SkyHanni Chroma UBO",
         uniformSize,
@@ -31,7 +31,7 @@ class SkyHanniChromaUniform : AutoCloseable {
         saturation: Float,
         forwardDirection: Int,
     ): GpuBufferSlice {
-        //~ if < 26.3 'writeData' -> 'writeUniform'
+        //~ if 26.2 'writeData' -> 'writeUniform'
         return storage.writeData(
             UniformValue(chromaSize, timeOffset, saturation, forwardDirection),
         )
@@ -52,7 +52,7 @@ class SkyHanniChromaUniform : AutoCloseable {
         val timeOffset: Float,
         val saturation: Float,
         val forwardDirection: Int,
-        //~ if < 26.3 'DynamicGpuDataStorage.DynamicGpuData' -> 'DynamicUniformStorage.DynamicUniform'
+        //~ if 26.2 'DynamicGpuDataStorage.DynamicGpuData' -> 'DynamicUniformStorage.DynamicUniform'
     ) : DynamicGpuDataStorage.DynamicGpuData {
         override fun write(buffer: ByteBuffer) {
             Std140Builder.intoBuffer(buffer)

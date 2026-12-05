@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo;
 
 @Mixin(PreparedRenderType.class)
 public abstract class MixinPreparedRenderType {
-    //? if < 26.3 {
+    //? if 26.2 {
     /*@Shadow
     public abstract RenderPipeline pipeline();
     *///?}
@@ -47,7 +47,7 @@ public abstract class MixinPreparedRenderType {
         @Local RenderPass renderPass
         *///?}
     ) {
-        //~ if < 26.3 'renderPipeline' -> 'pipeline()'
+        //~ if 26.2 'renderPipeline' -> 'pipeline()'
         GuiRendererHook.insertChromaSetUniform(renderPass, renderPipeline);
     }
 }

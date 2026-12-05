@@ -181,7 +181,7 @@ enum class SkyHanniRenderPipeline(
         uniforms: Map<String, UniformType>,
         depthWrite: Boolean,
     ): RenderPipeline.Builder = apply {
-        //? if < 26.3
+        //? if 26.2
         //withShaderDefine("NO_LAYOUT")
         //? if >= 26.2 {
         withVertexBinding(0, vFormat)
@@ -196,7 +196,7 @@ enum class SkyHanniRenderPipeline(
         if (sampler != null || uniforms.isNotEmpty()) {
             withBindGroupLayout(
                 BindGroupLayout.builder().apply {
-                    //~ if < 26.3 'withUniform(it, COMBINED_IMAGE_SAMPLER)' -> 'withSampler(it)'
+                    //~ if 26.2 'withUniform(it, COMBINED_IMAGE_SAMPLER)' -> 'withSampler(it)'
                     sampler?.let { this.withUniform(it, COMBINED_IMAGE_SAMPLER) }
                     uniforms.forEach(this::withUniform)
                 }.build(),

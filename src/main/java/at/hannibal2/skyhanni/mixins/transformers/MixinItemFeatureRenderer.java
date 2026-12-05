@@ -33,7 +33,7 @@ public abstract class MixinItemFeatureRenderer {
     private RenderType modifyRenderLayer(RenderType layer) {
         if (EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
             if (EntityTransparencyManager.getEntityTransparency(livingEntity) == null) return layer;
-            //~ if < 26.3 'patternedShieldGlint' -> 'glintTranslucent'
+            //~ if 26.2 'patternedShieldGlint' -> 'glintTranslucent'
             return RenderTypes.patternedShieldGlint();
         }
         return layer;

@@ -33,7 +33,7 @@ object DialogUtils {
         withIOContext = true,
     ).withMutex(dialogMutex)
 
-    //? if < 26.3 {
+    //? if 26.2 {
     /*/**
      * tinyfd replaces the whole string with `INVALID MESSAGE WITH QUOTES` if any of these are present,
      * as the Unix backends build a shell command line.
@@ -99,7 +99,7 @@ object DialogUtils {
         }
     }
 
-    //? if < 26.3 {
+    //? if 26.2 {
     /*private fun String.stripForbiddenChars(): String = filterNot { it in forbiddenCharacters }
 
     private fun tinyfdMessageBox(title: String, message: String): Boolean {

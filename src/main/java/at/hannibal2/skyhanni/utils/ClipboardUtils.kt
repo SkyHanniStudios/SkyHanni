@@ -27,7 +27,7 @@ object ClipboardUtils {
 
     private fun copyToClipboardInternal(text: String, step: Int = 0): Boolean = runCatching {
         ClipboardManager().setClipboard(
-            //? if < 26.3
+            //? if 26.2
             //Minecraft.getInstance().window,
             text,
         )

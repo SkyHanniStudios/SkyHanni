@@ -36,7 +36,7 @@ public abstract class MixinClientPacketListener {
     }
 
     @WrapOperation(
-        //~ if < 26.3 'tryAddParticle' -> 'handleParticleEvent'
+        //~ if 26.2 'tryAddParticle' -> 'handleParticleEvent'
         method = "tryAddParticle",
         at = @At(
             value = "INVOKE",

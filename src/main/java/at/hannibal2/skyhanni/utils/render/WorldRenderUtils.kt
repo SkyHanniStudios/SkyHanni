@@ -43,10 +43,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-//? if < 26.3
-//
-
-//? if = 26.2 {
+//? if 26.2 {
 /*import org.joml.Matrix4f
 import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhases
 import net.minecraft.client.renderer.feature.TextFeatureRenderer
@@ -328,7 +325,7 @@ object WorldRenderUtils {
             (location.y - cameraPos.y()).toFloat(),
             (location.z - cameraPos.z()).toFloat(),
         )
-        //~ if < 26.3 'rotate' -> 'mulPose'
+        //~ if 26.2 'rotate' -> 'mulPose'
         matrices.rotate(camera.rotation())
         matrices.translate(0f, -yOffset * adjustedScale, 0f)
         matrices.scale(adjustedScale, -adjustedScale, adjustedScale)

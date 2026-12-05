@@ -32,7 +32,7 @@ public abstract class MixinEquipmentLayerRenderer {
          if (EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
              Integer entityAlpha = EntityTransparencyManager.getEntityTransparency(livingEntity);
              if (entityAlpha == null) return original;
-             //~ if < 26.3 'wolfArmorCracks' -> 'armorTranslucent'
+             //~ if 26.2 'wolfArmorCracks' -> 'armorTranslucent'
              return RenderTypes.wolfArmorCracks(identifier);
          }
          return original;

@@ -35,7 +35,7 @@ object KeyboardManager {
      * On macOS, this is the Command key.
      */
     private fun isSuperKeyDown() =
-        //~ if < 26.3 'GUI' -> 'SUPER'
+        //~ if 26.2 'GUI' -> 'SUPER'
         InputKeys.KEY_LGUI.isKeyHeld() || InputKeys.KEY_RGUI.isKeyHeld()
 
     /**
@@ -142,7 +142,7 @@ object KeyboardManager {
             value == InputKeys.KEY_UNKNOWN -> false
             type == MOUSE -> MouseCompat.isButtonDown(value)
             else -> InputConstants.isKeyDown(
-                //? if < 26.3
+                //? if 26.2
                 //Minecraft.getInstance().window,
                 value,
             )

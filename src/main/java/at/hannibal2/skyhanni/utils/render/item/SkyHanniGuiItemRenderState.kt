@@ -121,7 +121,7 @@ data class SkyHanniGuiItemRenderState(
         )
         if (rotated) setAnimated()
 
-        //? if < 26.3 {
+        //? if 26.2 {
         /*RenderSystem.outputColorTextureOverride = colorTextureView
         RenderSystem.outputDepthTextureOverride = depthTextureView
         *///?}

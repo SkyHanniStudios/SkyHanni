@@ -32,7 +32,7 @@ public abstract class MixinCapeLayer {
         method = "submit",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.3 ')' -> 'Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)'
+            //~ if 26.2 ')' -> 'Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)'
             target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;III)V"
         ),
         index = 3
@@ -42,7 +42,7 @@ public abstract class MixinCapeLayer {
         if (EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
             Integer entityAlpha = EntityTransparencyManager.getEntityTransparency(livingEntity);
             if (entityAlpha == null) return original;
-            //~ if < 26.3 'entityTranslucentCull' -> 'entityTranslucentCullItemTarget'
+            //~ if 26.2 'entityTranslucentCull' -> 'entityTranslucentCullItemTarget'
             return RenderTypes.entityTranslucentCull(skinTextures.cape().texturePath());
         }
         return original;

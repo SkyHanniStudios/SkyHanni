@@ -80,7 +80,7 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         method = "extractTooltip",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.3 'Z)' -> ')'
+            //~ if 26.2 'Z)' -> ')'
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"
         ),
         index = 1
