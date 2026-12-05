@@ -1,11 +1,20 @@
-#version 150
+#version 330
 
-#moj_import <skyhanni:shape_data.glsl>
-
+#ifdef NO_LAYOUT
 in vec4 vertexColor;
 flat in int shapeIndex;
 
 out vec4 fragColor;
+#else
+#extension GL_ARB_separate_shader_objects : require
+
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) flat in int shapeIndex;
+
+layout(location = 0) out vec4 fragColor;
+#endif
+
+#include <skyhanni:shape_data.glsl>
 
 float roundedRectSDF(vec2 center, vec2 halfSize, float radius) {
     return length(max(abs(center) - halfSize + radius, 0.0)) - radius;
