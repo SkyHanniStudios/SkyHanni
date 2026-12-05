@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
+import at.hannibal2.skyhanni.utils.SoundUtils.repeatSound
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
@@ -46,6 +47,13 @@ object BroodmotherFeatures {
     private val config get() = SkyHanniMod.feature.combat.broodmother
     private val spawnAlertConfig get() = config.spawnAlert
 
+    private val plingSound by lazy {
+        SoundUtils.createSound("block.note_block.pling", 0.5f, isWarning = true)
+    }
+
+    // TODO: We could use a shared mechanism here for "caching by config," and have this only re-calc
+    //  when the config values change. There are LOTS of other places in the repo that this same pattern
+    //  exists, and all could use the same mechanism. -Dae
     private val alertSound get() =
         SoundUtils.createSound(spawnAlertConfig.alertSound, spawnAlertConfig.pitch, isWarning = true)
 
@@ -115,7 +123,7 @@ object BroodmotherFeatures {
 
         if (!isSpawnAlertEnabled()) return
 
-        SoundUtils.repeatSound(100, spawnAlertConfig.repeatSound, alertSound)
+        alertSound.repeatSound(repeatCount = spawnAlertConfig.repeatSound)
         TitleManager.sendTitle(spawnAlertConfig.text.replace("&", "§"))
 
         ChatUtils.clickToActionOrDisable(
@@ -129,7 +137,7 @@ object BroodmotherFeatures {
     private fun playImminentWarning() {
         if (!config.imminentWarning) return
 
-        SoundUtils.repeatSound(100, 2, SoundUtils.createSound("block.note_block.pling", 0.5f, isWarning = true))
+        plingSound.repeatSound(repeatCount = 2)
         ChatUtils.chat(
             componentBuilder {
                 append("The Broodmother is ")

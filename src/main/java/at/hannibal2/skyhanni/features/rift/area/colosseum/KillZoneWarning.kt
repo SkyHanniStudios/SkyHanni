@@ -36,7 +36,9 @@ object KillZoneWarning {
         "§a⚠ §r§cGet back in the arena or you will DIE(?<exclamation>!+) §r§a⚠"
     )
 
-    private val sound by lazy { SoundUtils.createSound("entity.experience_orb.pickup", 0.0f, isWarning = true) }
+    private val killZoneSound by lazy {
+        SoundUtils.createSound("entity.experience_orb.pickup", 0.0f, isWarning = true)
+    }
 
     private var lastMessageTime = SimpleTimeMark.farPast()
     private var killDeadline = SimpleTimeMark.farPast()
@@ -46,7 +48,7 @@ object KillZoneWarning {
     fun onChatMessage(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
         killZonePattern.matchMatcher(event.message) {
-            sound.playSound()
+            killZoneSound.playSound()
             lastMessageTime = SimpleTimeMark.now()
             val warningLevel = group("exclamation").length
             killDeadline = lastMessageTime.plus(250.milliseconds * (12 - warningLevel))

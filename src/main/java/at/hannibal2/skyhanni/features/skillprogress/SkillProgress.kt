@@ -48,6 +48,10 @@ object SkillProgress {
     private val customGoalConfig get() = config.customGoalConfig
     val etaConfig get() = config.skillETADisplayConfig
 
+    private val levelSound by lazy {
+        SoundUtils.createSound("entity.player.levelup", 1f, 1f, isWarning = false)
+    }
+
     private var skillExpPercentage = 0.0
     private var display = emptyList<Renderable>()
     private var allDisplay = emptyList<Renderable>()
@@ -208,7 +212,7 @@ object SkillProgress {
         if (goalReached)
             chat("§lYou have reached your goal level of §b§l${skill.customGoalLevel} §e§lin the §b§l$skillName §e§lskill!")
 
-        SoundUtils.createSound("entity.player.levelup", 1f, 1f, isWarning = false).playSound()
+        levelSound.playSound()
     }
 
     @HandleEvent

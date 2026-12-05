@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.StringUtils.createCommaSeparatedList
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -50,7 +51,7 @@ object QuiverWarning {
         }.createCommaSeparatedList()
         TitleManager.sendTitle("§cLow on arrows!")
         ChatUtils.chat("Low on $arrowsText!")
-        SoundUtils.repeatSound(100, 30, SoundUtils.plingSound)
+        SoundUtils.repeatSound(100.milliseconds, 30, SoundUtils.plingSound)
     }
 
     private fun lowQuiverAlert(amount: Int) {
