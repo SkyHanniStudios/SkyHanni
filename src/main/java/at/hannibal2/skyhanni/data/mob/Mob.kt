@@ -80,7 +80,7 @@ class Mob(
     var armorStand: ArmorStand? = null,
     val name: String = "",
     additionalEntities: List<LivingEntity>? = null,
-    private var ownerName: String? = null,
+    ownerName: String? = null,
     val hasStar: Boolean = false,
     val attribute: MobFilter.DungeonAttribute? = null,
     val levelOrTier: Int = -1,
@@ -201,7 +201,7 @@ class Mob(
         if (category == MobCategory.SLAYER) findOwner()
     }
 
-    fun findOwner() {
+    private fun findOwner() {
         if (owner != null) return
         val nameStand = armorStand?.getLorenzVec()
         val ownerStands = listOfNotNull(hologram2) +
