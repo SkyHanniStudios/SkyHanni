@@ -59,8 +59,9 @@ object EntityTransparencyHook {
                 info.itemGlintSpecialRenderType().toTranslucent(),
                 //? }
                 tintIndex,
-                //? if >=26.3
+                //? if >=26.3 {
                 info.shadeDirectionOverride(),
+                //? }
                 info.lightEmission(),
             )
             BakedQuad(
