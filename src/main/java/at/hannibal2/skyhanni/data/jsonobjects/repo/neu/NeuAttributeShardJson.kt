@@ -7,7 +7,7 @@ import com.google.gson.annotations.SerializedName
 
 data class NeuAttributeShardJson(
     @Expose @SerializedName("attribute_levelling") val attributeLevelling: Map<LorenzRarity, List<Int>>,
-    @Expose @SerializedName("unconsumable_attributes") val unconsumableAttributes: List<String>,
+    @Expose @SerializedName("unconsumable_attributes") val unconsumableAttributes: List<NeuInternalName>,
     @Expose val attributes: List<NeuAttributeShardData>,
 )
 

@@ -1091,12 +1091,14 @@ class ProfileSpecificStorage(
     )
 
     @Expose
-    var attributeShards: MutableMap<String, AttributeShardData> = mutableMapOf()
+    var attributeShards: MutableMap<NeuInternalName, AttributeShardData> = mutableMapOf()
 
     data class AttributeShardData(
         @Expose var amountSyphoned: Int = 0,
         @Expose var amountInBox: Int = 0,
         @Expose var enabled: Boolean = true,
+        // Null for legacy entries, false for new entries until the syphoned amount is read.
+        @Expose var syphonKnown: Boolean? = null,
     )
 
     // - hunting
