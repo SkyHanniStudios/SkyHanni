@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.SkyblockStat
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -41,8 +41,7 @@ object BonusPestChanceDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.STATS)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Stats>) {
         val compact = config.pestChanceDisplay.get() == DisplayFormat.COMPACT
         bonusPestChancePattern.matchAllComponents(event.widget.lines) { line ->
             val disabled = line.iterator().any { it.style.isStrikethrough }

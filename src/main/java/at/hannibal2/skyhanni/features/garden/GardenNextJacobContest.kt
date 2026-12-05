@@ -12,7 +12,7 @@ import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteFarmingContest
 import at.hannibal2.skyhanni.data.model.SkyblockStat
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
@@ -193,8 +193,7 @@ object GardenNextJacobContest {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.JACOB_CONTEST)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.JacobContest>) {
         simpleDisplay = Renderable.vertical {
             event.lines.forEach { add(Renderable.text(it)) }
             if (isCloseToNewYear()) addString(CLOSE_TO_NEW_YEAR_TEXT)
@@ -206,7 +205,7 @@ object GardenNextJacobContest {
         event.tryUpdateBoostedCrop()
     }
 
-    private fun WidgetUpdateEvent.tryUpdateBoostedCrop() {
+    private fun WidgetUpdateEvent<TabWidgetType.JacobContest>.tryUpdateBoostedCrop() {
         nextContest ?: return
         val firstLine = lines.firstOrNull() ?: return
         if (timeLeftPattern.matches(firstLine)) return

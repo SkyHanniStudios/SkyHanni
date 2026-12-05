@@ -6,9 +6,8 @@ import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.CrimsonIsleReputationApi
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacksOrNull
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -60,7 +59,6 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object DailyQuestHelper {
     val quests = mutableListOf<Quest>()
-
     val patternGroup = RepoPattern.group("crimson.reputationhelper.quest")
 
     /**
@@ -93,16 +91,17 @@ object DailyQuestHelper {
     )
 
     private val config get() = SkyHanniMod.feature.crimsonIsle.reputationHelper
+    private val enabled get() = config.enabled.get()
 
-    @HandleEvent
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+        if (!enabled) return
 
         QuestLoader.checkInventory(event)
     }
 
     @HandleEvent
-    fun onConfigLoad(event: ConfigLoadEvent) {
+    private fun onConfigLoad() {
         ConditionalUtils.onToggle(config.enabled) {
             if (IslandType.CRIMSON_ISLE.isInIsland()) {
                 QuestLoader.loadFromTabList()
@@ -110,17 +109,16 @@ object DailyQuestHelper {
         }
     }
 
-    @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.FACTION_QUESTS)) return
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.FactionQuests>) {
+        if (!enabled) return
 
         QuestLoader.loadFromTabList()
     }
 
-    @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onSecondPassed(event: SecondPassedEvent) {
+        if (!enabled) return
 
         if (event.repeatSeconds(3)) {
             checkInventoryForFetchItem()
@@ -131,9 +129,9 @@ object DailyQuestHelper {
         CrimsonIsleReputationHelper.update()
     }
 
-    @HandleEvent
-    fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
+        if (!enabled) return
 
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
@@ -152,9 +150,9 @@ object DailyQuestHelper {
         }
     }
 
-    @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!enabled) return
 
         val type = chatCompletedPattern.matchMatcher(event.message) {
             group("type").lowercase()
@@ -214,9 +212,9 @@ object DailyQuestHelper {
         update()
     }
 
-    @HandleEvent
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+        if (!enabled) return
         if (!CrimsonIsleReputationHelper.showLocations()) return
 
         for (quest in quests) {
@@ -385,6 +383,4 @@ object DailyQuestHelper {
             storage.quests.add(builder.toString())
         }
     }
-
-    private fun isEnabled() = IslandType.CRIMSON_ISLE.isInIsland() && config.enabled.get()
 }

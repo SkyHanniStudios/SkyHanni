@@ -17,7 +17,6 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import com.google.common.cache.RemovalCause.EXPIRED
 import net.minecraft.network.chat.Component
 import java.util.regex.Matcher
 import kotlin.time.Duration.Companion.seconds
@@ -28,6 +27,11 @@ object PestTrapApi {
     private val widgetEnabledAndVisible: TimeLimitedCache<TabWidget, Boolean> = baseWidgetStatus()
     private val widgetErrors: MutableMap<TabWidget, Long> = enumMapOf()
 
+    private val importantWidgets = setOf(
+        TabWidget.PEST_TRAPS,
+        TabWidget.FULL_TRAPS,
+        TabWidget.NO_BAIT,
+    )
     private val tabListPestTrapsPattern = TabWidget.PEST_TRAPS.pattern
     private val tabListFullTrapsPattern = TabWidget.FULL_TRAPS.pattern
     private val tabListNoBaitPattern = TabWidget.NO_BAIT.pattern
@@ -46,9 +50,9 @@ object PestTrapApi {
     private val inventoryNames = setOf("Pest Trap", "Mouse Trap", "Vermin Trap")
     val inInventory get() = InventoryUtils.openInventoryName() in inventoryNames
 
-    @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.PEST_TRAPS, TabWidget.FULL_TRAPS, TabWidget.NO_BAIT)) return
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<*>) {
+        if (event.widget !in importantWidgets) return
         if (event.lines.isEmpty()) return
         val timeEnteredGarden = timeEnteredGarden ?: run {
             timeEnteredGarden = SimpleTimeMark.now()
@@ -127,7 +131,6 @@ object PestTrapApi {
         return this.getTrapIndexSet()
     }
 
-    @Suppress("UnstableApiUsage")
     private fun baseWidgetStatus() = TimeLimitedCache<TabWidget, Boolean>(
         expireAfterWrite = 30.seconds,
         removalListener = { key, _, removalCause ->

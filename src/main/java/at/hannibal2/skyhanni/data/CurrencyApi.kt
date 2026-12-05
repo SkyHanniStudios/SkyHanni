@@ -218,22 +218,22 @@ object CurrencyApi {
         removeColor().takeIf { it.isNotEmpty() && it.all { char -> char.isDigit() || char == ',' } }?.formatLongOrNull()
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        when {
-            event.isWidget(TabWidget.COPPER) -> TabWidget.COPPER.matchMatcherFirstLine {
-                group("copper").exactAmountOrNull()?.let { SkyblockCurrency.COPPER.setAmount(it) }
-            }
-
-            event.isWidget(TabWidget.SOWDUST) -> TabWidget.SOWDUST.matchMatcherFirstLine {
-                group("sowdust").exactAmountOrNull()?.let { SkyblockCurrency.SOWDUST.setAmount(it) }
-            }
-
-            event.isWidget(TabWidget.GEMS) -> TabWidget.GEMS.matchMatcherFirstLine {
-                group("gems").exactAmountOrNull()?.let { SkyblockCurrency.GEMS.setAmount(it) }
-            }
-
-            event.isWidget(TabWidget.ESSENCE) -> readEssenceWidget(event.cleanLines)
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<*>) = when (val widget = event.widget) {
+        TabWidget.COPPER -> widget.matchMatcherFirstLine {
+            group("copper").exactAmountOrNull()?.let { SkyblockCurrency.COPPER.setAmount(it) }
         }
+
+        TabWidget.SOWDUST -> widget.matchMatcherFirstLine {
+            group("sowdust").exactAmountOrNull()?.let { SkyblockCurrency.SOWDUST.setAmount(it) }
+        }
+
+        TabWidget.GEMS -> widget.matchMatcherFirstLine {
+            group("gems").exactAmountOrNull()?.let { SkyblockCurrency.GEMS.setAmount(it) }
+        }
+
+        TabWidget.ESSENCE -> readEssenceWidget(event.cleanLines)
+
+        else -> {}
     }
 
     /** The widget lists one line per essence type below its header. */

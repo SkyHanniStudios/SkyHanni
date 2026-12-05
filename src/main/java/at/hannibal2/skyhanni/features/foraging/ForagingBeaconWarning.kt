@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandTypeTag
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -18,6 +18,7 @@ import kotlin.time.Duration.Companion.minutes
 object ForagingBeaconWarning {
 
     private var lastAlert = SimpleTimeMark.farPast()
+    private val config get() = SkyHanniMod.feature.foraging.foragingBeacon
 
     val beaconReadyPattern by RepoPattern.pattern(
         "foraging.beacon.available",
@@ -25,9 +26,8 @@ object ForagingBeaconWarning {
     )
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
-    fun onWidget(event: WidgetUpdateEvent) {
-        if (!isEnabled()) return
-        if (!event.isWidget(TabWidget.MOONGLADE_BEACON)) return
+    fun onWidget(event: WidgetUpdateEvent<TabWidgetType.MoongladeBeacon>) {
+        if (!config.beaconAlert) return
         if (lastAlert.passedSince() < 9.minutes) return
         beaconReadyPattern.firstMatcher(event.lines.map { it.string }) {
             TitleManager.sendTitle("§aBeacon Ready")
@@ -35,8 +35,6 @@ object ForagingBeaconWarning {
             lastAlert = SimpleTimeMark.now()
         }
     }
-
-    fun isEnabled() = SkyHanniMod.feature.foraging.foragingBeacon.beaconAlert
 
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {

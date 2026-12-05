@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GhostDropsJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -306,8 +307,7 @@ object GhostTracker {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.BESTIARY)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Bestiary>) {
         if (isMaxBestiary || !inArea) return
         parseBestiaryWidget(event.lines)
     }

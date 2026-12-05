@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.features.garden.pests.PestTimerConfig.HeldIt
 import at.hannibal2.skyhanni.config.features.garden.pests.PestTimerConfig.PestTimerTextEntry
 import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -89,8 +90,7 @@ object PestSpawnTimer {
     }.get().seconds
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(PESTS)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Pests>) {
         val widgetLines = event.cleanLines
 
         // Hypixel can sometimes send partial widget

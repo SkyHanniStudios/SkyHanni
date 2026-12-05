@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.data.SackApi.isMissingSackItem
 import at.hannibal2.skyhanni.data.garden.ComposterUpgradesData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.data.model.ComposterUpgrade
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -114,8 +115,8 @@ object ComposterOverlay {
     private val OIL_BARREL = "OIL_BARREL".toInternalName()
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!isEnabled() || !event.isWidget(COMPOSTER)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Composter>) {
+        if (!isEnabled()) return
         displayDirty = true
     }
 

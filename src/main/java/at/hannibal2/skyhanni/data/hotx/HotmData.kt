@@ -10,7 +10,7 @@ import at.hannibal2.skyhanni.config.features.mining.HotmConfig.SkyMallDisplayVis
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.local.HotxTree
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -629,8 +629,7 @@ enum class HotmData(
         }
 
         @HandleEvent
-        private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-            if (!event.isWidget(TabWidget.POWDER)) return
+        private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Powder>) {
             event.lines.forEach { line ->
                 powderPattern.matchMatcher(line.string.removeColor()) {
                     val type = HotmApi.PowderType.entries.firstOrNull { it.displayName == group("type") } ?: return

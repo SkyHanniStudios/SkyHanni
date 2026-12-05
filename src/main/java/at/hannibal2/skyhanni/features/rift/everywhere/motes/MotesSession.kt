@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.achievements.Achievement
-import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.IslandLeaveEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
@@ -42,8 +42,7 @@ object MotesSession {
     private const val MOTES_ACHIEVEMENT = "Mote Collector"
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.RIFT_INFO)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.RiftInfo>) {
         lifetimeMotesPattern.firstMatcher(event.widget.lines.map { it.string }) {
             val amount = group("motes").formatLong()
             if (initialMotes == null) {
