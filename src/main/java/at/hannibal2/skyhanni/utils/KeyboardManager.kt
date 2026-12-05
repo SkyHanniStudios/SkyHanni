@@ -21,6 +21,8 @@ import org.apache.commons.lang3.SystemUtils
 
 @SkyHanniModule
 object KeyboardManager {
+    private val options get() = Minecraft.getInstance().options
+
     // When a screen closes (e.g. chat closed via Enter), lock Enter so it does not
     // immediately fire as a key click in features that use isKeyClicked().
     @HandleEvent
@@ -94,7 +96,7 @@ object KeyboardManager {
         isModifierKeyDown() && InputKeys.KEY_V.isKeyHeld()
 
     private fun InputConstants.Key.matchesClosureKey() =
-        Minecraft.getInstance().options.keyInventory.key == this
+        options.keyInventory.key == this
 
     @JvmStatic
     fun checkIsInventoryClosure(key: InputConstants.Key): Boolean {
@@ -188,13 +190,13 @@ object KeyboardManager {
     }
 
     object WasdInputMatrix {
-        val w get() = Minecraft.getInstance().options.keyUp
-        val a get() = Minecraft.getInstance().options.keyLeft
-        val s get() = Minecraft.getInstance().options.keyDown
-        val d get() = Minecraft.getInstance().options.keyRight
+        val w get() = options.keyUp
+        val a get() = options.keyLeft
+        val s get() = options.keyDown
+        val d get() = options.keyRight
 
-        val up get() = Minecraft.getInstance().options.keyJump
-        val down get() = Minecraft.getInstance().options.keyShift
+        val up get() = options.keyJump
+        val down get() = options.keyShift
 
         private val all get() = listOf(w, a, s, d, up, down)
 

@@ -50,8 +50,8 @@ internal class SkyHanniItemAtlasRenderer(
         shState.renderItemToTexture(
             submitNodeStorage,
             featureRenderDispatcher,
-            depthTextureView,
-            colorTextureView,
+            colorTextureView = colorTextureView,
+            depthTextureView = depthTextureView,
             centerX = slotX.toFloat() + pixelSize / 2.0f,
             centerY = slotY.toFloat() + pixelSize / 2.0f,
             pixelSize = pixelSize,
