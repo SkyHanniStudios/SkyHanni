@@ -76,17 +76,20 @@ object EntityTransparencyHook {
         lightCoords: Int,
         overlayCoords: Int,
         outlineColor: Int,
-        crumblingOverlay: ModelFeatureRenderer.CrumblingOverlay?,
+        //?if 26.2
+        //crumblingOverlay: ModelFeatureRenderer.CrumblingOverlay?,
         original: Operation<Void?>,
         skin: PlayerSkin,
     ) {
         if (!isTranslucent()) {
-            original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor, crumblingOverlay)
+            //~if 26.2 'outlineColor)' -> 'outlineColor, crumblingOverlay)'
+            original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor)
             return
         }
         val cape = skin.cape() ?: return
 
-        val translucentType = RenderTypes.entityTranslucentCullItemTarget(cape.texturePath())
+        //~ if 26.2 'entityTranslucentCull' -> 'entityTranslucentCullItemTarget'
+        val translucentType = RenderTypes.entityTranslucentCull(cape.texturePath())
         collector.submitModel(
             model,
             state,
@@ -97,7 +100,8 @@ object EntityTransparencyHook {
             applyAlpha(-1),
             null,
             outlineColor,
-            crumblingOverlay,
+            //?if 26.2
+            //crumblingOverlay,
         )
     }
 }
