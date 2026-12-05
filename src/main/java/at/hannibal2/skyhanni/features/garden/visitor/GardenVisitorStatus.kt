@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorRefusedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.InventoryUtils.getAmountInInventory
@@ -32,39 +33,40 @@ object GardenVisitorStatus {
     private val config get() = VisitorApi.config
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!config.shoppingList.enabled &&
             config.highlightStatus == VisitorConfig.HighlightMode.DISABLED
         ) return
         if (!event.isMod(10, 2)) return
 
-        if (GardenApi.onBarnPlot) {
+        if (GardenPlotApi.insideBarn()) {
+            // TODO Someone work out why this is here (the entire onTick) and replace it with better logic
             checkVisitorsReady()
         }
     }
 
     @HandleEvent(OwnInventoryItemUpdateEvent::class)
-    fun onOwnInventoryItemUpdate() {
-        if (GardenApi.onBarnPlot) {
+    private fun onOwnInventoryItemUpdate() {
+        if (GardenPlotApi.insideBarn()) {
             update()
         }
     }
 
     @HandleEvent(SackDataUpdateEvent::class)
-    fun onSackUpdate() {
+    private fun onSackUpdate() {
         update()
     }
 
     @HandleEvent(VisitorRefusedEvent::class)
-    fun onVisitorRefused() {
+    private fun onVisitorRefused() {
         update()
         GardenApi.storage?.visitorDrops?.let { it.deniedVisitors += 1 }
         GardenVisitorDropStatistics.saveAndUpdate()
     }
 
     @HandleEvent
-    fun onVisitorAccepted(event: VisitorAcceptedEvent) {
-        VisitorAcceptEvent(event.visitor).post()
+    private fun onVisitorAccepted(event: VisitorAcceptedEvent) {
+        VisitorAcceptEvent(event.visitor).post() // TODO This is a 1:1 event, fired within the other, Why?
         update()
         GardenApi.storage?.visitorDrops?.let {
             it.coinsSpent += round(GardenVisitorTooltip.lastFullPrice).toLong()
