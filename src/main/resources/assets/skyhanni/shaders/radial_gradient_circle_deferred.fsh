@@ -1,28 +1,28 @@
 #version 330
 
 #ifdef NO_LAYOUT
-in vec4 roundedParams0;
-in vec4 roundedParams1;
-in vec4 gradientParams0;
-in vec4 gradientParams1;
-in vec4 gradientParams2;
+flat in int shapeIndex;
 
 out vec4 fragColor;
 #else
 #extension GL_ARB_separate_shader_objects : require
 
-layout(location = 0) in vec4 roundedParams0;
-layout(location = 1) in vec4 roundedParams1;
-layout(location = 2) in vec4 gradientParams0;
-layout(location = 3) in vec4 gradientParams1;
-layout(location = 4) in vec4 gradientParams2;
+layout(location = 0) flat in int shapeIndex;
 
 layout(location = 0) out vec4 fragColor;
 #endif
 
+#include <skyhanni:shape_data.glsl>
+
 const float tau = 6.2831853f;
 
 void main() {
+    vec4 roundedParams0 = shapeData(shapeIndex);
+    vec4 roundedParams1 = shapeData(shapeIndex + 1);
+    vec4 gradientParams0 = shapeData(shapeIndex + 2);
+    vec4 startColor = shapeData(shapeIndex + 3);
+    vec4 endColor = shapeData(shapeIndex + 4);
+
     float smoothness = roundedParams0.y;
     vec2 halfSize = roundedParams0.zw;
     vec2 centerPos = roundedParams1.xy;
@@ -31,9 +31,6 @@ void main() {
     float progress = gradientParams0.y;
     float phaseOffset = gradientParams0.z;
     bool reverse = gradientParams0.w > 0.5;
-
-    vec4 startColor = gradientParams1;
-    vec4 endColor = gradientParams2;
 
     float radius = min(halfSize.x, halfSize.y);
 
