@@ -202,7 +202,6 @@ class Mob(
     }
 
     private fun findOwner() {
-        if (owner != null) return
         val nameStand = armorStand?.getLorenzVec()
         val ownerStands = listOfNotNull(hologram2) +
             nameStand?.getEntitiesNearby<ArmorStand>(1.0)?.sortedBy { it.getLorenzVec().distance(nameStand) }.orEmpty()
@@ -225,10 +224,11 @@ class Mob(
             .mapNotNull { it.boundingBox },
     )?.move(-baseEntity.position().x, -baseEntity.position().y, -baseEntity.position().z)
 
-    fun fullEntityList() =
-        baseEntity.toSingletonListOrEmpty() +
-            armorStand.toSingletonListOrEmpty() +
-            extraEntities
+    fun fullEntityList() = buildList {
+        add(baseEntity)
+        armorStand?.let { add(it) }
+        addAll(extraEntities)
+    }
 
     fun makeEntityToMobAssociation() =
         fullEntityList().associateWith { this }
