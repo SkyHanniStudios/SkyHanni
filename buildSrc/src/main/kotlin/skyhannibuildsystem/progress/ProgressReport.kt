@@ -1,6 +1,7 @@
 package skyhannibuildsystem.progress
 
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.milliseconds
@@ -33,9 +34,10 @@ class ProgressReport(private val reportFile: File) {
         val previous = written.get()
         if (status.regresses(previous) || !written.compareAndSet(previous, status)) return
         if (status.isTerminal) lastWriteNanos.set(System.nanoTime())
-        runCatching {
+        try {
             reportFile.parentFile?.mkdirs()
             reportFile.writeText(status.render())
+        } catch (_: IOException) {
         }
     }
 

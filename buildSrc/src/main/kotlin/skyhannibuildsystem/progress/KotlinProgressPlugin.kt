@@ -46,15 +46,29 @@ object KotlinProgressOptions {
     )
 
     val REPORT_FILE_KEY = CompilerConfigurationKey<String>(REPORT_FILE_OPTION)
+
+    const val PACKAGE_GRAPH_FILE_OPTION = "packageGraphFile"
+    const val ROOT_PACKAGE = "at.hannibal2.skyhanni"
+
+    val PACKAGE_GRAPH_FILE = CliOption(
+        optionName = PACKAGE_GRAPH_FILE_OPTION,
+        valueDescription = "<path>",
+        description = "File the compiler writes per file package references and checker timings to",
+        required = false,
+        allowMultipleOccurrences = false,
+    )
+
+    val PACKAGE_GRAPH_FILE_KEY = CompilerConfigurationKey<String>(PACKAGE_GRAPH_FILE_OPTION)
 }
 
 @OptIn(ExperimentalCompilerApi::class)
 class KotlinProgressCommandLineProcessor : CommandLineProcessor {
     override val pluginId = KotlinProgressOptions.PLUGIN_ID
-    override val pluginOptions = listOf(KotlinProgressOptions.REPORT_FILE)
+    override val pluginOptions = listOf(KotlinProgressOptions.REPORT_FILE, KotlinProgressOptions.PACKAGE_GRAPH_FILE)
 
     override fun processOption(option: AbstractCliOption, value: String, configuration: CompilerConfiguration) = when (option.optionName) {
         KotlinProgressOptions.REPORT_FILE_OPTION -> configuration.put(KotlinProgressOptions.REPORT_FILE_KEY, value)
+        KotlinProgressOptions.PACKAGE_GRAPH_FILE_OPTION -> configuration.put(KotlinProgressOptions.PACKAGE_GRAPH_FILE_KEY, value)
         else -> throw CliOptionProcessingException("Unknown option ${option.optionName} for plugin $pluginId")
     }
 }
@@ -93,9 +107,12 @@ class KotlinProgressRegistrar : CompilerPluginRegistrar() {
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
         val reportFile = configuration.get(KotlinProgressOptions.REPORT_FILE_KEY) ?: return
         val probe = KotlinProgressProbe(ProgressReport(File(reportFile))) { configuration.countKotlinSourceFiles() }
+        val graph = configuration.get(KotlinProgressOptions.PACKAGE_GRAPH_FILE_KEY)?.let {
+            PackageGraphCollector(File(it), KotlinProgressOptions.ROOT_PACKAGE)
+        }
         probe.registered()
-        FirExtensionRegistrarAdapter.registerExtension(Frontend(probe))
-        IrGenerationExtension.registerExtension(Lowering(probe))
+        FirExtensionRegistrarAdapter.registerExtension(Frontend(probe, graph))
+        IrGenerationExtension.registerExtension(Lowering(probe, graph))
         ClassGeneratorExtension.registerExtension(Codegen(probe))
     }
 
@@ -103,11 +120,14 @@ class KotlinProgressRegistrar : CompilerPluginRegistrar() {
         File(root.path).walk().onEnter { !Files.isSymbolicLink(it.toPath()) }.count { it.isFile && it.extension in KOTLIN_EXTENSIONS }
     }
 
-    private class Frontend(private val probe: KotlinProgressProbe) : FirExtensionRegistrar() {
+    private class Frontend(
+        private val probe: KotlinProgressProbe,
+        private val graph: PackageGraphCollector?,
+    ) : FirExtensionRegistrar() {
 
         override fun ExtensionRegistrarContext.configurePlugin() {
             +{ session: FirSession -> StatusProbe(session, probe) }
-            +{ session: FirSession -> Checkers(session, probe) }
+            +{ session: FirSession -> Checkers(session, probe, graph) }
         }
 
         private class StatusProbe(session: FirSession, private val probe: KotlinProgressProbe) : FirStatusTransformerExtension(session) {
@@ -117,21 +137,35 @@ class KotlinProgressRegistrar : CompilerPluginRegistrar() {
             }
         }
 
-        private class Checkers(session: FirSession, probe: KotlinProgressProbe) : FirAdditionalCheckersExtension(session) {
+        private class Checkers(
+            session: FirSession,
+            probe: KotlinProgressProbe,
+            graph: PackageGraphCollector?,
+        ) : FirAdditionalCheckersExtension(session) {
             override val declarationCheckers = object : DeclarationCheckers() {
-                override val fileCheckers = setOf(FileProbe(probe))
+                override val fileCheckers = setOf(FileProbe(probe, graph))
             }
         }
 
-        private class FileProbe(private val probe: KotlinProgressProbe) : FirDeclarationChecker<FirFile>(MppCheckerKind.Common) {
+        private class FileProbe(
+            private val probe: KotlinProgressProbe,
+            private val graph: PackageGraphCollector?,
+        ) : FirDeclarationChecker<FirFile>(MppCheckerKind.Common) {
             context(context: CheckerContext, reporter: DiagnosticReporter)
-            override fun check(declaration: FirFile) = probe.fileChecked(declaration.name)
+            override fun check(declaration: FirFile) {
+                graph?.fileStarted(declaration)
+                probe.fileChecked(declaration.name)
+            }
         }
     }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private class Lowering(private val probe: KotlinProgressProbe) : IrGenerationExtension {
+    private class Lowering(
+        private val probe: KotlinProgressProbe,
+        private val graph: PackageGraphCollector?,
+    ) : IrGenerationExtension {
         override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
+            graph?.write()
             val files = moduleFragment.files
             val classProducing = files.asSequence()
                 .filter { file -> file.declarations.any { it !is IrTypeAlias } }

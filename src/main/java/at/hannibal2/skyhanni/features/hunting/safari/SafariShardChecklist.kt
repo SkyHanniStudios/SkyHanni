@@ -98,7 +98,8 @@ object SafariShardChecklist {
 
     private fun createDisplay(): List<Renderable> = buildList {
         val currentArea = SafariBiome.currentArea()
-        val detailedBiomes = when (config.runDisplay.get()) {
+        val runDisplay: SafariChecklistConfig.ChecklistDisplay = config.runDisplay.get()
+        val detailedBiomes = when (runDisplay) {
             SafariChecklistConfig.ChecklistDisplay.ALL -> SafariBiome.entries
             SafariChecklistConfig.ChecklistDisplay.CURRENT_ON_TOP -> SafariBiome.entries.sortedByDescending { it == currentArea }
             SafariChecklistConfig.ChecklistDisplay.ONLY_CURRENT -> currentArea?.let { listOf(it) }.orEmpty()

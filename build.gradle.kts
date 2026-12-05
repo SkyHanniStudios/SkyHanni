@@ -17,6 +17,7 @@ import skyhannibuildsystem.BuildProgress
 import skyhannibuildsystem.BuildProgressService
 import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.JavacProgressArgument
+import skyhannibuildsystem.PackageGraphReport
 import skyhannibuildsystem.DownloadBackupRepo
 import skyhannibuildsystem.PublishToModrinth
 import skyhannibuildsystem.progress.DetektProgressListener
@@ -33,7 +34,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -85,6 +86,7 @@ val buildProgressService = gradle.sharedServices.registerIfAbsent("buildProgress
 serviceOf<BuildEventsListenerRegistry>().onTaskCompletion(buildProgressService)
 val buildProgressDirectory = layout.projectDirectory.dir(BuildProgress.DIRECTORY).asFile
 val buildProgressTimings = System.getenv("CI") != null || findProperty(BuildProgress.TIMING_PROPERTY) == "true"
+val packageGraphEnabled = findProperty(BuildProgress.PACKAGE_GRAPH_PROPERTY) == "true"
 val kspProcessorCount = rootProject.layout.projectDirectory
     .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
     .asFile.readLines().count(String::isNotBlank)
@@ -146,6 +148,15 @@ tasks.register<ArgFileClientProductionRunTask>("prodClient") {
     notCompatibleWithConfigurationCache("Interactive client launches must start a new process every time.")
     outputs.upToDateWhen { false }
     runDir = file("run")
+}
+
+tasks.register<PackageGraphReport>("packageGraphReport") {
+    description = "HTML package reference matrix with file drill down. Run with -P${BuildProgress.PACKAGE_GRAPH_PROPERTY}=true"
+    graphFile.set(buildProgressDirectory.resolve("compileKotlin-packages.tsv"))
+    rootPackage.set(BuildProgress.ROOT_PACKAGE)
+    layers.set(listOf("utils, skyhannimodule", "compat, shader", "data, api, events, config", "features", "mixins, test, (root)"))
+    outputDirectory.set(layout.buildDirectory.dir("reports/package-graph"))
+    dependsOn(tasks.named("compileKotlin"))
 }
 
 if (target == primaryTarget) {
@@ -323,7 +334,7 @@ tasks.test {
 kotlin {
     sourceSets.all {
         languageSettings {
-            languageVersion = "2.4"
+            languageVersion = "2.5"
         }
     }
 }
@@ -400,6 +411,13 @@ tasks.withType<KotlinCompile> {
     val reportFileOption = InternalSubpluginOption(BuildProgress.KOTLIN_REPORT_FILE_OPTION, reportFile.absolutePath)
     pluginClasspath.from(buildProgressPlugin)
     pluginOptions.add(CompilerPluginConfig().apply { addPluginArgument(BuildProgress.KOTLIN_PLUGIN_ID, reportFileOption) })
+    if (packageGraphEnabled) {
+        val graphFile = buildProgressDirectory.resolve("$name-packages.tsv")
+        val graphOption = InternalSubpluginOption(BuildProgress.KOTLIN_PACKAGE_GRAPH_FILE_OPTION, graphFile.absolutePath)
+        pluginOptions.add(CompilerPluginConfig().apply { addPluginArgument(BuildProgress.KOTLIN_PLUGIN_ID, graphOption) })
+        outputs.file(graphFile)
+        incremental = false
+    }
     BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
     compilerOptions {
         val jvmTargetStr = target.minecraftVersion.formattedKotlinJvmTarget
@@ -411,13 +429,9 @@ tasks.withType<KotlinCompile> {
             "kotlin.time.ExperimentalTime"
         )
         freeCompilerArgs.addAll(
-            // 0 (all cores) triggers a race condition in JvmIrCodegenFactory's parallel codegen on Kotlin 2.4.x,
-            // leaving corrupt .class files that break subsequent incremental builds.
-            // see: https://youtrack.jetbrains.com/issue/KT-85498/
-            "-Xbackend-threads=1",
+            "-Xbackend-threads=0",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xintrinsic-const-evaluation",
             "-Xcontext-sensitive-resolution"
         )
     }
@@ -519,7 +533,7 @@ tasks.withType<Detekt>().configureEach {
     if (target != primaryTarget) {
         enabled = false
         setSource(files())
-        classpath.setFrom()
+        libraries.setFrom()
         friendPaths.setFrom()
         return@configureEach
     }
