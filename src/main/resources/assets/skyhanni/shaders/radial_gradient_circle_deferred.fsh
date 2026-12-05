@@ -1,12 +1,20 @@
-#version 150
+#version 330
 
-#moj_import <skyhanni:shape_data.glsl>
-
-const float tau = 6.2831853f;
-
+#ifdef NO_LAYOUT
 flat in int shapeIndex;
 
 out vec4 fragColor;
+#else
+#extension GL_ARB_separate_shader_objects : require
+
+layout(location = 0) flat in int shapeIndex;
+
+layout(location = 0) out vec4 fragColor;
+#endif
+
+#include <skyhanni:shape_data.glsl>
+
+const float tau = 6.2831853f;
 
 void main() {
     vec4 roundedParams0 = ShapeData[shapeIndex];

@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.utils.render.uniforms
 
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import com.mojang.blaze3d.buffers.GpuBuffer
-import com.mojang.blaze3d.systems.RenderPass
 import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.renderpearl.api.buffers.GpuBuffer
+import com.mojang.renderpearl.api.commands.RenderPass
 import org.lwjgl.system.MemoryStack
 import java.util.Arrays
 
