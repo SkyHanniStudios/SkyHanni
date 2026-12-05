@@ -140,10 +140,11 @@ stonecutter parameters {
                 "pipeline.DepthStencilState",
                 "pipeline.RenderPipeline",
                 "textures.FilterMode",
+                "textures.GpuSampler",
                 "textures.GpuTexture",
                 "textures.GpuTextureView",
                 "vertex.VertexFormat",
-                )
+            )
             renderpearlApis.forEach { name ->
                 replace("com.mojang.renderpearl.api.$name", "com.mojang.blaze3d.$name")
                 replace("com/mojang/renderpearl/api/${name.descriptor}", "com/mojang/blaze3d/${name.descriptor}")
