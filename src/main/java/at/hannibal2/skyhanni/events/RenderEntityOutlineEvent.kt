@@ -27,7 +27,7 @@ class RenderEntityOutlineEvent : SkyHanniEvent() {
     /**
      * The entities to outline. This is progressively cumulated from [entitiesToChooseFrom]
      */
-    var entitiesToOutline: HashMap<Entity, Int> = hashMapOf()
+    val entitiesToOutline: HashMap<Entity, Int> = hashMapOf()
 
     /**
      * The entities we can outline. Note that this set and [entitiesToOutline] are disjoint at all times.
@@ -79,6 +79,6 @@ class RenderEntityOutlineEvent : SkyHanniEvent() {
             it.isEmptyInvisibleArmorStand()
         }.let(entitiesToChooseFrom::addAll)
 
-        entitiesToOutline = HashMap(entitiesToChooseFrom.size)
+        entitiesToOutline.clear()
     }
 }
