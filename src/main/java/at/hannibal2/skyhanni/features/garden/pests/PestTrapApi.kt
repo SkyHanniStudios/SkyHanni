@@ -17,7 +17,6 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import com.google.common.cache.RemovalCause.EXPIRED
 import net.minecraft.network.chat.Component
 import java.util.regex.Matcher
 import kotlin.time.Duration.Companion.seconds
@@ -41,7 +40,7 @@ object PestTrapApi {
     var noBaitTraps: Set<Int>? = null
         private set
     private var timeEnteredGarden: SimpleTimeMark? = null
-    var MAX_TRAPS = 3
+    var maxTraps = 3
         private set
     private val inventoryNames = setOf("Pest Trap", "Mouse Trap", "Vermin Trap")
     val inInventory get() = InventoryUtils.openInventoryName() in inventoryNames
@@ -84,7 +83,7 @@ object PestTrapApi {
         }
 
         PestTrapDataEvent(
-            trapsPlaced = trapsPlaced ?: MAX_TRAPS,
+            trapsPlaced = trapsPlaced ?: maxTraps,
             fullTraps = fullTraps.orEmpty(),
             noBaitTraps = noBaitTraps.orEmpty(),
         ).post()
@@ -107,7 +106,7 @@ object PestTrapApi {
 
     private fun Component.getTrapsPlacedOrNull(): Int? = tabListPestTrapsPattern.matchMatcher(this) {
         widgetEnabledAndVisible[TabWidget.PEST_TRAPS] = true
-        MAX_TRAPS = groupOrNull("max")?.toIntOrNull() ?: MAX_TRAPS
+        maxTraps = groupOrNull("max")?.toIntOrNull() ?: maxTraps
         lastHashes[TabWidget.PEST_TRAPS] = TabWidget.PEST_TRAPS.getNewHashOrNull(this@getTrapsPlacedOrNull)
             ?: return@matchMatcher trapsPlaced
         return groupOrNull("count")?.toIntOrNull()
