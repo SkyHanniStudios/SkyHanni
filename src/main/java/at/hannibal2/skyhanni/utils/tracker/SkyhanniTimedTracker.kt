@@ -66,7 +66,7 @@ class SkyhanniTimedTracker<Data : TrackerData<*>, Type : TimedGenericIndividualC
 
     init {
         if (timedConfig.resetSession) {
-            createNewSession()
+            val _ = createNewSession()
         }
         cleanEntries()
         add()

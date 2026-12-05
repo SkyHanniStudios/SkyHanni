@@ -4,7 +4,7 @@ import dev.detekt.gradle.DetektCreateBaselineTask
 plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 dependencies {

@@ -168,7 +168,8 @@ internal fun combineMainAndExpShareTextRenderables(
     textConfig: TextPetDisplayConfig,
 ): Renderable? {
     if (expShareTextRenderables.isEmpty()) return mainTextRenderable
-    val renderables = when (textConfig.expSharePets.bundledLocation.get()) {
+    val bundledLocation: ESBundledLocation = textConfig.expSharePets.bundledLocation.get()
+    val renderables = when (bundledLocation) {
         ESBundledLocation.ABOVE -> expShareTextRenderables + listOfNotNull(mainTextRenderable)
         ESBundledLocation.BELOW -> listOfNotNull(mainTextRenderable) + expShareTextRenderables
         ESBundledLocation.SPLIT -> {

@@ -58,10 +58,9 @@ object TrophyFishManager {
         val savedFishes = fish ?: return 0
         var updatedFishes = 0
         for (internalName in trophyFishInfo.keys) {
-            savedFishes.getOrPut(internalName) {
-                updatedFishes += 1
-                mutableMapOf()
-            }
+            if (savedFishes[internalName] != null) continue
+            savedFishes[internalName] = mutableMapOf()
+            updatedFishes += 1
         }
         return updatedFishes
     }
@@ -184,7 +183,7 @@ object TrophyFishManager {
         ChatUtils.chat(message)
     }
 
-    private var trophyFishInfo = mapOf<String, TrophyFishInfo>()
+    private var trophyFishInfo = emptyMap<String, TrophyFishInfo>()
 
     fun getInfo(internalName: String): TrophyFishInfo? = trophyFishInfo[internalName]
 
