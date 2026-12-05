@@ -54,7 +54,7 @@ class GuiConfig {
     @Expose
     @ConfigOption(name = "Open Hotkey", desc = "Press this key to open the GUI Editor.")
     @ConfigEditorKeyMapping
-    var keyBindOpen = InputConstants.UNKNOWN
+    val keyBindOpen: Property<InputConstants.Key> = Property.of(InputConstants.UNKNOWN)
 
     @Expose
     @ConfigOption(name = "Reset Hotkey", desc = "Key to press hovering a gui element to reset it's position and scale in the GUI Editor.")
