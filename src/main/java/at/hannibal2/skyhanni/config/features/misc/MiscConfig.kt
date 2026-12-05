@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.config.features.misc
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.NoConfigLink
 import at.hannibal2.skyhanni.config.core.config.Position
@@ -13,18 +14,17 @@ import at.hannibal2.skyhanni.config.features.pets.PetConfig
 import at.hannibal2.skyhanni.config.features.stranded.StrandedConfig
 import at.hannibal2.skyhanni.utils.SoundUtils
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.Category
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorInfoText
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
 import io.github.notenoughupdates.moulconfig.observer.Property
-import org.lwjgl.glfw.GLFW
 
 @Suppress("AvoidBritishSpelling")
 class MiscConfig {
@@ -405,7 +405,7 @@ class MiscConfig {
     @ConfigOption(
         name = "Boost Warning Volume",
         desc = "Always play SkyHanni warning sounds at 100% volume (unless the game is muted).\n" +
-            "§cThis may be very loud if your game is at low volume!"
+            "§cThis may be very loud if your game is at low volume!",
     )
     @ConfigEditorBoolean
     @SearchTag("beep change ding during maintain pling quiet warnings")
@@ -473,7 +473,7 @@ class MiscConfig {
     val npcDayLimitTracker: NpcDayLimitTrackerConfig = NpcDayLimitTrackerConfig()
 
     @Expose
-    @ConfigOption(name = "Coral Fish Helper", desc = "Shows a helper for which fish are cheapest to buy for the NPC §dCoral§7.")
+    @ConfigOption(name = "Coral Fish Helper", desc = "Shows a helper for which fish are cheapest to buy for the NPC §dCoral§r.")
     @ConfigEditorBoolean
     @FeatureToggle
     var coralFishHelper: Boolean = true
@@ -503,8 +503,8 @@ class MiscConfig {
 
     @Expose
     @ConfigOption(name = "Abiphone Hotkey", desc = "Answer incoming abiphone calls with a hotkey.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var abiphoneAcceptKey: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var abiphoneAcceptKey = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(
@@ -520,7 +520,10 @@ class MiscConfig {
         desc = "§c§lThis can break particle Coloring in parts of Skyblock where it is done properly.",
     )
     @ConfigEditorInfoText
-    @SearchTag("Fixes Hypixel not setting colored particles properly such as Slayer Specific Spawn Particles or Motes Fix Colored Particles")
+    @SearchTag(
+        "Fixes Hypixel not setting colored particles properly " +
+            "such as Slayer Specific Spawn Particles or Motes Fix Colored Particles",
+    )
     val notice: String = ""
 
     @Expose
@@ -544,11 +547,20 @@ class MiscConfig {
     @Expose
     @ConfigOption(
         name = "Show Achievement Messages",
-        desc = "You can do §e/shachievements§7 to see them all!",
+        desc = "You can do §e/shachievements§r to see them all!",
     )
     @ConfigEditorBoolean
     @FeatureToggle
     var achievementMessages: Boolean = true
+
+    @Expose
+    @ConfigOption(
+        name = "Muted Narrator Warning",
+        desc = "Send a warning reminder in chat when the narrator is enabled, but in a muted state. " +
+            "§eNarrator destroys performance in SkyBlock.",
+    )
+    @ConfigEditorBoolean
+    val mutedNarratorWarning: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(
