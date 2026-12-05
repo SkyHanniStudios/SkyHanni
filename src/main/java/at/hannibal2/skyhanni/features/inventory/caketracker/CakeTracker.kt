@@ -122,10 +122,10 @@ object CakeTracker {
     private var inCakeInventory = false
     private var timeOpenedCakeInventory = SimpleTimeMark.farPast()
     private var inAuctionHouse = false
-    private var slotHighlightCache = mapOf<Int, ChromaColour>()
+    private var slotHighlightCache = emptyMap<Int, ChromaColour>()
     private var searchingForCakes = false
-    private var knownCakesInCurrentInventory = listOf<Int>()
-    private var cakeRenderables = listOf<Renderable>()
+    private var knownCakesInCurrentInventory = emptyList<Int>()
+    private var cakeRenderables = emptyList<Renderable>()
     private var lastKnownCakeDataHash = 0
 
     private fun invalidateCakeCache() {
@@ -209,7 +209,7 @@ object CakeTracker {
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.enabled) return
-        knownCakesInCurrentInventory = listOf()
+        knownCakesInCurrentInventory = emptyList()
         checkCakeContainer(event)
         inAuctionHouse = checkAuctionCakes(event)
     }
@@ -250,9 +250,9 @@ object CakeTracker {
     @HandleEvent
     fun onInventoryClose() {
         inCakeInventory = false
-        knownCakesInCurrentInventory = listOf()
+        knownCakesInCurrentInventory = emptyList()
         inAuctionHouse = false
-        slotHighlightCache = mapOf()
+        slotHighlightCache = emptyMap()
         searchingForCakes = false
     }
 
@@ -284,9 +284,9 @@ object CakeTracker {
         }
     }
 
-    private fun recalculateMissingCakes() {
-        val storage = storage ?: return
-        storage.missingCakes = ((1..currentYear).toSet() - storage.ownedCakes).toMutableSet()
+    private fun recalculateMissingCakes() = storage?.let { storage ->
+        storage.missingCakes.clear()
+        storage.ownedCakes.addAll((1..currentYear).toSet() - storage.ownedCakes)
     }
 
     private fun getCakePrice(year: Int): Double {
