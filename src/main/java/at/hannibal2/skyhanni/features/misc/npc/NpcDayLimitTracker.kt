@@ -90,9 +90,12 @@ object NpcDayLimitTracker {
         return (DAILY_LIMIT - soldCoins).coerceAtLeast(0L)
     }
 
-    fun formatCoinsLabel(coins: Long): String = when (config.numberFormat.get()) {
-        NumberFormatEntry.SHORT -> coins.shortFormat()
-        NumberFormatEntry.LONG -> coins.addSeparators()
+    fun formatCoinsLabel(coins: Long): String {
+        val format: NumberFormatEntry = config.numberFormat.get()
+        return when (format) {
+            NumberFormatEntry.SHORT -> coins.shortFormat()
+            NumberFormatEntry.LONG -> coins.addSeparators()
+        }
     }
 
     fun hudPlainText(): String {
