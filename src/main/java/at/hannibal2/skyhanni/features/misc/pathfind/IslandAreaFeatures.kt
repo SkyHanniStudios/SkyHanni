@@ -41,7 +41,7 @@ object IslandAreaFeatures {
     private val areaListConfig get() = config.areasList
 
     var display: Renderable? = null
-    private var smallAreas = setOf<String>()
+    private var smallAreas = emptySet<String>()
     private val textInput = SearchTextInput()
     private val areaNodes get() = IslandAreaBackend.areaNodes
     private var visibleAreaNodes = emptyList<AreaNode>()

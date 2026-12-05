@@ -397,14 +397,14 @@ class ProfileSpecificStorage(
         @Expose var typeCountsSince: RabbitData? = RabbitData(),
     ) {
         @Transient
-        var containingYears: MutableSet<Int> = mutableSetOf()
+        val containingYears: MutableSet<Int> = mutableSetOf()
 
         constructor(year: Int) : this() {
             containingYears.add(year)
         }
 
         constructor(years: Set<Int>) : this() {
-            containingYears = years.toMutableSet()
+            containingYears.addAll(years)
         }
 
         operator fun plusAssign(it: HoppityEventStats) {

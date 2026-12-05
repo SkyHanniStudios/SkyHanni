@@ -91,9 +91,9 @@ object CFApi {
     )
     // </editor-fold>
 
-    var rabbitSlots = mapOf<Int, Int>()
-    var otherUpgradeSlots = setOf<Int>()
-    var noPickblockSlots = setOf<Int>()
+    var rabbitSlots = emptyMap<Int, Int>()
+    var otherUpgradeSlots = emptySet<Int>()
+    var noPickblockSlots = emptySet<Int>()
     var barnIndex = 34
     var infoIndex = 13
     var productionInfoIndex = 45

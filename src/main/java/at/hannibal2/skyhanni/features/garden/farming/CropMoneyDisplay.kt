@@ -50,7 +50,7 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 @SkyHanniModule
 object CropMoneyDisplay {
 
-    var multipliers = mapOf<NeuInternalName, Int>()
+    var multipliers = emptyMap<NeuInternalName, Int>()
 
     private var display: Renderable? = null
     private val config get() = GardenApi.config.moneyPerHours

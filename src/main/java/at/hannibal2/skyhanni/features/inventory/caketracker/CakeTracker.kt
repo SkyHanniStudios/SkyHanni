@@ -122,7 +122,7 @@ object CakeTracker {
     private var inCakeInventory = false
     private var timeOpenedCakeInventory = SimpleTimeMark.farPast()
     private var inAuctionHouse = false
-    private var slotHighlightCache = mapOf<Int, ChromaColour>()
+    private var slotHighlightCache = emptyMap<Int, ChromaColour>()
     private var searchingForCakes = false
     private var knownCakesInCurrentInventory = emptyList<Int>()
     private var cakeRenderables = emptyList<Renderable>()

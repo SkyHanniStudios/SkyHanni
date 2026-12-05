@@ -157,7 +157,7 @@ object IslandGraphs {
     private var pathRenderer: PathRenderer? = null
     private var activeCondition: () -> Boolean = { true }
     private var inGlaciteTunnels: Boolean? = null
-    private var ignoredIslandTypes = setOf<IslandType>()
+    private var ignoredIslandTypes = emptySet<IslandType>()
 
     private val patternGroup = RepoPattern.group("data.island.navigation")
 

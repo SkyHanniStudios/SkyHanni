@@ -154,8 +154,8 @@ object SkillApi {
     val oldSkillInfoMap = mutableMapOf<SkillType?, SkillInfo?>()
     private val skillStorage get() = ProfileStorageData.profileSpecific?.skills
     val storage get() = skillStorage?.skillData
-    var exactLevelingMap = mapOf<Int, Int>()
-    var levelingMap = mapOf<Int, Int>()
+    var exactLevelingMap = emptyMap<Int, Int>()
+    var levelingMap = emptyMap<Int, Int>()
     var levelArray = emptyList<Int>()
     var activeSkill: SkillType? = null
 

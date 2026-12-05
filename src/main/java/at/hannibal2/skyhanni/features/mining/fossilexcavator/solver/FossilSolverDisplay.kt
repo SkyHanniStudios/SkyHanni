@@ -71,7 +71,7 @@ object FossilSolverDisplay {
     private const val FOSSILS_REMAINING_STRING = "§ePossible fossils remaining: "
     private const val CHARGES_REMAINING_STRING = "§eCharges remaining: "
 
-    var possibleFossilTypes = setOf<FossilType>()
+    var possibleFossilTypes = emptySet<FossilType>()
 
     @HandleEvent
     fun onWorldChange() = clearData()

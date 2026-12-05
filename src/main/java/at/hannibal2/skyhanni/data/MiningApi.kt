@@ -167,7 +167,7 @@ object MiningApi {
     var inSpidersDen = false
         private set
 
-    var currentAreaOreBlocks = setOf<OreBlock>()
+    var currentAreaOreBlocks = emptySet<OreBlock>()
         private set
 
     val blockStrengths = mutableMapOf<OreBlock, Int>()
