@@ -364,7 +364,7 @@ object AttributeShardsData {
     )
     // </editor-fold>
 
-    private val shardGainChatPatterns = emptyMap<Pattern, ShardSource>(
+    private val shardGainChatPatterns = mapOf<Pattern, ShardSource>(
         caughtShardsPattern to HUNT,
         caughtMultipleShardsPattern to FISHING,
         lootShareShardPattern to HUNT,

@@ -201,7 +201,7 @@ object BeachBallCatchHelper {
         private fun predict(): List<LorenzVec> {
             val presentValues = data.lastIndex - startIndex
 
-            val modelList = emptyMap<(List<LorenzVec>) -> Model, Int>(::SmallPoly to 1, ::AveragePoly to 2, ::SpreadPoly to 1)
+            val modelList = mapOf<(List<LorenzVec>) -> Model, Int>(::SmallPoly to 1, ::AveragePoly to 2, ::SpreadPoly to 1)
                 .mapKeys { it.key(data) }
                 .filterKeys { it.minimumToPredict <= presentValues }
 
