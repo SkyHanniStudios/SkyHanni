@@ -1,18 +1,18 @@
 package at.hannibal2.skyhanni.config.features.dev
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.NoConfigLink
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.features.dev.minecraftconsole.MinecraftConsoleConfig
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.Category
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class DevConfig {
 
@@ -57,7 +57,7 @@ class DevConfig {
     @Expose
     @ConfigOption(
         name = "Chat History Length",
-        desc = "The number of messages to keep in memory for §e/shchathistory§7.\n" +
+        desc = "The number of messages to keep in memory for §e/shchathistory§r.\n" +
             "§cExcessively high values may cause memory allocation issues.",
     )
     @ConfigEditorSlider(minValue = 100f, maxValue = 5000f, minStep = 10f)
@@ -65,8 +65,8 @@ class DevConfig {
 
     @Expose
     @ConfigOption(name = "Slot Number", desc = "Show slot number in inventory while pressing this key.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var showSlotNumberKey: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var showSlotNumberKey = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(
@@ -90,7 +90,7 @@ class DevConfig {
     @Expose
     @ConfigOption(
         name = "Fancy Contributors",
-        desc = "Marks §cSkyHanni's contributors §7fancy in the tab list. " +
+        desc = "Marks §cSkyHanni's contributors §rfancy in the tab list. " +
             "§eThose are the folks that coded the mod for you for free :)",
     )
     @ConfigEditorBoolean
@@ -107,7 +107,7 @@ class DevConfig {
     @ConfigOption(
         name = "Discover Contributor Message",
         desc = "Sends a message to your chat when you see a unique contributor.\n" +
-            "Your first-ever contributor discovery is always shown if §eShow Achievement Messages§7 is enabled.",
+            "Your first-ever contributor discovery is always shown if §eShow Achievement Messages§r is enabled.",
     )
     @ConfigEditorBoolean
     var discoverContributorMessage: Boolean = false
