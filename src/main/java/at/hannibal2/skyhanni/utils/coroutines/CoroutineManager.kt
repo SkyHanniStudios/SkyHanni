@@ -3,7 +3,15 @@ package at.hannibal2.skyhanni.utils.coroutines
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.channels.AsynchronousFileChannel
+import java.nio.channels.CompletionHandler
+import java.nio.file.StandardOpenOption
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
@@ -17,6 +25,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -86,6 +95,41 @@ interface CompatCoroutineManager : CoroutineManager {
     ): Job = CoroutineSettings(name, timeout).withIOContext().withMutex(mutex).launchCoroutine(block)
 }
 
+/** Coroutine helpers. [runCoroutineCatching] is [runCatching] that rethrows [CancellationException], so cancellation still works. */
+object CoroutineUtils {
+    inline fun <T> runCoroutineCatching(block: () -> T): Result<T> = runCatching(block).onFailure {
+        if (it is CancellationException) throw it
+    }
+
+    // We can safely suppress this, since all callers stem from [AbstractRepoManager]
+    // which safely uses IO coroutine settings.
+    @Suppress("BlockingMethodInNonBlockingContext")
+    suspend fun File.readBytesAsync(): ByteArray = AsynchronousFileChannel.open(toPath(), StandardOpenOption.READ).use { channel ->
+        val output = ByteArrayOutputStream()
+        val buffer = ByteBuffer.allocate(DEFAULT_BUFFER_SIZE)
+        while (channel.readAsync(buffer, output.size().toLong()) > 0) {
+            output.write(buffer.array(), 0, buffer.position())
+            buffer.clear()
+        }
+        output.toByteArray()
+    }
+
+    private suspend fun AsynchronousFileChannel.readAsync(
+        buffer: ByteBuffer,
+        position: Long,
+    ): Int = suspendCancellableCoroutine { continuation ->
+        read(
+            buffer,
+            position,
+            Unit,
+            object : CompletionHandler<Int, Unit> {
+                override fun completed(result: Int, attachment: Unit) = continuation.resume(result)
+                override fun failed(exc: Throwable, attachment: Unit) = continuation.resumeWithException(exc)
+            },
+        )
+    }
+}
+
 @OptIn(InternalCoroutinesApi::class)
 @Suppress("DEPRECATION")
 class SkyHanniCoroutineManager(
@@ -143,7 +187,6 @@ class SkyHanniCoroutineManager(
      * Wraps [block] with timeout, IO context, mutex, and error handling
      * as specified by the receiver [CoroutineSettings].
      */
-    @Suppress("InjectDispatcher")
     private suspend fun <T> CoroutineSettings.runWithErrorHandling(
         block: suspend CoroutineScope.() -> T,
     ): T? {
