@@ -29,7 +29,7 @@ class DataSourcesConfig {
     @ConfigOption(
         name = "Compare Sources",
         desc = "Reads every data domain from both implementations once per second and logs values that differ. " +
-            "Needs §e/shdebug §7mode for the chat output.",
+            "Needs §e/shdebug §rmode for the chat output.",
     )
     @ConfigEditorBoolean
     var compare: Boolean = false
