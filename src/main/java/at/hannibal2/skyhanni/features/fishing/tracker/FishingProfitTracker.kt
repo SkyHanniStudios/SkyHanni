@@ -83,7 +83,10 @@ object FishingProfitTracker {
     )
 
     private var lastCatchTime = SimpleTimeMark.farPast()
+    // What essence and count was last showed on the action bar
     private var lastActionBarEssence: Pair<NeuInternalName, Int>? = null
+    // How many action bar updates the essence and count was shown for
+    private var lastActionBarEssenceUpdateCount: Int = 0
     private val tracker = SkyHanniItemTracker(
         "Fishing Profit Tracker",
         ::Data,
@@ -229,10 +232,8 @@ object FishingProfitTracker {
         }
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!isEnabled()) return
-
         // Don't need to addCatch() here since FishingCatchEvent will be posted and increment it there
 
         coinsChatPattern.matchMatcher(event.cleanMessage) {
@@ -244,21 +245,21 @@ object FishingProfitTracker {
         }
     }
 
-    // Every time we get a health change, it'll resend the action bar with
-    // the essence message so ignore it until the essence count changes, it
-    // disappears, or we get a different essence.
-    @HandleEvent
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onActionBar(event: ActionBarUpdateEvent) {
-        if (!isEnabled()) return
         essenceActionBarPattern.findMatcher(event.actionBar.removeColor()) {
             val type = "ESSENCE_${group("type").uppercase()}".toInternalName()
             val count = group("count").formatInt()
-            if (lastActionBarEssence == (type to count))
-                return
+            if (lastActionBarEssence == (type to count)) lastActionBarEssenceUpdateCount += 1
+            else lastActionBarEssenceUpdateCount = 1
+
             lastActionBarEssence = (type to count)
-            tryAddItem(type, count, false)
+            // Essence gains are shown for 3 action bar updates
+            if (lastActionBarEssenceUpdateCount % 3 == 1)
+                tryAddItem(type, count, false)
         } ?: run {
             lastActionBarEssence = null
+            lastActionBarEssenceUpdateCount = 0
         }
     }
 
@@ -290,6 +291,7 @@ object FishingProfitTracker {
     fun onWorldChange() {
         lastCatchTime = SimpleTimeMark.farPast()
         lastActionBarEssence = null
+        lastActionBarEssenceUpdateCount = 0
     }
 
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
