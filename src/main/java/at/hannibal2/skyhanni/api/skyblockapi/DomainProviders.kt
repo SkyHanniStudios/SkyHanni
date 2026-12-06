@@ -13,7 +13,7 @@ enum class ClimateCapability {
 /**
  * Cold in the Glacite areas and heat in the Crystal Hollows.
  */
-interface ClimateProvider : DataProvider<ClimateCapability> {
+interface TemperatureProvider : DataProvider<ClimateCapability> {
     val cold: Int
     val heat: Int
     val heatDisplay: String?

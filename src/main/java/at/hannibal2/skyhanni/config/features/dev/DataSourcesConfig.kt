@@ -1,8 +1,7 @@
 package at.hannibal2.skyhanni.config.features.dev
 
-import at.hannibal2.skyhanni.api.skyblockapi.DataSourceChoice
+import at.hannibal2.skyhanni.api.skyblockapi.DataSource
 import com.google.gson.annotations.Expose
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
@@ -15,7 +14,7 @@ class DataSourcesConfig {
             "These decide whether you are on Hypixel, on SkyBlock and on which island.",
     )
     @ConfigEditorDropdown
-    var hypixelPackets: DataSourceChoice = DataSourceChoice.DEFAULT
+    var hypixelPackets: DataSource = DataSource.SKYHANNI
 
     @Expose
     @ConfigOption(
@@ -23,14 +22,5 @@ class DataSourcesConfig {
         desc = "Which implementation tracks cold in the Glacite areas and heat in the Crystal Hollows.",
     )
     @ConfigEditorDropdown
-    var climate: DataSourceChoice = DataSourceChoice.DEFAULT
-
-    @Expose
-    @ConfigOption(
-        name = "Compare Sources",
-        desc = "Reads every data domain from both implementations once per second and logs values that differ. " +
-            "Needs §e/shdebug §rmode for the chat output.",
-    )
-    @ConfigEditorBoolean
-    var compare: Boolean = false
+    var climate: DataSource = DataSource.SKYHANNI
 }

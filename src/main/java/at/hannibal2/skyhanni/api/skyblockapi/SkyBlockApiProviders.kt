@@ -8,19 +8,20 @@ import tech.thatgravyboat.skyblockapi.api.area.mining.HollowsAPI
 import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
 
 /**
- * Cold and heat as tracked by SkyBlockAPI. It has no cold event, so ColdUpdateEvent comes from diffing.
+ * Cold and heat as tracked by SkyBlockAPI. It has no cold event, so the bridge asks coldUpdate.
  */
-object SkyBlockApiClimateProvider : DiffingProvider(), ClimateProvider {
+object SkyBlockApiTemperatureProvider : TemperatureProvider {
     override val source = DataSource.SKYBLOCK_API
     override val capabilities = setOf(ClimateCapability.COLD, ClimateCapability.HEAT)
 
     override val cold: Int get() = GlaciteAPI.cold
     override val heat: Int get() = HollowsAPI.heat ?: 0
-    override val heatDisplay: String? get() = unsupported(ClimateCapability.HEAT_DISPLAY)
+    override val heatDisplay: String get() = unsupported(ClimateCapability.HEAT_DISPLAY)
     override val lastColdReset: SimpleTimeMark get() = unsupported(ClimateCapability.COLD_RESET_TIME)
 
-    init {
-        watch({ cold }) { ColdUpdateEvent(it).post() }
+    private var lastCold = 0
+    fun coldUpdate(): ColdUpdateEvent? = cold.takeIf { it != lastCold }?.let { newCold ->
+        ColdUpdateEvent(newCold).also { lastCold = newCold }
     }
 }
 

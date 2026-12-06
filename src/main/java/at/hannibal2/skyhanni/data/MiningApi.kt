@@ -2,12 +2,12 @@ package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.skyblockapi.ClimateCapability
-import at.hannibal2.skyhanni.api.skyblockapi.ClimateProvider
+import at.hannibal2.skyhanni.api.skyblockapi.TemperatureProvider
 import at.hannibal2.skyhanni.api.skyblockapi.DataDomain
 import at.hannibal2.skyhanni.api.skyblockapi.DataSource
 import at.hannibal2.skyhanni.api.skyblockapi.DataSources
 import at.hannibal2.skyhanni.api.skyblockapi.ProviderSlot
-import at.hannibal2.skyhanni.api.skyblockapi.SkyBlockApiClimateProvider
+import at.hannibal2.skyhanni.api.skyblockapi.SkyBlockApiTemperatureProvider
 import at.hannibal2.skyhanni.data.jsonobjects.repo.MiningJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.BlockClickEvent
@@ -188,7 +188,7 @@ object MiningApi {
         "block.metal.place",
     )
 
-    private object OwnClimate : ClimateProvider {
+    private object OwnTemperature : TemperatureProvider {
         override val source = DataSource.SKYHANNI
         override val capabilities = ClimateCapability.entries.toSet()
 
@@ -198,23 +198,23 @@ object MiningApi {
         override var lastColdReset = SimpleTimeMark.farPast()
     }
 
-    private val climate = DataSources.register(
-        ProviderSlot(DataDomain.CLIMATE, OwnClimate, SkyBlockApiClimateProvider)
+    private val temperature = DataSources.register(
+        ProviderSlot(DataDomain.TEMPERATURE, OwnTemperature, SkyBlockApiTemperatureProvider)
     )
 
-    val heat: Int get() = climate.active.heat
-    val heatDisplay: String? get() = climate.providing(ClimateCapability.HEAT_DISPLAY).heatDisplay
+    val heat: Int get() = temperature.active.heat
+    val heatDisplay: String? get() = temperature.providing(ClimateCapability.HEAT_DISPLAY).heatDisplay
     var lastHeatUpdate = SimpleTimeMark.farPast()
         private set
 
-    val cold: Int get() = climate.active.cold
+    val cold: Int get() = temperature.active.cold
 
     var mineshaftRoomId: String? = null
         private set
 
     var lastColdUpdate = SimpleTimeMark.farPast()
         private set
-    val lastColdReset: SimpleTimeMark get() = climate.providing(ClimateCapability.COLD_RESET_TIME).lastColdReset
+    val lastColdReset: SimpleTimeMark get() = temperature.providing(ClimateCapability.COLD_RESET_TIME).lastColdReset
 
     private var lastOreMinedTime = SimpleTimeMark.farPast()
 
@@ -257,7 +257,7 @@ object MiningApi {
                     found = true
                     val newCold = group("cold").toInt().absoluteValue
 
-                    if (newCold != OwnClimate.cold) {
+                    if (newCold != OwnTemperature.cold) {
                         updateCold(newCold)
                     }
                 }
@@ -272,18 +272,18 @@ object MiningApi {
             heatPattern.firstMatcher(event.new) {
                 found = true
                 val newHeat = group("heat")
-                OwnClimate.heatDisplay = group("scoreboard").takeIf { it.isNotEmpty() }
+                OwnTemperature.heatDisplay = group("scoreboard").takeIf { it.isNotEmpty() }
                 if (newHeat == "IMMUNE") {
                     updateHeat(0)
-                } else if (newHeat.toInt() != OwnClimate.heat) {
+                } else if (newHeat.toInt() != OwnTemperature.heat) {
                     updateHeat(newHeat.toInt())
                 }
             }
             if (!found) {
-                if (OwnClimate.heat != 0) {
+                if (OwnTemperature.heat != 0) {
                     updateHeat(0)
                 }
-                OwnClimate.heatDisplay = null
+                OwnTemperature.heatDisplay = null
             }
         }
     }
@@ -304,7 +304,7 @@ object MiningApi {
         if (IslandTypeTag.IS_COLD.isInIsland()) {
             if (coldResetPattern.matches(event.message)) {
                 updateCold(0)
-                OwnClimate.lastColdReset = SimpleTimeMark.now()
+                OwnTemperature.lastColdReset = SimpleTimeMark.now()
                 return
             }
         }
@@ -334,7 +334,7 @@ object MiningApi {
         if (event.isSelf) {
             updateCold(0)
             updateHeat(0)
-            OwnClimate.lastColdReset = SimpleTimeMark.now()
+            OwnTemperature.lastColdReset = SimpleTimeMark.now()
             lastHeatUpdate = SimpleTimeMark.now()
         }
     }
@@ -515,8 +515,8 @@ object MiningApi {
 
     @HandleEvent
     private fun onWorldChange() {
-        if (OwnClimate.cold != 0) updateCold(0)
-        OwnClimate.lastColdReset = SimpleTimeMark.now()
+        if (OwnTemperature.cold != 0) updateCold(0)
+        OwnTemperature.lastColdReset = SimpleTimeMark.now()
         recentClickedBlocks.clear()
         surroundingMinedBlocks.clear()
         lastClickedPos = null
@@ -585,23 +585,23 @@ object MiningApi {
     }
 
     private fun resetCold() {
-        if (OwnClimate.cold == 0) return
+        if (OwnTemperature.cold == 0) return
         updateCold(0)
-        OwnClimate.lastColdReset = SimpleTimeMark.now()
+        OwnTemperature.lastColdReset = SimpleTimeMark.now()
     }
 
     private fun updateCold(newCold: Int) {
         // Hypixel sends cold data once in scoreboard even after resetting it
-        if (OwnClimate.cold == 0 && lastColdUpdate.passedSince() < 1.seconds) return
+        if (OwnTemperature.cold == 0 && lastColdUpdate.passedSince() < 1.seconds) return
         lastColdUpdate = SimpleTimeMark.now()
-        if (climate.isActive(DataSource.SKYHANNI)) ColdUpdateEvent(newCold).post()
-        OwnClimate.cold = newCold
+        if (temperature.isActive<DataSource>()) ColdUpdateEvent(newCold).post()
+        OwnTemperature.cold = newCold
     }
 
     private fun updateHeat(newHeat: Int) {
-        if (OwnClimate.heat == 0 && lastHeatUpdate.passedSince() < 1.seconds) return
+        if (OwnTemperature.heat == 0 && lastHeatUpdate.passedSince() < 1.seconds) return
         lastHeatUpdate = SimpleTimeMark.now()
-        OwnClimate.heat = newHeat
+        OwnTemperature.heat = newHeat
     }
 
     private fun updateLocation() {
