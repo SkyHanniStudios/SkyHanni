@@ -117,7 +117,7 @@ object DataSources {
     private fun describe(): List<String> = DataDomain.entries.map { domain ->
         val reason = when {
             !domain.selectable -> "compare only"
-            domain in overrides -> "session override"
+            overrides.containsKey(domain) -> "session override"
             domain.userChoice(config) != null -> "config"
             domain in repoDefaults -> "repo default"
             else -> "code default"
