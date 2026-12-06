@@ -1974,6 +1974,7 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 + Added Muted Narrator Warning. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6663)
    + Send a warning reminder in chat when the narrator is enabled, but in a muted state.
    + Narrator destroys performance in SkyBlock.
++ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
 
 </details>
 <details open><summary>
