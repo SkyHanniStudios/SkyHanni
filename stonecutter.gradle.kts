@@ -162,6 +162,8 @@ stonecutter parameters {
                 replace("com.mojang.renderpearl.api.$old", "com.mojang.blaze3d.$new")
                 replace("com/mojang/renderpearl/api/${old.descriptor}", "com/mojang/blaze3d/${new.descriptor}")
             }
+
+            replace(": ItemQuads", ": List<BakedQuad>")
         }
 
         string(current.parsed < "26.2") {

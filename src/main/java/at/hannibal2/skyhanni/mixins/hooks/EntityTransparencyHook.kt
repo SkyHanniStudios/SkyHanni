@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.resources.model.geometry.BakedQuad
+//? if 26.3
+import net.minecraft.client.resources.model.geometry.ItemQuads
 import net.minecraft.util.ARGB
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
@@ -21,8 +23,17 @@ import net.minecraft.world.entity.player.PlayerSkin
 object EntityTransparencyHook {
 
     private val alphaKey = RenderStateDataKey.create<Int> { "skyhanni:entity_alpha" }
-
     private val currentAlpha get() = getEntityRenderState()?.getData(alphaKey)
+
+    class SkyHanniBakedItem {
+        val tints: IntArray
+        val quads: ItemQuads
+
+        constructor(tints: IntArray, quads: ItemQuads) {
+            this.tints = itemTints(tints)
+            this.quads = itemQuads(quads, this.tints.size)
+        }
+    }
 
     @JvmStatic
     fun extract(entity: Entity, state: EntityRenderState) {
@@ -39,15 +50,16 @@ object EntityTransparencyHook {
     fun applyAlpha(argb: Int): Int = currentAlpha?.let { argb.withMaxAlpha(it) } ?: argb
 
     @JvmStatic
-    fun itemTints(tints: IntArray): IntArray {
+    private fun itemTints(tints: IntArray): IntArray {
         val alpha = currentAlpha ?: return tints
         return IntArray(tints.size + 1) { (tints.getOrNull(it) ?: -1).withMaxAlpha(alpha) }
     }
 
     @JvmStatic
-    fun itemQuads(quads: List<BakedQuad>, tintCount: Int): List<BakedQuad> {
+    private fun itemQuads(quads: ItemQuads, tintCount: Int): ItemQuads {
         if (!isTranslucent()) return quads
-        return quads.map { quad ->
+        //~if 26.2 '.all.map' -> '.map'
+        return quads.all.map { quad ->
             val info = quad.materialInfo()
             val tintIndex = info.tintIndex().takeIf { it in 0 until tintCount } ?: tintCount
             val material = BakedQuad.MaterialInfo(
@@ -69,6 +81,9 @@ object EntityTransparencyHook {
                 quad.direction(),
                 material,
             )
+        }.let {
+            //~if 26.2 'ItemQuads.split(it)' -> 'it'
+            ItemQuads.split(it)
         }
     }
 
