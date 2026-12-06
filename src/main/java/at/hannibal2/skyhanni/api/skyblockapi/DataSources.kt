@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EnumUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
+import net.minecraft.commands.arguments.SlotArgument.slot
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -57,6 +58,7 @@ enum class DataDomain(val displayName: String, private val configChoice: ((DataS
     val selectable: Boolean get() = configChoice != null
 
     fun userChoice(config: DataSourcesConfig): DataSource? = configChoice?.invoke(config)?.source
+    fun compareOnlyMessage(): String = "$displayName is compare only, SkyHanni stays its source."
 }
 
 /**
@@ -140,30 +142,32 @@ object DataSources {
         event.title("Data Sources")
         event.addIrrelevant {
             addAll(describe())
-            for (slot in slots) {
-                slot.mismatches().forEach { add("mismatch ${slot.domain.displayName}: $it") }
+            slots.forEach { slot ->
+                slot.mismatches().forEach {
+                    add("mismatch ${slot.domain.displayName}: $it")
+                }
             }
         }
     }
 
     private fun setOverride(domain: DataDomain, choice: DataSourceChoice) {
-        if (!domain.selectable) {
-            ChatUtils.userError("${domain.displayName} is compare only, SkyHanni stays its source.")
-            return
+        if (!domain.selectable) return ChatUtils.userError(domain.compareOnlyMessage())
+        overrides.apply {
+            when(val source = choice.source) {
+                null -> remove(domain)
+                else -> put(domain, source)
+            }
         }
-        val source = choice.source
-        if (source == null) overrides.remove(domain) else overrides[domain] = source
         ChatUtils.chat("${domain.displayName} now uses ${resolve(domain)}.")
     }
 
     private fun describe(): List<String> = DataDomain.entries.map { domain ->
-        val reason = when {
+        when {
             !domain.selectable -> "compare only"
             overrides.containsKey(domain) -> "session override"
             domain.userChoice(config) != null -> "config"
             domain in repoDefaults -> "repo default"
             else -> "code default"
-        }
-        "${domain.displayName}: ${resolve(domain)} ($reason)"
+        }.let { "${domain.displayName}: ${resolve(domain)} ($it)" }
     }
 }

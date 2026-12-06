@@ -36,9 +36,8 @@ object SkyBlockApiLocationProvider : LocationProvider {
     override val serverId: String? get() = LocationAPI.serverId
     override val isGuest: Boolean get() = LocationAPI.isGuest
 
-    override val island: IslandType
-        get() {
-            val island = LocationAPI.island?.let { IslandType.getByIdOrUnknown(it.id) } ?: return IslandType.NONE
-            return if (isGuest) island.guestVariant() else island
-        }
+    override val island: IslandType get() {
+        val island = LocationAPI.island?.let { IslandType.getByIdOrUnknown(it.id) } ?: return IslandType.NONE
+        return if (isGuest) island.guestVariant() else island
+    }
 }
