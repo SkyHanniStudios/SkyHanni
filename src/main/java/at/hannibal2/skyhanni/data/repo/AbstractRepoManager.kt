@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates.ChatProgressCategory
-import at.hannibal2.skyhanni.data.repo.filesystem.MemoryRepoFileSystem
 import at.hannibal2.skyhanni.data.repo.filesystem.RepoFileSystem
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils.deleteRecursivelySafe
@@ -15,6 +14,7 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.chat.TextHelper.send
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineUtils
 import at.hannibal2.skyhanni.utils.json.fromJson
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.Gson
@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
+// TODO split into sub-classes "per-function," to slim down the function spam here
 @Suppress("TooManyFunctions")
 abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     /**
@@ -97,13 +98,13 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     private val repoInitCoroutineConfig = repoCoroutineConfig("Init", repoMutex)
     private val repoReloadCoroutineConfig = repoCoroutineConfig("Reload", repoMutex)
     private val repoUpdateCoroutineConfig = repoCoroutineConfig("Update", repoMutex)
-    private val commandConfig = CoroutineSettings("$commonName command")
+    private val repoStatusCoroutineConfig = repoCoroutineConfig("Status", repoMutex)
 
     abstract val updateCommand: String
     abstract val statusCommand: String
     abstract val reloadCommand: String
 
-    val repoFileSystem: RepoFileSystem by lazy { MemoryRepoFileSystem(logger) }
+    val repoFileSystem by lazy { RepoFileSystem(logger) }
 
     var localRepoCommit: RepoCommit = RepoCommit()
         private set
@@ -146,7 +147,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         event.registerBrigadier(statusCommand) {
             description = "Shows the status of the $commonName repo"
             category = CommandCategory.USERS_BUG_FIX
-            coroutineSimpleCallback(commandConfig) {
+            coroutineSimpleCallback(repoStatusCoroutineConfig) {
                 val progress = progressCategory.start("showing status via /$statusCommand")
                 displayRepoStatus(progress, joinEvent = false, command = true)
                 progress.end("done showing status")
@@ -266,11 +267,16 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     }
 
     // Code taken + adapted from NotEnoughUpdates
-    private suspend fun switchToBackupRepo(progress: ChatProgressUpdates): FetchUnpackResult = runCatching {
+    private suspend fun switchToBackupRepo(
+        progress: ChatProgressUpdates,
+    ): FetchUnpackResult = CoroutineUtils.runCoroutineCatching {
         progress.update("switchToBackupRepo")
+        // TODO I don't know if this was a "you shall not," or "you cannot," but if it's the latter;
+        //  that definitely is not true. The backup repo is downloaded as a part of the gradle build,
+        //  and should definitely be technically reachable.
         if (PlatformUtils.isDevEnvironment) {
             progress.end("Can not use backup repo in dev env.")
-            return@runCatching FetchUnpackResult.FAILED
+            return FetchUnpackResult.FAILED
         }
 
         if (backupRepoResourcePath == null) {
@@ -290,9 +296,11 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             repoTgzFile.parentFile?.mkdirs()
             Files.copy(inputStream, repoTgzFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
-        if (!repoFileSystem.loadFromTgz(progress, repoTgzFile)) {
-            progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
-            logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
+        with(repoFileSystem) {
+            if (!repoTgzFile.loadFromTgz(progress)) {
+                progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
+                logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
+            }
         }
 
         isUsingBackup = true
@@ -394,10 +402,14 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
      *
      * @param silentError If true, will not show errors to the user.
      */
-    private suspend fun getCommitComparison(silentError: Boolean): RepoComparison? {
-        localRepoCommit = commitStorage.readFromFile() ?: RepoCommit()
-        val latestRepoCommit = gitRepo.getLatestCommit(silentError) ?: return null
-        return RepoComparison(commonName, localRepoCommit, latestRepoCommit)
+    private suspend fun getCommitComparison(
+        silentError: Boolean,
+    ): RepoComparison? = gitRepo.getLatestCommit(silentError)?.let { latestCommit ->
+        RepoComparison(
+            commonName,
+            commitStorage.readFromFile() ?: RepoCommit(),
+            latestCommit,
+        )
     }
 
     /**
@@ -470,11 +482,8 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         }
 
         if (!loadRepoFromTgz(progress)) {
-            return if (switchToBackupOnFail) {
-                switchToBackupRepo(progress)
-            } else {
-                FetchUnpackResult.FAILED
-            }
+            return if (switchToBackupOnFail) switchToBackupRepo(progress)
+            else FetchUnpackResult.FAILED
         }
 
         progress.update("writeToFile: fetchAndUnpackRepo")
@@ -483,9 +492,12 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         return FetchUnpackResult.SUCCESS
     }
 
-    private suspend fun loadRepoFromTgz(progress: ChatProgressUpdates): Boolean {
+    // TODO `loadRepoFromTgz` should take the `switchToBackupOnFail` param, and be the central
+    //  handler + dispatcher for doing so, instead of having each caller handle it "themselves".
+    //  Return type should then change to `FetchUnpackResult`.
+    private suspend fun loadRepoFromTgz(progress: ChatProgressUpdates): Boolean = with(repoFileSystem) {
         progress.update("loadFromTgz")
-        if (repoFileSystem.loadFromTgz(progress, repoTgzFile)) {
+        if (repoTgzFile.loadFromTgz(progress)) {
             progress.update("Repo tar.gz loaded successfully")
             return true
         }
