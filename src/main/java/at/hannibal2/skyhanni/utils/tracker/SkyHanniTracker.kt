@@ -3,8 +3,8 @@ package at.hannibal2.skyhanni.utils.tracker
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.core.config.Position
-import at.hannibal2.skyhanni.config.features.misc.tracker.settings.TrackerSettings
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.TrackerSettings
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
@@ -241,7 +241,7 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
                         "§7SkyHanni version 6.0.0 onwards",
                     )
                 }
-            }
+            },
         )
     }
 
@@ -259,6 +259,7 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
             }
         },
     )
+
     protected fun buildSessionPauseButton() = Renderable.clickable(
         if (isPaused()) "§aResume session!" else "§cPause session!",
         tips = if (isPaused()) {
@@ -358,10 +359,6 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
             get(mode).let(modifyFunction)
         }
 
-        fun tryModify(mode: DisplayMode, modifyFunction: (Data) -> Unit) {
-            entries[mode]?.let(modifyFunction)
-        }
-
         fun modify(modifyFunction: (Data) -> Unit) {
             entries.values.forEach(modifyFunction)
         }
@@ -388,20 +385,20 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
             "Total",
             type = String::class,
             toValue = { it },
-            fromValue = { it as String }
+            fromValue = { it as String },
         ),
         SESSION(
             "Session",
             type = Int::class,
             toValue = { it.toIntOrNull() },
-            fromValue = { (it as Int).toString() }
+            fromValue = { (it as Int).toString() },
         ),
         MAYOR(
             "Mayor",
             alternateName = "Mayor, Year",
             type = Int::class,
             toValue = { it.toIntOrNull() },
-            fromValue = { (it as Int).toString() }
+            fromValue = { (it as Int).toString() },
         ),
         DAY(
             "Day",
@@ -409,25 +406,25 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
             alternateName = "Date",
             type = LocalDate::class,
             toValue = { it.dayToLocalDate() },
-            fromValue = { (it as LocalDate).toString() }
+            fromValue = { (it as LocalDate).toString() },
         ),
         WEEK(
             "Week",
             type = LocalDate::class,
             toValue = { it.weekToLocalDate() },
-            fromValue = { (it as LocalDate).format(weekFormatter) }
+            fromValue = { (it as LocalDate).format(weekFormatter) },
         ),
         MONTH(
             "Month",
             type = LocalDate::class,
             toValue = { it.monthToLocalDate() },
-            fromValue = { (it as LocalDate).format(monthFormatter) }
+            fromValue = { (it as LocalDate).format(monthFormatter) },
         ),
         YEAR(
             "Year",
             type = LocalDate::class,
             toValue = { it.yearToLocalDate() },
-            fromValue = { (it as LocalDate).format(yearFormatter) }
+            fromValue = { (it as LocalDate).format(yearFormatter) },
         ),
         ;
 

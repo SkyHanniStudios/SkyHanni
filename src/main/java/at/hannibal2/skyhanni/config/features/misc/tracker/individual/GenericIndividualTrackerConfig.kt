@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.config.features.misc.tracker.individual
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.features.misc.tracker.settings.TrackerSettings
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ReflectionUtils.findGenericSuperclassTypeArgument
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
@@ -13,7 +14,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 // Any classes using this will soon be ported, at which point this will be removed. -Dae
 @Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
 open class GenericIndividualTrackerConfig<out Type : TrackerSettings>(
-    createType: () -> Type,
+    createType: (() -> Type)? = null,
 ) {
     @Expose
     @ConfigOption(
@@ -21,7 +22,8 @@ open class GenericIndividualTrackerConfig<out Type : TrackerSettings>(
         desc = ""
     )
     @Accordion
-    val trackerConfig: Type = createType()
+    val trackerConfig: Type = createType?.invoke()
+        ?: findGenericSuperclassTypeArgument<GenericIndividualTrackerConfig<*>, Type>().getConstructor().newInstance()
 
     // the first time a user launches the game with a build that includes individual tracker configs,
     // we sync every individual tracker with the universal tracker,

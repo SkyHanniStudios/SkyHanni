@@ -12,7 +12,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
 
-class GardenBpsTrackerConfig: TimedGenericIndividualConfig<GardenTrackerSettings>({ GardenTrackerSettings() }) {
+class GardenBpsTrackerConfig : TimedGenericIndividualConfig<GardenTrackerSettings>() {
     @Expose
     @ConfigOption(name = "Enable Tracker", desc = "Track crop block breaks in garden.")
     @ConfigEditorBoolean

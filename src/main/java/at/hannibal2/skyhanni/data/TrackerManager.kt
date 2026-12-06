@@ -5,9 +5,9 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
 import at.hannibal2.skyhanni.config.features.misc.tracker.generic.PerTrackerConfig.TrackerSync.configSet
 import at.hannibal2.skyhanni.config.features.misc.tracker.generic.PerTrackerConfig.TrackerSync.syncAllTrackers
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -35,7 +35,7 @@ object TrackerManager {
                 this.itemTracker.itemsShown,
                 showUptime,
                 onlyShowSession,
-                this.itemTracker.profitPerHour
+                this.itemTracker.profitPerHour,
             ) {
                 hasChanged = true
             }
@@ -56,7 +56,7 @@ object TrackerManager {
                         textOrder,
                         showTable,
                         itemsShown,
-                        profitPerHour
+                        profitPerHour,
                     ) {
                         hasChanged = true
                     }
@@ -137,7 +137,7 @@ object TrackerManager {
             "profitPerHour",
             "hideInEstimatedItemValue",
             "hideOutsideInventory",
-            "textOrder"
+            "textOrder",
         )
         for (entry in movedList) {
             event.move(121, "$oldBase.$entry", "$newBase.$entry")
