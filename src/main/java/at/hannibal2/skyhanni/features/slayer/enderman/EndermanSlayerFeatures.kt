@@ -41,7 +41,8 @@ import kotlin.time.Duration.Companion.seconds
 // TODO replace all drawLineToEye with LineToMobHandler
 @SkyHanniModule
 object EndermanSlayerFeatures {
-    private val config get() = SlayerApi.config.endermen
+
+    private val config get() = SlayerApi.config.enderman
     private val beaconConfig get() = config.beacon
     private val endermenWithBeacons = mutableListOf<Enderman>()
     private val flyingBeacons = mutableSetOf<ArmorStand>()
