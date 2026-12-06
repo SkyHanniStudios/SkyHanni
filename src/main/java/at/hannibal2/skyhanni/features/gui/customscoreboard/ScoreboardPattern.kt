@@ -998,8 +998,7 @@ object ScoreboardPattern {
      * causing some lines to become mixed with other lines -> broken.
      * This should already get handled fine but sometimes these errors still occur with some lines way too often.
      * This pattern is to catch those lines.
-     */
-    /**
+     *
      * WRAPPED-REGEX-TEST: " §e§l⚡ §cRedston"
      * WRAPPED-REGEX-TEST: "      §ce: §e§b0%"
      * REGEX-TEST: Starting in: §a0 §c1:55

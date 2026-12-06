@@ -258,8 +258,12 @@ enum class SkyblockStat(
             assignEntry(event.lines.map { it.string }, type) { it.tablistPattern }
         }
 
-        private fun assignEntry(lines: List<String>, type: StatSourceType, pattern: (SkyblockStat) -> Pattern) {
-            for (line in lines) for (entry in entries) {
+        private fun assignEntry(
+            lines: List<String>,
+            type: StatSourceType,
+            pattern: (SkyblockStat) -> Pattern,
+        ) = lines.forEach { line ->
+            for (entry in entries) {
                 val matchResult = pattern(entry).matchMatcher(line) {
                     groupOrNull("value")?.replace("[,%]".toRegex(), "")?.toDouble()
                 } ?: continue

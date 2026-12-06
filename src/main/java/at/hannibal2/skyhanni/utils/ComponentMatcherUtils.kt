@@ -1,6 +1,3 @@
-/**
- * @author Linnea Gräf
- */
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.intoSpan
@@ -16,6 +13,9 @@ import java.util.Stack
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
+/**
+ * @author Linnea Gräf
+ */
 object ComponentMatcherUtils {
 
     /**
@@ -64,9 +64,14 @@ object ComponentMatcherUtils {
     inline fun <T> Pattern.findStyledMatcher(span: ComponentSpan, consumer: ComponentMatcher.() -> T) =
         styledMatcher(span).let { if (it.find()) consumer(it) else null }
 
-    inline fun <T> Pattern.matchAllStyledComponents(list: List<Component>, consumer: ComponentMatcher.(Component) -> T) {
-        for (line in list) {
-            styledMatcher(line.intoSpan()).let { if (it.find()) consumer(it, line) }
+    inline fun <T> Pattern.matchAllStyledComponents(
+        list: List<Component>,
+        consumer: ComponentMatcher.(Component) -> T,
+    ) = list.forEach { componentLine ->
+        styledMatcher(componentLine.intoSpan()).let {
+            if (it.find()) return@let run {
+                consumer(it, componentLine)
+            }
         }
     }
 }
