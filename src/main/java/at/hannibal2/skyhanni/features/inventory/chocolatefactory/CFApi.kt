@@ -46,7 +46,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object CFApi {
-    private val chromaEnabled get() = ChromaManager.config.enabled.get()
     val config: CFConfig get() = SkyHanniMod.feature.inventory.chocolateFactory
     val profileStorage: CFStorage? get() = ProfileStorageData.profileSpecific?.chocolateFactory
     val patternGroup = RepoPattern.group("misc.chocolatefactory")
@@ -277,13 +276,13 @@ object CFApi {
     } ?: false
 
     fun partyModeReplace(text: String): String {
-        return if (config.partyMode.get() && inChocolateFactory && chromaEnabled) {
+        return if (config.partyMode.get() && inChocolateFactory && ChromaManager.isEnabled()) {
             text.replace(partyModeRegex, "§z")
         } else text
     }
 
     fun partyModeReplace(text: Component): Component {
-        return if (config.partyMode.get() && inChocolateFactory && chromaEnabled) {
+        return if (config.partyMode.get() && inChocolateFactory && ChromaManager.isEnabled()) {
             text.formattedTextCompat().replace(partyModeRegex, "§z").asComponent()
         } else text
     }
