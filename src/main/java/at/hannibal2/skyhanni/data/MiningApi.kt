@@ -198,7 +198,9 @@ object MiningApi {
         override var lastColdReset = SimpleTimeMark.farPast()
     }
 
-    private val climate = DataSources.register(ProviderSlot(DataDomain.CLIMATE, OwnClimate, SkyBlockApiClimateProvider))
+    private val climate = DataSources.register(
+        ProviderSlot(DataDomain.CLIMATE, OwnClimate, SkyBlockApiClimateProvider)
+    )
 
     val heat: Int get() = climate.active.heat
     val heatDisplay: String? get() = climate.providing(ClimateCapability.HEAT_DISPLAY).heatDisplay

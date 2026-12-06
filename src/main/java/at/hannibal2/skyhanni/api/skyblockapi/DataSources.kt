@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.arguments.EnumArgumentType
+import at.hannibal2.skyhanni.config.features.dev.DataSourcesConfig
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DisabledApiJson
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -16,6 +17,47 @@ import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * The two implementations that can feed a data domain.
+ */
+enum class DataSource(private val label: String) {
+    SKYHANNI("SkyHanni"),
+    SKYBLOCK_API("SkyBlockAPI"),
+    ;
+
+    val other: DataSource get() = if (this == SKYHANNI) SKYBLOCK_API else SKYHANNI
+
+    override fun toString() = label
+}
+
+/**
+ * What a user or developer picks for one domain.
+ * [DEFAULT] defers to the repo default, then the code default.
+ */
+enum class DataSourceChoice(private val label: String, val source: DataSource?) {
+    DEFAULT("Default", null),
+    SKYHANNI("SkyHanni", DataSource.SKYHANNI),
+    SKYBLOCK_API("SkyBlockAPI", DataSource.SKYBLOCK_API),
+    ;
+
+    override fun toString() = label
+}
+
+/**
+ * One [selectable] area of game state.
+ * Without a config option a domain is compare only and SkyHanni stays its source.
+ */
+enum class DataDomain(val displayName: String, private val configChoice: ((DataSourcesConfig) -> DataSourceChoice)?) {
+    HYPIXEL_PACKETS("Hypixel Packets", { it.hypixelPackets }),
+    CLIMATE("Cold and Heat", { it.climate }),
+    LOCATION("Location", null),
+    ;
+
+    val selectable: Boolean get() = configChoice != null
+
+    fun userChoice(config: DataSourcesConfig): DataSource? = configChoice?.invoke(config)?.source
+}
 
 /**
  * Picks the implementation feeding each data domain: /shdatasource override, config, repo default, then SkyHanni.

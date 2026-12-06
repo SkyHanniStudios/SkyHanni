@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiJoinEvent
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
-import at.hannibal2.skyhanni.events.utils.PreInitFinishedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import net.hypixel.data.region.Environment
@@ -16,24 +15,29 @@ import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
 /**
  * Forwards one SkyBlockAPI event as a SkyHanni event while SkyBlockAPI is the source of the domain. Catches all errors.
  */
-class SkyBlockApiEventBridge<Theirs : SkyBlockEvent>(
+class SkyBlockApiEventBridge<Theirs : SkyBlockEvent> @PublishedApi internal constructor(
     private val type: Class<Theirs>,
     private val domain: DataDomain,
     private val translate: (Theirs) -> SkyHanniEvent,
 ) {
-    fun register() = SkyBlockAPI.eventBus.register(type) { forward(it) }
+    companion object {
+        inline operator fun <reified Theirs : SkyBlockEvent> invoke(
+            domain: DataDomain,
+            noinline translate: (Theirs) -> SkyHanniEvent,
+        ) = SkyBlockApiEventBridge(Theirs::class.java, domain, translate)
+    }
 
-    private fun forward(event: Theirs) {
-        if (!DataSources.isActive(domain, DataSource.SKYBLOCK_API)) return
-        try {
-            translate(event).post()
-        } catch (e: Exception) {
-            ErrorManager.logErrorWithData(
-                e, "Failed forwarding a SkyBlockAPI event",
-                "event" to type.name,
-                "domain" to domain,
-            )
-        }
+    fun register() = SkyBlockAPI.eventBus.register(type, callback = ::forward)
+
+    private fun forward(event: Theirs) = runCatching {
+        if (!DataSources.isActive(domain, DataSource.SKYBLOCK_API)) return@runCatching null
+        translate(event).post()
+    }.onFailure { e ->
+        ErrorManager.logErrorWithData(
+            e, "Failed forwarding a SkyBlockAPI event",
+            "event" to type.name,
+            "domain" to domain,
+        )
     }
 }
 
@@ -41,16 +45,16 @@ class SkyBlockApiEventBridge<Theirs : SkyBlockEvent>(
 object SkyBlockApiBridges {
 
     private val bridges = listOf(
-        SkyBlockApiEventBridge(HypixelJoinEvent::class.java, DataDomain.HYPIXEL_PACKETS) {
+        SkyBlockApiEventBridge<HypixelJoinEvent>(DataDomain.HYPIXEL_PACKETS) {
             HypixelApiJoinEvent(it.environment != Environment.PRODUCTION)
         },
-        SkyBlockApiEventBridge(ServerChangeEvent::class.java, DataDomain.HYPIXEL_PACKETS) {
+        SkyBlockApiEventBridge<ServerChangeEvent>(DataDomain.HYPIXEL_PACKETS) {
             HypixelApiServerChangeEvent(it.name, it.type, it.lobby, it.mode, it.map)
         },
     )
 
     @HandleEvent
-    private fun onPreInitFinished(event: PreInitFinishedEvent) {
+    private fun onPreInitFinished() {
         bridges.forEach { it.register() }
     }
 }
