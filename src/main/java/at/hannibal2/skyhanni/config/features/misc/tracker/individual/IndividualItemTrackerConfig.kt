@@ -1,12 +1,14 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker.individual
 
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
 import at.hannibal2.skyhanni.utils.ConfigUtils.jumpToEditor
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
-class IndividualItemTrackerConfig : GenericIndividualTrackerConfig<ItemTrackerGenericConfig>(
-    { ItemTrackerGenericConfig() }
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
+class IndividualItemTrackerConfig : GenericIndividualTrackerConfig<ItemTrackerSettings>(
+    { ItemTrackerSettings() }
 ) {
     init {
         configSet.add(this)

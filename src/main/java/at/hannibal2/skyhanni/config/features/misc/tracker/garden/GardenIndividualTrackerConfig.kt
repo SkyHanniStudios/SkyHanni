@@ -1,14 +1,16 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker.garden
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.config.features.misc.tracker.TrackerGenericConfig
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.TrackerSettings
 import at.hannibal2.skyhanni.utils.ConfigUtils.jumpToEditor
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
-class GardenIndividualTrackerConfig : GenericIndividualTrackerConfig<TrackerGenericConfig>(
-    { TrackerGenericConfig() },
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
+class GardenIndividualTrackerConfig : GenericIndividualTrackerConfig<TrackerSettings>(
+    { TrackerSettings() },
 ) {
     init {
         configSet.add(this)
@@ -16,14 +18,14 @@ class GardenIndividualTrackerConfig : GenericIndividualTrackerConfig<TrackerGene
 
     @ConfigOption(
         name = "Open Uptime Settings",
-        desc = "The AFK timeout setting does not work for this tracker. Set in Garden Uptime Settings instead"
+        desc = "The AFK timeout setting does not work for this tracker. Set in Garden Uptime Settings instead",
     )
     @ConfigEditorButton(buttonText = "OPEN")
     val uptimeSettings: Runnable = Runnable { SkyHanniMod.feature.garden::trackerUptimeSettings.jumpToEditor() }
 
     @ConfigOption(
         name = "Universal Settings",
-        desc = "Click to open the universal tracker settings."
+        desc = "Click to open the universal tracker settings.",
     )
     @ConfigEditorButton(buttonText = "OPEN")
     val universalTracker: Runnable = Runnable { config::tracker.jumpToEditor() }
@@ -31,7 +33,7 @@ class GardenIndividualTrackerConfig : GenericIndividualTrackerConfig<TrackerGene
     @ConfigOption(
         name = "Sync Settings",
         desc = "Sync these settings with universal tracker settings. \n" +
-            "§c§lTHIS WILL OVERRIDE ALL OF YOUR CURRENT TRACKER SETTINGS!"
+            "§c§lTHIS WILL OVERRIDE ALL OF YOUR CURRENT TRACKER SETTINGS!",
     )
     @ConfigEditorButton(buttonText = "SYNC")
     val syncButton: Runnable = Runnable { syncSettings() }

@@ -2,7 +2,8 @@ package at.hannibal2.skyhanni.config.features.garden
 
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
-import at.hannibal2.skyhanni.config.features.misc.tracker.timed.TimedGardenIndividualTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.GardenTrackerSettings
+import at.hannibal2.skyhanni.config.features.misc.tracker.timed.TimedGenericIndividualConfig
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
@@ -11,7 +12,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
 
-class GardenBpsTrackerConfig {
+class GardenBpsTrackerConfig : TimedGenericIndividualConfig<GardenTrackerSettings>() {
     @Expose
     @ConfigOption(name = "Enable Tracker", desc = "Track crop block breaks in garden.")
     @ConfigEditorBoolean
@@ -29,7 +30,7 @@ class GardenBpsTrackerConfig {
         desc = ""
     )
     @Accordion
-    val perTrackerConfig: TimedGardenIndividualTrackerConfig = TimedGardenIndividualTrackerConfig()
+    val perTrackerConfig: GardenTrackerSettings = GardenTrackerSettings()
 
     enum class GardenUptimeDisplayText(private val str: String) {
         TITLE("Crop Break Tracker"),
