@@ -33,7 +33,7 @@ object DataSources {
     private val reportedMismatches = mutableMapOf<DataDomain, List<String>>()
 
     @Volatile
-    private var repoDefaults = mapOf<DataDomain, DataSource>()
+    private var repoDefaults = emptyMap<DataDomain, DataSource>()
 
     fun <S : ProviderSlot<*, *>> register(slot: S): S = slot.also { slots.add(it) }
 
