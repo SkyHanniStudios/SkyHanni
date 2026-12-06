@@ -16,7 +16,6 @@ object InWaterDisplay {
     private val config get() = SkyHanniMod.feature.misc.stranded
     private val inWaterRenderable by lazy { Renderable.text("§7In Water: §aTrue") }
     private val outOfWaterRenderable by lazy { Renderable.text("§7In Water: §cFalse") }
-
     private var displayRenderable: Renderable? = null
 
     @HandleEvent(onlyOnSkyblock = true)
