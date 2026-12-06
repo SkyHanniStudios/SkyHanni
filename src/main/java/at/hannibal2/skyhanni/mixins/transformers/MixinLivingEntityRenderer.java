@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager;
-import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook;
 import at.hannibal2.skyhanni.mixins.hooks.RendererLivingEntityHook;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -45,34 +44,21 @@ public abstract class MixinLivingEntityRenderer<T extends LivingEntity, S extend
     }
 
     @ModifyArg(
-        method = "submit",
+        method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
         at = @At(
             value = "INVOKE",
-            //? if >= 26.3 {
+            //~if 26.2 'UvMapping;I' -> 'TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;'
             target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"
-            //?} else
-            //target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"
         ),
         index = 6
     )
     private int modifyRenderAlpha(int argb) {
-        if (EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
-            Integer entityAlpha = EntityTransparencyManager.getEntityTransparency(livingEntity);
-            if (entityAlpha == null) return argb;
-
-            int oldAlpha = (argb >> 24) & 0xFF;
-            int newAlpha = Math.min(oldAlpha, entityAlpha);
-
-            argb &= 0xFFFFFF;
-            argb |= newAlpha << 24;
-        }
-        return argb;
+        return EntityTransparencyHook.applyAlpha(argb);
     }
 
     @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)
-    public void getRenderState(LivingEntityRenderState state, boolean showBody, boolean translucent, boolean showOutline, CallbackInfoReturnable<RenderType> cir) {
-        if (showBody && EntityRenderDispatcherHookKt.getEntity() instanceof LivingEntity livingEntity) {
-            if (EntityTransparencyManager.getEntityTransparency(livingEntity) == null) return;
+    public void getRenderState(LivingEntityRenderState state, boolean isBodyVisible, boolean forceTransparent, boolean appearGlowing, CallbackInfoReturnable<RenderType> cir) {
+        if (isBodyVisible && EntityTransparencyHook.isTranslucent()) {
             //~ if 26.2 'entityTranslucentCull' -> 'entityTranslucentCullItemTarget'
             cir.setReturnValue(RenderTypes.entityTranslucentCull(this.getTextureLocation(state)));
         }

@@ -44,7 +44,7 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
         if (canChangeTransparency(event.entity)) {
             event.newTransparency = config.playerTransparency
         }
