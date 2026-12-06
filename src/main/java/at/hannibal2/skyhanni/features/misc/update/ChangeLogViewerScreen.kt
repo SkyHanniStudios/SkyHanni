@@ -129,8 +129,7 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
                 "§aNo changes found",
                 horizontalAlign = RenderUtils.HorizontalAlignment.CENTER
             ).let(::add)
-        }
-        else ErrorManager.skyHanniError(
+        }  else ErrorManager.skyHanniError(
             "Idk how you ended up here",
             "changelog" to this,
             "transformed" to this,
