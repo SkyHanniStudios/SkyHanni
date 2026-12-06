@@ -233,7 +233,7 @@ object FishingProfitTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         // Don't need to addCatch() here since FishingCatchEvent will be posted and increment it there
 
         coinsChatPattern.matchMatcher(event.cleanMessage) {
