@@ -52,8 +52,8 @@ object CFStrayWarning {
     private val chromaColorAlt2 = ChromaColour.fromRGB(255, 85, 85, 2300, 255)
 
     private var flashScreen = false
-    private var activeStraySlots: Set<Int> = setOf()
-    private var destructiveSlots: Set<Int> = setOf()
+    private var activeStraySlots: Set<Int> = emptySet()
+    private var destructiveSlots: Set<Int> = emptySet()
 
     private var warningSound by LazyVar {
         SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
@@ -61,7 +61,7 @@ object CFStrayWarning {
 
     private fun reset() {
         flashScreen = false
-        activeStraySlots = setOf()
+        activeStraySlots = emptySet()
     }
 
     private fun isRarityOrHigher(stack: SafeItemStack, rarity: LorenzRarity) =
