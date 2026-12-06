@@ -99,6 +99,8 @@
 + Fixed Vampire Slayer features not detecting the boss after a Hypixel change. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6593)
 + Fixed coins from claiming sold auctions being counted as mob kill coins in trackers like Slayer Profit Tracker and Ghost Tracker. - akinsoft (https://github.com/SkyHanniStudios/SkyHanni/pull/6683)
 + Fixed Ghost Tracker not tracking ghost drops. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6695)
++ Possibly fixed many features not detecting the player's own Slayer boss. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6734)
+   + This includes Kill Time and Line To Voidgloom Seraph/Tarantula.
 
 #### Events
 
@@ -160,6 +162,10 @@
 + Fixed Profit Per Corpse not recognizing the Resourceful perk. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6621)
 + Fixed Profit Per Corpse deducting the key cost only when the Resourceful perk saved the key. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6692)
 
+#### Foraging
+
++ Fixed Foraging Tracker showing wrong profit when logs are auto-compacted in Sacks. - Batku (https://github.com/SkyHanniStudios/SkyHanni/pull/6703)
+
 #### Misc
 
 + Fixed wrong colors in Fix Colored Particles. - Luna (https://github.com/hannibal002/SkyHanni/pull/6549)
@@ -176,6 +182,12 @@
    + This happened every minute.
 + Fixed Fix Colored Particles making God Potion particles a single color instead of random colors. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6553)
 + Fixed Stonks Auction Timer not showing your bid until you hovered over the Stonks Auction item. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6699)
++ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
++ Fixed several Changelog Viewer and Block Strength Guide issues. - hannibal2, Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6720)
+   + /shchangelog command not working.
+   + Changelog Viewer never showing the "version may not exist" hint.
+   + Changelog Viewer text going outside its box.
+   + Block Strength Guide showing outdated Mining Speed.
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -228,6 +240,8 @@
 + Standardized Entity events to use new interfaces. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6639)
    + In practice this means that any Entity event should now have a real Entity linked to it.
 + Updated Stonecutter to 0.10. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6702)
++ Fixed Gson resetting parts of user configs on migration. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6672)
++ Reworked the keybind system from scratch. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6538)
 
 ### Removed Features
 
@@ -242,6 +256,7 @@
    + Any boss you attack is now tracked until it is more than 20 blocks away from the player.
 + Removed Vampire Slayer Transparency option. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6593)
    + It had not been working for a while.
++ Removed Minecraft 26.1 support. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6571)
 
 ## Version 9.0.0
 

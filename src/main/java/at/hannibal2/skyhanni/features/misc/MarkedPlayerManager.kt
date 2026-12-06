@@ -48,7 +48,7 @@ object MarkedPlayerManager {
 
     private val notifyList = mutableSetOf<String>()
     private val currentLobbyPlayers = mutableSetOf<String>()
-    private var personOfInterest = listOf<String>()
+    private var personOfInterest = emptyList<String>()
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MARKED_PLAYERS])
     private fun onEntityEnterWorld(event: EntityEnterWorldEvent<RemotePlayer>) {

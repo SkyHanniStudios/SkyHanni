@@ -108,6 +108,8 @@ class GuiOptionEditorInputConstantsKey(option: ProcessedOption, defaultKey: Inpu
                     if (!editingKeycode) return false
                     if (keyboardEvent.pressed) return true
                     editingKeycode = false
+
+                    // This is wrong since keyCode is the 2nd parameter in 26.3+, but MoulConfig is inverted
                     val keyEvent = KeyEvent(keyboardEvent.keycode, keyboardEvent.scancode, 0)
                     val key = InputKeys.keyEvent(keyEvent)
                         .takeUnless { it == InputKeys.KEY_ESCAPE } ?: InputConstants.UNKNOWN
