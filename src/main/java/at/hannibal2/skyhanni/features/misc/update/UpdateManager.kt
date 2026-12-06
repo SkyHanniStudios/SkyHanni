@@ -49,12 +49,10 @@ object UpdateManager {
 
     private val repoReloadCoroutine = CoroutineSettings("update manager repo reload")
 
-    private var _activePromise: CompletableFuture<*>? = null
-    private var activePromise: CompletableFuture<*>?
-        get() = _activePromise
+    private var activePromise: CompletableFuture<*>? = null
         set(value) {
-            _activePromise?.cancel(true)
-            _activePromise = value
+            field?.cancel(true)
+            field = value
         }
 
     var updateState: UpdateState = UpdateState.NONE
@@ -100,7 +98,7 @@ object UpdateManager {
 
     fun reset() {
         updateState = UpdateState.NONE
-        _activePromise = null
+        activePromise = null
         potentialUpdate = null
         hasCheckedForUpdate = false
         logger.log("Reset update state")
@@ -279,7 +277,7 @@ object UpdateManager {
         }
     }
 
-    var discontinuedVersions: Map<String, DiscontinuedMinecraftVersion> = mapOf()
+    var discontinuedVersions: Map<String, DiscontinuedMinecraftVersion> = emptyMap()
         private set
     private var hasWarned = false
 
