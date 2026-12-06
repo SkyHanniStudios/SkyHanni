@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils.setLoreString
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getMinecraftId
 import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.splitLines
 import at.hannibal2.skyhanni.utils.compat.setCustomItemName
@@ -38,12 +39,12 @@ object MinisterInCalendar {
     )
 
     @HandleEvent
-    fun onInventoryOpen(event: InventoryOpenEvent) {
+    private fun onInventoryOpen(event: InventoryOpenEvent) {
         if (!isEnabled()) return
         if (!CalendarApi.inMainCalendar) return
         val minister = ElectionApi.currentMinister ?: return
+        val itemStack = getMayorItemStack(minister)
 
-        val itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
         val ministerColor = ElectionApi.mayorNameToColorCode(minister.mayorName)
 
         DelayedRun.runOrNextTick {
@@ -52,14 +53,14 @@ object MinisterInCalendar {
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         if (!isEnabled()) return
         if (!CalendarApi.inMainCalendar) return
         ministerItemStack = null
     }
 
     @HandleEvent
-    fun replaceItem(event: ReplaceItemEvent) {
+    private fun replaceItem(event: ReplaceItemEvent) {
         if (!isEnabled()) return
         if (event.inventory !is SimpleContainer || event.slot != MINISTER_SLOT) return
         if (!CalendarApi.inMainCalendar) return
@@ -89,5 +90,11 @@ object MinisterInCalendar {
         return item.setLoreString(ministerLore).setCustomItemName(ministerDisplayName)
     }
 
-    fun isEnabled() = SkyHanniMod.feature.inventory.ministerInCalendar
+    private fun getMayorItemStack(minister: ElectionCandidate): SafeItemStack {
+        var itemStack = "${minister.name}_MAYOR".toInternalName().getItemStack()
+        if (itemStack.getMinecraftId().path == "barrier") itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
+        return itemStack
+    }
+
+    private fun isEnabled() = SkyHanniMod.feature.inventory.ministerInCalendar
 }
