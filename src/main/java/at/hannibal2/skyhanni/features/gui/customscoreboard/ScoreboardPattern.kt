@@ -39,7 +39,7 @@ object ScoreboardPattern {
      */
     val brassPattern by mainSB.pattern(
         "brass",
-        "(?:§.)*(Copper|Brass): (?:§.)*(?<amount>[\\d,]+).*",
+        "(?:§.)*(?:Copper|Brass): (?:§.)*(?<amount>[\\d,]+).*",
     )
 
     /**
