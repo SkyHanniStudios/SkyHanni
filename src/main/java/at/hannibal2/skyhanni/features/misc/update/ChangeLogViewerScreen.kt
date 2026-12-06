@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.misc.update
 
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.ConditionalUtils.transformIf
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -35,7 +34,6 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
     private var lastListHeight = 0
 
     override fun onChromeDrawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        // guiClosed only clears the cache once the viewer has not been visible for a while
         ChangelogViewer.openTime = SimpleTimeMark.now()
         val ready = ChangelogViewer.cache.containsKeys(ChangelogViewer.startVersion, ChangelogViewer.endVersion)
         if (ready && !cacheWasReady) {
@@ -114,34 +112,39 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
         return changelogMap.descendingMap()
     }
 
+    private fun buildChangelogRenderable(
+        version: ModVersion,
+        body: Map<String, List<String>>,
+        width: Int,
+    ) = buildList {
+        Renderable.text("§l§9Version $version", horizontalAlign = RenderUtils.HorizontalAlignment.CENTER).let(::add)
+        makeChangeLogToRenderable(body, width - Renderable.SCROLLBAR_WIDTH).let(::addAll)
+        Renderable.placeholder(0, 15).let(::add)
+    }
+
+    private fun List<Renderable>.checkChangelogFormatting(): List<Renderable> = buildList {
+        if (this@checkChangelogFormatting.isNotEmpty()) return this@checkChangelogFormatting
+        else if (!ChangelogViewer.shouldShowBeta) {
+            Renderable.text(
+                "§aNo changes found",
+                horizontalAlign = RenderUtils.HorizontalAlignment.CENTER
+            ).let(::add)
+        }
+        else ErrorManager.skyHanniError(
+            "Idk how you ended up here",
+            "changelog" to this,
+            "transformed" to this,
+        )
+    }
+
     private fun makeScrollList(
         changelogList: NavigableMap<ModVersion, Map<String, List<String>>>,
         width: Int,
         height: Int,
     ): Renderable = SkyHanniScreenTheme.scrollList(
         changelogList.filter { ChangelogViewer.shouldShowBeta || !it.key.isBeta }.map { (version, body) ->
-            listOf(
-                Renderable.text("§l§9Version $version", horizontalAlign = RenderUtils.HorizontalAlignment.CENTER),
-            ) + makeChangeLogToRenderable(body, width - Renderable.SCROLLBAR_WIDTH) + listOf(
-                Renderable.placeholder(0, 15),
-            )
-        }.flatten().transformIf(
-            { isEmpty() },
-            {
-                listOf(
-                    if (changelogList.isEmpty()) {
-                        Renderable.text("§aNo changes found", horizontalAlign = RenderUtils.HorizontalAlignment.CENTER)
-                    } else if (!ChangelogViewer.shouldShowBeta) Renderable.text(
-                        "§aNo Full Releases in specified interval, modify the search or turn on \"Include Betas\"",
-                        horizontalAlign = RenderUtils.HorizontalAlignment.CENTER,
-                    ) else ErrorManager.skyHanniError(
-                        "Idk how you ended up here",
-                        "changelog" to changelogList,
-                        "transformed" to this,
-                    ),
-                )
-            },
-        ),
+            buildChangelogRenderable(version, body, width)
+        }.flatten().checkChangelogFormatting(),
         height,
         changelogScroll,
         velocity = 12.0,
