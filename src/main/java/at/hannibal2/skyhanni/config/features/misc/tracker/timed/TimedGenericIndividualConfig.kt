@@ -9,6 +9,8 @@ import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
 open class TimedGenericIndividualConfig<out Type : TrackerSettings>(
     createType: () -> Type,
 ) : GenericIndividualTrackerConfig<Type>(createType) {

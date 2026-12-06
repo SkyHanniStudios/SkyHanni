@@ -9,7 +9,9 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 // have to make this an abstract class and make subclasses that specify the types and add buttons
-// or else moulconfig causes a crash when the user clicks a button
+// or else moulconfig causes a crash when the user clicks a button.
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
 abstract class GenericIndividualTrackerConfig<out Type : TrackerSettings>(
     createType: () -> Type,
 ) {

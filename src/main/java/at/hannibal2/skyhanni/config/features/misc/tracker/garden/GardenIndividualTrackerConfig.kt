@@ -7,6 +7,8 @@ import at.hannibal2.skyhanni.utils.ConfigUtils.jumpToEditor
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
 class GardenIndividualTrackerConfig : GenericIndividualTrackerConfig<TrackerSettings>(
     { TrackerSettings() },
 ) {
