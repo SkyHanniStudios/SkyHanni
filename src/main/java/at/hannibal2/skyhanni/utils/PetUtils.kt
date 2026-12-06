@@ -34,7 +34,7 @@ object PetUtils {
     private val repoReloadCoroutine = CoroutineSettings("pet utils repo reload")
 
     // Late load from NEU repo
-    private var petSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
+    private val petSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
     private var basePetLeveling: List<Int> = emptyList()
     private var customPetLeveling: Map<String, NeuPetData> = emptyMap()
     private var petTypes: Map<String, String> = emptyMap()
