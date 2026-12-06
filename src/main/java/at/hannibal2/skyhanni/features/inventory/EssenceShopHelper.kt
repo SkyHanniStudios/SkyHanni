@@ -58,7 +58,7 @@ object EssenceShopHelper {
      */
     private val SLOT_RANGE = 10..33
 
-    private var essenceShops = mutableListOf<EssenceShop>()
+    private val essenceShops = mutableListOf<EssenceShop>()
     private var currentProgress: EssenceShopProgress? = null
     private var currentEssenceType: String = ""
     private var currentEssenceItem: NeuInternalName? = null
@@ -148,9 +148,10 @@ object EssenceShopHelper {
     @HandleEvent
     fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         val repoEssenceShops = event.getConstant<Map<String, Map<String, NeuEssenceShopJson>>>("essenceshops")
-        essenceShops = repoEssenceShops.map { (key, value) ->
+        essenceShops.clear()
+        repoEssenceShops.map { (key, value) ->
             EssenceShop(key, value.values.toMutableList())
-        }.toMutableList()
+        }.let(essenceShops::addAll)
     }
 
     @HandleEvent

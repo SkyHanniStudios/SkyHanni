@@ -59,7 +59,7 @@ object MaxwellApi {
         }
 
     private val NO_POWER by lazy { getPowerByNameOrNull("No Power") }
-    private var powers = mutableListOf<String>()
+    private val powers = mutableListOf<String>()
 
     private val patternGroup = RepoPattern.group("data.maxwell")
 
@@ -312,7 +312,7 @@ object MaxwellApi {
                 )
                 currentPower = NO_POWER
                 magicalPower = 0
-                tunings = listOf()
+                tunings = emptyList()
                 return
             }
 
@@ -342,7 +342,7 @@ object MaxwellApi {
         // If Magical Power isn't in the lore
         if (!foundMagicalPower) {
             magicalPower = 0
-            tunings = listOf()
+            tunings = emptyList()
         }
     }
 
@@ -354,7 +354,8 @@ object MaxwellApi {
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<MaxwellPowersJson>("MaxwellPowers")
-        powers = data.powers
+        powers.clear()
+        data.powers.let(powers::addAll)
     }
 
     class UnknownMaxwellPower(message: String) : Exception(message)

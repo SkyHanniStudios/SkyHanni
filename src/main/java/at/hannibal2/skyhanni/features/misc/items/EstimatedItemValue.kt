@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.features.misc.items.enchants.EnchantsJson
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -36,7 +37,6 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessRes
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
-import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -62,10 +62,10 @@ object EstimatedItemValue {
     private var hoverStart = SimpleTimeMark.farPast()
     private var hoverDelayOver = false
 
-    var gemstoneUnlockCosts = NeuGemstoneCostJson()
+    val gemstoneUnlockCosts = NeuGemstoneCostJson()
     var hasLegacyGemstoneSlots = emptyList<NeuInternalName>()
-    var bookBundleAmount = mapOf<String, Int>()
-    var crimsonPrestigeCosts = mapOf<String, Map<NeuInternalName, Int>>()
+    var bookBundleAmount = emptyMap<String, Int>()
+    var crimsonPrestigeCosts = emptyMap<String, Map<NeuInternalName, Int>>()
     private var currentlyShowing = false
 
     var itemValueCalculationData: ItemValueCalculationDataJson? = null
@@ -78,7 +78,8 @@ object EstimatedItemValue {
 
     @HandleEvent
     private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) = neuRepoReloadCoroutine.launch {
-        gemstoneUnlockCosts = event.getConstantAsync<NeuGemstoneCostJson>("gemstonecosts")
+        gemstoneUnlockCosts.clear()
+        event.getConstantAsync<NeuGemstoneCostJson>("gemstonecosts").let(gemstoneUnlockCosts::putAll)
     }
 
     @HandleEvent
@@ -110,10 +111,10 @@ object EstimatedItemValue {
         if (!currentlyShowing) return
 
         if (SkyBlockUtils.debug) {
-            if (GLFW.GLFW_KEY_RIGHT.isKeyClicked()) {
+            if (InputKeys.KEY_RIGHT.isKeyClicked()) {
                 EstimatedItemValueCalculator.starChange += 1
                 cache.clear()
-            } else if (GLFW.GLFW_KEY_LEFT.isKeyClicked()) {
+            } else if (InputKeys.KEY_LEFT.isKeyClicked()) {
                 EstimatedItemValueCalculator.starChange -= 1
                 cache.clear()
             }
@@ -234,7 +235,7 @@ object EstimatedItemValue {
                 "internal name" to item.getInternalNameOrNull(),
                 "lore" to item.getLore(),
             )
-            listOf()
+            emptyList()
         }
 
         cache[item] = newDisplay
@@ -265,14 +266,14 @@ object EstimatedItemValue {
     }
 
     private fun draw(stack: SafeItemStack): List<Renderable> {
-        if (stack.shouldIgnoreDraw()) return listOf()
+        if (stack.shouldIgnoreDraw()) return emptyList()
 
         val list = mutableListOf<String>()
         list.add("§aEstimated Item Value:")
         val pair = EstimatedItemValueCalculator.calculate(stack, list)
         val (totalPrice, basePrice) = pair
 
-        if (basePrice == totalPrice) return listOf()
+        if (basePrice == totalPrice) return emptyList()
 
         val numberFormat = if (config.exactPrice.get()) {
             totalPrice.roundToLong().addSeparators()

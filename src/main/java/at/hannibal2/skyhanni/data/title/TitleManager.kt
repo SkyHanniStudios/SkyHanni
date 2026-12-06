@@ -31,7 +31,7 @@ object TitleManager {
     val existingIntentions = guiConfig.titleIntentionPositions.values.flatMap { it.keys }.toSet()
     val intentionMapper: MutableMap<String, TitleIntention> = mutableMapOf()
 
-    inline fun<reified E : Enum<E>> registerIntentions(
+    inline fun <reified E : Enum<E>> registerIntentions(
         invokerClazz: Class<Any>,
         defaultPosition: Position? = null,
     ) {

@@ -72,9 +72,8 @@ object ExperimentationSuperpairApi {
 
     private const val CLICKS_SLOT = 4
 
-    private val superpairsSlotMap: MutableMap<Int, SafeItemStack> = mutableMapOf()
     private var lastClickedSlot = -1
-    private var currentFoundData = mapOf<FoundType, List<FoundData>>()
+    private var currentFoundData = emptyMap<FoundType, List<FoundData>>()
 
     // True from the second consecutive "Remaining Clicks: 0" reading onward, skipping the
     // round-end reveal of leftover cards while still processing the genuine final click.
@@ -84,7 +83,8 @@ object ExperimentationSuperpairApi {
     val foundData: Map<FoundType, List<FoundData>> get() = currentFoundData
     fun found(type: FoundType): List<FoundData> = currentFoundData[type].orEmpty()
 
-    val uncoveredItemStacks: Map<Int, SafeItemStack> get() = superpairsSlotMap
+    val uncoveredItemStacks: Map<Int, SafeItemStack>
+        field: MutableMap<Int, SafeItemStack> = mutableMapOf()
 
     @HandleEvent
     fun onInventoryClose() = reset()
@@ -93,7 +93,7 @@ object ExperimentationSuperpairApi {
     fun onTableTaskStarted(event: TableTaskStartedEvent) = reset()
 
     private fun reset() {
-        superpairsSlotMap.clear()
+        uncoveredItemStacks.clear()
         currentFoundData = emptyMap()
         lastClickedSlot = -1
         frozen = false
@@ -130,7 +130,7 @@ object ExperimentationSuperpairApi {
             if (stack.isHiddenCard()) hiddenSlots.add(slot)
             else {
                 revealed[slot] = stack
-                superpairsSlotMap[slot] = stack
+                uncoveredItemStacks[slot] = stack
             }
         }
 
@@ -148,7 +148,7 @@ object ExperimentationSuperpairApi {
 
         // Face-down cards remembered from earlier reveals: full pairs are known matches,
         // leftovers are cards seen once whose partner is still unknown
-        val rememberedHidden = hiddenSlots.mapNotNull { slot -> superpairsSlotMap[slot]?.toSuperpairItem(slot) }
+        val rememberedHidden = hiddenSlots.mapNotNull { slot -> uncoveredItemStacks[slot]?.toSuperpairItem(slot) }
         val matches = mutableListOf<FoundData>()
         val normals = mutableListOf<FoundData>()
         for (group in rememberedHidden.groupBy { it.reward to it.damage }.values) {

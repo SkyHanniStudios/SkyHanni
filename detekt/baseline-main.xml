@@ -271,12 +271,6 @@
     <ID>PrivateEventListener:BlobbercystsHighlight.kt:BlobbercystsHighlight$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:BlockData.kt:BlockData$@HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true) fun onBlockReceivePacket</ID>
     <ID>PrivateEventListener:BlockNotSpawnable.kt:BlockNotSpawnable$@HandleEvent fun onSlotClick</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onGuiContainerPreDraw</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onInventoryClose</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onTick</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:BlockStrengthGuide.kt:BlockStrengthGuide$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:BloodTimer.kt:BloodTimer$@HandleEvent fun onChatReceived</ID>
     <ID>PrivateEventListener:BonusPestChanceDisplay.kt:BonusPestChanceDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:BonusPestChanceDisplay.kt:BonusPestChanceDisplay$@HandleEvent fun onWorldChange</ID>
@@ -401,7 +395,6 @@
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:ChangelogViewer.kt:ChangelogViewer$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:ChatClickActionManager.kt:ChatClickActionManager$@HandleEvent fun onCommandRegistration</ID>
@@ -973,7 +966,6 @@
     <ID>PrivateEventListener:ForagingTracker.kt:ForagingTracker$@HandleEvent fun onItemAdd</ID>
     <ID>PrivateEventListener:ForagingTracker.kt:ForagingTracker$@HandleEvent fun onItemInHandChange</ID>
     <ID>PrivateEventListener:ForagingTracker.kt:ForagingTracker$@HandleEvent fun onRepoReload</ID>
-    <ID>PrivateEventListener:ForagingTracker.kt:ForagingTracker$@HandleEvent fun onSackChange</ID>
     <ID>PrivateEventListener:ForagingTracker.kt:ForagingTracker$@HandleEvent(OwnInventoryItemUpdateEvent::class) fun onOwnInventoryItemUpdate</ID>
     <ID>PrivateEventListener:ForagingTutorialQuest.kt:ForagingTutorialQuest$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:ForagingTutorialQuest.kt:ForagingTutorialQuest$@HandleEvent fun onMessageSendToServer</ID>
@@ -1058,9 +1050,6 @@
     <ID>PrivateEventListener:GardenCropSpeed.kt:GardenCropSpeed$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:GardenCropTimeCommand.kt:GardenCropTimeCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:GardenCropsInCommand.kt:GardenCropsInCommand$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onConfigLoad</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:GardenInventoryNumbers.kt:GardenInventoryNumbers$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:GardenInventoryNumbers.kt:GardenInventoryNumbers$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onRenderItemTip</ID>
     <ID>PrivateEventListener:GardenInventoryTooltipOverflow.kt:GardenInventoryTooltipOverflow$@HandleEvent fun onToolTip</ID>
@@ -1433,7 +1422,6 @@
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onSecondPassed</ID>
-    <ID>PrivateEventListener:KeyboardManager.kt:KeyboardManager$@HandleEvent fun onGuiOpen</ID>
     <ID>PrivateEventListener:KillZoneWarning.kt:KillZoneWarning$@HandleEvent(SkyHanniTickEvent::class, onlyOnIsland = IslandType.THE_RIFT) fun onTick</ID>
     <ID>PrivateEventListener:KillZoneWarning.kt:KillZoneWarning$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onChatMessage</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onChat</ID>
@@ -2513,7 +2501,6 @@
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.dungeon", "^$level$mobType(?:(?&lt;star&gt;✯)\\s)?(?:(?&lt;attribute&gt;${DungeonAttribute.toRegexLine})\\s)?(?:\\[[\\w\\d]+\\]\\s)?(?&lt;name&gt;[^ᛤ]+)(?: ᛤ)?\\s[^\\s]+$", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.summon", "^(?&lt;owner&gt;\\w+)'s (?&lt;name&gt;.*) \\d+.*", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.dungeon.woke.golem", "(?:§c§lWoke|§5§lSleeping) Golem§r", )</ID>
-    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.jerry.magma.cube", "§c(?:Cubie|Maggie|Cubert|Cübe|Cubette|Magmalene|Lucky 7|8ball|Mega Cube|Super Cube)(?: ᛤ)? §a\\d+§8\\/§a\\d+§c${SkyblockStat.HEALTH.hypixelIcon}", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.petcare", "^\\[\\w+ (?&lt;level&gt;\\d+)\\] (?&lt;name&gt;.*)", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern("displaynpc.name", "[a-z0-9]{10}")</ID>
     <ID>RepoPatternRegexTestMissing:NewYearCakeReminder.kt:NewYearCakeReminder$by RepoPattern.pattern( "event.winter.newyearcake.reminder.sidebar", "§dNew Year Event!§f (?&lt;time&gt;.*)", )</ID>

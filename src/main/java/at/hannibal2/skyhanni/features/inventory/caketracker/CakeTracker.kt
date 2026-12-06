@@ -17,10 +17,10 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils.getUpperItems
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
-import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -42,10 +42,6 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.world.inventory.ChestMenu
-import org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN
-import org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT
-import org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT
-import org.lwjgl.glfw.GLFW.GLFW_KEY_UP
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -121,10 +117,10 @@ object CakeTracker {
     private var inCakeInventory = false
     private var timeOpenedCakeInventory = SimpleTimeMark.farPast()
     private var inAuctionHouse = false
-    private var slotHighlightCache = mapOf<Int, ChromaColour>()
+    private var slotHighlightCache = emptyMap<Int, ChromaColour>()
     private var searchingForCakes = false
-    private var knownCakesInCurrentInventory = listOf<Int>()
-    private var cakeRenderables = listOf<Renderable>()
+    private var knownCakesInCurrentInventory = emptyList<Int>()
+    private var cakeRenderables = emptyList<Renderable>()
     private var lastKnownCakeDataHash = 0
 
     private fun invalidateCakeCache() {
@@ -208,7 +204,7 @@ object CakeTracker {
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.enabled) return
-        knownCakesInCurrentInventory = listOf()
+        knownCakesInCurrentInventory = emptyList()
         checkCakeContainer(event)
         inAuctionHouse = checkAuctionCakes(event)
     }
@@ -249,9 +245,9 @@ object CakeTracker {
     @HandleEvent
     fun onInventoryClose() {
         inCakeInventory = false
-        knownCakesInCurrentInventory = listOf()
+        knownCakesInCurrentInventory = emptyList()
         inAuctionHouse = false
-        slotHighlightCache = mapOf()
+        slotHighlightCache = emptyMap()
         searchingForCakes = false
     }
 
@@ -283,9 +279,9 @@ object CakeTracker {
         }
     }
 
-    private fun recalculateMissingCakes() {
-        val storage = storage ?: return
-        storage.missingCakes = ((1..currentYear).toSet() - storage.ownedCakes).toMutableSet()
+    private fun recalculateMissingCakes() = storage?.let { storage ->
+        storage.missingCakes.clear()
+        storage.ownedCakes.addAll((1..currentYear).toSet() - storage.ownedCakes)
     }
 
     private fun getCakePrice(year: Int): Double {
@@ -348,11 +344,11 @@ object CakeTracker {
                     renderable,
                     tips = getPriceHoverTooltip(displayType, colorCode),
                     onAnyClick = mapOf(
-                        GLFW_KEY_LEFT to { changeSelectedSingular(-1) },
-                        GLFW_KEY_UP to { changeSelectedSingular(-1) },
-                        GLFW_KEY_RIGHT to { changeSelectedSingular(1) },
-                        GLFW_KEY_DOWN to { changeSelectedSingular(1) },
-                        LEFT_MOUSE to { HypixelCommands.auctionSearch("New Year Cake (Year $selectedSingular)") },
+                        InputKeys.KEY_LEFT to { changeSelectedSingular(-1) },
+                        InputKeys.KEY_UP to { changeSelectedSingular(-1) },
+                        InputKeys.KEY_RIGHT to { changeSelectedSingular(1) },
+                        InputKeys.KEY_DOWN to { changeSelectedSingular(1) },
+                        InputKeys.MOUSE_BUTTON_LEFT to { HypixelCommands.auctionSearch("New Year Cake (Year $selectedSingular)") },
                     ),
                 )
             }

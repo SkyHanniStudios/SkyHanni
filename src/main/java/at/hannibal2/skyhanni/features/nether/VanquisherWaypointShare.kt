@@ -16,7 +16,7 @@ import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -31,9 +31,6 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.renderBeaconBeam
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.awt.Color
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.collections.component1
-import kotlin.collections.component2
-import kotlin.collections.component3
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -122,8 +119,7 @@ object VanquisherWaypointShare {
         if (config.instantShare) {
             sendSpawn()
         } else {
-            val keyName = KeyboardManager.getKeyName(config.keybindSharing)
-            val message = "You found a Vanquisher! Click here or press $keyName to share!"
+            val message = "You found a Vanquisher! Click here or press ${config.keybindSharing.fullDisplayName} to share!"
             ChatUtils.clickableChat(message, onClick = ::sendSpawn, hover = "Click to share!", oneTimeClick = true)
         }
     }
@@ -150,7 +146,7 @@ object VanquisherWaypointShare {
     fun onKeyPressEvent(event: KeyPressEvent) {
         if (!isEnabled()) return
         if (MinecraftCompat.screen != null) return
-        if (event.keyCode == config.keybindSharing) sendSpawn()
+        if (event.key == config.keybindSharing) sendSpawn()
     }
 
     @HandleEvent
