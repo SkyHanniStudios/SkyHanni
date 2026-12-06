@@ -28,8 +28,11 @@ class VisualWordScreen : SkyHanniChromeScreen() {
     var currentlyEditing = false
     var currentIndex = -1
     var activeInput: TextInput? = null
-    var modifiedWords: MutableList<VisualWord> = ModifyVisualWords.userModifiedWords
-        .map { it.toVisualWord() }.toMutableList()
+    val modifiedWords: MutableList<VisualWord> by lazy {
+        ModifyVisualWords.userModifiedWords.map {
+            it.toVisualWord()
+        }.toMutableList()
+    }
 
     override fun buildContent(): Renderable = VisualWordGui.buildDisplay(this)
 
@@ -133,8 +136,10 @@ class VisualWordScreen : SkyHanniChromeScreen() {
     }
 
     fun saveChanges() {
-        ModifyVisualWords.userModifiedWords = modifiedWords
-            .map { VisualWordText.fromVisualWord(it) }.toMutableList()
+        ModifyVisualWords.userModifiedWords.let { storage ->
+            storage.clear()
+            modifiedWords.map(VisualWordText::fromVisualWord).let(storage::addAll)
+        }
         ModifyVisualWords.update()
         SkyHanniMod.configManager.saveConfig(ConfigFileType.VISUAL_WORDS, "Updated visual words")
     }
