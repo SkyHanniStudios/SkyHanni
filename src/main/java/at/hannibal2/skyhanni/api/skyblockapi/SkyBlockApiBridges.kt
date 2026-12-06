@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import net.hypixel.data.region.Environment
+import net.minecraft.util.FormattedCharSequence.forward
 import tech.thatgravyboat.skyblockapi.api.SkyBlockAPI
 import tech.thatgravyboat.skyblockapi.api.events.base.SkyBlockEvent
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.HypixelJoinEvent
@@ -20,14 +21,29 @@ class SkyBlockApiEventBridge<Theirs : SkyBlockEvent> @PublishedApi internal cons
     private val domain: DataDomain,
     private val translate: (Theirs) -> SkyHanniEvent,
 ) {
+    @SkyHanniModule
     companion object {
+        private val bridges = listOf(
+            SkyBlockApiEventBridge<HypixelJoinEvent>(DataDomain.HYPIXEL_PACKETS) {
+                HypixelApiJoinEvent(it.environment != Environment.PRODUCTION)
+            },
+            SkyBlockApiEventBridge<ServerChangeEvent>(DataDomain.HYPIXEL_PACKETS) {
+                HypixelApiServerChangeEvent(it.name, it.type, it.lobby, it.mode, it.map)
+            },
+        )
+
+        @HandleEvent
+        private fun onPreInitFinished() {
+            bridges.forEach {
+                SkyBlockAPI.eventBus.register(it.type, callback = it::forward)
+            }
+        }
+
         inline operator fun <reified Theirs : SkyBlockEvent> invoke(
             domain: DataDomain,
             noinline translate: (Theirs) -> SkyHanniEvent,
         ) = SkyBlockApiEventBridge(Theirs::class.java, domain, translate)
     }
-
-    fun register() = SkyBlockAPI.eventBus.register(type, callback = ::forward)
 
     private fun forward(event: Theirs) = runCatching {
         if (!DataSources.isActive(domain, DataSource.SKYBLOCK_API)) return@runCatching null
@@ -38,23 +54,5 @@ class SkyBlockApiEventBridge<Theirs : SkyBlockEvent> @PublishedApi internal cons
             "event" to type.name,
             "domain" to domain,
         )
-    }
-}
-
-@SkyHanniModule
-object SkyBlockApiBridges {
-
-    private val bridges = listOf(
-        SkyBlockApiEventBridge<HypixelJoinEvent>(DataDomain.HYPIXEL_PACKETS) {
-            HypixelApiJoinEvent(it.environment != Environment.PRODUCTION)
-        },
-        SkyBlockApiEventBridge<ServerChangeEvent>(DataDomain.HYPIXEL_PACKETS) {
-            HypixelApiServerChangeEvent(it.name, it.type, it.lobby, it.mode, it.map)
-        },
-    )
-
-    @HandleEvent
-    private fun onPreInitFinished() {
-        bridges.forEach { it.register() }
     }
 }
