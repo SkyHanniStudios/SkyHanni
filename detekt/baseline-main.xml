@@ -9,10 +9,6 @@
     <ID>ArrayPrimitive:LorenzVec.kt:LorenzVec$Array&lt;Float&gt;</ID>
     <ID>ArrayPrimitive:LorenzVec.kt:LorenzVec$arrayOf(x, y, z)</ID>
     <ID>ArrayPrimitive:LorenzVec.kt:LorenzVec$arrayOf(x.toFloat(), y.toFloat(), z.toFloat())</ID>
-    <ID>BackingPropertyNaming:DiscordIPC.kt:DiscordIPC$@Volatile private var _connected = false</ID>
-    <ID>BackingPropertyNaming:HolographicEntities.kt:HolographicEntities$private var _internalEntityHoloBases: Map&lt;KClass&lt;out LivingEntity&gt;, HolographicBase&lt;out LivingEntity&gt;&gt;? = null</ID>
-    <ID>BackingPropertyNaming:LazyVar.kt:LazyVar$private var _value: T? = null</ID>
-    <ID>BackingPropertyNaming:UpdateManager.kt:UpdateManager$private var _activePromise: CompletableFuture&lt;*&gt;? = null</ID>
     <ID>ChainWrapping:Renderable.kt:Renderable.Companion$||</ID>
     <ID>ComplexCondition:TextCompat.kt:chatStyle.isNotEmpty() &amp;&amp; (leadingWhite || (wasFormatted &amp;&amp; (sb.length != 2 || sb[0] != '§' || sb[1] != 'r')) || chatStyle != "§f")</ID>
     <ID>CyclomaticComplexMethod:BetterContainers.kt:BetterContainers$private fun processChestIndices</ID>
@@ -23,9 +19,6 @@
     <ID>CyclomaticComplexMethod:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$private fun getStackTip: String?</ID>
     <ID>CyclomaticComplexMethod:OrderedTextUtils.kt:OrderedTextUtils$fun requiredStyleChangeString: String</ID>
     <ID>CyclomaticComplexMethod:PacketTest.kt:PacketTest$private fun Packet&lt;*&gt;.print</ID>
-    <ID>EnumWrapping:DungeonLividFinder.kt:DungeonLividFinder$LividColorHighlight</ID>
-    <ID>EnumWrapping:EliteItemResourceJson.kt:EliteRequirementType</ID>
-    <ID>EnumWrapping:SessionUptime.kt:NormalSession</ID>
     <ID>ImplicitDefaultLocale:BloodTimer.kt:BloodTimer$"%.2f".format(it)</ID>
     <ID>ImplicitDefaultLocale:CakeTracker.kt:CakeTracker$"%.2f".format(data.ownedCakes.size * 100.0 / currentYear)</ID>
     <ID>ImplicitDefaultLocale:DanceRoomHelper.kt:DanceRoomHelper$"%s%01d:%03d".format( config.danceRoomFormatting.color.countdown.formatColor(), totalMilliseconds / 1000, totalMilliseconds % 1000, )</ID>
@@ -35,16 +28,6 @@
     <ID>ImplicitDefaultLocale:PartyChatCommands.kt:PartyChatCommands$"Current TPS: %.2f".format(tps)</ID>
     <ID>ImplicitDefaultLocale:TpsCounter.kt:TpsCounter$"%.1f".format(it)</ID>
     <ID>ImplicitDefaultLocale:TpsCounter.kt:TpsCounter$"%s%.1f".format(getColor(currentTps), currentTps)</ID>
-    <ID>Kdoc:BitsApi.kt:BitsApi$/** * We can't increase [BitsApi.bits] here since that difference is alr accounted for, * if we do, it will be counted twice */</ID>
-    <ID>Kdoc:BossType.kt:BossType$/** * TODO dungeon mini bosses * shadow assassin * lost adventurer * frozen adventurer * king midas * in blood room: bonzo, scarf, ?? * f7 blood room giants * */</ID>
-    <ID>Kdoc:ComponentMatcherUtils.kt:/** * @author Linnea Gräf */</ID>
-    <ID>Kdoc:CorpseLoot.kt:CorpseLoot$/** * TODO fix the bug that readItemAmount produces two different outputs: * §r§fEnchanted Book -&gt; §fEnchanted * §fEnchanted Book §r§8x -&gt; §fEnchanted Book * * also maybe this is no bug, as enchanted book is no real item? */</ID>
-    <ID>Kdoc:CustomScoreboard.kt:/** * TODO LIST * - countdown events like fishing festival + fiesta when its not on tablist * - choose the amount of decimal places in shorten nums * - heavily optimize elements and events by only updating them when absolutely needed */</ID>
-    <ID>Kdoc:ForagingTracker.kt:ForagingTracker$/** * this is a failsafe in the event of runes lacking sufficient NEU repo data to automagically * fetch their correct internal names, and thus translating their in-game names into internal * names literally */</ID>
-    <ID>Kdoc:FossilExcavatorApi.kt:FossilExcavatorApi$/** * TODO fix the bug that readItemAmount produces two different outputs: * §r§fEnchanted Book -&gt; §fEnchanted * §fEnchanted Book §r§8x -&gt; §fEnchanted Book * * also maybe this is no bug, as enchanted book is no real item? */</ID>
-    <ID>Kdoc:Renderable.kt:Renderable.Companion$/** Bottom Layer must be bigger then the top layer */</ID>
-    <ID>Kdoc:RepoPatternGui.kt:RepoPatternGui.Companion$/** * Open the [RepoPatternGui] */</ID>
-    <ID>Kdoc:TimeUtils.kt:TimeUtils$/** * We replace the line here, because the user might want color month names */</ID>
     <ID>LargeClass:LoadedModules.kt:LoadedModules</ID>
     <ID>LargeClass:ScoreboardPattern.kt:ScoreboardPattern</ID>
     <ID>LongMethod:ComponentUtils.kt:ComponentUtils$private fun convertMinecraftIdToModern2: String</ID>
@@ -90,10 +73,6 @@
     <ID>MemberNameEqualsClassName:FirstMinionTier.kt:FirstMinionTier$fun firstMinionTier</ID>
     <ID>MemberNameEqualsClassName:LastServers.kt:LastServers$private val lastServers = mutableMapOf&lt;String, SimpleTimeMark&gt;()</ID>
     <ID>MemberNameEqualsClassName:TestBingo.kt:TestBingo$var testBingo = false</ID>
-    <ID>MultilineLoop:BetterContainers.kt:BetterContainers$for (x in 0 until w) { val p = mask.getRGB(x, y) val a = p ushr 24 and 0xFF if (a &lt; 10) continue out.setRGB(x, y, (a shl 24) or (colour and 0xFFFFFF)) }</ID>
-    <ID>MultilineLoop:JsonUtils.kt:it.add(entry.key, entry.value.shDeepCopy())</ID>
-    <ID>MultilineLoop:SkyblockStat.kt:SkyblockStat.Companion$for (entry in entries) { val matchResult = pattern(entry).matchMatcher(line) { groupOrNull("value")?.replace("[,%]".toRegex(), "")?.toDouble() } ?: continue entry.lastKnownValue = matchResult entry.lastSource = type entry.lastAssignment = SimpleTimeMark.now() break // Exit the inner loop once a match is found }</ID>
-    <ID>MultilineLoop:TabWidget.kt:TabWidget.Companion$when { PLAYER_LIST.pattern.matches(header) -&gt; if (playerListFound) removeIndexes.add(index - removeIndexes.size) else playerListFound = true INFO.pattern.matches(header) -&gt; if (infoFound) removeIndexes.add(index - removeIndexes.size) else infoFound = true }</ID>
     <ID>NoNameShadowing:ChatManager.kt:ChatManager$reason</ID>
     <ID>NoNameShadowing:CommandUtils.kt:CommandUtils$start</ID>
     <ID>NoNameShadowing:FarmingWeightData.kt:FarmingWeightData$type</ID>
@@ -106,10 +85,6 @@
     <ID>NoNameShadowing:Renderable.kt:Renderable.Companion.&lt;no name provided&gt;$verticalAlign</ID>
     <ID>NoNameShadowing:Renderable.kt:Renderable.Companion.&lt;no name provided&gt;$width</ID>
     <ID>NoNameShadowing:ReplaceRomanNumerals.kt:ReplaceRomanNumerals${ it.isValidRomanNumeral() &amp;&amp; it.removeFormatting().romanToDecimal() != 2000 }</ID>
-    <ID>NoUnusedImports:CarnivalShopHelper.kt:at.hannibal2.skyhanni.features.inventory.CarnivalShopHelper.kt</ID>
-    <ID>NoUnusedImports:CraftMaterialCollector.kt:at.hannibal2.skyhanni.features.inventory.bazaar.CraftMaterialCollector.kt</ID>
-    <ID>NoUnusedImports:ExcavatorTooltipHider.kt:at.hannibal2.skyhanni.features.mining.fossilexcavator.ExcavatorTooltipHider.kt</ID>
-    <ID>NoUnusedImports:GuiIngameHook.kt:at.hannibal2.skyhanni.mixins.hooks.GuiIngameHook.kt</ID>
     <ID>PrivateEventListener:AcceptLastPartyInvite.kt:AcceptLastPartyInvite$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:AcceptLastPartyInvite.kt:AcceptLastPartyInvite$@HandleEvent fun onMessageSendToServer</ID>
     <ID>PrivateEventListener:AccessoryBagApi.kt:AccessoryBagApi$@HandleEvent(onlyOnSkyblock = true) fun onInventoryUpdated</ID>
@@ -1341,7 +1316,6 @@
     <ID>PrivateEventListener:InvisibugHighlighter.kt:InvisibugHighlighter$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onRenderWorld</ID>
     <ID>PrivateEventListener:InvisibugHighlighter.kt:InvisibugHighlighter$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onTick</ID>
     <ID>PrivateEventListener:InvisibugHighlighter.kt:InvisibugHighlighter$@HandleEvent(onlyOnIsland = IslandType.GALATEA, receiveCancelled = true) fun onParticle</ID>
-    <ID>PrivateEventListener:IrisCompat.kt:IrisCompat$@HandleEvent fun onInitFinished</ID>
     <ID>PrivateEventListener:IsFishingDetection.kt:IsFishingDetection$@HandleEvent fun onBobber</ID>
     <ID>PrivateEventListener:IsFishingDetection.kt:IsFishingDetection$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:IsGiftingDetection.kt:IsGiftingDetection$@HandleEvent fun onIslandChange</ID>
@@ -1698,7 +1672,6 @@
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onGlaciteMineshaftDetectEvent</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onIslandChange</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onRenderWorld</ID>
-    <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent(HypixelJoinEvent::class) fun onHypixelJoin</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
     <ID>PrivateEventListener:OtherPlayersSlayerApi.kt:OtherPlayersSlayerApi$@HandleEvent fun onMobDespawn</ID>
     <ID>PrivateEventListener:OutsideSBFeature.kt:OutsideSBFeature.Companion$@HandleEvent fun onConfigLoad</ID>
@@ -2076,7 +2049,6 @@
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent(priority = HandleEvent.HIGHEST) fun onTick</ID>
-    <ID>PrivateEventListener:SkyHanniConfigSearchResetCommand.kt:SkyHanniConfigSearchResetCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:SkyHanniTracker.kt:SkyHanniTracker.Companion$@HandleEvent fun onTick</ID>
@@ -2235,8 +2207,6 @@
     <ID>PrivateEventListener:TestCopyRngMeterValues.kt:TestCopyRngMeterValues$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:TestCopyRngMeterValues.kt:TestCopyRngMeterValues$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:TestShowSlotNumber.kt:TestShowSlotNumber$@HandleEvent fun onRenderItemTip</ID>
-    <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onChar</ID>
-    <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onWorldChange</ID>
@@ -2346,8 +2316,6 @@
     <ID>PrivateEventListener:UniqueGiftingOpportunitiesFeatures.kt:UniqueGiftingOpportunitiesFeatures$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:UniqueGiftingOpportunitiesFeatures.kt:UniqueGiftingOpportunitiesFeatures$@HandleEvent(onlyOnSkyblock = true) fun onEntityChangeName</ID>
     <ID>PrivateEventListener:UniqueGiftingOpportunitiesFeatures.kt:UniqueGiftingOpportunitiesFeatures$@HandleEvent(onlyOnSkyblock = true) fun onEntityJoinWorld</ID>
-    <ID>PrivateEventListener:UpdateKeybinds.kt:UpdateKeybinds$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:UpdateKeybinds.kt:UpdateKeybinds$@HandleEvent(priority = HandleEvent.HIGH) fun onTick</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onSecondPassed</ID>
@@ -2439,26 +2407,6 @@
     <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent(onlyOnSkyblock = true) fun onItemInHandChange</ID>
     <ID>PrivateEventListener:Year400Features.kt:Year400Features$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:ZorroCapeContestProtection.kt:ZorroCapeContestProtection$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onSlotClick</ID>
-    <ID>PropertyName:FishingApi.kt:FishingApi$const val babySlugName = "Baby Magma Slug"</ID>
-    <ID>PropertyName:FrozenTreasureHighlighter.kt:FrozenTreasureHighlighter$private const val yOffset = 2</ID>
-    <ID>PropertyName:HideExCoopMembers.kt:HideExCoopMembers$private const val usage = "§c/shedithiddencoopmembers &lt;add|remove&gt; &lt;name&gt;"</ID>
-    <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var BOBBERS_DISTANCE = 30.0</ID>
-    <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var BOBBERS_LIMIT = 5</ID>
-    <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var BOBBIN_MULT = 0.2</ID>
-    <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var LEGION_DISTANCE = 30.0</ID>
-    <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var LEGION_LIMIT = 20</ID>
-    <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var LEGION_MULT = 0.07</ID>
-    <ID>PropertyName:PestTrapApi.kt:PestTrapApi$var MAX_TRAPS = 3 private set</ID>
-    <ID>PropertyName:QuiverApi.kt:QuiverApi$private var FLINT_ARROW_TYPE: ArrowType? = null</ID>
-    <ID>PropertyName:QuiverApi.kt:QuiverApi$var NONE_ARROW_TYPE: ArrowType? = null</ID>
-    <ID>PropertyName:ShiftClickBrewing.kt:ShiftClickBrewing$private const val closeButtonIndex = 49</ID>
-    <ID>PropertyName:SpringBootsHelper.kt:SpringBootsHelper$private const val endSound = "entity.generic.eat"</ID>
-    <ID>PropertyName:SpringBootsHelper.kt:SpringBootsHelper$private const val startSound = "entity.firework_rocket.launch"</ID>
-    <ID>PropertyName:SpringBootsHelper.kt:SpringBootsHelper$private const val streakSound = "block.note_block.pling"</ID>
-    <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val legacyAABB = "net.minecraft.util.AxisAlignedBB"</ID>
-    <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val legacyBlockPos = "net.minecraft.util.BlockPos"</ID>
-    <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val modernAABB = "net.minecraft.util.math.Box"</ID>
-    <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val modernBlockPos = "net.minecraft.util.math.BlockPos"</ID>
     <ID>RepoPatternRegexTestMissing:AshfangFreezeCooldown.kt:AshfangFreezeCooldown$by RepoPattern.pattern( "ashfang.freeze.cryogenic", "§cAshfang Follower's Cryogenic Blast hit you for .* damage!", )</ID>
     <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$by patternGroup.pattern( "goalcomplete", "§6§lBINGO GOAL COMPLETE! §r§e(?&lt;name&gt;.*)" )</ID>
     <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$by patternGroup.pattern( "hiddengoal", ".*§7§eThe next hint will unlock in (?&lt;time&gt;.*)" )</ID>
@@ -2501,6 +2449,7 @@
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.dungeon", "^$level$mobType(?:(?&lt;star&gt;✯)\\s)?(?:(?&lt;attribute&gt;${DungeonAttribute.toRegexLine})\\s)?(?:\\[[\\w\\d]+\\]\\s)?(?&lt;name&gt;[^ᛤ]+)(?: ᛤ)?\\s[^\\s]+$", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.summon", "^(?&lt;owner&gt;\\w+)'s (?&lt;name&gt;.*) \\d+.*", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.dungeon.woke.golem", "(?:§c§lWoke|§5§lSleeping) Golem§r", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.jerry.magma.cube", "§c(?:Cubie|Maggie|Cubert|Cübe|Cubette|Magmalene|Lucky 7|8ball|Mega Cube|Super Cube)(?: ᛤ)? §a\\d+§8\\/§a\\d+§c${SkyblockStat.HEALTH.hypixelIcon}", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.petcare", "^\\[\\w+ (?&lt;level&gt;\\d+)\\] (?&lt;name&gt;.*)", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern("displaynpc.name", "[a-z0-9]{10}")</ID>
     <ID>RepoPatternRegexTestMissing:NewYearCakeReminder.kt:NewYearCakeReminder$by RepoPattern.pattern( "event.winter.newyearcake.reminder.sidebar", "§dNew Year Event!§f (?&lt;time&gt;.*)", )</ID>
@@ -2547,17 +2496,7 @@
     <ID>ReturnCount:PowderMiningChatFilter.kt:PowderMiningChatFilter$@Suppress("CyclomaticComplexMethod") fun block: String?</ID>
     <ID>ReturnCount:PurseApi.kt:PurseApi$private fun getCause: PurseChangeCause</ID>
     <ID>ReturnCount:QuestLoader.kt:QuestLoader$private fun addQuest: Quest</ID>
-    <ID>SpacingAroundParens:ChestValue.kt:ChestValue$)</ID>
-    <ID>SpacingAroundParens:IsFishingDetection.kt:IsFishingDetection$)</ID>
     <ID>SpreadOperator:TextHelper.kt:TextHelper$(*component.toTypedArray(), separator = separator)</ID>
-    <ID>StatementWrapping:ItemTrackerData.kt:ItemTrackerData${ removalRunner(internalName) }</ID>
-    <ID>StatementWrapping:ItemTrackerData.kt:ItemTrackerData${ timesGained++ }</ID>
-    <ID>StatementWrapping:KuudraTier.kt:KuudraTier${ this.intDisplayItem = displayItem }</ID>
-    <ID>StatementWrapping:KuudraTier.kt:KuudraTier${ this.intLocation = location }</ID>
-    <ID>StatementWrapping:KuudraTier.kt:KuudraTier${ this.intTierNumber = tierNumber }</ID>
-    <ID>StatementWrapping:PetData.kt:PetData${ specifiedRarity.oneAbove() ?: specifiedRarity }</ID>
-    <ID>StatementWrapping:SkyHanniRealtimeItemSlot.kt:SkyHanniRealtimeItemSlot${ allocate(slotSize) }</ID>
-    <ID>StorageVarOrVal:ChatSoundResponseConfig.kt:ChatSoundResponseConfig$@Expose @ConfigOption(name = "Sound Responses", desc = "Add animal sounds to play when certain words are said in chat.") @ConfigEditorDraggableList var soundResponses = SoundResponseTypes.entries.toMutableList()</ID>
     <ID>StorageVarOrVal:GuiConfig.kt:GuiConfig$@Expose @ConfigOption(name = "Mayor Overlay", desc = "Settings for the mayor overlay.") @Accordion var mayorOverlay = MayorOverlayConfig()</ID>
     <ID>StorageVarOrVal:SpiritLeapConfig.kt:SpiritLeapConfig$@Expose @ConfigOption( name = "Spirit Leap Colors", desc = "Configure colors for each class and dead teammates.", ) @Accordion var colorConfig = SpiritLeapColorConfig()</ID>
     <ID>StorageVarOrVal:SpiritLeapConfig.kt:SpiritLeapConfig$@Expose @ConfigOption( name = "Spirit Leap Keybinds", desc = "Set keybinds and show keybind hints for Spirit Leap." ) @Accordion var spiritLeapKeybindConfig = SpiritLeapKeybindConfig()</ID>
@@ -2573,8 +2512,6 @@
     <ID>TooManyFunctions:NumberUtil.kt:NumberUtil</ID>
     <ID>TooManyFunctions:RegexUtils.kt:RegexUtils</ID>
     <ID>TooManyFunctions:TextCompat.kt:at.hannibal2.skyhanni.utils.compat.TextCompat.kt</ID>
-    <ID>TypeParameterListSpacing:ApiResponse.kt:ApiResponse$&lt;T&gt;</ID>
-    <ID>TypeParameterListSpacing:TitleManager.kt:TitleManager$&lt;reified E : Enum&lt;E&gt;&gt;</ID>
     <ID>UnnecessaryFilter:ExperimentationTableApi.kt:ExperimentationTableApi.ExperimentationTier$filter { (it % 9) !in when (sideSpace) { 1 -&gt; listOf(0, 8) 2 -&gt; listOf(0, 1, 7, 8) else -&gt; emptyList() } }</ID>
     <ID>UnsafeCallOnNullableType:CollectionUtils.kt:CollectionUtils$this.merge(key, number, Double::plus)!!</ID>
     <ID>UnsafeCallOnNullableType:CollectionUtils.kt:CollectionUtils$this.merge(key, number, Float::plus)!!</ID>
@@ -2623,7 +2560,5 @@
     <ID>VarCouldBeVal:RepoPatternGui.kt:RepoPatternGui$private var searchCache = ObservableList(mutableListOf&lt;RepoPatternInfo&gt;())</ID>
     <ID>VarCouldBeVal:RepoPatternManager.kt:RepoPatternManager$/** * Map containing all keys and their repo patterns. Used for filling in new regexes after an update, and for * checking duplicate registrations. */ private var usedKeys: NavigableMap&lt;String, CommonPatternInfo&lt;*, *&gt;&gt; = TreeMap()</ID>
     <ID>VarCouldBeVal:SkyHanniItemTracker.kt:SkyHanniItemTracker$private var scrollValue = ScrollValue()</ID>
-    <ID>Wrapping:Calculator.kt:Calculator$(</ID>
-    <ID>Wrapping:Enchant.kt:Enchant$(</ID>
   </CurrentIssues>
 </SmellBaseline>
