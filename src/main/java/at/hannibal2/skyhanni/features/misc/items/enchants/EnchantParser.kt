@@ -30,10 +30,13 @@ import at.hannibal2.skyhanni.utils.compat.value
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.mojang.blaze3d.systems.RenderSystem
+import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.contents.PlainTextContents
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import java.util.TreeSet
 
 /**
@@ -91,7 +94,7 @@ object EnchantParser {
     // Used to determine how many enchants are used on each line
     // for this particular item, since consistency is not Hypixel's strong point
     private var maxEnchantsPerLine = 0
-    private var loreLines: MutableList<Component> = mutableListOf()
+    private val loreLines: MutableList<Component> = mutableListOf()
     private var orderedEnchants: TreeSet<FormattedEnchant> = TreeSet()
 
     private val loreCache: EnchantCache = EnchantCache()
@@ -165,7 +168,7 @@ object EnchantParser {
 
         // Since we don't get given an item stack from /show, we pass an empty enchants map and
         // use all enchants from the Enchants class instead
-        parseEnchants(lore, mapOf(), event.get().value())
+        parseEnchants(lore, emptyMap(), event.get().value())
     }
 
     private fun warnAaronMaxEnchant() {
@@ -178,7 +181,7 @@ object EnchantParser {
                     "SkyHanni's enchant parsing breaks with Aaron's Mod's 'Rainbow Max Enchants'",
                     config::colorParsing,
                     "turn off Aaron's Mod's Rainbow Max Enchants",
-                    { removeAaronMaxEnchant() }
+                    { removeAaronMaxEnchant() },
                 )
             }
             if (config.hideEnchantDescriptions.get()) {
@@ -186,7 +189,7 @@ object EnchantParser {
                     "SkyHanni's hide enchant descriptions breaks with Aaron's Mod's 'Rainbow Max Enchants'",
                     config::hideEnchantDescriptions,
                     "turn off Aaron's Mod's Rainbow Max Enchants",
-                    { removeAaronMaxEnchant() }
+                    { removeAaronMaxEnchant() },
                 )
             }
         }
@@ -231,7 +234,7 @@ object EnchantParser {
 
         stackingEnchants.clear()
         shouldBeSingleColumn = false
-        loreLines = mutableListOf()
+        loreLines.clear()
         orderedEnchants = TreeSet()
         maxEnchantsPerLine = 0
 
@@ -430,7 +433,7 @@ object EnchantParser {
             val notLastEnchantOnLine = (i % maxEnchantsPerLine != maxEnchantsPerLine - 1 && orderedEnchant != lastElement)
 
             component = component.append(
-                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent)
+                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent),
             )
 
             if (notLastEnchantOnLine) {
@@ -458,7 +461,7 @@ object EnchantParser {
             val notLastEnchantOnLine = (i % 3 != 2 && orderedEnchant != lastElement)
 
             component = component.append(
-                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent)
+                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent),
             )
 
             if (itemIsBook() && maxEnchantsPerLine == 1) {
@@ -515,5 +518,14 @@ object EnchantParser {
 
     fun openConfigLink() {
         SkyHanniMod.feature.gui.chroma::enabled.jumpToEditor()
+    }
+
+    fun blockVanillaEnchants(ci: CallbackInfo, componentType: DataComponentType<*>) {
+        if (SkyBlockUtils.inSkyBlock &&
+            config.hideVanillaEnchants.get() &&
+            componentType === DataComponents.ENCHANTMENTS
+        ) {
+            ci.cancel()
+        }
     }
 }

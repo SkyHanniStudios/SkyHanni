@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 object LivingCaveDefenseBlocks {
 
     private val config get() = RiftApi.config.area.livingCave.defenseBlock
-    private var movingBlocks = mapOf<DefenseBlock, SimpleTimeMark>()
+    private var movingBlocks = emptyMap<DefenseBlock, SimpleTimeMark>()
     private var staticBlocks = emptyList<DefenseBlock>()
 
     class DefenseBlock(val entity: RemotePlayer, val location: LorenzVec, var hidden: Boolean = false)

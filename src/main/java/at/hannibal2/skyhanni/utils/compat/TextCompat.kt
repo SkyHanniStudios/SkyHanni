@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.chat.GuiMessageSource
@@ -256,10 +255,6 @@ fun Style.setHoverShowText(text: String): Style {
     return this.withHoverEvent(HoverEvent.ShowText(text.asComponent()))
 }
 
-fun Style.setHoverShowText(text: Component): Style {
-    return this.withHoverEvent(HoverEvent.ShowText(text))
-}
-
 fun addChatMessageToChat(message: Component, bypassSelfMessages: Boolean = false) {
     if (!bypassSelfMessages) message.skyhanniCreated = true
     DelayedRun.runOrNextTick {
@@ -321,13 +316,6 @@ fun HoverEvent.value(): Component = when (action()) {
     HoverEvent.Action.SHOW_TEXT -> (this as HoverEvent.ShowText).value
     HoverEvent.Action.SHOW_ITEM -> (this as HoverEvent.ShowItem).item.create().hoverName
     HoverEvent.Action.SHOW_ENTITY -> (this as HoverEvent.ShowEntity).entity.name.getOrNull() ?: Component.empty()
-}
-
-fun createHoverEvent(action: HoverEvent.Action?, component: MutableComponent): HoverEvent? = when (action) {
-    null -> null
-    HoverEvent.Action.SHOW_TEXT -> HoverEvent.ShowText(component)
-    // I really don't think anyone is using the other 2 lol
-    else -> throw NotImplementedError("Action ${action.name} is not implemented")
 }
 
 fun Component.changeColor(color: LorenzColor): Component {
