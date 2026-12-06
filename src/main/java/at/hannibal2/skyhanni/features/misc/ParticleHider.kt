@@ -57,7 +57,7 @@ object ParticleHider {
     }
 
     @HandleEvent(OwnInventoryArmorUpdateEvent::class)
-    fun onArmorUpdate(event: OwnInventoryArmorUpdateEvent) {
+    private fun onArmorUpdate(event: OwnInventoryArmorUpdateEvent) {
         val dye = event.itemStack.getArmorDye()?.asString() ?: return
         if (dye in OBTRUSIVE_DYES_AND_PARTICLES.keys) {
             wornDyes[event.slot] = dye
