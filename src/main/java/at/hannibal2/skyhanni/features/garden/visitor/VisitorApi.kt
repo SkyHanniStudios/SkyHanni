@@ -72,13 +72,8 @@ object VisitorApi {
         logger.log("Visitor status change for '${visitor.visitorName}': $old -> $newStatus ($reason)")
 
         when (newStatus) {
-            VisitorStatus.ACCEPTED -> {
-                VisitorAcceptedEvent(visitor).post()
-            }
-
-            VisitorStatus.REFUSED -> {
-                VisitorRefusedEvent(visitor).post()
-            }
+            ACCEPTED -> VisitorAcceptedEvent(visitor).post()
+            REFUSED -> VisitorRefusedEvent(visitor).post()
 
             else -> {}
         }

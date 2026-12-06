@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.inventory.plots
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.PlotMenuHighlightingConfig.PlotStatusType
-import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlot
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
@@ -18,7 +17,7 @@ object GardenPlotMenuHighlighting {
     private val highlightedPlots = mutableMapOf<GardenPlot, PlotStatusType>()
 
     @HandleEvent
-    fun onInventoryUpdated() {
+    private fun onInventoryUpdated() {
         if (!isEnabled()) return
 
         for (slot in InventoryUtils.getItemsInOpenChest()) {
@@ -31,7 +30,7 @@ object GardenPlotMenuHighlighting {
             if (plot.pests >= 1 && pestsEnabled) list.add(PlotStatusType.PESTS)
             if (plot.currentSpray != null && spraysEnabled) list.add(PlotStatusType.SPRAYS)
             if (plot.locked && locksEnabled) list.add(PlotStatusType.LOCKED)
-            if (plot == GardenPlotApi.getCurrentPlot() && currentEnabled) list.add(PlotStatusType.CURRENT)
+            if (plot.isPlayerInside() && currentEnabled) list.add(PlotStatusType.CURRENT)
             if (plot.isBeingPasted && pastesEnabled) list.add(PlotStatusType.PASTING)
 
             getLowestIndexItem(list)?.let { index ->
@@ -42,7 +41,7 @@ object GardenPlotMenuHighlighting {
     }
 
     @HandleEvent
-    fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
+    private fun onBackgroundDrawn() {
         if (!isEnabled() || highlightedPlots.isEmpty()) return
 
         for (plot in highlightedPlots) {
@@ -57,8 +56,8 @@ object GardenPlotMenuHighlighting {
 
     private fun handleStackSize(plot: GardenPlot, status: PlotStatusType): Int {
         return when (status.name) {
-            "§cPests" -> return plot.pests
-            "§eSprays" -> return plot.currentSpray?.expiry?.timeUntil()?.inWholeMinutes?.toInt() ?: 1
+            "§cPests" -> plot.pests
+            "§eSprays" -> plot.currentSpray?.expiry?.timeUntil()?.inWholeMinutes?.toInt() ?: 1
             else -> 1
         }
     }

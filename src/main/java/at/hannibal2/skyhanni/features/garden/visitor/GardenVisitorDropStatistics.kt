@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -123,18 +124,18 @@ object GardenVisitorDropStatistics {
     )
 
     @HandleEvent(VisitorAcceptedEvent::class, onlyOnIsland = IslandType.GARDEN)
-    fun onVisitorAccepted() {
+    private fun onVisitorAccepted() {
         lastAccept = SimpleTimeMark.now()
     }
 
     @HandleEvent(ProfileJoinEvent::class)
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         display = emptyList()
     }
 
     @HandleEvent
-    fun onVisitorAccept(event: VisitorAcceptEvent) {
-        if (!GardenApi.onBarnPlot) return
+    private fun onVisitorAccept(event: VisitorAcceptEvent) {
+        if (!GardenPlotApi.insideBarn()) return
         if (!ProfileStorageData.loaded) return
         val storage = GardenApi.storage?.visitorDrops ?: return
 
@@ -145,9 +146,9 @@ object GardenVisitorDropStatistics {
         }
     }
 
-    @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!GardenApi.onBarnPlot) return
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!GardenPlotApi.insideBarn()) return
         if (!ProfileStorageData.loaded) return
         if (lastAccept.passedSince() > 1.seconds) return
 
@@ -277,7 +278,7 @@ object GardenVisitorDropStatistics {
     }
 
     @HandleEvent(ConfigLoadEvent::class)
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         saveAndUpdate()
         ConditionalUtils.onToggle(
             config.enabled,
@@ -290,15 +291,15 @@ object GardenVisitorDropStatistics {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    private fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!config.enabled.get()) return
         if (GardenApi.hideExtraGuis()) return
-        if (config.onlyOnBarn.get() && !GardenApi.onBarnPlot) return
+        if (config.onlyOnBarn.get() && !GardenPlotApi.insideBarn()) return
         config.pos.renderRenderables(display, posLabel = "Visitor Stats")
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val originalPrefix = "garden.visitorDropsStatistics."
         val newPrefix = "garden.visitors.dropsStatistics."
         event.move(3, "${originalPrefix}enabled", "${newPrefix}enabled")
@@ -340,7 +341,7 @@ object GardenVisitorDropStatistics {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shresetvisitordrops") {
             description = "Resets the Visitors Drop Statistics"
             category = CommandCategory.USERS_RESET
