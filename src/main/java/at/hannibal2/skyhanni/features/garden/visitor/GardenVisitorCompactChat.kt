@@ -49,6 +49,7 @@ object GardenVisitorCompactChat {
     )
 
     /**
+     * REGEX-TEST: Copper
      * REGEX-TEST: Brass
      * REGEX-TEST: Farming XP
      * REGEX-TEST: Farming Experience
@@ -57,7 +58,7 @@ object GardenVisitorCompactChat {
      */
     private val discardRewardNamePattern by patternGroup.pattern(
         "disregardrewardname",
-        "^(?:Brass|Farming XP|Farming Experience|Garden Experience|Bits)\$",
+        "^(?:Copper|Brass|Farming XP|Farming Experience|Garden Experience|Bits)\$",
     )
 
     /**
