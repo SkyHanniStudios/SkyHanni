@@ -425,8 +425,8 @@ class MobFinder {
     private fun checkArachne(mob: Mob): EntityResult? {
         if (mob.name != "Arachne") return null
         return when (mob.levelOrTier) {
-            300 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
-            500 -> EntityResult(bossType = BossType.ARACHNE_BIG)
+            87 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
+            143 -> EntityResult(bossType = BossType.ARACHNE_BIG)
             else -> null
         }
     }
