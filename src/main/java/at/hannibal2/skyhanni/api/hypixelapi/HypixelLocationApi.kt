@@ -3,6 +3,13 @@ package at.hannibal2.skyhanni.api.hypixelapi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents.DirtyReason
+import at.hannibal2.skyhanni.api.skyblockapi.DataDomain
+import at.hannibal2.skyhanni.api.skyblockapi.DataSource
+import at.hannibal2.skyhanni.api.skyblockapi.DataSources
+import at.hannibal2.skyhanni.api.skyblockapi.LocationCapability
+import at.hannibal2.skyhanni.api.skyblockapi.LocationProvider
+import at.hannibal2.skyhanni.api.skyblockapi.ProviderSlot
+import at.hannibal2.skyhanni.api.skyblockapi.SkyBlockApiLocationProvider
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
@@ -79,6 +86,21 @@ object HypixelLocationApi {
 
     var isGuest: Boolean = false
         private set
+
+    private object OwnLocation : LocationProvider {
+        override val source = DataSource.SKYHANNI
+        override val capabilities = LocationCapability.entries.toSet()
+
+        override val onHypixel get() = inHypixel
+        override val inSkyBlock get() = inSkyblock
+        override val island get() = HypixelLocationApi.island
+        override val serverId get() = HypixelLocationApi.serverId
+        override val isGuest get() = HypixelLocationApi.isGuest
+    }
+
+    init {
+        val _ = DataSources.register(ProviderSlot(DataDomain.LOCATION, OwnLocation, SkyBlockApiLocationProvider))
+    }
 
     private val logger = SkyHanniLogger("debug/hypixel_api")
 

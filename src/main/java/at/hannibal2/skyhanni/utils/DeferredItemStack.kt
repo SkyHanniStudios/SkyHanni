@@ -44,6 +44,7 @@ internal class DeferredItemStack private constructor(
         }
         removedComponents.clear()
         isBuilt = true
+        super.applyComponents(DataComponentPatch.EMPTY)
     }
 
     override fun getComponents(): DataComponentMap {

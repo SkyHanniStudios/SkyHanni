@@ -28,7 +28,7 @@ import org.gradle.jvm.tasks.Jar as GradleJar
 
 plugins {
     idea
-    java
+    `java-library`
     alias(libs.plugins.shadow)
     id("net.fabricmc.fabric-loom")
     kotlin("jvm")
@@ -259,6 +259,14 @@ dependencies {
             isTransitive = false
         }
     }
+
+    val skyBlockApi = "tech.thatgravyboat:skyblock-api:${libs.versions.skyblockApi.get()}"
+    val skyBlockApiCapability = "tech.thatgravyboat:skyblock-api-${target.minecraftVersion.versionName}"
+    listOf("api", "include", "productionRuntimeMods", "minecraftTestClientRuntimeLibraries").forEach { configuration ->
+        configuration(skyBlockApi) {
+            capabilities { requireCapability(skyBlockApiCapability) }
+        }
+    }
 }
 
 /**
@@ -357,6 +365,7 @@ tasks.processResources {
         put("fablangkotlin", fabLangKotlinVersion)
         put("hypixelmodapi", hypixelModApiVersion)
         put("renderchest", renderChestVersion)
+        put("skyblockapi", libs.versions.skyblockApi.get())
     }
 
     props.forEach(inputs::property)

@@ -1,6 +1,13 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.skyblockapi.ClimateCapability
+import at.hannibal2.skyhanni.api.skyblockapi.ClimateProvider
+import at.hannibal2.skyhanni.api.skyblockapi.DataDomain
+import at.hannibal2.skyhanni.api.skyblockapi.DataSource
+import at.hannibal2.skyhanni.api.skyblockapi.DataSources
+import at.hannibal2.skyhanni.api.skyblockapi.ProviderSlot
+import at.hannibal2.skyhanni.api.skyblockapi.SkyBlockApiClimateProvider
 import at.hannibal2.skyhanni.data.jsonobjects.repo.MiningJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.BlockClickEvent
@@ -181,23 +188,31 @@ object MiningApi {
         "block.metal.place",
     )
 
-    var heat: Int = 0
-        private set
-    var heatDisplay: String? = null
-        private set
+    private object OwnClimate : ClimateProvider {
+        override val source = DataSource.SKYHANNI
+        override val capabilities = ClimateCapability.entries.toSet()
+
+        override var cold = 0
+        override var heat = 0
+        override var heatDisplay: String? = null
+        override var lastColdReset = SimpleTimeMark.farPast()
+    }
+
+    private val climate = DataSources.register(ProviderSlot(DataDomain.CLIMATE, OwnClimate, SkyBlockApiClimateProvider))
+
+    val heat: Int get() = climate.active.heat
+    val heatDisplay: String? get() = climate.providing(ClimateCapability.HEAT_DISPLAY).heatDisplay
     var lastHeatUpdate = SimpleTimeMark.farPast()
         private set
 
-    var cold: Int = 0
-        private set
+    val cold: Int get() = climate.active.cold
 
     var mineshaftRoomId: String? = null
         private set
 
     var lastColdUpdate = SimpleTimeMark.farPast()
         private set
-    var lastColdReset = SimpleTimeMark.farPast()
-        private set
+    val lastColdReset: SimpleTimeMark get() = climate.providing(ClimateCapability.COLD_RESET_TIME).lastColdReset
 
     private var lastOreMinedTime = SimpleTimeMark.farPast()
 
@@ -240,7 +255,7 @@ object MiningApi {
                     found = true
                     val newCold = group("cold").toInt().absoluteValue
 
-                    if (newCold != cold) {
+                    if (newCold != OwnClimate.cold) {
                         updateCold(newCold)
                     }
                 }
@@ -255,18 +270,18 @@ object MiningApi {
             heatPattern.firstMatcher(event.new) {
                 found = true
                 val newHeat = group("heat")
-                heatDisplay = group("scoreboard").takeIf { it.isNotEmpty() }
+                OwnClimate.heatDisplay = group("scoreboard").takeIf { it.isNotEmpty() }
                 if (newHeat == "IMMUNE") {
                     updateHeat(0)
-                } else if (newHeat.toInt() != heat) {
+                } else if (newHeat.toInt() != OwnClimate.heat) {
                     updateHeat(newHeat.toInt())
                 }
             }
             if (!found) {
-                if (heat != 0) {
+                if (OwnClimate.heat != 0) {
                     updateHeat(0)
                 }
-                heatDisplay = null
+                OwnClimate.heatDisplay = null
             }
         }
     }
@@ -287,7 +302,7 @@ object MiningApi {
         if (IslandTypeTag.IS_COLD.isInIsland()) {
             if (coldResetPattern.matches(event.message)) {
                 updateCold(0)
-                lastColdReset = SimpleTimeMark.now()
+                OwnClimate.lastColdReset = SimpleTimeMark.now()
                 return
             }
         }
@@ -317,7 +332,7 @@ object MiningApi {
         if (event.isSelf) {
             updateCold(0)
             updateHeat(0)
-            lastColdReset = SimpleTimeMark.now()
+            OwnClimate.lastColdReset = SimpleTimeMark.now()
             lastHeatUpdate = SimpleTimeMark.now()
         }
     }
@@ -498,8 +513,8 @@ object MiningApi {
 
     @HandleEvent
     private fun onWorldChange() {
-        if (cold != 0) updateCold(0)
-        lastColdReset = SimpleTimeMark.now()
+        if (OwnClimate.cold != 0) updateCold(0)
+        OwnClimate.lastColdReset = SimpleTimeMark.now()
         recentClickedBlocks.clear()
         surroundingMinedBlocks.clear()
         lastClickedPos = null
@@ -568,23 +583,23 @@ object MiningApi {
     }
 
     private fun resetCold() {
-        if (cold == 0) return
+        if (OwnClimate.cold == 0) return
         updateCold(0)
-        lastColdReset = SimpleTimeMark.now()
+        OwnClimate.lastColdReset = SimpleTimeMark.now()
     }
 
     private fun updateCold(newCold: Int) {
         // Hypixel sends cold data once in scoreboard even after resetting it
-        if (cold == 0 && lastColdUpdate.passedSince() < 1.seconds) return
+        if (OwnClimate.cold == 0 && lastColdUpdate.passedSince() < 1.seconds) return
         lastColdUpdate = SimpleTimeMark.now()
-        ColdUpdateEvent(newCold).post()
-        cold = newCold
+        if (climate.isActive(DataSource.SKYHANNI)) ColdUpdateEvent(newCold).post()
+        OwnClimate.cold = newCold
     }
 
     private fun updateHeat(newHeat: Int) {
-        if (heat == 0 && lastHeatUpdate.passedSince() < 1.seconds) return
+        if (OwnClimate.heat == 0 && lastHeatUpdate.passedSince() < 1.seconds) return
         lastHeatUpdate = SimpleTimeMark.now()
-        heat = newHeat
+        OwnClimate.heat = newHeat
     }
 
     private fun updateLocation() {

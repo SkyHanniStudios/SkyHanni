@@ -53,7 +53,8 @@
         "fabricloader": ">=${fabloader}",
         "hypixel-mod-api": ">=${hypixelmodapi}",
         "minecraft": "${minecraft}",
-        "render-chest": ">=${renderchest}"
+        "render-chest": ">=${renderchest}",
+        "skyblock-api": ">=${skyblockapi}"
     },
     "breaks": {
         "clientspoofer": "*",

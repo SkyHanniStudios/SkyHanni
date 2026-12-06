@@ -11,4 +11,5 @@ data class DisabledApiJson(
     @Expose @SerializedName("disabled_elite_items") val disabledEliteItems: Boolean,
     @Expose @SerializedName("disabled_elite_lbin") val disabledEliteLbin: Boolean,
     @Expose @SerializedName("disabled_counting_legacy_hoppity_locations") val disabledCountingLegacyHoppityLocations: Boolean,
+    @Expose @SerializedName("data_sources") val dataSources: Map<String, String>? = null,
 )
