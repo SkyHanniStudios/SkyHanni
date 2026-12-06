@@ -115,7 +115,7 @@ object FishingApi {
         "OBFUSCATED_FISH_2_DIAMOND",
     ).toInternalNames()
 
-    const val babySlugName = "Baby Magma Slug"
+    const val BABY_SLUG_NAME = "Baby Magma Slug"
 
     val lavaBlocks = buildList { addLavas() }
     private val waterBlocks = buildList { addWaters() }
@@ -139,8 +139,8 @@ object FishingApi {
     var hasTrophyLine = false
         private set
 
-    private var lavaRods = listOf<NeuInternalName>()
-    private var waterRods = listOf<NeuInternalName>()
+    private var lavaRods = emptyList<NeuInternalName>()
+    private var waterRods = emptyList<NeuInternalName>()
     private val TREASURE_HOOK = "TREASURE_HOOK".toInternalName()
     private val TROPHY_LINE = "TROPHY_LINE".toInternalName()
     private val HOT_BAIT = "HOT_BAIT".toInternalName()
