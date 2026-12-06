@@ -10,9 +10,9 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniPipCoordinatorRenderer
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
-import com.mojang.blaze3d.buffers.GpuBufferSlice
-import com.mojang.blaze3d.pipeline.RenderPipeline
-import com.mojang.blaze3d.systems.RenderPass
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice
+import com.mojang.renderpearl.api.commands.RenderPass
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph.GlyphInstance
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer
@@ -22,10 +22,6 @@ import net.minecraft.client.renderer.state.gui.GlyphRenderState
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
-
-//? if < 26.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource
-*///?}
 
 object GuiRendererHook {
     private val chromaUniform = SkyHanniChromaUniform()
@@ -53,7 +49,6 @@ object GuiRendererHook {
     @JvmStatic
     fun clearChromaUniforms() {
         chromaUniform.clear()
-        //? if >= 26.2
         chromaBufferSlice = null
     }
 
@@ -67,6 +62,7 @@ object GuiRendererHook {
         chromaBufferSlice?.let { renderPass.setUniform("SkyHanniChromaUniforms", it) } ?: return
     }
 
+    @JvmStatic
     fun insertChromaSetUniform(renderPass: RenderPass, pipeline: RenderPipeline) {
         if (pipeline != SkyHanniRenderPipeline.CHROMA_TEXT.invoke() &&
             pipeline != SkyHanniRenderPipeline.CHROMA_STANDARD.invoke()
@@ -97,8 +93,6 @@ object GuiRendererHook {
 
     fun preRenderAtlas(
         pictureInPictureRenderers: Map<Class<out PictureInPictureRenderState>, PictureInPictureRenderer<*>>,
-        //? if < 26.2
-        //bufferSource: MultiBufferSource.BufferSource,
         featureRenderDispatcher: FeatureRenderDispatcher,
         frameNumber: Int,
     ) {
@@ -111,8 +105,6 @@ object GuiRendererHook {
 
         SkyHanniItemRenderCoordinator.preRenderAtlas(
             states,
-            //? if < 26.2
-            //bufferSource,
             featureRenderDispatcher,
             frameNumber
         )
@@ -126,5 +118,4 @@ object GuiRendererHook {
     ) {
         SkyHanniItemRenderCoordinator.submitBlit(state, guiRenderState, frameNumber)
     }
-
 }

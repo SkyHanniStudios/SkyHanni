@@ -35,17 +35,17 @@ object PetUtils {
 
     // Late load from NEU repo
     private var petSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
-    private var basePetLeveling: List<Int> = listOf()
-    private var customPetLeveling: Map<String, NeuPetData> = mapOf()
-    private var petTypes: Map<String, String> = mapOf()
-    private var displayNameMap: Map<String, String> = mapOf()
-    private var petInternalNames: Set<NeuInternalName> = setOf()
-    private var petItemResolution: Map<String, NeuInternalName> = mapOf()
+    private var basePetLeveling: List<Int> = emptyList()
+    private var customPetLeveling: Map<String, NeuPetData> = emptyMap()
+    private var petTypes: Map<String, String> = emptyMap()
+    private var displayNameMap: Map<String, String> = emptyMap()
+    private var petInternalNames: Set<NeuInternalName> = emptySet()
+    private var petItemResolution: Map<String, NeuInternalName> = emptyMap()
 
     // Late load from SH repo
-    private var seasonalVariants: Set<NeuInternalName> = setOf()
-    private var dayNightVariants: Set<NeuInternalName> = setOf()
-    private var ciFactionVariants: Set<NeuInternalName> = setOf()
+    private var seasonalVariants: Set<NeuInternalName> = emptySet()
+    private var dayNightVariants: Set<NeuInternalName> = emptySet()
+    private var ciFactionVariants: Set<NeuInternalName> = emptySet()
 
     private fun getSeasonalVariantOrNull(skinInternalName: NeuInternalName): AnimatedSkinJson? {
         val variantId = SkyblockSeason.currentSeason?.name ?: "SPRING"
@@ -306,16 +306,15 @@ object PetUtils {
         displayNameMap = petData.displayNameMap
 
         val rawPetInternalNames = mutableSetOf<NeuInternalName>()
-        val rawPetSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
+        petSkins.clear()
         NeuItems.allNeuRepoItems().forEach { (internalName, itemData) ->
             petSkinNamePattern.matchMatcher(internalName.asString()) {
                 val properPetName = group("pet") ?: return@matchMatcher
-                rawPetSkins.getOrPut(properPetName) { mutableListOf() }.add(itemData)
+                petSkins.getOrPut(properPetName, ::mutableListOf).add(itemData)
             }
             if (isNeuRepoPetItem(itemData)) rawPetInternalNames.add(internalName)
         }
         petInternalNames = rawPetInternalNames
-        petSkins = rawPetSkins
         petItemResolutionCache.clear()
         nextTierCache.clear()
     }
