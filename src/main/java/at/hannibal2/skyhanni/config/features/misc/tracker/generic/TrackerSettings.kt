@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.config.features.misc.tracker
+package at.hannibal2.skyhanni.config.features.misc.tracker.generic
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.ItemPriceSource
@@ -11,7 +11,16 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
 import io.github.notenoughupdates.moulconfig.observer.Property
 
-open class TrackerGenericConfig {
+/**
+ * Base settings shared by all trackers.
+ *
+ * Subclasses add settings specific to their tracker type (item tracking, garden uptime, etc.)
+ * and should override [syncSettings] to also pull those extra fields from the universal config.
+ *
+ * @see ItemTrackerSettings
+ * @see at.hannibal2.skyhanni.config.features.misc.tracker.garden.GardenTrackerSettings
+ */
+open class TrackerSettings {
     @Expose
     @ConfigOption(name = "Default Display Mode", desc = "Change the display mode that gets shown by default.")
     @ConfigEditorDropdown
@@ -51,9 +60,9 @@ open class TrackerGenericConfig {
         desc = "Change what price to use: Bazaar (Sell Offer or Buy Order) or NPC."
     )
     @ConfigEditorDropdown
-    var priceSource: ItemPriceSource = ItemPriceSource.BAZAAR_INSTANT_BUY
+    var priceSource: ItemPriceSource = BAZAAR_INSTANT_BUY
 
-    private fun syncGenericSettings() {
+    private fun syncBaseSettings() {
         val config = SkyHanniMod.feature.misc
         onlyShowSession.set(config.tracker.onlyShowSession.get())
         afkTimeout = config.tracker.afkTimeout
@@ -64,6 +73,6 @@ open class TrackerGenericConfig {
     }
 
     open fun syncSettings() {
-        syncGenericSettings()
+        syncBaseSettings()
     }
 }

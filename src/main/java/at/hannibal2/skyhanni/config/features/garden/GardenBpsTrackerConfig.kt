@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.config.features.garden
 
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
-import at.hannibal2.skyhanni.config.features.misc.tracker.timed.TimedGardenIndividualTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.garden.GardenTrackerSettings
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
@@ -29,7 +29,7 @@ class GardenBpsTrackerConfig {
         desc = ""
     )
     @Accordion
-    val perTrackerConfig: TimedGardenIndividualTrackerConfig = TimedGardenIndividualTrackerConfig()
+    val perTrackerConfig: GardenTrackerSettings = GardenTrackerSettings()
 
     enum class GardenUptimeDisplayText(private val str: String) {
         TITLE("Crop Break Tracker"),

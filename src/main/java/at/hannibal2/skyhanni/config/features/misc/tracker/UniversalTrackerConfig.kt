@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker
 
+import at.hannibal2.skyhanni.config.features.misc.tracker.generic.ItemTrackerSettings
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig.TrackerSync.setUseUniversalConfig
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig.TrackerSync.syncAllTrackers
 import com.google.gson.annotations.Expose
@@ -7,7 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
-class UniversalTrackerConfig : ItemTrackerGenericConfig() {
+class UniversalTrackerConfig : ItemTrackerSettings() {
     @Expose
     @ConfigOption(name = "Timed Tracker", desc = "Timed Tracker Settings")
     @Accordion

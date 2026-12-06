@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.utils.tracker
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.misc.tracker.TimedTrackerConfig
-import at.hannibal2.skyhanni.config.features.misc.tracker.TrackerGenericConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.generic.TrackerSettings
 import at.hannibal2.skyhanni.config.features.misc.tracker.timed.TimedGenericIndividualConfig
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.ProfileStorageData
@@ -50,7 +50,7 @@ class SkyhanniTimedTracker<Data : TrackerData<*>, Type : TimedGenericIndividualC
         DisplayMode.MONTH,
         DisplayMode.YEAR,
     ) + extraDisplayModes
-    private val config: TrackerGenericConfig
+    private val config: TrackerSettings
         get() = if (trackerSpecificConfig.useUniversalConfig) universalTracker else trackerSpecificConfig.trackerConfig
     private val activeStopwatches = mutableSetOf<Data>()
 

@@ -1,12 +1,12 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker.individual
 
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.generic.ItemTrackerSettings
 import at.hannibal2.skyhanni.utils.ConfigUtils.jumpToEditor
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
-class IndividualItemTrackerConfig : GenericIndividualTrackerConfig<ItemTrackerGenericConfig>(
-    { ItemTrackerGenericConfig() }
+class IndividualItemTrackerConfig : GenericIndividualTrackerConfig<ItemTrackerSettings>(
+    { ItemTrackerSettings() }
 ) {
     init {
         configSet.add(this)
