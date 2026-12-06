@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.config.features.misc.tracker.generic.TrackerSettings
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.TrackerSettings
 import at.hannibal2.skyhanni.utils.ChatUtils
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion

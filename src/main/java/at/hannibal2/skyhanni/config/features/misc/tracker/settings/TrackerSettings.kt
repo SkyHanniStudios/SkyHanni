@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.config.features.misc.tracker.generic
+package at.hannibal2.skyhanni.config.features.misc.tracker.settings
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.ItemPriceSource
@@ -18,7 +18,7 @@ import io.github.notenoughupdates.moulconfig.observer.Property
  * and should override [syncSettings] to also pull those extra fields from the universal config.
  *
  * @see ItemTrackerSettings
- * @see at.hannibal2.skyhanni.config.features.misc.tracker.garden.GardenTrackerSettings
+ * @see GardenTrackerSettings
  */
 open class TrackerSettings {
     @Expose
