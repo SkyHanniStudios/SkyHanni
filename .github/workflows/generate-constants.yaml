@@ -22,6 +22,7 @@ jobs:
     regexes:
         runs-on: ubuntu-latest
         name: Generate regexes
+        timeout-minutes: 30
         steps:
             -   uses: actions/checkout@v6
             -   name: Set up JDK 25
@@ -30,6 +31,8 @@ jobs:
                     java-version: 25
                     distribution: temurin
                     cache: gradle
+            -   name: Install Vulkan drivers
+                run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
             -   name: Setup gradle
                 uses: gradle/gradle-build-action@v2
             -   name: Generate Repo Patterns using Gradle w/retry
