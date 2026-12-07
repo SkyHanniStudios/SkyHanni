@@ -95,7 +95,6 @@ object NpcDayLimitTracker {
         NumberFormatEntry.LONG -> coins.addSeparators()
     }
 
-
     fun hudPlainText(): String {
         val sold = formatCoinsLabel(soldCoinsToday())
         val limit = formatCoinsLabel(DAILY_LIMIT)
