@@ -66,17 +66,11 @@ object GardenVisitorShoppingList {
             it.shoppingList.isEmpty()
         }
 
-        if (config.hideKnownVisitors) {
-            drawShoppingList(shoppingList)
-            if (newVisitors.isNotEmpty()) {
-                drawVisitorSection(newVisitors, "New Visitor") { drawNewVisitor(it) }
-            }
-        } else {
-            drawShoppingList(shoppingList)
-            drawVisitorSection(newVisitors, "New Visitor") { drawNewVisitor(it) }
+        drawShoppingList(shoppingList)
+        drawVisitorSection(newVisitors, "New Visitor") { drawNewVisitor(it) }
+        if (!config.hideKnownVisitors) {
             drawVisitorSection(knownVisitors, "Visitor") { drawVisitor(it) }
         }
-
     }
 
     private fun MutableList<Renderable>.drawVisitorSection(
@@ -329,8 +323,14 @@ object GardenVisitorShoppingList {
         renderDisplay()
     }
 
+    private var lastHideKnownVisitors: Boolean? = null
+
     private fun renderDisplay() {
         if (showGui() && shouldShowShoppingList()) {
+            if (lastHideKnownVisitors != config.hideKnownVisitors) {
+                lastHideKnownVisitors = config.hideKnownVisitors
+                updateDisplay()
+            }
             config.position.renderRenderables(display, posLabel = "Visitor Shopping List")
         }
     }
