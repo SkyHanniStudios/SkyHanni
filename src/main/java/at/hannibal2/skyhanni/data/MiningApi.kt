@@ -1,17 +1,9 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.skyblockapi.ClimateCapability
-import at.hannibal2.skyhanni.api.skyblockapi.TemperatureProvider
-import at.hannibal2.skyhanni.api.skyblockapi.DataDomain
-import at.hannibal2.skyhanni.api.skyblockapi.DataSource
-import at.hannibal2.skyhanni.api.skyblockapi.DataSources
-import at.hannibal2.skyhanni.api.skyblockapi.ProviderSlot
-import at.hannibal2.skyhanni.api.skyblockapi.SkyBlockApiTemperatureProvider
 import at.hannibal2.skyhanni.data.jsonobjects.repo.MiningJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.BlockClickEvent
-import at.hannibal2.skyhanni.events.ColdUpdateEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -19,8 +11,6 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.OreMinedEvent
-import at.hannibal2.skyhanni.events.player.PlayerDeathEvent
-import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.mining.OreBlock
@@ -43,7 +33,6 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
-import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -72,7 +61,7 @@ object MiningApi {
      * REGEX-TEST: §c ☠ §r§7You froze to death§r§7.
      */
     @Suppress("MaxLineLength")
-    private val coldResetPattern by patternGroup.pattern(
+    val coldResetPattern by patternGroup.pattern(
         "cold.reset",
         "§6The warmth of the campfire reduced your §r§b${SkyblockStat.COLD_RESISTANCE.hypixelIcon} Cold §r§6to §r§a0§r§6!|§c ☠ §r§7You froze to death§r§7\\.",
     )
@@ -188,33 +177,8 @@ object MiningApi {
         "block.metal.place",
     )
 
-    private object OwnTemperature : TemperatureProvider {
-        override val source = DataSource.SKYHANNI
-        override val capabilities = ClimateCapability.entries.toSet()
-
-        override var cold = 0
-        override var heat = 0
-        override var heatDisplay: String? = null
-        override var lastColdReset = SimpleTimeMark.farPast()
-    }
-
-    private val temperature = DataSources.register(
-        ProviderSlot(DataDomain.TEMPERATURE, OwnTemperature, SkyBlockApiTemperatureProvider)
-    )
-
-    val heat: Int get() = temperature.active.heat
-    val heatDisplay: String? get() = temperature.providing(ClimateCapability.HEAT_DISPLAY).heatDisplay
-    var lastHeatUpdate = SimpleTimeMark.farPast()
-        private set
-
-    val cold: Int get() = temperature.active.cold
-
     var mineshaftRoomId: String? = null
         private set
-
-    var lastColdUpdate = SimpleTimeMark.farPast()
-        private set
-    val lastColdReset: SimpleTimeMark get() = temperature.providing(ClimateCapability.COLD_RESET_TIME).lastColdReset
 
     private var lastOreMinedTime = SimpleTimeMark.farPast()
 
@@ -250,42 +214,6 @@ object MiningApi {
                 groupOrNull("roomId")?.let { mineshaftRoomId = it }
             }
         }
-        if (IslandTypeTag.IS_COLD.isInIsland()) {
-            var found = false
-            if (inColdArea()) {
-                coldPattern.firstMatcher(event.new) {
-                    found = true
-                    val newCold = group("cold").toInt().absoluteValue
-
-                    if (newCold != OwnTemperature.cold) {
-                        updateCold(newCold)
-                    }
-                }
-            }
-            // Cold is reset when the line is gone from the scoreboard, and also when the player left the cold area,
-            // since Hypixel only removes the line after a delay.
-            if (!found) resetCold()
-        }
-
-        if (IslandType.CRYSTAL_HOLLOWS.isInIsland()) {
-            var found = false
-            heatPattern.firstMatcher(event.new) {
-                found = true
-                val newHeat = group("heat")
-                OwnTemperature.heatDisplay = group("scoreboard").takeIf { it.isNotEmpty() }
-                if (newHeat == "IMMUNE") {
-                    updateHeat(0)
-                } else if (newHeat.toInt() != OwnTemperature.heat) {
-                    updateHeat(newHeat.toInt())
-                }
-            }
-            if (!found) {
-                if (OwnTemperature.heat != 0) {
-                    updateHeat(0)
-                }
-                OwnTemperature.heatDisplay = null
-            }
-        }
     }
 
     @HandleEvent
@@ -301,13 +229,6 @@ object MiningApi {
 
     @HandleEvent
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (IslandTypeTag.IS_COLD.isInIsland()) {
-            if (coldResetPattern.matches(event.message)) {
-                updateCold(0)
-                OwnTemperature.lastColdReset = SimpleTimeMark.now()
-                return
-            }
-        }
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
         if (pickobulusUsePattern.matches(event.message)) {
             lastPickobulusUse = SimpleTimeMark.now()
@@ -327,16 +248,6 @@ object MiningApi {
             return
         }
 
-    }
-
-    @HandleEvent
-    private fun onPlayerDeath(event: PlayerDeathEvent.Allow) {
-        if (event.isSelf) {
-            updateCold(0)
-            updateHeat(0)
-            OwnTemperature.lastColdReset = SimpleTimeMark.now()
-            lastHeatUpdate = SimpleTimeMark.now()
-        }
     }
 
     @HandleEvent
@@ -472,12 +383,6 @@ object MiningApi {
         updateLocation()
     }
 
-    // Resets cold the moment the player leaves a cold area, without waiting for the scoreboard to catch up.
-    @HandleEvent(GraphAreaChangeEvent::class)
-    private fun onAreaChange() {
-        if (!inColdArea()) resetCold()
-    }
-
     @HandleEvent
     private fun onIslandChange() {
         updateLocation()
@@ -515,8 +420,6 @@ object MiningApi {
 
     @HandleEvent
     private fun onWorldChange() {
-        if (OwnTemperature.cold != 0) updateCold(0)
-        OwnTemperature.lastColdReset = SimpleTimeMark.now()
         recentClickedBlocks.clear()
         surroundingMinedBlocks.clear()
         lastClickedPos = null
@@ -582,26 +485,6 @@ object MiningApi {
             add("")
             add("recentlyClickedBlocks: ${recentClickedBlocks.keys.joinToString { "(${it.toCleanString()})" }}")
         }
-    }
-
-    private fun resetCold() {
-        if (OwnTemperature.cold == 0) return
-        updateCold(0)
-        OwnTemperature.lastColdReset = SimpleTimeMark.now()
-    }
-
-    private fun updateCold(newCold: Int) {
-        // Hypixel sends cold data once in scoreboard even after resetting it
-        if (OwnTemperature.cold == 0 && lastColdUpdate.passedSince() < 1.seconds) return
-        lastColdUpdate = SimpleTimeMark.now()
-        if (temperature.isActive<DataSource>()) ColdUpdateEvent(newCold).post()
-        OwnTemperature.cold = newCold
-    }
-
-    private fun updateHeat(newHeat: Int) {
-        if (OwnTemperature.heat == 0 && lastHeatUpdate.passedSince() < 1.seconds) return
-        lastHeatUpdate = SimpleTimeMark.now()
-        OwnTemperature.heat = newHeat
     }
 
     private fun updateLocation() {

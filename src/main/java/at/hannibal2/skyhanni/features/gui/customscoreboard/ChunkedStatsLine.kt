@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.features.gui.customscoreboard
 
-import at.hannibal2.skyhanni.data.MiningApi
+import at.hannibal2.skyhanni.api.TemperatureApi
 import at.hannibal2.skyhanni.data.PurseApi
 import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboard.displayConfig
 import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboard.informationFilteringConfig
@@ -83,8 +83,8 @@ enum class ChunkedStatsLine(
         configLine = "§cHeat",
     ),
     COLD(
-        displayPair = { "§b${MiningApi.cold}❄" },
-        showWhen = { !(hideEmptyLines && MiningApi.cold == 0) && ScoreboardElementCold.showWhen() },
+        displayPair = { "§b${TemperatureApi.cold}❄" },
+        showWhen = { !(hideEmptyLines && TemperatureApi.cold == 0) && ScoreboardElementCold.showWhen() },
         showIsland = { ScoreboardElementCold.showIsland() },
         configLine = "§bCold",
     ),

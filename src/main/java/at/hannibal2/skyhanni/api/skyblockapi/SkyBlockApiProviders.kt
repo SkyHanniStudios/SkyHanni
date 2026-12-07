@@ -10,14 +10,13 @@ import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
 /**
  * Cold and heat as tracked by SkyBlockAPI. It has no cold event, so the bridge asks coldUpdate.
  */
-object SkyBlockApiTemperatureProvider : TemperatureProvider {
-    override val source = DataSource.SKYBLOCK_API
-    override val capabilities = setOf(ClimateCapability.COLD, ClimateCapability.HEAT)
+object SkyBlockApiTemperatureProvider : TemperatureProvider() {
+    override val capabilities = setOf(TemperatureCapability.COLD, TemperatureCapability.HEAT)
 
     override val cold: Int get() = GlaciteAPI.cold
     override val heat: Int get() = HollowsAPI.heat ?: 0
-    override val heatDisplay: String get() = unsupported(ClimateCapability.HEAT_DISPLAY)
-    override val lastColdReset: SimpleTimeMark get() = unsupported(ClimateCapability.COLD_RESET_TIME)
+    override val heatDisplay: String get() = unsupported<TemperatureCapabilityType.HeatDisplay>()
+    override val lastColdReset: SimpleTimeMark get() = unsupported<TemperatureCapabilityType.ColdResetTime>()
 
     private var lastCold = 0
     fun coldUpdate(): ColdUpdateEvent? = cold.takeIf { it != lastCold }?.let { newCold ->
@@ -28,8 +27,7 @@ object SkyBlockApiTemperatureProvider : TemperatureProvider {
 /**
  * Location as tracked by SkyBlockAPI. Islands map by Hypixel mode id, guest islands by its separate flag.
  */
-object SkyBlockApiLocationProvider : LocationProvider {
-    override val source = DataSource.SKYBLOCK_API
+object SkyBlockApiLocationProvider : LocationProvider() {
     override val capabilities = LocationCapability.entries.toSet()
 
     override val onHypixel: Boolean get() = LocationAPI.onHypixel

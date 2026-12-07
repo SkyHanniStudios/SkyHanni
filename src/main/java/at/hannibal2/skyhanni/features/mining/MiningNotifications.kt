@@ -2,11 +2,11 @@ package at.hannibal2.skyhanni.features.mining
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.GetFromSackApi
+import at.hannibal2.skyhanni.api.TemperatureApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.MiningApi
 import at.hannibal2.skyhanni.data.MiningApi.inGlaciteArea
-import at.hannibal2.skyhanni.data.MiningApi.lastColdReset
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ColdUpdateEvent
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
@@ -77,7 +77,7 @@ object MiningNotifications {
     fun onColdUpdate(event: ColdUpdateEvent) {
         if (!inGlaciteArea()) return
         if (!config.enabled) return
-        if (lastColdReset.passedSince() < 1.seconds) return
+        if (TemperatureApi.lastColdReset.passedSince() < 1.seconds) return
 
         if (event.cold >= config.coldThreshold.get() && !hasSentCold) {
             hasSentCold = true
@@ -100,7 +100,7 @@ object MiningNotifications {
     @HandleEvent
     fun onConfigLoad(event: ConfigLoadEvent) {
         ConditionalUtils.onToggle(config.coldThreshold) {
-            if (MiningApi.cold != config.coldThreshold.get()) hasSentCold = false
+            if (TemperatureApi.cold != config.coldThreshold.get()) hasSentCold = false
         }
     }
 

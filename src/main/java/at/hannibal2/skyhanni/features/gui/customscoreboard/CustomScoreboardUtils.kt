@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.features.gui.customscoreboard
 
+import at.hannibal2.skyhanni.api.TemperatureApi
 import at.hannibal2.skyhanni.config.features.gui.customscoreboard.DisplayConfig
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.HypixelData
-import at.hannibal2.skyhanni.data.MiningApi
 import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.features.bingo.BingoApi
@@ -97,7 +97,7 @@ object CustomScoreboardUtils {
 
     internal fun getGems() = TabWidget.GEMS.matchMatcherFirstLine { group("gems") } ?: "0"
 
-    internal fun getHeat() = MiningApi.heatDisplay
+    internal fun getHeat() = TemperatureApi.heatDisplay
 
     internal fun getNorthStars() = getGroup(ScoreboardPattern.northStarsPattern, getSBLines(), "northStars") ?: "0"
 

@@ -3,9 +3,6 @@ package at.hannibal2.skyhanni.api.hypixelapi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents.DirtyReason
-import at.hannibal2.skyhanni.api.skyblockapi.DataDomain
-import at.hannibal2.skyhanni.api.skyblockapi.DataSource
-import at.hannibal2.skyhanni.api.skyblockapi.DataSources
 import at.hannibal2.skyhanni.api.skyblockapi.LocationCapability
 import at.hannibal2.skyhanni.api.skyblockapi.LocationProvider
 import at.hannibal2.skyhanni.api.skyblockapi.ProviderSlot
@@ -87,8 +84,7 @@ object HypixelLocationApi {
     var isGuest: Boolean = false
         private set
 
-    private object OwnLocation : LocationProvider {
-        override val source = DataSource.SKYHANNI
+    private object OwnLocation : LocationProvider() {
         override val capabilities = LocationCapability.entries.toSet()
 
         override val onHypixel get() = inHypixel
@@ -99,7 +95,7 @@ object HypixelLocationApi {
     }
 
     init {
-        val _ = DataSources.register(ProviderSlot(DataDomain.LOCATION, OwnLocation, SkyBlockApiLocationProvider))
+        val _ = ProviderSlot(OwnLocation, SkyBlockApiLocationProvider)
     }
 
     private val logger = SkyHanniLogger("debug/hypixel_api")
