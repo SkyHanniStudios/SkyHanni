@@ -155,8 +155,7 @@ object CurrentPetDisplay {
                 anchorHeight = height,
             )
         } else {
-            val groupOrientation: EXPShareGO = organization.groupOrientation.get()
-            val expShareContainer = when (groupOrientation) {
+            val expShareContainer = when (val _: EXPShareGO = organization.groupOrientation.get()) {
                 EXPShareGO.VERTICAL -> Renderable.vertical(
                     expShareRenderables,
                     spacing = expShareConfig.icon.iconSpacing.get().roundToInt(),
