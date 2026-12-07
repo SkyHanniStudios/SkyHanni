@@ -200,21 +200,14 @@ object BazaarOrderApi {
         )
     }
 
-    private fun syncOwnOrders(orders: List<BazaarOrder>) {
-        val buy = mutableMapOf<NeuInternalName, Int>()
-        val sell = mutableMapOf<NeuInternalName, Int>()
-        for (order in orders) {
-            if (!order.isOwn) continue
-            val outstanding = order.outstanding
-            if (outstanding <= 0) continue
-            when (order.type) {
-                BazaarApi.SimpleTransactionType.BUY_ORDER -> buy.addOrPut(order.internalName, outstanding)
-                BazaarApi.SimpleTransactionType.SELL_OFFER -> sell.addOrPut(order.internalName, outstanding)
+    private fun syncOwnOrders(orders: List<BazaarOrder>) = storage?.let { storage ->
+        orders.filter { !it.isOwn && it.outstanding > 0 }.forEach { order ->
+            val target = when (order.type) {
+                BazaarApi.SimpleTransactionType.BUY_ORDER -> storage.buyOrders
+                BazaarApi.SimpleTransactionType.SELL_OFFER -> storage.sellOffers
             }
+            target.addOrPut(order.internalName, order.outstanding)
         }
-        val storage = storage ?: return
-        storage.buyOrders = buy
-        storage.sellOffers = sell
     }
 
     @HandleEvent(onlyOnSkyblock = true)
