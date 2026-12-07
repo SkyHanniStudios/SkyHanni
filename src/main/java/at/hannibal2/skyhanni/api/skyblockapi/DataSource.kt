@@ -34,18 +34,15 @@ enum class DataSource(private val label: String) {
         private val slots = mutableListOf<ProviderSlot<*, *, *>>()
         private val repoReloadCoroutine = CoroutineSettings("data sources repo reload")
 
-        fun <S : ProviderSlot<*, *, *>> register(slot: S): S = slot.also { slots.add(it) }
+        fun register(slot: ProviderSlot<*, *, *>) {
+            slots += slot
+        }
 
         @Volatile
         private var disabled = emptyMap<DataDomain, DataSource>()
 
         fun DataDomain.resolve(): DataSource = this.choice(config).let {
             if (disabled[this] == it) it.other else it
-        }
-
-        fun <P> DataDomain.pick(skyHanni: P, library: P): P = when (resolve()) {
-            SKYHANNI -> skyHanni
-            SKYBLOCK_API -> library
         }
 
         inline fun <reified D : DataDomainType> resolve(): DataSource = DataDomainType.entryOf<D>().resolve()

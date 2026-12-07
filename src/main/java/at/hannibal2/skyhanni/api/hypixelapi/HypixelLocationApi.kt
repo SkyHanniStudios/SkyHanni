@@ -3,10 +3,9 @@ package at.hannibal2.skyhanni.api.hypixelapi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents.DirtyReason
+import at.hannibal2.skyhanni.api.skyblockapi.DataSourceType
 import at.hannibal2.skyhanni.api.skyblockapi.LocationCapability
 import at.hannibal2.skyhanni.api.skyblockapi.LocationProvider
-import at.hannibal2.skyhanni.api.skyblockapi.ProviderSlot
-import at.hannibal2.skyhanni.api.skyblockapi.SkyBlockApiLocationProvider
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
@@ -30,7 +29,9 @@ import net.hypixel.data.type.ServerType
 
 @Suppress("MemberVisibilityCanBePrivate")
 @SkyHanniModule
-object HypixelLocationApi {
+object HypixelLocationApi : LocationProvider<DataSourceType.Skyhanni>() {
+
+    override val capabilities = LocationCapability.entries.toSet()
 
     private val patternGroup = RepoPattern.group("api.hypixellocation")
 
@@ -43,19 +44,19 @@ object HypixelLocationApi {
         "(?<lobbyType>.*lobby)\\d+",
     )
 
-    var inHypixel: Boolean = false
+    override var inHypixel: Boolean = false
         private set
 
-    var inSkyblock: Boolean = false
+    override var inSkyblock: Boolean = false
         private set
 
-    var island: IslandType = IslandType.NONE
+    override var island: IslandType = IslandType.NONE
         private set(value) {
             field = value
             SkyHanniEvents.markEventCacheDirty(DirtyReason.LOCATION_CHANGED)
         }
 
-    var serverId: String? = null
+    override var serverId: String? = null
         private set
 
     val serverName get() = serverId.orEmpty()
@@ -81,22 +82,8 @@ object HypixelLocationApi {
     val inLobby get() = !lobbyName.isNullOrEmpty()
     val inLimbo get() = serverId == "limbo"
 
-    var isGuest: Boolean = false
+    override var isGuest: Boolean = false
         private set
-
-    private object OwnLocation : LocationProvider() {
-        override val capabilities = LocationCapability.entries.toSet()
-
-        override val onHypixel get() = inHypixel
-        override val inSkyBlock get() = inSkyblock
-        override val island get() = HypixelLocationApi.island
-        override val serverId get() = HypixelLocationApi.serverId
-        override val isGuest get() = HypixelLocationApi.isGuest
-    }
-
-    init {
-        val _ = ProviderSlot(OwnLocation, SkyBlockApiLocationProvider)
-    }
 
     private val logger = SkyHanniLogger("debug/hypixel_api")
 

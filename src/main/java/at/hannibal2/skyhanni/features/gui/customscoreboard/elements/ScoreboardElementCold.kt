@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.features.gui.customscoreboard.elements
 
-import at.hannibal2.skyhanni.api.TemperatureApi
+import at.hannibal2.skyhanni.api.skyblockapi.TemperatureProvider
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.MiningApi
 import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboard.informationFilteringConfig
@@ -10,7 +10,7 @@ import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboardUtils
 // update with cold update event
 object ScoreboardElementCold : ScoreboardElement() {
     override fun getDisplay(): String? {
-        val cold = -TemperatureApi.cold
+        val cold = -TemperatureProvider.cold
         if (informationFilteringConfig.hideEmptyLines && cold == 0) return null
 
         return CustomScoreboardUtils.formatNumberDisplay("Cold", "$cold❄", "§b")
