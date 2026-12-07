@@ -45,7 +45,7 @@ object AttributeShardOverlay {
 
     private var lastShardsData: Map<NeuInternalName, ProfileSpecificStorage.AttributeShardData> = emptyMap()
     private var lastMissingShards: List<String> = emptyList()
-    private var lastItemIdsInInventory: Set<NeuInternalName> = setOf()
+    private var lastItemIdsInInventory: Set<NeuInternalName> = emptySet()
     private var lastTotalShardsCollected = 0
     private var lastTotalInBazaarOrders = 0
 

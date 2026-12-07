@@ -51,13 +51,13 @@ object AttributeShardsData {
     val config get(): AttributeShardsConfig = SkyHanniMod.feature.inventory.attributeShards
     private val storage get() = ProfileStorageData.profileSpecific?.attributeShards
 
-    private var attributeLevelling = mapOf<LorenzRarity, List<Int>>()
-    var unconsumableAttributes = listOf<NeuInternalName>()
-    private var attributeInfo = mapOf<NeuInternalName, NeuAttributeShardData>()
-    private var internalNameToShard = mapOf<NeuInternalName, NeuInternalName>()
-    private var attributeAbilityNameToShard = mapOf<String, NeuInternalName>()
-    private var shardIdToShard = mapOf<String, NeuInternalName>()
-    private var shardNameToShard = mapOf<String, NeuInternalName>()
+    private var attributeLevelling = emptyMap<LorenzRarity, List<Int>>()
+    var unconsumableAttributes = emptyList<NeuInternalName>()
+    private var attributeInfo = emptyMap<NeuInternalName, NeuAttributeShardData>()
+    private var internalNameToShard = emptyMap<NeuInternalName, NeuInternalName>()
+    private var attributeAbilityNameToShard = emptyMap<String, NeuInternalName>()
+    private var shardIdToShard = emptyMap<String, NeuInternalName>()
+    private var shardNameToShard = emptyMap<String, NeuInternalName>()
 
     private val validItemSlots = 9..44
     private const val ADVANCED_MODE_SLOT = 52
