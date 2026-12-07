@@ -9,7 +9,10 @@ import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.StorageT
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.OwnInventoryArmorUpdateEvent
+import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
+import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
+import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.features.minion.MinionFeatures
@@ -52,9 +55,11 @@ object ChestValue {
     private val config get() = SkyHanniMod.feature.inventory.chestValueConfig
     private var display = emptyList<Renderable>()
     private var chestItems = mapOf<String, ChestItem>()
-    private val inInventory get() = currentStorageType != null
-    private var currentStorageType: StorageType? = null
+    private val inInventory get() = currentType != null
+    private var currentType: DisplayType? = null
     private val scrollValue = ScrollValue()
+
+    private enum class DisplayType { OWN_INVENTORY, ENDER_CHEST, BACKPACK, CHEST }
 
     /**
      * REGEX-TEST: Personal Vault
@@ -88,10 +93,6 @@ object ChestValue {
     private fun onChestGuiRender() {
         if (!isEnabled()) return
         if (DungeonApi.inDungeon() && !config.enableInDungeons) return
-        val isOwnInventory = MinecraftCompat.screen is InventoryScreen && StorageType.OWN_INVENTORY in config.enabledIn.get()
-        if (!isOwnInventory) {
-            if (InventoryUtils.openInventoryName() == "") return
-        }
 
         if (!config.showDuringEstimatedItemValue && EstimatedItemValue.isCurrentlyShowing()) return
 
@@ -104,23 +105,16 @@ object ChestValue {
         }
     }
 
-    private fun featureName(): String {
-        val isOwnInventory = MinecraftCompat.screen is InventoryScreen &&
-            StorageType.OWN_INVENTORY in config.enabledIn.get()
-        return if (isOwnInventory) "Estimated Inventory Value" else "Estimated Chest Value"
+    private fun featureName() = if (currentType == DisplayType.OWN_INVENTORY) {
+        "Estimated Inventory Value"
+    } else {
+        "Estimated Chest Value"
     }
 
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
-        val name = event.inventoryName.removeColor()
-        currentStorageType = when {
-            MinecraftCompat.screen is InventoryScreen && StorageType.OWN_INVENTORY in config.enabledIn.get() -> StorageType.OWN_INVENTORY
-            enderChestPattern.matches(name) && StorageType.ENDER_CHEST in config.enabledIn.get() -> StorageType.ENDER_CHEST
-            backpackPattern.matches(name) && StorageType.BACKPACK in config.enabledIn.get() -> StorageType.BACKPACK
-            relevantChestValuePattern.matches(name) -> StorageType.OWN_INVENTORY
-            else -> null
-        }
+        currentType = getDisplayType(event.inventoryName.removeColor())
         if (inInventory) {
             DelayedRun.runOrNextTick {
                 update()
@@ -138,20 +132,42 @@ object ChestValue {
     }
 
     @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
+    private fun onGuiScreenOpen(event: GuiScreenOpenEvent) {
         if (!isEnabled()) return
-        if (!event.isMod(5)) return
-        if (MinecraftCompat.screen !is InventoryScreen) return
+        if (event.gui !is InventoryScreen) return
         if (StorageType.OWN_INVENTORY !in config.enabledIn.get()) return
-        currentStorageType = StorageType.OWN_INVENTORY
-        if (!inInventory) return
-        update()
+        currentType = DisplayType.OWN_INVENTORY
+        DelayedRun.runOrNextTick {
+            update()
+        }
+    }
+
+    @HandleEvent(OwnInventoryItemUpdateEvent::class)
+    private fun onOwnInventoryItemUpdate() {
+        refreshOwnInventory()
+    }
+
+    @HandleEvent(OwnInventoryArmorUpdateEvent::class)
+    private fun onOwnInventoryArmorUpdate() {
+        refreshOwnInventory()
+    }
+
+    @HandleEvent(OwnInventoryMenuUpdateEvent::class)
+    private fun onOwnInventoryMenuUpdate() {
+        refreshOwnInventory()
+    }
+
+    private fun refreshOwnInventory() {
+        if (currentType != DisplayType.OWN_INVENTORY) return
+        DelayedRun.runOrNextTick {
+            update()
+        }
     }
 
     @HandleEvent
     private fun onInventoryClose() {
         chestItems = emptyMap()
-        currentStorageType = null
+        currentType = null
     }
 
     private fun update() {
@@ -244,8 +260,7 @@ object ChestValue {
 
     private fun init() {
         if (!inInventory) return
-        val isOwnInventory = MinecraftCompat.screen is InventoryScreen && StorageType.OWN_INVENTORY in config.enabledIn.get()
-        val slots = if (isOwnInventory) {
+        val slots = if (currentType == DisplayType.OWN_INVENTORY) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
             val isMinion = InventoryUtils.openInventoryName().contains(" Minion ")
@@ -288,21 +303,22 @@ object ChestValue {
     }
 
     @Suppress("ReturnCount")
-    private fun isValidStorage(): Boolean {
-        if (MinecraftCompat.screen is InventoryScreen) {
-            return StorageType.OWN_INVENTORY in config.enabledIn.get()
-        }
-        val name = InventoryUtils.openInventoryName().removeColor()
-        if (MinecraftCompat.screen !is ContainerScreen) return false
-        if (BazaarApi.inBazaarInventory) return false
-        if (MinionFeatures.minionInventoryOpen) return false
-        if (MinionFeatures.minionStorageInventoryOpen) return false
+    private fun getDisplayType(name: String): DisplayType? {
+        if (MinecraftCompat.screen !is ContainerScreen) return null
+        if (BazaarApi.inBazaarInventory) return null
+        if (MinionFeatures.minionInventoryOpen) return null
+        if (MinionFeatures.minionStorageInventoryOpen) return null
 
-        if (enderChestPattern.matches(name)) return StorageType.ENDER_CHEST in config.enabledIn.get()
-        if (backpackPattern.matches(name)) return StorageType.BACKPACK in config.enabledIn.get()
+        if (enderChestPattern.matches(name)) {
+            return DisplayType.ENDER_CHEST.takeIf { StorageType.ENDER_CHEST in config.enabledIn.get() }
+        }
+        if (backpackPattern.matches(name)) {
+            return DisplayType.BACKPACK.takeIf { StorageType.BACKPACK in config.enabledIn.get() }
+        }
 
         val inMinion = name.contains("Minion") && !name.contains("Recipe") && IslandType.PRIVATE_ISLAND.isInIsland()
-        return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
+        val isChest = relevantChestValuePattern.matches(name) || inMinion || InventoryUtils.isInNormalChest()
+        return DisplayType.CHEST.takeIf { isChest }
     }
 
     private fun String.reduceStringLength(targetLength: Int, char: Char): String {
