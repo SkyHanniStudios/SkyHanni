@@ -18,7 +18,6 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
-import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -38,7 +37,7 @@ object CarnivalShopHelper {
      */
     private val SLOT_RANGE = 11..15
 
-    private var repoEventShops = mutableListOf<EventShop>()
+    private var repoEventShops = emptyList<EventShop>()
     private var currentProgress: EventShopProgress? = null
     private var currentEventType: String = ""
     private var tokensOwned: Int = 0
@@ -120,7 +119,7 @@ object CarnivalShopHelper {
         val repoTokenShops = event.getConstant<NeuMiscJson>("carnivalshops").carnivalTokenShops
         repoEventShops = repoTokenShops.map { (key, value) ->
             EventShop(key.replace("_", " "), value.values.toMutableList())
-        }.toMutableList()
+        }
         checkSavedProgress()
         regenerateOverviewItemStack()
     }
