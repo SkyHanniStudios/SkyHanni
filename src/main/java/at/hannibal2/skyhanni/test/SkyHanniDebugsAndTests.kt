@@ -390,7 +390,7 @@ object SkyHanniDebugsAndTests {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onKeyDown(event: KeyDownEvent) {
         val area = HypixelData.skyBlockArea ?: return
-        if (event.keyCode != debugConfig.copySubLocation || MinecraftCompat.screen != null) return
+        if (event.key != debugConfig.copySubLocation || MinecraftCompat.screen != null) return
 
         CoroutineSettings("copy sub-location to clipboard").launchCoroutine {
             OSUtils.copyToClipboardAsync(area)

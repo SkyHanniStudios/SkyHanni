@@ -76,8 +76,8 @@ class DebugConfig {
 
     @Expose
     @ConfigOption(name = "Copy Sub-Location", desc = "Copies the current SkyBlock sub-location to the clipboard.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var copySubLocation: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var copySubLocation = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(
