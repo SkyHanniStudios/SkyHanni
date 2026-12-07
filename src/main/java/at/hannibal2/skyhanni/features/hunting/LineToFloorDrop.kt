@@ -5,7 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.hunting.LineToFloorDropConfig.FloorDropIsland
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BlockClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -82,8 +82,8 @@ object LineToFloorDrop {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityClick(event: EntityClickEvent) {
         if (!isEnabled()) return
-        if (event.clickedEntity is Display.ItemDisplay) {
-            collectAt(event.clickedEntity.blockPosition().toLorenzVec())
+        if (event.entity is Display.ItemDisplay) {
+            collectAt(event.entity.blockPosition().toLorenzVec())
         }
     }
 
