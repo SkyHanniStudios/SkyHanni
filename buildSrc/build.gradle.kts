@@ -34,6 +34,10 @@ dependencies {
     }
 }
 
+tasks.jar {
+    manifest.attributes("Kotlin-Compiler-Plugin-Since-Build" to "263")
+}
+
 tasks.withType<KotlinCompile> {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget("25"))

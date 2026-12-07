@@ -91,8 +91,10 @@ class KotlinProgressRegistrar : CompilerPluginRegistrar() {
     override val supportsK2 = true
 
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
+        if (configuration.kotlinSourceRoots.isEmpty()) return
         val reportFile = configuration.get(KotlinProgressOptions.REPORT_FILE_KEY) ?: return
-        val probe = KotlinProgressProbe(ProgressReport(File(reportFile))) { configuration.countKotlinSourceFiles() }
+        val progressReport = ProgressReport(File(reportFile))
+        val probe = KotlinProgressProbe(progressReport) { configuration.countKotlinSourceFiles() }
         probe.registered()
         FirExtensionRegistrarAdapter.registerExtension(Frontend(probe))
         IrGenerationExtension.registerExtension(Lowering(probe))
@@ -100,7 +102,9 @@ class KotlinProgressRegistrar : CompilerPluginRegistrar() {
     }
 
     private fun CompilerConfiguration.countKotlinSourceFiles() = kotlinSourceRoots.sumOf { root ->
-        File(root.path).walk().onEnter { !Files.isSymbolicLink(it.toPath()) }.count { it.isFile && it.extension in KOTLIN_EXTENSIONS }
+        File(root.path).walk().onEnter {
+            !Files.isSymbolicLink(it.toPath())
+        }.count { it.isFile && it.extension in KOTLIN_EXTENSIONS }
     }
 
     private class Frontend(private val probe: KotlinProgressProbe) : FirExtensionRegistrar() {
