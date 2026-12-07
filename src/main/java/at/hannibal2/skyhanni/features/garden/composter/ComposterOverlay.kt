@@ -529,9 +529,9 @@ object ComposterOverlay {
         if (config.retrieveFrom == BAZAAR &&
             !SkyBlockUtils.noTradeMode && internalName != BIOFUEL
         ) {
-            BazaarApi.searchForBazaarItem(itemName, itemsNeeded)
-            return
+            return BazaarApi.searchForBazaarItem(internalName, itemsNeeded)
         }
+
         val havingInInventory = internalName.getAmountInInventory()
         if (havingInInventory >= itemsNeeded) {
             ChatUtils.chat("$itemName §8x$itemsNeeded §ealready found in inventory!")
@@ -565,7 +565,7 @@ object ComposterOverlay {
                 HypixelCommands.recipe(itemName)
             } else {
                 ChatUtils.chat("No $itemName §efound in sacks. Opening Bazaar.")
-                BazaarApi.searchForBazaarItem(itemName, itemsNeeded)
+                BazaarApi.searchForBazaarItem(internalName, itemsNeeded)
             }
             return
         }
