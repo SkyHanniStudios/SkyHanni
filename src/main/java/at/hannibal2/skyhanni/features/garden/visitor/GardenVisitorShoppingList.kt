@@ -226,7 +226,6 @@ object GardenVisitorShoppingList {
 
     /**
      * Draws a single new-visitor entry with item preview.
-     * Click toggles [VisitorApi.Visitor.ignoreShoppingList].
      */
     private fun MutableList<Renderable>.drawNewVisitor(visitor: VisitorApi.Visitor) {
         val visitorName = visitor.visitorName
