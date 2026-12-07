@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getArmorDye
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import net.minecraft.core.particles.ParticleType
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball
 
@@ -32,30 +31,22 @@ object ParticleHider {
     )
     private val wornDyes: MutableMap<Int, String?> = mutableMapOf()
 
-    @HandleEvent
-    fun onParticle(event: ParticleEvent) {
-        with(event) {
-            val conditions = setOf(
-                (config.hideFarParticles && distanceToPlayer > config.farParticleDistance && !inM7Boss()),
-                (
-                    config.hideCloseRedstoneParticles && type == ParticleTypes.DUST &&
-                        distanceToPlayer < config.nearbyParticleDistance
-                    ),
-                (
-                    config.hideFireballParticles && type in smokeTypes &&
-                        event.location.getEntitiesNearby<SmallFireball>(config.nearbyParticleDistance.toDouble())
-                            .isNotEmpty()
-                    ),
-                (
-                    config.hideDyeParticles && distanceToPlayer < config.nearbyParticleDistance &&
-                        shouldHideDyeParticles(type)
-                    ),
-            )
-
-            if (conditions.any { it }) event.cancel()
+    @HandleEvent(ParticleEvent::class)
+    private fun onParticle(event: ParticleEvent) {
+        val shouldCancel = when {
+            event.shouldHideFarParticles() -> true
+            event.shouldHideCloseRedstoneParticles() -> true
+            event.shouldHideFireballParticles() -> true
+            event.shouldHideDyeParticles() -> true
+            else -> false
         }
+
+        if (shouldCancel) event.cancel()
     }
 
+    /**
+     * Updates the dyes that the player is wearing for [ParticleEvent.shouldHideDyeParticles]
+     */
     @HandleEvent(OwnInventoryArmorUpdateEvent::class)
     private fun onArmorUpdate(event: OwnInventoryArmorUpdateEvent) {
         val dye = event.itemStack.getArmorDye()?.asString() ?: return
@@ -65,6 +56,26 @@ object ParticleHider {
             wornDyes[event.slot] = null
         }
     }
+
+    @JvmStatic
+    fun ParticleEvent.shouldHideFarParticles() = config.hideFarParticles &&
+        distanceToPlayer > config.farParticleDistance &&
+        !inM7Boss()
+
+    @JvmStatic
+    fun ParticleEvent.shouldHideCloseRedstoneParticles() = config.hideCloseRedstoneParticles &&
+        type == ParticleTypes.DUST &&
+        distanceToPlayer < config.nearbyParticleDistance
+
+    @JvmStatic
+    fun ParticleEvent.shouldHideFireballParticles() = config.hideFireballParticles &&
+        type in smokeTypes &&
+        location.getEntitiesNearby<SmallFireball>(config.nearbyParticleDistance.toDouble()).isNotEmpty()
+
+    @JvmStatic
+    fun ParticleEvent.shouldHideDyeParticles() = config.hideDyeParticles &&
+        distanceToPlayer < config.nearbyParticleDistance &&
+        wornDyes.values.any { type == OBTRUSIVE_DYES_AND_PARTICLES[it] }
 
     @JvmStatic
     fun shouldHideBlockParticles(): Boolean {
@@ -84,9 +95,6 @@ object ParticleHider {
 
     @JvmStatic
     fun shouldHideFireballParticles() = MinecraftCompat.localWorldExists && config.hideFireballParticles
-
-    fun shouldHideDyeParticles(particle: ParticleType<*>) =
-        wornDyes.values.any { particle == OBTRUSIVE_DYES_AND_PARTICLES[it] }
 
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
