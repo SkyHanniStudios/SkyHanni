@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.mixins.hooks
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.toLorenzVec
 import net.minecraft.core.BlockPos
@@ -17,7 +17,7 @@ object MinecraftInputHook {
         handleClick(
             hitResult,
             InteractClickType.RIGHT_CLICK,
-            EntityClickEvent.ActionType.INTERACT_AT,
+            INTERACT_AT,
         )
 
     @JvmStatic
@@ -25,7 +25,7 @@ object MinecraftInputHook {
         handleClick(
             hitResult,
             InteractClickType.LEFT_CLICK,
-            EntityClickEvent.ActionType.ATTACK,
+            ATTACK,
         )
 
     @JvmStatic

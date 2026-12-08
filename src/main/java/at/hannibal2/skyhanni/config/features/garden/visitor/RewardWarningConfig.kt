@@ -1,17 +1,18 @@
 package at.hannibal2.skyhanni.config.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorReward
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.InputKeys
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class RewardWarningConfig {
     @Expose
@@ -34,9 +35,8 @@ class RewardWarningConfig {
 
     @Expose
     @ConfigOption(name = "Bypass Key", desc = "Hold this key to bypass the Prevent Refusing feature.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_LEFT_CONTROL)
-    var bypassKey: Int = GLFW.GLFW_KEY_LEFT_CONTROL
-
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_LCONTROL)
+    var bypassKey = InputKeys.KEY_LCONTROL
 
     @Expose
     @ConfigOption(name = "Items", desc = "Warn for these reward item visitor drops.")
@@ -56,30 +56,30 @@ class RewardWarningConfig {
 
     @Expose
     @ConfigOption(
-        name = "Coins per Copper",
+        name = "Coins per Brass",
         desc = "The price to use for the options below.\n" +
             "Requires at least one of them to be on."
     )
     @ConfigEditorSlider(minValue = 1f, maxValue = 50_000f, minStep = 250f)
-    var coinsPerCopperPrice: Int = 6_000
+    var coinsPerBrassPrice: Int = 6_000
 
     @Expose
     @ConfigOption(
-        name = "Block Refusing Copper",
-        desc = "Prevent refusing visitors with a coins per copper lower than the set value."
+        name = "Block Refusing Brass",
+        desc = "Prevent refusing visitors with a coins per Brass lower than the set value."
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var preventRefusingCopper: Boolean = false
+    var preventRefusingBrass: Boolean = false
 
     @Expose
     @ConfigOption(
-        name = "Block Accepting Copper",
-        desc = "Prevent accepting visitors with a coins per copper higher than the set value."
+        name = "Block Accepting Brass",
+        desc = "Prevent accepting visitors with a coins per Brass higher than the set value."
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var preventAcceptingCopper: Boolean = false
+    var preventAcceptingBrass: Boolean = false
 
     @Expose
     @ConfigOption(
@@ -132,9 +132,12 @@ class RewardWarningConfig {
     @SkyHanniModule
     companion object {
         @HandleEvent
-        fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+        private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
             val base = "garden.visitors.rewardWarning"
             event.move(126, "$base.opacity", "$base.transparency")
+            event.move(150, "$base.coinsPerCopperPrice", "$base.coinsPerBrassPrice")
+            event.move(150, "$base.preventRefusingCopper", "$base.preventRefusingBrass")
+            event.move(150, "$base.preventAcceptingCopper", "$base.preventAcceptingBrass")
         }
     }
 }

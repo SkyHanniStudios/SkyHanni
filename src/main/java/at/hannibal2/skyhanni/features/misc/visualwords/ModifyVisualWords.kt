@@ -22,7 +22,7 @@ object ModifyVisualWords {
     val componentCache = TimeAndSizeLimitedCache<Component, Component>(65565, 5.minutes)
 
     /** Replacements added manually by the user via /shwords. */
-    var userModifiedWords = mutableListOf<VisualWordText>()
+    val userModifiedWords = mutableListOf<VisualWordText>()
 
     /** Replacements added automatically by the mod for features, april fools, etc. */
     private val modModifiedWords = mutableListOf<VisualWordText>()
@@ -32,8 +32,10 @@ object ModifyVisualWords {
         finalWordsList = modModifiedWords + userModifiedWords
         textCache.clear()
         componentCache.clear()
-        SkyHanniMod.visualWordsData.modifiedWords =
-            userModifiedWords.map { it.toVisualWord() }.toMutableList()
+        SkyHanniMod.visualWordsData.modifiedWords.let {
+            it.clear()
+            userModifiedWords.map { word -> word.toVisualWord() }.let(it::addAll)
+        }
         MinecraftCompat.hud.chat.refreshTrimmedMessages()
     }
 
@@ -102,52 +104,37 @@ object ModifyVisualWords {
         return componentCache.getOrPut(component) { visitAndReplace(component) }
     }
 
-    private fun doReplacements(characters: MutableList<StyledCharacter>): MutableList<StyledCharacter> {
-        var workingCharacters = characters
-
-        for (word in finalWordsList) {
-            if (!word.enabled) continue
-
-            val subResultList = mutableListOf<StyledCharacter>()
-            val first = word.from.firstOrNull() ?: continue
-            var index = 0
-
-            while (index < workingCharacters.size) {
-                var replaced = false
-                if (
-                    index <= workingCharacters.size - word.from.size &&
-                    workingCharacters[index].codePoint == first.codePoint &&
-                    stylesAreOverlapping(first.style, workingCharacters[index].style)
-                ) {
-                    var subIndex = 1
-                    while (subIndex < word.from.size) {
-                        val char = word.from[subIndex]
-                        val styledCharacter = workingCharacters[index + subIndex]
-                        if (
-                            char.codePoint != styledCharacter.codePoint ||
-                            !stylesAreOverlapping(char.style, styledCharacter.style)
-                        ) break
-                        subIndex++
-                    }
-
-                    if (subIndex == word.from.size) {
-                        subResultList.addAll(word.to.map { it.withParentStyle(workingCharacters[index].style) })
-                        index += subIndex
-                        replaced = true
-                    }
-                }
-
-                if (!replaced) {
-                    subResultList.add(workingCharacters[index])
-                    index += 1
-                }
-            }
-
-            workingCharacters = subResultList
-        }
-
-        return workingCharacters
+    private fun doReplacements(characters: List<StyledCharacter>): List<StyledCharacter> = finalWordsList.filter {
+        it.enabled && it.from.isNotEmpty()
+    }.fold(characters) { acc, (from, to) ->
+        acc.replaceWord(from, to)
     }
+
+    private tailrec fun List<StyledCharacter>.replaceWord(
+        from: List<StyledCharacter>,
+        to: List<StyledCharacter>,
+        index: Int = 0,
+        result: MutableList<StyledCharacter> = mutableListOf(),
+    ): List<StyledCharacter> = when {
+        index >= size -> result
+        matchesAt(index, from) -> replaceWord(
+            from,
+            to,
+            index + from.size,
+            result.apply {
+                to.mapTo(this) {
+                    it.withParentStyle(this@replaceWord[index].style)
+                }
+            },
+        )
+        else -> replaceWord(from, to, index + 1, result.apply { add(this@replaceWord[index]) })
+    }
+
+    private fun List<StyledCharacter>.matchesAt(index: Int, from: List<StyledCharacter>) =
+        index + from.size <= size && from.withIndex().all { (offset, expected) ->
+            expected.codePoint == this[index + offset].codePoint &&
+                stylesAreOverlapping(expected.style, this[index + offset].style)
+        }
 
     private fun stylesAreOverlapping(testStyle: Style, testedStyle: Style) =
         (testStyle.color == testedStyle.color || testStyle.color == null) &&
