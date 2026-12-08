@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.events.dungeon
 
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.events.BlockClickEvent
 
-class DungeonBlockClickEvent<C : InteractClickType>(
+class DungeonBlockClickEvent<C : InteractClick.Type>(
     val blockType: DungeonBlockType,
     blockClickEvent: BlockClickEvent<C>,
 ) : BlockClickEvent<C>(blockClickEvent.virtual, blockClickEvent.position, blockClickEvent.itemInHand)

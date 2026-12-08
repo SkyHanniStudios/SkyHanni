@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.HypixelData
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
@@ -247,7 +247,7 @@ object GardenApi {
     val toolkitInventory = InventoryDetector { toolkitInventoryPattern }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
+    fun onBlockClick(event: BlockClickEvent<InteractClick.LeftClick>) {
         val cropBroken = event.getCropType() ?: return
         val blockState = event.blockState
         if (cropBroken.multiplier == 1 && blockState.isBabyCrop()) return

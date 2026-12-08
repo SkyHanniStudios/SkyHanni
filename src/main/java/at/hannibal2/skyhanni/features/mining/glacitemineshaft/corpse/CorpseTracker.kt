@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.arguments.EnumArgumentType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.MiningApi
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.mining.CorpseLootedEvent
@@ -81,7 +81,7 @@ object CorpseTracker : SkyHanniBucketedItemTracker<CorpseType, CorpseTracker.Buc
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (isEnabled()) {
             event.addItemFromEvent()
         }

@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.api
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.events.CollectionUpdateEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -153,7 +153,7 @@ object CollectionApi {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         val internalName = event.internalName
         val amount = NeuItems.getPrimitiveMultiplier(internalName).amount
         if (amount > 1) return

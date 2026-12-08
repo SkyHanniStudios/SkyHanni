@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.garden.farming
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMilestoneCounter
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
@@ -32,7 +32,7 @@ object CropSpeedMeter {
     private var startCrops = emptyMap<CropType, Long>()
 
     @HandleEvent
-    fun onCropClick(event: CropClickEvent<InteractClickType.LeftClick>) {
+    fun onCropClick(event: CropClickEvent<InteractClick.LeftClick>) {
         if (!isEnabled()) return
         if (startCrops.isEmpty()) return
 

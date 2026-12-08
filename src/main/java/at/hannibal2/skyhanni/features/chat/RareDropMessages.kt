@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.ChatManager
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandType.Companion.isInAnyIsland
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.model.SkyblockStat.MAGIC_FIND
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -143,7 +143,7 @@ object RareDropMessages {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemAdd(event: ItemAddEvent<SourceType.ItemAdd>) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.ItemAdd>) {
         if (event.amount != 1) return
         if (!config.enchantedBook || !config.enchantedBookMissingMessage) return
         val internalName = event.internalName
@@ -201,7 +201,7 @@ object RareDropMessages {
             simpleCallback {
                 ChatUtils.chat("§6§lRARE DROP! §r§fEnchanted Book §r§b(+§r§b208% §r§b${MAGIC_FIND.hypixelIcon} Magic Find§r§b)", prefix = false)
                 ChatUtils.chat("Testing Enchanted Book Name")
-                onItemAdd(ItemAddEvent(SourceType.ItemAdd, "ANGLER;6".toInternalName(), 1))
+                onItemAdd(ItemAddEvent(ItemAddManager.Source.ItemAdd, "ANGLER;6".toInternalName(), 1))
             }
         }
     }

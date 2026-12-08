@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import at.hannibal2.skyhanni.data.InteractClick
-import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
@@ -40,7 +39,7 @@ object MinecraftInputHook {
 
         if (currentBlockPos == position) return false
 
-        val clickTypeInternal = InteractClickType.of(InteractClick.LEFT_CLICK)
+        val clickTypeInternal = InteractClick.Type.of(InteractClick.LEFT_CLICK)
         val itemInHand = InventoryUtils.getItemInHand()
         val clickCancelled = ItemClickEvent(clickTypeInternal, itemInHand).post().isCancelled
 
@@ -62,7 +61,7 @@ object MinecraftInputHook {
 
         val itemInHand = InventoryUtils.getItemInHand()
 
-        val internalClickType = InteractClickType.of(clickType)
+        val internalClickType = InteractClick.Type.of(clickType)
         val clickCancelled = ItemClickEvent(internalClickType, itemInHand).post().isCancelled
 
         return when (hitResult.type) {

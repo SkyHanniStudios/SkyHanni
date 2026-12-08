@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.garden.farming.lane
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.garden.CropType
@@ -42,7 +42,7 @@ object FarmingLaneCreator {
     }
 
     @HandleEvent
-    fun onCropClick(event: CropClickEvent<InteractClickType.LeftClick>) {
+    fun onCropClick(event: CropClickEvent<InteractClick.LeftClick>) {
         if (!isEnabled()) return
 
         val location = LocationUtils.playerLocation()

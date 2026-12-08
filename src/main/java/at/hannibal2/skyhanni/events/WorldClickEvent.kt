@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.api.event.EnumTypedSkyHanniEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.utils.SafeItemStack
 
 /**
@@ -14,7 +14,7 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
  * @param interactClickType Whether it was a left or a right click.
  * @param itemInHand The item held by the player at the time of the click, or null if the hand is empty.
  */
-open class WorldClickEvent<C : InteractClickType>(
+open class WorldClickEvent<C : InteractClick.Type>(
     private val interactClickType: C,
     val itemInHand: SafeItemStack?,
 ) : EnumTypedSkyHanniEvent<C>(interactClickType) {

@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.garden.farming.lane
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.events.garden.GardenToolChangeEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.events.garden.farming.FarmingLaneSwitchEvent
@@ -28,7 +28,7 @@ object FarmingLaneApi {
     }
 
     @HandleEvent
-    fun onCropClick(event: CropClickEvent<InteractClickType.LeftClick>) {
+    fun onCropClick(event: CropClickEvent<InteractClick.LeftClick>) {
         val crop = event.crop
         if (!GardenApi.hasFarmingToolInHand()) return
         if (GardenPlotApi.inGreenhouse()) return

@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.event.diana
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -83,7 +83,7 @@ object DianaFixChat {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
+    fun onItemClick(event: ItemClickEvent<InteractClick.RightClick>) {
         if (!isEnabled()) return
         if (!DianaApi.hasSpadeInHand()) return
 

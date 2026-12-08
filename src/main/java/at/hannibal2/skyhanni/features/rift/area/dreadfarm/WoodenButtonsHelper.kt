@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.jsonobjects.repo.RiftWoodenButtonsJson
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
@@ -100,7 +100,7 @@ object WoodenButtonsHelper {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent<InteractClickType.RightClick>) {
+    fun onBlockClick(event: BlockClickEvent<InteractClick.RightClick>) {
         if (!checkButtons()) return
 
         val location = event.position
@@ -111,7 +111,7 @@ object WoodenButtonsHelper {
     }
 
     @HandleEvent
-    fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
+    fun onItemClick(event: ItemClickEvent<InteractClick.RightClick>) {
         if (!checkButtons()) return
         if (!event.itemInHand.isBlowgun) return
         lastBlowgunFire = SimpleTimeMark.now()

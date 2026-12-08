@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
@@ -207,7 +207,7 @@ object TestCanSeeFace {
     }
 
     @HandleEvent
-    fun onBlockClick(event: BlockClickEvent<InteractClickType.LeftClick>) {
+    fun onBlockClick(event: BlockClickEvent<InteractClick.LeftClick>) {
         if (!enabled) return
         if (!faceCheckContext.waitingForPunch) return
         faceCheckContext.resetFromClickedBlock(event)

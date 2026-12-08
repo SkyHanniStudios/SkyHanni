@@ -5,7 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.mining.FossilExcavationEvent
@@ -143,7 +143,7 @@ object ExcavatorProfitTracker {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (!config.enabled) return
         if (!isEnabled()) return
 

@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.data.ElectionCandidate
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DianaJson
@@ -98,7 +98,7 @@ object DianaApi {
     }
 
     @HandleEvent(onlyOnIsland = HUB, priority = HandleEvent.HIGHEST)
-    private fun onItemClick(event: ItemClickEvent<InteractClickType.RightClick>) {
+    private fun onItemClick(event: ItemClickEvent<InteractClick.RightClick>) {
         if (!hasSpadeInHand()) return
 
         overrideActiveRitual()

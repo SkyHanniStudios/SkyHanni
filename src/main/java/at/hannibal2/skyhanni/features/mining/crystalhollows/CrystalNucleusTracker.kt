@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent.Companion.HIGH
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -188,7 +188,7 @@ object CrystalNucleusTracker {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (!isEnabled()) return
 
         tracker.addItem(event.internalName, event.amount, command = true)

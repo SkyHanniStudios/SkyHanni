@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.dungeon
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.BlockClickEvent
@@ -499,7 +499,7 @@ object DungeonApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
-    private fun onBlockClick(event: BlockClickEvent<InteractClickType.RightClick>) {
+    private fun onBlockClick(event: BlockClickEvent<InteractClick.RightClick>) {
         val position = event.position
         val blockType: DungeonBlockType = when (position.getBlockAt()) {
             Blocks.CHEST -> DungeonBlockType.CHEST

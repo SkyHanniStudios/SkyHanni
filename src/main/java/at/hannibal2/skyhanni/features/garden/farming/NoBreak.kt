@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.garden.farming
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi.isFishingRod
@@ -20,7 +20,7 @@ object NoBreak {
     private val config get() = GardenApi.config
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onBlockClick(event: CropClickEvent<InteractClickType.LeftClick>) {
+    fun onBlockClick(event: CropClickEvent<InteractClick.LeftClick>) {
         val heldItem = InventoryUtils.itemInHandId
         if (config.noBreakItems.any { it.predicate(heldItem) }) {
             event.cancel()

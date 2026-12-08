@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GhostDropsJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.model.TabWidget
@@ -231,7 +231,7 @@ object GhostTracker {
     }
 
     @HandleEvent
-    private fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+    private fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (!inArea) return
 
         tracker.addItem(event.internalName, event.amount, command = true)

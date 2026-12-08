@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.data.SourceType
+import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DragonProfitTrackerItemDataJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DragonProfitTrackerItemsJson
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -106,7 +106,7 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
     }
 
     @HandleEvent
-    private fun onItemAdd(event: ItemAddEvent<SourceType.Command>) {
+    private fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (!DragonFightAPI.inNestArea()) return
         event.addItemFromEvent()
         ChatUtils.debug("Added item to tracker: ${event.internalName} (amount: ${event.amount})")
