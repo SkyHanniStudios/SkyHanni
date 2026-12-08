@@ -364,11 +364,13 @@ object ExperimentationTableApi {
         }
     }
 
-    @HandleEvent(
-        onlyOnIsland = IslandType.PRIVATE_ISLAND,
-        eventTypes = [WorldChangeEvent::class, ItemAddInInventoryEvent::class],
-    )
-    fun refreshBottlesInInventory() {
+    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    fun onWorldChange() = refreshBottlesInInventory()
+
+    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    fun onItemAdd(event: ItemAddInInventoryEvent) = refreshBottlesInInventory()
+
+    private fun refreshBottlesInInventory() {
         currentBottlesInInventory = getBottlesInOwnInventory().takeIf {
             it != currentBottlesInInventory
         } ?: return
