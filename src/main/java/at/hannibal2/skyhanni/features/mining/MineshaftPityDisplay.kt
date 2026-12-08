@@ -57,25 +57,21 @@ object MineshaftPityDisplay {
 
     private val profileStorage get() = ProfileStorageData.profileSpecific?.mining?.mineshaft
 
-    private var minedBlocks: MutableList<PityData>
-        get() = profileStorage?.blocksBroken ?: mutableListOf()
-        set(value) {
-            profileStorage?.blocksBroken = value
-        }
+    private val minedBlocks get() = profileStorage?.blocksBroken
 
     private var PityBlock.spreadBlocksBroken: Int
-        get() = minedBlocks.firstOrNull { it.pityBlock == this }?.spreadBlocksBroken ?: 0
+        get() = minedBlocks?.firstOrNull { it.pityBlock == this }?.spreadBlocksBroken ?: 0
         set(value) {
-            minedBlocks.firstOrNull { it.pityBlock == this }?.let { it.spreadBlocksBroken = value } ?: run {
-                minedBlocks.add(PityData(this, spreadBlocksBroken = value))
+            minedBlocks?.firstOrNull { it.pityBlock == this }?.let { it.spreadBlocksBroken = value } ?: run {
+                minedBlocks?.add(PityData(this, spreadBlocksBroken = value))
             }
         }
 
     private var PityBlock.blocksBroken: Int
-        get() = minedBlocks.firstOrNull { it.pityBlock == this }?.blocksBroken ?: 0
+        get() = minedBlocks?.firstOrNull { it.pityBlock == this }?.blocksBroken ?: 0
         set(value) {
-            minedBlocks.firstOrNull { it.pityBlock == this }?.let { it.blocksBroken = value } ?: run {
-                minedBlocks.add(PityData(this, blocksBroken = value))
+            minedBlocks?.firstOrNull { it.pityBlock == this }?.let { it.blocksBroken = value } ?: run {
+                minedBlocks?.add(PityData(this, blocksBroken = value))
             }
         }
 
@@ -95,7 +91,7 @@ object MineshaftPityDisplay {
 
     var lastMineshaftSpawn = SimpleTimeMark.farPast()
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     private const val MAX_COUNTER = 2000
 
@@ -119,7 +115,7 @@ object MineshaftPityDisplay {
             .apply {
                 if (originalOre != null) addOrPut(originalOre, -1)
             }
-            .map { (block, amount) ->
+            .forEach { (block, amount) ->
                 block.getPityBlock()?.let { it.spreadBlocksBroken += amount }
             }
 
@@ -165,7 +161,7 @@ object MineshaftPityDisplay {
                         "§e1§6/§e${chance.roundTo(1)} " +
                         "§7(§b${((1.0 / chance) * 100).addSeparators()}%§7)",
                 )
-                minedBlocks.forEach {
+                minedBlocks?.forEach {
                     add(
                         "    §7${it.pityBlock.displayName} mined: " +
                             "§e${it.blocksBroken.addSeparators()} [+${it.spreadBlocksBroken.addSeparators()} spread]" +
@@ -318,7 +314,7 @@ object MineshaftPityDisplay {
     }
 
     private fun resetCounter() {
-        minedBlocks = mutableListOf()
+        minedBlocks?.clear()
         lastMineshaftSpawn = SimpleTimeMark.now()
         update()
     }
