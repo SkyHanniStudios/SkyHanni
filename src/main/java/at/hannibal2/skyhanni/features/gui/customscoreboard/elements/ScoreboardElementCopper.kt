@@ -29,7 +29,7 @@ object ScoreboardElementCopper : ScoreboardElement(), CustomScoreboardNumberTrac
 
     override val configLine = "Copper: §c23,495"
 
-    override val elementPatterns = listOf(ScoreboardPattern.copperPattern)
+    override val elementPatterns = listOf(ScoreboardPattern.brassPattern)
 
     override fun showIsland() = IslandTypeTag.GARDEN_ISLAND.isInIsland()
 }
