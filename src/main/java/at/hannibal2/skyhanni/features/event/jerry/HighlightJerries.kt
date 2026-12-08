@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.data.mob.MobData
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
@@ -43,7 +42,7 @@ object HighlightJerries {
         mob.lineToPlayer(color) { config.lineJerries.get() }
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         config.highlightJerries.onEnable { MobData.skyblockMobs.forEach { parseJerry(it) } }
         config.lineJerries.onEnable { MobData.skyblockMobs.forEach { parseJerry(it) } }

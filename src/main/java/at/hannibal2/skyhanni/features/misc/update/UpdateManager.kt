@@ -288,8 +288,8 @@ object UpdateManager {
         ).versions.orEmpty()
     }
 
-    @HandleEvent(HypixelJoinEvent::class)
-    private fun onHypixelJoin() {
+    @HandleEvent
+    private fun onHypixelJoin(event: HypixelJoinEvent) {
         if (hasWarned) return
 
         if (PlatformUtils.MC_VERSION in discontinuedVersions) {

@@ -5,10 +5,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.LividSolverJson
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
@@ -122,7 +120,7 @@ object DungeonLividFinder {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!config.enabled.get()) return
         if (!inLividBossRoom()) return
@@ -182,14 +180,14 @@ object DungeonLividFinder {
         }
     }
 
-    @HandleEvent(DungeonBossRoomEnterEvent::class)
-    fun onBossStart() {
+    @HandleEvent
+    private fun onBossStart(event: DungeonBossRoomEnterEvent) {
         if (DungeonApi.getCurrentBoss() != DungeonFloor.F5) return
         color = LorenzColor.RED
     }
 
-    @HandleEvent(DungeonCompleteEvent::class)
-    fun onBossEnd() {
+    @HandleEvent
+    private fun onBossEnd(event: DungeonCompleteEvent) {
         color = null
         livid = null
         fakeLivids.clear()
@@ -264,7 +262,7 @@ object DungeonLividFinder {
         )
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         config.enabled.onToggle {
             reloadHighlight()

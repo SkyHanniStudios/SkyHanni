@@ -8,9 +8,6 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.AreaNodesUpdatedEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
@@ -101,8 +98,8 @@ object IslandAreaFeatures {
         }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isAreaListEnabled()) return
         if (!areaListConfig.showAlways) return
         val isInOwnInventory = MinecraftCompat.screen is InventoryScreen
@@ -112,7 +109,7 @@ object IslandAreaFeatures {
     }
 
     @HandleEvent
-    fun onChestGuiRender() {
+    private fun onChestGuiRender() {
         if (!isAreaListEnabled()) return
         val isInOwnInventory = MinecraftCompat.screen is InventoryScreen
         if (isInOwnInventory) {
@@ -126,7 +123,7 @@ object IslandAreaFeatures {
         }
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         with(areaListConfig) {
             ConditionalUtils.onToggle(color) {
@@ -145,8 +142,8 @@ object IslandAreaFeatures {
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && IslandGraphs.currentIslandGraph != null
 
-    @HandleEvent(AreaNodesUpdatedEvent::class)
-    fun onAreaNodesUpdated() {
+    @HandleEvent
+    private fun onAreaNodesUpdate() {
         smallAreas = areaNodes
             .filter { GraphNodeTag.SMALL_AREA in it.node.tags }
             .map { it.name }
