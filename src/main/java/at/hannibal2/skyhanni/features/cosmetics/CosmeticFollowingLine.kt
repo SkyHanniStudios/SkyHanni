@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactLocation
 import java.awt.Color
+import java.util.LinkedHashMap
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -51,7 +52,7 @@ object CosmeticFollowingLine {
         val last7 = locations.keys.toList().takeLast(7)
         val last2 = locations.keys.toList().takeLast(2)
 
-        for ((a, b) in locations.keys.zipWithNext()) {
+        locations.keys.zipWithNext().forEach { [a, b] ->
             locations[b]?.let {
                 if (firstPerson && !it.onGround && b in last7) return
                 if (b in last2 && it.time.passedSince() < 400.milliseconds) return
@@ -69,7 +70,7 @@ object CosmeticFollowingLine {
     private fun renderClose(event: SkyHanniRenderWorldEvent, firstPerson: Boolean, color: Color) {
         if (firstPerson && latestLocations.any { !it.value.onGround }) return
 
-        for ((a, b) in latestLocations.keys.zipWithNext()) {
+        locations.keys.zipWithNext().forEach { [a, b] ->
             latestLocations[b]?.let {
                 event.draw3DLine(a, b, color, it.getWidth(), !config.behindBlocks)
             }
