@@ -13,8 +13,15 @@ class SourceStamps(private val sources: FileCollection) {
     }
 }
 
+val gitHeadFile = generateSequence(rootDir) { it.parentFile }.map { it.resolve(".git/HEAD") }.firstOrNull { it.isFile }
+val gitBranch = gitHeadFile?.let { head ->
+    providers.fileContents(layout.projectDirectory.file(head.absolutePath)).asText
+        .map { text -> text.trim().takeIf { ref -> ref.startsWith("ref:") }.orEmpty() }
+}
+
 tasks.configureEach {
     if (!name.startsWith("compile") && !name.startsWith("ksp") && !name.startsWith("stonecutterGenerate")) return@configureEach
+    inputs.property("gitBranch", gitBranch ?: providers.provider { "" })
     val stamps = SourceStamps(inputs.files.asFileTree.matching { include("**/*.kt", "**/*.java") })
     doFirst { stamps.record() }
     doLast {

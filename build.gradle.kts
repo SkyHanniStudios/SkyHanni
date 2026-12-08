@@ -22,7 +22,6 @@ import skyhannibuildsystem.PublishToModrinth
 import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.KspProgressProbe
 import com.google.devtools.ksp.gradle.KspAATask
-import skyhannibuildsystem.SourceChangeGuard
 import kotlin.jvm.java
 import org.gradle.jvm.tasks.Jar as GradleJar
 
@@ -401,7 +400,6 @@ tasks.withType<KotlinCompile> {
     pluginClasspath.from(buildProgressPlugin)
     pluginOptions.add(CompilerPluginConfig().apply { addPluginArgument(BuildProgress.KOTLIN_PLUGIN_ID, reportFileOption) })
     BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
-    SourceChangeGuard.watch(this, sources + javaSources)
     compilerOptions {
         val jvmTargetStr = target.minecraftVersion.formattedKotlinJvmTarget
         jvmTarget.set(JvmTarget.fromTarget(jvmTargetStr))
