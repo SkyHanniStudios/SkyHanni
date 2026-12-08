@@ -157,12 +157,13 @@ object CurrencyApi {
         "\\s*(?<type>[\\w ]+): (?<amount>[\\d,]+)",
     )
 
+    // TODO once we decide supporting 9.7.0 in patterns is non worthwhile remove copper option
     /**
-     * REGEX-TEST: Copper: 3,416
+     * REGEX-TEST: Brass: §c3,416
      */
-    val copperScoreboardPattern by patternGroup.pattern(
-        "copper.scoreboard.amount",
-        "Copper: (?<copper>[\\d,]+).*",
+    val brassScoreboardPattern by patternGroup.pattern(
+        "brass.scoreboard.amount",
+        "(?:§.)*(?:Copper|Brass): (?:§.)*(?<brass>[\\d,]+).*",
     )
 
     /**
@@ -231,8 +232,8 @@ object CurrencyApi {
         for (line in event.new) {
             val message = line.trimWhiteSpace().removeColor()
 
-            copperScoreboardPattern.matchMatcher(message) {
-                SkyblockCurrency.COPPER.setAmount(group("copper").formatLong())
+            brassScoreboardPattern.matchMatcher(message) {
+                SkyblockCurrency.COPPER.setAmount(group("brass").formatLong())
             }
             // while sowdust is gained, hypixel shortens the number, those lines are skipped on purpose
             sowdustScoreboardPattern.matchMatcher(message) {
