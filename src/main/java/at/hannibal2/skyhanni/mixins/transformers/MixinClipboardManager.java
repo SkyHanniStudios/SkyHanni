@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
+// Credit to SkyblockAPI
 @Mixin(ClipboardManager.class)
 public class MixinClipboardManager {
 
