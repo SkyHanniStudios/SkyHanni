@@ -892,7 +892,7 @@
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent(IslandGraphReloadEvent::class) fun onIslandGraphReload</ID>
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
-    <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:FavoritePowerStone.kt:FavoritePowerStone$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:FavoritePowerStone.kt:FavoritePowerStone$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:FavoritePowerStone.kt:FavoritePowerStone$@HandleEvent fun onInventoryOpen</ID>
@@ -1367,7 +1367,7 @@
     <ID>PrivateEventListener:IslandDetectionWatcher.kt:IslandDetectionWatcher$@HandleEvent fun onIslandLeave</ID>
     <ID>PrivateEventListener:IslandDetectionWatcher.kt:IslandDetectionWatcher$@HandleEvent(HypixelJoinEvent::class) fun onHypixelJoin</ID>
     <ID>PrivateEventListener:IslandDetectionWatcher.kt:IslandDetectionWatcher$@HandleEvent(ProfileJoinEvent::class) fun onProfileJoin</ID>
-    <ID>PrivateEventListener:IslandDetectionWatcher.kt:IslandDetectionWatcher$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:IslandDetectionWatcher.kt:IslandDetectionWatcher$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:IslandTypeTag.kt:IslandTypeTag.Companion$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:ItemAbilityCooldown.kt:ItemAbilityCooldown$@HandleEvent fun onActionBarUpdate</ID>
     <ID>PrivateEventListener:ItemAbilityCooldown.kt:ItemAbilityCooldown$@HandleEvent fun onChat</ID>
@@ -1466,7 +1466,7 @@
     <ID>PrivateEventListener:LimboTimeTracker.kt:LimboTimeTracker$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:LimboTimeTracker.kt:LimboTimeTracker$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:LineToMobHandler.kt:LineToMobHandler$@HandleEvent fun onMobDeSpawn</ID>
-    <ID>PrivateEventListener:LineToMobHandler.kt:LineToMobHandler$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:LineToMobHandler.kt:LineToMobHandler$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:LineToMobHandler.kt:LineToMobHandler$@HandleEvent(onlyOnSkyblock = true) fun onRenderWorld</ID>
     <ID>PrivateEventListener:LineToSpiderSlayer.kt:LineToSpiderSlayer$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:LineToSpiderSlayer.kt:LineToSpiderSlayer$@HandleEvent(onlyOnSkyblock = true) fun onMobDespawn</ID>
@@ -1538,12 +1538,12 @@
     <ID>PrivateEventListener:MineshaftCaveInTimer.kt:MineshaftCaveInTimer$@HandleEvent(GlaciteMineshaftDetectEvent::class) fun onMineshaftDetect</ID>
     <ID>PrivateEventListener:MineshaftCaveInTimer.kt:MineshaftCaveInTimer$@HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, onlyOnIsland = IslandType.MINESHAFT) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:MineshaftCaveInTimer.kt:MineshaftCaveInTimer$@HandleEvent(SecondPassedEvent::class, onlyOnIsland = IslandType.MINESHAFT) fun onSecondPassed</ID>
-    <ID>PrivateEventListener:MineshaftCaveInTimer.kt:MineshaftCaveInTimer$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:MineshaftCaveInTimer.kt:MineshaftCaveInTimer$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:MineshaftCaveInTimer.kt:MineshaftCaveInTimer$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onColdUpdate</ID>
     <ID>PrivateEventListener:MineshaftDetection.kt:MineshaftDetection$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:MineshaftDetection.kt:MineshaftDetection$@HandleEvent fun onGlaciteMineshaftDetectEvent</ID>
     <ID>PrivateEventListener:MineshaftDetection.kt:MineshaftDetection$@HandleEvent(ScoreboardUpdateEvent::class, onlyOnIsland = IslandType.MINESHAFT) fun onScoreboardLineChange</ID>
-    <ID>PrivateEventListener:MineshaftDetection.kt:MineshaftDetection$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:MineshaftDetection.kt:MineshaftDetection$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:MineshaftPityDisplay.kt:MineshaftPityDisplay$@HandleEvent fun onAchievementRegistration</ID>
     <ID>PrivateEventListener:MineshaftPityDisplay.kt:MineshaftPityDisplay$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:MineshaftPityDisplay.kt:MineshaftPityDisplay$@HandleEvent fun onCommandRegistration</ID>
@@ -1702,7 +1702,7 @@
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onIslandChange</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent(HypixelJoinEvent::class) fun onHypixelJoin</ID>
-    <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:OtherPlayersSlayerApi.kt:OtherPlayersSlayerApi$@HandleEvent fun onMobDespawn</ID>
     <ID>PrivateEventListener:OutsideSBFeature.kt:OutsideSBFeature.Companion$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:OutsideSackValue.kt:OutsideSackValue$@HandleEvent fun onSecondPassed</ID>
@@ -2111,7 +2111,7 @@
     <ID>PrivateEventListener:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$@HandleEvent fun onNeuRepoReload</ID>
     <ID>PrivateEventListener:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$@HandleEvent fun onSlayerChange</ID>
-    <ID>PrivateEventListener:SlayerSpiderFeatures.kt:SlayerSpiderFeatures$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:SlayerSpiderFeatures.kt:SlayerSpiderFeatures$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SlayerSpiderFeatures.kt:SlayerSpiderFeatures$@HandleEvent(onlyOnSkyblock = true) fun onMobSpawn</ID>
     <ID>PrivateEventListener:SlayerTimeMessages.kt:SlayerTimeMessages$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:SlayerTimeMessages.kt:SlayerTimeMessages$@HandleEvent fun onDamageIndicatorDeathEvent</ID>
@@ -2126,12 +2126,12 @@
     <ID>PrivateEventListener:SpecificSeaCreatures.kt:SpecificSeaCreatures.Companion$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent fun onDebugDataCollect</ID>
-    <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN) fun onIslandGraphReload</ID>
     <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN) fun onSecondPassed</ID>
     <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN) fun onSystemMessage</ID>
     <ID>PrivateEventListener:SpiderDenRelicPathfinder.kt:SpiderDenRelicPathfinder$@HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN) fun onTick</ID>
-    <ID>PrivateEventListener:SpiderEggSacHighlighter.kt:SpiderEggSacHighlighter$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:SpiderEggSacHighlighter.kt:SpiderEggSacHighlighter$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SpiderEggSacHighlighter.kt:SpiderEggSacHighlighter$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:SplatterHearts.kt:SplatterHearts$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:SplatterHearts.kt:SplatterHearts$@HandleEvent(receiveCancelled = true) fun onParticle</ID>
@@ -2266,7 +2266,7 @@
     <ID>PrivateEventListener:TitleManager.kt:TitleManager$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:TitleManager.kt:TitleManager$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:TitleManager.kt:TitleManager$@HandleEvent(SkyHanniTickEvent::class) fun onTick</ID>
-    <ID>PrivateEventListener:TitleManager.kt:TitleManager$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:TitleManager.kt:TitleManager$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:ToolTooltipTweaks.kt:ToolTooltipTweaks$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ToolTooltipTweaks.kt:ToolTooltipTweaks$@HandleEvent(onlyOnSkyblock = true) fun onToolTip</ID>
     <ID>PrivateEventListener:ToolkitCropReplacer.kt:ToolkitCropReplacer$@HandleEvent fun onProfileJoin</ID>
@@ -2378,7 +2378,7 @@
     <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent fun onVanquisherDeSpawn</ID>
-    <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
+    <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE) fun onVanquisherDeath</ID>
     <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE) fun onVanquisherSpawn</ID>
     <ID>PrivateEventListener:VanquisherWaypointShare.kt:VanquisherWaypointShare$@HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE, receiveCancelled = true) fun onReadChat</ID>

@@ -134,7 +134,7 @@ object OrderedWaypoints {
         decideWaypoints()
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         currentOrderedWaypointIndex = 0
     }

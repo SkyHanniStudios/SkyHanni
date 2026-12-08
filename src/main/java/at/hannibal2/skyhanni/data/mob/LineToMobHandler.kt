@@ -33,7 +33,7 @@ object LineToMobHandler {
     }
 
     // TODO remove workaround once we can confirm why lines show up after world switch
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         lines.clear()
     }

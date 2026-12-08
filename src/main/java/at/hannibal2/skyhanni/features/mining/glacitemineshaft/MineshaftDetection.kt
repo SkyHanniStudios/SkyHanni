@@ -50,7 +50,7 @@ object MineshaftDetection {
 
     private var found = false
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         found = false
     }

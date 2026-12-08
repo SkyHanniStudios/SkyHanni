@@ -59,7 +59,7 @@ object SlayerSpiderFeatures {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         allTier.clear()
         lastClicked = null

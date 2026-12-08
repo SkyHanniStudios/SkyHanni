@@ -40,7 +40,7 @@ object MineshaftCaveInTimer {
 
     private var display: List<Renderable> = emptyList()
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         caveInTimerStart = SimpleTimeMark.farPast()
         firstColdTime = SimpleTimeMark.farPast()

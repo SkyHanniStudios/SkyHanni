@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 @SkyHanniModule
 object CommandsRegistry {
 
-    @HandleEvent(PreInitFinishedEvent::class)
+    @HandleEvent
     fun onPreInitFinished() {
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             CommandRegistrationEvent(dispatcher).post()

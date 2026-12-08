@@ -13,7 +13,7 @@ object ConfigGuiManager {
 
     private val widenConfig get() = SkyHanniMod.feature.gui.widenConfig
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         getEditorInstance().wide = widenConfig.get()
         ConditionalUtils.onToggle(widenConfig) {

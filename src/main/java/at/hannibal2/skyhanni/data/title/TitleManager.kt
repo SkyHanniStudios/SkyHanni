@@ -268,7 +268,7 @@ object TitleManager {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         titleLocationQueues.forEach { queue ->
             val (location, titleQueue) = queue

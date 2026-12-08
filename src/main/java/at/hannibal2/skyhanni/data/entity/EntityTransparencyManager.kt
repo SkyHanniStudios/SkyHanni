@@ -26,7 +26,7 @@ object EntityTransparencyManager {
     /** Transient per-render-call overrides for holographic entities. */
     private val entityTransparencyOverrides = mutableMapOf<LivingEntity, Int>()
 
-    @HandleEvent(SkyHanniTickEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     fun onTick() {
         if (!active) return
         this.entities = EntityUtils.getEntitiesNearby<LivingEntity>(80.0).associateNotNull status@{ entity ->

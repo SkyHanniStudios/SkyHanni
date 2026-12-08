@@ -87,7 +87,7 @@ object SpiderEggSacHighlighter {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() = clearEggSacs()
 
     private fun clearEggSacs() {

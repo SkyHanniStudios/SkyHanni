@@ -133,7 +133,7 @@ object SpiderDenRelicPathfinder {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         data = null
     }

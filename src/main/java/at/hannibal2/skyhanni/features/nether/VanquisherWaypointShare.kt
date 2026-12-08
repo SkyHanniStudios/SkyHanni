@@ -94,7 +94,7 @@ object VanquisherWaypointShare {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         sharedWaypoints.clear()
         ownVanquisherData = null

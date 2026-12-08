@@ -42,18 +42,18 @@ object IslandDetectionWatcher {
         log("IslandLeaveEvent ${event.island}")
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         log("WorldChangeEvent")
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     fun onProfileJoin() {
         log("ProfileJoinEvent")
     }
 
-    @HandleEvent(HypixelJoinEvent::class)
-    fun onHypixelJoin() {
+    @HandleEvent
+    fun onHypixelJoin(event: HypixelJoinEvent) {
         log("HypixelJoinEvent")
     }
 
