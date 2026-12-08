@@ -418,10 +418,11 @@ object SlayerApi {
         "Burning Desert",
         -> Type.TARANTULA
 
-        "Ruins",
-        "Howling Cave",
-        "Soul Cave",
-        "Spirit Cave",
+        "Ruins", // Hub
+        "Howling Cave", // Dark Thicket in the Park
+        "Soul Cave", // Savanna Woodland in the Park
+        "Spirit Cave", // Jungle Island in the Park
+        "Restless Cave", // Moonglade Marsh in Galatea
         -> Type.SVEN
 
         "Void Sepulture",
