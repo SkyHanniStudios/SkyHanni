@@ -138,21 +138,12 @@ object SkyHanniEvents {
     private val currentStateIndex = AtomicInt(ListenerCollection.OUTSIDE)
 
     fun markEventCacheDirty(type: DirtyReason) {
+        val _ = listenerCacheGeneration.incrementAndFetch()
         when (type) {
-            REPO_RELOAD,
-            OUTSIDE_SB_FEATURE_CHANGED,
-            -> listenerCacheGeneration.incrementAndFetch()
-
-            LOCATION_CHANGED -> {
-                listenerCacheGeneration.incrementAndFetch()
-                currentStateIndex.store(ListenerCollection.getCurrentStateIndex())
-            }
-
-            SERVER_DISCONNECTED -> {
-                listenerCacheGeneration.incrementAndFetch()
-                currentStateIndex.store(ListenerCollection.OUTSIDE)
-            }
-        }
+            LOCATION_CHANGED -> ListenerCollection.getCurrentStateIndex()
+            SERVER_DISCONNECTED -> ListenerCollection.OUTSIDE
+            else -> return
+        }.let(currentStateIndex::store)
     }
 
     fun getListenerCacheGeneration(): Int = listenerCacheGeneration.load()
