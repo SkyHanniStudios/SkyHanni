@@ -153,9 +153,9 @@ object OrderedWaypoints {
                 arg(
                     "name", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { getRouteNames() },
                 ) { name ->
-                    coroutineSimpleCallback(waypointsLoadCoroutine) { load(getArg(name)) }
+                    waypointsLoadCoroutine.coroutineSimpleCallback { load(getArg(name)) }
                 }
-                coroutineSimpleCallback(waypointsLoadCoroutine) { load("") }
+                waypointsLoadCoroutine.coroutineSimpleCallback { load("") }
             }
             literal("unload", "clear") {
                 description = "Unloads the current ordered waypoints."
@@ -197,9 +197,9 @@ object OrderedWaypoints {
             literal("export") {
                 description = "Exports the loaded ordered waypoints to clipboard."
                 arg("format", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { WaypointFormats.names() }) { format ->
-                    coroutineSimpleCallback(waypointsExportCoroutine) { export(getArg(format)) }
+                    waypointsExportCoroutine.coroutineSimpleCallback { export(getArg(format)) }
                 }
-                coroutineSimpleCallback(waypointsExportCoroutine) { export("coleweight") }
+                waypointsExportCoroutine.coroutineSimpleCallback { export("coleweight") }
             }
             literal("save") {
                 description = "Saves the loaded ordered waypoints to your config."

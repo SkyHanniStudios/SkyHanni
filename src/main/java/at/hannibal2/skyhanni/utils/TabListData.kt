@@ -117,12 +117,12 @@ object TabListData {
         event.registerBrigadier("shcopytablistcomponent") {
             description = "Copies the tab list data to the clipboard"
             category = CommandCategory.DEVELOPER_DEBUG
-            coroutineSimpleCallback(copyCoroutine) { copyCommand() }
+            copyCoroutine.coroutineSimpleCallback { copyCommand() }
         }
         event.registerBrigadier("shcopytablist") {
             description = "Copies the tab list body to the clipboard"
             category = CommandCategory.DEVELOPER_DEBUG
-            coroutineSimpleCallback(copyCoroutine) { copyCommand(asComponents = false) }
+            copyCoroutine.coroutineSimpleCallback { copyCommand(asComponents = false) }
         }
     }
 }
