@@ -435,9 +435,8 @@ object ExperimentationTableApi {
     fun onClick(event: WorldClickEvent<InteractClickType.RightClick>) {
         if (!inDistanceToTable(15.0)) return
 
-        event.itemInHand?.getInternalNameOrNull()?.takeIf {
-            experienceBottlePattern.matches(it.asString())
-        } ?: return
+        val internalName = event.itemInHand?.getInternalNameOrNull() ?: return
+        if (!experienceBottlePattern.matches(internalName.asString())) return
 
         DelayedRun.runDelayed(200.milliseconds) {
             handleXpBottlesUsed()

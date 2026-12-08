@@ -13,12 +13,13 @@ import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.validate
 import java.io.File
 import java.io.OutputStreamWriter
 
 // These annotations live in the main source set rather than here, so they can only be matched by name.
 private const val HANDLE_EVENT = "at.hannibal2.skyhanni.api.event.HandleEvent"
-private const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
+internal const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
 private const val SKYHANNI_MODULE = "at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule"
 
 class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
@@ -39,7 +40,7 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         val symbols = processBuildPaths(
             resolver.getSymbolsWithAnnotation(SKYHANNI_MODULE).toList(),
         )
-        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PrimaryFunction::class.qualifiedName!!)
+        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PRIMARY_FUNCTION)
             .filterIsInstance<KSClassDeclaration>()
             .mapNotNull { symbol ->
                 val annotation = symbol.annotations.firstOrNull { it.getQualifiedName() == PRIMARY_FUNCTION }
@@ -117,6 +118,11 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         isDirty: Boolean,
         primaryFunctionNames: Set<String>,
     ): KSClassDeclaration? {
+        if (!symbol.validate(apiFeatures = apiFeatures)) {
+            logger.warn("Symbol is not valid: $symbol")
+            symbol.containingFile?.filePath?.let(failedFilePaths::add)
+            return null
+        }
         if (symbol !is KSClassDeclaration) {
             logger.error("@SkyHanniModule is only valid on class declarations", symbol)
             return null
@@ -142,9 +148,8 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         handleEvent: KSAnnotation,
         event: KSType,
     ) {
-        val eventParameterType = (function.extensionReceiver ?: function.parameters.firstOrNull()?.type)?.resolve()?.let { type ->
-            (type.declaration as? KSClassDeclaration)?.takeUnless { type.isMarkedNullable }?.asStarProjectedType() ?: type
-        }
+        val eventParameterType = function.extensionReceiver?.resolve()
+            ?: function.parameters.firstOrNull()?.type?.resolve()
         val parameterCount = function.parameters.size + if (function.extensionReceiver != null) 1 else 0
         val hasPrimaryFunction = function.simpleName.asString() in primaryFunctionNames
         val hasExplicitEventSpec = handleEvent.hasExplicitEventSpec()
