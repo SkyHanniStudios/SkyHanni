@@ -69,7 +69,7 @@ object AnimationState {
         // Pets should only have MAINHAND
         if (equipment.keys.size != 1) return false
         // Item should be a player head
-        equipment[EquipmentSlot.MAINHAND]?.takeIf {
+        val _ = equipment[EquipmentSlot.MAINHAND]?.takeIf {
             it.item == Items.PLAYER_HEAD && it.getSkullTexture() != null
         } ?: return false
         return true
