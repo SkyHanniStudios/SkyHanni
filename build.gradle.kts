@@ -19,6 +19,7 @@ import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
 import skyhannibuildsystem.PublishToModrinth
+import skyhannibuildsystem.SourceChangeGuard
 import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.KspProgressProbe
 import com.google.devtools.ksp.gradle.KspAATask
@@ -281,6 +282,7 @@ afterEvaluate {
 tasks.withType<KspAATask> {
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
     BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
+    SourceChangeGuard.watch(this, kspConfig.sourceRoots + kspConfig.javaSourceRoots + kspConfig.commonSourceRoots)
 }
 
 tasks.withType<Test> {
@@ -401,6 +403,7 @@ tasks.withType<KotlinCompile> {
     pluginClasspath.from(buildProgressPlugin)
     pluginOptions.add(CompilerPluginConfig().apply { addPluginArgument(BuildProgress.KOTLIN_PLUGIN_ID, reportFileOption) })
     BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
+    SourceChangeGuard.watch(this, sources + javaSources)
     compilerOptions {
         val jvmTargetStr = target.minecraftVersion.formattedKotlinJvmTarget
         jvmTarget.set(JvmTarget.fromTarget(jvmTargetStr))
@@ -429,6 +432,7 @@ tasks.withType<JavaCompile> {
     options.annotationProcessorPath = (options.annotationProcessorPath ?: files()) + buildProgressJavacPlugin
     options.compilerArgumentProviders.add(JavacProgressArgument(reportFile))
     BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
+    SourceChangeGuard.watch(this, source)
 }
 
 tasks.withType<GradleJar> {
@@ -561,6 +565,10 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
+}
+
+tasks.matching { it.name.startsWith("stonecutterGenerate") }.configureEach {
+    SourceChangeGuard.watch(this, inputs.files)
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
