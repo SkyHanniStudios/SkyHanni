@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.data.PetData
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -263,7 +262,7 @@ object PetStorageApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Pet>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Pet>) {
         if (event.isClear()) {
             if (SkyBlockUtils.lastWorldSwitch.passedSince() < WIDGET_LOAD_GRACE) return
             petWidgetState = PetWidgetState.NOT_READY

@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.model.TabWidgetType
+import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -59,7 +59,7 @@ object BroodmotherFeatures {
     private var display: Renderable? = null
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Broodmother>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Broodmother>) {
         val newStage = event.widget.matchMatcherFirstLine { group("stage") }.orEmpty()
         if (newStage.isNotEmpty() && newStage != lastStage.toString().removeColor()) {
             lastStage = currentStage

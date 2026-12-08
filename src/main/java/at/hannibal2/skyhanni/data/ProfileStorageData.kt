@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.config.storage.OrderedWaypointsRoutes
 import at.hannibal2.skyhanni.config.storage.PlayerSpecificStorage
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.ProfileDataReadyEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
@@ -112,7 +111,7 @@ object ProfileStorageData {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Profile>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Profile>) {
         noTabListTime = if (event.isClear()) SimpleTimeMark.now() else SimpleTimeMark.farPast()
     }
 

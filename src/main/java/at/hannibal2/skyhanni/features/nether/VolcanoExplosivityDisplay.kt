@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.nether
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -21,7 +20,7 @@ object VolcanoExplosivityDisplay {
     private var display: Component = Component.empty()
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Volcano>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Volcano>) {
         if (!config.volcanoExplosivity) return
 
         display = if (event.isClear()) {

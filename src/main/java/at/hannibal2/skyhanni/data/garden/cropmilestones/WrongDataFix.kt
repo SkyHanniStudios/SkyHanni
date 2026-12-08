@@ -15,7 +15,7 @@ import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.storag
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.tabListMaxPattern
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.tabListPercentPattern
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.totalPattern
-import at.hannibal2.skyhanni.data.model.TabWidgetType
+import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -66,7 +66,7 @@ object WrongDataFix {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.CropMilestone>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.CropMilestone>) {
         tabListPercentPattern.firstMatcher(event.lines.map { it.string }) {
             val tier = group("tier").toInt()
             val percentage = group("percentage").toDouble()

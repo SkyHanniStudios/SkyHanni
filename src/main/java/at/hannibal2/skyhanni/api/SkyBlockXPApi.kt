@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.api
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -65,7 +64,7 @@ object SkyBlockXPApi {
     fun getLevelColor(level: Int): LorenzColor = levelColors.entries.firstOrNull { level in it.key }?.value ?: LorenzColor.BLACK
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.SbLevel>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.SbLevel>) {
         TabWidget.SB_LEVEL.matchMatcherFirstLine {
             val level = group("level")?.toIntOrNull()
             val xp = group("xp")?.toIntOrNull()

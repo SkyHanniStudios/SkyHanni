@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.garden.visitor
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.model.TabWidgetType
+import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
@@ -72,7 +72,7 @@ object VisitorListener {
     @VisibleForTesting
     @Suppress("PrivateEventListener")
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    internal fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Visitors>) {
+    internal fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Visitors>) {
         if (event.isClear()) return
 
         val visitorsInTab = VisitorApi.visitorsInTabList(event.lines)

@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.PlayerSuggestions
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
-import at.hannibal2.skyhanni.data.model.TabWidgetType
+import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.features.commands.tabcomplete.PlayerNameSource
@@ -135,7 +135,7 @@ object MarkedPlayerManager {
     }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MARKED_PLAYERS])
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.PlayerList>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.PlayerList>) {
         if (!config.highlightInWorld.get()) return
         if (!config.joinLeaveMessage.enabled) return
 

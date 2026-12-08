@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.CrimsonIsleReputationApi
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacksOrNull
-import at.hannibal2.skyhanni.data.model.TabWidgetType
+import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
@@ -110,7 +110,7 @@ object DailyQuestHelper {
     }
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.FactionQuests>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.FactionQuests>) {
         if (!enabled) return
 
         QuestLoader.loadFromTabList()

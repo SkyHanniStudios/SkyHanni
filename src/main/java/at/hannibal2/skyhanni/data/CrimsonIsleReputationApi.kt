@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.features.nether.reputationhelper.FactionType
@@ -35,7 +34,7 @@ object CrimsonIsleReputationApi {
         }
 
     @HandleEvent
-    fun onWidgetUpdateEvent(event: WidgetUpdateEvent<TabWidgetType.Reputation>) {
+    fun onWidgetUpdateEvent(event: WidgetUpdateEvent<TabWidget.Reputation>) {
         TabWidget.REPUTATION.matchMatcherFirstLine {
             factionType = FactionType.fromName(group("faction"))
         }

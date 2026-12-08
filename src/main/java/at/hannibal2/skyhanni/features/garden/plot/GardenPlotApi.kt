@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.plot
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.data.model.TabWidgetType
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -310,7 +309,7 @@ object GardenPlotApi {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidgetType.Pests>) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Pests>) {
         val plot = getCurrentPlot() ?: return
         if (plot.isBarn()) return
 
