@@ -1,3 +1,4 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
 import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
@@ -33,7 +34,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -88,6 +89,8 @@ val buildProgressTimings = System.getenv("CI") != null || findProperty(BuildProg
 val kspProcessorCount = rootProject.layout.projectDirectory
     .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
     .asFile.readLines().count(String::isNotBlank)
+
+val virtualEnums = ":${VirtualEnumWriter.TASK}"
 
 val buildProgressPlugin = configurations.create("buildProgressPlugin") {
     isCanBeConsumed = false
@@ -165,7 +168,6 @@ dependencies {
 
     compileOnly(libs.jbAnnotations)
     ksp(buildSrcJar)
-    compileOnly(buildSrcJar)
     buildProgressPlugin(buildSrcJar)
     buildProgressJavacPlugin(libs.kotlin.stdlib)
     detektPlugins(buildSrcJar)
@@ -279,6 +281,7 @@ afterEvaluate {
 }
 
 tasks.withType<KspAATask> {
+    dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
     BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
 }
@@ -323,7 +326,7 @@ tasks.test {
 kotlin {
     sourceSets.all {
         languageSettings {
-            languageVersion = "2.4"
+            languageVersion = "2.5"
         }
     }
 }
@@ -396,6 +399,7 @@ excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.main)
 excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.test)
 
 tasks.withType<KotlinCompile> {
+    dependsOn(virtualEnums)
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     val reportFileOption = InternalSubpluginOption(BuildProgress.KOTLIN_REPORT_FILE_OPTION, reportFile.absolutePath)
     pluginClasspath.from(buildProgressPlugin)
@@ -411,13 +415,9 @@ tasks.withType<KotlinCompile> {
             "kotlin.time.ExperimentalTime"
         )
         freeCompilerArgs.addAll(
-            // 0 (all cores) triggers a race condition in JvmIrCodegenFactory's parallel codegen on Kotlin 2.4.x,
-            // leaving corrupt .class files that break subsequent incremental builds.
-            // see: https://youtrack.jetbrains.com/issue/KT-85498/
-            "-Xbackend-threads=1",
+            "-Xbackend-threads=0",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xintrinsic-const-evaluation",
             "-Xcontext-sensitive-resolution"
         )
     }
@@ -519,7 +519,7 @@ tasks.withType<Detekt>().configureEach {
     if (target != primaryTarget) {
         enabled = false
         setSource(files())
-        classpath.setFrom()
+        libraries.setFrom()
         friendPaths.setFrom()
         return@configureEach
     }
@@ -561,6 +561,10 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
+}
+
+tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
+    dependsOn(virtualEnums)
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {

@@ -560,6 +560,7 @@ class ProfileSpecificStorage(
             @Expose
             val acceptedRarities: MutableMap<LorenzRarity, Long> = enumMapOf()
 
+            // TODO Change to brass
             @Expose
             var copper: Int = 0
 

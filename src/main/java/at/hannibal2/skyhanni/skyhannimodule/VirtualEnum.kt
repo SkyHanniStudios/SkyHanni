@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.skyhannimodule
 
-/** Generates a sealed class named after the enum plus Type, with one data object per entry. */
+/** Generates a nested sealed class Type and one nested data object per entry inside the annotated enum. */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class VirtualEnum
