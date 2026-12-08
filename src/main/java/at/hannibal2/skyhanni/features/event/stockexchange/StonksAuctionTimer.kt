@@ -36,7 +36,7 @@ object StonksAuctionTimer {
 
     private val patternGroup = RepoPattern.group("event.stonksauction")
 
-    @RegexTest("REGEX-TEST: Successfully placed your Stonk bid of 2,000,002 Coins!")
+    @RegexTest("Successfully placed your Stonk bid of 2,000,002 Coins!")
     private val bidPlacedPattern by patternGroup.pattern(
         "bid.placed",
         "Successfully placed your Stonk bid of (?<amount>[\\d,]+) Coins!",

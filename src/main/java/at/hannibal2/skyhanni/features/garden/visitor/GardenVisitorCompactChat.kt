@@ -27,7 +27,7 @@ object GardenVisitorCompactChat {
         "    \$8+§215 §7Garden Experience",
         "    §8+§35k §7Farming XP",
         "    §8+§311k §7Farming XP",
-        "    §8+§c32 Copper",
+        "    §8+§c32 Brass",
         "    §7§aFine Flour §8x3",
         "    §7§9Turbo-Carrot I Book",
         "    §7§8+§d1,241 Gemstone Powder",
@@ -50,7 +50,7 @@ object GardenVisitorCompactChat {
     )
 
     @RegexTest(
-        "Copper",
+        "Brass",
         "Farming XP",
         "Farming Experience",
         "Garden Experience",
@@ -58,7 +58,7 @@ object GardenVisitorCompactChat {
     )
     private val discardRewardNamePattern by patternGroup.pattern(
         "disregardrewardname",
-        "^(?:Copper|Farming XP|Farming Experience|Garden Experience|Bits)\$",
+        "^(?:Copper|Brass|Farming XP|Farming Experience|Garden Experience|Bits)\$",
     )
 
     @RegexTest("  §a§lREWARDS")
@@ -115,7 +115,7 @@ object GardenVisitorCompactChat {
                 if (altAmount == null) "" else "$altAmount "
             }
 
-            // Don't add name for copper, farming XP, garden XP, or bits
+            // Don't add name for Brass, farming XP, garden XP, or bits
             val rewardString = if (discardRewardNamePattern.matcher(reward).matches()) "" else reward
 
             rewardsList.add(
