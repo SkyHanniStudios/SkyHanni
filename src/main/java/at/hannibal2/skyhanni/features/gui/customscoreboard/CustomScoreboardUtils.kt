@@ -87,8 +87,8 @@ object CustomScoreboardUtils {
         "§b${getBits()}§7/§b${getBitsAvailable()}"
     } else "§b${getBits()}"
 
-    internal fun getCopper() = getGroup(ScoreboardPattern.copperPattern, getSBLines(), "copper")
-        ?: TabWidget.COPPER.matchMatcherFirstLine { group("copper") }
+    internal fun getCopper() = getGroup(ScoreboardPattern.brassPattern, getSBLines(), "amount")
+        ?: TabWidget.COPPER.matchMatcherFirstLine { group("amount") }
         ?: "0"
 
     internal fun getSowdust() = getGroup(ScoreboardPattern.sowdustPattern, getSBLines(), "sowdust")
@@ -113,7 +113,7 @@ object CustomScoreboardUtils {
     }
 
     internal fun getElementsFromAny(element: Any?): List<ScoreboardLine> = when (element) {
-        null -> listOf()
+        null -> emptyList()
         is List<*> -> element.mapNotNull { it?.toScoreboardElement() }
         else -> listOfNotNull(element.toScoreboardElement())
     }

@@ -69,7 +69,7 @@ object DiscordRPCManager {
     internal var stackingEnchants: Map<String, Enchant.Stacking> = emptyMap()
         private set
 
-    private fun isConnected() = client?.isConnected == true
+    private fun isConnected() = client?.connected == true
     private fun isEnabled() = config.enabled.get()
 
     @HandleEvent

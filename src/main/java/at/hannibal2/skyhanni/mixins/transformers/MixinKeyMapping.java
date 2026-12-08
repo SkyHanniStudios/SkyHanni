@@ -1,10 +1,7 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.data.model.TextInput;
-import at.hannibal2.skyhanni.features.garden.farming.GardenCustomKeybinds;
-import at.hannibal2.skyhanni.test.graph.GraphEditor;
+import at.hannibal2.skyhanni.mixins.hooks.KeyMappingHook;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.ToggleKeyMapping;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,30 +24,13 @@ public abstract class MixinKeyMapping {
     public void noIsKeyDown(CallbackInfoReturnable<Boolean> cir) {
         @SuppressWarnings("DataFlowIssue")
         KeyMapping keyBinding = (KeyMapping) (Object) this;
-        GardenCustomKeybinds.isKeyDown(keyBinding, this.isDown, cir);
-        if (keyBinding instanceof ToggleKeyMapping stickyKeyBinding) {
-            if (stickyKeyBinding.needsToggle.getAsBoolean()) {
-                return;
-            }
-        }
-        TextInput.Companion.onMinecraftInput(keyBinding, cir);
-        GraphEditor.INSTANCE.onMinecraftInput(keyBinding, cir);
+        KeyMappingHook.INSTANCE.noIsKeyDown(cir, keyBinding, isDown);
     }
 
     @Inject(method = "consumeClick", at = @At("HEAD"), cancellable = true)
     public void noIsPressed(CallbackInfoReturnable<Boolean> cir) {
         @SuppressWarnings("DataFlowIssue")
         KeyMapping keyBinding = (KeyMapping) (Object) this;
-        GardenCustomKeybinds.isKeyPressed(keyBinding, cir);
-        if (cir.isCancelled()) {
-            this.clickCount = 0;
-        }
-        if (keyBinding instanceof ToggleKeyMapping stickyKeyBinding) {
-            if (stickyKeyBinding.needsToggle.getAsBoolean()) {
-                return;
-            }
-        }
-        TextInput.Companion.onMinecraftInput(keyBinding, cir);
-        GraphEditor.INSTANCE.onMinecraftInput(keyBinding, cir);
+        KeyMappingHook.INSTANCE.noIsPressed(cir, keyBinding, () -> this.clickCount = 0);
     }
 }

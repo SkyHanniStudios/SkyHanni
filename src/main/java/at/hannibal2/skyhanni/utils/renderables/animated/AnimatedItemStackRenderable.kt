@@ -23,11 +23,7 @@ import kotlin.time.Duration
 
 class AnimatedItemStackRenderable internal constructor(
     override val config: AnimatedItemRenderableConfig<ItemStackAnimatedFrame>,
-) : ItemStackRenderable(config),
-    TimeDependentRenderable,
-    BouncingBehavior,
-    RotatingBehavior,
-    FramedBehavior<ItemStackAnimatedFrame> {
+) : ItemStackRenderable(config), TimeDependentRenderable, BouncingBehavior, RotatingBehavior, FramedBehavior<ItemStackAnimatedFrame> {
 
     override val stack: SafeItemStack get() = currentFrame.stack
     override val bounceStartTime: SimpleTimeMark = SimpleTimeMark.now()

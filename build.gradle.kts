@@ -6,7 +6,6 @@ import net.fabricmc.loom.api.fabricapi.FabricApiExtension
 import net.fabricmc.loom.task.RemapSourcesJarTask
 import net.fabricmc.loom.task.ValidateAccessWidenerTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
-import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.build.event.BuildEventsListenerRegistry
 import org.gradle.kotlin.dsl.support.serviceOf
@@ -34,11 +33,11 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
-val primaryTarget = ProjectTarget.MODERN_26200
+val primaryTarget = ProjectTarget.MODERN_26300
 
 // Toolchains:
 java {
@@ -214,17 +213,16 @@ dependencies {
     runtimeOnly(target.hypixelModApiFabricVersion)
     "productionRuntimeMods"(target.hypixelModApiFabricVersion)
 
-    val reiVersion = when (target) {
-        ProjectTarget.MODERN_26200 -> "26.2.820"
-        ProjectTarget.MODERN_26100 -> "26.1.819"
+    val reiVersion = target.reiVersion
+    if (reiVersion != null) {
+        val reiApi = "me.shedaniel:RoughlyEnoughItems-api:$reiVersion"
+        compileOnly(reiApi) { isTransitive = false }
+        "minecraftTestClientRuntimeLibraries"(reiApi) {
+            isTransitive = false
+        }
+        compileOnly(libs.basicMath)
+        "minecraftTestClientRuntimeLibraries"(libs.basicMath)
     }
-    val reiApi = "me.shedaniel:RoughlyEnoughItems-api:$reiVersion"
-    compileOnly(reiApi) { isTransitive = false }
-    "minecraftTestClientRuntimeLibraries"(reiApi) {
-        isTransitive = false
-    }
-    compileOnly(libs.basicMath)
-    "minecraftTestClientRuntimeLibraries"(libs.basicMath)
 
     // getting clock offset
     shadowImpl(libs.commons.net)
@@ -325,7 +323,7 @@ tasks.test {
 kotlin {
     sourceSets.all {
         languageSettings {
-            languageVersion = "2.4"
+            languageVersion = "2.5"
         }
     }
 }
@@ -345,7 +343,7 @@ tasks.processResources {
         put("minecraft", minecraftVersion)
         put("fapi", fapiVersion)
         put("fabloader", fabLoaderVersion)
-        put ("fablangkotlin", fabLangKotlinVersion)
+        put("fablangkotlin", fabLangKotlinVersion)
         put("hypixelmodapi", hypixelModApiVersion)
         put("renderchest", renderChestVersion)
     }
@@ -413,13 +411,9 @@ tasks.withType<KotlinCompile> {
             "kotlin.time.ExperimentalTime"
         )
         freeCompilerArgs.addAll(
-            // 0 (all cores) triggers a race condition in JvmIrCodegenFactory's parallel codegen on Kotlin 2.4.x,
-            // leaving corrupt .class files that break subsequent incremental builds.
-            // see: https://youtrack.jetbrains.com/issue/KT-85498/
-            "-Xbackend-threads=1",
+            "-Xbackend-threads=0",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xintrinsic-const-evaluation",
             "-Xcontext-sensitive-resolution"
         )
     }
@@ -521,7 +515,7 @@ tasks.withType<Detekt>().configureEach {
     if (target != primaryTarget) {
         enabled = false
         setSource(files())
-        classpath.setFrom()
+        libraries.setFrom()
         friendPaths.setFrom()
         return@configureEach
     }
@@ -567,6 +561,15 @@ tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.config
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
     dependsOn("stonecutterGenerate")
+}
+
+tasks.withType<ProcessResources>().configureEach {
+    // Taken From SkyOcean, this is a workaround since stonecutter does not work in shaders
+    if (target == ProjectTarget.MODERN_26200) {
+        filesMatching(listOf("**/*.fsh", "**/*.vsh")) {
+            filter { if (it.startsWith("#include")) "#moj_import ${it.substringAfter(' ')}" else it }
+        }
+    }
 }
 
 repositories {
