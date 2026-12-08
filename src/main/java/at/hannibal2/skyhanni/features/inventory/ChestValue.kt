@@ -47,7 +47,7 @@ object ChestValue {
 
     private val config get() = SkyHanniMod.feature.inventory.chestValueConfig
     private var display = emptyList<Renderable>()
-    private var chestItems = mapOf<String, ChestItem>()
+    private var chestItems = emptyMap<String, ChestItem>()
     private val inInventory get() = isValidStorage()
     private var inOwnInventory = false
     private val scrollValue = ScrollValue()
@@ -214,7 +214,7 @@ object ChestValue {
         chestItems = createItems(stacks)
     }
 
-    fun createItems(stacks: Map<Int, SafeItemStack>) = buildMap<String, ChestItem> {
+    fun createItems(stacks: Map<Int, SafeItemStack>) = buildMap {
         for ((i, stack) in stacks) {
             val internalName = stack.getInternalNameOrNull() ?: continue
             if (internalName.getItemStackOrNull() == null) continue
@@ -249,10 +249,8 @@ object ChestValue {
         if (MinionFeatures.minionInventoryOpen) return false
         if (MinionFeatures.minionStorageInventoryOpen) return false
 
-        if ((name.contains("Backpack") && name.contains("Slot #") || name.startsWith("Ender Chest ("))
-        ) {
-            return true
-        }
+        val storageRegex = "^Ender Chest \\(|.*(?:Backpack|Slot #)".toPattern()
+        if (storageRegex.matches(name)) return true
 
         val inMinion = name.contains("Minion") && !name.contains("Recipe") && IslandType.PRIVATE_ISLAND.isInIsland()
         return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
