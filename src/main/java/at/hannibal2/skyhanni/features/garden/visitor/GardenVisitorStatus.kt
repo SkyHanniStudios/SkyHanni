@@ -43,19 +43,17 @@ object GardenVisitorStatus {
         }
     }
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class)
+    @HandleEvent
     fun onOwnInventoryItemUpdate() {
         if (GardenApi.onBarnPlot) {
             update()
         }
     }
 
-    @HandleEvent(SackDataUpdateEvent::class)
-    fun onSackUpdate() {
-        update()
-    }
+    @HandleEvent
+    fun onSackDataUpdate() = update()
 
-    @HandleEvent(VisitorRefusedEvent::class)
+    @HandleEvent
     fun onVisitorRefused() {
         update()
         GardenApi.storage?.visitorDrops?.let { it.deniedVisitors += 1 }

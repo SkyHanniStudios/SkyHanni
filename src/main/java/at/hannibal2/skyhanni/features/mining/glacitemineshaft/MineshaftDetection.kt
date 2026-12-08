@@ -55,8 +55,8 @@ object MineshaftDetection {
         found = false
     }
 
-    @HandleEvent(ScoreboardUpdateEvent::class, onlyOnIsland = IslandType.MINESHAFT)
-    fun onScoreboardLineChange() {
+    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
+    fun onScoreboardUpdate() {
         if (found) return
 
         val matchingLine = ScoreboardData.sidebarLinesFormatted

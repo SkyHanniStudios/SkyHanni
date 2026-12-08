@@ -62,7 +62,7 @@ object NpcVisitorFix {
 
     private var lastVisitorOpen = SimpleTimeMark.farPast()
 
-    @HandleEvent(VisitorOpenEvent::class)
+    @HandleEvent
     fun onVisitorOpen() {
         lastVisitorOpen = SimpleTimeMark.now()
     }

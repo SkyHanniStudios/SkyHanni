@@ -68,7 +68,7 @@ object FrogMaskFeatures {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     fun onSecondPassed() {
         if (!isEnabled()) return
         display = null

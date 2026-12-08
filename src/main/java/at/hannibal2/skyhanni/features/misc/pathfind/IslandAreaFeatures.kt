@@ -145,8 +145,8 @@ object IslandAreaFeatures {
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && IslandGraphs.currentIslandGraph != null
 
-    @HandleEvent(AreaNodesUpdatedEvent::class)
-    fun onAreaNodesUpdated() {
+    @HandleEvent
+    fun onAreaNodesUpdate() {
         smallAreas = areaNodes
             .filter { GraphNodeTag.SMALL_AREA in it.node.tags }
             .map { it.name }

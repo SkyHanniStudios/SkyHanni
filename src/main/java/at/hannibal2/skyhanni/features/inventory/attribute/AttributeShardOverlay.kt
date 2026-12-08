@@ -362,7 +362,7 @@ object AttributeShardOverlay {
         )
     }
 
-    @HandleEvent(InventoryUpdatedEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onInventoryUpdated() {
         if (!AttributeShardsData.attributeMenuInventory.isInside()) return
         if (!config.onlyCurrentInventory) return

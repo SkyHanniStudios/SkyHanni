@@ -121,7 +121,7 @@ object CrownOfAvariceCounter {
     fun isAvariceConsuming(): Boolean =
         isWearingCrown && (totalCoins ?: 0) < MAX_AVARICE_COINS
 
-    @HandleEvent(IslandJoinEvent::class)
+    @HandleEvent
     fun onIslandJoin() {
         if (config.resetOnWorldChange) reset()
         totalCoins = InventoryUtils.getHelmet()?.getCoinsOfAvarice()

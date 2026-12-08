@@ -224,7 +224,7 @@ object GardenApi {
         HoppityCollectionStats.inInventory ||
         PesthunterProfit.isInInventory()
 
-    @HandleEvent(ProfileDataReadyEvent::class)
+    @HandleEvent
     fun onProfileDataReady() {
         GardenBestCropTime.reset()
     }

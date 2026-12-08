@@ -230,7 +230,7 @@ object TestCanSeeFace {
         }
     }
 
-    @HandleEvent(GuiRenderEvent::class)
+    @HandleEvent
     fun onGuiRender() {
         if (!enabled || !debugEnabled) return
         val renderable = faceCheckContext.debugRenderable ?: lastRenderable ?: return

@@ -50,7 +50,7 @@ object MineshaftCaveInTimer {
         display = emptyList()
     }
 
-    @HandleEvent(GlaciteMineshaftDetectEvent::class)
+    @HandleEvent
     fun onMineshaftDetect() {
         caveInTimerStart = SimpleTimeMark.now()
         firstColdTime = SimpleTimeMark.farPast()
@@ -75,7 +75,7 @@ object MineshaftCaveInTimer {
         estimatedMaxTime = computeEstimatedMaxTime()
     }
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnIsland = IslandType.MINESHAFT)
+    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     fun onSecondPassed() {
         if (!config.enabled || caveInTimerStart.isFarPast()) {
             display = emptyList()

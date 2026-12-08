@@ -23,7 +23,7 @@ object CarnivalAPI {
         inArea = event.area == "Carnival"
     }
 
-    @HandleEvent(MayorChangeEvent::class, onlyOnIsland = IslandType.HUB)
+    @HandleEvent(onlyOnIsland = IslandType.HUB)
     fun onMayorChange() {
         if (isActive != isAreaHidden) return
 

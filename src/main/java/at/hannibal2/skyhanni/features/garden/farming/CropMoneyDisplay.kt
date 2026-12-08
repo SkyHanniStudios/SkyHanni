@@ -72,7 +72,7 @@ object CropMoneyDisplay {
         display = null
     }
 
-    @HandleEvent(PetChangeEvent::class, onlyOnIsland = IslandType.GARDEN)
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     fun onPetChange() {
         update()
     }

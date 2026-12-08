@@ -34,7 +34,7 @@ object CFStats {
 
     private var display: Renderable? = null
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     fun onSecondPassed() {
         if (!CFApi.chocolateFactoryPaused) return
         updateDisplay()

@@ -53,7 +53,7 @@ object KillZoneWarning {
         }
     }
 
-    @HandleEvent(SkyHanniTickEvent::class, onlyOnIsland = IslandType.THE_RIFT)
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onTick() {
         if (!isEnabled()) return
         if (lastMessageTime.passedSince() > 250.milliseconds) return

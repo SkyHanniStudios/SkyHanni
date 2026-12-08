@@ -132,8 +132,8 @@ object CustomScoreboard {
             UnknownLinesHandler.handleUnknownLines()
     }
 
-    @HandleEvent(ScoreboardUpdateEvent::class)
-    private fun onScoreboardChange() {
+    @HandleEvent
+    private fun onScoreboardUpdate() {
         dirty = true
     }
 
@@ -201,8 +201,8 @@ object CustomScoreboard {
         }
     }
 
-    @HandleEvent(HypixelJoinEvent::class)
-    private fun onHypixelJoin() {
+    @HandleEvent
+    private fun onHypixelJoin(event: HypixelJoinEvent) {
         updateAllIslandEntries()
         showDeprecatedWarning()
     }

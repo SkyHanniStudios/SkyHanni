@@ -223,7 +223,7 @@ object GardenNextJacobContest {
         update()
     }
 
-    @HandleEvent(InventoryCloseEvent::class, onlyOnIsland = IslandType.GARDEN)
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     private fun onInventoryClose() {
         if (!isEnabled()) return
         update()

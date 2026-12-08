@@ -86,7 +86,7 @@ object IslandAreaBackend {
         }
     }
 
-    @HandleEvent(IslandGraphReloadEvent::class)
+    @HandleEvent
     fun onIslandGraphReload() {
         nodeMoved()
 

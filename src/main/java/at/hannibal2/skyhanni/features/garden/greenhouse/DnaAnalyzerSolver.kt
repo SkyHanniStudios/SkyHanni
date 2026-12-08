@@ -28,7 +28,7 @@ object DnaAnalyzerSolver {
     private var errorCount = 0
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryOpen(event: InventoryFullyOpenedEvent) {
+    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         inInventory = event.inventoryName.endsWith(" DNA")
         errorCount = 0
     }

@@ -303,7 +303,7 @@ object FastFairySoulsPathfinder {
         }
     }
 
-    @HandleEvent(IslandGraphReloadEvent::class)
+    @HandleEvent
     fun onIslandGraphReload() {
         if (isEnabled()) reload()
         else data = null

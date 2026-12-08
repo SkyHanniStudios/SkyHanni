@@ -123,8 +123,8 @@ object VisitorListener {
         VisitorApi.inInventory = false
     }
 
-    @HandleEvent(GuiKeyPressEvent::class)
-    fun onKeybind() {
+    @HandleEvent
+    fun onGuiKeyPress() {
         if (!VisitorApi.inInventory) return
         if (!config.acceptHotkey.isKeyHeld()) return
         InventoryUtils.mouseClickSlot(29)

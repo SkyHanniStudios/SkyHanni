@@ -36,7 +36,7 @@ object CrystalHollowsNamesInCore {
         showWaypoints = inNucleus && LocationUtils.playerLocation().y > 65
     }
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed() {
         if (isEnabled()) update()
     }

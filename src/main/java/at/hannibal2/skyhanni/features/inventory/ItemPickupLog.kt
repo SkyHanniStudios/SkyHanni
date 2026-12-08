@@ -152,7 +152,7 @@ object ItemPickupLog {
         updateItem(0, PickupEntry("§6Coins", event.coins.absoluteValue.toLong(), coinIcon), event.coins < 0)
     }
 
-    @HandleEvent(SkyHanniTickEvent::class)
+    @HandleEvent
     private fun onTick() {
         if (!isEnabled()) return
         val oldItemList = mutableMapOf<Int, Pair<SafeItemStack, Int>>()

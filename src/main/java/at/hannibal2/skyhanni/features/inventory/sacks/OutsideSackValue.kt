@@ -60,7 +60,7 @@ object OutsideSackValue {
         }
     }
 
-    @HandleEvent(SackChangeEvent::class)
+    @HandleEvent
     fun onSackChange() {
         update()
     }

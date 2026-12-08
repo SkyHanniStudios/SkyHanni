@@ -14,7 +14,7 @@ object ScoreboardPattern {
     // Lines from the scoreboard
     private val scoreboardGroup by patternGroup.exclusiveGroup("scoreboard")
 
-    @HandleEvent(RepositoryReloadEvent::class)
+    @HandleEvent
     fun onRepoReload() {
         UnknownLinesHandler.invalidateRemoteOnlyPatterns()
     }

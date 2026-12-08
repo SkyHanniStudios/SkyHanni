@@ -65,7 +65,7 @@ object DungeonsRaceGuide {
         }
     }
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class, onlyOnIsland = IslandType.DUNGEON_HUB)
+    @HandleEvent(onlyOnIsland = IslandType.DUNGEON_HUB)
     fun onOwnInventoryItemUpdate() {
         val menuStack = InventoryUtils.getItemsInOwnInventoryWithNull()?.get(8)
         val nowInRace = menuStack?.getInternalNameOrNull() == CANCEL_RACE_ITEM

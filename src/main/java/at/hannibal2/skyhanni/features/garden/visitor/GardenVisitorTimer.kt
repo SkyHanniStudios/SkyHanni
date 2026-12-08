@@ -63,7 +63,7 @@ object GardenVisitorTimer {
             }
         }
 
-    @HandleEvent(VisitorArrivalEvent::class)
+    @HandleEvent
     fun onVisitorArrival() {
         visitorJustArrived = true
     }
@@ -227,7 +227,7 @@ object GardenVisitorTimer {
         lastMillis = sixthVisitorArrivalTime.timeUntil()
     }
 
-    @HandleEvent(CropClickEvent::class)
+    @HandleEvent
     fun onCropClick() {
         if (!isEnabled()) return
         sixthVisitorArrivalTime -= 100.milliseconds
@@ -238,7 +238,7 @@ object GardenVisitorTimer {
         }
     }
 
-    @HandleEvent(PestKillEvent::class)
+    @HandleEvent
     fun onPestKill() {
         if (!isEnabled()) return
         sixthVisitorArrivalTime -= 30.seconds

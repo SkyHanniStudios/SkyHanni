@@ -36,7 +36,7 @@ object LassoDisplay {
 
     // TODO: use entity events
     @OptIn(AllEntitiesGetter::class)
-    @HandleEvent(SkyHanniTickEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     fun onTick() {
         if (!config.lassoDisplay) return
         var isReel = false

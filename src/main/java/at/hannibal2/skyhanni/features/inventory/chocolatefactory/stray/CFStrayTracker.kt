@@ -307,7 +307,7 @@ object CFStrayTracker {
         ) { config.strayRabbitTracker && isEnabled() }
     }
 
-    @HandleEvent(InventoryFullyOpenedEvent::class)
+    @HandleEvent
     fun onInventoryFullyOpened() {
         if (!isEnabled()) return
         // Force a refresh for party mode

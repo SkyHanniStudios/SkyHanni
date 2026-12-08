@@ -465,7 +465,7 @@ object CurrentPetDisplay {
         }
     }
 
-    @HandleEvent(PetChangeEvent::class)
+    @HandleEvent
     fun onPetChange() {
         invalidateRenderable()
     }
