@@ -34,7 +34,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -326,7 +326,7 @@ tasks.test {
 kotlin {
     sourceSets.all {
         languageSettings {
-            languageVersion = "2.4"
+            languageVersion = "2.5"
         }
     }
 }
@@ -415,13 +415,9 @@ tasks.withType<KotlinCompile> {
             "kotlin.time.ExperimentalTime"
         )
         freeCompilerArgs.addAll(
-            // 0 (all cores) triggers a race condition in JvmIrCodegenFactory's parallel codegen on Kotlin 2.4.x,
-            // leaving corrupt .class files that break subsequent incremental builds.
-            // see: https://youtrack.jetbrains.com/issue/KT-85498/
-            "-Xbackend-threads=1",
+            "-Xbackend-threads=0",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xintrinsic-const-evaluation",
             "-Xcontext-sensitive-resolution"
         )
     }
@@ -523,7 +519,7 @@ tasks.withType<Detekt>().configureEach {
     if (target != primaryTarget) {
         enabled = false
         setSource(files())
-        classpath.setFrom()
+        libraries.setFrom()
         friendPaths.setFrom()
         return@configureEach
     }

@@ -118,7 +118,7 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         isDirty: Boolean,
         primaryFunctionNames: Set<String>,
     ): KSClassDeclaration? {
-        if (!symbol.validate(enableNewFeatures = false)) {
+        if (!symbol.validate(apiFeatures = apiFeatures)) {
             logger.warn("Symbol is not valid: $symbol")
             symbol.containingFile?.filePath?.let(failedFilePaths::add)
             return null
