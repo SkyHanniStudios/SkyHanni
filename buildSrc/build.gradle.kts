@@ -1,3 +1,4 @@
+import jdk.jfr.internal.JVM.exclude
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -35,30 +36,9 @@ dependencies {
     }
 }
 
-class SourceStamps(private val sources: FileCollection) {
-    private var before: Map<File, Pair<Long, Long>> = emptyMap()
-
-    private fun snapshot() = sources.asFileTree.files.associateWith { it.length() to it.lastModified() }
-
-    fun record() {
-        before = snapshot()
-    }
-
-    fun changed(): List<File> {
-        val after = snapshot()
-        return (before.keys + after.keys).filter { before[it] != after[it] }
-    }
-}
+apply(from = "../gradle/source-change-guard.gradle.kts")
 
 tasks.withType<KotlinCompile> {
-    val stamps = SourceStamps(sources)
-    doFirst { stamps.record() }
-    doLast {
-        val changed = stamps.changed()
-        if (changed.isEmpty()) return@doLast
-        val listed = changed.take(10).joinToString("\n") { "  $it" }
-        throw GradleException("$path: ${changed.size} source file(s) changed while the task was running. Run the build again.\n$listed")
-    }
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget("25"))
         languageVersion.set(KotlinVersion.KOTLIN_2_4)

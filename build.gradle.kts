@@ -19,10 +19,10 @@ import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
 import skyhannibuildsystem.PublishToModrinth
-import skyhannibuildsystem.SourceChangeGuard
 import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.KspProgressProbe
 import com.google.devtools.ksp.gradle.KspAATask
+import skyhannibuildsystem.SourceChangeGuard
 import kotlin.jvm.java
 import org.gradle.jvm.tasks.Jar as GradleJar
 
@@ -281,9 +281,7 @@ afterEvaluate {
 
 tasks.withType<KspAATask> {
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
-    SourceChangeGuard.watch(this, kspConfig.sourceRoots + kspConfig.javaSourceRoots + kspConfig.commonSourceRoots)
-}
+    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)}
 
 tasks.withType<Test> {
     useJUnitPlatform()
@@ -431,9 +429,7 @@ tasks.withType<JavaCompile> {
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     options.annotationProcessorPath = (options.annotationProcessorPath ?: files()) + buildProgressJavacPlugin
     options.compilerArgumentProviders.add(JavacProgressArgument(reportFile))
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
-    SourceChangeGuard.watch(this, source)
-}
+    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)}
 
 tasks.withType<GradleJar> {
     archiveBaseName.set("SkyHanni")
@@ -567,9 +563,7 @@ tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.config
     enabled = false
 }
 
-tasks.matching { it.name.startsWith("stonecutterGenerate") }.configureEach {
-    SourceChangeGuard.watch(this, inputs.files)
-}
+apply(from = rootProject.file("gradle/source-change-guard.gradle.kts"))
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
     dependsOn("stonecutterGenerate")
