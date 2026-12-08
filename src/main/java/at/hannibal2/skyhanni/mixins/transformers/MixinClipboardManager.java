@@ -12,11 +12,11 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
 @Mixin(ClipboardManager.class)
-public class ClipboardManagerMixin {
+public class MixinClipboardManager {
 
     // Texts bigger than the stack (by default 64KB) cannot get directly copied because they throw an OOME
     @WrapOperation(method = "setClipboard", at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLClipboard;SDL_SetClipboardText(Ljava/lang/CharSequence;)Z"))
-    private boolean skyblockapi$fixLargeClipboardText(CharSequence text, Operation<Boolean> original) {
+    private boolean skyhanni$fixLargeClipboardText(CharSequence text, Operation<Boolean> original) {
         try {
             return original.call(text);
         } catch (OutOfMemoryError ignored) {
