@@ -16,6 +16,7 @@ repositories {
     mavenCentral()
     maven("https://jitpack.io") {
         content {
+            @Suppress("UnstableApiUsage")
             includeGroupAndSubgroups("com.github")
         }
     }
@@ -28,7 +29,6 @@ samWithReceiver {
 dependencies {
     compileOnly(gradleApi())
     implementation(libs.gson)
-    implementation(libs.kotlin.stdlib)
     implementation(libs.changelog.builder)
     implementation(files("../sharedVariables/build/libs/sharedVariables.jar"))
     implementation(libs.methanol)
