@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.combat
 
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.deceased
@@ -31,9 +32,7 @@ enum class Deployable(
     UMBERELLA("Umberella", "§9Umberella", 30, DeployableType.UMBERELLA),
     ;
 
-    /**
-     * REGEX-TEST: Umberella 298s
-     */
+    @RegexTest("Umberella 298s")
     val pattern by RepoPattern.pattern(
         "combat.deployable.${name.lowercase().replace("_", "-")}",
         "$deployableName (?<time>\\d+)s",

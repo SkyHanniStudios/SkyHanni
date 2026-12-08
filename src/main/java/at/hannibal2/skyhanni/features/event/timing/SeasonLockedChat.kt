@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.event.timing
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -17,9 +18,7 @@ object SeasonLockedChat {
 
     private val config get() = SkyHanniMod.feature.event.timing
 
-    /**
-     * REGEX-TEST: Jerry's Workshop is only available during the season of Late Winter!
-     */
+    @RegexTest("Jerry's Workshop is only available during the season of Late Winter!")
     private val seasonLockedPattern by RepoPattern.pattern(
         "event.timing.season.locked",
         "^(?<name>.+) is only available during the season of (?<season>.+)!$",

@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.combat.VanquisherEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -39,21 +40,21 @@ object VanquisherWaypointShare {
     private val config get() = SkyHanniMod.feature.crimsonIsle.vanquisherShare
     private val patternGroup = RepoPattern.group("vanquisher.waypoint")
 
-    /**
-     * REGEX-TEST: Party > [MVP+] itsseth3: x: 100 y: 90 z: 10 | Vanquisher
-     * REGEX-TEST: [MVP+] itsseth3: x: -10 y: 30 z: 22 | Vanquisher
-     */
+    @RegexTest(
+        "Party > [MVP+] itsseth3: x: 100 y: 90 z: 10 | Vanquisher",
+        "[MVP+] itsseth3: x: -10 y: 30 z: 22 | Vanquisher",
+    )
     @Suppress("MaxLineLength")
     private val sharedPattern by patternGroup.list(
         "share",
         "^(?<channel>Party > |Guild > |Officer > )?(?<playerName>[^:]+):.*?x:\\s*(?<x>-?[\\d.]+).*?y:\\s*(?<y>-?[\\d.]+).*?z:\\s*(?<z>-?[\\d.]+).*?Vanquisher.*",
     )
 
-    /**
-     * REGEX-TEST: Party > [MVP+] itsseth3: Vanquisher dead!
-     * REGEX-TEST: [MVP+] itsseth3: Vanquisher dead!
-     */
 
+    @RegexTest(
+        "Party > [MVP+] itsseth3: Vanquisher dead!",
+        "[MVP+] itsseth3: Vanquisher dead!",
+    )
     private val diedPattern by patternGroup.pattern(
         "died",
         "^(?<channel>.*> )?(?<playerName>[^:]+): Vanquisher dead!.*",

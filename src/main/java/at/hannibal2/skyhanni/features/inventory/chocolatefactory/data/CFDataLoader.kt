@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFBarnManager
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFStats
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFTimeTowerManager
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFUpgradeWarning
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -39,116 +40,92 @@ object CFDataLoader {
     private val storage get() = CFApi.profileStorage
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: §674.15 §8per second
-     */
+    @RegexTest("§674.15 §8per second")
     private val chocolatePerSecondPattern by CFApi.patternGroup.pattern(
         "chocolate.persecond",
         "§6(?<amount>[\\d.,]+) §8per second",
     )
 
-    /**
-     * REGEX-TEST: §7All-time Chocolate: §67,645,879,859
-     */
+    @RegexTest("§7All-time Chocolate: §67,645,879,859")
     private val chocolateAllTimePattern by CFApi.patternGroup.pattern(
         "chocolate.alltime",
         "§7All-time Chocolate: §6(?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: §6Chocolate Factory III
-     */
+    @RegexTest("§6Chocolate Factory III")
     private val prestigeLevelPattern by CFApi.patternGroup.pattern(
         "prestige.level",
         "§6Chocolate Factory (?<prestige>[IVX]+)",
     )
 
-    /**
-     * REGEX-TEST: §7Chocolate this Prestige: §6330,382,389
-     */
+    @RegexTest("§7Chocolate this Prestige: §6330,382,389")
     private val chocolateThisPrestigePattern by CFApi.patternGroup.pattern(
         "chocolate.thisprestige",
         "§7Chocolate this Prestige: §6(?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: §7Max Chocolate: §660B
-     */
+    @RegexTest("§7Max Chocolate: §660B")
     private val maxChocolatePattern by CFApi.patternGroup.pattern(
         "chocolate.max",
         "§7Max Chocolate: §6(?<max>.*)",
     )
 
-    /**
-     * REGEX-TEST: §7§cRequires 4B Chocolate this Prestige!
-     */
+    @RegexTest("§7§cRequires 4B Chocolate this Prestige!")
     private val chocolateForPrestigePattern by CFApi.patternGroup.pattern(
         "chocolate.forprestige",
         "§7§cRequires (?<amount>\\w+) Chocolate this.*",
     )
 
-    /**
-     * REGEX-TEST: §7Total Multiplier: §61.399x
-     */
+    @RegexTest("§7Total Multiplier: §61.399x")
     private val chocolateMultiplierPattern by CFApi.patternGroup.pattern(
         "chocolate.multiplier",
         "§7Total Multiplier: §6(?<amount>[\\d.]+)x",
     )
 
-    /**
-     * REGEX-TEST: §7You are §8#§b114
-     * REGEX-TEST: §7§7You are §8#§b5,139 §7in all-time Chocolate.
-     * REGEX-TEST: §7§7You are §8#§b5,139 §7in all-time
-     */
+    @RegexTest(
+        "§7You are §8#§b114",
+        "§7§7You are §8#§b5,139 §7in all-time Chocolate.",
+        "§7§7You are §8#§b5,139 §7in all-time",
+    )
     private val leaderboardPlacePattern by CFApi.patternGroup.pattern(
         "leaderboard.place",
         "(?:§.)+You are §8#§b(?<position>[\\d,]+)(?: §7in all-time)?(?: Chocolate\\.)?",
     )
 
-    /**
-     * REGEX-TEST: §7§8You are in the top §65.06%§8 of players!
-     */
+    @RegexTest("§7§8You are in the top §65.06%§8 of players!")
     private val leaderboardPercentilePattern by CFApi.patternGroup.pattern(
         "leaderboard.percentile",
         "§7§8You are in the top §.(?<percent>[\\d.]+)%§8 of players!",
     )
 
-    /**
-     * REGEX-TEST: §7Your Barn: §a16§7/§a450 Rabbits
-     */
+    @RegexTest("§7Your Barn: §a16§7/§a450 Rabbits")
     private val barnAmountPattern by CFApi.patternGroup.pattern(
         "barn.amount",
         "§7Your Barn: §.(?<rabbits>\\d+)§7/§.(?<max>\\d+) Rabbits",
     )
 
-    /**
-     * REGEX-TEST: §7Charges: §e2§7/§a3
-     */
+    @RegexTest("§7Charges: §e2§7/§a3")
     private val timeTowerAmountPattern by CFApi.patternGroup.pattern(
         "timetower.amount",
         "§7Charges: §.(?<uses>\\d+)§7/§a(?<max>\\d+)",
     )
 
-    /**
-     * REGEX-TEST: §7What does it do? Nobody knows...
-     */
+    @RegexTest("§7What does it do? Nobody knows...")
     private val timeTowerAmountEmptyPattern by CFApi.patternGroup.pattern(
         "timetower.amount.empty",
         "§7What does it do\\? Nobody knows\\.\\.\\.",
     )
 
-    /**
-     * REGEX-TEST: §7Status: §a§lACTIVE §f59m58s
-     * REGEX-TEST: §7Status: §c§lINACTIVE
-     */
+    @RegexTest(
+        "§7Status: §a§lACTIVE §f59m58s",
+        "§7Status: §c§lINACTIVE",
+    )
     private val timeTowerStatusPattern by CFApi.patternGroup.pattern(
         "timetower.status",
         "§7Status: §.§l(?<status>INACTIVE|ACTIVE)(?: §f)?(?<acitveTime>\\w*)",
     )
 
-    /**
-     * REGEX-TEST: §7Next Charge: §a7h59m58s
-     */
+    @RegexTest("§7Next Charge: §a7h59m58s")
     private val timeTowerRechargePattern by CFApi.patternGroup.pattern(
         "timetower.recharge",
         "§7Next Charge: §a(?<duration>\\w+)",
@@ -158,75 +135,61 @@ object CFDataLoader {
         "§e§lCLICK ME!",
     )
 
-    /**
-     * REGEX-TEST: §6§lGolden Rabbit §8- §aStampede
-     */
+    @RegexTest("§6§lGolden Rabbit §8- §aStampede")
     val clickMeGoldenRabbitPattern by CFApi.patternGroup.pattern(
         "rabbit.clickme.golden",
         "§6§lGolden Rabbit §8- §a(?<name>.*)",
     )
 
-    /**
-     * REGEX-TEST: Rabbit Bro - [14] Employee
-     */
+    @RegexTest("Rabbit Bro - [14] Employee")
     private val rabbitAmountPattern by CFApi.patternGroup.pattern(
         "rabbit.amount",
         "Rabbit \\S+ - \\[(?<amount>\\d+)].*",
     )
 
-    /**
-     * REGEX-TEST: Time Tower I
-     */
+    @RegexTest("Time Tower I")
     val upgradeTierPattern by CFApi.patternGroup.pattern(
         "upgradetier",
         "(?<upgrade>.*)\\s(?<tier>[IVXLC]+)",
     )
 
-    /**
-     * REGEX-TEST: Rabbit Bro - Unemployed
-     */
+    @RegexTest("Rabbit Bro - Unemployed")
     private val unemployedRabbitPattern by CFApi.patternGroup.pattern(
         "rabbit.unemployed",
         "Rabbit \\w+ - Unemployed",
     )
 
-    /**
-     * REGEX-TEST: Rabbit Shrine
-     * REGEX-TEST: Coach Jackrabbit
-     */
+    @RegexTest(
+        "Rabbit Shrine",
+        "Coach Jackrabbit",
+    )
     private val otherUpgradePattern by CFApi.patternGroup.pattern(
         "other.upgrade",
         "Rabbit Shrine|Coach Jackrabbit",
     )
 
-    /**
-     * REGEX-TEST: §7Available eggs: §a0
-     */
+    @RegexTest("§7Available eggs: §a0")
     val hitmanAvailableEggsPattern by CFApi.patternGroup.pattern(
         "hitman.availableeggs",
         "§7Available eggs: §a(?<amount>\\d+)",
     )
 
-    /**
-     * REGEX-TEST: §7Purchased slots: §a28§7/§a28
-     * REGEX-TEST: §7Purchased slots: §e0§7/§a22
-     */
+    @RegexTest(
+        "§7Purchased slots: §a28§7/§a28",
+        "§7Purchased slots: §e0§7/§a22",
+    )
     private val hitmanPurchasedSlotsPattern by CFApi.patternGroup.pattern(
         "hitman.purchasedslots",
         "§7Purchased slots: §.(?<amount>\\d+)§7\\/§a\\d+",
     )
 
-    /**
-     * REGEX-TEST: §7Slot cooldown: §a8m 6s
-     */
+    @RegexTest("§7Slot cooldown: §a8m 6s")
     private val hitmanSingleSlotCooldownPattern by CFApi.patternGroup.pattern(
         "hitman.slotcooldown",
         "§7Slot cooldown: §a(?<duration>[\\w ]+)",
     )
 
-    /**
-     * REGEX-TEST: §7All slots in: §a8h 8m 6s
-     */
+    @RegexTest("§7All slots in: §a8h 8m 6s")
     private val hitmanAllSlotsCooldownPattern by CFApi.patternGroup.pattern(
         "hitman.allslotscooldown",
         "§7All slots in: §a(?<duration>[\\w ]+)",

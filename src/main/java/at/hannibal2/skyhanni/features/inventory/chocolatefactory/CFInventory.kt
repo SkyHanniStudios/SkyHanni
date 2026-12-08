@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -19,10 +20,10 @@ object CFInventory {
 
     private val config get() = CFApi.config
 
-    /**
-     * REGEX-TEST: §7§aYou have 1 unclaimed reward!
-     * REGEX-TEST: §7§aYou have 2 unclaimed rewards!
-     */
+    @RegexTest(
+        "§7§aYou have 1 unclaimed reward!",
+        "§7§aYou have 2 unclaimed rewards!",
+    )
     private val unclaimedRewardsPattern by CFApi.patternGroup.pattern(
         "unclaimedrewards",
         "§7§aYou have \\d+ unclaimed rewards?!",

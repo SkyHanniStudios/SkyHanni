@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.features.misc.NpcDayLimitTrackerConfig.Numbe
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatLong
@@ -29,10 +30,10 @@ object NpcDayLimitTracker {
 
     private val patternGroup = RepoPattern.group("misc.npcdaylimit")
 
-    /**
-     * REGEX-TEST: You sold Evergreen Chip x64 for 9,600,000 Coins!
-     * REGEX-TEST: You sold Cicada Symphony Vinyl x1 for 50,000 Coins!
-     */
+    @RegexTest(
+        "You sold Evergreen Chip x64 for 9,600,000 Coins!",
+        "You sold Cicada Symphony Vinyl x1 for 50,000 Coins!",
+    )
     private val npcSellPattern by patternGroup.pattern(
         "sold",
         "You sold .+ for (?<amount>[\\d,]+) Coins!",

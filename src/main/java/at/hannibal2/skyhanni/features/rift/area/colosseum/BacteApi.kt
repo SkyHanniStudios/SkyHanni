@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
@@ -17,19 +18,17 @@ object BacteApi {
 
     private val patternGroup = RepoPattern.group("rift.colosseum.bacte")
 
-    /**
-     * REGEX-TEST: §2﴾ §8[§7Lv10§8] §l§aBa§r §a800§f/§a1,000§c §2﴿
-     */
+    @RegexTest("§2﴾ §8[§7Lv10§8] §l§aBa§r §a800§f/§a1,000§c §2﴿")
     @Suppress("MaxLineLength")
     private val namePattern by patternGroup.pattern(
         "name",
         "§2﴾ §8\\[§7Lv\\d+§8\\] §l§a(?<name>.*)§r §.[\\d.,]+§f\\/§a[\\d.,]+§c${SkyblockStat.HEALTH.hypixelIcon} §2﴿",
     )
 
-    /**
-     * REGEX-TEST: §aBac §r§eis growing into §r§aBact§r§e!
-     * REGEX-TEST: §aB §r§eis growing into §r§aBa§r§e!
-     */
+    @RegexTest(
+        "§aBac §r§eis growing into §r§aBact§r§e!",
+        "§aB §r§eis growing into §r§aBa§r§e!",
+    )
     private val nameChatPattern by patternGroup.pattern(
         "chat.name",
         "§a(?<previousName>.*) §r§eis growing into §r§a(?<name>.*)§r§e!",

@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import org.intellij.lang.annotations.Language
 
 @SkyHanniModule
+@Suppress("RepoPatternRegexTestMissing")
 object HotfApi {
 
     val lottery: LotteryPerk? get() = HotfData.lotterySlot.currentPerk

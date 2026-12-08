@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.PrivateMessageChatEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EnumUtils.toFormattedName
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -47,27 +48,25 @@ object CurrentChatDisplay {
 
     private val patternGroup = RepoPattern.group("chat.current-chat")
 
-    /**
-     * REGEX-TEST: §aYou are now in the §r§6OFFICER§r§a channel
-     */
+    @RegexTest("§aYou are now in the §r§6OFFICER§r§a channel")
     private val changedChatPattern by patternGroup.pattern(
         "changed",
         "§aYou are now in the §r§6(?<chat>.+)§r§a channel",
     )
 
-    /**
-     * REGEX-TEST: §cYou are not in a party and were moved to the ALL channel.
-     * REGEX-TEST: §cThe conversation you were in expired and you have been moved back to the ALL channel.
-     */
+    @RegexTest(
+        "§cYou are not in a party and were moved to the ALL channel.",
+        "§cThe conversation you were in expired and you have been moved back to the ALL channel.",
+    )
     @Suppress("MaxLineLength")
     private val allChatPattern by patternGroup.pattern(
         "all",
         "§cYou are not in a party and were moved to the ALL channel\\.|§cThe conversation you were in expired and you have been moved back to the ALL channel\\.",
     )
 
-    /**
-     * REGEX-TEST: §aOpened a chat conversation with §r§b[MVP§r§5+§r§b] martimavocado§r§a for the next 5 minutes. Use §r§b/chat a§r§a to leave
-     */
+    @RegexTest(
+        "§aOpened a chat conversation with §r§b[MVP§r§5+§r§b] martimavocado§r§a for the next 5 minutes. Use §r§b/chat a§r§a to leave",
+    )
     @Suppress("MaxLineLength")
     private val openPrivateMessagePattern by patternGroup.pattern(
         "private.open",

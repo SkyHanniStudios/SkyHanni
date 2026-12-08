@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
@@ -40,27 +41,25 @@ object StorageApi {
     private var saveJob: Job? = null
     private val saveMutex = Mutex()
 
-    /**
-     * REGEX-TEST: Ender Chest
-     * REGEX-TEST: Ender Chest (1/9)
-     */
+    @RegexTest(
+        "Ender Chest",
+        "Ender Chest (1/9)",
+    )
     private val enderChestPattern by RepoPattern.pattern(
         "storage.enderchest",
         "Ender Chest(?: \\((?<page>\\d+)/\\d+\\))?",
     )
 
-    /**
-     * REGEX-TEST: Jumbo Backpack§r (Slot #2)
-     */
+    @RegexTest("Jumbo Backpack§r (Slot #2)")
     private val backpackPattern by RepoPattern.pattern(
         "storage.backpack",
         ".* Backpack§r \\(Slot #(?<page>\\d+)\\)",
     )
 
-    /**
-     * REGEX-TEST: Rift Storage (1/2)
-     * REGEX-TEST: Rift Storage
-     */
+    @RegexTest(
+        "Rift Storage (1/2)",
+        "Rift Storage",
+    )
     private val riftStoragePattern by RepoPattern.pattern(
         "storage.rift",
         "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?",

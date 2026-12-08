@@ -34,6 +34,7 @@ enum class ActionBarStatsData(@Language("RegExp") rawPattern: String) {
 
     private val repoKey = name.replace("_", ".").lowercase()
 
+    @Suppress("RepoPatternRegexTestMissing")
     internal val pattern by RepoPattern.pattern("actionbar.$repoKey", rawPattern)
     var value: String = ""
         private set

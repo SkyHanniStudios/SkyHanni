@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.transformIf
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -33,45 +34,41 @@ object StockOfStonkFeature {
 
     private val patternGroup = RepoPattern.group("inventory.stockofstonks")
 
-    /**
-     * REGEX-TEST: Stonks Auction
-     */
+    @RegexTest("Stonks Auction")
     private val inventoryPattern by patternGroup.pattern(
         "inventory",
         "Stonks Auction",
     )
 
-    /**
-     * REGEX-TEST: ▶ TOP 5,000 - Stock of Stonks x2
-     * REGEX-TEST: ▶ TOP 5,000 - Stock of Stonks x2
-     * REGEX-TEST: ▶ TOP 100 - Stock of Stonks x25
-     */
+    @RegexTest(
+        "▶ TOP 5,000 - Stock of Stonks x2",
+        "▶ TOP 5,000 - Stock of Stonks x2",
+        "▶ TOP 100 - Stock of Stonks x25",
+    )
     private val topPattern by patternGroup.pattern(
         "top.new",
         "▶ TOP (?<rank>[\\d,]+) - Stock of Stonks x(?<amount>\\d+)",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "   Minimum Bid: 2,400,002 Coins"
-     * WRAPPED-REGEX-TEST: "   Minimum Bid: 2,400,002 Coins"
-     */
+    @RegexTest(
+        "   Minimum Bid: 2,400,002 Coins",
+        "   Minimum Bid: 2,400,002 Coins",
+    )
     private val bidPattern by patternGroup.pattern(
         "bid.new",
         " {3}Minimum Bid: (?<amount>[\\d,]+) Coins",
     )
 
-    /**
-     * REGEX-TEST: Your current bid: None
-     * REGEX-TEST: Your current bid: 2,500,500 Coins
-     */
+    @RegexTest(
+        "Your current bid: None",
+        "Your current bid: 2,500,500 Coins",
+    )
     private val currentBidPattern by patternGroup.pattern(
         "currentbid",
         "Your current bid: (?:None|(?<amount>[\\d,]+) Coins)",
     )
 
-    /**
-     * REGEX-TEST: Auction ends in 4h 32m
-     */
+    @RegexTest("Auction ends in 4h 32m")
     private val auctionEndsPattern by patternGroup.pattern(
         "endsin",
         "Auction ends in (?<duration>(?:\\d+[dhms] ?)+)",

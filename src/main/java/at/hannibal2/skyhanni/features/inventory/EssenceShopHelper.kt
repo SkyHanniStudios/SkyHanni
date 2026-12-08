@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.EssenceUtils
@@ -68,37 +69,35 @@ object EssenceShopHelper {
 
     private val patternGroup = RepoPattern.group("inventory.essence-shop-helper")
 
-    /**
-     * REGEX-TEST: Gold Essence Shop
-     * REGEX-TEST: Wither Essence Shop
-     */
+    @RegexTest(
+        "Gold Essence Shop",
+        "Wither Essence Shop",
+    )
     private val essenceShopPattern by patternGroup.pattern(
         "essence.shop",
         "(?:§.)*(?<essence>.*) Essence Shop",
     )
 
-    /**
-     * REGEX-TEST: §7Your Undead Essence: §d12,664
-     * REGEX-TEST: §7Your Wither Essence: §d2,275
-     */
+    @RegexTest(
+        "§7Your Undead Essence: §d12,664",
+        "§7Your Wither Essence: §d2,275",
+    )
     private val currentEssenceCountPattern by patternGroup.pattern(
         "essence.current",
         ".*§7Your (?<essence>.*) Essence: §.(?<count>[\\d,]*)",
     )
 
-    /**
-     * REGEX-TEST: §a§lUNLOCKED
-     */
+    @RegexTest("§a§lUNLOCKED")
     val maxedUpgradeLorePattern by patternGroup.pattern(
         "essence.maxedupgrade",
         ".*§a§lUNLOCKED",
     )
 
-    /**
-     * REGEX-TEST: §aHigh Roller I
-     * REGEX-TEST: §aForbidden Speed III
-     * REGEX-TEST: §aReturn to Sender X
-     */
+    @RegexTest(
+        "§aHigh Roller I",
+        "§aForbidden Speed III",
+        "§aReturn to Sender X",
+    )
     val essenceUpgradePattern by patternGroup.pattern(
         "essence.upgrade",
         "§.(?<upgrade>.*) (?<tier>[IVXLCDM]*)",

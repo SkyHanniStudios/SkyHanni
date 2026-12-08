@@ -12,7 +12,7 @@ class RepoPatternUnnamedGroup(config: Config, private val ctx: RepoPatternContex
 
         val repoPatternElement = ctx.getRepoPatternElement(delegate) ?: return
 
-        if (repoPatternElement.rawPattern.hasUnnamedGroup()) {
+        if (repoPatternElement.rawPatterns.any { it.hasUnnamedGroup() }) {
             delegate.reportIssue("Repo pattern `${repoPatternElement.variableName}` must not contain unnamed capture groups.")
         }
     }

@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.hoppity.RabbitFoundEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -72,133 +73,121 @@ object HoppityCollectionStats {
     private val patternGroup = CFApi.patternGroup.group("collection")
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: (1/17) Hoppity's Collection
-     * REGEX-TEST: (12/17) Hoppity's Collection
-     * REGEX-TEST: Hoppity's Collection
-     */
+    @RegexTest(
+        "(1/17) Hoppity's Collection",
+        "(12/17) Hoppity's Collection",
+        "Hoppity's Collection",
+    )
     private val pagePattern by patternGroup.pattern(
         "page.current",
         "(?:\\((?<page>\\d+)/(?<maxPage>\\d+)\\) )?Hoppity's Collection",
     )
 
-    /**
-     * REGEX-TEST: §7Duplicates Found: §a9
-     * REGEX-TEST: §7Duplicates Found: §a0
-     */
+    @RegexTest(
+        "§7Duplicates Found: §a9",
+        "§7Duplicates Found: §a0",
+    )
     private val duplicatesFoundPattern by patternGroup.pattern(
         "duplicates.found",
         "§7Duplicates Found: §a(?<duplicates>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: §7§8You cannot find this rabbit until you
-     * REGEX-TEST: §7§8You have not found this rabbit yet!
-     */
+    @RegexTest(
+        "§7§8You cannot find this rabbit until you",
+        "§7§8You have not found this rabbit yet!",
+    )
     private val rabbitNotFoundPattern by patternGroup.pattern(
         "rabbit.notfound",
         "(?:§.)+You (?:have not found this rabbit yet!|cannot find this rabbit until you)",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "                          395/457"
-     */
+    @RegexTest("                          395/457")
     private val rabbitsFoundPattern by patternGroup.pattern(
         "rabbits.found.colorless",
         "\\s+(?<current>\\d+)/(?<total>\\d+)",
     )
 
-    /**
-     * REGEX-TEST: §a✔ §7Requirement
-     */
+    @RegexTest("§a✔ §7Requirement")
     private val requirementMet by patternGroup.pattern(
         "rabbit.requirement.met",
         "§a✔ §7Requirement",
     )
 
-    /**
-     * REGEX-TEST: §c✖ §7Requirement §e0§7/§a15
-     * REGEX-TEST: §c✖ §7Requirement §e6§7/§a20
-     * REGEX-TEST: §c✖ §7Requirement §e651§7/§a1,000
-     */
+    @RegexTest(
+        "§c✖ §7Requirement §e0§7/§a15",
+        "§c✖ §7Requirement §e6§7/§a20",
+        "§c✖ §7Requirement §e651§7/§a1,000",
+    )
     private val requirementNotMet by patternGroup.pattern(
         "rabbit.requirement.notmet",
         "§c✖ §7Requirement.*",
     )
 
-    /**
-     * REGEX-TEST: §c✖ §7Requirement §e0§7/§a15
-     * REGEX-TEST: §c✖ §7Requirement §e6§7/§a20
-     * REGEX-TEST: §c✖ §7Requirement §e651§7/§a1,000
-     */
+    @RegexTest(
+        "§c✖ §7Requirement §e0§7/§a15",
+        "§c✖ §7Requirement §e6§7/§a20",
+        "§c✖ §7Requirement §e651§7/§a1,000",
+    )
     private val requirementAmountNotMet by patternGroup.pattern(
         "rabbit.requirement.notmet.amount",
         "§c✖ §7Requirement §e(?<acquired>[\\d,]+)§7/§a(?<required>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: §6Factory Milestones§7.
-     */
+    @RegexTest("§6Factory Milestones§7.")
     private val factoryMilestone by RepoPattern.pattern(
         "rabbit.requirement.factory",
         "§6Factory Milestones§7.",
     )
 
-    /**
-     * REGEX-TEST: §6Shop Milestones§7.
-     */
+    @RegexTest("§6Shop Milestones§7.")
     private val shopMilestone by RepoPattern.pattern(
         "rabbit.requirement.shop",
         "§6Shop Milestones§7.",
     )
 
-    /**
-     * REGEX-TEST: §7§7Obtained by finding a §6Golden Stray
-     */
+    @RegexTest("§7§7Obtained by finding a §6Golden Stray")
     private val strayRabbit by RepoPattern.pattern(
         "rabbit.requirement.stray",
         "(?:§.)+Obtained by finding a §6Golden Stray",
     )
 
-    /**
-     * REGEX-TEST: Find 15 unique egg locations in the Deep Caverns.
-     */
+    @RegexTest("Find 15 unique egg locations in the Deep Caverns.")
     private val locationRequirementDescription by patternGroup.pattern(
         "rabbit.requirement.location",
         "Find 15 unique egg locations in (?:the )?(?<location>.*)\\..*",
     )
 
-    /**
-     * REGEX-TEST: §7§2Dwarven Mines Resident
-     * REGEX-TEST: §7§5Crystal Hollows Resident
-     * REGEX-TEST: §7§eThe Farming Islands Resident
-     * REGEX-TEST: §7§cDungeon Hub Resident
-     * REGEX-TEST: §7§dThe End Resident
-     * REGEX-TEST: §7§6Gold Mine Resident
-     * REGEX-TEST: §7§aThe Park Resident
-     * REGEX-TEST: §7§cSpider's Den Resident
-     * REGEX-TEST: §7§bDeep Caverns Resident
-     * REGEX-TEST: §7§cCrimson Isle Resident
-     * REGEX-TEST: §7§bHub Resident
-     */
+    @RegexTest(
+        "§7§2Dwarven Mines Resident",
+        "§7§5Crystal Hollows Resident",
+        "§7§eThe Farming Islands Resident",
+        "§7§cDungeon Hub Resident",
+        "§7§dThe End Resident",
+        "§7§6Gold Mine Resident",
+        "§7§aThe Park Resident",
+        "§7§cSpider's Den Resident",
+        "§7§bDeep Caverns Resident",
+        "§7§cCrimson Isle Resident",
+        "§7§bHub Resident",
+    )
     private val residentRabbitPattern by patternGroup.pattern(
         "rabbit.requirement.resident",
         "§7§.(?<island>.*) Resident",
     )
 
-    /**
-     * REGEX-TEST: §7Current Hotspot: §dThe End
-     * REGEX-TEST: §7Current Hotspot: §cDungeon Hub
-     */
+    @RegexTest(
+        "§7Current Hotspot: §dThe End",
+        "§7Current Hotspot: §cDungeon Hub",
+    )
     private val hotspotLocationPattern by patternGroup.pattern(
         "rabbit.hotspot",
         "§7Current Hotspot: §.(?<location>.*)",
     )
 
-    /**
-     * REGEX-TEST: §7Obtained by spending §6800B
-     * REGEX_TEST: §7Obtained by reaching §6400B
-     */
+    @RegexTest(
+        "§7Obtained by spending §6800B",
+        "§7Obtained by reaching §6400B"
+    )
     private val milestoneRabbitLorePattern by patternGroup.pattern(
         "rabbit.milestone.lore",
         "§7Obtained by (?:reaching|spending).*",

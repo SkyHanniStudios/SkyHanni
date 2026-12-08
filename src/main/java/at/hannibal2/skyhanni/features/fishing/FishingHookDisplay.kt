@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
@@ -31,14 +32,16 @@ object FishingHookDisplay {
 
     private var timerDisplay: TimerDisplay? = null
 
-    /**
-     * REGEX-TEST: §e§l3.0
-     * REGEX-TEST: §e§l1.2
-     * REGEX-TEST: §c§l!!!
-     * REGEX-TEST: !!!
-     * REGEX-FAIL: §736
-     * REGEX-FAIL: §772
-     */
+    @RegexTest(
+        "§e§l3.0",
+        "§e§l1.2",
+        "§c§l!!!",
+        "!!!",
+        fails = [
+            "§736",
+            "§772",
+        ],
+    )
     private val timerPattern by RepoPattern.pattern(
         "fishing.hook.timer",
         "§e§l(?<time>\\d+(?:\\.\\d+)?)|(?:§.)*(?<alert>!!!)",

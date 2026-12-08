@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.features.nether.reputationhelper.FactionType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
@@ -15,10 +16,10 @@ object CrimsonIsleReputationApi {
 
     private val patternGroup = RepoPattern.group("crimson.reputationapi")
 
-    /**
-     * WRAPPED-REGEX-TEST: " 19,130"
-     * WRAPPED-REGEX-TEST: " 635"
-     */
+    @RegexTest(
+        " 19,130",
+        " 635",
+    )
     private val tablistReputationCountPattern by patternGroup.pattern(
         "tablistreputation",
         " (?<rep>(?:\\d+,?)+)",

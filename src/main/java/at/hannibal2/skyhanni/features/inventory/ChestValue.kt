@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.features.minion.MinionFeatures
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -52,11 +53,11 @@ object ChestValue {
     private var inOwnInventory = false
     private val scrollValue = ScrollValue()
 
-    /**
-     * REGEX-TEST: Personal Vault
-     * REGEX-TEST: Chest Storage
-     * REGEX-TEST: Wood Chest+
-     */
+    @RegexTest(
+        "Personal Vault",
+        "Chest Storage",
+        "Wood Chest+",
+    )
     private val relevantChestValuePattern by RepoPattern.pattern(
         "inventory.chestvalue.relevant",
         "Personal Vault|Chest Storage|Wood Chest\\+"

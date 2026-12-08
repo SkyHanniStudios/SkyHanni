@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -33,69 +34,67 @@ object CalendarApi {
 
     private val patternGroup = RepoPattern.group("calendarapi")
 
-    /**
-     * REGEX-TEST: Calendar and Events
-     */
+    @RegexTest("Calendar and Events")
     private val calendarGuiPattern by patternGroup.pattern(
         "gui",
         "Calendar and Events",
     )
 
-    /**
-     * REGEX-TEST: Summer, Year 498
-     * REGEX-TEST: Late Summer, Year 498
-     * REGEX-TEST: Early Autumn, Year 498
-     * REGEX-TEST: Autumn, Year 498
-     * REGEX-TEST: Late Autumn, Year 498
-     * REGEX-TEST: Early Winter, Year 498
-     * REGEX-TEST: Winter, Year 498
-     * REGEX-TEST: Late Winter, Year 498
-     */
+    @RegexTest(
+        "Summer, Year 498",
+        "Late Summer, Year 498",
+        "Early Autumn, Year 498",
+        "Autumn, Year 498",
+        "Late Autumn, Year 498",
+        "Early Winter, Year 498",
+        "Winter, Year 498",
+        "Late Winter, Year 498",
+    )
     private val calendarSeasonPattern by patternGroup.pattern(
         "date",
         "(?<season>(?:Early |Late )?(?:Spring|Summer|Autumn|Winter)), Year (?<year>\\d+)"
     )
 
-    /**
-     * REGEX-TEST: Day 3
-     * REGEX-TEST: Day 2
-     * REGEX-TEST: Day 1
-     */
+    @RegexTest(
+        "Day 3",
+        "Day 2",
+        "Day 1",
+    )
     val dayHeaderPattern by patternGroup.pattern(
         "day-header",
         "Day (?<dayNum>\\d+)"
     )
 
-    /**
-     * REGEX-TEST: All day: Traveling Zoo (40h)
-     * REGEX-TEST: All day: Bonus Fishing Festival (40h)
-     * REGEX-TEST: 12:00 am-11:59 pm: Jacob's Farming Contest (41h)
-     * REGEX-TEST: All day: Bonus Fishing Festival (30h)
-     * REGEX-TEST: 12:00 am-12:41 am: 61,711th Dark Auction (30h)
-     * REGEX-TEST: All day: Bonus Fishing Festival
-     * REGEX-TEST: 12:00 am-11:59 pm: Jacob's Farming Contest
-     * REGEX-TEST: 12:00 am-12:41 am: 61,680th Dark Auction
-     */
+    @RegexTest(
+        "All day: Traveling Zoo (40h)",
+        "All day: Bonus Fishing Festival (40h)",
+        "12:00 am-11:59 pm: Jacob's Farming Contest (41h)",
+        "All day: Bonus Fishing Festival (30h)",
+        "12:00 am-12:41 am: 61,711th Dark Auction (30h)",
+        "All day: Bonus Fishing Festival",
+        "12:00 am-11:59 pm: Jacob's Farming Contest",
+        "12:00 am-12:41 am: 61,680th Dark Auction",
+    )
     val eventLinePattern by patternGroup.pattern(
         "event-line",
         """^(?<timePrefix>.*?):\s+(?<eventName>.*?)(?:\s+\((?<countdown>\d+h)\))?$"""
     )
 
-    /**
-     * REGEX-TEST: Starts in: 1h 58m 40s
-     * REGEX-TEST: Starts in: 58m 40s
-     * REGEX-TEST: Starts in: 40s
-     * REGEX-TEST: Starts in: 1d 2h 58m 40s
-     */
+    @RegexTest(
+        "Starts in: 1h 58m 40s",
+        "Starts in: 58m 40s",
+        "Starts in: 40s",
+        "Starts in: 1d 2h 58m 40s",
+    )
     val mainCalendarStartsInPattern by patternGroup.pattern(
         "main.startsin",
         "Starts in: (?<time>(?:\\d\\d?[dhms] ?)+)"
     )
 
-    /**
-     * REGEX-TEST: Event lasts for 1h!
-     * REGEX-TEST: Event lasts for 2h 40m!
-     */
+    @RegexTest(
+        "Event lasts for 1h!",
+        "Event lasts for 2h 40m!",
+    )
     val mainCalendarDurationPattern by patternGroup.pattern(
         "main.duration",
         "Event lasts for (?<time>(?:\\d\\d?[hms] ?)+)!"

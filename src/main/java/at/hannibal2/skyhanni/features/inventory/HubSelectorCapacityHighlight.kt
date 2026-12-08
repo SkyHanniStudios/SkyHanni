@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.inventory
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils.getUpperItems
@@ -20,19 +21,19 @@ object HubSelectorCapacityHighlight {
 
     private val patternGroup = RepoPattern.group("inventory.hubselector")
 
-    /**
-     * REGEX-TEST: SkyBlock Hub Selector
-     * REGEX-TEST: Skyblock Hub Selector
-     */
+    @RegexTest(
+        "SkyBlock Hub Selector",
+        "Skyblock Hub Selector",
+    )
     private val inventoryPattern by patternGroup.pattern(
         "title",
         "(?i)SkyBlock Hub Selector",
     )
 
-    /**
-     * REGEX-TEST: Players: 54/60
-     * REGEX-TEST: Players: 60/60
-     */
+    @RegexTest(
+        "Players: 54/60",
+        "Players: 60/60",
+    )
     private val playersPattern by patternGroup.pattern(
         "lobby.players",
         "Players: (?<current>\\d+)/(?<max>\\d+)",

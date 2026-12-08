@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.nether.reputationhelper.FactionType
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.DailyQuestHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -35,66 +36,52 @@ object RescueMissionWaypoints {
     private val config get() = SkyHanniMod.feature.crimsonIsle.reputationHelper.rescueMission
     private val patternGroup = RepoPattern.group("crimson.rescue")
 
-    /**
-     * REGEX-TEST: [NPC] Undercover Agent: Here's what you need to do.
-     */
+    @RegexTest("[NPC] Undercover Agent: Here's what you need to do.")
     private val agentDialoguePattern by patternGroup.pattern(
         "start",
         "\\[NPC] Undercover Agent: Here's what you need to do.",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] §eRescue Recruiter§f: §rYou want to help us rescue a hostage from those filthy brutes over there?
-     */
+    @RegexTest("§e[NPC] §eRescue Recruiter§f: §rYou want to help us rescue a hostage from those filthy brutes over there?")
     private val recruiterPattern by patternGroup.pattern(
         "recruiter",
         "§e\\[NPC] §eRescue Recruiter§f: §rYou want to help us rescue a hostage from those filthy brutes over there\\?",
     )
 
-    /**
-     * REGEX-TEST: §cThe guards captured you and threw you out.
-     */
+    @RegexTest("§cThe guards captured you and threw you out.")
     private val caughtPattern by patternGroup.pattern(
         "caught",
         "§cThe guards captured you and threw you out.",
     )
 
-    /**
-     * REGEX-TEST: §cYou took too long and the agents found someone else.
-     */
+    @RegexTest("§cYou took too long and the agents found someone else.")
     private val cancelTimeoutPattern by patternGroup.pattern(
         "cancel.timeout",
         "§cYou took too long and the agents found someone else\\.",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] §eUndercover Agent§f: §rIt's too dangerous for you?
-     */
+    @RegexTest("§e[NPC] §eUndercover Agent§f: §rIt's too dangerous for you?")
     private val cancelAfraidPattern by patternGroup.pattern(
         "cancel.afraid",
         "§e\\[NPC] §eUndercover Agent§f: §rIt's too dangerous for you\\?",
     )
 
-    /**
-     * REGEX-TEST: §cYou left the area and failed your rescue mission.
-     */
+    @RegexTest("§cYou left the area and failed your rescue mission.")
     private val cancelRunAwayPattern by patternGroup.pattern(
         "cancel.run-away",
         "§cYou left the area and failed your rescue mission\\.",
     )
 
-    /**
-     * REGEX-TEST: §aⒸ §eRescue Mission
-     * REGEX-TEST: §5Ⓐ §cRescue Mission
-     */
+    @RegexTest(
+        "§aⒸ §eRescue Mission",
+        "§5Ⓐ §cRescue Mission",
+    )
     private val questTierPattern by patternGroup.pattern(
         "tier",
         "§.(?<tier>.) §.Rescue Mission",
     )
 
-    /**
-     * REGEX-TEST: Rescue
-     */
+    @RegexTest("Rescue")
     private val menuPattern by patternGroup.pattern(
         "menu",
         "Rescue",

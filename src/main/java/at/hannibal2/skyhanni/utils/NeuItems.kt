@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemDisplayNamesJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.MultiFilterJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
@@ -58,13 +59,13 @@ object NeuItems {
     /** Callers without color codes, e.g. chat messages, must be caught as well. */
     private var ambiguousDisplayNamesColorless = emptySet<String>()
 
-    /**
-     * WRAPPED-REGEX-TEST: "§7[lvl 1➡100] "
-     * WRAPPED-REGEX-TEST: "§7[Lvl {LVL}] "
-     * WRAPPED-REGEX-TEST: "§f§f§7[lvl {lvl}] "
-     * WRAPPED-REGEX-TEST: "§f§f§7[lvl 1➡100] "
-     * WRAPPED-REGEX-TEST: "§f§f§7[Lvl {LVL}] "
-     */
+    @RegexTest(
+        "§7[lvl 1➡100] ",
+        "§7[Lvl {LVL}] ",
+        "§f§f§7[lvl {lvl}] ",
+        "§f§f§7[lvl 1➡100] ",
+        "§f§f§7[Lvl {LVL}] ",
+    )
     private val neuPetLevelPattern by patternGroup.pattern(
         "pet-level",
         "(?i)(?:§.)+\\[lvl (?:\\d+➡\\d+|\\{lvl})\\] ",
@@ -73,10 +74,12 @@ object NeuItems {
     /**
      * Deliberately looser than [neuPetLevelPattern]: a marker that is still in the name is one
      * that pattern did not match at the start of the name.
-     * REGEX-TEST: [lvl 1➡100]
-     * REGEX-TEST: [Lvl 1➡200]
-     * REGEX-TEST: [lvl {lvl}]
      */
+    @RegexTest(
+        "[lvl 1➡100]",
+        "[Lvl 1➡200]",
+        "[lvl {lvl}]",
+    )
     private val leftoverPetLevelPattern by patternGroup.pattern(
         "pet-level-leftover",
         "(?i)\\[lvl (?:\\d+➡\\d+|\\{lvl})\\]",

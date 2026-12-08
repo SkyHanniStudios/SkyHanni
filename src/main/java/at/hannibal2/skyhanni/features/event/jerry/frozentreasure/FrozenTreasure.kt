@@ -24,6 +24,7 @@ enum class FrozenTreasure(
     EINARY_RED_HOODIE("FROZEN_BAIT", "§cEinary's Red Hoodie", 1),
     ;
 
+    @Suppress("RepoPatternRegexTestMissing")
     val chatPattern by RepoPattern.pattern(
         "event.jerry.frozentreasure.item." + this.patternName(),
         patternText()

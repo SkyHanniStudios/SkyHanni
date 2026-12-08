@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.ComposterUpgrade
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.features.garden.composter.ComposterApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EnumUtils.enumJoinToPattern
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -17,29 +18,25 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object ComposterUpgradesData {
     private val patternGroup = RepoPattern.group("composter")
 
-    /**
-     * REGEX-TEST: Composter Speed II
-     * REGEX-TEST: Multi Drop III
-     * REGEX-TEST: Fuel Cap I
-     * REGEX-TEST: Organic Matter Cap IV
-     * REGEX-TEST: Cost Reduction V
-     */
+    @RegexTest(
+        "Composter Speed II",
+        "Multi Drop III",
+        "Fuel Cap I",
+        "Organic Matter Cap IV",
+        "Cost Reduction V",
+    )
     val composterUpgradePattern by RepoPattern.pattern(
         "composter.upgrade.name",
         "(?<name>${enumJoinToPattern<ComposterUpgrade> { it.displayName }})(?: (?<level>.*))?",
     )
 
-    /**
-     * REGEX-TEST: Composter
-     */
+    @RegexTest("Composter")
     val composterInventoryPattern by patternGroup.pattern(
         "inventory",
         "Composter",
     )
 
-    /**
-     * REGEX-TEST: Composter Upgrades
-     */
+    @RegexTest("Composter Upgrades")
     val composterUpgradesInventoryPattern by patternGroup.pattern(
         "upgrades.inventory",
         "Composter Upgrades",

@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.data.mob.MobData
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.MobEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -18,9 +19,7 @@ object HighlightJerries {
 
     private val config get() = SkyHanniMod.feature.event.jerry
 
-    /**
-     * REGEX-TEST: Blue Jerry
-     */
+    @RegexTest("Blue Jerry")
     private val jerryPattern by RepoPattern.pattern("jerry.highlight", "(?<color>\\w+) Jerry")
 
     @HandleEvent(onlyOnSkyblock = true)

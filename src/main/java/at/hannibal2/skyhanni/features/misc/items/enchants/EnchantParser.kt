@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
 import at.hannibal2.skyhanni.mixins.hooks.GuiChatHook
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -53,27 +54,28 @@ object EnchantParser {
      * All previous regex tests are considered invalid due to new enchant formatting by Hypixel,
      * re-populate the tests over time with new examples I guess. (The tests are what is returned
      * from running `formattedTextCompat()` on a lore line, which is what is used against the regex)
-     *
-     * REGEX-TEST: §5§r§d§l§r§d§lUltimate Wise V, §r§9Champion X, §r§9Cleave V
-     * REGEX-TEST: §d§l§d§lFatal Tempo I, §9Chance IV, §9Cubism V
-     * REGEX-TEST: §9Drain IV, Ender Slayer VI, Execute V
-     * REGEX-TEST: §9Toxophilite VIII §82.1M
-     * REGEX-TEST: §9Cultivating VII §81,625,381
-     * REGEX-FAIL: §c§7by §c10% §7per hit, capped at §c200% §7for 3
      */
+    @RegexTest(
+        "§5§r§d§l§r§d§lUltimate Wise V, §r§9Champion X, §r§9Cleave V",
+        "§d§l§d§lFatal Tempo I, §9Chance IV, §9Cubism V",
+        "§9Drain IV, Ender Slayer VI, Execute V",
+        "§9Toxophilite VIII §82.1M",
+        "§9Cultivating VII §81,625,381",
+        fails = ["§c§7by §c10% §7per hit, capped at §c200% §7for 3"],
+    )
     val enchantmentExclusivePattern by patternGroup.pattern(
         "exclusive",
         "^(?:(?:§.)*[A-Za-z][A-Za-z '-]+ (?:[IVXLCDM]+|[0-9]+)(?:(?:§r)?, |\$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*)[kKmMbB]?)+\$",
     )
 
-    /**
-     * REGEX-TEST: §5§r§d§l§r§d§lUltimate Wise V, §r§9Champion X, §r§9Cleave V
-     * REGEX-TEST: §d§l§d§lFatal Tempo I, §9Chance IV, §9Cubism V
-     * REGEX-TEST: §9Drain IV, Ender Slayer VI, Execute V
-     * REGEX-TEST: §9Toxophilite VIII §82.1M
-     * REGEX-TEST: §9Cultivating VII §81,625,381
-     * REGEX-FAIL: §c§7by §c10% §7per hit, capped at §c200% §7for 3
-     */
+    @RegexTest(
+        "§5§r§d§l§r§d§lUltimate Wise V, §r§9Champion X, §r§9Cleave V",
+        "§d§l§d§lFatal Tempo I, §9Chance IV, §9Cubism V",
+        "§9Drain IV, Ender Slayer VI, Execute V",
+        "§9Toxophilite VIII §82.1M",
+        "§9Cultivating VII §81,625,381",
+        fails = ["§c§7by §c10% §7per hit, capped at §c200% §7for 3"],
+    )
     @Suppress("MaxLineLength")
     val enchantmentPattern by patternGroup.pattern(
         "enchants.new",

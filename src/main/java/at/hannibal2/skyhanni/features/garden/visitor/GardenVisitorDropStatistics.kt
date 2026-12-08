@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -56,57 +57,43 @@ object GardenVisitorDropStatistics {
     private var lastAccept = SimpleTimeMark.farPast()
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: OFFER ACCEPTED with Duke (UNCOMMON)
-     */
+    @RegexTest("OFFER ACCEPTED with Duke (UNCOMMON)")
     private val acceptPattern by patternGroup.pattern(
         "accept",
         "OFFER ACCEPTED with (?<visitor>.*) \\((?<rarity>.*)\\)",
     )
 
-    /**
-     * REGEX-TEST: +20 Brass
-     */
+    @RegexTest("+20 Brass")
     private val brassPattern by patternGroup.pattern(
         "copper",
         "[+](?<amount>.*) Brass",
     )
 
-    /**
-     * REGEX-TEST: +20 Garden Experience
-     */
+    @RegexTest("+20 Garden Experience")
     private val gardenExpPattern by patternGroup.pattern(
         "gardenexp",
         "[+](?<amount>.*) Garden Experience",
     )
 
-    /**
-     * REGEX-TEST: +18.2k Farming XP
-     */
+    @RegexTest("+18.2k Farming XP")
     private val farmingExpPattern by patternGroup.pattern(
         "farmingexp",
         "[+](?<amount>.*) Farming XP",
     )
 
-    /**
-     * REGEX-TEST: +12 Bits
-     */
+    @RegexTest("+12 Bits")
     private val bitsPattern by patternGroup.pattern(
         "bits",
         "[+](?<amount>.*) Bits",
     )
 
-    /**
-     * REGEX-TEST: +968 Mithril Powder
-     */
+    @RegexTest("+968 Mithril Powder")
     private val mithrilPowderPattern by patternGroup.pattern(
         "powder.mithril",
         "[+](?<amount>.*) Mithril Powder",
     )
 
-    /**
-     * REGEX-TEST: +754 Gemstone Powder
-     */
+    @RegexTest("+754 Gemstone Powder")
     private val gemstonePowderPattern by patternGroup.pattern(
         "powder.gemstone",
         "[+](?<amount>.*) Gemstone Powder",

@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
@@ -52,50 +53,40 @@ object DungeonApi {
     val patternGroup = RepoPattern.group("dungeon")
 
     // TODO: move to SkyblockIcons class
-    /**
-     * WRAPPED-REGEX-TEST: " ⏣ The Catacombs (F7)"
-     * WRAPPED-REGEX-TEST: "  The Catacombs (F7)"
-     */
+    @RegexTest(
+        " ⏣ The Catacombs (F7)",
+        "  The Catacombs (F7)",
+    )
     private val floorPattern by patternGroup.pattern(
         "floor",
         " [⏣\uE067] The Catacombs \\((?<floor>.*)\\)",
     )
 
-    /**
-     * REGEX-TEST: Your Mage stats are doubled because you are the only player using this class!
-     */
+    @RegexTest("Your Mage stats are doubled because you are the only player using this class!")
     private val uniqueClassBonus by patternGroup.pattern(
         "unique-class-bonus",
         "^Your (?<class>[A-Za-z]+) stats are doubled because you are the only player using this class!$",
     )
 
-    /**
-     * REGEX-TEST: View all your Bonzo Collection
-     */
+    @RegexTest("View all your Bonzo Collection")
     private val bossPattern by patternGroup.pattern(
         "boss",
         "View all your (?<name>\\w+) Collection",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " 1234"
-     */
+    @RegexTest(" 1234")
     private val levelPattern by patternGroup.pattern(
         "level",
         " +(?<kills>\\d+).*",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " ☠ Defeated Bonzo"
-     */
+    @RegexTest(" ☠ Defeated Bonzo")
     private val killPattern by patternGroup.pattern(
         "kill",
         " +. Defeated (?<boss>\\w+).*",
     )
 
-    /**
-     * REGEX-TEST: Total Kills: 123
-     */
+    @RegexTest("Total Kills: 123")
     private val totalKillsPattern by patternGroup.pattern(
         "total-kills",
         "Total Kills: (?<kills>.*)",
@@ -125,34 +116,28 @@ object DungeonApi {
 
     private val WITHER_ESSENCE_TEXTURE by SkullTextureHolder.texture("WITHER_ESSENCE")
 
-    /**
-     * REGEX-TEST: Time Elapsed: §a01m 17s
-     * REGEX-TEST: Time Elapsed: §a14s
-     */
+    @RegexTest(
+        "Time Elapsed: §a01m 17s",
+        "Time Elapsed: §a14s",
+    )
     private val timePattern by patternGroup.pattern(
         "time",
         "Time Elapsed: §.(?:(?<minutes>\\d+)m )?(?<seconds>\\d+)s",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "                                 Master Mode The Catacombs - Floor V"
-     */
+    @RegexTest("                                 Master Mode The Catacombs - Floor V")
     private val dungeonComplete by patternGroup.pattern(
         "completecolorless",
         "\\s+(?:Master Mode )?The Catacombs - (?:Floor [IV]{1,3}|Entrance)",
     )
 
-    /**
-     * REGEX-TEST: §711/15/24 §8m4F 830,-420
-     */
+    @RegexTest("§711/15/24 §8m4F 830,-420")
     val dungeonRoomPattern by patternGroup.pattern(
         "room",
         "§7\\d+/\\d+/\\d+ §\\w+ (?<roomId>[\\w,-]+)",
     )
 
-    /**
-     * REGEX-TEST: §r§r§fBlessing of Power V§r
-     */
+    @RegexTest("§r§r§fBlessing of Power V§r")
     private val blessingPattern by patternGroup.pattern(
         "blessings.colorless",
         "Blessing of (?<type>\\w+) (?<amount>\\w+)",
@@ -162,29 +147,25 @@ object DungeonApi {
         "No Buffs active\\. Find them by exploring the Dungeon!",
     )
 
-    /**
-     * REGEX-TEST: [NPC] Mort: Here, I found this map when I first entered the dungeon.
-     */
+    @RegexTest("[NPC] Mort: Here, I found this map when I first entered the dungeon.")
     private val mortStartPattern by patternGroup.pattern(
         "start.mort.colorless",
         "\\[NPC\\] Mort: Here, I found this map when I first entered the dungeon\\.",
     )
 
-    /**
-     * REGEX-TEST: [319] Empa_ α (Mage XXXIV)
-     * REGEX-TEST: [393] [YOUTUBE] Remittal Σ♲ (Mage XL)
-     * REGEX-TEST: [273] Ovi_1 Ӄ (Mage XXXVI)
-     * REGEX-TEST: [273] Ovi_1 Ӄ (DEAD)
-     */
+    @RegexTest(
+        "[319] Empa_ α (Mage XXXIV)",
+        "[393] [YOUTUBE] Remittal Σ♲ (Mage XL)",
+        "[273] Ovi_1 Ӄ (Mage XXXVI)",
+        "[273] Ovi_1 Ӄ (DEAD)",
+    )
     @Suppress("MaxLineLength")
     val playerDungeonTeamPattern by patternGroup.pattern(
         "tablist.playerteam.colorless",
         "^(?<sbLevel>\\[\\d+]) (?<rank>\\[[^]]+])? ?(?<playerName>\\S+)\\s?(?<symbols>[^(]*) \\((?:(?<className>\\S+) (?<classLevel>[CLXVI0]+)|(?<playerDead>DEAD))\\)\$",
     )
 
-    /**
-     * REGEX-TEST: Boss Collections
-     */
+    @RegexTest("Boss Collections")
     val bossCollectionsInventoryPattern by patternGroup.pattern(
         "boss.collections.inventory",
         "Boss Collections",

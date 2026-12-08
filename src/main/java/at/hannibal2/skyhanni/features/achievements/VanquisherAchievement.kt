@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -14,9 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object VanquisherAchievement {
 
-    /**
-     * REGEX-TEST: A Vanquisher is spawning nearby!
-     */
+    @RegexTest("A Vanquisher is spawning nearby!")
     private val vanquisherSpawnPattern by AchievementManager.patternGroup.pattern(
         "vanquisher",
         "A Vanquisher is spawning nearby!",

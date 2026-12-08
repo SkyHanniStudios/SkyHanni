@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.NpcTradeEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -47,10 +48,10 @@ object NpcTradeApi {
     var trades: Map<String, NpcTrade> = emptyMap()
         private set
 
-    /**
-     * REGEX-TEST: You bought Mechamind Chip!
-     * REGEX-TEST: You bought Supreme Chocolate Bar x5!
-     */
+    @RegexTest(
+        "You bought Mechamind Chip!",
+        "You bought Supreme Chocolate Bar x5!",
+    )
     private val itemBoughtPattern by RepoPattern.pattern(
         "data.npctrade.bought",
         "You bought (?<name>.+?)(?: x(?<amount>[\\d,]+))?!",

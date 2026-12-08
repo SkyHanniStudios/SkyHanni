@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -43,17 +44,13 @@ object EnderNodeTracker {
 
     private val patternGroup = RepoPattern.group("combat.endernodetracker.chat")
 
-    /**
-     * REGEX-TEST: §5§lENDER NODE! §r§fYou found §r§8§r§aEnchanted Obsidian§r§f!
-     */
+    @RegexTest("§5§lENDER NODE! §r§fYou found §r§8§r§aEnchanted Obsidian§r§f!")
     private val patternOne by patternGroup.pattern(
         "one",
         "§5§lENDER NODE! §r§fYou found §r(?:§8§r)?(?<name>.*)§r§f!",
     )
 
-    /**
-     * REGEX-TEST: §5§lENDER NODE! §r§fYou found §r§85x §r§aEnchanted Ender Pearl§r§f!
-     */
+    @RegexTest("§5§lENDER NODE! §r§fYou found §r§85x §r§aEnchanted Ender Pearl§r§f!")
     private val patternMulti by patternGroup.pattern(
         "multi",
         "§5§lENDER NODE! §r§fYou found §r§8(?<amount>\\d+)x §r(?<name>.*)§r§f!",

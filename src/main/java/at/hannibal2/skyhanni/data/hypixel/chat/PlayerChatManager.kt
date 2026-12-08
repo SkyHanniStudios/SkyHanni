@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.PlayerShowItemChatEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.PrivateMessageChatEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ComponentMatcher
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.intoSpan
@@ -31,93 +32,93 @@ object PlayerChatManager {
 
     private val patternGroup = RepoPattern.group("data.chat.player")
 
-    /**
-     * REGEX-TEST: [58] §7nea89o§7: haiiiii
-     * REGEX-TEST: [266] ♫ §b[MVP§d+§b] lrg89§f: a
-     * REGEX-TEST: [302] ♫ [MVP+] lrg89: problematic
-     * REGEX-TEST: [233] §6✿ §a[VIP] dawnbound§f: thats not mine too
-     * REGEX-TEST: [323] §b[MVP§2+§b] xatarna§f: can somebody get these beggars out of here
-     * REGEX-FAIL: Finding player...
-     */
+    @RegexTest(
+        "[58] §7nea89o§7: haiiiii",
+        "[266] ♫ §b[MVP§d+§b] lrg89§f: a",
+        "[302] ♫ [MVP+] lrg89: problematic",
+        "[233] §6✿ §a[VIP] dawnbound§f: thats not mine too",
+        "[323] §b[MVP§2+§b] xatarna§f: can somebody get these beggars out of here",
+        fails = ["Finding player..."],
+    )
     private val globalPattern by patternGroup.pattern(
         "global",
         "^(?:\\[(?<level>\\d+)] )?(?<author>(?:(?:§.)*[^ ] )?(?:(?:§.)*\\[[^\\]]+\\] )?[^ ]+?)(?<chatColor>§f|§7|): (?<message>.*)\$",
     )
 
-    /**
-     * REGEX-TEST: §9Party §8> §b[MVP§d+§b] lrg89§f: peee
-     * REGEX-TEST: §9Party §8> §7nea89o§f: peee
-     */
+    @RegexTest(
+        "§9Party §8> §b[MVP§d+§b] lrg89§f: peee",
+        "§9Party §8> §7nea89o§f: peee",
+    )
     private val partyPattern by patternGroup.pattern(
         "party",
         "§9Party §8> (?<author>[^:]*)§f: (?<message>.*)",
     )
 
-    /**
-     * REGEX-TEST: §bCo-op > §7nea89o§f: hallooooo
-     */
+    @RegexTest("§bCo-op > §7nea89o§f: hallooooo")
     private val coopPattern by patternGroup.pattern(
         "coop",
         "§bCo-op > (?<author>[^:]+)§f: (?<message>.*)",
     )
 
-    /**
-     * REGEX-TEST: §2Guild > §b[MVP§d+§b] infave §e[Em]§f: CEMENT DRINKERS INCORPORATED
-     * REGEX-TEST: §2Guild > §6⚔ §6[MVP§3++§6] RealBacklight§f: !warp
-     * REGEX-TEST: §2Guild > §b[MVP§d+§b] lrg89 §e[Iron]§f: h
-     * REGEX-TEST: §2Guild > §b[MVP§c+§b] B2Square1 §3[IRON]§f: §r700 to go
-     * REGEX-TEST: §2Guild > §6[MVP§5++§6] Throwpo §3[IRON]§f: §rbat pet clueless
-     */
+    @RegexTest(
+        "§2Guild > §b[MVP§d+§b] infave §e[Em]§f: CEMENT DRINKERS INCORPORATED",
+        "§2Guild > §6⚔ §6[MVP§3++§6] RealBacklight§f: !warp",
+        "§2Guild > §b[MVP§d+§b] lrg89 §e[Iron]§f: h",
+        "§2Guild > §b[MVP§c+§b] B2Square1 §3[IRON]§f: §r700 to go",
+        "§2Guild > §6[MVP§5++§6] Throwpo §3[IRON]§f: §rbat pet clueless",
+    )
     private val guildPattern by patternGroup.pattern(
         "guild",
         "§2Guild > (?<author>.+?) ?(?<guildRank>§.\\[\\w*])?§f: (?<message>.*)",
     )
 
-    /**
-     * REGEX-TEST: To nea89o: lol
-     * REGEX-TEST: From nea89o: hiii
-     * REGEX-FAIL: From stash: Pufferfish
-     * REGEX-FAIL: From stash: Wheat
-     * REGEX-TEST: To [MVP+] Eisengolem: Boop!
-     * REGEX-TEST: From [MVP+] Eisengolem: Boop!
-     * REGEX-TEST: To [MVP+] Eisengolem: danke
-     */
+    @RegexTest(
+        "To nea89o: lol",
+        "From nea89o: hiii",
+        "To [MVP+] Eisengolem: Boop!",
+        "From [MVP+] Eisengolem: Boop!",
+        "To [MVP+] Eisengolem: danke",
+        fails = [
+            "From stash: Pufferfish",
+            "From stash: Wheat",
+        ],
+    )
     private val privateMessagePattern by patternGroup.pattern(
         "privatemessage",
         "^(?!From stash: )(?<direction>From|To) (?<rank>\\[[ዞ\\w+]+\\] )?(?<author>[^:]*): (?<message>.*)",
     )
 
-    /**
-     * REGEX-TEST: §b[MVP§c+§b] hannibal2§f§7 is holding §8[§6Heroic Aspect of the Void§8]
-     * REGEX-TEST: §b[MVP§c+§b] hannibal2§f§7 is holding §8[§7[Lvl 2] §dSpider§8]
-     * REGEX-TEST: §b[MVP§c+§b] hannibal2§f§7 is friends with a §8[§7[Lvl 200] §8[§6103§8§4✦§8] §6Golden Dragon§8]
-     * REGEX-TEST: §b[MVP§c+§b] hannibal2§f§7 is wearing §8[§5Glistening Implosion Belt§8]
-     * REGEX-TEST: §b[MVP§c+§b] hannibal2§f§7 is friends with a §8[§7[Lvl 100] §dEnderman§8]
-     * REGEX-TEST: §b[MVP§c+§b] hannibal2§f§7 has §8[§6Heroic Aspect of the Void§8]
-     * REGEX-TEST: §8[§b209§8] §b[MVP§d+§b] lrg89§f§7 is holding §8[§5Heroic Aspect of the Void§8]
-     * REGEX-TEST: §8[§2179§8] §r§b[MVP§c+§b] Frogthink§f §7♲§7 is holding §r§8[§dBlessed Melon Dicer 3.0§8]
-     * REGEX-TEST: §8[§2164§8] §6§lᛝ §r§7Vinc1x§7§7 is holding §r§8[§dStellar Titanium Drill DR-X655§8]
-     */
+    @RegexTest(
+        "§b[MVP§c+§b] hannibal2§f§7 is holding §8[§6Heroic Aspect of the Void§8]",
+        "§b[MVP§c+§b] hannibal2§f§7 is holding §8[§7[Lvl 2] §dSpider§8]",
+        "§b[MVP§c+§b] hannibal2§f§7 is friends with a §8[§7[Lvl 200] §8[§6103§8§4✦§8] §6Golden Dragon§8]",
+        "§b[MVP§c+§b] hannibal2§f§7 is wearing §8[§5Glistening Implosion Belt§8]",
+        "§b[MVP§c+§b] hannibal2§f§7 is friends with a §8[§7[Lvl 100] §dEnderman§8]",
+        "§b[MVP§c+§b] hannibal2§f§7 has §8[§6Heroic Aspect of the Void§8]",
+        "§8[§b209§8] §b[MVP§d+§b] lrg89§f§7 is holding §8[§5Heroic Aspect of the Void§8]",
+        "§8[§2179§8] §r§b[MVP§c+§b] Frogthink§f §7♲§7 is holding §r§8[§dBlessed Melon Dicer 3.0§8]",
+        "§8[§2164§8] §6§lᛝ §r§7Vinc1x§7§7 is holding §r§8[§dStellar Titanium Drill DR-X655§8]",
+    )
     @Suppress("MaxLineLength")
     private val itemShowPattern by patternGroup.pattern(
         "itemshow",
         "(?:§8\\[(?<level>§.\\d+)§8] )?(?<author>.*)§.(?: §7♲)*?§7 (?<action>is (?:holding|friends with a|wearing)|has) (?<itemName>.*)",
     )
 
-    /**
-     * REGEX-TEST: ♫ §c[Buddy ツ] §b[MVP§d+§b] lrg89
-     * REGEX-FAIL: ℻ §b[MVP§5+§b] Alea1337
-     */
+    @RegexTest(
+        "♫ §c[Buddy ツ] §b[MVP§d+§b] lrg89",
+        fails = ["℻ §b[MVP§5+§b] Alea1337"],
+    )
     private val privateIslandRankPattern by patternGroup.pattern(
         "privateislandrank",
         "(?<prefix>.*?)(?<privateIslandRank>§.\\[(?!MVP(?:§.\\++)?§.]|VIP\\+*|YOU§.TUBE|ADMIN|MOD|GM)[^]]+\\]) (?<suffix>.*)",
     )
 
-    /**
-     * REGEX-TEST: ♫ §a[✌] §f[Gamer] §b[MVP§d+§b] lrg89
-     * REGEX-FAIL: ℻ §b[MVP§5+§b] Alea1337
-     * REGEX-TEST: ♫ §a[✌] §c[Buddy ツ] §b[MVP§d+§b] lrg89
-     */
+    @RegexTest(
+        "♫ §a[✌] §f[Gamer] §b[MVP§d+§b] lrg89",
+        "♫ §a[✌] §c[Buddy ツ] §b[MVP§d+§b] lrg89",
+        fails = ["℻ §b[MVP§5+§b] Alea1337"],
+    )
     private val privateIslandGuestPattern by patternGroup.pattern(
         "privateislandguest",
         "(?<prefix>.*)(?<guest>§a\\[✌] )(?<suffix>.*)",

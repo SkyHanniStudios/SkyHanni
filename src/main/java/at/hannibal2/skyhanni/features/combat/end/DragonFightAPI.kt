@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -22,33 +23,25 @@ object DragonFightAPI {
 
     private val patternGroup = RepoPattern.group("combat.end-dragon-fight")
 
-    /**
-     * REGEX-TEST: §5☬ §r§d§lThe §r§5§c§lOld Dragon§r§d§l has spawned!§r
-     */
+    @RegexTest("§5☬ §r§d§lThe §r§5§c§lOld Dragon§r§d§l has spawned!§r")
     private val chatSpawnPattern by patternGroup.pattern(
         "chat.spawn",
         "§5☬ §r§d§lThe §r§5§c§l(?<type>.*)§r§d§l has spawned!§r",
     )
 
-    /**
-     * REGEX-TEST: §r§f                           §r§6§lOLD DRAGON DOWN!§r
-     */
+    @RegexTest("§r§f                           §r§6§lOLD DRAGON DOWN!§r")
     private val chatDeath by patternGroup.pattern(
         "chat.death",
         "§r§f {27}§r§6§l(?<type>.*) DOWN!§r",
     )
 
-    /**
-     * REGEX-TEST: Dragon HP: 4,824,217 
-     */
+    @RegexTest("Dragon HP: 4,824,217 ")
     private val scoreboardHPPattern by patternGroup.pattern(
         "scoreboard.hp",
         "Dragon HP: (?<hp>.*) ${SkyblockStat.HEALTH.hypixelIcon}",
     )
 
-    /**
-     * REGEX-TEST: Your Damage: 0
-     */
+    @RegexTest("Your Damage: 0")
     private val scoreboardYourDamagePattern by patternGroup.pattern(
         "scoreboard.your-damage",
         "Your Damage: (?<damage>[\\d.,]+)",

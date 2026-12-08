@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -16,9 +17,7 @@ import net.minecraft.ChatFormatting
 @SkyHanniModule
 object SlayerAchievements {
 
-    /**
-     * WRAPPED-REGEX-TEST: "   RNG Meter - 728,269 Stored XP"
-     */
+    @RegexTest("   RNG Meter - 728,269 Stored XP")
     private val rngMeterPattern by AchievementManager.patternGroup.pattern(
         "rng-meter",
         "\\s*RNG Meter - (?<xp>[\\d,]+) Stored XP",

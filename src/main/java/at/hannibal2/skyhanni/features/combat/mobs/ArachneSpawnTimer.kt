@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -24,17 +25,13 @@ object ArachneSpawnTimer {
 
     private val patternGroup = RepoPattern.group("combat.mobs.spawntime.arachne")
 
-    /**
-     * REGEX-TEST: ☄ littlegremlins placed an arachne's calling! something is awakening! (4/4)
-     */
+    @RegexTest("☄ littlegremlins placed an arachne's calling! something is awakening! (4/4)")
     private val arachneFragmentPattern by patternGroup.pattern(
         "fragment",
         "^☄ [a-z0-9_]{2,22} placed an arachne's calling! something is awakening! \\(4/4\\)\$",
     )
 
-    /**
-     * REGEX-TEST: ☄ littlegremlins placed an arachne crystal! something is awakening!
-     */
+    @RegexTest("☄ littlegremlins placed an arachne crystal! something is awakening!")
     private val arachneCrystalPattern by patternGroup.pattern(
         "crystal",
         "^☄ [a-z0-9_]{2,22} placed an arachne crystal! something is awakening!$",

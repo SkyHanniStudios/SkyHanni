@@ -23,6 +23,7 @@ import org.intellij.lang.annotations.Language
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
+@Suppress("RepoPatternRegexTestMissing")
 object HotmApi {
 
     val activeMiningAbility get() = HotmData.abilities.firstOrNull { it.enabled }

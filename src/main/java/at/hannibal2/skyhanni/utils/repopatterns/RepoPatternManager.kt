@@ -30,6 +30,9 @@ object RepoPatternManager {
 
     val allPatterns: Collection<CommonPatternInfo<*, *>> get() = usedKeys.values
 
+    fun patternsByOwner(): Map<Pair<String, String>, List<CommonPatternInfo<*, *>>> =
+        usedKeys.values.filter { it.owner != null }.groupBy { it.owner?.ownerClass.orEmpty() to it.owner?.property.orEmpty() }
+
     /**
      * Remote loading data that will be used to compile regexes from, once such a regex is needed.
      */

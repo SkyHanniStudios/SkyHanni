@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.data.hotx.HotmData
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
 import at.hannibal2.skyhanni.features.mining.powdertracker.PowderChestReward
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemCategory
@@ -32,17 +33,13 @@ object ActualGemstonePowderDisplay {
     private val config get() = SkyHanniMod.feature.chat
     private val patternGroup = RepoPattern.group("mining.powder.multiplier")
 
-    /**
-     * REGEX-TEST: §7§7Grants §d+50% §dGemstone Powder§7, and
-     */
+    @RegexTest("§7§7Grants §d+50% §dGemstone Powder§7, and")
     private val drillBasePowderPattern by patternGroup.pattern(
         "drill.powder.base",
         "§7§7Grants §d\\+(?<bonus>\\d+)% §dGemstone Powder§7, and"
     )
 
-    /**
-     * REGEX-TEST: §7Earn §9+25% Powder §7from all sources.
-     */
+    @RegexTest("§7Earn §9+25% Powder §7from all sources.")
     private val drillUpgradePowderPattern by patternGroup.pattern(
         "drill.powder.upgrade",
         "§7Earn §9\\+(?<bonus>\\d+)% Powder §7from all sources."

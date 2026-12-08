@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -30,33 +31,25 @@ object FarmingPersonalBestGain {
     private val patternGroup = RepoPattern.group("garden.contest.personal.best")
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: [NPC] Jacob: You collected 1,400,694 items! PERSONAL BEST!
-     */
+    @RegexTest("[NPC] Jacob: You collected 1,400,694 items! PERSONAL BEST!")
     private val newPattern by patternGroup.pattern(
         "collection.new.colorless",
         "\\[NPC] Jacob: You collected (?<collected>[\\d,]+) items! PERSONAL BEST!",
     )
 
-    /**
-     * REGEX-TEST: [NPC] Jacob: Your previous Personal Best was 1,176,372.
-     */
+    @RegexTest("[NPC] Jacob: Your previous Personal Best was 1,176,372.")
     private val oldPattern by patternGroup.pattern(
         "collection.old.colorless",
         "\\[NPC] Jacob: Your previous Personal Best was (?<collected>[\\d,]+)\\.",
     )
 
-    /**
-     * REGEX-TEST: [NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!
-     */
+    @RegexTest("[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!")
     private val newFFPattern by patternGroup.pattern(
         "ff.new.colorless",
         "\\[NPC] Jacob: Your Personal Bests perk is now granting you \\+(?<ff>.*)${FARMING_FORTUNE.hypixelIcon} (?<crop>.*) Fortune!",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] Jacob§f: §rYour §6Personal Bests §fperk is now granting you §6+46.69 Potato Fortune§f!
-     */
+    @RegexTest("§e[NPC] Jacob§f: §rYour §6Personal Bests §fperk is now granting you §6+46.69 Potato Fortune§f!")
     @Deprecated("Only exists for repo. Remove after 9.0.0.", level = DeprecationLevel.ERROR)
     @Suppress("MaxLineLength")
     private val unused by patternGroup.pattern(

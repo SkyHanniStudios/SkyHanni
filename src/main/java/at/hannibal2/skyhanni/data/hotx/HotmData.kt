@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardPattern
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -403,6 +404,7 @@ enum class HotmData(
     MINERS_BLESSING("Miner's Blessing", 1, { null }, { mapOf(HotmReward.MAGIC_FIND to 30.0) }, null),
     ;
 
+    @Suppress("RepoPatternRegexTestMissing")
     override val guiNamePattern by patternGroup.pattern("perk.name.${name.lowercase().replace("_", "")}", guiName)
 
     override val printName = name.allLettersFirstUppercase()
@@ -449,38 +451,38 @@ enum class HotmData(
         )
 
         // <editor-fold desc="Patterns">
-        /**
-         * REGEX-TEST: §5§o§7Level 1§8/50 §7(§b0 §l0%§7):skull:
-         * REGEX-TEST: §7Level 1§8/50
-         */
+        @RegexTest(
+            "§5§o§7Level 1§8/50 §7(§b0 §l0%§7):skull:",
+            "§7Level 1§8/50",
+        )
         override val levelPattern by patternGroup.pattern(
             "perk.level",
             "(?:§.)*§(?<color>.)Level (?<level>\\d+).*"
         )
-        /**
-         * REGEX-TEST: Requires Mining Speed
-         * REGEX-TEST: Requires Tier 10
-         * REGEX-TEST: Mountain!
-         * REGEX-TEST: Click to unlock!
-         */
+        @RegexTest(
+            "Requires Mining Speed",
+            "Requires Tier 10",
+            "Mountain!",
+            "Click to unlock!",
+        )
         override val notUnlockedPattern by patternGroup.pattern(
             "perk.notunlocked",
             """Requires.*|.*Mountain!|Click to unlock!"""
         )
 
-        /**
-         * REGEX-TEST: SELECTED
-         * REGEX-TEST: ENABLED
-         */
+        @RegexTest(
+            "SELECTED",
+            "ENABLED",
+        )
         override val enabledPattern by patternGroup.pattern(
             "perk.enable",
             """ENABLED|SELECTED"""
         )
 
-        /**
-         * REGEX-TEST: Click to select!
-         * REGEX-TEST: DISABLED
-         */
+        @RegexTest(
+            "Click to select!",
+            "DISABLED",
+        )
         @Suppress("UnusedPrivateProperty")
         private val disabledPattern by patternGroup.pattern(
             "perk.disabled",
@@ -488,9 +490,7 @@ enum class HotmData(
         ) // unused for now since the assumption is when enabled isn't found, it is disabled,
         // but the value might be useful in the future or for debugging
 
-        /**
-         * REGEX-TEST: Cost
-         */
+        @RegexTest("Cost")
         val perkCostPattern by patternGroup.pattern(
             "perk.cost.new",
             """Cost"""
@@ -511,34 +511,28 @@ enum class HotmData(
             """Reset Heart of the Mountain"""
         )
 
-        /**
-         * REGEX-TEST: Token of the Mountain: 15
-         */
+        @RegexTest("Token of the Mountain: 15")
         override val heartTokensPattern by patternGroup.pattern(
             "inventory.heart.token",
             """Token of the Mountain: (?<token>\d+)"""
         )
 
-        /**
-         * WRAPPED-REGEX-TEST: "  - 4 Token of the Mountain"
-         */
+        @RegexTest("  - 4 Token of the Mountain")
         override val resetTokensPattern by patternGroup.pattern(
             "inventory.reset.token",
             """\s+-\s*(?<token>\d+) Token of the Mountain"""
         )
 
-        /**
-         * REGEX-TEST: MAYHEM! You received a Mining Fortune buff from your Mineshaft Mayhem perk!
-         */
+        @RegexTest("MAYHEM! You received a Mining Fortune buff from your Mineshaft Mayhem perk!")
         private val mayhemChatPattern by patternGroup.pattern(
             "mayhem",
             """MAYHEM! (?<perk>.*)"""
         )
 
-        /**
-         * WRAPPED-REGEX-TEST: " Mithril: 99,918"
-         * WRAPPED-REGEX-TEST: " Gemstone: 37,670"
-         */
+        @RegexTest(
+            " Mithril: 99,918",
+            " Gemstone: 37,670",
+        )
         private val powderPattern by patternGroup.pattern(
             "widget.powder-nocolor",
             "\\s*(?<type>\\w+): (?<amount>[\\d,.]+)",

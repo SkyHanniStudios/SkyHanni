@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.entity.EntityHealthRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
@@ -35,9 +36,7 @@ object RiftTimer {
 
     private val patternGroup = RepoPattern.group("rift.everywhere")
 
-    /**
-     * REGEX-TEST: 3150 
-     */
+    @RegexTest("3150 ")
     private val nametagPattern by patternGroup.pattern(
         "nametag.timer",
         "(?<time>\\d+) ${SkyblockStat.RIFT_TIME.hypixelIcon}",

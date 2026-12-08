@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.DisplayTableEntry
@@ -47,18 +48,16 @@ object CFShopPrice {
         "Chocolate Shop",
     )
 
-    /**
-     * REGEX-TEST: §aYou bought §r§aSupreme Chocolate Bar§r§a!
-     * REGEX-TEST: §aYou bought §r§aSupreme Chocolate Bar§r§8 x5§r§a!
-     */
+    @RegexTest(
+        "§aYou bought §r§aSupreme Chocolate Bar§r§a!",
+        "§aYou bought §r§aSupreme Chocolate Bar§r§8 x5§r§a!",
+    )
     private val itemBoughtPattern by CFApi.patternGroup.pattern(
         "shop.bought",
         "§aYou bought §r§.(?<item>[\\w ]+)§r(?:§8 x(?<amount>\\d+)§r)?§a!",
     )
 
-    /**
-     * REGEX-TEST: §7Chocolate Spent: §60
-     */
+    @RegexTest("§7Chocolate Spent: §60")
     private val chocolateSpentPattern by CFApi.patternGroup.pattern(
         "shop.spent",
         "§7Chocolate Spent: §6(?<amount>[\\d,]+)",

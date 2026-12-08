@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -94,25 +95,19 @@ object VampireSlayerFeatures {
 
     private val patternGroup = RepoPattern.group("slayer.vampire-features")
 
-    /**
-     * WRAPPED-REGEX-TEST: "Bloodfiend "
-     */
+    @RegexTest("Bloodfiend ")
     private val bossNamePattern by patternGroup.pattern(
         "boss-name",
         "Bloodfiend .*",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "TWINCLAWS 1.2s"
-     */
+    @RegexTest("TWINCLAWS 1.2s")
     private val twinClawsPattern by patternGroup.pattern(
         "twinclaws-name",
         ".*TWINCLAWS.*",
     )
 
-    /**
-     * REGEX-TEST: Bloodfiend III 312/1,800❤ ҉
-     */
+    @RegexTest("Bloodfiend III 312/1,800❤ ҉")
     private val steakHealthPattern by patternGroup.pattern(
         "steak-health",
         "Bloodfiend .* [\\d,]+/[\\d,]+❤ ҉",

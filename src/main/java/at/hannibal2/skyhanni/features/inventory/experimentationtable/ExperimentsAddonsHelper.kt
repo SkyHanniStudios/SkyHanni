@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -60,19 +61,19 @@ object ExperimentsAddonsHelper {
         private set
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: §7Round: §e1
-     * REGEX-TEST: §7Round: §e2
-     */
+    @RegexTest(
+        "§7Round: §e1",
+        "§7Round: §e2",
+    )
     private val roundItemPattern by ExperimentationTableApi.patternGroup.pattern(
         "addons.round-item",
         "§7Round: §e(?<round>\\d+)",
     )
 
-    /**
-     * REGEX-TEST: §7Timer: §a3s
-     * REGEX-TEST: §7Timer: §a10s
-     */
+    @RegexTest(
+        "§7Timer: §a3s",
+        "§7Timer: §a10s",
+    )
     private val replicatePhaseItemPattern by ExperimentationTableApi.patternGroup.pattern(
         "addons.replicate-phase-item",
         "§7Timer: §a\\d+s",
@@ -83,10 +84,10 @@ object ExperimentsAddonsHelper {
         "§aRemember the pattern!",
     )
 
-    /**
-     * REGEX-TEST: minecraft:stained_hardened_clay
-     * REGEX-TEST: minecraft:orange_terracotta
-     */
+    @RegexTest(
+        "minecraft:stained_hardened_clay",
+        "minecraft:orange_terracotta",
+    )
     private val nextChronomatronItemPattern by ExperimentationTableApi.patternGroup.pattern(
         "addons.chronomatron.read-item",
         "(?:minecraft:)?(?:stained_hardened_clay|\\w+_terracotta)",

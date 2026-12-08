@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.skillprogress.SkillType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils.isTopInventory
@@ -55,10 +56,10 @@ object UserLuckBreakdown {
 
     private val patternGroup = RepoPattern.group("misc.statsbreakdown")
 
-    /**
-     * REGEX-TEST: §7Show all stats: §aYes
-     * REGEX-TEST: §7Show all stats: §cNope
-     */
+    @RegexTest(
+        "§7Show all stats: §aYes",
+        "§7Show all stats: §cNope",
+    )
     private val showAllStatsPattern by patternGroup.pattern(
         "showallstats",
         "§7Show all stats: §.(?<toggle>.*)",
@@ -72,9 +73,7 @@ object UserLuckBreakdown {
         "Your Stats Breakdown",
     )
 
-    /**
-     * REGEX-TEST: Miscellaneous Stats
-     */
+    @RegexTest("Miscellaneous Stats")
     private val miscStatsInventoryPattern by patternGroup.pattern(
         "inventory.miscstats",
         "Miscellaneous Stats",

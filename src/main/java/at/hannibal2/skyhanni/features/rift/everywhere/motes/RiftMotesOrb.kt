@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -25,10 +26,10 @@ object RiftMotesOrb {
     private val config get() = RiftApi.config.motesOrbs
     private val enabled get() = config.enabled
 
-    /**
-     * REGEX-TEST: §5§lORB! §r§dPicked up §r§5+10 Motes§r§d!
-     * REGEX-TEST: §5§lORB! §r§dPicked up §r§5+25 Motes§r§d, recovered §r§a+2ф Rift Time§r§d!
-     */
+    @RegexTest(
+        "§5§lORB! §r§dPicked up §r§5+10 Motes§r§d!",
+        "§5§lORB! §r§dPicked up §r§5+25 Motes§r§d, recovered §r§a+2ф Rift Time§r§d!",
+    )
     private val motesPattern by RepoPattern.pattern(
         "rift.everywhere.motesorb",
         "§5§lORB! §r§dPicked up §r§5+.* Motes§r§d.*",

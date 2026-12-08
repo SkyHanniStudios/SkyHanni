@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.slayer
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.events.GuiContainerEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -15,10 +16,10 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object BlockNotSpawnable {
     private val config get() = SlayerApi.config
 
-    /**
-     * REGEX-TEST: §cOnly inside The Rift!
-     * REGEX-TEST: §cDoesn't exist here!
-     */
+    @RegexTest(
+        "§cOnly inside The Rift!",
+        "§cDoesn't exist here!",
+    )
     private val notSpawnablePattern by RepoPattern.pattern(
         "slayer.notspawnable",
         "§c(?:Only inside The Rift!|Doesn't exist here!)",

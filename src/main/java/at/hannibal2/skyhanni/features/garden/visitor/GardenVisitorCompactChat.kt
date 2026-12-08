@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.garden.visitor
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -19,51 +20,48 @@ object GardenVisitorCompactChat {
 
     private val patternGroup = RepoPattern.group("garden.visitor.compact")
 
-    /**
-     * WRAPPED-REGEX-TEST: "    §8+§f2x §dGold Essence"
-     * WRAPPED-REGEX-TEST: "    §fDead Bush"
-     * WRAPPED-REGEX-TEST: "    §8+§52 Pelts"
-     * WRAPPED-REGEX-TEST: "    $8+§215 §7Garden Experience"
-     * WRAPPED-REGEX-TEST: "    §8+§35k §7Farming XP"
-     * WRAPPED-REGEX-TEST: "    §8+§311k §7Farming XP"
-     * WRAPPED-REGEX-TEST: "    §8+§c32 Brass"
-     * WRAPPED-REGEX-TEST: "    §7§aFine Flour §8x3"
-     * WRAPPED-REGEX-TEST: "    §7§9Turbo-Carrot I Book"
-     * WRAPPED-REGEX-TEST: "    §7§8+§d1,241 Gemstone Powder"
-     * WRAPPED-REGEX-TEST: "    §7§8+§2Crystal Hollows Pass"
-     */
+    @RegexTest(
+        "    §8+§f2x §dGold Essence",
+        "    §fDead Bush",
+        "    §8+§52 Pelts",
+        "    \$8+§215 §7Garden Experience",
+        "    §8+§35k §7Farming XP",
+        "    §8+§311k §7Farming XP",
+        "    §8+§c32 Brass",
+        "    §7§aFine Flour §8x3",
+        "    §7§9Turbo-Carrot I Book",
+        "    §7§8+§d1,241 Gemstone Powder",
+        "    §7§8+§2Crystal Hollows Pass",
+    )
     @Suppress("MaxLineLength")
     private val visitorRewardPattern by patternGroup.pattern(
         "visitorreward",
         "^ {4}(?:(?:§.)+\\+)?(?:(?<amountcolor>§.)(?<amount>[\\d,]+(?:\\.?(?:\\d)?k)?)x? )?(?:(?<rewardcolor>(?:§.)+)?(?<reward>.*?))(?: (?:(?:§.)?)?x(?<altamount>\\d+))?\$",
     )
 
-    /**
-     * REGEX-TEST: §6§lOFFER ACCEPTED §8with §aLibrarian §8(§a§lUNCOMMON§8)
-     * REGEX-TEST: §6§lOFFER ACCEPTED §8with §6Sirius §8(§6§lLEGENDARY§8)
-     * REGEX-TEST: §6§lOFFER ACCEPTED §8with §cSpaceman §8(§c§lSPECIAL§8)
-     */
+    @RegexTest(
+        "§6§lOFFER ACCEPTED §8with §aLibrarian §8(§a§lUNCOMMON§8)",
+        "§6§lOFFER ACCEPTED §8with §6Sirius §8(§6§lLEGENDARY§8)",
+        "§6§lOFFER ACCEPTED §8with §cSpaceman §8(§c§lSPECIAL§8)",
+    )
     private val fullyAcceptedPattern by patternGroup.pattern(
         "fullyaccepted",
         "§6§lOFFER ACCEPTED §8with (?<color>§.)?(?<name>.*) §8\\((?<rarity>.*)\\)",
     )
 
-    /**
-     * REGEX-TEST: Copper
-     * REGEX-TEST: Brass
-     * REGEX-TEST: Farming XP
-     * REGEX-TEST: Farming Experience
-     * REGEX-TEST: Garden Experience
-     * REGEX-TEST: Bits
-     */
+    @RegexTest(
+        "Brass",
+        "Farming XP",
+        "Farming Experience",
+        "Garden Experience",
+        "Bits",
+    )
     private val discardRewardNamePattern by patternGroup.pattern(
         "disregardrewardname",
         "^(?:Copper|Brass|Farming XP|Farming Experience|Garden Experience|Bits)\$",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  §a§lREWARDS"
-     */
+    @RegexTest("  §a§lREWARDS")
     private val rewardsTextPattern by patternGroup.pattern(
         "rewardstext",
         "^ {2}§a§lREWARDS",

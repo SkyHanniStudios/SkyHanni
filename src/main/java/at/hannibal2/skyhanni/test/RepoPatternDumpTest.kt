@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPatternManager
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPatternTestRunner
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
@@ -18,6 +19,10 @@ object RepoPatternDumpTest : FabricClientGameTest {
         val dumpDirective = PlatformUtils.getRepoPatternDumpLocation() ?: return
         context.waitFor { _ ->
             MinecraftCompat.screen is TitleScreen
+        }
+        val failures = RepoPatternTestRunner.run(includeRemote = false)
+        if (failures.isNotEmpty()) {
+            throw AssertionError("${failures.size} regex test(s) failed:\n" + failures.joinToString("\n"))
         }
         val (sourceLabel, path) = dumpDirective.split(":", limit = 2)
         RepoPatternManager.dump(sourceLabel, File(path))

@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.mining.OreBlock
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
@@ -46,24 +47,22 @@ object MiningApi {
 
     private val patternGroup = RepoPattern.group("data.miningapi")
 
-    /**
-     * REGEX-TEST: Glacite Tunnels
-     * REGEX-TEST: Great Glacite Lake
-     */
+    @RegexTest(
+        "Glacite Tunnels",
+        "Great Glacite Lake",
+    )
     private val glaciteAreaPattern by patternGroup.pattern("area.glacite", "Glacite Tunnels|Great Glacite Lake")
     private val dwarvenBaseCampPattern by patternGroup.pattern("area.basecamp", "Dwarven Base Camp")
 
-    /**
-     * REGEX-TEST: Mines of Divan
-     */
+    @RegexTest("Mines of Divan")
     private val minesOfDivanPattern by patternGroup.pattern("area.minesofdivan", "Mines of Divan")
 
     private val icyBiomePattern by patternGroup.pattern("area.icybiome", "Icy Biome")
 
-    /**
-     * REGEX-TEST: §6The warmth of the campfire reduced your §r§b Cold §r§6to §r§a0§r§6!
-     * REGEX-TEST: §c ☠ §r§7You froze to death§r§7.
-     */
+    @RegexTest(
+        "§6The warmth of the campfire reduced your §r§b Cold §r§6to §r§a0§r§6!",
+        "§c ☠ §r§7You froze to death§r§7.",
+    )
     @Suppress("MaxLineLength")
     private val coldResetPattern by patternGroup.pattern(
         "cold.reset",
@@ -71,21 +70,21 @@ object MiningApi {
     )
 
     // This intentionally uses the old heat icon, since Hypixel has not updated it in this location.
-    /**
-     * REGEX-TEST: Heat: §6IMMUNE
-     * REGEX-TEST: Heat: §c14♨
-     * REGEX-TEST: Heat: §c0♨
-     */
+    @RegexTest(
+        "Heat: §6IMMUNE",
+        "Heat: §c14♨",
+        "Heat: §c0♨",
+    )
     val heatPattern by patternGroup.pattern(
         "heat.scoreboard",
         "^Heat: (?<scoreboard>§.(?<heat>\\d+|IMMUNE)♨?)\$",
     )
 
     // This intentionally uses the old cold icon, since Hypixel has not updated it in this location.
-    /**
-     * REGEX-TEST: Cold: §b-1❄
-     * REGEX-TEST: Cold: §b-3❄
-     */
+    @RegexTest(
+        "Cold: §b-1❄",
+        "Cold: §b-3❄",
+    )
     val coldPattern by patternGroup.pattern(
         "cold",
         "(?:§.)*Cold: §.(?<cold>-?\\d+)❄",
@@ -93,26 +92,20 @@ object MiningApi {
 
     private val pickobulusGroup = patternGroup.group("pickobulus")
 
-    /**
-     * REGEX-TEST: §aYou used your §r§6Pickobulus §r§aPickaxe Ability!
-     */
 
+    @RegexTest("§aYou used your §r§6Pickobulus §r§aPickaxe Ability!")
     private val pickobulusUsePattern by pickobulusGroup.pattern(
         "use",
         "§aYou used your §r§6Pickobulus §r§aPickaxe Ability!",
     )
 
-    /**
-     * REGEX-TEST: §7Your §r§aPickobulus §r§7destroyed §r§e140 §r§7blocks!
-     */
+    @RegexTest("§7Your §r§aPickobulus §r§7destroyed §r§e140 §r§7blocks!")
     private val pickobulusEndPattern by pickobulusGroup.pattern(
         "end",
         "§7Your §r§aPickobulus §r§7destroyed §r§e(?<amount>[\\d,.]+) §r§7blocks!",
     )
 
-    /**
-     * REGEX-TEST: §7Your §r§aPickobulus §r§7didn't destroy any blocks!
-     */
+    @RegexTest("§7Your §r§aPickobulus §r§7didn't destroy any blocks!")
     private val pickobulusFailPattern by pickobulusGroup.pattern(
         "fail",
         "§7Your §r§aPickobulus §r§7didn't destroy any blocks!",

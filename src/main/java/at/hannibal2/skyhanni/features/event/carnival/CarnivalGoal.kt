@@ -127,7 +127,9 @@ enum class CarnivalGoal(
 
     private val patternKeyName = name.lowercase().replace("_", ".")
 
+    @Suppress("RepoPatternRegexTestMissing")
     private val lorePattern by patternGroup.pattern("lore.$patternKeyName", loreLine)
+    @Suppress("RepoPatternRegexTestMissing")
     private val chatPattern by patternGroup.pattern("chat.$patternKeyName", chatLine)
 
     private var isReached: Boolean

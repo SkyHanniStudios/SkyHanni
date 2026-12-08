@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
 import at.hannibal2.skyhanni.features.gifting.GiftProfitTracker
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrEmpty
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
@@ -101,21 +102,21 @@ object ChatFilter {
     )
 
     // Guild & Event EXP
-    /**
-     * REGEX-TEST: §aYou earned §r§22 GEXP §r§afrom playing SkyBlock!
-     * REGEX-TEST: §aYou earned §r§22 GEXP §r§a+ §r§c210 Event EXP §r§afrom playing SkyBlock!
-     * REGEX-TEST: §aYou earned §r§510 Event EXP §r§afrom playing SkyBlock!
-     */
     @Suppress("MaxLineLength")
+    @RegexTest(
+        "§aYou earned §r§22 GEXP §r§afrom playing SkyBlock!",
+        "§aYou earned §r§22 GEXP §r§a+ §r§c210 Event EXP §r§afrom playing SkyBlock!",
+        "§aYou earned §r§510 Event EXP §r§afrom playing SkyBlock!",
+    )
     private val guildEventExpPatterns = listOf(
         "§aYou earned §r§[0-9a-f][\\d,]+ (?:GEXP|Event EXP) (?:§r§a\\+ §r§[0-9a-f][\\d,]+ Event EXP )?§r§afrom playing SkyBlock!".toPattern(),
     )
 
     // Kill Combo
-    /**
-     * REGEX-TEST: §6§l+175 Kill Combo
-     * REGEX-TEST: §a§l+5 Kill Combo §r§8+§r§b3% §r§b✯ Magic Find
-     */
+    @RegexTest(
+        "§6§l+175 Kill Combo",
+        "§a§l+5 Kill Combo §r§8+§r§b3% §r§b✯ Magic Find",
+    )
     private val killComboPatterns = listOf(
         "§.§l\\+(.*) Kill Combo(.*)".toPattern(),
         "§cYour Kill Combo has expired! You reached a (.*) Kill Combo!".toPattern(),
@@ -125,11 +126,11 @@ object ChatFilter {
     )
 
     // Profile Join
-    /**
-     * REGEX-TEST: §8Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16
-     * REGEX-TEST: §eProfile ID: 691d6a3b-23ea-4541-80b5-771facc73b16
-     * REGEX-TEST: §aYou are playing on profile: §e691d6a3b-23ea-4541-80b5-771facc73b16
-     */
+    @RegexTest(
+        "§8Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16",
+        "§eProfile ID: 691d6a3b-23ea-4541-80b5-771facc73b16",
+        "§aYou are playing on profile: §e691d6a3b-23ea-4541-80b5-771facc73b16",
+    )
     private val profileJoinPatterns by miscPatternGroup.list(
         "profile-join",
         "§aYou are playing on profile: §e.*",
@@ -332,9 +333,7 @@ object ChatFilter {
         "§8§oYou can disable this messaging by toggling Lottery in your /hotf!",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] Jacob§f: §rYour §9Anita's Talisman §fis giving you §6+25 Carrot Fortune §fduring the contest!
-     */
+    @RegexTest("§e[NPC] Jacob§f: §rYour §9Anita's Talisman §fis giving you §6+25 Carrot Fortune §fduring the contest!")
     @Suppress("MaxLineLength")
     private val anitaFortunePattern by RepoPattern.pattern(
         "chat.jacobevent.accessory",
@@ -380,10 +379,10 @@ object ChatFilter {
         "§7You upgraded to §r§d.*?§r§7!".toPattern(),
     )
 
-    /**
-     * REGEX-TEST: §c§lSACRIFICE! §r§6[MVP§r§d++§r§6] Mikecraft1224§r§f §r§eturned §r§6Young Dragon Boots §r§einto §r§d40 Dragon Essence§r§e!
-     * REGEX-TEST: §c§lBONUS LOOT! §r§eThey also received §r§5Ritual Residue §r§efrom their sacrifice!
-     */
+    @RegexTest(
+        "§c§lSACRIFICE! §r§6[MVP§r§d++§r§6] Mikecraft1224§r§f §r§eturned §r§6Young Dragon Boots §r§einto §r§d40 Dragon Essence§r§e!",
+        "§c§lBONUS LOOT! §r§eThey also received §r§5Ritual Residue §r§efrom their sacrifice!",
+    )
     private val sacrificePatterns = listOf(
         "§c§lSACRIFICE! (.*) §r§eturned (.*) §r§einto (.*) Dragon Essence§r§e!".toPattern(),
         "§c§lBONUS LOOT! §r§eThey also received (.*) §r§efrom their sacrifice!".toPattern(),
@@ -405,9 +404,9 @@ object ChatFilter {
         "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬",
     )
 
-    /**
-     * REGEX-TEST: §6§lRARE REWARD! §r§bLeebys §r§efound a §r§6Recombobulator 3000 §r§ein their Obsidian Chest§r§e!
-     */
+    @RegexTest(
+        "§6§lRARE REWARD! §r§bLeebys §r§efound a §r§6Recombobulator 3000 §r§ein their Obsidian Chest§r§e!",
+    )
     private val rareDropsMessages = listOf(
         "§6§lRARE REWARD! (.*) §r§efound a (.*) §r§ein their (.*) Chest§r§e!".toPattern(),
     )
@@ -433,13 +432,13 @@ object ChatFilter {
         "§e§k.§a>> {3}§aAchievement Unlocked: .* {3}<<§e§k.".toPattern(),
     )
 
-    /**
-     * REGEX-TEST: §aStarted parkour cocoa!
-     * REGEX-TEST: §aFinished parkour cocoa in 12:34.567!
-     * REGEX-TEST: §aReached checkpoint #4 for parkour cocoa!
-     * REGEX-TEST: §4Wrong checkpoint for parkour cocoa!
-     * REGEX-TEST: §4You haven't reached all checkpoints for parkour cocoa!
-     */
+    @RegexTest(
+        "§aStarted parkour cocoa!",
+        "§aFinished parkour cocoa in 12:34.567!",
+        "§aReached checkpoint #4 for parkour cocoa!",
+        "§4Wrong checkpoint for parkour cocoa!",
+        "§4You haven't reached all checkpoints for parkour cocoa!",
+    )
     private val parkourPatterns = listOf(
         "§aStarted parkour (.*)!".toPattern(),
         "§aFinished parkour (.*) in (.*)!".toPattern(),
@@ -448,20 +447,20 @@ object ChatFilter {
         "§4You haven't reached all checkpoints for parkour (.*)!".toPattern(),
     )
 
-    /**
-     * REGEX-TEST: §4Cancelled parkour! You cannot fly.
-     * REGEX-TEST: §4Cancelled parkour! You cannot use item abilities.
-     * REGEX-TEST: §4Cancelled parkour!
-     */
+    @RegexTest(
+        "§4Cancelled parkour! You cannot fly.",
+        "§4Cancelled parkour! You cannot use item abilities.",
+        "§4Cancelled parkour!",
+    )
     private val parkourCancelMessages = listOf(
         "§4Cancelled parkour! You cannot fly.",
         "§4Cancelled parkour! You cannot use item abilities.",
         "§4Cancelled parkour!",
     )
 
-    /**
-     ** REGEX-TEST: §r§aWarped from the tpPadOne §r§ato the tpPadTwo§r§a!
-     */
+    @RegexTest(
+        "§r§aWarped from the tpPadOne §r§ato the tpPadTwo§r§a!",
+    )
     private val teleportPadPatterns = listOf(
         "§aWarped from the (.*) §r§ato the (.*)§r§a!".toPattern(),
     )
@@ -476,32 +475,32 @@ object ChatFilter {
         "§e\\[NPC] Feast Chef Ted§r§f: §rThanks for the donation! I've added a §eKernel §fto your purse.".toPattern(),
     )
 
-    /**
-     ** REGEX-TEST: §eYou haven't claimed your §r§6Summer Rewards §r§eyet!
-     ** REGEX-TEST: §eTalk to the §r§bSummer Sloth §r§ein the §r§aHub§r§e!
-     ** REGEX-TEST: §eTalk to the §r§bRandom NPC §r§ein the §r§aForbidden Zone§r§e!
-     */
+    @RegexTest(
+        "§eYou haven't claimed your §r§6Summer Rewards §r§eyet!",
+        "§eTalk to the §r§bSummer Sloth §r§ein the §r§aHub§r§e!",
+        "§eTalk to the §r§bRandom NPC §r§ein the §r§aForbidden Zone§r§e!",
+    )
     private val rewardBundlePatterns by miscPatternGroup.list(
         "seasonal-bundles",
         "(?:§.)*You haven't claimed your (?:§.)*\\w+ Rewards (?:§.)*yet!",
         "(?:§.)*Talk to the (?:§.)*.+(?:§.)*in the (?:§.)*.+(?:§.)*!",
     )
 
-    /**
-     ** REGEX-TEST: §cYou cannot damage a tree while it is regenerating!
-     ** REGEX-TEST: §c§oThe toughness of this tree is way too high!
-     */
+    @RegexTest(
+        "§cYou cannot damage a tree while it is regenerating!",
+        "§c§oThe toughness of this tree is way too high!",
+    )
     private val unmineableTreePatterns by foragingPatternGroup.list(
         "unmineable-tree",
         "(?:§.)*You cannot damage a tree while it is regenerating!",
         "(?:§.)*The toughness of this tree is way too high!",
     )
 
-    /**
-     ** REGEX-TEST: §7§oMochibear ate too much and passed out! You caught it!
-     ** REGEX-TEST: §7§oYou caught yourself an invisibug! The shard was sent to your Hunting Box!
-     ** REGEX-TEST: §7§oThe Frog is exhausted...
-     */
+    @RegexTest(
+        "§7§oMochibear ate too much and passed out! You caught it!",
+        "§7§oYou caught yourself an invisibug! The shard was sent to your Hunting Box!",
+        "§7§oThe Frog is exhausted...",
+    )
     private val redundantShardsPatterns by huntingPatternGroup.list(
         "redundant-comments",
         "(?:§.)*Mochibear ate too much and passed out! You caught it!",
@@ -509,19 +508,17 @@ object ChatFilter {
         "(?:§.)*The Frog is exhausted\\.\\.\\.",
     )
 
-    /**
-     * REGEX-TEST: §e[NPC] §bSwoop§f: §rWow! I forgot to tell you, monsters around here can only take damage from Axes!
-     */
+    @RegexTest("§e[NPC] §bSwoop§f: §rWow! I forgot to tell you, monsters around here can only take damage from Axes!")
     private val swoopAxePattern by huntingPatternGroup.pattern(
         "swoop-axe-message",
         "§e\\[NPC] §bSwoop§f: §rWow! I forgot to tell you, monsters around here can only take damage from Axes!",
     )
 
-    /**
-     * REGEX-TEST: §d§lHOPPITY'S HUNT §r§dA §r§aChocolate Dinner Egg §r§dhas appeared!
-     * REGEX-TEST: §d§lHOPPITY'S HUNT §r§dA §r§9Chocolate Déjeuner Egg §r§dhas appeared!
-     * REGEX-TEST: §d§lHOPPITY'S HUNT §r§dA §r§6Chocolate Brunch Egg §r§dhas appeared!
-     */
+    @RegexTest(
+        "§d§lHOPPITY'S HUNT §r§dA §r§aChocolate Dinner Egg §r§dhas appeared!",
+        "§d§lHOPPITY'S HUNT §r§dA §r§9Chocolate Déjeuner Egg §r§dhas appeared!",
+        "§d§lHOPPITY'S HUNT §r§dA §r§6Chocolate Brunch Egg §r§dhas appeared!",
+    )
     private val hoppityAppearPattern by eventPatternGroup.pattern(
         "hoppity-egg-appear",
         "§d§lHOPPITY'S HUNT §r§dA .* §r§dhas appeared!",

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.LocationUtils
@@ -27,11 +28,11 @@ object SendCoordinates {
     private val waypoints = mutableListOf<SharedWaypoint>()
     private val logger = SkyHanniLogger("misc/send_coords")
 
-    /**
-     * REGEX-TEST: hannibal2: x: 2, y: 3, z: 4
-     * REGEX-TEST: hannibal2: x: 2, y: 3, z: 4broken
-     * REGEX-TEST: hannibal2: x: 2, y: 3, z: 4 extra text
-     */
+    @RegexTest(
+        "hannibal2: x: 2, y: 3, z: 4",
+        "hannibal2: x: 2, y: 3, z: 4broken",
+        "hannibal2: x: 2, y: 3, z: 4 extra text",
+    )
     private val coordinatePattern by RepoPattern.pattern(
         "misc.patchercoords.coords",
         "(?<playerName>.*): [xX]: (?<x>[0-9.-]+),? [yY]: (?<y>[0-9.-]+),? [zZ]: (?<z>[0-9.-]+(?: .*)?)",

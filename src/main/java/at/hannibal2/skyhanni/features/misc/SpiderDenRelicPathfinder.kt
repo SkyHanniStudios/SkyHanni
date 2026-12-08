@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -43,17 +44,13 @@ object SpiderDenRelicPathfinder {
     private val relicPathFindConfig = CoroutineSettings("spider relic pathfind")
     private val patternGroup = RepoPattern.group("misc.spider-relic")
 
-    /**
-     * REGEX-TEST: +10,000 Coins! (2/28 Relics)
-     */
+    @RegexTest("+10,000 Coins! (2/28 Relics)")
     private val foundPattern by patternGroup.pattern(
         key = "chat.found",
         fallback = "\\+[\\d,]+ Coins! \\(\\d+/\\d+ Relics\\)",
     )
 
-    /**
-     * REGEX-TEST: You've already found this relic!
-     */
+    @RegexTest("You've already found this relic!")
     private val duplicatePattern by patternGroup.pattern(
         key = "chat.duplicate",
         fallback = "You've already found this relic!|You've already found all the relics!",

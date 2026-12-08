@@ -31,6 +31,7 @@ import at.hannibal2.skyhanni.events.RenderItemTipEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.skillprogress.SkillProgress
 import at.hannibal2.skyhanni.features.skillprogress.SkillType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.CachedItemData
 import at.hannibal2.skyhanni.utils.CachedItemData.Companion.cachedData
@@ -72,20 +73,20 @@ object ItemDisplayOverlayFeatures {
     private val patternGroup = RepoPattern.group("inventory.item.overlay")
     private var lastSize = 0
 
-    /**
-     * REGEX-TEST: MASTER_SKULL_TIER_1
-     * REGEX-TEST: MASTER_SKULL_TIER_6
-     */
+    @RegexTest(
+        "MASTER_SKULL_TIER_1",
+        "MASTER_SKULL_TIER_6",
+    )
     private val masterSkullIDPattern by patternGroup.pattern(
         "masterskull.id",
         "MASTER_SKULL_TIER_(?<tier>\\d)",
     )
 
-    /**
-     * REGEX-TEST: §7Vacuum Bag: §21 Pest
-     * REGEX-TEST: §7Vacuum Bag: §2444 Pests
-     * REGEX-TEST: §7Vacuum Bag: §21,652 Pests
-     */
+    @RegexTest(
+        "§7Vacuum Bag: §21 Pest",
+        "§7Vacuum Bag: §2444 Pests",
+        "§7Vacuum Bag: §21,652 Pests",
+    )
     private val gardenVacuumPattern by patternGroup.pattern(
         "vacuum",
         "§7Vacuum Bag: §2(?<amount>[\\d.,]*) Pests?",
@@ -95,10 +96,10 @@ object ItemDisplayOverlayFeatures {
         "§7§7You may harvest §6(?<amount>.).*",
     )
 
-    /**
-     * REGEX-TEST: Dungeon VII Potion
-     * REGEX-TEST: Dungeon VII Potion x1
-     */
+    @RegexTest(
+        "Dungeon VII Potion",
+        "Dungeon VII Potion x1",
+    )
     private val dungeonPotionPattern by patternGroup.pattern(
         "dungeonpotion",
         "Dungeon (?<level>.*) Potion(?: x1)?",
@@ -108,10 +109,10 @@ object ItemDisplayOverlayFeatures {
         "(?:§.)*You were the (?:§.)*(?<rank>\\w+)(?<ordinal>st|nd|rd|th) (?:§.)*to",
     )
 
-    /**
-     * REGEX-TEST: §7Your SkyBlock Level: §8[§a156§8]
-     * REGEX-TEST: §7Your SkyBlock Level: §8[§5399§8]
-     */
+    @RegexTest(
+        "§7Your SkyBlock Level: §8[§a156§8]",
+        "§7Your SkyBlock Level: §8[§5399§8]",
+    )
     private val skyblockLevelPattern by patternGroup.pattern(
         "skyblocklevel",
         "§7Your SkyBlock Level: §8\\[(?<level>§.\\d+)§8]",

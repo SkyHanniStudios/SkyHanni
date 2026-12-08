@@ -99,7 +99,7 @@ enum class SoundResponseTypes(private val displayName: String, soundLocation: St
     val sound by lazy { SoundUtils.createSound(soundLocation, 1f, isWarning = false) }
 
     // creates a pattern that looks for if the message contains any of the triggerOn strings but as a full word
-    @Suppress("RegExpUnnecessaryNonCapturingGroup")
+    @Suppress("RegExpUnnecessaryNonCapturingGroup", "RepoPatternRegexTestMissing")
     val pattern by RepoPattern.pattern(
         "chat.sound.response" + name.lowercase(),
         "$START_PATTERN(?:${triggersOn.joinToString("|")})$END_PATTERN",

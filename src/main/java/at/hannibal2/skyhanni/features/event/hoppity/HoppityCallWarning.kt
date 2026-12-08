@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -21,17 +22,13 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object HoppityCallWarning {
     // <editor-fold desc="Patterns">
-    /**
-     * WRAPPED-REGEX-TEST: "✆ Hoppity ✆ "
-     */
+    @RegexTest("✆ Hoppity ✆ ")
     private val initHoppityCallPattern by CFApi.patternGroup.pattern(
         "hoppity.call.init.colorless",
         "✆ Hoppity ✆.*",
     )
 
-    /**
-     * REGEX-TEST: [NPC] Hoppity: ✆ What's up, oBlazin?
-     */
+    @RegexTest("[NPC] Hoppity: ✆ What's up, oBlazin?")
     private val pickupHoppityCallPattern by CFApi.patternGroup.pattern(
         "hoppity.call.pickup.colorless",
         "\\[NPC] Hoppity: ✆ What's up, .*\\?",
