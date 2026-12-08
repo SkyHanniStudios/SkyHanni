@@ -123,8 +123,9 @@ object VirtualEnumWriter {
         val classFiles = entries.filter { it.body != null }.mapNotNull { it.name }
         val taken = members.filter { it !in owned }.mapNotNull { it.name } + COMPANION_NAME
         fun isTaken(name: String) = name in taken || classFiles.any { it.equals(name, ignoreCase = true) }
-        val clashes = names.entries.groupBy({ it.value }, { it.key })
-            .filter { (name, sources) -> sources.size > 1 || isTaken(name) || name == VirtualEnumNames.TYPE }
+        val clashes = names.entries.groupBy({ it.value.lowercase() }, { it.key })
+            .mapKeys { (_, sources) -> names.getValue(sources.first()) }
+            .filter { (name, sources) -> sources.size > 1 || isTaken(name) || name.equals(VirtualEnumNames.TYPE, ignoreCase = true) }
             .map { (name, sources) -> "Entries ${sources.joinToString()} of $qualifiedName need the nested name $name$TAKEN" }
         val typeTaken = annotated && isTaken(VirtualEnumNames.TYPE)
         if (typeTaken) problems += "@$annotationName on $qualifiedName needs the nested name ${VirtualEnumNames.TYPE}$TAKEN"

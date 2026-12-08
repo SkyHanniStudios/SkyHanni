@@ -502,7 +502,8 @@ detekt {
     source.setFrom(
         project.sourceSets.named("main").map {
             it.allSource.matching {
-                exclude { elem -> elem.file.absolutePath.replace('\\', '/').contains("/build/generated/") }            }
+                exclude { elem -> elem.file.absolutePath.replace('\\', '/').contains("/build/generated/") }
+            }
         }
     )
 }
@@ -527,7 +528,8 @@ tasks.withType<Detekt>().configureEach {
         return@configureEach
     }
     source = source.matching {
-        exclude { it.file.absolutePath.replace('\\', '/').contains("/build/generated/") }    }
+        exclude { it.file.absolutePath.replace('\\', '/').contains("/build/generated/") }
+    }
     val skipDetekt = project.findProperty("skipDetekt") == "true"
     onlyIf { !skipDetekt }
 

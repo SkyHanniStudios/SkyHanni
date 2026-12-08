@@ -36,8 +36,6 @@ abstract class VirtualEnumCompanion<E : Enum<E>, V : VirtualEnumEntry<E>> {
     }
 
     fun of(entry: E): V = byEntry.getValue(entry)
-    inline fun <reified T : E> of() = T::class.objectInstance?.let { of(it) }
-        ?: ErrorManager.skyHanniError("Type is not an instance of ${T::class.objectInstance}")
 
     fun entryOf(type: Class<out V>): E = byType.getValue(type)
     inline fun <reified T : V> entryOf(): E = entryOf(T::class.java)
