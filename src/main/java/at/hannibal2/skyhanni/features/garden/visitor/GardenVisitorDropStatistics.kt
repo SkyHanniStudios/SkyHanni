@@ -9,12 +9,9 @@ import at.hannibal2.skyhanni.config.features.garden.visitor.DropsStatisticsConfi
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptEvent
-import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -123,12 +120,12 @@ object GardenVisitorDropStatistics {
     )
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onVisitorAccepted() {
+    private fun onVisitorAccepted() {
         lastAccept = SimpleTimeMark.now()
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         display = emptyList()
     }
 

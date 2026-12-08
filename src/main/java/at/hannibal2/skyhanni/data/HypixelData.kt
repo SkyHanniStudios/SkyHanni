@@ -7,12 +7,10 @@ import at.hannibal2.skyhanni.api.hypixelapi.HypixelLocationApi
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
-import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
-import at.hannibal2.skyhanni.events.minecraft.ClientDisconnectEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.bingo.BingoApi
@@ -138,14 +136,14 @@ object HypixelData {
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         joinedWorld = SimpleTimeMark.now()
         skyBlockArea = null
         skyBlockAreaWithSymbol = null
     }
 
     @HandleEvent
-    fun onDisconnect() {
+    private fun onDisconnect() {
         skyBlockArea = null
         skyBlockAreaWithSymbol = null
     }
@@ -266,7 +264,7 @@ object HypixelData {
     private var tabListDataDirty = false
 
     @HandleEvent
-    fun onIslandJoin() {
+    private fun onIslandJoin() {
         tabListDataDirty = true
     }
 
@@ -295,7 +293,7 @@ object HypixelData {
     }
 
     @HandleEvent
-    fun onHypixelJoin(event: HypixelJoinEvent) {
+    private fun onHypixelJoin(event: HypixelJoinEvent) {
         CoroutineSettings("hypixel join repo update").launchCoroutine {
             val progress = progressCategory.start("hypixel join repo update check")
             SkyHanniRepoManager.displayRepoStatus(progress, joinEvent = true)

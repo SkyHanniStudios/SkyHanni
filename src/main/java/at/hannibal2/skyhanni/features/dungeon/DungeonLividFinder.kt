@@ -5,10 +5,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.LividSolverJson
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
@@ -183,13 +181,13 @@ object DungeonLividFinder {
     }
 
     @HandleEvent
-    fun onBossStart(event: DungeonBossRoomEnterEvent) {
+    private fun onBossStart(event: DungeonBossRoomEnterEvent) {
         if (DungeonApi.getCurrentBoss() != DungeonFloor.F5) return
         color = LorenzColor.RED
     }
 
     @HandleEvent
-    fun onBossEnd(event: DungeonCompleteEvent) {
+    private fun onBossEnd(event: DungeonCompleteEvent) {
         color = null
         livid = null
         fakeLivids.clear()

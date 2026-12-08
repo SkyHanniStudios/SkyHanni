@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.gui.customscoreboard
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.model.SkyblockStat
-import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.util.regex.Pattern
@@ -15,7 +14,7 @@ object ScoreboardPattern {
     private val scoreboardGroup by patternGroup.exclusiveGroup("scoreboard")
 
     @HandleEvent
-    fun onRepoReload() {
+    private fun onRepoReload() {
         UnknownLinesHandler.invalidateRemoteOnlyPatterns()
     }
 

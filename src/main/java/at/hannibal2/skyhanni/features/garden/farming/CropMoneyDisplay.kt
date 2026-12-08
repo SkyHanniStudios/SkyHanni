@@ -8,10 +8,8 @@ import at.hannibal2.skyhanni.config.features.garden.MoneyPerHourConfig.CustomFor
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.pets.PetChangeEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.GardenNextJacobContest
@@ -73,12 +71,10 @@ object CropMoneyDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onPetChange() {
-        update()
-    }
+    private fun onPetChange() = update()
 
     @HandleEvent
-    fun onGuiRenderOverlay() {
+    private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
 
         if (!GardenApi.hideExtraGuis()) {
@@ -89,11 +85,7 @@ object CropMoneyDisplay {
     }
 
     @HandleEvent
-    fun onGardenToolChange() {
-        DelayedRun.runOrNextTick {
-            update()
-        }
-    }
+    private fun onGardenToolChange() = DelayedRun.runOrNextTick(::update)
 
     @HandleEvent
     fun onSecondPassed(event: SecondPassedEvent) {

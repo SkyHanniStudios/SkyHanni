@@ -6,11 +6,8 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
-import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
-import at.hannibal2.skyhanni.events.kuudra.KuudraEnterEvent
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.CroesusChestType
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInCroesusMenu
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInstanceChestGUI

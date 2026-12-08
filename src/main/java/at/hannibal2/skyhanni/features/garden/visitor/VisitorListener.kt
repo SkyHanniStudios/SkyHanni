@@ -5,10 +5,7 @@ import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
-import at.hannibal2.skyhanni.events.GuiKeyPressEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorOpenEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorRenderEvent
@@ -49,7 +46,7 @@ object VisitorListener {
     private val logger = SkyHanniLogger("garden/visitors/listener")
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         VisitorApi.reset()
     }
 
@@ -119,12 +116,12 @@ object VisitorListener {
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         VisitorApi.inInventory = false
     }
 
     @HandleEvent
-    fun onGuiKeyPress() {
+    private fun onGuiKeyPress() {
         if (!VisitorApi.inInventory) return
         if (!config.acceptHotkey.isKeyHeld()) return
         InventoryUtils.mouseClickSlot(29)

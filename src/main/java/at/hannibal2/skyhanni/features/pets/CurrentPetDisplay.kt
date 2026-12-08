@@ -18,11 +18,9 @@ import at.hannibal2.skyhanni.config.features.pets.display.visual.VisualPetDispla
 import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.PetData
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
-import at.hannibal2.skyhanni.events.pets.PetChangeEvent
 import at.hannibal2.skyhanni.events.render.gui.GameOverlayRenderPostEvent
 import at.hannibal2.skyhanni.events.render.gui.RenderingTickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
@@ -466,9 +464,7 @@ object CurrentPetDisplay {
     }
 
     @HandleEvent
-    fun onPetChange() {
-        invalidateRenderable()
-    }
+    private fun onPetChange() = invalidateRenderable()
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onTooltip(event: ToolTipTextEvent) {

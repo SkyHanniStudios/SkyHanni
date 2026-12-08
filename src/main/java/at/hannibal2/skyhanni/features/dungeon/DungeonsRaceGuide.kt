@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DungeonHubRacesJson
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
-import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -66,7 +65,7 @@ object DungeonsRaceGuide {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DUNGEON_HUB)
-    fun onOwnInventoryItemUpdate() {
+    private fun onOwnInventoryItemUpdate() {
         val menuStack = InventoryUtils.getItemsInOwnInventoryWithNull()?.get(8)
         val nowInRace = menuStack?.getInternalNameOrNull() == CANCEL_RACE_ITEM
         if (inRace && !nowInRace) {

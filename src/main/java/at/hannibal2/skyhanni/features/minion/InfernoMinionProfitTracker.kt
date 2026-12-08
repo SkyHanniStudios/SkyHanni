@@ -158,7 +158,7 @@ object InfernoMinionProfitTracker {
     }
 
     @HandleEvent
-    fun onMinionClose() {
+    private fun onMinionClose() {
         if (!isInfernoMinion) return
         if (!config.enabled) return
         lastCollectionTime = SimpleTimeMark.now()

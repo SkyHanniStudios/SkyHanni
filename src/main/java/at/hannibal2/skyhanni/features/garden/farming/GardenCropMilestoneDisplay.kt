@@ -19,10 +19,6 @@ import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.percen
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CustomGoals.getCustomGoal
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.IslandChangeEvent
-import at.hannibal2.skyhanni.events.garden.GardenToolChangeEvent
-import at.hannibal2.skyhanni.events.garden.farming.CropMilestoneUpdateEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.FarmingFortuneDisplay
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -76,8 +72,8 @@ object GardenCropMilestoneDisplay {
         }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, onlyOnIsland = IslandType.GARDEN)
-    fun onGuiRenderOverlay() {
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         if (GardenApi.hideExtraGuis()) return
 
@@ -105,17 +101,17 @@ object GardenCropMilestoneDisplay {
     }
 
     @HandleEvent(priority = HandleEvent.LOW)
-    fun onProfileJoin() = update()
+    private fun onProfileJoin() = update()
 
     // TODO make sure how we can replace this event without breaking logic
     @HandleEvent(priority = HandleEvent.LOW)
-    fun onIslandChange() = update()
+    private fun onIslandChange() = update()
 
     @HandleEvent
-    fun onCropMilestoneUpdate() = update()
+    private fun onCropMilestoneUpdate() = update()
 
     @HandleEvent
-    fun onGardenToolChange() = update()
+    private fun onGardenToolChange() = update()
 
     fun update() {
         progressDisplay = emptyList()

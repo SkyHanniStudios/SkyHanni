@@ -20,7 +20,6 @@ import at.hannibal2.skyhanni.events.experiments.TableTaskCompletedEvent
 import at.hannibal2.skyhanni.events.experiments.TableTaskStartedEvent
 import at.hannibal2.skyhanni.events.experiments.TableXPBottleUsedEvent
 import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -365,10 +364,10 @@ object ExperimentationTableApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onWorldChange() = refreshBottlesInInventory()
+    private fun onWorldChange() = refreshBottlesInInventory()
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onItemAdd(event: ItemAddInInventoryEvent) = refreshBottlesInInventory()
+    private fun onItemAdd(event: ItemAddInInventoryEvent) = refreshBottlesInInventory()
 
     private fun refreshBottlesInInventory() {
         currentBottlesInInventory = getBottlesInOwnInventory().takeIf {

@@ -7,8 +7,6 @@ import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.AreaNodesUpdatedEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
-import at.hannibal2.skyhanni.events.IslandGraphReloadEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
@@ -87,7 +85,7 @@ object IslandAreaBackend {
     }
 
     @HandleEvent
-    fun onIslandGraphReload() {
+    private fun onIslandGraphReload() {
         nodeMoved()
 
         DelayedRun.runDelayed(150.milliseconds) {

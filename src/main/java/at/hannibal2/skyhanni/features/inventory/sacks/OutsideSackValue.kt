@@ -3,9 +3,6 @@ package at.hannibal2.skyhanni.features.inventory.sacks
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SackApi
-import at.hannibal2.skyhanni.events.InventoryOpenEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.isBazaarItem
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -61,12 +58,12 @@ object OutsideSackValue {
     }
 
     @HandleEvent
-    fun onSackChange() {
+    private fun onSackChange() {
         update()
     }
 
     @HandleEvent
-    fun onInventoryOpen() {
+    private fun onInventoryOpen() {
         if (advanced) {
             advanced = false
             reset()
@@ -79,7 +76,7 @@ object OutsideSackValue {
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         advanced = false
         reset()
     }

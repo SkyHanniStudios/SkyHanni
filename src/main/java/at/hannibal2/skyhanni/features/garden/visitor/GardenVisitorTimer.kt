@@ -3,11 +3,7 @@ package at.hannibal2.skyhanni.features.garden.visitor
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
-import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
-import at.hannibal2.skyhanni.events.garden.pests.PestKillEvent
-import at.hannibal2.skyhanni.events.garden.visitor.VisitorArrivalEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.farming.GardenCropSpeed
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -64,12 +60,12 @@ object GardenVisitorTimer {
         }
 
     @HandleEvent
-    fun onVisitorArrival() {
+    private fun onVisitorArrival() {
         visitorJustArrived = true
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         display = null
         lastMillis = 0.seconds
         sixthVisitorArrivalTime = SimpleTimeMark.farPast()
@@ -217,7 +213,7 @@ object GardenVisitorTimer {
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         lastVisitors = -1
         GardenApi.storage?.nextSixthVisitorArrival?.let {
             if (it.isFarFuture() && it.toMillis() != -9223370336633802065) {
@@ -228,7 +224,7 @@ object GardenVisitorTimer {
     }
 
     @HandleEvent
-    fun onCropClick() {
+    private fun onCropClick() {
         if (!isEnabled()) return
         sixthVisitorArrivalTime -= 100.milliseconds
 
@@ -239,7 +235,7 @@ object GardenVisitorTimer {
     }
 
     @HandleEvent
-    fun onPestKill() {
+    private fun onPestKill() {
         if (!isEnabled()) return
         sixthVisitorArrivalTime -= 30.seconds
 

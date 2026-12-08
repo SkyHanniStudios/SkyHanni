@@ -5,8 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.hoppity.EggFoundEvent
 import at.hannibal2.skyhanni.events.hoppity.EggSpawnedEvent
@@ -151,7 +149,7 @@ object HoppityEggsManager {
     private var syncedFromConfig: Boolean = false
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         warningActive = false
         lastWarnTime = SimpleTimeMark.farPast()
         observedSpawnedEggs.clear()

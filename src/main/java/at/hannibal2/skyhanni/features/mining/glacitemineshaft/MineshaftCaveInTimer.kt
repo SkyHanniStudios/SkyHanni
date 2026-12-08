@@ -4,10 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ColdUpdateEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
-import at.hannibal2.skyhanni.events.mining.GlaciteMineshaftDetectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -41,7 +37,7 @@ object MineshaftCaveInTimer {
     private var display: List<Renderable> = emptyList()
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         caveInTimerStart = SimpleTimeMark.farPast()
         firstColdTime = SimpleTimeMark.farPast()
         lastColdValue = null
@@ -51,7 +47,7 @@ object MineshaftCaveInTimer {
     }
 
     @HandleEvent
-    fun onMineshaftDetect() {
+    private fun onMineshaftDetect() {
         caveInTimerStart = SimpleTimeMark.now()
         firstColdTime = SimpleTimeMark.farPast()
         lastColdValue = null
@@ -76,7 +72,7 @@ object MineshaftCaveInTimer {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.enabled || caveInTimerStart.isFarPast()) {
             display = emptyList()
             return
@@ -127,8 +123,8 @@ object MineshaftCaveInTimer {
         }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, onlyOnIsland = IslandType.MINESHAFT)
-    fun onGuiRenderOverlay() {
+    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
+    private fun onGuiRenderOverlay() {
         if (display.isEmpty()) return
         config.position.renderRenderables(display, posLabel = "Mineshaft Cave-in Timer")
     }

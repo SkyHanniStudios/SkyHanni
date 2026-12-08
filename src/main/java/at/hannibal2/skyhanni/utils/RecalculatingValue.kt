@@ -1,8 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
-import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
@@ -109,9 +107,9 @@ class AutoUpdatingItemStack(internalName: NeuInternalName) : ReadOnlyProperty<An
         val list = mutableListOf<ResettableValue<SafeItemStack>>()
 
         @HandleEvent
-        fun onRepoReload() = list.forEach { it.reset() }
+        private fun onRepoReload() = list.forEach { it.reset() }
 
         @HandleEvent
-        fun onNeuRepoReload() = list.forEach { it.reset() }
+        private fun onNeuRepoReload() = list.forEach { it.reset() }
     }
 }

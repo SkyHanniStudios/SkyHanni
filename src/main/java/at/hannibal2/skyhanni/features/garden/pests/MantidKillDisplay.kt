@@ -3,8 +3,6 @@ package at.hannibal2.skyhanni.features.garden.pests
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.pests.MantidDisplayConfig
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.garden.pests.PestKillEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.tracker.RareCropTracker
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -39,7 +37,7 @@ object MantidKillDisplay {
     private var displayCache = emptyList<Renderable>()
 
     @HandleEvent
-    fun onPestKill() {
+    private fun onPestKill() {
         if (!checkMantid()) return
         pestExpireQueue.add(SimpleTimeMark.now() + EXPIRE_TIME)
         removeExtraEntries()
@@ -58,7 +56,7 @@ object MantidKillDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onGuiRenderOverlay() {
+    private fun onGuiRenderOverlay() {
         if (!shouldShow()) return
         config.pos.renderRenderables(displayCache, posLabel = "Mantid Kill Display")
     }

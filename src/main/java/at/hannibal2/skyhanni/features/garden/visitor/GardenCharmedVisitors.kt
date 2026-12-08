@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorOpenEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -42,7 +41,7 @@ object GardenCharmedVisitors {
     }
 
     @HandleEvent
-    fun onInventoryUpdated() {
+    private fun onInventoryUpdated() {
         if (!VisitorApi.inInventory) return
         val visitor = openVisitor ?: return
         checkCharmed(visitor)
