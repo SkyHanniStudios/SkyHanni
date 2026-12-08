@@ -75,7 +75,7 @@ object ChangelogViewer {
     }
 
     private suspend fun getChangelog() {
-        when (val updateSource = SkyHanniMod.feature.dev.debug.updateSource.get()) {
+        when (val updateSource: SkyHanniUpdateSource = SkyHanniMod.feature.dev.debug.updateSource.get()) {
             SkyHanniUpdateSource.MODRINTH -> {
                 val source = updateSource.source as ModrinthUpdateSource
                 source.getReleases(includeChangelog = true).await()

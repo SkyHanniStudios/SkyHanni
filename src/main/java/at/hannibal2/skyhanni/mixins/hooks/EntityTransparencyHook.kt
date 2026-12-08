@@ -58,7 +58,7 @@ object EntityTransparencyHook {
     @JvmStatic
     private fun itemQuads(quads: ItemQuads, tintCount: Int): ItemQuads {
         if (!isTranslucent()) return quads
-        //~if 26.2 '.all.map' -> '.map'
+        //~if 26.2 'quads.all.map {' -> 'quads.map {'
         return quads.all.map { quad ->
             val info = quad.materialInfo()
             val tintIndex = info.tintIndex().takeIf { it in 0 until tintCount } ?: tintCount
@@ -118,7 +118,7 @@ object EntityTransparencyHook {
         skin: PlayerSkin,
     ) {
         if (!isTranslucent()) {
-            //~if 26.2 'outlineColor)' -> 'outlineColor, crumblingOverlay)'
+            //~if 26.2 ', outlineColor)' -> ', outlineColor, crumblingOverlay)'
             original.call(collector, model, state, poseStack, renderType, lightCoords, overlayCoords, outlineColor)
             return
         }
