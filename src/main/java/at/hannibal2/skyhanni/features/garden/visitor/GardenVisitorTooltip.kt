@@ -51,7 +51,7 @@ object GardenVisitorTooltip {
         " §8+§c20 Brass",
         " §8+§c150 Brass §d❤",
     )
-    private val copperPattern by patternGroup.pattern(
+    private val brassPattern by patternGroup.pattern(
         "copper",
         " §8\\+§c(?<amount>.*) Brass(?: .*)?",
     )

@@ -64,7 +64,7 @@ object GardenVisitorDropStatistics {
     )
 
     @RegexTest("+20 Brass")
-    private val copperPattern by patternGroup.pattern(
+    private val brassPattern by patternGroup.pattern(
         "copper",
         "[+](?<amount>.*) Brass",
     )

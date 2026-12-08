@@ -34,9 +34,9 @@ object ScoreboardPattern {
 
     // TODO once we decide supporting 9.7.0 in patterns is non worthwhile remove copper option
     @RegexTest("Brass: §c3,416")
-    val copperPattern by mainSB.pattern(
+    val brassPattern by mainSB.pattern(
         "copper",
-        "(?:§.)*Copper: (?:§.)*(?<copper>[\\d,]+).*",
+        "(?:§.)*Brass: (?:§.)*(?<copper>[\\d,]+).*",
     )
 
     @RegexTest(
