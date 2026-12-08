@@ -197,7 +197,7 @@ object FastFairySoulsPathfinder {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!isEnabled()) return
 

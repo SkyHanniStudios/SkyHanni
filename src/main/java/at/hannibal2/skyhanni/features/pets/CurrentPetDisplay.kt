@@ -455,7 +455,7 @@ object CurrentPetDisplay {
         previewRenderCache = null
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         val currentConfig = config
         if (observedConfig === currentConfig) return

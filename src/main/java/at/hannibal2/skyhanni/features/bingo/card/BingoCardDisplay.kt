@@ -85,7 +85,7 @@ object BingoCardDisplay {
         if (hasHiddenPersonalGoals) dirty = true
     }
 
-    @HandleEvent(BingoCardUpdateEvent::class)
+    @HandleEvent
     fun onBingoCardUpdate() {
         if (!isEnabled()) return
         dirty = true

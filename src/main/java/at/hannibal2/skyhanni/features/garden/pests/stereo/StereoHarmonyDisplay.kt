@@ -113,7 +113,7 @@ object StereoHarmonyDisplay {
         display = emptyList()
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         ConditionalUtils.onToggle(config.showHead, config.showCrop) { update() }
     }

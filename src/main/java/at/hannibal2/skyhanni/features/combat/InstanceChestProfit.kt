@@ -212,7 +212,7 @@ object InstanceChestProfit {
         }
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     private fun onInventoryClose() {
         alreadyProcessedChests.clear()
         croesusDisplayList.clear()
@@ -442,12 +442,12 @@ object InstanceChestProfit {
             }
     }
 
-    @HandleEvent(DungeonEnterEvent::class)
+    @HandleEvent
     private fun onDungeonEnter() {
         chestProfits.clear()
     }
 
-    @HandleEvent(KuudraEnterEvent::class)
+    @HandleEvent
     private fun onKuudraEnter() {
         chestProfits.clear()
     }

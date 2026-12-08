@@ -114,7 +114,7 @@ object CurrentChatDisplay {
         )
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!isEnabled()) return
         update()
@@ -130,7 +130,7 @@ object CurrentChatDisplay {
         update()
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
+    @HandleEvent
     fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         if (MinecraftCompat.screen !is ChatScreen && lastClosedChatTime.passedSince() > 2.seconds) return

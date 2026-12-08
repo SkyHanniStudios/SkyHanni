@@ -276,7 +276,7 @@ object GardenVisitorDropStatistics {
         )
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         saveAndUpdate()
         ConditionalUtils.onToggle(

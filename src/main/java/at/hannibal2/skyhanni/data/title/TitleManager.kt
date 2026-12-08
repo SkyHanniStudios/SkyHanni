@@ -299,7 +299,7 @@ object TitleManager {
         }
     }
 
-    @HandleEvent(SkyHanniTickEvent::class)
+    @HandleEvent
     fun onTick() {
         TitleLocation.entries.filter {
             it.activationRequirement.invoke()

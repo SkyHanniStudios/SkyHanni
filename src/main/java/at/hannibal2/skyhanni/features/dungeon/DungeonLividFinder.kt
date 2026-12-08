@@ -122,7 +122,7 @@ object DungeonLividFinder {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!config.enabled.get()) return
         if (!inLividBossRoom()) return
@@ -264,7 +264,7 @@ object DungeonLividFinder {
         )
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         config.enabled.onToggle {
             reloadHighlight()

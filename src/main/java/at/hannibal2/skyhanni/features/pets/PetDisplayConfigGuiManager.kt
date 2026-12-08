@@ -159,7 +159,7 @@ object PetDisplayConfigGuiManager {
         resetPreviewInteraction()
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         invalidate()
         ConditionalUtils.onToggle(widenConfig) {

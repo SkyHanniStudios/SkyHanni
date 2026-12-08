@@ -348,8 +348,8 @@ object SlayerApi {
         }
     }
 
-    @HandleEvent(ScoreboardUpdateEvent::class, onlyOnSkyblock = true)
-    private fun onScoreboardChange() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onScoreboardUpdate() {
         updateSlayerState()
     }
 

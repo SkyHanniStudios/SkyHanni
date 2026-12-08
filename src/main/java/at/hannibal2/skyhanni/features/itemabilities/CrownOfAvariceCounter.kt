@@ -75,7 +75,7 @@ object CrownOfAvariceCounter {
     }
 
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!isEnabled()) return
         if (!isWearingCrown) return

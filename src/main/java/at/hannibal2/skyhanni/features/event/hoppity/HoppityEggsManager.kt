@@ -278,7 +278,7 @@ object HoppityEggsManager {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         checkSpawned()
         if (!isActive()) return

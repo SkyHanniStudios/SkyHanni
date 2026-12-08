@@ -144,7 +144,7 @@ object HypixelData {
         skyBlockAreaWithSymbol = null
     }
 
-    @HandleEvent(ClientDisconnectEvent::class)
+    @HandleEvent
     fun onDisconnect() {
         skyBlockArea = null
         skyBlockAreaWithSymbol = null
@@ -265,7 +265,7 @@ object HypixelData {
 
     private var tabListDataDirty = false
 
-    @HandleEvent(IslandJoinEvent::class)
+    @HandleEvent
     fun onIslandJoin() {
         tabListDataDirty = true
     }
@@ -294,8 +294,8 @@ object HypixelData {
         playerAmountOnIsland = playerAmountOnIslandPattern.allMatchesComponent(event.lines).size
     }
 
-    @HandleEvent(HypixelJoinEvent::class)
-    fun onHypixelJoin() {
+    @HandleEvent
+    fun onHypixelJoin(event: HypixelJoinEvent) {
         CoroutineSettings("hypixel join repo update").launchCoroutine {
             val progress = progressCategory.start("hypixel join repo update check")
             SkyHanniRepoManager.displayRepoStatus(progress, joinEvent = true)

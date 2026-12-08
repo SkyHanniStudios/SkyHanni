@@ -186,7 +186,7 @@ object GhostTracker {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     private fun onSecondPassed() {
         if (!isEnabled()) return
         if (!TabWidget.BESTIARY.isActive && lastNoWidgetWarningTime.passedSince() > 1.minutes) {
@@ -374,7 +374,7 @@ object GhostTracker {
         override fun toString(): String = display
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     private fun onConfigLoad() {
         val storage = storage ?: return
         if (storage.migratedTotalKills) return

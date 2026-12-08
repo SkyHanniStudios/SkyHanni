@@ -148,7 +148,7 @@ object HarvestFeastManager {
         readAllCrops(event.inventoryItems)
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         currentFeastData = profileStorage.storedHarvestFeastData.takeUnless { isOutdated(it) }
         lastSubmit = profileStorage.lastHarvestFeastSubmitYear

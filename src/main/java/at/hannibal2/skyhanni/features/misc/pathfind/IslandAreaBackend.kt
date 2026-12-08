@@ -112,7 +112,7 @@ object IslandAreaBackend {
         }
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         with(areaListConfig) {
             ConditionalUtils.onToggle(color, includeCurrentArea, enabled) {

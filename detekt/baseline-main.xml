@@ -325,10 +325,10 @@
     <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent fun onEggFound</ID>
-    <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent(InventoryCloseEvent::class) fun onInventoryClose</ID>
     <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent(InventoryFullyOpenedEvent::class) fun onInventoryFullyOpened</ID>
-    <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:CFStrayTracker.kt:CFStrayTracker$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:CFStrayWarning.kt:CFStrayWarning$@HandleEvent fun onAttemptedInventoryClose</ID>
     <ID>PrivateEventListener:CFStrayWarning.kt:CFStrayWarning$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:CFStrayWarning.kt:CFStrayWarning$@HandleEvent fun onInventoryClose</ID>
@@ -464,7 +464,7 @@
     <ID>PrivateEventListener:ComposterUpgradesData.kt:ComposterUpgradesData$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:ComputerTimeOffset.kt:ComputerTimeOffset$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:ComputerTimeOffset.kt:ComputerTimeOffset$@HandleEvent(ProfileJoinEvent::class) fun onProfileJoin</ID>
-    <ID>PrivateEventListener:ConfigGuiManager.kt:ConfigGuiManager$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:ConfigGuiManager.kt:ConfigGuiManager$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:CookieAchievement.kt:CookieAchievement$@HandleEvent fun onAchievementRegistration</ID>
     <ID>PrivateEventListener:CookieAchievement.kt:CookieAchievement$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed</ID>
     <ID>PrivateEventListener:CopyActionBarCommand.kt:CopyActionBarCommand$@HandleEvent fun onCommandRegistration</ID>
@@ -542,7 +542,7 @@
     <ID>PrivateEventListener:CropUpgrades.kt:CropUpgrades$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:CrownOfAvariceCounter.kt:CrownOfAvariceCounter$@HandleEvent fun onInventoryArmorUpdate</ID>
     <ID>PrivateEventListener:CrownOfAvariceCounter.kt:CrownOfAvariceCounter$@HandleEvent(IslandJoinEvent::class) fun onIslandJoin</ID>
-    <ID>PrivateEventListener:CrownOfAvariceCounter.kt:CrownOfAvariceCounter$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:CrownOfAvariceCounter.kt:CrownOfAvariceCounter$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:CruxTalismanDisplay.kt:CruxTalismanDisplay$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:CruxTalismanDisplay.kt:CruxTalismanDisplay$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:CruxTalismanDisplay.kt:CruxTalismanDisplay$@HandleEvent fun onSecondPassed</ID>
@@ -561,7 +561,7 @@
     <ID>PrivateEventListener:CurrentChatDisplay.kt:CurrentChatDisplay$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:CurrentChatDisplay.kt:CurrentChatDisplay$@HandleEvent fun onPrivateMessageChat</ID>
     <ID>PrivateEventListener:CurrentChatDisplay.kt:CurrentChatDisplay$@HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class) fun onGuiRenderOverlay</ID>
-    <ID>PrivateEventListener:CurrentChatDisplay.kt:CurrentChatDisplay$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:CurrentChatDisplay.kt:CurrentChatDisplay$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:CurrentEquipmentApi.kt:CurrentEquipmentApi$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:CurrentEquipmentApi.kt:CurrentEquipmentApi$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:CurrentEquipmentApi.kt:CurrentEquipmentApi$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
@@ -573,7 +573,7 @@
     <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent fun onRenderingTick</ID>
-    <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent(PetChangeEvent::class) fun onPetChange</ID>
     <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderOverlayPost</ID>
     <ID>PrivateEventListener:CurrentPetDisplay.kt:CurrentPetDisplay$@HandleEvent(onlyOnSkyblock = true) fun onTooltip</ID>
@@ -628,7 +628,7 @@
     <ID>PrivateEventListener:DebugCommand.kt:DebugCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:DebugEntitySkinCommand.kt:DebugEntitySkinCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:DebugEntitySkinCommand.kt:DebugEntitySkinCommand$@HandleEvent fun onRenderWorld</ID>
-    <ID>PrivateEventListener:DebugEntitySkinCommand.kt:DebugEntitySkinCommand$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:DebugEntitySkinCommand.kt:DebugEntitySkinCommand$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:DeepCavernsGuide.kt:DeepCavernsGuide$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:DeepCavernsGuide.kt:DeepCavernsGuide$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:DeepCavernsGuide.kt:DeepCavernsGuide$@HandleEvent fun onConfigLoad</ID>
@@ -740,10 +740,10 @@
     <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent(DungeonBossRoomEnterEvent::class) fun onBossStart</ID>
     <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent(DungeonCompleteEvent::class) fun onBossEnd</ID>
-    <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:DungeonLividFinder.kt:DungeonLividFinder$@HandleEvent(onlyOnIsland = IslandType.CATACOMBS) fun onCheckRender</ID>
     <ID>PrivateEventListener:DungeonMilestonesDisplay.kt:DungeonMilestonesDisplay$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:DungeonMilestonesDisplay.kt:DungeonMilestonesDisplay$@HandleEvent fun onDungeonStart</ID>
@@ -774,7 +774,7 @@
     <ID>PrivateEventListener:DungeonsRaceGuide.kt:DungeonsRaceGuide$@HandleEvent(onlyOnIsland = IslandType.DUNGEON_HUB) fun onRenderWorld</ID>
     <ID>PrivateEventListener:EasterEggWaypoints.kt:EasterEggWaypoints$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:EasterEggWaypoints.kt:EasterEggWaypoints$@HandleEvent fun onRenderWorld</ID>
-    <ID>PrivateEventListener:EasterEggWaypoints.kt:EasterEggWaypoints$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:EasterEggWaypoints.kt:EasterEggWaypoints$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:EggAchievement.kt:EggAchievement$@HandleEvent fun onAchievementRegistration</ID>
     <ID>PrivateEventListener:EggAchievement.kt:EggAchievement$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:ElectionApi.kt:ElectionApi$@HandleEvent fun onConfigLoad</ID>
@@ -794,7 +794,7 @@
     <ID>PrivateEventListener:EliteLeaderboards.kt:EliteLeaderboards.EliteLeaderboardDisplayManager$@HandleEvent fun onGuiRenderTop</ID>
     <ID>PrivateEventListener:EnchantParser.kt:EnchantParser$@HandleEvent fun onChatHoverEvent</ID>
     <ID>PrivateEventListener:EnchantParser.kt:EnchantParser$@HandleEvent fun onRepoReload</ID>
-    <ID>PrivateEventListener:EnchantParser.kt:EnchantParser$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:EnchantParser.kt:EnchantParser$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:EnchantParser.kt:EnchantParser$@HandleEvent(onlyOnSkyblock = true) fun onTooltipEvent</ID>
     <ID>PrivateEventListener:EnchantedClockHelper.kt:EnchantedClockHelper$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:EnchantedClockHelper.kt:EnchantedClockHelper$@HandleEvent fun onInventoryOpen</ID>
@@ -891,7 +891,7 @@
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent(IslandGraphReloadEvent::class) fun onIslandGraphReload</ID>
-    <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:FastFairySoulsPathfinder.kt:FastFairySoulsPathfinder$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:FavoritePowerStone.kt:FavoritePowerStone$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:FavoritePowerStone.kt:FavoritePowerStone$@HandleEvent fun onInventoryClose</ID>
@@ -1101,7 +1101,7 @@
     <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent fun onVisitorAccept</ID>
-    <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent(ProfileJoinEvent::class) fun onProfileJoin</ID>
     <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent(VisitorAcceptedEvent::class, onlyOnIsland = IslandType.GARDEN) fun onVisitorAccepted</ID>
     <ID>PrivateEventListener:GardenVisitorDropStatistics.kt:GardenVisitorDropStatistics$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onGuiRenderOverlay</ID>
@@ -1193,12 +1193,12 @@
     <ID>PrivateEventListener:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$@HandleEvent fun onScoreboardChange</ID>
     <ID>PrivateEventListener:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$@HandleEvent fun onSecondPassed</ID>
-    <ID>PrivateEventListener:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent fun onInventoryFullyOpened</ID>
-    <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent(onlyOnSkyblock = true) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:HarvestFeastManager.kt:HarvestFeastManager$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed</ID>
     <ID>PrivateEventListener:HarvestableHighlight.kt:HarvestableHighlight$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onGrowthStatusDrawn</ID>
@@ -1232,7 +1232,7 @@
     <ID>PrivateEventListener:HighlightCurrentPet.kt:HighlightCurrentPet$@HandleEvent(onlyOnSkyblock = true) fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:HighlightCurrentPet.kt:HighlightCurrentPet$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HighlightDungeonDeathmite.kt:HighlightDungeonDeathmite$@HandleEvent(onlyOnIsland = IslandType.CATACOMBS) fun onMobSpawn</ID>
-    <ID>PrivateEventListener:HighlightJerries.kt:HighlightJerries$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:HighlightJerries.kt:HighlightJerries$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:HighlightJerries.kt:HighlightJerries$@HandleEvent(onlyOnSkyblock = true) fun onMobSpawn</ID>
     <ID>PrivateEventListener:HighlightMiningCommissionMobs.kt:HighlightMiningCommissionMobs$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:HighlightMiningCommissionMobs.kt:HighlightMiningCommissionMobs$@HandleEvent fun onEntityHealthUpdate</ID>
@@ -1252,7 +1252,7 @@
     <ID>PrivateEventListener:HighlightRiftGuide.kt:HighlightRiftGuide$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HighlightRiftGuide.kt:HighlightRiftGuide$@HandleEvent(priority = HandleEvent.LOW) fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:HighlightVisitorsOutsideOfGarden.kt:HighlightVisitorsOutsideOfGarden$@HandleEvent fun onRepoReload</ID>
-    <ID>PrivateEventListener:HighlightVisitorsOutsideOfGarden.kt:HighlightVisitorsOutsideOfGarden$@OptIn(AllEntitiesGetter::class) @HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:HighlightVisitorsOutsideOfGarden.kt:HighlightVisitorsOutsideOfGarden$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:HitmanApi.kt:HitmanApi$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HitmanSlots.kt:HitmanSlots$@HandleEvent fun onChestGuiRender</ID>
     <ID>PrivateEventListener:HitmanSlots.kt:HitmanSlots$@HandleEvent fun onInventoryClose</ID>
@@ -1268,7 +1268,7 @@
     <ID>PrivateEventListener:HoppityAchievements.kt:HoppityAchievements$@HandleEvent(onlyOnSkyblock = true) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:HoppityCollectionData.kt:HoppityCollectionData$@HandleEvent fun onNeuRepoReload</ID>
     <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent fun onEntityTransparencyTick</ID>
-    <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:HoppityEggDisplayManager.kt:HoppityEggDisplayManager$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:HoppityEggLocations.kt:HoppityEggLocations$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:HoppityEggLocations.kt:HoppityEggLocations$@HandleEvent fun onIslandChange</ID>
     <ID>PrivateEventListener:HoppityEggLocations.kt:HoppityEggLocations$@HandleEvent fun onProfileJoin</ID>
@@ -1281,7 +1281,7 @@
     <ID>PrivateEventListener:HoppityEggsManager.kt:HoppityEggsManager$@HandleEvent fun onEggSpawned</ID>
     <ID>PrivateEventListener:HoppityEggsManager.kt:HoppityEggsManager$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:HoppityEggsManager.kt:HoppityEggsManager$@HandleEvent(ProfileJoinEvent::class) fun onProfileJoin</ID>
-    <ID>PrivateEventListener:HoppityEggsManager.kt:HoppityEggsManager$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:HoppityEggsManager.kt:HoppityEggsManager$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:HoppityEggsManager.kt:HoppityEggsManager$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:HoppityEggsShared.kt:HoppityEggsShared$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:HoppityLiveDisplay.kt:HoppityLiveDisplay$@HandleEvent fun onConfigLoad</ID>
@@ -1351,7 +1351,7 @@
     <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent(IslandGraphReloadEvent::class) fun onIslandGraphReload</ID>
     <ID>PrivateEventListener:IslandAreaBackend.kt:IslandAreaBackend$@HandleEvent(onlyOnSkyblock = true) fun onPlayerMove</ID>
     <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent fun onAreaChange</ID>
@@ -1359,7 +1359,7 @@
     <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent(AreaNodesUpdatedEvent::class) fun onAreaNodesUpdated</ID>
-    <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:IslandAreaFeatures.kt:IslandAreaFeatures$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:IslandDetectionWatcher.kt:IslandDetectionWatcher$@HandleEvent fun onDebugDataCollect</ID>
@@ -1758,7 +1758,7 @@
     <ID>PrivateEventListener:PetAchievements.kt:PetAchievements$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed</ID>
     <ID>PrivateEventListener:PetCandyUsedDisplay.kt:PetCandyUsedDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:PetCandyUsedDisplay.kt:PetCandyUsedDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderItemOverlayPost</ID>
-    <ID>PrivateEventListener:PetDisplayConfigGuiManager.kt:PetDisplayConfigGuiManager$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:PetDisplayConfigGuiManager.kt:PetDisplayConfigGuiManager$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:PetExpTooltip.kt:PetExpTooltip$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:PetExpTooltip.kt:PetExpTooltip$@HandleEvent(priority = HandleEvent.LOWEST, onlyOnSkyblock = true) fun onTooltip</ID>
     <ID>PrivateEventListener:PetItemDisplay.kt:PetItemDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderItemOverlayPost</ID>
@@ -1805,7 +1805,7 @@
     <ID>PrivateEventListener:PlayerPosData.kt:PlayerPosData$@HandleEvent fun debug</ID>
     <ID>PrivateEventListener:PlayerPosData.kt:PlayerPosData$@HandleEvent fun onEntityMove</ID>
     <ID>PrivateEventListener:PlayerPosData.kt:PlayerPosData$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:PlayerPosData.kt:PlayerPosData$@HandleEvent(SecondPassedEvent::class) fun onSecondPassed</ID>
+    <ID>PrivateEventListener:PlayerPosData.kt:PlayerPosData$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:PlayerTabComplete.kt:PlayerTabComplete$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:PlayerTabComplete.kt:PlayerTabComplete$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:PleadAchievement.kt:PleadAchievement$@HandleEvent fun onAchievementRegistration</ID>
@@ -2155,7 +2155,7 @@
     <ID>PrivateEventListener:StatsTuning.kt:StatsTuning$@HandleEvent(priority = HandleEvent.LOW, onlyOnSkyblock = true) fun onBackgroundDrawn</ID>
     <ID>PrivateEventListener:StereoHarmonyDiscReplacer.kt:StereoHarmonyDiscReplacer$@HandleEvent fun replaceItem</ID>
     <ID>PrivateEventListener:StereoHarmonyDisplay.kt:StereoHarmonyDisplay$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:StereoHarmonyDisplay.kt:StereoHarmonyDisplay$@HandleEvent(ConfigLoadEvent::class) fun onConfigLoad</ID>
+    <ID>PrivateEventListener:StereoHarmonyDisplay.kt:StereoHarmonyDisplay$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:StereoHarmonyDisplay.kt:StereoHarmonyDisplay$@HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:StereoHarmonyDisplay.kt:StereoHarmonyDisplay$@HandleEvent(onlyOnSkyblock = true) fun onInventoryUpdated</ID>
     <ID>PrivateEventListener:StereoHarmonyDisplay.kt:StereoHarmonyDisplay$@HandleEvent(onlyOnSkyblock = true) fun onOwnInventoryItemUpdate</ID>

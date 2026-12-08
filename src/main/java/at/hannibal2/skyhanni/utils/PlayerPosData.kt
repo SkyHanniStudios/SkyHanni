@@ -34,7 +34,7 @@ object PlayerPosData {
         positions.addFirst(TimedPos(event.newLocation))
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         while (positions.lastOrNull()?.time?.passedSince()?.let { it > maxAge } == true) {
             positions.removeLast()

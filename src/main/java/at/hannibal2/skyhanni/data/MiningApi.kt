@@ -449,14 +449,14 @@ object MiningApi {
         }
     }
 
-    @HandleEvent(ScoreboardAreaChangeEvent::class)
+    @HandleEvent
     private fun onScoreboardAreaChange() {
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
         updateLocation()
     }
 
     // Resets cold the moment the player leaves a cold area, without waiting for the scoreboard to catch up.
-    @HandleEvent(GraphAreaChangeEvent::class)
+    @HandleEvent
     private fun onAreaChange() {
         if (!inColdArea()) resetCold()
     }

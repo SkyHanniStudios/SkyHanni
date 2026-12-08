@@ -161,7 +161,7 @@ object HalloweenBasketWaypoints {
         isActive = newIsActive && basketList.isNotEmpty()
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         ConditionalUtils.onToggle(config.enabled, config.pathfind) {
             if (config.pathfind.get() && isActive && isEnabled()) startPathfinding()

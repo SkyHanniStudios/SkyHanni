@@ -275,7 +275,7 @@ object CFStrayTracker {
         return true
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!isEnabled()) return
         InventoryUtils.getItemsInOpenChest().filter {
@@ -347,7 +347,7 @@ object CFStrayTracker {
         }
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         config.partyMode.onToggle(tracker::update)
     }
