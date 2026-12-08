@@ -48,7 +48,7 @@ object TrophyFishMessages {
         val savedStorage = TrophyFishManager.caughtTrophyFish ?: return
         val trophyFishCounts = savedStorage.getOrPut(caughtTrophyFish, ::enumMapOf)
         val amount = trophyFishCounts.addOrPut(caughtTrophyRarity, 1)
-        TrophyFishCaughtEvent(TrophyFishType.of(caughtTrophyFish), caughtTrophyRarity).post()
+        TrophyFishCaughtEvent(TrophyFish.Type.of(caughtTrophyFish), caughtTrophyRarity).post()
 
         if (shouldBlockTrophyFish(caughtTrophyRarity, amount)) {
             event.blockedReason = "low_trophy_fish"

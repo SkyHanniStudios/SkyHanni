@@ -145,7 +145,7 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent<TrophyFishType.GoldenFish>) = endFish()
+    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent<TrophyFish.GoldenFish>) = endFish()
 
     @HandleEvent
     private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {

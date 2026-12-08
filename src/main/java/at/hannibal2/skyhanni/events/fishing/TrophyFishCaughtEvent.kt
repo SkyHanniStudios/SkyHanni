@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.events.fishing
 
 import at.hannibal2.skyhanni.api.event.EnumTypedSkyHanniEvent
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishType
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
@@ -10,7 +10,7 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
  * @param rarity The rarity of the caught trophy fish.
  */
 @PrimaryFunction("onTrophyFishCaught")
-class TrophyFishCaughtEvent<F : TrophyFishType>(
+class TrophyFishCaughtEvent<F : TrophyFish.Type>(
     fish: F,
     val rarity: TrophyRarity,
 ) : EnumTypedSkyHanniEvent<F>(fish)

@@ -119,7 +119,10 @@ object TrophyFishDisplay {
         return rarities.any { (counts[it] ?: 0) > 0 }
     }
 
-    private fun sortKey(fish: TrophyFish, counts: Map<TrophyRarity, Int>): Comparable<*>? = when (config.sortingType.get()) {
+    private fun sortKey(
+        fish: TrophyFish,
+        counts: Map<TrophyRarity, Int>,
+    ): Comparable<*>? = when (val _: TrophySorting = config.sortingType.get()) {
         TrophySorting.ITEM_RARITY -> fish.rarity
         TrophySorting.TOTAL_AMOUNT -> counts.values.sum()
         TrophySorting.BRONZE_AMOUNT -> counts[TrophyRarity.BRONZE] ?: 0
@@ -197,7 +200,7 @@ object TrophyFishDisplay {
         !FishingApi.hasTreasureHook &&
         (!config.requireArmor.get() || FishingApi.isTrophyFishing())
 
-    private fun isVisible(): Boolean = when (config.whenToShow.get()) {
+    private fun isVisible(): Boolean = when (val _: WhenToShow = config.whenToShow.get()) {
         WhenToShow.ALWAYS -> true
         WhenToShow.ONLY_IN_INVENTORY -> MinecraftCompat.screen is InventoryScreen
         WhenToShow.ONLY_WITH_ROD_IN_HAND -> FishingApi.holdingLavaRod
