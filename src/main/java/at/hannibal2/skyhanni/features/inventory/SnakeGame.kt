@@ -67,7 +67,7 @@ object SnakeGame {
         inInventory = pattern.matches(event.inventoryName)
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         inInventory = false
     }

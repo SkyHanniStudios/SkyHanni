@@ -189,7 +189,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private val STRETCHING_STICKS = "STRETCHING_STICKS".toInternalName()
     private var currentStretchingSticks = 0
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class)
+    @HandleEvent
     fun onOwnInventoryItemUpdate() {
         if (!isInIsland()) return
         val treeType = treeType ?: return

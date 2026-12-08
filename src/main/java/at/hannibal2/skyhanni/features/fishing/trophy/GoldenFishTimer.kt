@@ -328,8 +328,8 @@ object GoldenFishTimer {
         }
     }
 
-    @HandleEvent(FishingBobberCastEvent::class)
-    fun onBobberThrow() {
+    @HandleEvent
+    fun onBobberCast() {
         if (!isActive()) return
         goingDownInit = true
         goingDownPost = false

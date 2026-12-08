@@ -204,7 +204,7 @@ object CarnivalFruitDigging {
 
     private var gameGrid = GameGrid()
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
+    @HandleEvent
     fun onGuiRenderOverlay() {
         if (!isEnabled()) return
 

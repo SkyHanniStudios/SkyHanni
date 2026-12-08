@@ -51,7 +51,7 @@ object GraphEditorRenderer {
         edges.forEach { event.drawEdge(it) }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
+    @HandleEvent
     fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         GraphEditor.config.infoDisplay.renderRenderables(buildDisplay(), posLabel = "Graph Info")

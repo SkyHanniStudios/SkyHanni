@@ -41,8 +41,8 @@ object GardenCharmedVisitors {
         checkCharmed(visitor)
     }
 
-    @HandleEvent(InventoryUpdatedEvent::class)
-    fun onInventoryUpdate() {
+    @HandleEvent
+    fun onInventoryUpdated() {
         if (!VisitorApi.inInventory) return
         val visitor = openVisitor ?: return
         checkCharmed(visitor)

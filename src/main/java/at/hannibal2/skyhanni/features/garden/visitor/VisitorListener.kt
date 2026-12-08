@@ -48,7 +48,7 @@ object VisitorListener {
 
     private val logger = SkyHanniLogger("garden/visitors/listener")
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     fun onProfileJoin() {
         VisitorApi.reset()
     }
@@ -118,7 +118,7 @@ object VisitorListener {
         VisitorOpenEvent(visitor).post()
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         VisitorApi.inInventory = false
     }

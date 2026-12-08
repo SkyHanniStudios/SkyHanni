@@ -148,17 +148,17 @@ object PetXpEstimateApi {
         PetStorageApi.markDirty()
     }
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class)
+    @HandleEvent
     fun onOwnInventoryItemUpdate() {
         clearBeastmasterMultiplierCache()
     }
 
-    @HandleEvent(SkyblockEquipmentDataUpdateEvent::class)
+    @HandleEvent
     fun onSkyblockEquipmentDataUpdate() {
         clearBeastmasterMultiplierCache()
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     fun onProfileJoin() {
         resetProfileState()
     }

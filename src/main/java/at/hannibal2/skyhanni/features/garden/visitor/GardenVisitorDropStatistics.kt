@@ -127,7 +127,7 @@ object GardenVisitorDropStatistics {
         lastAccept = SimpleTimeMark.now()
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     fun onProfileJoin() {
         display = emptyList()
     }

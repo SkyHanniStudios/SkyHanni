@@ -315,7 +315,7 @@ object CFStrayTracker {
         tracker.firstUpdate()
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         if (!isEnabled()) return
         tracker.update() // Make sure we don't stay in party mode

@@ -68,7 +68,7 @@ object GardenVisitorTimer {
         visitorJustArrived = true
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     fun onProfileJoin() {
         display = null
         lastMillis = 0.seconds

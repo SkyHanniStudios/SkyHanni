@@ -58,7 +58,7 @@ object BonusPestChanceDisplay {
         }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
+    @HandleEvent
     fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         val display = display ?: return

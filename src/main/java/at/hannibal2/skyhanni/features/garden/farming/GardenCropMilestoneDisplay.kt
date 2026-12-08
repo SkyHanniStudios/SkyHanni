@@ -105,25 +105,17 @@ object GardenCropMilestoneDisplay {
     }
 
     @HandleEvent(priority = HandleEvent.LOW)
-    fun onProfileJoin() {
-        update()
-    }
+    fun onProfileJoin() = update()
 
     // TODO make sure how we can replace this event without breaking logic
     @HandleEvent(priority = HandleEvent.LOW)
-    fun onIslandChange(event: IslandChangeEvent) {
-        update()
-    }
+    fun onIslandChange() = update()
 
-    @HandleEvent(CropMilestoneUpdateEvent::class)
-    fun onCropMilestoneUpdate() {
-        update()
-    }
+    @HandleEvent
+    fun onCropMilestoneUpdate() = update()
 
-    @HandleEvent(GardenToolChangeEvent::class)
-    fun onToolChange() {
-        update()
-    }
+    @HandleEvent
+    fun onGardenToolChange() = update()
 
     fun update() {
         progressDisplay = emptyList()

@@ -124,7 +124,7 @@ object CFBarnManager {
         if (message != changedMessage) replaceComponent(changedMessage.asComponent(), "duplicate_egg")
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         sentBarnFullWarning = false
     }

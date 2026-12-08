@@ -150,15 +150,15 @@ object CarnivalZombieShootout {
         )
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
+    @HandleEvent
     fun onGuiRenderOverlay() {
         if (!isEnabled() || !config.lampTimer) return
 
         config.lampPosition.renderRenderable(content, posLabel = "Lantern Timer")
     }
 
-    @HandleEvent(ServerBlockChangeEvent::class)
-    fun onBlockChange(event: ServerBlockChangeEvent) {
+    @HandleEvent
+    fun onServerBlockChange(event: ServerBlockChangeEvent) {
         if (!isEnabled()) return
 
         val blockOld = event.old

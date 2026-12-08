@@ -108,14 +108,10 @@ class AutoUpdatingItemStack(internalName: NeuInternalName) : ReadOnlyProperty<An
 
         val list = mutableListOf<ResettableValue<SafeItemStack>>()
 
-        @HandleEvent(RepositoryReloadEvent::class)
-        fun onRepoReload() {
-            list.forEach { it.reset() }
-        }
+        @HandleEvent
+        fun onRepoReload() = list.forEach { it.reset() }
 
-        @HandleEvent(NeuRepositoryReloadEvent::class)
-        fun onNeuRepoReload() {
-            list.forEach { it.reset() }
-        }
+        @HandleEvent
+        fun onNeuRepoReload() = list.forEach { it.reset() }
     }
 }

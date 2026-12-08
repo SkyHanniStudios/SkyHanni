@@ -105,7 +105,7 @@ object GardenApi {
         checkItemInHand()
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         if (!inGarden()) return
         checkItemInHand()

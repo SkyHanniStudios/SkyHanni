@@ -182,14 +182,14 @@ object DungeonLividFinder {
         }
     }
 
-    @HandleEvent(DungeonBossRoomEnterEvent::class)
-    fun onBossStart() {
+    @HandleEvent
+    fun onBossStart(event: DungeonBossRoomEnterEvent) {
         if (DungeonApi.getCurrentBoss() != DungeonFloor.F5) return
         color = LorenzColor.RED
     }
 
-    @HandleEvent(DungeonCompleteEvent::class)
-    fun onBossEnd() {
+    @HandleEvent
+    fun onBossEnd(event: DungeonCompleteEvent) {
         color = null
         livid = null
         fakeLivids.clear()

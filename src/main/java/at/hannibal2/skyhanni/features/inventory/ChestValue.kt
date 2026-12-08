@@ -93,7 +93,7 @@ object ChestValue {
         update()
     }
 
-    @HandleEvent(InventoryOpenEvent::class)
+    @HandleEvent
     fun onInventoryOpen() {
         if (!isEnabled()) return
         if (inInventory) {
@@ -103,7 +103,7 @@ object ChestValue {
         }
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         chestItems = emptyMap()
     }

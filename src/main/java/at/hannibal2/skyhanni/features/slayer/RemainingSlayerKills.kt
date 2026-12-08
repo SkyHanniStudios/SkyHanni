@@ -121,7 +121,7 @@ object RemainingSlayerKills {
         data = event.getConstant<SlayerData>("Slayer")
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     private fun onProfileJoin() {
         lastMissing = null
         lastMax = null

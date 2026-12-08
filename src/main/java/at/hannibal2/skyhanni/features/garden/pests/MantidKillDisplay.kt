@@ -38,7 +38,7 @@ object MantidKillDisplay {
     private var nextExpireGroup: Int = 0
     private var displayCache = emptyList<Renderable>()
 
-    @HandleEvent(PestKillEvent::class)
+    @HandleEvent
     fun onPestKill() {
         if (!checkMantid()) return
         pestExpireQueue.add(SimpleTimeMark.now() + EXPIRE_TIME)
@@ -57,7 +57,7 @@ object MantidKillDisplay {
         updateDisplay()
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, onlyOnIsland = IslandType.GARDEN)
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     fun onGuiRenderOverlay() {
         if (!shouldShow()) return
         config.pos.renderRenderables(displayCache, posLabel = "Mantid Kill Display")

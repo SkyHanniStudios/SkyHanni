@@ -40,7 +40,7 @@ object GardenVisitorSupercraft {
         )
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     fun onInventoryClose() {
         if (hasIngredients) {
             hasIngredients = false

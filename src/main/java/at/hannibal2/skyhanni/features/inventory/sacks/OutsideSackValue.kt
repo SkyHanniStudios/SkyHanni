@@ -65,7 +65,7 @@ object OutsideSackValue {
         update()
     }
 
-    @HandleEvent(InventoryOpenEvent::class)
+    @HandleEvent
     fun onInventoryOpen() {
         if (advanced) {
             advanced = false
@@ -78,7 +78,7 @@ object OutsideSackValue {
         update()
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     fun onProfileJoin() {
         advanced = false
         reset()
