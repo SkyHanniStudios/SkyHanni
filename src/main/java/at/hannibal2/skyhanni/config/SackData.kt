@@ -7,15 +7,15 @@ import java.util.UUID
 
 class SackData {
     @Expose
-    var players: MutableMap<UUID, PlayerSpecific> = mutableMapOf()
+    val players: MutableMap<UUID, PlayerSpecific> = mutableMapOf()
 
     class PlayerSpecific {
         @Expose
-        var profiles: MutableMap<String, ProfileSpecific> = mutableMapOf()
+        val profiles: MutableMap<String, ProfileSpecific> = mutableMapOf()
     }
 
     class ProfileSpecific {
         @Expose
-        var sackContents: Map<NeuInternalName, SackItem> = mutableMapOf()
+        var sackContents: Map<NeuInternalName, SackItem> = emptyMap()
     }
 }

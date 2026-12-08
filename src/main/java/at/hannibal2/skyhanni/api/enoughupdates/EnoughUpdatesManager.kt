@@ -293,7 +293,7 @@ object EnoughUpdatesManager {
     }
 
     private fun processLore(lore: List<String>, replacements: Map<String, String>): List<StringTag> = buildList {
-        lore.onEach { line ->
+        lore.forEach { line ->
             var replacedLine = line
             for ((key, value) in replacements) {
                 replacedLine = replacedLine.replace("{$key}", value)

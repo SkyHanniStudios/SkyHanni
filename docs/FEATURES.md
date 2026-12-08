@@ -733,7 +733,7 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 
 </summary>
 
-+ **Copper Price** - Show copper to coin prices inside the Sky Mart inventory.
++ **Brass Price** - Show Brass to coin prices inside the Sky Mart inventory.
 + **Visitor Display** - Show all items needed for the visitors.
 + **Visitor Highlight** - Highlight visitor when the required items are in the inventory or the visitor is new and needs
   to checked what items it needs.
@@ -748,7 +748,7 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
   current crops/minute value. (Requires a tool with either a counter or cultivating enchantment)
 + **Best Crop Display** - Lists all crops and their ETA till next milestone. Sorts for best crop for getting garden
   level or SkyBlock level.
-+ **Copper Price** - Show the price for copper inside the visitor gui.
++ **Brass Price** - Show the price for Brass inside the visitor gui.
 + **Amount and Time** - Show the exact item amount and the remaining time when farmed manually. Especially useful for
   ironman.
 + **Custom Keybinds** - Use custom keybinds while having a farming tool or Daedalus Axe in the hand in the garden.
@@ -1974,6 +1974,7 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 + Added Muted Narrator Warning. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6663)
    + Send a warning reminder in chat when the narrator is enabled, but in a muted state.
    + Narrator destroys performance in SkyBlock.
++ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
 
 </details>
 <details open><summary>

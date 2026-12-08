@@ -54,7 +54,7 @@ object HoppityEggLocator {
     private var warningPending = false
 
     var sharedEggLocation: LorenzVec? = null
-    var possibleEggLocations = listOf<LorenzVec>()
+    var possibleEggLocations = emptyList<LorenzVec>()
     var currentEggType: HoppityEggType? = null
     var currentEggNote: String? = null
 
@@ -140,7 +140,6 @@ object HoppityEggLocator {
                 // TODO add chroma color support via config
                 drawColor(eggLocation, LorenzColor.RED.toChromaColor(), false, alpha)
                 drawDynamicText(eggLocation.up(), "§cDuplicate Location!", 1.5)
-
             }
         }
     }
@@ -228,7 +227,7 @@ object HoppityEggLocator {
         it.distance(location) < 5.0
     }
 
-    private fun ParticleEvent.isVillagerParticle() = type == ParticleTypes.HAPPY_VILLAGER && speed == 0f && count == 1
+    private fun ParticleEvent.isVillagerParticle() = type == ParticleTypes.HAPPY_VILLAGER && isSpeed(0f) && count == 1
 
     fun isEnabled() =
         SkyBlockUtils.inSkyBlock && config.waypoints.enabled && !GardenApi.inGarden() && !ReminderUtils.isBusy(true) &&

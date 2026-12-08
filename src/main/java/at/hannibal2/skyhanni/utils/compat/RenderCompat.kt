@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils.compat
 
-import com.mojang.blaze3d.pipeline.RenderPipeline
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.renderer.RenderPipelines
 
 object RenderCompat {

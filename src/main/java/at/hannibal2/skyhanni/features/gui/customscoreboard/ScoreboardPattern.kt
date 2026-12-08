@@ -33,12 +33,13 @@ object ScoreboardPattern {
         "(?:§.)*Motes: (?:§.)*(?<motes>[\\d,]+).*",
     )
 
+    // TODO once we decide supporting 9.7.0 in patterns is non worthwhile remove copper option
     /**
-     * REGEX-TEST: Copper: §c3,416
+     * REGEX-TEST: Brass: §c3,416
      */
-    val copperPattern by mainSB.pattern(
-        "copper",
-        "(?:§.)*Copper: (?:§.)*(?<copper>[\\d,]+).*",
+    val brassPattern by mainSB.pattern(
+        "brass",
+        "(?:§.)*(?:Copper|Brass): (?:§.)*(?<amount>[\\d,]+).*",
     )
 
     /**
@@ -998,8 +999,7 @@ object ScoreboardPattern {
      * causing some lines to become mixed with other lines -> broken.
      * This should already get handled fine but sometimes these errors still occur with some lines way too often.
      * This pattern is to catch those lines.
-     */
-    /**
+     *
      * WRAPPED-REGEX-TEST: " §e§l⚡ §cRedston"
      * WRAPPED-REGEX-TEST: "      §ce: §e§b0%"
      * REGEX-TEST: Starting in: §a0 §c1:55
