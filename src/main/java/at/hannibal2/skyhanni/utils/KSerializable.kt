@@ -57,9 +57,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
             }
         val parameterInfos = params.mapNotNull { param ->
             val field = kotlinClass.memberProperties.single { it.name == param.name } as KProperty1<Any, Any?>
-            kotlin.runCatching {
-                field.isAccessible = true
-            }.getOrNull() ?: return@mapNotNull null
+            if (kotlin.runCatching { field.isAccessible = true }.isFailure) return@mapNotNull null
             val kType = field.returnType
             val name = param.findAnnotation<SerializedName>()?.value
                 ?: field.findAnnotation<SerializedName>()?.value
