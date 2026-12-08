@@ -11,8 +11,8 @@ import kotlin.time.Duration
 @SkyHanniModule
 object DelayedRun {
 
-    private val tasks = mutableListOf<Pair<() -> Any?, SimpleTimeMark>>()
-    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Any?, SimpleTimeMark>>()
+    private val tasks = mutableListOf<Pair<() -> Unit, SimpleTimeMark>>()
+    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Unit, SimpleTimeMark>>()
 
     /**
      * Runs [runnable] at the end of the next game tick after [duration] has passed,
@@ -76,7 +76,7 @@ object DelayedRun {
      */
     private fun runWithErrorHandling(source: String, label: String?, block: () -> Any?) {
         try {
-            block()
+            val _ = block()
         } catch (e: Throwable) {
             ErrorManager.logErrorWithData(
                 e,

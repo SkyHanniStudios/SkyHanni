@@ -27,7 +27,7 @@ import at.hannibal2.skyhanni.features.garden.composter.ComposterOverlay
 import at.hannibal2.skyhanni.features.garden.contest.FarmingContestApi
 import at.hannibal2.skyhanni.features.garden.farming.GardenBestCropTime
 import at.hannibal2.skyhanni.features.garden.farming.GardenCropSpeed
-import at.hannibal2.skyhanni.features.garden.inventory.SkyMartCopperPrice
+import at.hannibal2.skyhanni.features.garden.inventory.SkyMartBrassPrice
 import at.hannibal2.skyhanni.features.garden.pests.PestApi.patternGroup
 import at.hannibal2.skyhanni.features.garden.pests.PesthunterProfit
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
@@ -215,7 +215,7 @@ object GardenApi {
 
     fun hideExtraGuis() = ComposterOverlay.inInventory ||
         AnitaMedalProfit.inInventory ||
-        SkyMartCopperPrice.inInventory ||
+        SkyMartBrassPrice.inInventory ||
         FarmingContestApi.inInventory ||
         VisitorApi.inInventory ||
         CFShopPrice.inInventory ||
