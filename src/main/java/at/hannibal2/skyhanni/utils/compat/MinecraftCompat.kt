@@ -20,7 +20,8 @@ import net.minecraft.world.entity.Entity
 @SkyHanniModule
 object MinecraftCompat {
 
-    private val mc = Minecraft.getInstance()
+    // This needs to be a getter (or lazy, if so chosen) for Regex Generation to not crash -Dae
+    private val mc get() = Minecraft.getInstance()
 
     // <editor-fold desc="World">
     /**

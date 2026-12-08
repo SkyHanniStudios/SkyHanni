@@ -68,10 +68,10 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     fun init() {
         configManager = ConfigManager()
         configManager.firstLoad()
-        if (PlatformUtils.getRepoPatternDumpLocation() == null) EnoughUpdatesRepoManager.initRepo()
+        EnoughUpdatesRepoManager.initRepo()
         MinecraftConsoleFilter.initLogging()
         try {
-            if (PlatformUtils.getRepoPatternDumpLocation() == null) SkyHanniRepoManager.initRepo()
+            SkyHanniRepoManager.initRepo()
         } catch (e: Exception) {
             Exception("Error reading repo data", e).printStackTrace()
         }
