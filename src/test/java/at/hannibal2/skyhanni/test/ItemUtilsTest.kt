@@ -27,7 +27,7 @@ class ItemUtilsTest {
         "§6Gold medal" to Pair("§6Gold medal", 1),
         " §8+§319k §7Farming XP" to Pair("§7Farming XP", 19_000),
         " §8+§215 §7Garden Experience" to Pair("§7Garden Experience", 15),
-        " §8+§c21 Copper" to Pair("Copper", 21),
+        " §8+§c21 Brass" to Pair("Brass", 21),
         " §8+§b10 Bits" to Pair("Bits", 10),
         " §8+§37.2k §7Farming XP" to Pair("§7Farming XP", 7_200),
     )
