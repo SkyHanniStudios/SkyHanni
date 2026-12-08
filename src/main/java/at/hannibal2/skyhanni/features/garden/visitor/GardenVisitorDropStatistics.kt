@@ -65,11 +65,11 @@ object GardenVisitorDropStatistics {
     )
 
     /**
-     * REGEX-TEST: +20 Copper
+     * REGEX-TEST: +20 Brass
      */
-    private val copperPattern by patternGroup.pattern(
+    private val brassPattern by patternGroup.pattern(
         "copper",
-        "[+](?<amount>.*) Copper",
+        "[+](?<amount>.*) Brass",
     )
 
     /**
@@ -114,7 +114,7 @@ object GardenVisitorDropStatistics {
     // </editor-fold>
 
     private val patternStorageAccessorMap: Map<Pattern, (VisitorDrops, Int) -> Unit> = mapOf(
-        copperPattern to { storage, amount -> storage.copper += amount },
+        brassPattern to { storage, amount -> storage.copper += amount },
         farmingExpPattern to { storage, amount -> storage.farmingExp += amount },
         gardenExpPattern to { storage, amount -> storage.gardenExp += amount },
         bitsPattern to { storage, amount -> storage.bits += amount },
@@ -206,7 +206,7 @@ object GardenVisitorDropStatistics {
                 list.addString(format(storage.deniedVisitors, "Denied", "§c", ""))
             },
             DropsStatisticsTextEntry.COPPER to { storage, list ->
-                list.addString(format(storage.copper, "Copper", "§c", ""))
+                list.addString(format(storage.copper, "Brass", "§c", ""))
             },
             DropsStatisticsTextEntry.FARMING_EXP to { storage, list ->
                 list.addString(format(storage.farmingExp, "Farming EXP", "§3", "§7"))
