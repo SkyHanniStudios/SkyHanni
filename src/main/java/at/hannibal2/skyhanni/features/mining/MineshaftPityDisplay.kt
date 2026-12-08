@@ -115,7 +115,7 @@ object MineshaftPityDisplay {
             .apply {
                 if (originalOre != null) addOrPut(originalOre, -1)
             }
-            .map { (block, amount) ->
+            .forEach { (block, amount) ->
                 block.getPityBlock()?.let { it.spreadBlocksBroken += amount }
             }
 

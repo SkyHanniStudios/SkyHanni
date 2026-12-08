@@ -16,7 +16,6 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
-import at.hannibal2.skyhanni.utils.SkyblockCurrency
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.mapToComponents
@@ -25,14 +24,12 @@ import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import com.google.gson.JsonPrimitive
 
 @SkyHanniModule
-object SkyMartCopperPrice {
+object SkyMartBrassPrice {
 
     private var display = emptyList<Renderable>()
     private val config get() = GardenApi.config.skyMart
 
     var inInventory = false
-
-    private val COPPER_ITEM = SkyblockCurrency.COPPER.internalName
 
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
@@ -44,10 +41,10 @@ object SkyMartCopperPrice {
             val table = mutableListOf<DisplayTableEntry>()
             for ((slot, item) in event.inventoryItems) {
                 val costs = item.readLoreCosts()
-                val copper = costs.firstOrNull { it.internalName == COPPER_ITEM }?.amount
+                val brass = costs.firstOrNull { it.internalName == SKYBLOCK_COPPER }?.amount
                     ?: continue
                 val otherItemsPrice = costs
-                    .filter { it.internalName != COPPER_ITEM }
+                    .filter { it.internalName != SKYBLOCK_COPPER }
                     .sumOf { it.internalName.getPrice() * it.amount }
                     .takeIf { it != 0.0 }
 
@@ -55,7 +52,7 @@ object SkyMartCopperPrice {
                 val itemPrice = internalName.getPriceOrNull(config.priceSource) ?: continue
                 val profit = itemPrice - (otherItemsPrice ?: 0.0)
 
-                val factor = profit / copper
+                val factor = profit / brass
                 val perFormat = factor.shortFormat()
 
                 val itemName = item.repoItemName
@@ -68,8 +65,8 @@ object SkyMartCopperPrice {
                     }
                     add("§7Profit per purchase: §6${profit.shortFormat()} ")
                     add("")
-                    add("§7Copper amount: §c${copper.addSeparators()} ")
-                    add("§7Profit per copper: §6$perFormat ")
+                    add("§7Brass amount: §c${brass.addSeparators()} ")
+                    add("§7Profit per Brass: §6$perFormat ")
                 }
                 table.add(
                     DisplayTableEntry(
@@ -83,7 +80,7 @@ object SkyMartCopperPrice {
                 )
             }
             val newList = mutableListOf<Renderable>()
-            newList.addString("§eCoins per Copper§f:")
+            newList.addString("§eCoins per Brass§f:")
             newList.add(RenderableUtils.fillTable(table, padding = 5, itemScale = config.itemScale))
             display = newList
         }
@@ -97,23 +94,26 @@ object SkyMartCopperPrice {
     @HandleEvent
     private fun onChestGuiRender() {
         if (inInventory) {
-            config.copperPricePos.renderRenderables(
+            config.brassPricePos.renderRenderables(
                 display,
                 extraSpace = 5,
-                posLabel = "SkyMart Copper Price",
+                posLabel = "SkyMart Brass Price",
             )
         }
     }
 
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(3, "garden.skyMartCopperPrice", "garden.skyMart.copperPrice")
-        event.move(3, "garden.skyMartCopperPriceAdvancedStats", "garden.skyMart.copperPriceAdvancedStats")
-        event.move(3, "garden.skyMartCopperPricePos", "garden.skyMart.copperPricePos")
-        event.transform(32, "garden.skyMart.itemScale") {
+        val oldbase = "garden.skyMartCopperPrice"
+        val newbase = "garden.skyMart"
+        event.move(3, oldbase, "$newbase.copperPrice")
+        event.move(3, "${oldbase}Pos", "$newbase.copperPricePos")
+        event.transform(32, "$newbase.itemScale") {
             JsonPrimitive((it.asDouble / 1.851).roundTo(1))
         }
+        event.move(150, "$newbase.copperPrice", "$newbase.brassPrice")
+        event.move(150, "$newbase.copperPricePos", "$newbase.brassPricePos")
     }
 
-    private fun isEnabled() = GardenApi.inGarden() && config.copperPrice
+    private fun isEnabled() = GardenApi.inGarden() && config.brassPrice
 }

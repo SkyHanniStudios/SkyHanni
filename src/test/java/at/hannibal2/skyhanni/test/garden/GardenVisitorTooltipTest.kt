@@ -39,7 +39,7 @@ class GardenVisitorTooltipTest {
     }
 
     @Test
-    fun `visitor tooltip parses copper line and rare reward with heart suffix`() {
+    fun `visitor tooltip parses brass line and rare reward with heart suffix`() {
         val offerItem = ItemUtils.createItemStack(ColoredBlockCompat.GREEN.clayBlock.asItem(), "§aAccept Offer", spacemanLore)
         val visitor = VisitorApi.Visitor(
             visitorName = "§cSpaceman",
@@ -51,7 +51,7 @@ class GardenVisitorTooltipTest {
             GardenVisitorTooltip.readVisitorOffer(visitor)
         }
 
-        assertNotNull(visitor.pricePerCopper)
+        assertNotNull(visitor.pricePerBrass)
         assertTrue("VISITORS_GRATITUDE".toInternalName() in visitor.allRewards)
         assertTrue(VisitorReward.VISITORS_GRATITUDE in visitor.getRewardWarningAwards())
     }
@@ -64,7 +64,7 @@ class GardenVisitorTooltipTest {
             "§7Rewards:",
             " §8+§3100k §7Farming XP",
             " §8+§275 §7Garden Experience",
-            " §8+§c150 Copper §d❤",
+            " §8+§c150 Brass §d❤",
             " §cSpace Helmet",
             " Visitors' Gratitude §d❤",
             " Astronaut Minion Skin §d❤",

@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.nio.charset.StandardCharsets
 
@@ -15,7 +16,7 @@ class HarvestFeastApiResponseTest {
     fun `failed harvest feast submit keeps server response in json api response data`() = runBlocking {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
-            exchange.requestBody.use { it.readBytes() }
+            exchange.requestBody.use { it.transferTo(OutputStream.nullOutputStream()) }
             val responseBytes = SAMPLE_RESPONSE.toByteArray(StandardCharsets.UTF_8)
             exchange.responseHeaders.add("Content-Type", "application/json")
             exchange.sendResponseHeaders(400, responseBytes.size.toLong())

@@ -178,7 +178,7 @@ object OldSkyblockMenu {
             val lore = buildLore(showCookieWarning)
             return when (itemData) {
                 is NormalItemData -> ItemUtils.createItemStack(itemData.displayIcon, name, lore).apply {
-                    extraItemBuilding?.let { it(this) }
+                    val _ = extraItemBuilding?.invoke(this)
                 }.asProvider()
                 is SkullItemData -> ItemUtils.repoSkullProvider(
                     displayName = name,
@@ -186,7 +186,7 @@ object OldSkyblockMenu {
                     repoSkullId = itemData.repoSkullId,
                     lore = lore,
                     extraOps = {
-                        extraItemBuilding?.let { it(this) }
+                        val _ = extraItemBuilding?.invoke(this)
                     },
                 )
             }
