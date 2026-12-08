@@ -47,5 +47,6 @@ tasks.withType<KotlinCompile> {
         languageVersion.set(KotlinVersion.KOTLIN_2_5)
         apiVersion.set(KotlinVersion.KOTLIN_2_4)
         freeCompilerArgs.add("-Xbackend-threads=0")
+        optIn.add("kotlin.concurrent.atomics.ExperimentalAtomicApi")
     }
 }
