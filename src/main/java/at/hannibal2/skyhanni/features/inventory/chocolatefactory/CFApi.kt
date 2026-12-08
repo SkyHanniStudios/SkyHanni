@@ -30,7 +30,6 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyblockCurrency
-import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -126,8 +125,7 @@ object CFApi {
     var bestAffordableSlot = -1
     var bestPossibleSlot = -1
 
-    var specialRabbitTextures = emptyList<String>()
-    var warningSound = SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
+    var specialRabbitTextures = listOf<String>()
     val mainInventory = InventoryDetector { HoppityApi.chocolateFactoryInvPattern }
 
     private val partyModeRegex = Regex("§[a-fA-F0-9]")

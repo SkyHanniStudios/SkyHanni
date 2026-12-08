@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFTimeTowerMana
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFUpgradeWarning
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -29,7 +28,6 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyblockCurrency
-import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 
@@ -263,11 +261,6 @@ object CFDataLoader {
 
     @HandleEvent
     private fun onConfigLoad(event: ConfigLoadEvent) {
-        val soundProperty = config.rabbitWarning.specialRabbitSound
-        ConditionalUtils.onToggle(soundProperty) {
-            CFApi.warningSound = SoundUtils.createSound(soundProperty.get(), 1f, isWarning = true)
-        }
-
         config.chocolateUpgradeWarnings.upgradeWarningTimeTower.whenChanged { _, _ ->
             CFApi.factoryUpgrades.takeIf { it.isNotEmpty() }?.let {
                 findBestUpgrades(it)
