@@ -41,6 +41,23 @@ enum class ProjectTarget(
         reiVersion = "26.3.824",
         modrinthInfo = ModrinthInfo.FABRIC_26_3,
     ),
+    MODERN_26400(
+        "26.4",
+        MinecraftVersion.MC26400,
+        fabricLoaderVersion = "net.fabricmc:fabric-loader:0.20.1",
+        fabricApiVersion = "net.fabricmc.fabric-api:fabric-api:0.169.2+26.4",
+        fabricLanguageKotlinVersion = "net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0",
+        hypixelModApiVersion = "net.hypixel:mod-api:1.0.2",
+        // There is no 26.3 version; the 26.1 version works on 26.3.
+        hypixelModApiFabricVersion = "maven.modrinth:hypixel-mod-api:1.0.3+build.1+mc26.1",
+        // TODO No 26.4 versions yet
+        modMenuVersion = "",
+        // TODO No 26.4 versions yet
+        renderChestVersion = "",
+        // TODO No 26.4 versions yet
+        reiVersion = "",
+        modrinthInfo = ModrinthInfo.FABRIC_26_4,
+    )
 
     ;
 
