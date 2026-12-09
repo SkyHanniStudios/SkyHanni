@@ -107,6 +107,7 @@ allprojects {
 
         exclusiveContent {
             forRepositories(
+                repositories.mavenLocal(),
                 repositories.maven("https://maven.azureaaron.net/releases"),
             )
             filter {
@@ -120,7 +121,7 @@ stonecutter active "26.3"
 
 stonecutter parameters {
     constants {
-        this["iris_compat"] = eval(current.version, "<= 26.3")
+        this["iris_compat"] = eval(current.version, "<= 26.4")
         this["rei_compat"] = eval(current.version, "<= 26.3")
         this["render_chest"] = eval(current.version, "<= 26.3")
     }

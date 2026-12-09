@@ -50,13 +50,12 @@ enum class ProjectTarget(
         hypixelModApiVersion = "net.hypixel:mod-api:1.0.2",
         // There is no 26.3 version; the 26.1 version works on 26.3.
         hypixelModApiFabricVersion = "maven.modrinth:hypixel-mod-api:1.0.3+build.1+mc26.1",
+        // TODO No 26.4 versions yet (this is 26.4-rc1?)
+        modMenuVersion = "22.0.0-beta.2",
+        renderChestVersion = "3.0.0+26.4",
         // TODO No 26.4 versions yet
-        modMenuVersion = "",
-        // TODO No 26.4 versions yet
-        renderChestVersion = "",
-        // TODO No 26.4 versions yet
-        reiVersion = "",
-        modrinthInfo = ModrinthInfo.FABRIC_26_4,
+        reiVersion = null,
+        modrinthInfo = ModrinthInfo.FABRIC_26_3,
     )
 
     ;
