@@ -25,12 +25,10 @@ import at.hannibal2.skyhanni.utils.toLorenzVec
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import io.github.notenoughupdates.moulconfig.ChromaColour
-import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhases
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font.DisplayMode
 import net.minecraft.client.renderer.blockentity.BeaconRenderer
-import net.minecraft.client.renderer.feature.TextFeatureRenderer
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
@@ -39,12 +37,17 @@ import net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.material.FogType
 import net.minecraft.world.phys.AABB
-import org.joml.Matrix4f
 import org.joml.Vector3f
 import java.awt.Color
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+
+//? if 26.2 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhases
+import net.minecraft.client.renderer.feature.TextFeatureRenderer
+import org.joml.Matrix4f
+*///?}
 
 @SkyHanniModule
 @Suppress("LargeClass")
@@ -64,7 +67,8 @@ object WorldRenderUtils {
         if (displayMode == SEE_THROUGH) {
             // MC-298659: the vanilla text phase renders before translucent terrain, letting water
             // draw over see-through text. Render only our own text after translucent terrain instead.
-            submitNodeCollector.submitCustom(
+            //? if = 26.2 {
+            /*submitNodeCollector.submitCustom(
                 SubmitRenderPhases.AFTER_TERRAIN,
                 TextFeatureRenderer.Submit(
                     Matrix4f(matrices.last().pose()),
@@ -80,6 +84,12 @@ object WorldRenderUtils {
                 ),
             )
             return
+            *///?} elif = 26.1 {
+            /*queuedSeeThroughText.add(
+                SeeThroughText(Matrix4f(matrices.last().pose()), x, y, text, shadow, light, color, backgroundColor),
+            )
+            return
+            *///?}
         }
 
         submitNodeCollector.submitText(
@@ -163,9 +173,8 @@ object WorldRenderUtils {
             true,
             seeThroughBlocks = seeThroughBlocks,
         )
-        // todo use seeThroughBlocks
+        // TODO use seeThroughBlocks
         if (distSq > 5 * 5 && beacon) renderBeaconBeam(location.x, location.y + 1, location.z, color.rgb)
-
     }
 
     fun SkyHanniRenderWorldEvent.drawWaypointFilled(
@@ -316,7 +325,8 @@ object WorldRenderUtils {
             (location.y - cameraPos.y()).toFloat(),
             (location.z - cameraPos.z()).toFloat(),
         )
-        matrices.mulPose(camera.rotation())
+        //~ if 26.2 'rotate' -> 'mulPose'
+        matrices.rotate(camera.rotation())
         matrices.translate(0f, -yOffset * adjustedScale, 0f)
         matrices.scale(adjustedScale, -adjustedScale, adjustedScale)
         submitOrderedText(

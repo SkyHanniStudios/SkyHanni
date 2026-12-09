@@ -89,14 +89,11 @@ object CorpseLoot {
             inLoot = false
             return
         }
+        // TODO fix the bug that readItemAmount produces two different outputs:
+        //  §r§fEnchanted Book -> §fEnchanted
+        //  §fEnchanted Book §r§8x -> §fEnchanted Book
+        //   also maybe this is no bug, as enchanted book is no real item?
         var pair = itemPattern.matchMatcher(message) {
-            /**
-             * TODO fix the bug that readItemAmount produces two different outputs:
-             * §r§fEnchanted Book -> §fEnchanted
-             * §fEnchanted Book §r§8x -> §fEnchanted Book
-             *
-             * also maybe this is no bug, as enchanted book is no real item?
-             */
             ItemUtils.readItemAmount(group("item"))
         } ?: return
 

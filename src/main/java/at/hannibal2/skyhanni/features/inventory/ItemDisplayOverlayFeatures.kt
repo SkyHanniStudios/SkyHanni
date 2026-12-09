@@ -177,11 +177,10 @@ object ItemDisplayOverlayFeatures {
         }
 
         if (PET_LEVEL.isSelected() && item.getItemCategoryOrNull() == ItemCategory.PET) {
-            item.getPetInfo()?.takeIf {
-                // 0.0 Would probably work, but rounding errors can occur
-                // due to hypixel's imprecision in storage.
-                it.exp > 10.0 || PetStorageApi.inMainPetMenuName()
-            } ?: return null
+            val petInfo = item.getPetInfo() ?: return null
+            // 0.0 Would probably work, but rounding errors can occur
+            // due to hypixel's imprecision in storage.
+            if (petInfo.exp <= 10.0 && !PetStorageApi.inMainPetMenuName()) return null
             val level = item.getPetLevel()
             val maxLevel = item.getMaxPetLevel()
             if (level != maxLevel) return level.toString()

@@ -19,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(CapeLayer.class)
 public abstract class MixinCapeLayer {
-
     // Vanilla shifts the cape onto the chestplate to stop it from clipping. With the chestplate hidden,
     // that offset leaves the cape floating, so it is skipped to put the cape back onto the shoulders.
     @WrapWithCondition(
