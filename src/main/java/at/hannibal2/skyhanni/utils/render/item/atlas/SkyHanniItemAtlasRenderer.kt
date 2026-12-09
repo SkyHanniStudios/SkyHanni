@@ -4,18 +4,24 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.renderpearl.api.commands.RenderPass
 import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.Projection
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
-import net.minecraft.client.renderer.pipeline.RenderPipelines
+//? if >= 26.4
+import net.minecraft.client.renderer.RenderPassLayouts
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
 import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
+import java.util.Optional
+import java.util.OptionalDouble
+import java.util.function.Supplier
 import kotlin.math.roundToInt
 
 internal class SkyHanniItemAtlasRenderer(
@@ -44,9 +50,6 @@ internal class SkyHanniItemAtlasRenderer(
         submitNodeStorage: SubmitNodeStorage,
         featureRenderDispatcher: FeatureRenderDispatcher,
     ) {
-        RenderSystem.enableScissorForRenderTypeDraws(
-            slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize,
-        )
         shState.renderItemToTexture(
             submitNodeStorage,
             featureRenderDispatcher,
@@ -55,8 +58,8 @@ internal class SkyHanniItemAtlasRenderer(
             centerX = slotX.toFloat() + pixelSize / 2.0f,
             centerY = slotY.toFloat() + pixelSize / 2.0f,
             pixelSize = pixelSize,
+            renderArea = RenderPass.RenderArea(slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize),
         )
-        RenderSystem.disableScissorForRenderTypeDraws()
     }
 
     fun submitBlitForState(
@@ -90,17 +93,14 @@ internal class SkyHanniItemAtlasRenderer(
     }
 
     fun clearSlot(x: Int, y: Int, size: Int) {
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
-            colorTexture,
-            GuiRenderer.CLEAR_COLOR,
-            depthTexture,
-            SkyHanniAbstractItemTexture.CLEAR_DEPTH,
-            x,
-            sizePixels - y - size,
-            size,
-            size,
-            //? if >= 26.3
-            0,
-        )
+        RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+            { "SkyHanni item atlas slot clear" },
+            //~ if < 26.4 'RenderPassLayouts.COLOR_DEPTH, colorTextureView,' -> 'colorTextureView,'
+            RenderPassLayouts.COLOR_DEPTH, colorTextureView,
+            Optional.of(GuiRenderer.CLEAR_COLOR),
+            depthTextureView,
+            OptionalDouble.of(SkyHanniAbstractItemTexture.CLEAR_DEPTH),
+            RenderPass.RenderArea(x, sizePixels - y - size, size, size),
+        ).close()
     }
 }

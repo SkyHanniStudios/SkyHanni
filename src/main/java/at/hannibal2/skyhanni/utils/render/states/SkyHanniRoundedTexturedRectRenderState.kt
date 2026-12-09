@@ -20,7 +20,8 @@ class SkyHanniRoundedTexturedRectRenderState(
 ) : AbstractSkyHanniRoundedShapeRenderState(x, y, width, height, params, scissor) {
 
     override val padding = 5
-    override fun pipeline() = SkyHanniRenderPipeline.ROUNDED_TEXTURED_RECT_DEFERRED()
+    //~ if < 26.4 '.guiPipeline' -> '()'
+    override fun pipeline() = SkyHanniRenderPipeline.ROUNDED_TEXTURED_RECT_DEFERRED.guiPipeline
 
     override fun shapeParams() = roundedParams(smoothness, alpha)
 

@@ -18,7 +18,8 @@ class SkyHanniRoundedRectOutlineRenderState(
 ) : AbstractSkyHanniRoundedShapeRenderState(x, y, width, height, params, scissor) {
 
     override val padding = (borderThickness / 2).toInt()
-    override fun pipeline() = SkyHanniRenderPipeline.ROUNDED_RECT_OUTLINE_DEFERRED()
+    //~ if < 26.4 '.guiPipeline' -> '()'
+    override fun pipeline() = SkyHanniRenderPipeline.ROUNDED_RECT_OUTLINE_DEFERRED.guiPipeline
 
     override fun shapeParams() = roundedParams(borderThickness, borderBlur)
 

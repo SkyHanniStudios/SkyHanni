@@ -43,7 +43,7 @@ import java.util.List;
 public abstract class MixinAbstractContainerScreen extends Screen {
     @Shadow
     @Nullable
-    protected Slot hoveredSlot?.slot();
+    protected Slot hoveredSlot;
 
     @Unique
     private final GuiContainerHook skyhanni$hook = new GuiContainerHook(this);
@@ -198,6 +198,6 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         )
     )
     private void renderTooltipBackgroundTexture(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        ToolTipData.INSTANCE.setLastSlot(this.hoveredSlot?.slot());
+        ToolTipData.INSTANCE.setLastSlot(this.hoveredSlot);
     }
 }

@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils.render
 
-import com.mojang.blaze3d.pipeline.RenderPipeline
 import net.minecraft.client.renderer.rendertype.LayeringTransform
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
@@ -27,7 +26,7 @@ object SkyHanniRenderLayers {
     private val CHROMA_TEXTURED: java.util.function.Function<Identifier, RenderType> = Util.memoize { texture ->
         RenderType.create(
             "skyhanni_text_chroma",
-            RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT())
+            RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT::forStage)
                 .withTexture("Sampler0", texture)
                 .createRenderSetup(),
         )
@@ -44,9 +43,9 @@ object SkyHanniRenderLayers {
     private inline fun SkyHanniRenderPipeline.createRenderType(
         crossinline configure: RenderSetup.RenderSetupBuilder.() -> Unit = {},
     ): RenderType {
-        val setup = RenderSetup.builder(invoke()).apply {
-            //? if >= 26.3
-            oitPipelines()?.let(::setOitPipelines)
+        val setup = RenderSetup.builder(this::forStage).apply {
+            //? if 26.3
+            //oitPipelines()?.let(::setOitPipelines)
             configure()
         }.createRenderSetup()
 
@@ -78,6 +77,8 @@ object SkyHanniRenderLayers {
 
     fun getChromaTexturedWithIdentifier(identifier: Identifier) = CHROMA_TEXTURED.apply(identifier)
 
-    fun getChromaStandard(): RenderPipeline = SkyHanniRenderPipeline.CHROMA_STANDARD()
-    fun getChromaTextured(): RenderPipeline = SkyHanniRenderPipeline.CHROMA_TEXT()
+    //~ if < 26.4 '.guiPipeline' -> '()'
+    fun getChromaStandard() = SkyHanniRenderPipeline.CHROMA_STANDARD.guiPipeline
+    //~ if < 26.4 '.guiPipeline' -> '()'
+    fun getChromaTextured() = SkyHanniRenderPipeline.CHROMA_TEXT.guiPipeline
 }

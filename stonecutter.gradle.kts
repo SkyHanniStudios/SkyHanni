@@ -135,9 +135,10 @@ stonecutter parameters {
             replace("import net.minecraft.client.renderer.pipeline.RenderPipelines", "import net.minecraft.client.renderer.RenderPipelines")
             replace("import net.minecraft.client.gui.GuiPipeline", "import net.minecraft.client.renderer.RenderPipelines")
             replace("GuiPipeline.TEXTURED", "RenderPipelines.GUI_TEXTURED")
+            replace("RenderSetup.builder(this::forStage)", "RenderSetup.builder(invoke())")
+            replace("RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT::forStage)", "RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT())")
             replace("mouse.xpos.toInt()", "mouse.xpos().toInt()")
             replace("mouse.ypos.toInt()", "mouse.ypos().toInt()")
-            replace("hoveredSlot?.slot()", "hoveredSlot")
             replace("gui.slotClicked(null, slot,", "gui.slotClicked(gui.menu.getSlot(slot), slot,")
             replace("TooltipDisplay(tooltipDisplay.splitLines, true,", "TooltipDisplay(true,")
             replace(

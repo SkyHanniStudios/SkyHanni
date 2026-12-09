@@ -9,7 +9,6 @@ import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.Projection
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
-import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import kotlin.math.roundToInt
@@ -75,7 +74,6 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
         // u/v: full slot occupies [0,1] x [0,1] in the per-item texture
         guiRenderState.addBlitToCurrentLayer(
             BlitRenderState(
-                //~ if < 26.4 'GuiPipeline.TEXTURED,' -> 'RenderPipelines.GUI_TEXTURED'
                 GuiPipeline.TEXTURED,
                 TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                 state.pose(),

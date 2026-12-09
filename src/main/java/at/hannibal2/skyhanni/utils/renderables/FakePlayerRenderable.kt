@@ -5,11 +5,17 @@ import at.hannibal2.skyhanni.utils.FakePlayer
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.Pose
 import org.joml.Matrix3x2f
+import org.joml.Quaternionf
+import org.joml.Vector3f
 import java.awt.Color
+import kotlin.math.PI
+import kotlin.math.atan
 
 fun Renderable.Companion.fakePlayer(
     player: FakePlayer,
@@ -67,5 +73,30 @@ private fun drawEntityWithoutScissor(
     mouseY: Float,
     entity: LivingEntity,
 ) {
-    InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size, scale, mouseX, mouseY, entity)
+    val state = Minecraft.getInstance().entityRenderDispatcher.getRenderer(entity).createRenderState(entity, 1f)
+    state.shadowPieces.clear()
+    state.outlineColor = 0
+    val living = state as? LivingEntityRenderState
+    living?.let {
+        it.boundingBoxWidth /= it.scale
+        it.boundingBoxHeight /= it.scale
+        it.eyeHeight /= it.scale
+        it.scale = 1f
+    }
+    val followScale = 0.025f
+    val followDegrees = 20f
+    val yOffset = state.boundingBoxHeight / 2f + scale
+    val centerX = (x1 + x2) / 2f
+    val centerY = (y1 + y2) / 2f + (yOffset - state.eyeHeight) * size
+    val xAngle = atan((centerX - mouseX) * followScale)
+    val yAngle = atan((centerY - mouseY) * followScale)
+    val baseRotation = Quaternionf().rotateZ(PI.toFloat())
+    val cameraRotation = Quaternionf().rotateX(yAngle * followDegrees * (PI / 180).toFloat())
+    baseRotation.mul(cameraRotation)
+    living?.let {
+        it.bodyRot = 180f + xAngle * followDegrees
+        it.yRot = xAngle * followDegrees
+        it.xRot = if (it.pose != Pose.FALL_FLYING) -yAngle * followDegrees else 0f
+    }
+    guiGraphics.entity(state, size.toFloat(), Vector3f(0f, yOffset, 0f), baseRotation, cameraRotation, x1, y1, x2, y2)
 }

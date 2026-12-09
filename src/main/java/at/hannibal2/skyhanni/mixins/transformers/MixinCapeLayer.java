@@ -11,8 +11,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
-//?if 26.3
-//import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//?if >=26.3
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -50,8 +50,8 @@ public abstract class MixinCapeLayer {
         //~if 26.2 'Operation<Void> original' -> 'Operation<Void> original, @Local(name = "skin") PlayerSkin skin'
         SubmitNodeCollector instance, Model model, Object o, PoseStack poseStack, RenderType renderType, int i, int j, int k, Operation<Void> original
     ) {
-        //?if 26.3
-        //PlayerSkin skin = ((AvatarRenderState)o).skin;
+        //?if >= 26.3
+        PlayerSkin skin = ((AvatarRenderState)o).skin;
         //~if 26.2 'i, j, k,' -> 'i, j, k, crumblingOverlay,'
         EntityTransparencyHook.submitTranslucentCape(instance, model, o, poseStack, renderType, i, j, k, original, skin);
     }

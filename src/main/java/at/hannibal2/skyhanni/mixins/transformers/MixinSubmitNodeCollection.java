@@ -6,12 +6,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-//?if 26.3
-//import net.minecraft.client.resources.model.geometry.ItemQuads;
+//?if >=26.3
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 //?if 26.2 {
 /*import net.minecraft.client.resources.model.geometry.BakedQuad;
-import java.util.List;
-*///? }
+import java.util.List;*/
+//? }
 import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
 

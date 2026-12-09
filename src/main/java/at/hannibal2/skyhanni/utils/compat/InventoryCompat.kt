@@ -32,6 +32,7 @@ object InventoryCompat {
      */
     fun stackUnderCursor(): SafeItemStack? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
+        //~ if < 26.4 'hoveredSlot?.slot()' -> 'hoveredSlot'
         val stack = screen.hoveredSlot?.slot()?.item
         if (stack != null) return stack
         return ReiCompat.getHoveredStackFromRei()
@@ -39,6 +40,7 @@ object InventoryCompat {
 
     fun slotUnderCursor(): Slot? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
+        //~ if < 26.4 'hoveredSlot?.slot()' -> 'hoveredSlot'
         return screen.hoveredSlot?.slot()
     }
 

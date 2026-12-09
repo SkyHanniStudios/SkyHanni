@@ -36,5 +36,5 @@ private class SkyHanniDisplayBoundsProvider : DisplayBoundsProvider<SkyHanniBase
     override fun <R : Screen> isHandingScreen(screen: Class<R>): Boolean {
         return SkyHanniBaseScreen::class.java.isAssignableFrom(screen)
     }
-}
-*///?}
+}*/
+//?}
