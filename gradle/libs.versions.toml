@@ -11,7 +11,7 @@ changelog-builder = "1.1.8"
 methanol = "1.9.0"
 
 shadow = "9.6.1"
-loom = "1.19.3"
+loom = "1.19-SNAPSHOT"
 kotlin = "2.5.0"
 fabricLanguageKotlin = "1.14.4+kotlin.2.5.0"
 keval = "2.1.0"
