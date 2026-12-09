@@ -199,10 +199,10 @@ internal object RenderableUtils {
         DrawContextUtils.translate(-1.0, -1.0)
     }
 
-    inline fun <T> MutableList<Searchable>.addNullableButton(
+    fun <T> MutableList<Searchable>.addNullableButton(
         label: String,
         current: T?,
-        crossinline onChange: (T?) -> Unit,
+        onChange: (T?) -> Unit,
         universe: List<T?>,
         nullLabel: String,
         enableUniverseScroll: Boolean = true,
@@ -226,23 +226,23 @@ internal object RenderableUtils {
         )
     }
 
-    inline fun MutableList<Searchable>.addButton(
+    fun MutableList<Searchable>.addButton(
         label: String,
         enabled: String,
         disabled: String,
         config: KMutableProperty0<Boolean>,
-        crossinline onChange: () -> Unit,
+        onChange: () -> Unit,
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
     ) {
         add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue))
     }
 
-    inline fun <T> MutableList<Searchable>.addButton(
+    fun <T> MutableList<Searchable>.addButton(
         label: String,
         current: T,
-        crossinline getName: (T) -> String,
-        crossinline onChange: (T) -> Unit,
+        getName: (T) -> String,
+        onChange: (T) -> Unit,
         universe: List<T>,
         enableUniverseScroll: Boolean = true,
     ) {
@@ -258,24 +258,24 @@ internal object RenderableUtils {
         )
     }
 
-    inline fun MutableList<Renderable>.addRenderableButton(
+    fun MutableList<Renderable>.addRenderableButton(
         label: String,
         enabled: String,
         disabled: String,
         config: KMutableProperty0<Boolean>,
-        crossinline onChange: () -> Unit,
+        onChange: () -> Unit,
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
     ) {
         add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue).renderable)
     }
 
-    private inline fun createBooleanButton(
+    private fun createBooleanButton(
         label: String,
         enabled: String,
         disabled: String,
         config: KMutableProperty0<Boolean>,
-        crossinline onChange: () -> Unit,
+        onChange: () -> Unit,
         enableUniverseScroll: Boolean,
         scrollValue: ScrollValue,
     ): Searchable {
@@ -296,20 +296,34 @@ internal object RenderableUtils {
         return element
     }
 
+    // No lambdas here: callers in other packages cannot access their generated classes.
     inline fun <reified T : Enum<T>> MutableList<Renderable>.addRenderableButton(
         label: String,
         current: T?,
-        crossinline getName: (T) -> String = { it.toString() },
-        crossinline onChange: (T) -> Unit,
+        noinline getName: ((T) -> String)? = null,
+        noinline onChange: (T) -> Unit,
         universe: List<T> = enumValues<T>().toList(),
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
     ) {
+        addRenderableEnumButton(label, current, getName, onChange, universe, enableUniverseScroll, scrollValue)
+    }
+
+    private fun <T : Enum<T>> MutableList<Renderable>.addRenderableEnumButton(
+        label: String,
+        current: T?,
+        getName: ((T) -> String)?,
+        onChange: (T) -> Unit,
+        universe: List<T>,
+        enableUniverseScroll: Boolean,
+        scrollValue: ScrollValue,
+    ) {
+        val nameOf: (T) -> String = getName ?: { it.toString() }
         add(
             createButtonNew(
                 label,
                 current,
-                getName = { getName(it ?: error("it is null in non-nullable getName()")) },
+                getName = { nameOf(it ?: error("it is null in non-nullable getName()")) },
                 onChange = { onChange(it ?: error("it is null in non-nullable onChange()")) },
                 universe,
                 enableUniverseScroll,
@@ -318,13 +332,25 @@ internal object RenderableUtils {
         )
     }
 
+    // No lambdas here: callers in other packages cannot access their generated classes.
     inline fun <reified T : Enum<T>> MutableList<Renderable>.addRenderableNullableButton(
         label: String,
         current: T?,
-        crossinline onChange: (T?) -> Unit,
+        noinline onChange: (T?) -> Unit,
         universe: List<T?> = enumValues<T>().toList(),
         nullLabel: String? = null,
         enableUniverseScroll: Boolean = true,
+    ) {
+        addRenderableNullableEnumButton(label, current, onChange, universe, nullLabel, enableUniverseScroll)
+    }
+
+    private fun <T : Enum<T>> MutableList<Renderable>.addRenderableNullableEnumButton(
+        label: String,
+        current: T?,
+        onChange: (T?) -> Unit,
+        universe: List<T?>,
+        nullLabel: String?,
+        enableUniverseScroll: Boolean,
     ) {
         val map = universe.associateWithTo(LinkedHashMap()) { it.toString() }
         if (nullLabel != null) map.putAt(0, null, nullLabel)
@@ -357,11 +383,11 @@ internal object RenderableUtils {
         return get(newIndex)
     }
 
-    private inline fun <T> createButtonNew(
+    private fun <T> createButtonNew(
         label: String,
         current: T?,
-        crossinline getName: (T?) -> String,
-        crossinline onChange: (T?) -> Unit,
+        getName: (T?) -> String,
+        onChange: (T?) -> Unit,
         universe: List<T?>,
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
