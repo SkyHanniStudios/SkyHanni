@@ -127,13 +127,6 @@ object PlatformUtils {
     fun isMcBelow(version: MCVersion): Boolean {
         return version < MCVersion.currentMcVersion
     }
-
-    fun getRepoPatternDumpLocation(): String? {
-        if (System.getProperty("SkyHanniDumpRegex.enabled") != "true") return null
-        val dumpDirective = System.getProperty("SkyHanniDumpRegex")
-        if (dumpDirective.isNullOrBlank()) return null
-        return dumpDirective
-    }
 }
 
 data class ModInstance(val id: String, val name: String, val version: String, val sourceJar: String)
