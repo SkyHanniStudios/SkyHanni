@@ -23,12 +23,26 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.container
 import at.hannibal2.skyhanni.utils.compat.getTooltip
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+//? if >= 26.4
+import at.hannibal2.skyhanni.utils.system.LazyVar
 import com.google.gson.JsonObject
 import com.mojang.blaze3d.platform.NativeImage
+//? if >= 26.4 {
+import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.renderpearl.api.textures.FilterMode
+//? }
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
-import net.minecraft.client.renderer.texture.DynamicTexture
+//?if < 26.4 {
+//import net.minecraft.client.renderer.texture.DynamicTexture
+//? else {
+import net.minecraft.client.renderer.texture.TextureContents
+import net.minecraft.client.renderer.texture.TextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
+//? }
 import net.minecraft.resources.Identifier
+//? if >= 26.4
+import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.world.Container
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.Slot
@@ -37,6 +51,8 @@ import java.awt.image.BufferedImage
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
+//? if >=26.4
+import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -47,11 +63,53 @@ import kotlin.time.Duration.Companion.milliseconds
 @SkyHanniModule
 object BetterContainers {
 
+    //? if >= 26.4 {
+    private class BetterContainersTextureProvider(
+        @Volatile private var image: BufferedImage? = null,
+    ) : TextureProvider<TextureContents, TextureResources> {
+
+        val hasImage: Boolean get() = image != null
+
+        override fun prepareState(
+            resourceManager: ResourceManager,
+            identifier: Identifier,
+        ): TextureContents {
+            val selfImage = image ?: throw IllegalStateException("selfImage is null")
+            val destination = NativeImage(selfImage.width, selfImage.height, true)
+            (0..selfImage.width).forEach { wi ->
+                (0..selfImage.height).forEach { hi ->
+                    destination.setPixel(wi, hi, selfImage.getRGB(wi, hi))
+                }
+            }
+            return TextureContents(destination, null)
+        }
+
+        override fun missingState(): TextureContents = TextureContents.createMissing()
+
+        override fun createTexture(
+            state: TextureContents,
+            identifier: Identifier,
+        ): TextureResources = TextureResources.from2dImage(
+            identifier::toString,
+            state.image,
+            RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)
+        )
+
+        override fun dumpContents(
+            identifier: Identifier,
+            outputDirectory: Path,
+            texture: TextureResources,
+        ) = texture.dumpContents(identifier, outputDirectory)
+
+        override fun releaseTexture(texture: TextureResources) = texture.close()
+    }
+
+    private var betterContainersProvider by LazyVar { BetterContainersTextureProvider() }
+    //? }
+
     private val patternGroup = RepoPattern.group("inventory.bettercontainers")
 
     private val config get() = SkyHanniMod.feature.inventory.improvedSBMenus
-
-    private val x: Identifier = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54")
 
     private val toggleOff = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/toggle_off.png")
     private val toggleOn = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/toggle_on.png")
@@ -69,7 +127,8 @@ object BetterContainers {
     )
     val disallowedInventory = InventoryDetector { disallowedInventoryPattern }
 
-    val isRendering: Boolean get() = loaded && gpuTex != null
+    //~ if < 26.4 '= loaded' -> '= loaded && gpuTex != null'
+    val isRendering: Boolean get() = loaded
     val isOverriding: Boolean get() = chestOpen && isRendering && !disallowedInventory.isInside()
 
     private var bufferedImageOn: BufferedImage? = null
@@ -81,7 +140,8 @@ object BetterContainers {
 
     private var loaded = false
     private var gpuNative: NativeImage? = null
-    private var gpuTex: DynamicTexture? = null
+    //? if < 26.4
+    //private var gpuTex: DynamicTexture? = null
     private var lastClickedSlot = 0
     private var clickedSlot = 0
     private var clickedSlotAt: SimpleTimeMark = SimpleTimeMark.farPast()
@@ -108,7 +168,8 @@ object BetterContainers {
         clickedSlot = -1
         clickedSlotAt = SimpleTimeMark.farPast()
         chestOpen = false
-        gpuTex = null
+        //? if < 26.4
+        //gpuTex = null
         gpuNative = null
     }
 
@@ -228,18 +289,21 @@ object BetterContainers {
             ?: return original
         if (inv !is ChestMenu) return original
         val invHash = inv.hashCode()
-        if (gpuTex == null || lastClickedSlot != getClickedSlot() || lastInvHashcode != invHash) {
+        //~ if < 26.4 'if (lastClickedSlot !=' -> 'if (gpuTex == null || lastClickedSlot !='
+        if (lastClickedSlot != getClickedSlot() || lastInvHashcode != invHash) {
             lastInvHashcode = invHash
             lastClickedSlot = getClickedSlot()
             generateModernTex(inv)
         }
 
-        return if (gpuTex != null && loaded) customDynamicChest
+        //~ if < 26.4 'if (loaded)' -> 'if (gpuTex != null && loaded)'
+        return if (loaded) customDynamicChest
         else original
     }
 
     private fun uploadDynamicTexture(bImg: BufferedImage) {
-        val native = NativeImage(NativeImage.Format.RGBA, bImg.width, bImg.height, false)
+        //? if < 26.4 {
+        /*val native = NativeImage(NativeImage.Format.RGBA, bImg.width, bImg.height, false)
         for (y in 0 until bImg.height) {
             for (x in 0 until bImg.width) {
                 native.setPixel(x, y, bImg.getRGB(x, y))
@@ -247,19 +311,28 @@ object BetterContainers {
         }
         val backed = DynamicTexture(::toString, native)
         Minecraft.getInstance().textureManager.register(customDynamicChest, backed)
-        gpuTex = backed
         gpuNative = native
+        gpuTex = backed*/
+        //? } else {
+        betterContainersProvider = BetterContainersTextureProvider(bImg)
+        Minecraft.getInstance().textureManager.registerProvider(customDynamicChest, betterContainersProvider)
+        //? }
     }
 
     private fun updateDynamicTexture(bImg: BufferedImage) {
-        val native = gpuNative ?: return uploadDynamicTexture(bImg)
+        //? if < 26.3 {
+        /*val native = gpuNative ?: return uploadDynamicTexture(bImg)
         val backed = gpuTex ?: return uploadDynamicTexture(bImg)
         for (y in 0 until bImg.height) {
             for (x in 0 until bImg.width) {
                 native.setPixel(x, y, bImg.getRGB(x, y))
             }
         }
-        backed.upload()
+        backed.upload()*/
+        //? } else {
+        betterContainersProvider = BetterContainersTextureProvider(bImg)
+        Minecraft.getInstance().textureManager.registerProvider(customDynamicChest, betterContainersProvider)
+        //? }
     }
 
     private fun processChestIndices(
@@ -367,7 +440,8 @@ object BetterContainers {
 
     private fun generateModernTex(handler: ChestMenu) {
         if (!hasItem || !hasNullPane) {
-            gpuTex = null
+            //? if < 26.4
+            //gpuTex = null
             return
         }
 
@@ -394,10 +468,15 @@ object BetterContainers {
 
         try {
             processChestIndices(handlerInventory, horizontalTexMult, verticalTexMult, bufferedImageNew)
-            when (gpuTex) {
+            //? if < 26.4 {
+            /*when (gpuTex) {
                 null -> uploadDynamicTexture(bufferedImageNew)
                 else -> updateDynamicTexture(bufferedImageNew)
-            }
+            }*/
+            //? } else {
+            if (betterContainersProvider.hasImage) updateDynamicTexture(bufferedImageNew)
+            else uploadDynamicTexture(bufferedImageNew)
+            //? }
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
                 e,
