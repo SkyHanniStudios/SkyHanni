@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.mojang.blaze3d.platform.ClipboardManager
 import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.Deferred
+
 //? if >= 26.3 {
 import org.lwjgl.sdl.SDLClipboard
 import org.lwjgl.sdl.SDLError
