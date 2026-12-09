@@ -35,13 +35,23 @@ jobs:
                 continue-on-error: true
 
             -   name: Download build failure artifact (26.3)
-                id: download_3
+                id: download_2
                 uses: actions/download-artifact@v8
                 with:
                     name: build-failure-output-26.3
                     run-id: ${{ github.event.workflow_run.id }}
                     github-token: ${{ secrets.GITHUB_TOKEN }}
                     path: ${{ runner.temp }}/build-failure-26.3/
+                continue-on-error: true
+
+            -   name: Download build failure artifact (26.4)
+                id: download_3
+                uses: actions/download-artifact@v8
+                with:
+                    name: build-failure-output-26.4
+                    run-id: ${{ github.event.workflow_run.id }}
+                    github-token: ${{ secrets.GITHUB_TOKEN }}
+                    path: ${{ runner.temp }}/build-failure-26.4/
                 continue-on-error: true
 
             -   name: Resolve PR number
