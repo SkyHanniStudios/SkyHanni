@@ -1,16 +1,17 @@
 package at.hannibal2.skyhanni.utils
 
-//? if >= 26.3 {
 import at.hannibal2.skyhanni.SkyHanniMod.async
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.mojang.blaze3d.platform.ClipboardManager
+import java.nio.charset.StandardCharsets
+import kotlinx.coroutines.Deferred
+
+//? if >= 26.3 {
 import org.lwjgl.sdl.SDLClipboard
 import org.lwjgl.sdl.SDLError
 import org.lwjgl.system.MemoryUtil
-import java.nio.charset.StandardCharsets
-import kotlinx.coroutines.Deferred
 //?} else {
 /*import net.minecraft.client.Minecraft
 *///?}
@@ -65,6 +66,7 @@ object ClipboardUtils {
         } else readFromClipboard(step + 1)
     }
 
+    //? if >= 26.3 {
     fun fixLargeClipboardText(text: CharSequence, original: Operation<Boolean>): Boolean {
         try {
             return original.call(text)
@@ -80,4 +82,5 @@ object ClipboardUtils {
             }
         }
     }
+    //? }
 }
