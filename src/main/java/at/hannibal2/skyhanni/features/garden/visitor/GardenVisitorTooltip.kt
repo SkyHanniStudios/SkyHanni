@@ -47,12 +47,12 @@ object GardenVisitorTooltip {
     private val patternGroup = RepoPattern.group("garden.visitor.tooltip")
 
     /**
-     * WRAPPED-REGEX-TEST: " §8+§c20 Copper"
-     * WRAPPED-REGEX-TEST: " §8+§c150 Copper §d❤"
+     * WRAPPED-REGEX-TEST: " §8+§c20 Brass"
+     * WRAPPED-REGEX-TEST: " §8+§c150 Brass §d❤"
      */
-    private val copperPattern by patternGroup.pattern(
+    private val brassPattern by patternGroup.pattern(
         "copper",
-        " §8\\+§c(?<amount>.*) Copper(?: .*)?",
+        " §8\\+§c(?<amount>.*) Brass(?: .*)?",
     )
 
     /**
@@ -142,7 +142,7 @@ object GardenVisitorTooltip {
         val internalName = NeuInternalName.fromItemNameOrNull(itemName.removeColor())
             ?.replace("◆_", "") ?: return null
 
-        // Ignoring custom NEU items like copper
+        // Ignoring custom NEU items like Brass
         if (internalName.startsWith("SKYBLOCK_")) return null
 
         return internalName to amount
@@ -210,9 +210,9 @@ object GardenVisitorTooltip {
                 }
             }
 
-            copperPattern.matchMatcher(formattedLine) {
-                val copper = group("amount").formatInt()
-                finalList[index] = updateCopperLine(visitor, formattedLine, copper, totalPrice, farmingTimeRequired)
+            brassPattern.matchMatcher(formattedLine) {
+                val brass = group("amount").formatInt()
+                finalList[index] = updateBrassLine(visitor, formattedLine, brass, totalPrice, farmingTimeRequired)
             }
 
             if (formattedLine.contains("Rewards")) {
@@ -270,30 +270,30 @@ object GardenVisitorTooltip {
         }
     }
 
-    private fun updateCopperLine(
+    private fun updateBrassLine(
         visitor: VisitorApi.Visitor,
         formattedLine: String,
-        copper: Int,
+        brass: Int,
         totalPrice: Double,
         farmingTimeRequired: Duration,
     ): String {
-        val pricePerCopper = VisitorPriceCalculator.calculatePricePerCopper(totalPrice, copper)
-        visitor.pricePerCopper = pricePerCopper
+        val pricePerBrass = VisitorPriceCalculator.calculatePricePerBrass(totalPrice, brass)
+        visitor.pricePerBrass = pricePerBrass
         visitor.totalPrice = totalPrice
-        visitor.totalReward = VisitorPriceCalculator.calculateTotalReward(copper)
+        visitor.totalReward = VisitorPriceCalculator.calculateTotalReward(brass)
 
-        var copperLine = formattedLine
-        if (config.inventory.copperPrice) {
-            copperLine += " §7(paying §6${pricePerCopper.shortFormat()} §7per)"
+        var brassLine = formattedLine
+        if (config.inventory.brassPrice) {
+            brassLine += " §7(paying §6${pricePerBrass.shortFormat()} §7per)"
         }
-        if (config.inventory.copperTime) {
-            copperLine += if (farmingTimeRequired != 0.seconds) {
-                " §7(paying §b${(farmingTimeRequired / copper).format()} §7per)"
+        if (config.inventory.brassTime) {
+            brassLine += if (farmingTimeRequired != 0.seconds) {
+                " §7(paying §b${(farmingTimeRequired / brass).format()} §7per)"
             } else {
                 " §7(§cno speed data!§7)"
             }
         }
-        return copperLine
+        return brassLine
     }
 
     private fun getCropType(internalName: NeuInternalName): CropType? {

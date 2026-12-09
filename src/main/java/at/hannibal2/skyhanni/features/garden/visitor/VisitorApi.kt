@@ -35,7 +35,7 @@ import java.awt.Color
 @SkyHanniModule
 object VisitorApi {
 
-    private var visitors = mapOf<String, Visitor>()
+    private var visitors = emptyMap<String, Visitor>()
     var inInventory = false
     var lastClickedNpc = 0
     val config get() = GardenApi.config.visitors
@@ -146,13 +146,13 @@ object VisitorApi {
         var offer: VisitorOffer? = null,
     ) {
         var offersAccepted: Int? = null
-        var pricePerCopper: Int? = null
+        var pricePerBrass: Int? = null
         var totalPrice: Double? = null
         var totalReward: Double? = null
         var lore: List<String> = emptyList()
-        var allRewards = listOf<NeuInternalName>()
-        var lastLore = listOf<String>()
-        var blockedLore = listOf<Component>()
+        var allRewards = emptyList<NeuInternalName>()
+        var lastLore = emptyList<String>()
+        var blockedLore = emptyList<Component>()
         var blockReason: VisitorBlockReason? = null
 
         var ignoreShoppingList: Boolean
@@ -218,15 +218,15 @@ object VisitorApi {
     }
 
     fun Visitor.blockReason(): VisitorBlockReason? = with(config.rewardWarning) {
-        val pricePerCopper = pricePerCopper ?: error("pricePerCopper is null")
+        val pricePerBrass = pricePerBrass ?: error("pricePerBrass is null")
         val totalPrice = totalPrice ?: error("totalPrice is null")
         val totalReward = totalReward ?: error("totalReward is null")
         val loss = totalPrice - totalReward
         return when {
             preventRefusing && getRewardWarningAwards().isNotEmpty() -> VisitorBlockReason.RARE_REWARD
             preventRefusingNew && !SkyBlockUtils.isBingoProfile && offersAccepted == 0 -> VisitorBlockReason.NEVER_ACCEPTED
-            preventRefusingCopper && pricePerCopper <= coinsPerCopperPrice -> VisitorBlockReason.CHEAP_COPPER
-            preventAcceptingCopper && pricePerCopper > coinsPerCopperPrice -> VisitorBlockReason.EXPENSIVE_COPPER
+            preventRefusingBrass && pricePerBrass <= coinsPerBrassPrice -> VisitorBlockReason.CHEAP_BRASS
+            preventAcceptingBrass && pricePerBrass > coinsPerBrassPrice -> VisitorBlockReason.EXPENSIVE_BRASS
             preventRefusingLowLoss && loss <= coinsLossThreshold -> VisitorBlockReason.LOW_LOSS
             preventAcceptingHighLoss && loss > coinsLossThreshold -> VisitorBlockReason.HIGH_LOSS
 
@@ -237,8 +237,8 @@ object VisitorApi {
     enum class VisitorBlockReason(val description: String, val blockRefusing: Boolean) {
         NEVER_ACCEPTED("§cNever accepted", true),
         RARE_REWARD("§aRare visitor reward found", true),
-        CHEAP_COPPER("§aCheap copper", true),
-        EXPENSIVE_COPPER("§cExpensive copper", false),
+        CHEAP_BRASS("§aCheap Brass", true),
+        EXPENSIVE_BRASS("§cExpensive Brass", false),
         LOW_LOSS("§aLow Loss", true),
         HIGH_LOSS("§cHigh Loss", false),
     }
@@ -344,5 +344,8 @@ object VisitorApi {
 
         event.move(87, "garden.visitors.shoppingList.display", "garden.visitors.shoppingList.enabled")
         event.move(87, "garden.visitors.shoppingList.pos", "garden.visitors.shoppingList.position")
+
+        event.move(150, "garden.visitors.inventory.copperPrice", "garden.visitors.inventory.brassPrice")
+        event.move(150, "garden.visitors.inventory.copperTime", "garden.visitors.inventory.brassTime")
     }
 }

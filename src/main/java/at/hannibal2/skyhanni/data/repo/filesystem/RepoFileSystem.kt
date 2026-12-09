@@ -8,6 +8,8 @@ import org.apache.commons.compress.archivers.ArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import java.io.File
+import java.nio.file.Path
+import java.nio.file.Paths
 
 private const val MAX_EMPTY_TGZ_ENTRIES = 10
 
@@ -19,7 +21,10 @@ sealed interface RepoFileSystem {
     fun readAllBytes(path: String): ByteArray
     fun write(path: String, data: ByteArray)
     fun list(path: String): List<String>
-    fun validatePath(relativePath: String) = Unit
+    fun validatePath(relativePath: String) {
+        resolveRepoPath(root, relativePath)
+    }
+
     suspend fun transitionAfterReload(progress: ChatProgressUpdates): RepoFileSystem = this
 
     /**
@@ -133,5 +138,25 @@ sealed interface RepoFileSystem {
             entry = tgzInput.nextEntry
         }
         return emptyDataCount
+    }
+
+    companion object {
+        /**
+         * Resolves the `/`-separated [relativePath] against [root] and returns the absolute, normalized result.
+         * Throws unless that result lies strictly inside [root]. Backslashes and colons are rejected so separators
+         * and drive letters behave the same on every OS.
+         */
+        internal fun resolveRepoPath(root: File, relativePath: String): Path {
+            val base = root.toPath().toAbsolutePath().normalize()
+            val target = relativePath.takeUnless { '\\' in it || ':' in it }
+                ?.let { Paths.get(it) }
+                ?.takeIf { it.root == null }
+                ?.let { base.resolve(it).normalize() }
+                ?.takeIf { it != base && it.startsWith(base) }
+            return target ?: throw RuntimeException(
+                "SkyHanni detected an invalid tar.gz file. This is a potential security risk, " +
+                    "please report this on the SkyHanni discord.",
+            )
+        }
     }
 }

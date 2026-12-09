@@ -67,7 +67,7 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         for (field in chain.drop(1).dropLast(1)) {
             current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return
         }
-        runCatching { chain.last().set(current, value) }
+        val _ = runCatching { chain.last().set(current, value) }
     }
 
     private fun buildFieldChain(path: String): List<Field> {
@@ -85,7 +85,7 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
 
     private fun getOptionPair(rootName: String): Pair<Any?, Field>? {
         val cfgClass = loadClass(modConfigPath) ?: return null
-        runCatching {
+        val _ = runCatching {
             val field = getField(modConfigPath, cfgClass, rootName)
             return null to field
         }

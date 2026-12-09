@@ -18,7 +18,6 @@ import at.hannibal2.skyhanni.utils.MobUtils
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.toSingletonListOrEmpty
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.findHealthReal
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getAllEquipment
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
@@ -201,8 +200,7 @@ class Mob(
         if (category == MobCategory.SLAYER) findOwner()
     }
 
-    fun findOwner() {
-        if (owner != null) return
+    private fun findOwner() {
         val nameStand = armorStand?.getLorenzVec()
         val ownerStands = listOfNotNull(hologram2) +
             nameStand?.getEntitiesNearby<ArmorStand>(1.0)?.sortedBy { it.getLorenzVec().distance(nameStand) }.orEmpty()
@@ -225,10 +223,11 @@ class Mob(
             .mapNotNull { it.boundingBox },
     )?.move(-baseEntity.position().x, -baseEntity.position().y, -baseEntity.position().z)
 
-    fun fullEntityList() =
-        baseEntity.toSingletonListOrEmpty() +
-            armorStand.toSingletonListOrEmpty() +
-            extraEntities
+    fun fullEntityList() = buildList {
+        add(baseEntity)
+        armorStand?.let { add(it) }
+        addAll(extraEntities)
+    }
 
     fun makeEntityToMobAssociation() =
         fullEntityList().associateWith { this }

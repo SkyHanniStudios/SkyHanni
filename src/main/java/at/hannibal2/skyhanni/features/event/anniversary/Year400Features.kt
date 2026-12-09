@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobData
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -153,9 +153,9 @@ object Year400Features {
     }
 
     @HandleEvent
-    fun onPunch(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent) {
         if (!config.teamFinder) return
-        val entity = event.clickedEntity
+        val entity = event.entity
         if (colorInHand == null) return
         if (entity !is RemotePlayer) return
         if (entity.isNpc()) return
