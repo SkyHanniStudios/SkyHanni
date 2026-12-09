@@ -16,7 +16,7 @@ class WolfConfig {
     @Expose
     @ConfigOption(
         name = "Highlight Boss",
-        desc = "Highlight your Packmaster Soul, or the wolf it hides in (the one below its name tag).",
+        desc = "Highlight your Packmaster Soul, or the wolf it possesses.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -25,7 +25,7 @@ class WolfConfig {
     @Expose
     @ConfigOption(name = "Highlight Color", desc = "Color of the boss highlight.")
     @ConfigEditorColour
-    var highlightColor: ChromaColour = ChromaColour.fromStaticRGB(0, 0, 88, 255)
+    var highlightColor: ChromaColour = ChromaColour.fromStaticRGB(0, 255, 255, 255)
 
     @Expose
     @Accordion
@@ -72,7 +72,7 @@ class WolfConfig {
         @Expose
         @ConfigOption(name = "Line Color", desc = "Color of the line.")
         @ConfigEditorColour
-        var color: ChromaColour = ChromaColour.fromStaticRGB(0, 0, 88, 255)
+        var color: ChromaColour = ChromaColour.fromStaticRGB(0, 255, 0, 255)
 
         @Expose
         @ConfigOption(name = "Line Width", desc = "Width of the line.")

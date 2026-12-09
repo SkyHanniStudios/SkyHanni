@@ -9,13 +9,12 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
-import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
-import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -72,6 +71,14 @@ object WolfSlayerFeatures {
         ".*?(?:(?<count>\\d+) )?\\d+:\\d+",
     )
 
+    private enum class WolfType(val displayName: String) {
+        WARRIOR("Warrior"),
+        RANGER("Ranger"),
+        HOWLING("Howling"),
+        EXPLOSIVE("Explosive"),
+    }
+
+    /** Wolves and bosses still waiting for their owner stand, cleared on despawn and world change. */
     private val pending = mutableSetOf<Mob>()
     private var boss: Mob? = null
     private val minions = mutableSetOf<Mob>()
@@ -79,8 +86,11 @@ object WolfSlayerFeatures {
 
     var possessed: Mob? = null
         private set
+
+    /** How likely each wolf is possessed: grows while it is below the boss name tag or acts possessed, decays every tick. */
     private val evidence = mutableMapOf<Mob, Double>()
 
+    /** Wolves that did something only the possessed wolf does, during the current possession. */
     private val acted = mutableSetOf<Mob>()
 
     /** Wolves that did something only a normal wolf does, during the current possession. */
@@ -93,7 +103,7 @@ object WolfSlayerFeatures {
     /** Phase 1: the wolf the visible boss flew into, leaving a soul trail. */
     private var trailWolf: Mob? = null
     private var lastTrail = SimpleTimeMark.farPast()
-    private var timerStand: ArmorStand? = null
+    private var bloodfrenzy: Int? = null
     private var bloodfrenzyAlerted = false
 
     private fun isEnabled() = boss != null && (config.highlight || config.line.line)
@@ -101,7 +111,9 @@ object WolfSlayerFeatures {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
         val name = event.mob.name
-        if (bossNamePattern.matches(name) || minionNamePattern.matches(name)) pending += event.mob
+        if (!bossNamePattern.matches(name) && !minionNamePattern.matches(name)) return
+        pending += event.mob
+        claimPending()
     }
 
     // minions are kept when only the boss despawns, so a re-created boss Mob finds its wolves again
@@ -128,35 +140,35 @@ object WolfSlayerFeatures {
         trailWolf = null
         hiddenTicks = 0
         lastPositions.clear()
-        timerStand = null
+        bloodfrenzy = null
         bloodfrenzyAlerted = false
     }
 
+    // the owner stand can spawn after the mob, so retry whenever a stand gets its name
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
+    private fun onArmorStandName(event: EntityCustomNameUpdateEvent<ArmorStand>) {
+        claimPending()
+        val name = event.cleanName ?: return
+        val nameTag = boss?.armorStand?.getLorenzVec() ?: return
+        if (event.entity.getLorenzVec().distance(nameTag) > 1.0) return
+        timerStandPattern.matchMatcher(name) { bloodfrenzy = groupOrNull("count")?.toInt() ?: 0 }
+    }
+
+    private fun claimPending() {
         pending.removeIf { mob ->
             mob.findOwner()
             if (mob.owner == null) return@removeIf false
             if (mob.belongsToPlayer()) {
                 if (bossNamePattern.matches(mob.name)) boss = mob else minions += mob
+                mob.highlight(config.highlightColor.toColor()) { config.highlight && target === mob.baseEntity }
             }
             true
         }
-        (minions + listOfNotNull(boss)).forEach { mob ->
-            mob.highlight(config.highlightColor.toColor()) { config.highlight && target === mob.baseEntity }
-        }
-        timerStand = boss?.armorStand?.getLorenzVec()?.getEntitiesNearby<ArmorStand>(1.0)
-            ?.firstOrNull { timerStandPattern.matches(it.cleanName) }
-    }
-
-    private fun bloodfrenzyStacks(): Int? {
-        val name = timerStand?.cleanName ?: return null
-        return timerStandPattern.matchMatcher(name) { groupOrNull("count")?.toInt() } ?: 0
     }
 
     private fun checkBloodfrenzyAlert() {
         if (!config.bloodfrenzyAlert) return
-        val stacks = bloodfrenzyStacks() ?: 0
+        val stacks = bloodfrenzy ?: 0
         if (stacks < config.bloodfrenzyAlertStacks) {
             bloodfrenzyAlerted = false
             return
@@ -175,33 +187,38 @@ object WolfSlayerFeatures {
         target = findTarget()
     }
 
-    private val wolfRepellentSounds = mapOf(
-        "item.trident.riptide_1" to 1.7936507f,
-        "entity.generic.extinguish_fire" to 1.5873016f,
-    )
-
     @HandleEvent(onlyOnSkyblock = true)
     private fun onPlaySound(event: PlaySoundEvent) {
-        if (config.muteWolfRepellent && wolfRepellentSounds[event.soundName] == event.pitch) event.cancel()
-        if (!isEnabled() || hiddenTicks <= 7) return
         when (event.soundName) {
-            "entity.evoker_fangs.attack" -> wolf("Howling")?.let(::markActed)
+            "item.trident.riptide_1" -> muteWolfRepellent(event, 1.7936507f)
+            "entity.generic.extinguish_fire" -> muteWolfRepellent(event, 1.5873016f)
+            else -> if (isEnabled() && hiddenTicks > 7) checkPossessedSound(event)
+        }
+    }
+
+    private fun muteWolfRepellent(event: PlaySoundEvent, pitch: Float) {
+        if (config.muteWolfRepellent && event.pitch == pitch) event.cancel()
+    }
+
+    private fun checkPossessedSound(event: PlaySoundEvent) {
+        when (event.soundName) {
+            "entity.evoker_fangs.attack" -> wolf(WolfType.HOWLING)?.let(::markActed)
             "entity.llama.spit" -> {
                 rangerSpits.removeIf { it.passedSince() > 2.seconds }
                 rangerSpits += SimpleTimeMark.now()
-                if (rangerSpits.size >= 3) wolf("Ranger")?.let(::markActed)
+                if (rangerSpits.size >= 3) wolf(WolfType.RANGER)?.let(::markActed)
             }
-            "entity.enderman.teleport" -> wolf("Explosive")?.let {
+            "entity.enderman.teleport" -> wolf(WolfType.EXPLOSIVE)?.let {
                 explosiveTeleported = true
                 markActed(it)
             }
-            "entity.generic.explode" -> wolf("Explosive")?.takeIf {
+            "entity.generic.explode" -> wolf(WolfType.EXPLOSIVE)?.takeIf {
                 !explosiveTeleported && it.baseEntity.getLorenzVec().distance(event.location) < 4
             }?.let(::ruleOut)
         }
     }
 
-    private fun wolf(type: String) = minions.firstOrNull { it.name.contains(type) }
+    private fun wolf(type: WolfType) = minions.firstOrNull { it.name.contains(type.displayName) }
 
     private fun checkMovement() {
         hiddenTicks = if (boss?.baseEntity?.isInvisible == true) hiddenTicks + 1 else 0
@@ -292,7 +309,7 @@ object WolfSlayerFeatures {
     @HandleEvent
     private fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (boss == null || !config.bloodfrenzyDisplay) return
-        val stacks = bloodfrenzyStacks() ?: return
+        val stacks = bloodfrenzy ?: return
         config.bloodfrenzyPosition.renderRenderable(Renderable.text("§cBloodfrenzy: §4$stacks"), posLabel = "Bloodfrenzy")
     }
 }
