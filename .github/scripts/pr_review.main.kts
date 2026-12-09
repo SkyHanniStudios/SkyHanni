@@ -994,8 +994,8 @@ fun runBuildMode(prNumber: String) {
 
     buildComment.staleExisting(prNumber)
 
-    if (log1.isNullOrBlank()) {
-        // A missing artifact is not proof of a green build: a step failing before its upload leaves it missing
+    if (log1.isNullOrBlank() && log2.isNullOrBlank()) {
+        // Missing artifacts are not proof of a green build: a step failing before its upload leaves them missing
         // while the run is red. Only the conclusion tells those two apart.
         val conclusion = System.getenv("WORKFLOW_CONCLUSION")?.takeIf { it.isNotEmpty() }
             ?: error("WORKFLOW_CONCLUSION not set")
