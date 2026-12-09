@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getTooltip
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getTooltipStyle
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.ordinal
@@ -19,6 +19,12 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.ComponentCollector
+import net.minecraft.client.StringSplitter
+import net.minecraft.commands.arguments.StyleArgument.style
+import net.minecraft.network.chat.FormattedText
+import java.text.Format
+import java.util.Optional
 
 @SkyHanniModule
 object TrophyFishMessages {
@@ -97,8 +103,16 @@ object TrophyFishMessages {
         }
 
         if (config.tooltip) {
-            getTooltip(internalName)?.let {
-                edited.toFlatList(it)
+            getTooltipStyle(internalName)?.let {
+                //?if < 26.4 {
+                //edited.toFlatList(it)
+                //? } else {
+                val collector = ComponentCollector()
+                edited.visitWithoutResult( { style, contents ->
+                    collector.append(FormattedText.of(contents, style))
+                    return@visitWithoutResult Optional.empty()
+                }, it)
+                //? }
             }
         }
 

@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniPipCoordinatorRenderer
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.client.DeltaTracker
@@ -37,7 +38,7 @@ object RenderEvents {
         SkyHanniItemRenderCoordinator.invalidateAtlas()
     }
 
-    private fun postGui(context: GuiGraphicsExtractor, tick: DeltaTracker) {
+    private fun postGui(context: GuiGraphicsExtractor) {
         if (MinecraftCompat.hideGui) return
         if (config.hideGuiInDebugMenu && MinecraftCompat.showDebugHud) return
         RenderData.postRenderOverlay(context)

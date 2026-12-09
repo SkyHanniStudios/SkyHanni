@@ -311,7 +311,8 @@ object ReplaceRomanNumerals {
      */
     private fun findTitleNumeral(title: Component, patterns: List<Pattern>): String? {
         var found: String? = null
-        title.visit(
+        //~ if < 26.4 'visitUnbounded(' -> 'visit('
+        title.visitUnbounded(
             { _: Style?, string: String? ->
                 if (found == null) found = findNumeral(string.orEmpty(), patterns)
                 Optional.empty<Component>()
@@ -358,7 +359,8 @@ object ReplaceRomanNumerals {
     private fun Component.replaceNumerals(patterns: List<Pattern>, titleNumeral: String?): Component? {
         val result = Component.empty()
         var changed = false
-        visit(
+        //~ if < 26.4 'visitUnbounded(' -> 'visit('
+        visitUnbounded(
             { style: Style?, string: String? ->
                 val original = string.orEmpty()
                 val new = replaceInText(original, patterns, titleNumeral)

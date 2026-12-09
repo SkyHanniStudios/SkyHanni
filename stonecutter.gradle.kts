@@ -127,6 +127,10 @@ stonecutter parameters {
     }
 
     replacements {
+        string(current.parsed < "26.4") {
+            replace("import com.mojang.blaze3d.pipeline.RenderPipeline", "import com.mojang.renderpearl.api.pipeline.RenderPipeline")
+        }
+
         string(current.parsed < "26.3") {
             replace("import net.minecraft.world.entity.monster.Enderman;", "import net.minecraft.world.entity.monster.EnderMan;")
             replace("import net.minecraft.world.entity.monster.Enderman", "import net.minecraft.world.entity.monster.EnderMan as Enderman")

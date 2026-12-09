@@ -193,7 +193,7 @@ object TrophyFishManager {
         return fillet.getOrDefault(rarity, -1)
     }
 
-    fun getTooltip(internalName: String): Style? {
+    fun getTooltipStyle(internalName: String): Style? {
         val display = TrophyFishApi.hoverInfo(internalName) ?: return null
         return defaultStyleConstructor.setHoverShowText(display)
     }
