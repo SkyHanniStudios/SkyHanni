@@ -55,7 +55,7 @@ object LavaReplacement {
     fun getReplacementModel(state: FluidState, original: FluidModel): FluidModel {
         if (!isActive) return original
         return when (state.type) {
-            //~ if < 26.4 'Fluids.LAVA ->' -> 'Fluids.LAVA, Fluids.FLOWING_LAVA'
+            //~ if < 26.4 'Fluids.LAVA ->' -> 'Fluids.LAVA, Fluids.FLOWING_LAVA ->'
             Fluids.LAVA -> opaqueWaterModel ?: original
             else -> original
         }

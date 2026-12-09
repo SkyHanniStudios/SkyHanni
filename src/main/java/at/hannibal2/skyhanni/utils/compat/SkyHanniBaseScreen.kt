@@ -12,12 +12,12 @@ import net.minecraft.network.chat.Component
 
 @Suppress("UnusedParameter", "TooManyFunctions")
 abstract class SkyHanniBaseScreen(title: Component = Component.empty()) : Screen(title) {
-    override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractRenderState(context, mouseX, mouseY, delta)
-        postDrawScreen(context, mouseX, mouseY, delta)
+    override fun extractRenderState(context: GuiGraphicsExtractor) {
+        super.extractRenderState(context)
+        postDrawScreen(context, context.mouseX(), context.mouseY(), context.partialTicks())
     }
 
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
+    override fun extractBackground(context: GuiGraphicsExtractor) {
         try {
             this.extractMenuBackground(context)
         } catch (e: Exception) {

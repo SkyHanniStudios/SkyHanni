@@ -105,8 +105,8 @@ object TrophyFishMessages {
         if (config.tooltip) {
             getTooltipStyle(internalName)?.let {
                 //?if < 26.4 {
-                //edited.toFlatList(it)
-                //? } else {
+                /*edited.toFlatList(it)
+                *///? } else {
                 val collector = ComponentCollector()
                 edited.visitWithoutResult( { style, contents ->
                     collector.append(FormattedText.of(contents, style))

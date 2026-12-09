@@ -1062,5 +1062,5 @@ object WorldRenderUtils {
     /**
      * Returns true if the camera is underwater.
      */
-    fun isRenderingUnderwater() = Minecraft.getInstance().gameRenderer.mainCamera().fluidInCamera == FogType.WATER
+    fun isRenderingUnderwater() = Minecraft.getInstance().gameRenderer.mainCamera().fogType == FogType.WATER
 }

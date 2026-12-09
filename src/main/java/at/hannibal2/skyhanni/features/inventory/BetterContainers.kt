@@ -24,25 +24,15 @@ import at.hannibal2.skyhanni.utils.compat.container
 import at.hannibal2.skyhanni.utils.compat.getTooltip
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 //? if >= 26.4
-import at.hannibal2.skyhanni.utils.system.LazyVar
+import at.hannibal2.skyhanni.utils.render.texture.SkyHanniImageTexture
 import com.google.gson.JsonObject
 import com.mojang.blaze3d.platform.NativeImage
-//? if >= 26.4 {
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.textures.FilterMode
-//? }
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 //?if < 26.4 {
 //import net.minecraft.client.renderer.texture.DynamicTexture
-//? else {
-import net.minecraft.client.renderer.texture.TextureContents
-import net.minecraft.client.renderer.texture.TextureProvider
-import net.minecraft.client.renderer.texture.TextureResources
 //? }
 import net.minecraft.resources.Identifier
-//? if >= 26.4
-import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.world.Container
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.Slot
@@ -51,8 +41,6 @@ import java.awt.image.BufferedImage
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
-//? if >=26.4
-import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -64,47 +52,7 @@ import kotlin.time.Duration.Companion.milliseconds
 object BetterContainers {
 
     //? if >= 26.4 {
-    private class BetterContainersTextureProvider(
-        @Volatile private var image: BufferedImage? = null,
-    ) : TextureProvider<TextureContents, TextureResources> {
-
-        val hasImage: Boolean get() = image != null
-
-        override fun prepareState(
-            resourceManager: ResourceManager,
-            identifier: Identifier,
-        ): TextureContents {
-            val selfImage = image ?: throw IllegalStateException("selfImage is null")
-            val destination = NativeImage(selfImage.width, selfImage.height, true)
-            (0..selfImage.width).forEach { wi ->
-                (0..selfImage.height).forEach { hi ->
-                    destination.setPixel(wi, hi, selfImage.getRGB(wi, hi))
-                }
-            }
-            return TextureContents(destination, null)
-        }
-
-        override fun missingState(): TextureContents = TextureContents.createMissing()
-
-        override fun createTexture(
-            state: TextureContents,
-            identifier: Identifier,
-        ): TextureResources = TextureResources.from2dImage(
-            identifier::toString,
-            state.image,
-            RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)
-        )
-
-        override fun dumpContents(
-            identifier: Identifier,
-            outputDirectory: Path,
-            texture: TextureResources,
-        ) = texture.dumpContents(identifier, outputDirectory)
-
-        override fun releaseTexture(texture: TextureResources) = texture.close()
-    }
-
-    private var betterContainersProvider by LazyVar { BetterContainersTextureProvider() }
+    private val chestTexture by lazy { SkyHanniImageTexture(customDynamicChest) }
     //? }
 
     private val patternGroup = RepoPattern.group("inventory.bettercontainers")
@@ -312,10 +260,9 @@ object BetterContainers {
         val backed = DynamicTexture(::toString, native)
         Minecraft.getInstance().textureManager.register(customDynamicChest, backed)
         gpuNative = native
-        gpuTex = backed*/
-        //? } else {
-        betterContainersProvider = BetterContainersTextureProvider(bImg)
-        Minecraft.getInstance().textureManager.registerProvider(customDynamicChest, betterContainersProvider)
+        gpuTex = backed
+        *///? } else {
+        chestTexture.update(bImg)
         //? }
     }
 
@@ -328,10 +275,9 @@ object BetterContainers {
                 native.setPixel(x, y, bImg.getRGB(x, y))
             }
         }
-        backed.upload()*/
-        //? } else {
-        betterContainersProvider = BetterContainersTextureProvider(bImg)
-        Minecraft.getInstance().textureManager.registerProvider(customDynamicChest, betterContainersProvider)
+        backed.upload()
+        *///? } else {
+        chestTexture.update(bImg)
         //? }
     }
 
@@ -472,10 +418,9 @@ object BetterContainers {
             /*when (gpuTex) {
                 null -> uploadDynamicTexture(bufferedImageNew)
                 else -> updateDynamicTexture(bufferedImageNew)
-            }*/
-            //? } else {
-            if (betterContainersProvider.hasImage) updateDynamicTexture(bufferedImageNew)
-            else uploadDynamicTexture(bufferedImageNew)
+            }
+            *///? } else {
+            uploadDynamicTexture(bufferedImageNew)
             //? }
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(

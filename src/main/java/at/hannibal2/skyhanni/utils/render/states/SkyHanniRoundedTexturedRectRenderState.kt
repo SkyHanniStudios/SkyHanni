@@ -26,8 +26,10 @@ class SkyHanniRoundedTexturedRectRenderState(
 
     override fun textureSetup(): TextureSetup {
         val fetchTexture = Minecraft.getInstance().textureManager.getTexture(texture)
-        val view = fetchTexture.textureView
-        return TextureSetup.singleTexture(view, fetchTexture.sampler)
+        //~ if < 26.4 'textureView()' -> 'textureView'
+        val view = fetchTexture.textureView()
+        //~ if < 26.4 'sampler()' -> 'sampler'
+        return TextureSetup.singleTexture(view, fetchTexture.sampler())
     }
 
     override fun writeVertex(vertex: VertexConsumer, u: Float, v: Float) {

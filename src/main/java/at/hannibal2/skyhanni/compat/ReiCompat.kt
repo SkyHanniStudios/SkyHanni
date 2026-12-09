@@ -1,9 +1,15 @@
 package at.hannibal2.skyhanni.compat
 
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import at.hannibal2.skyhanni.utils.compat.MouseCompat
+import net.minecraft.client.gui.components.events.ContainerEventHandler
+import net.minecraft.client.gui.components.events.GuiEventListener
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import org.apache.logging.log4j.core.config.plugins.util.PluginManager
 
 //? if rei_compat {
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+/*import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import me.shedaniel.math.Point
@@ -15,39 +21,39 @@ import me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes
 import me.shedaniel.rei.api.common.plugins.PluginManager
 import net.minecraft.client.gui.components.events.ContainerEventHandler
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen*/
 //?}
 
 object ReiCompat {
     @JvmStatic
     fun searchHasFocus(): Boolean {
         //? if rei_compat {
-        if (!isReiReady()) return false
+        /*if (!isReiReady()) return false
         if (MinecraftCompat.screen == null) return false
         return try {
             (REIRuntime.getInstance().searchTextField as? GuiEventListener)?.isFocused == true
         } catch (e: Throwable) {
             false
-        }
+        }*/
         //?} else
-        //return false
+        return false
     }
 
     fun getHoveredStackFromRei(): SafeItemStack? {
         //? if rei_compat {
-        if (!isReiReady()) return null
+        /*if (!isReiReady()) return null
         return try {
             getItemStackFromItemList() ?: (MinecraftCompat.screen as? AbstractContainerScreen<*>)
                 ?.let(::getItemStackFromRecipe)
         } catch (e: Throwable) {
             null
-        }
+        }*/
         //?} else
-        //return null
+        return null
     }
 
     //? if rei_compat {
-    private val isReiLoaded by lazy { PlatformUtils.isModInstalled("roughlyenoughitems") }
+    /*private val isReiLoaded by lazy { PlatformUtils.isModInstalled("roughlyenoughitems") }
 
     private fun isReiReady(): Boolean {
         if (!isReiLoaded) return false
@@ -75,6 +81,6 @@ object ReiCompat {
         }
     }
 
-    private fun currentMousePoint(): Point = Point(MouseCompat.getX(), MouseCompat.getY())
+    private fun currentMousePoint(): Point = Point(MouseCompat.getX(), MouseCompat.getY())*/
     //?}
 }

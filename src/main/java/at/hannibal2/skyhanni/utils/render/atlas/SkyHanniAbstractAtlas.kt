@@ -4,23 +4,47 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
-import com.mojang.blaze3d.platform.TextureUtil
+//? if >= 26.4
+import at.hannibal2.skyhanni.utils.render.texture.SkyHanniTextureProvider
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.GpuFormat
+//? if >= 26.4
+import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTexture
+//? if >= 26.4
+import net.minecraft.client.renderer.texture.TextureResources
+import net.minecraft.resources.Identifier
+//? if < 26.4 {
+/*import com.mojang.blaze3d.platform.TextureUtil
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.Dumpable
-import net.minecraft.resources.Identifier
-import java.nio.file.Path
+import java.nio.file.Path*/
+//? }
 
-
-abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : SkyHanniAbstractItemTexture(), Dumpable {
+//~ if < 26.4 'SkyHanniAbstractItemTexture() {' -> 'SkyHanniAbstractItemTexture(), Dumpable {'
+abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : SkyHanniAbstractItemTexture() {
     protected abstract val identifier: Identifier
+
+    //? if >= 26.4 {
+    private val provider by lazy {
+        object : SkyHanniTextureProvider(identifier) {
+            override fun create(): TextureResources {
+                ensureAllocated()
+                val color = texture ?: ErrorManager.skyHanniError("Atlas $identifier has no color texture")
+                val view = textureView ?: ErrorManager.skyHanniError("Atlas $identifier has no color texture view")
+                return TextureResources(color, view, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST))
+            }
+
+            override fun release(handle: TextureResources) = Unit
+        }
+    }
+    //? }
 
     init {
         DelayedRun.runNextTick {
             ChatUtils.debug("Registering SkyHanniAbstractAtlas $identifier")
-            Minecraft.getInstance().textureManager.register(identifier, this)
+            //~ if < 26.4 'provider.register()' -> 'Minecraft.getInstance().textureManager.register(identifier, this)'
+            provider.register()
         }
     }
 
@@ -69,6 +93,8 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
     fun invalidate() {
         entries.clear()
         close()
+        //? if >= 26.4
+        provider.register()
     }
 
     override fun close() {
@@ -76,7 +102,8 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
         packer = null
     }
 
-    override fun dumpContents(id: Identifier, path: Path) {
+    //? if < 26.4 {
+    /*override fun dumpContents(id: Identifier, path: Path) {
         ChatUtils.debug("dumping $id to $path")
         val texture = this.texture ?: return ChatUtils.debug("no texture")
         try {
@@ -90,4 +117,5 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
             )
         }
     }
+    *///? }
 }

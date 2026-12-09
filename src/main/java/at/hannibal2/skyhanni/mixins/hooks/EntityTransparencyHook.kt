@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.resources.model.geometry.BakedQuad
 //? if 26.3
-import net.minecraft.client.resources.model.geometry.ItemQuads
+//import net.minecraft.client.resources.model.geometry.ItemQuads
 import net.minecraft.util.ARGB
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity

@@ -43,7 +43,7 @@ import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import java.awt.Color
@@ -589,12 +589,12 @@ interface Renderable {
                 } else {
                     if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                         DrawContextUtils.drawContext.blitSprite(
-                            RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_background"),
+                            GuiPipeline.TEXTURED, createResourceLocation("hud/experience_bar_background"),
                             mouseOffsetX, mouseOffsetY, width, height,
                         )
                     } else {
                         DrawContextUtils.drawContext.blit(
-                            RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
+                            GuiPipeline.TEXTURED, createResourceLocation(texture.path),
                             mouseOffsetX, mouseOffsetY, 0f, 0f, width, height, 182, 5, 256, 256, -1,
                         )
                     }
@@ -614,12 +614,12 @@ interface Renderable {
                     } else {
                         if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                             DrawContextUtils.drawContext.blitSprite(
-                                RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_progress"),
+                                GuiPipeline.TEXTURED, createResourceLocation("hud/experience_bar_progress"),
                                 width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
                             )
                         } else {
                             DrawContextUtils.drawContext.blit(
-                                RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
+                                GuiPipeline.TEXTURED, createResourceLocation(texture.path),
                                 mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
                             )
                         }

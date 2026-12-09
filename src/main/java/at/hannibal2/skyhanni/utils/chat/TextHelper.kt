@@ -303,7 +303,7 @@ object TextHelper {
         }
     }
 
-    private fun <T : Any> Component.visitNonEmpty(visitor: (Style, String) -> Optional<T>): Optional<T> = this.visit(
+    private fun <T : Any> Component.visitNonEmpty(visitor: (Style, String) -> Optional<T>): Optional<T> = this.visitUnbounded(
         { style, string ->
             if (string.isEmpty()) Optional.empty()
             else visitor(style, string)

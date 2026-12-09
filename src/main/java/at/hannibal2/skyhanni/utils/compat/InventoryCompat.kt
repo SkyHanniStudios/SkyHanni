@@ -32,14 +32,14 @@ object InventoryCompat {
      */
     fun stackUnderCursor(): SafeItemStack? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        val stack = screen.hoveredSlot?.item
+        val stack = screen.hoveredSlot?.slot()?.item
         if (stack != null) return stack
         return ReiCompat.getHoveredStackFromRei()
     }
 
     fun slotUnderCursor(): Slot? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        return screen.hoveredSlot
+        return screen.hoveredSlot?.slot()
     }
 
     /**
@@ -58,8 +58,7 @@ object InventoryCompat {
         if (slot < 0) return
         val gui = MinecraftCompat.screen
         if (gui is AbstractContainerScreen<*>) {
-            val slotObj = gui.menu.getSlot(slot)
-            gui.slotClicked(slotObj, slot, mouseButton, mode)
+            gui.slotClicked(null, slot, mouseButton, mode)
         }
     }
 

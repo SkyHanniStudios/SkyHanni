@@ -72,11 +72,11 @@ object MouseCompat {
     fun getScrollEventId(): Long = scrollEventId
 
     fun getX(): Int {
-        return mouse.xpos().toInt()
+        return mouse.xpos.toInt()
     }
 
     fun getY(): Int {
-        return mouse.ypos().toInt()
+        return mouse.ypos.toInt()
     }
 
     fun getEventButtonState(): Boolean = buttonStates.any { it }

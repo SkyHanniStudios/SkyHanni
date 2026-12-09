@@ -130,8 +130,8 @@ object SkyHanniDebugsAndTests {
     //? if < 26.4 {
     /*init {
         registerDebugScreens()
-    }*/
-    //? } else {
+    }
+    *///? } else {
     @JvmStatic
     fun registerDebugScreensFromHook(registry: WritableRegistry<DebugScreenEntry>) = registerDebugScreens(registry)
     //? }
