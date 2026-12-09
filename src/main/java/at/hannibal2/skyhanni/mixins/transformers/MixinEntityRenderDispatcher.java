@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderDispatcher.class)
 public abstract class MixinEntityRenderDispatcher<E extends Entity, S extends EntityRenderState> {
-
     @Inject(method = "submit", at = @At(value = "HEAD"))
     public void onRenderPre(EntityRenderState renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
         EntityRenderDispatcherHookKt.setEntityRenderState(renderState);
