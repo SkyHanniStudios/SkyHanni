@@ -37,6 +37,7 @@ public abstract class MixinHud {
     }
 
     @Inject(
+        //~ if < 26.4 'extractRenderState' -> 'extractTabList'
         method = "extractRenderState",
         at = @At(
             value = "INVOKE",
