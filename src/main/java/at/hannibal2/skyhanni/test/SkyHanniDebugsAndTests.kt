@@ -84,7 +84,6 @@ import net.minecraft.core.RegistrationInfo
 import net.minecraft.core.WritableRegistry
 //? }
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.resources.Identifier
 //? if >= 26.4 {
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.packs.repository.KnownPack
@@ -375,7 +374,7 @@ object SkyHanniDebugsAndTests {
         condition: () -> Boolean = { true },
         lineBuilder: MutableList<String>.() -> Unit,
     ) {
-        val id = Identifier.fromNamespaceAndPath("skyhanni", name)
+        val id = SkyHanniMod.id(name)
         //? if >= 26.4
         val key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id)
         registry.register(
@@ -393,7 +392,7 @@ object SkyHanniDebugsAndTests {
                     val group = DebugGroup.Builder.titled(id.path).build()
                     displayer.addToGroup(group, buildList(lineBuilder))
                     //?} else
-                    // displayer.addToGroup(buildList(lineBuilder))
+                    // displayer.addToGroup(id, buildList(lineBuilder))
                 }
 
                 override fun isAllowed(reducedDebugInfo: Boolean) = true
