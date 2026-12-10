@@ -20,8 +20,7 @@ class SkyHanniRadialGradientCircleRenderState(
 ) : AbstractSkyHanniRoundedShapeRenderState(x, y, width, height, params, scissor) {
 
     override val padding = 5
-    //~ if < 26.4 '.guiPipeline' -> '()'
-    override fun pipeline() = SkyHanniRenderPipeline.RADIAL_GRADIENT_CIRCLE_DEFERRED.guiPipeline
+    override fun skyhanniRenderPipeline() = SkyHanniRenderPipeline.RADIAL_GRADIENT_CIRCLE_DEFERRED
 
     override fun shapeParams() =
         roundedParams(smoothness) + floatArrayOf(angle, progress, phaseOffset, if (reverse) 1f else 0f) + startColor + endColor

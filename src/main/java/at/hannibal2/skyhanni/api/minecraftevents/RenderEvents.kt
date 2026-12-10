@@ -10,12 +10,9 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniPipCoordinatorRenderer
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
-import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.resources.Identifier
 
 @SkyHanniModule
 object RenderEvents {
@@ -24,8 +21,11 @@ object RenderEvents {
     init {
         HudElementRegistry.attachElementBefore(
             VanillaHudElements.SLEEP,
-            Identifier.fromNamespaceAndPath("skyhanni", "gui_render_layer"),
+            SkyHanniMod.id("gui_render_layer"),
+            //? if >= 26.4
             RenderEvents::postGui
+            //? else
+            // { context, _ -> postGui(context) }
         )
 
         PictureInPictureRendererRegistry.register { _ ->
@@ -34,7 +34,7 @@ object RenderEvents {
     }
 
     @HandleEvent
-    fun onResourcePackReload() {
+    private fun onResourcePackReload() {
         SkyHanniItemRenderCoordinator.invalidateAtlas()
     }
 
