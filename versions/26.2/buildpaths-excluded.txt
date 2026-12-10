@@ -4,3 +4,4 @@ at/hannibal2/skyhanni/mixins/transformers/MixinSlotWidget.java
 at/hannibal2/skyhanni/mixins/transformers/MixinEntityPortraitWidget.java
 at/hannibal2/skyhanni/mixins/transformers/MixinAbstractContainerScreenWidgets.java
 at/hannibal2/skyhanni/mixins/transformers/MixinSlotWidgetTooltipProvider.java
+at/hannibal2/skyhanni.mixins/transformers/MixinDebugScreenEntries.java
