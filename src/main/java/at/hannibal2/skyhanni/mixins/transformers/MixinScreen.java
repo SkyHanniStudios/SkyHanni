@@ -16,11 +16,14 @@ public abstract class MixinScreen {
         method = "extractRenderStateWithTooltipAndSubtitles",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"
+            //~ if < 26.4 'GuiGraphicsExtractor;)V' -> 'GuiGraphicsExtractor;IIF)V'
+            target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
         )
     )
-    private void wrapExtractBackground(Screen instance, GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, Operation<Void> original) {
-        original.call(instance, context, mouseX, mouseY, deltaTicks);
+    //~ if < 26.4 'GuiGraphicsExtractor context, Operation<Void> original' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, Operation<Void> original'
+    private void wrapExtractBackground(Screen instance, GuiGraphicsExtractor context, Operation<Void> original) {
+        //~ if < 26.4 '(instance, context)' -> '(instance, context, mouseX, mouseY, deltaTicks)'
+        original.call(instance, context);
         new ScreenDrawnEvent(context, MinecraftCompat.getScreen()).post();
     }
 }
