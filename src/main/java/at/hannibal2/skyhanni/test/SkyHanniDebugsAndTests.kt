@@ -112,8 +112,8 @@ object SkyHanniDebugsAndTests {
     var displayLine: String? = null
     private var displayList = emptyList<Renderable>()
 
+    //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry(' {
     //~ if < 26.4 '(registry: WritableRegistry<DebugScreenEntry>)' -> '()'
-    //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
     private fun registerDebugScreens(registry: WritableRegistry<DebugScreenEntry>) {
         registerDebugScreenEntry(registry, "current_area", SkyBlockUtils::inSkyBlock) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
@@ -133,6 +133,7 @@ object SkyHanniDebugsAndTests {
             add("[SkyHanni Test] $displayLine")
         }
     }
+    //~}
 
     //? if < 26.4 {
     /*init {
