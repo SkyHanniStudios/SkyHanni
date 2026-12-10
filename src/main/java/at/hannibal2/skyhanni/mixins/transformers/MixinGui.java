@@ -27,7 +27,14 @@ public abstract class MixinGui {
         return graphics;
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
+    @Inject(
+        method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+        at = @At(
+            value = "INVOKE",
+            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)'
+            target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
+        )
+    )
     private void onRenderStartPhase(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci) {
         if (MinecraftCompat.getLocalPlayerExists()) new RenderingTickEvent(skyhanni$guiGraphics, true).post();
     }
@@ -37,7 +44,15 @@ public abstract class MixinGui {
         if (MinecraftCompat.getLocalPlayerExists()) new RenderingTickEvent(skyhanni$guiGraphics, false).post();
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", shift = At.Shift.AFTER))
+    @Inject(
+        method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+        at = @At(
+            value = "INVOKE",
+            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)'
+            target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            shift = At.Shift.AFTER
+        )
+    )
     private void onRenderTail(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci) {
         GuiEditManager.renderLast(skyhanni$guiGraphics);
     }
