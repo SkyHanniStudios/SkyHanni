@@ -191,9 +191,8 @@ dependencies {
     "productionRuntimeMods"(libs.devauth)
 
     val moulconfigMcVersion = target.minecraftVersion.moulconfigMinecraftVersionOverride ?: target.minecraftVersion.versionName
-    val moulConfigVersion = if (target == ProjectTarget.MODERN_26400) "9999.9999.9999" else libs.versions.moulconfig.get()
+    val moulConfigVersion = libs.versions.moulconfig.get()
 
-    //~ if 26.4 '${libs.versions.moulconfig.get()}' -> '9999.9999.9999'
     shadowImpl("org.notenoughupdates.moulconfig:modern-$moulconfigMcVersion:$moulConfigVersion") {
         exclude("org.jetbrains.kotlin")
         exclude("org.jetbrains.kotlinx")
