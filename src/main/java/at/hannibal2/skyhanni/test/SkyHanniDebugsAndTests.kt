@@ -69,8 +69,8 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
-//? if >= 26.4 {
 import com.mojang.blaze3d.platform.InputConstants;
+//? if >= 26.4 {
 import com.mojang.serialization.Lifecycle
 import net.minecraft.client.core.registries.ClientRegistries
 import net.minecraft.client.gui.components.debug.DebugGroup
@@ -389,9 +389,11 @@ object SkyHanniDebugsAndTests {
                     serverChunk: LevelChunk?,
                 ) {
                     if (level == null || !condition()) return
-                    //? if >= 26.4
+                    //? if >= 26.4 {
                     val group = DebugGroup.Builder.titled(id.path).build()
                     displayer.addToGroup(group, buildList(lineBuilder))
+                    //?} else
+                    // displayer.addToGroup(buildList(lineBuilder))
                 }
 
                 override fun isAllowed(reducedDebugInfo: Boolean) = true
