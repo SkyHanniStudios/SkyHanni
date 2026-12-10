@@ -15,7 +15,8 @@ enum class MinecraftVersion(
 ) {
     MC26200("26.2", 25),
     MC26300("26.3", 25),
-    MC26400("26.4", 25),
+    // TODO: 26.4 moulconfig doesn't exist yet
+    MC26400("26.4", 25, moulconfigMinecraftVersionOverride = "26.3"),
     ;
 
     val javaLanguageVersion = JavaLanguageVersion.of(javaVersion)
