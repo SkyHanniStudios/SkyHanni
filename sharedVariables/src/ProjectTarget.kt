@@ -52,6 +52,7 @@ enum class ProjectTarget(
         hypixelModApiFabricVersion = "maven.modrinth:hypixel-mod-api:1.0.3+build.1+mc26.1",
         modMenuVersion = "22.0.0-rc.1",
         // TODO No 26.4 versions yet
+        // TODO: re-add to 26.4 specific fabric.mod.json
         renderChestVersion = null,
         reiVersion = null,
         modrinthInfo = ModrinthInfo.FABRIC_26_3,

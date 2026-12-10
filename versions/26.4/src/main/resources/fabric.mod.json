@@ -52,8 +52,7 @@
         "fabric-language-kotlin": ">=${fablangkotlin}",
         "fabricloader": ">=${fabloader}",
         "hypixel-mod-api": ">=${hypixelmodapi}",
-        "minecraft": "${minecraft}",
-        "render-chest": ">=${renderchest}"
+        "minecraft": "${minecraft}"
     },
     "breaks": {
         "clientspoofer": "*",
