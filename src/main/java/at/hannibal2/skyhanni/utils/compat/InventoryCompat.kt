@@ -60,6 +60,7 @@ object InventoryCompat {
         if (slot < 0) return
         val gui = MinecraftCompat.screen
         if (gui is AbstractContainerScreen<*>) {
+            //~ if < 26.4 'null' -> 'gui.menu.getSlot(slot)'
             gui.slotClicked(null, slot, mouseButton, mode)
         }
     }

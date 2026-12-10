@@ -81,6 +81,7 @@ internal class SkyHanniItemAtlasRenderer(
         val v1 = v + (-slotF) / size
         guiRenderState.addBlitToCurrentLayer(
             BlitRenderState(
+                //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
                 GuiPipeline.TEXTURED,
                 TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                 shState.pose(),

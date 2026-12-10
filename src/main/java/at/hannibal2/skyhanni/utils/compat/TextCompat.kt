@@ -320,7 +320,7 @@ fun HoverEvent.value(): Component = when (action()) {
 
 fun Component.changeColor(color: LorenzColor): Component {
     val component = Component.empty()
-
+    //~ if < 26.4 'visitUnbounded(' -> 'visit('
     this.visitUnbounded(
         { style: Style?, string: String? ->
             component.append(Component.literal(string.orEmpty()).withStyle((style ?: Style.EMPTY).withColor(color.toChatFormatting())))
@@ -430,7 +430,7 @@ private fun replace(
 ): MutableComponent? {
     val newComp = Component.empty()
     var hasEdited = false
-
+    //~ if < 26.4 'visitUnbounded(' -> 'visit('
     component.visitUnbounded(
         { style: Style?, string: String? ->
             var edit = string
@@ -465,6 +465,7 @@ fun Component.replace(
     val newComp = Component.empty()
     val hasEdited = AtomicBoolean(false)
 
+    //~ if < 26.4 'visitUnbounded(' -> 'visit('
     this.visitUnbounded(
         { currentStyle: Style?, string: String? ->
             val safeCurrentStyle = currentStyle ?: Style.EMPTY

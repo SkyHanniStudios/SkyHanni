@@ -589,11 +589,13 @@ interface Renderable {
                 } else {
                     if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                         DrawContextUtils.drawContext.blitSprite(
-                            GuiPipeline.TEXTURED, createResourceLocation("hud/experience_bar_background"),
+                            //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
+                            GuiPipeline.TEXTURED,createResourceLocation("hud/experience_bar_background"),
                             mouseOffsetX, mouseOffsetY, width, height,
                         )
                     } else {
                         DrawContextUtils.drawContext.blit(
+                            //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
                             GuiPipeline.TEXTURED, createResourceLocation(texture.path),
                             mouseOffsetX, mouseOffsetY, 0f, 0f, width, height, 182, 5, 256, 256, -1,
                         )
@@ -614,11 +616,13 @@ interface Renderable {
                     } else {
                         if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                             DrawContextUtils.drawContext.blitSprite(
+                                //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
                                 GuiPipeline.TEXTURED, createResourceLocation("hud/experience_bar_progress"),
                                 width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
                             )
                         } else {
                             DrawContextUtils.drawContext.blit(
+                                //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
                                 GuiPipeline.TEXTURED, createResourceLocation(texture.path),
                                 mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
                             )

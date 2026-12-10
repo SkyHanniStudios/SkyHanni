@@ -130,30 +130,8 @@ stonecutter parameters {
         string(current.parsed < "26.4") {
             replace("import com.mojang.blaze3d.pipeline.RenderPipeline", "import com.mojang.renderpearl.api.pipeline.RenderPipeline")
             replace("import com.mojang.blaze3d.vertex.VertexFormat", "import com.mojang.renderpearl.api.vertex.VertexFormat")
-            replace("mainCamera().fogType", "mainCamera().fluidInCamera")
-            replace(".visitUnbounded(", ".visit(")
             replace("import net.minecraft.client.renderer.pipeline.RenderPipelines", "import net.minecraft.client.renderer.RenderPipelines")
             replace("import net.minecraft.client.gui.GuiPipeline", "import net.minecraft.client.renderer.RenderPipelines")
-            replace("GuiPipeline.TEXTURED", "RenderPipelines.GUI_TEXTURED")
-            replace("RenderSetup.builder(this::forStage)", "RenderSetup.builder(invoke())")
-            replace("RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT::forStage)", "RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT())")
-            replace("mouse.xpos.toInt()", "mouse.xpos().toInt()")
-            replace("mouse.ypos.toInt()", "mouse.ypos().toInt()")
-            replace("gui.slotClicked(null, slot,", "gui.slotClicked(gui.menu.getSlot(slot), slot,")
-            replace("TooltipDisplay(tooltipDisplay.splitLines, true,", "TooltipDisplay(true,")
-            replace(
-                "override fun extractRenderState(context: GuiGraphicsExtractor) {",
-                "override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {",
-            )
-            replace("super.extractRenderState(context)", "super.extractRenderState(context, mouseX, mouseY, delta)")
-            replace(
-                "postDrawScreen(context, context.mouseX(), context.mouseY(), context.partialTicks())",
-                "postDrawScreen(context, mouseX, mouseY, delta)",
-            )
-            replace(
-                "override fun extractBackground(context: GuiGraphicsExtractor) {",
-                "override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {",
-            )
         }
 
         string(current.parsed < "26.3") {

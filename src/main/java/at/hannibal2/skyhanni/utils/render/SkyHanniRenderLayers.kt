@@ -26,6 +26,7 @@ object SkyHanniRenderLayers {
     private val CHROMA_TEXTURED: java.util.function.Function<Identifier, RenderType> = Util.memoize { texture ->
         RenderType.create(
             "skyhanni_text_chroma",
+            //~ if < 26.4 '::forStage)' -> '())'
             RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT::forStage)
                 .withTexture("Sampler0", texture)
                 .createRenderSetup(),
@@ -43,6 +44,7 @@ object SkyHanniRenderLayers {
     private inline fun SkyHanniRenderPipeline.createRenderType(
         crossinline configure: RenderSetup.RenderSetupBuilder.() -> Unit = {},
     ): RenderType {
+        //~ if < 26.4 'this::forStage' -> 'invoke()'
         val setup = RenderSetup.builder(this::forStage).apply {
             //? if 26.3
             //oitPipelines()?.let(::setOitPipelines)

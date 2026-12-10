@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.ItemRenderableConfig
 import com.mojang.blaze3d.platform.Lighting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
+//~ if < 26.4 'gui.GuiPipeline' -> 'renderer.RenderPipelines'
 import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
@@ -174,6 +175,7 @@ object GuiRenderUtils {
     }
 
     //~ if < 26.4 '.guiPipeline' -> '()'
+    //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
     fun texturedPipeline(alpha: Float) = if (alpha < 1f) SkyHanniRenderPipeline.GUI_TEXTURED_TRANSLUCENT.guiPipeline
     else GuiPipeline.TEXTURED
 

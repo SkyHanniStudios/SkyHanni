@@ -65,11 +65,21 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At(value = "TAIL"), cancellable = true)
-    private void renderTail(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        skyhanni$hook.onDrawScreenAfter(context, mouseX, mouseY, ci);
+    //~ if < 26.4 'graphics,' -> 'context, int mouseX, int mouseY, float deltaTicks'
+    private void renderTail(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        //~ if < 26.4 'graphics, graphics.mouseX(), graphics.mouseY(),' -> 'context, mouseX, mouseY'
+        skyhanni$hook.onDrawScreenAfter(graphics, graphics.mouseX(), graphics.mouseY(), ci);
     }
 
-    @Inject(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER))
+    @Inject(
+        method = "extractContents",
+        at = @At(
+            value = "INVOKE",
+            //~ if < 26.4 'GuiGraphicsExtractor;)V' -> 'GuiGraphicsExtractor;IIF)V'
+            target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            shift = At.Shift.AFTER
+        )
+    )
     private void renderBackgroundTexture(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         if (MinecraftCompat.getLocalWorldExists() && MinecraftCompat.getLocalPlayerExists()) {
             new DrawBackgroundEvent(context).post();
@@ -80,6 +90,7 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         method = "extractTooltip",
         at = @At(
             value = "INVOKE",
+            //~ if 26.2 'Z)' -> ')'
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"
         ),
         index = 1
