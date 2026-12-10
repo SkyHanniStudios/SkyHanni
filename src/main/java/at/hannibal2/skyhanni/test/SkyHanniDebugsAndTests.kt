@@ -69,20 +69,26 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+//? if >= 26.4 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Lifecycle
 import net.minecraft.client.core.registries.ClientRegistries
 import net.minecraft.client.gui.components.debug.DebugGroup
+//? }
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
 //? if < 26.4
 //import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
+//? if >= 26.4 {
 import net.minecraft.core.RegistrationInfo
 import net.minecraft.core.WritableRegistry
+//? }
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.Identifier
+//? if >= 26.4 {
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.packs.repository.KnownPack
+//? }
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
@@ -92,6 +98,7 @@ import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.Mixin
 import java.util.Locale
+//? if >= 26.4
 import java.util.Optional
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
