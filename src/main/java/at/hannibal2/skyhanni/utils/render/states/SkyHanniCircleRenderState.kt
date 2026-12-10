@@ -18,8 +18,7 @@ class SkyHanniCircleRenderState(
 ) : AbstractSkyHanniRoundedShapeRenderState(x, y, width, height, params, scissor) {
 
     override val padding = 5
-    //~ if < 26.4 '.guiPipeline' -> '()'
-    override fun pipeline() = SkyHanniRenderPipeline.CIRCLE_DEFERRED.guiPipeline
+    override fun skyhanniRenderPipeline() = SkyHanniRenderPipeline.CIRCLE_DEFERRED
 
     override fun shapeParams() = roundedParams(smoothness, angle1, angle2)
 
