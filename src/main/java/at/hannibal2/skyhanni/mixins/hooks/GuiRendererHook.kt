@@ -66,9 +66,9 @@ object GuiRendererHook {
         )
     }
 
-    fun replacePipeline(state: GuiElementRenderState, original: Operation<RenderPipeline>): RenderPipeline {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get() || state !is GlyphRenderState) return original.call(state)
-        val glyphColor = (state.renderable as? GlyphInstance)?.style?.color ?: return original.call(state)
-        return if (glyphColor.name == "chroma") SkyHanniRenderPipeline.CHROMA_TEXT() else original.call(state)
+    fun replacePipeline(state: GuiElementRenderState, receiver: Any, original: Operation<RenderPipeline>): RenderPipeline {
+        if (!SkyHanniMod.feature.gui.chroma.enabled.get() || state !is GlyphRenderState) return original.call(receiver)
+        val glyphColor = (state.renderable as? GlyphInstance)?.style?.color ?: return original.call(receiver)
+        return if (glyphColor.name == "chroma") SkyHanniRenderPipeline.CHROMA_TEXT() else original.call(receiver)
     }
 }
