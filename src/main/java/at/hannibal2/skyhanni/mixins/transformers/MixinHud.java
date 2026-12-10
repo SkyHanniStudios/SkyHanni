@@ -115,7 +115,7 @@ public abstract class MixinHud {
         method = "extractChat",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.4 'IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z' -> 'ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z'
+            //~ if < 26.4 'ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z' -> 'IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z'
             target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"
         ),
         //~ if < 26.4 '= 3' -> '= 5'
