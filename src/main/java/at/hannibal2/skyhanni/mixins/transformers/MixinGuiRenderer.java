@@ -23,10 +23,18 @@ public abstract class MixinGuiRenderer {
 
     @WrapOperation(
         method = "addElementToMesh",
-        //~ if < 26.4 'gui/GuiPipeline;pipeline()Lcom/mojang/blaze3d/' -> 'renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/'
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiPipeline;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;")
+        at = @At(
+            value = "INVOKE",
+            //? if >= 26.4 {
+            target = "Lnet/minecraft/client/gui/GuiPipeline;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"
+            //? } elif 26.3 {
+            /*target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"*/
+            //? } else {
+            /*target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"*/
+            //? }
+        )
     )
-        //~ if < 26.4 'GuiPipeline pipeline, Operation<RenderPipeline> original, @Local(argsOnly = true) GuiElementRenderState state' -> 'GuiElementRenderState state, Operation<RenderPipeline> original'
+    //~ if < 26.4 'GuiPipeline pipeline, Operation<RenderPipeline> original, @Local(argsOnly = true) GuiElementRenderState state' -> 'GuiElementRenderState state, Operation<RenderPipeline> original'
     private RenderPipeline replacePipeline(GuiPipeline pipeline, Operation<RenderPipeline> original, @Local(argsOnly = true) GuiElementRenderState state) {
         //~ if < 26.4 'state, pipeline,' -> 'state, state,'
         return GuiRendererHook.INSTANCE.replacePipeline(state, pipeline, original);
