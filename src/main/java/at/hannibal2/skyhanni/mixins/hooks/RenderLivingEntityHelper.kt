@@ -31,7 +31,7 @@ object RenderLivingEntityHelper {
 
     private var currentGlowEvent: RenderEntityOutlineEvent? = null
 
-    //? if render_chest
+    //? if render_chest{
     /*init {
         CustomGlowCallback.EVENT.register { entity, _ ->
             // Minecraft already renders all glow as opaque, and non-opaque values are reserved by Render Chest.
