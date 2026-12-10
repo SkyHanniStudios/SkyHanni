@@ -1,5 +1,7 @@
 package at.hannibal2.skyhanni.utils.renderables
 
+//? if >= 26.4
+import at.hannibal2.skyhanni.mixins.hooks.EntityPortraitWidgetHook
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.utils.FakePlayer
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
@@ -71,6 +73,8 @@ private fun drawEntityWithoutScissor(
     //? if < 26.4 {
     /*InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size, scale, mouseX, mouseY, entity)*/
     //? } else {
-    EntityPortraitWidget.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size.toFloat(), scale, entity)
+    EntityPortraitWidgetHook.withMouse(mouseX, mouseY) {
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size.toFloat(), scale, entity)
+    }
     //? }
 }

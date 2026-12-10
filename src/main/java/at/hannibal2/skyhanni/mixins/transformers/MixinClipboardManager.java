@@ -17,5 +17,5 @@ public class MixinClipboardManager {
     private boolean skyhanni$fixLargeClipboardText(CharSequence text, Operation<Boolean> original) {
         return ClipboardUtils.INSTANCE.fixLargeClipboardText(text, original);
     }
-}
-*///?}
+}*/
+//?}

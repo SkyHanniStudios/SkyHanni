@@ -65,9 +65,9 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At(value = "TAIL"), cancellable = true)
-    //~ if < 26.4 'graphics,' -> 'context, int mouseX, int mouseY, float deltaTicks'
+    //~ if < 26.4 'graphics,' -> 'context, int mouseX, int mouseY, float deltaTicks,'
     private void renderTail(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        //~ if < 26.4 'graphics, graphics.mouseX(), graphics.mouseY(),' -> 'context, mouseX, mouseY'
+        //~ if < 26.4 'graphics, graphics.mouseX(), graphics.mouseY(),' -> 'context, mouseX, mouseY,'
         skyhanni$hook.onDrawScreenAfter(graphics, graphics.mouseX(), graphics.mouseY(), ci);
     }
 

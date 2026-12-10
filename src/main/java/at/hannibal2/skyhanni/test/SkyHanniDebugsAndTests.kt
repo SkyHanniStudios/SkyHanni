@@ -69,7 +69,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
-import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.InputConstants
 //? if >= 26.4 {
 import com.mojang.serialization.Lifecycle
 import net.minecraft.client.core.registries.ClientRegistries
@@ -111,9 +111,9 @@ object SkyHanniDebugsAndTests {
     var displayLine: String? = null
     private var displayList = emptyList<Renderable>()
 
-    //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry(' {
     //~ if < 26.4 '(registry: WritableRegistry<DebugScreenEntry>)' -> '()'
     private fun registerDebugScreens(registry: WritableRegistry<DebugScreenEntry>) {
+        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry(' {
         registerDebugScreenEntry(registry, "current_area", SkyBlockUtils::inSkyBlock) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
             add("[SkyHanni] Graph Area: ${SkyBlockUtils.graphArea}")
@@ -131,8 +131,8 @@ object SkyHanniDebugsAndTests {
         registerDebugScreenEntry(registry, "test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
+        //~}
     }
-    //~}
 
     //? if < 26.4 {
     /*init {
@@ -377,6 +377,7 @@ object SkyHanniDebugsAndTests {
         val id = SkyHanniMod.id(name)
         //? if >= 26.4
         val key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id)
+        //~ if < 26.4 'registry.register(' -> 'DebugScreenEntries.register('
         registry.register(
             //~ if < 26.4 'key,' -> 'id,'
             key,
@@ -388,11 +389,10 @@ object SkyHanniDebugsAndTests {
                     serverChunk: LevelChunk?,
                 ) {
                     if (level == null || !condition()) return
-                    //? if >= 26.4 {
+                    //? if >= 26.4
                     val group = DebugGroup.Builder.titled(id.path).build()
+                    //~ if < 26.4 'addToGroup(group, ' -> 'addToGroup(id, '
                     displayer.addToGroup(group, buildList(lineBuilder))
-                    //?} else
-                    // displayer.addToGroup(id, buildList(lineBuilder))
                 }
 
                 override fun isAllowed(reducedDebugInfo: Boolean) = true
