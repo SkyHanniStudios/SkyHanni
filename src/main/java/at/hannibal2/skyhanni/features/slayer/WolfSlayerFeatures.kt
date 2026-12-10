@@ -190,18 +190,18 @@ object WolfSlayerFeatures {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onPlaySound(event: PlaySoundEvent) {
         when (event.soundName) {
-            "item.trident.riptide_1" -> muteWolfRepellent(event, 1.7936507f)
-            "entity.generic.extinguish_fire" -> muteWolfRepellent(event, 1.5873016f)
-            else -> if (isEnabled() && hiddenTicks > 7) checkPossessedSound(event)
+            "item.trident.riptide_1" -> event.muteWolfRepellent(1.7936507f)
+            "entity.generic.extinguish_fire" -> event.muteWolfRepellent(1.5873016f)
+            else -> if (isEnabled() && hiddenTicks > 7) event.checkPossessedSound()
         }
     }
 
-    private fun muteWolfRepellent(event: PlaySoundEvent, pitch: Float) {
-        if (config.muteWolfRepellent && event.pitch == pitch) event.cancel()
+    private fun PlaySoundEvent.muteWolfRepellent(pitch: Float) {
+        if (config.muteWolfRepellent && this.pitch == pitch) cancel()
     }
 
-    private fun checkPossessedSound(event: PlaySoundEvent) {
-        when (event.soundName) {
+    private fun PlaySoundEvent.checkPossessedSound() {
+        when (soundName) {
             "entity.evoker_fangs.attack" -> wolf(WolfType.HOWLING)?.let(::markActed)
             "entity.llama.spit" -> {
                 rangerSpits.removeIf { it.passedSince() > 2.seconds }
@@ -213,7 +213,7 @@ object WolfSlayerFeatures {
                 markActed(it)
             }
             "entity.generic.explode" -> wolf(WolfType.EXPLOSIVE)?.takeIf {
-                !explosiveTeleported && it.baseEntity.getLorenzVec().distance(event.location) < 4
+                !explosiveTeleported && it.baseEntity.getLorenzVec().distance(location) < 4
             }?.let(::ruleOut)
         }
     }
