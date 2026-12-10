@@ -84,7 +84,6 @@ import net.minecraft.core.RegistrationInfo
 import net.minecraft.core.WritableRegistry
 //? }
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.resources.Identifier
 //? if >= 26.4 {
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.packs.repository.KnownPack
@@ -114,14 +113,13 @@ object SkyHanniDebugsAndTests {
 
     //~ if < 26.4 '(registry: WritableRegistry<DebugScreenEntry>)' -> '()'
     private fun registerDebugScreens(registry: WritableRegistry<DebugScreenEntry>) {
-        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
+        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry(' {
         registerDebugScreenEntry(registry, "current_area", SkyBlockUtils::inSkyBlock) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
             add("[SkyHanni] Graph Area: ${SkyBlockUtils.graphArea}")
         }
 
         // TODO can we rename this to ore_block?
-        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
         registerDebugScreenEntry(registry, "targeted_oreblock", SkyBlockUtils::inSkyBlock) {
             BlockUtils.getTargetedBlockAtDistance(50.0).let { pos ->
                 OreBlock.getByStateOrNull(pos.getBlockStateAt())?.let { ore ->
@@ -130,10 +128,10 @@ object SkyHanniDebugsAndTests {
             }
         }
 
-        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
         registerDebugScreenEntry(registry, "test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
+        //~}
     }
 
     //? if < 26.4 {
@@ -376,7 +374,7 @@ object SkyHanniDebugsAndTests {
         condition: () -> Boolean = { true },
         lineBuilder: MutableList<String>.() -> Unit,
     ) {
-        val id = Identifier.fromNamespaceAndPath("skyhanni", name)
+        val id = SkyHanniMod.id(name)
         //? if >= 26.4
         val key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id)
         //~ if < 26.4 'registry.register(' -> 'DebugScreenEntries.register('
