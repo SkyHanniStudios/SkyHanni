@@ -128,8 +128,10 @@ stonecutter parameters {
 
     replacements {
         string(current.parsed < "26.4") {
-            replace("import com.mojang.blaze3d.pipeline.RenderPipeline", "import com.mojang.renderpearl.api.pipeline.RenderPipeline")
-            replace("import com.mojang.blaze3d.vertex.VertexFormat", "import com.mojang.renderpearl.api.vertex.VertexFormat")
+            string(current.parsed >= "26.3" && current.parsed < "26.4") {
+                replace("import com.mojang.blaze3d.pipeline.RenderPipeline", "import com.mojang.renderpearl.api.pipeline.RenderPipeline")
+                replace("import com.mojang.blaze3d.vertex.VertexFormat", "import com.mojang.renderpearl.api.vertex.VertexFormat")
+            }
             replace("mainCamera().fogType", "mainCamera().fluidInCamera")
             replace(".visitUnbounded(", ".visit(")
             replace("import net.minecraft.client.renderer.pipeline.RenderPipelines", "import net.minecraft.client.renderer.RenderPipelines")
