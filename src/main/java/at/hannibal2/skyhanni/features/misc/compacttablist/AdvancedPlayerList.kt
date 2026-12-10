@@ -49,7 +49,7 @@ object AdvancedPlayerList {
         "^(?!SB Level).*\\[(?<level>(?:§.)*[\\d,]+)(?:§.)*] (?<name>.*)",
     )
 
-    private var playerData = mutableMapOf<Component, PlayerData>()
+    private val playerData = mutableMapOf<Component, PlayerData>()
 
     fun createTabLine(component: Component, type: TabStringType) = playerData[component]?.let {
         TabLine(component, type, it.createCustomName())
@@ -63,12 +63,12 @@ object AdvancedPlayerList {
 
         if (ignoreCustomTabList()) return original
         val newList = mutableListOf<Component>()
-        val currentData = mutableMapOf<Component, PlayerData>()
         newList.add(original.first())
 
         var extraTitles = 0
         var i = 0
 
+        playerData.clear()
         for (component in original) {
             val line = component.formattedTextCompat()
             i++
@@ -79,22 +79,21 @@ object AdvancedPlayerList {
                 extraTitles++
                 continue
             }
-            val playerData: PlayerData? = levelPattern.matchMatcher(line) {
+            val newPlayerData: PlayerData? = levelPattern.matchMatcher(line) {
                 val levelText = group("level")
                 val sbLevel = levelText.removeColor().formatIntOrNull() ?: return@matchMatcher null
                 readPlayerData(sbLevel, levelText, line)
             }
-            playerData?.let {
+            newPlayerData?.let {
                 val name = it.name
                 if (name != "?") {
                     tabPlayerData[name] = it
                 }
-                currentData[component] = it
+                playerData[component] = it
             }
         }
-        playerData = currentData
-        val prepare = currentData.entries
 
+        val prepare = playerData.entries
         val sorted = when (config.playerSortOrder) {
             // SB Level
             PlayerSortEntry.SB_LEVEL -> prepare.sortedBy { -(it.value.sbLevel) }
@@ -119,10 +118,9 @@ object AdvancedPlayerList {
             else -> prepare
         }
 
-        var newPlayerList = sorted.map { it.key }.toMutableList()
-        if (config.reverseSort) {
-            newPlayerList = newPlayerList.reversed().toMutableList()
-        }
+        val newPlayerList = sorted.map { it.key }.let {
+            if (config.reverseSort) it.reversed() else it
+        }.toMutableList()
         if (extraTitles > 0 && newPlayerList.size >= 19) {
             newPlayerList.add(19, original.first())
         }
@@ -249,7 +247,7 @@ object AdvancedPlayerList {
     enum class CrimsonIsleFaction(color: String?, private val symbol: String?) {
         BARBARIAN("§c", "⚒"),
         MAGE("§5", "ቾ"),
-        NONE(null, null)
+        NONE(null, null),
         ;
 
         val icon: String? = color?.let { "$it$symbol" }
@@ -267,7 +265,7 @@ object AdvancedPlayerList {
         PARTY("§9§lP", 5),
         FRIEND("§d§lF", 4),
         GUILD("§2§lG", 3),
-        OTHER("", 1)
+        OTHER("", 1),
         ;
 
         constructor(icon: String, score: Int) : this({ icon }, score)

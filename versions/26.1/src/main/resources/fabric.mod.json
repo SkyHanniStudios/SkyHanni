@@ -39,18 +39,12 @@
         ],
         "skyblockapi:imc/pv-profile": [
             "at.hannibal2.skyhanni.api.SkyBlockAPIEventWrappers::onPvLoad"
-        ],
-        "fabric-client-gametest": [
-            {
-                "adapter": "kotlin",
-                "value": "at.hannibal2.skyhanni.test.RepoPatternDumpTest"
-            }
         ]
     },
     "depends": {
         "fabric-api": ">=${fapi}",
-        "fabric-language-kotlin": ">=1.13.12+kotlin.2.4.0",
-        "fabricloader": ">=0.19.3",
+        "fabric-language-kotlin": ">=${fablangkotlin}",
+        "fabricloader": ">=${fabloader}",
         "hypixel-mod-api": ">=${hypixelmodapi}",
         "minecraft": "${minecraft}"
     },

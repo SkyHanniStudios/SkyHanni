@@ -36,7 +36,7 @@ import com.google.gson.JsonPrimitive
 object ExperimentsAddonsHelper {
     private enum class HelperPhase {
         READ,
-        REPLICATE
+        REPLICATE,
     }
 
     private const val ROUND_STATUS_SLOT = 4
@@ -207,7 +207,7 @@ object ExperimentsAddonsHelper {
 
     private fun ReplaceItemEvent.replaceChronomatronItem() {
         val nextClickColor = hypixelChronomatronData.getOrNull(userChronomatronProgress.size) ?: return
-        originalItem.getLorenzColorOrNull()?.takeIf { it == nextClickColor } ?: return
+        if (originalItem.getLorenzColorOrNull() != nextClickColor) return
         val newItem = originalItem.copy()
         newItem.addEnchantGlint()
         replace(newItem)

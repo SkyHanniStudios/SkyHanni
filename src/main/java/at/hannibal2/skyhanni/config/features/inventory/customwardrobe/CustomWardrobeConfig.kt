@@ -1,12 +1,13 @@
 package at.hannibal2.skyhanni.config.features.inventory.customwardrobe
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
+import at.hannibal2.skyhanni.utils.InputKeys
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class CustomWardrobeConfig {
     @Expose
@@ -34,14 +35,14 @@ class CustomWardrobeConfig {
     var onlyFavorites: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Estimated Value", desc = "Show a §2$ §7sign you can hover to see the wardrobe slot value.")
+    @ConfigOption(name = "Estimated Value", desc = "Show a §2$ §rsign you can hover to see the wardrobe slot value.")
     @ConfigEditorBoolean
     var estimatedValue: Boolean = true
 
     @Expose
     @ConfigOption(
         name = "Loading text",
-        desc = "Show a \"§cLoading...§7\" text when the wardrobe page hasn't fully loaded in yet."
+        desc = "Show a \"§cLoading...§r\" text when the wardrobe page hasn't fully loaded in yet."
     )
     @ConfigEditorBoolean
     var loadingText: Boolean = true
@@ -56,8 +57,8 @@ class CustomWardrobeConfig {
 
     @Expose
     @ConfigOption(name = "Tooltip Keybind", desc = "Press this key to show the item tooltip.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_LEFT_SHIFT)
-    var tooltipKeybind: Int = GLFW.GLFW_KEY_LEFT_SHIFT
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_LSHIFT)
+    var tooltipKeybind = InputKeys.KEY_LSHIFT
 
     @Expose
     @ConfigOption(name = "Show REI Items", desc = "Enables showing the REI item list from Firmament while in the custom wardrobe.")

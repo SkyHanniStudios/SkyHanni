@@ -1,14 +1,14 @@
 package at.hannibal2.skyhanni.config.features.event.hoppity.summary
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorInfoText
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class HoppityLiveDisplayConfig {
     @Expose
@@ -19,7 +19,7 @@ class HoppityLiveDisplayConfig {
 
     @ConfigOption(
         name = "Note",
-        desc = "§cNote§7: This card will mirror the stat list that is defined in the Hoppity Event Summary config.",
+        desc = "§cNote§r: This card will mirror the stat list that is defined in the Hoppity Event Summary config.",
     )
     @ConfigEditorInfoText
     val mirrorConfigNote: Boolean = false
@@ -37,7 +37,7 @@ class HoppityLiveDisplayConfig {
     @ConfigOption(
         name = "Date/Time Display",
         desc = "Display the date and time of the event in the header, for the current event, past events, or the next event.\n" +
-            "§cNote§7: The Next Event option will only appear if Next Event is added here.",
+            "§cNote§r: The Next Event option will only appear if Next Event is added here.",
     )
     @ConfigEditorDraggableList
     val dateTimeDisplay: MutableList<HoppityDateTimeDisplayType> = mutableListOf(
@@ -75,8 +75,8 @@ class HoppityLiveDisplayConfig {
 
     @Expose
     @ConfigOption(name = "Card Toggle Keybind", desc = "Toggle the GUI element with this keybind.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var toggleKeybind: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var toggleKeybind = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(

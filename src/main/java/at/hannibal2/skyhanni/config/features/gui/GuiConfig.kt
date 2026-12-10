@@ -1,10 +1,10 @@
 package at.hannibal2.skyhanni.config.features.gui
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.NoConfigLink
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig
-import at.hannibal2.skyhanni.config.features.gui.customscoreboard.CustomScoreboardConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.ActionBarConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.HeldItemTooltipConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.HotbarConfig
@@ -15,28 +15,25 @@ import at.hannibal2.skyhanni.config.features.misc.compacttablist.CompactTabListC
 import at.hannibal2.skyhanni.config.features.misc.cosmetic.CosmeticConfig
 import at.hannibal2.skyhanni.data.GuiEditManager.openGuiPositionEditor
 import at.hannibal2.skyhanni.data.title.TitleManager
+import at.hannibal2.skyhanni.utils.InputKeys
+import at.hannibal2.skyhanni.utils.OSUtils
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.Category
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
 import io.github.notenoughupdates.moulconfig.observer.Property
-import org.lwjgl.glfw.GLFW
 
 class GuiConfig {
     @Expose
     @Category(name = "Compact Tab List", desc = "Compact Tab List Settings")
     @Accordion
     val compactTabList: CompactTabListConfig = CompactTabListConfig()
-
-    @Expose
-    @Category(name = "Custom Scoreboard", desc = "Custom Scoreboard Settings")
-    val customScoreboard: CustomScoreboardConfig = CustomScoreboardConfig()
 
     @Expose
     @Category(name = "Chroma", desc = "Settings for Chroma text (Credit to SBA).")
@@ -52,18 +49,25 @@ class GuiConfig {
 
     @Expose
     @ConfigOption(name = "Open Hotkey", desc = "Press this key to open the GUI Editor.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var keyBindOpen: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var keyBindOpen = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(name = "Reset Hotkey", desc = "Key to press hovering a gui element to reset it's position and scale in the GUI Editor.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_R)
-    var keyBindReset: Int = GLFW.GLFW_KEY_R
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_R)
+    var keyBindReset = InputKeys.KEY_R
 
     @Expose
     @ConfigOption(name = "Global GUI Scale", desc = "Globally scale all SkyHanni GUIs.")
     @ConfigEditorSlider(minValue = 0.1f, maxValue = 10f, minStep = 0.05f)
     var globalScale: Float = 1f
+
+    @ConfigOption(
+        name = "Removed Feature",
+        desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",
+    )
+    @ConfigEditorButton(buttonText = "Download Mod")
+    val customScoreboardMod: Runnable = Runnable { OSUtils.openBrowser("https://modrinth.com/mod/skyblock-custom-scoreboard") }
 
     @Expose
     @ConfigOption(name = "Time Format", desc = "Change SkyHanni to use 24h time instead of 12h time.")
@@ -106,7 +110,7 @@ class GuiConfig {
     var mayorOverlay = MayorOverlayConfig()
 
     @Expose
-    @ConfigOption(name = "Marked Players", desc = "Players that got marked with §e/shmarkplayer§7.")
+    @ConfigOption(name = "Marked Players", desc = "Players that got marked with §e/shmarkplayer§r.")
     @Accordion
     val markedPlayers: MarkedPlayerConfig = MarkedPlayerConfig()
 
@@ -212,7 +216,7 @@ class GuiConfig {
     @Expose
     @ConfigOption(
         name = "Hide GUI in F3 menu",
-        desc = "Hide Skyhanni GUI elements in debug menu",
+        desc = "Hide SkyHanni GUI elements in debug menu",
     )
     @ConfigEditorBoolean
     var hideGuiInDebugMenu: Boolean = true

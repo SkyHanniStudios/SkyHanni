@@ -159,7 +159,7 @@ object DragonFeatures {
 
     private enum class EndType {
         GOLEM,
-        DRAGON
+        DRAGON,
     }
 
     private var endType: EndType? = null
@@ -416,7 +416,7 @@ object DragonFeatures {
 
     private val widgetErrorMessage = listOf(Renderable.text("§cDragon Widget is disabled!"))
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
     fun onRender(event: GuiRenderEvent) {

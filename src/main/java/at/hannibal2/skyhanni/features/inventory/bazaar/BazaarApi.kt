@@ -151,10 +151,7 @@ object BazaarApi {
         BazaarOrderApi.getOpenAmount(this, SimpleTransactionType.SELL_OFFER)
 
     fun searchForBazaarItem(internalName: NeuInternalName, amount: Number? = null) {
-        searchForBazaarItem(internalName.itemNameWithoutColor, amount)
-    }
-
-    fun searchForBazaarItem(displayName: String, amount: Number? = null) {
+        val displayName = internalName.itemNameWithoutColor
         if (!SkyBlockUtils.inSkyBlock) return
         if (SkyBlockUtils.noTradeMode) return
         if (DungeonApi.inDungeon() || KuudraApi.inKuudra) return
@@ -164,11 +161,8 @@ object BazaarApi {
     }
 
     fun searchForBazaarItemOrRecipe(internalName: NeuInternalName, amount: Number? = null) {
-        searchForBazaarItemOrRecipe(internalName.itemNameWithoutColor, amount)
-    }
-
-    fun searchForBazaarItemOrRecipe(displayName: String, amount: Number? = null) {
-        if (!SkyBlockUtils.noTradeMode) searchForBazaarItem(displayName, amount)
+        val displayName = internalName.itemNameWithoutColor
+        if (!SkyBlockUtils.noTradeMode) searchForBazaarItem(internalName, amount)
         else HypixelCommands.recipe(displayName)
     }
 

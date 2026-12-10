@@ -5,12 +5,13 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.dev.GraphEditorConfig
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.model.graph.Graph
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.GraphUtils.distanceSqToPlayer
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
@@ -27,7 +28,6 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
-import org.lwjgl.glfw.GLFW
 
 @SkyHanniModule
 object GraphEditorInput {
@@ -163,11 +163,11 @@ object GraphEditorInput {
 
     private fun handleUndoRedo(): Boolean {
         if (MinecraftCompat.screen == null) {
-            if (KeyboardManager.isControlKeyDown() && GLFW.GLFW_KEY_Y.isKeyClicked()) {
+            if (KeyboardManager.isControlKeyDown() && InputKeys.KEY_Y.isKeyClicked()) {
                 GraphEditorHistory.undo()
                 return true
             }
-            if (KeyboardManager.isControlKeyDown() && GLFW.GLFW_KEY_Z.isKeyClicked()) {
+            if (KeyboardManager.isControlKeyDown() && InputKeys.KEY_Z.isKeyClicked()) {
                 GraphEditorHistory.redo()
                 return true
             }
@@ -308,7 +308,7 @@ object GraphEditorInput {
     }
 
     private fun KeyMapping.handleEditClicks(vector: LorenzVec) {
-        if (!this.key.value.isKeyClicked()) return
+        if (!isKeyClicked()) return
         GraphEditorHistory.save("moved node")
         state.activeNode?.let {
             it.position += vector

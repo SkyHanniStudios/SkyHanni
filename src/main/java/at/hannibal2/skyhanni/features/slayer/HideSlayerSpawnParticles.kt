@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.slayer
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.events.ParticleEvent
-import at.hannibal2.skyhanni.events.entity.EntityHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -33,7 +33,8 @@ object HideSlayerSpawnParticles {
     enum class SpawnParticles(private val displayName: String, val particle: ParticleType<*>) {
         ENCHANT_TABLE("White", ParticleTypes.ENCHANT),
         SPELL_WITCH("Purple", ParticleTypes.WITCH),
-        SPELL_MOB("Slayer Specific", ParticleTypes.ENTITY_EFFECT);
+        SPELL_MOB("Slayer Specific", ParticleTypes.ENTITY_EFFECT),
+        ;
 
         override fun toString() = displayName
     }
