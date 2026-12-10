@@ -23,18 +23,15 @@ class MineshaftConfig {
         name = "Tracker Settings",
         desc = ""
     )
-
     @Accordion
     val trackerSettings: TrackerSettingsConfig = TrackerSettingsConfig()
 
     class TrackerSettingsConfig {
         @Expose
-        /* Taken from pest farmin */
         @ConfigOption(
             name = "Change Price Source",
             desc = "Change what price to use: Bazaar (Sell Offer or Buy Order) or NPC."
         )
-        
         @ConfigEditorDropdown
         var priceSource: ItemPriceSource = ItemPriceSource.BAZAAR_INSTANT_BUY
     }
