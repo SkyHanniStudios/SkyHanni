@@ -175,8 +175,8 @@ object GuiRenderUtils {
     }
 
     //~ if < 26.4 '.guiPipeline' -> '()'
-    //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
     fun texturedPipeline(alpha: Float) = if (alpha < 1f) SkyHanniRenderPipeline.GUI_TEXTURED_TRANSLUCENT.guiPipeline
+    //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
     else GuiPipeline.TEXTURED
 
     fun enableScissor(left: Int, top: Int, right: Int, bottom: Int) {

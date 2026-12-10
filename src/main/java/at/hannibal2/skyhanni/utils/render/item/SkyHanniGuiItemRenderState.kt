@@ -109,6 +109,7 @@ data class SkyHanniGuiItemRenderState(
         centerX: Float,
         centerY: Float,
         pixelSize: Int,
+        //? if >= 26.4
         renderArea: RenderPass.RenderArea = RenderPass.RenderArea(colorTextureView),
     ) {
         val ps = PoseStack()
@@ -142,6 +143,7 @@ data class SkyHanniGuiItemRenderState(
                     Optional.empty<Vector4fc>(),
                     depthTextureView,
                     OptionalDouble.empty(),
+                    //? if >= 26.4
                     renderArea,
                 )
                 .use { renderPass ->

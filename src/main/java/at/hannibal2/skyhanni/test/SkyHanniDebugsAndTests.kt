@@ -69,8 +69,8 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import com.mojang.blaze3d.platform.InputConstants
 //? if >= 26.4 {
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Lifecycle
 import net.minecraft.client.core.registries.ClientRegistries
 import net.minecraft.client.gui.components.debug.DebugGroup
@@ -113,14 +113,15 @@ object SkyHanniDebugsAndTests {
     private var displayList = emptyList<Renderable>()
 
     //~ if < 26.4 '(registry: WritableRegistry<DebugScreenEntry>)' -> '()'
-    //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
     private fun registerDebugScreens(registry: WritableRegistry<DebugScreenEntry>) {
+        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
         registerDebugScreenEntry(registry, "current_area", SkyBlockUtils::inSkyBlock) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
             add("[SkyHanni] Graph Area: ${SkyBlockUtils.graphArea}")
         }
 
         // TODO can we rename this to ore_block?
+        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
         registerDebugScreenEntry(registry, "targeted_oreblock", SkyBlockUtils::inSkyBlock) {
             BlockUtils.getTargetedBlockAtDistance(50.0).let { pos ->
                 OreBlock.getByStateOrNull(pos.getBlockStateAt())?.let { ore ->
@@ -129,6 +130,7 @@ object SkyHanniDebugsAndTests {
             }
         }
 
+        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry('
         registerDebugScreenEntry(registry, "test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
@@ -377,6 +379,7 @@ object SkyHanniDebugsAndTests {
         val id = Identifier.fromNamespaceAndPath("skyhanni", name)
         //? if >= 26.4
         val key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id)
+        //~ if < 26.4 'registry.register(' -> 'DebugScreenEntries.register('
         registry.register(
             //~ if < 26.4 'key,' -> 'id,'
             key,
@@ -390,6 +393,7 @@ object SkyHanniDebugsAndTests {
                     if (level == null || !condition()) return
                     //? if >= 26.4
                     val group = DebugGroup.Builder.titled(id.path).build()
+                    //~ if < 26.4 'addToGroup(group, ' -> 'addToGroup(id, '
                     displayer.addToGroup(group, buildList(lineBuilder))
                 }
 

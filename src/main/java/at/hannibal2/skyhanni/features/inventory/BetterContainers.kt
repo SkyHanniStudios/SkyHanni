@@ -267,7 +267,7 @@ object BetterContainers {
     }
 
     private fun updateDynamicTexture(bImg: BufferedImage) {
-        //? if < 26.3 {
+        //? if < 26.4 {
         /*val native = gpuNative ?: return uploadDynamicTexture(bImg)
         val backed = gpuTex ?: return uploadDynamicTexture(bImg)
         for (y in 0 until bImg.height) {
