@@ -50,7 +50,6 @@ object IrisCompat {
             SkyHanniRenderPipeline.entries.forEach { shPipeline ->
                 try {
                     pipelineMethod.invoke(irisInstance, shPipeline(), shPipeline.irisProgram.asJavaEnum())
-                    println("WEEEWOOOOOOOOOOOOO\n\n\n\n\n\n\n\n\nIt worked")
                 } catch (exception: Exception) {
                     ErrorManager.logErrorWithData(exception, "Failed to assign Iris pipeline!")
                 }
