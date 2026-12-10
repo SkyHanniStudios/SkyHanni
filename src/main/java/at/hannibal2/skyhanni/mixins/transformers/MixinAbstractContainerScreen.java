@@ -10,6 +10,8 @@ import at.hannibal2.skyhanni.events.render.gui.DrawBackgroundEvent;
 import at.hannibal2.skyhanni.features.inventory.BetterContainers;
 import at.hannibal2.skyhanni.features.inventory.MiddleClickFix;
 import at.hannibal2.skyhanni.mixins.hooks.GuiContainerHook;
+//? if >= 26.4
+import at.hannibal2.skyhanni.mixins.hooks.SlotWidgetHook;
 import at.hannibal2.skyhanni.utils.DelayedRun;
 import at.hannibal2.skyhanni.utils.InputKeys;
 import at.hannibal2.skyhanni.utils.KeyboardManager;
@@ -17,8 +19,12 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
+//? if < 26.4 {
+//import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+//import com.llamalad7.mixinextras.sugar.Local;
+//? }
+//? if >= 26.4
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -26,8 +32,10 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
+//? if < 26.4 {
+//import net.minecraft.world.inventory.Slot;
+//import net.minecraft.world.item.ItemStack;
+//? }
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,13 +45,24 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import java.util.List;
+//? if < 26.4
+//import java.util.List;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class MixinAbstractContainerScreen extends Screen {
+    //? if < 26.4 {
+    /*@Shadow
+    @Nullable
+    protected Slot hoveredSlot;*/
+    //? } else {
+    @Shadow
+    public int leftPos;
+    @Shadow
+    public int topPos;
     @Shadow
     @Nullable
-    protected Slot hoveredSlot;
+    public abstract SlotWidget getHoveredSlot();
+    //? }
 
     @Unique
     private final GuiContainerHook skyhanni$hook = new GuiContainerHook(this);
@@ -53,10 +72,14 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At(value = "HEAD"), cancellable = true)
-    private void renderHead(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks,'
+    private void renderHead(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (GlobalRender.getRenderDisabled()) return;
         AbstractContainerScreen<?> gui = (AbstractContainerScreen<?>) (Object) this;
-        if (new GuiContainerEvent.PreDraw(context, gui, gui.getMenu(), mouseX, mouseY, deltaTicks).post().isCancelled()) {
+        //? if < 26.4
+        //if (new GuiContainerEvent.PreDraw(context, gui, gui.getMenu(), mouseX, mouseY, deltaTicks).post().isCancelled()) {
+        //? else
+        if (new GuiContainerEvent.PreDraw(context, gui, gui.getMenu(), context.mouseX(), context.mouseY(), context.partialTicks()).post().isCancelled()) {
             GuiData.setPreDrawEventCancelled(true);
             ci.cancel();
         } else {
@@ -65,10 +88,10 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At(value = "TAIL"), cancellable = true)
-    //~ if < 26.4 'graphics,' -> 'context, int mouseX, int mouseY, float deltaTicks,'
-    private void renderTail(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        //~ if < 26.4 'graphics, graphics.mouseX(), graphics.mouseY(),' -> 'context, mouseX, mouseY,'
-        skyhanni$hook.onDrawScreenAfter(graphics, graphics.mouseX(), graphics.mouseY(), ci);
+        //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks,'
+    private void renderTail(GuiGraphicsExtractor context, CallbackInfo ci) {
+        //~ if < 26.4 'context, context.mouseX(), context.mouseY(),' -> 'context, mouseX, mouseY,'
+        skyhanni$hook.onDrawScreenAfter(context, context.mouseX(), context.mouseY(), ci);
     }
 
     @Inject(
@@ -80,13 +103,15 @@ public abstract class MixinAbstractContainerScreen extends Screen {
             shift = At.Shift.AFTER
         )
     )
-    private void renderBackgroundTexture(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, '
+    private void renderBackgroundTexture(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (MinecraftCompat.getLocalWorldExists() && MinecraftCompat.getLocalPlayerExists()) {
             new DrawBackgroundEvent(context).post();
         }
     }
 
-    @ModifyArg(
+    //? if < 26.4 {
+    /*@ModifyArg(
         method = "extractTooltip",
         at = @At(
             value = "INVOKE",
@@ -97,7 +122,8 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     )
     private List<Component> renderBackground(List<Component> textTooltip, @Local ItemStack itemStack, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
         return ToolTipData.processModernTooltip(graphics, itemStack, textTooltip);
-    }
+    }*/
+    //? }
 
     @Inject(method = "keyPressed", at = @At(value = "HEAD"), cancellable = true)
     private void keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
@@ -122,7 +148,8 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         return BetterContainers.getTextColor(colour);
     }
 
-    @WrapOperation(
+    //? if < 26.4 {
+    /*@WrapOperation(
         method = "extractSlotHighlightBack",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;isHighlightable()Z")
     )
@@ -136,7 +163,8 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     )
     private boolean canBeHighlightedFront(Slot slot, Operation<Boolean> original) {
         return BetterContainers.slotCanBeHighlighted(slot, original.call(slot));
-    }
+    }*/
+    //? }
 
     @ModifyExpressionValue(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasInfiniteMaterials()Z"))
     private boolean fixMiddleClick(boolean original) {
@@ -153,36 +181,63 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         method = "extractContents",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlotHighlightBack(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
+            //~ if < 26.4 'extractSlots' -> 'extractSlotHighlightBack'
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
         )
     )
-    private void backgroundDrawn(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        skyhanni$hook.backgroundDrawn(context, mouseX, mouseY, deltaTicks);
+    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, '
+    private void backgroundDrawn(GuiGraphicsExtractor context, CallbackInfo ci) {
+        //? if < 26.4 {
+        //skyhanni$hook.backgroundDrawn(context, mouseX, mouseY, deltaTicks);
+        //? } else {
+        SlotWidget hovered = getHoveredSlot();
+        ToolTipData.INSTANCE.setLastSlot(hovered == null ? null : hovered.slot());
+        SlotWidgetHook.withContainerOffset(context, leftPos, topPos, () ->
+            skyhanni$hook.backgroundDrawn(context, context.mouseX(), context.mouseY(), context.partialTicks())
+        );
+        //? }
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void preDraw(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        skyhanni$hook.preDraw(context, mouseX, mouseY, deltaTicks, ci);
+    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, '
+    private void preDraw(GuiGraphicsExtractor context, CallbackInfo ci) {
+        //? if < 26.4
+        //skyhanni$hook.preDraw(context, mouseX, mouseY, deltaTicks, ci);
+        //? else
+        skyhanni$hook.preDraw(context, context.mouseX(), context.mouseY(), context.partialTicks(), ci);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void postDraw(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        skyhanni$hook.postDraw(context, mouseX, mouseY, deltaTicks);
+    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, '
+    private void postDraw(GuiGraphicsExtractor context, CallbackInfo ci) {
+        //? if < 26.4
+        //skyhanni$hook.postDraw(context, mouseX, mouseY, deltaTicks);
+        //? else
+        skyhanni$hook.postDraw(context, context.mouseX(), context.mouseY(), context.partialTicks());
     }
 
     @Inject(
         method = "extractContents",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlotHighlightFront(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            //~ if < 26.4 'extractSlots' -> 'extractSlotHighlightFront'
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             shift = At.Shift.AFTER
         )
     )
-    private void onForegroundDraw(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        skyhanni$hook.foregroundDrawn(context, mouseX, mouseY, deltaTicks);
+    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, '
+    private void onForegroundDraw(GuiGraphicsExtractor context, CallbackInfo ci) {
+        //? if < 26.4 {
+        /*skyhanni$hook.foregroundDrawn(context, mouseX, mouseY, deltaTicks);*/
+        //? } else {
+        SlotWidgetHook.withContainerOffset(context, leftPos, topPos, () ->
+            skyhanni$hook.foregroundDrawn(context, context.mouseX(), context.mouseY(), context.partialTicks())
+        );
+        //? }
     }
 
-    @Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)
+    //? if < 26.4 {
+    /*@Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)
     private void onDrawSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int i, int j, CallbackInfo ci) {
         skyhanni$hook.onDrawSlot(slot, ci);
     }
@@ -190,16 +245,22 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     @Inject(method = "extractSlot", at = @At("RETURN"))
     private void onDrawSlotReturn(GuiGraphicsExtractor guiGraphics, Slot slot, int i, int j, CallbackInfo ci) {
         skyhanni$hook.onDrawSlotPost(slot);
+    }*/
+    //? }
+
+    //~ if < 26.4 'slotClicked' -> 'slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V'
+    @WrapMethod(method = "slotClicked")
+    //~ if < 26.4 'SlotWidget slotWidget' -> 'Slot slot'
+    private void onMouseClick(SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput, Operation<Void> original) {
+        //? if < 26.4 {
+        /*skyhanni$hook.onMouseClick(original, slot, slotId, buttonNum, containerInput);*/
+        //? } else {
+        SlotWidgetHook.onMouseClick(this, original, slotWidget, slotId, buttonNum, containerInput);
+        //? }
     }
 
-    @WrapMethod(
-        method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V"
-    )
-    private void onMouseClick(Slot slot, int slotId, int buttonNum, ContainerInput containerInput, Operation<Void> original) {
-        skyhanni$hook.onMouseClick(original, slot, slotId, buttonNum, containerInput);
-    }
-
-    @Inject(
+    //? if < 26.4 {
+    /*@Inject(
         method = "extractContents",
         at = @At(
             value = "INVOKE",
@@ -209,5 +270,6 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     )
     private void renderTooltipBackgroundTexture(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         ToolTipData.INSTANCE.setLastSlot(this.hoveredSlot);
-    }
+    }*/
+    //? }
 }

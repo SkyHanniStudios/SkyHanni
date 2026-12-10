@@ -19,8 +19,9 @@ public abstract class MixinGlyphRenderTypes {
     @Unique
     private Identifier skyhanni$identifier;
 
-    @ModifyReturnValue(method = {"createForColorTexture", "createForIntensityTexture"}, at = @At("RETURN"))
-    private static GlyphRenderTypes ofMethods(GlyphRenderTypes original, @Local(argsOnly = true) Identifier identifier) {
+    //~ if < 26.4 'createForGrayscaleTexture' -> 'createForIntensityTexture'
+    @ModifyReturnValue(method = {"createForColorTexture", "createForGrayscaleTexture"}, at = @At("RETURN"))
+    private static GlyphRenderTypes ofMethods(GlyphRenderTypes original, @Local(argsOnly = true, name = "name") Identifier identifier) {
         ((MixinGlyphRenderTypes) (Object) original).skyhanni$identifier = identifier;
         return original;
     }
