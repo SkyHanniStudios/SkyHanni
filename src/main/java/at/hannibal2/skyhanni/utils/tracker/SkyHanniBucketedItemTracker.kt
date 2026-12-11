@@ -37,7 +37,7 @@ abstract class SkyHanniBucketedItemTracker<E : Enum<E>, BucketedData : BucketedI
         addItem(bucket, SKYBLOCK_COIN, coins, command)
     }
 
-    override fun ItemAddEvent.addItemFromEvent() {
+    override fun ItemAddEvent<*>.addItemFromEvent() {
         val command = source == ItemAddManager.Source.COMMAND
         lateinit var bucket: E
         // TODO find out why those two booleans are necessary, fix the cause properly, and then remove the  two booleans

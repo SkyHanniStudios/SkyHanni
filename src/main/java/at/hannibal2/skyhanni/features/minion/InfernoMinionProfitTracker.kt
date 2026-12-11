@@ -149,7 +149,7 @@ object InfernoMinionProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onItemAdd(event: ItemAddEvent) {
+    fun onItemAdd(event: ItemAddEvent<*>) {
         if (!config.enabled) return
         if (lastCollectionTime.passedSince() > 1.minutes) return
         val isKnownDrop = minionDropMap.values.any { event.internalName in it } ||

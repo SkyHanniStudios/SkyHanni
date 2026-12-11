@@ -18,8 +18,7 @@ class PrimaryFunctionProcessor(environment: SymbolProcessorEnvironment) : BasePr
             return emptyList()
         }
 
-        val primaryClass = PrimaryFunction::class.qualifiedName ?: return emptyList()
-        val symbols = resolver.getSymbolsWithAnnotation(primaryClass)
+        val symbols = resolver.getSymbolsWithAnnotation(PRIMARY_FUNCTION)
             .filterIsInstance<KSClassDeclaration>()
             .filter { skyHanniEvent.isAssignableFrom(it.asStarProjectedType()) }
             .toList()
@@ -30,7 +29,7 @@ class PrimaryFunctionProcessor(environment: SymbolProcessorEnvironment) : BasePr
 
     private fun generate(symbols: List<KSClassDeclaration>) {
         val entries = symbols.mapNotNull { symbol ->
-            val annotation = symbol.annotations.firstOrNull { it.shortName.asString() == "PrimaryFunction" }
+            val annotation = symbol.annotations.firstOrNull { it.shortName.asString() == PRIMARY_FUNCTION.substringAfterLast('.') }
             val value = annotation?.arguments?.firstOrNull()?.value as? String ?: return@mapNotNull null
             val fqName = symbol.qualifiedName?.asString() ?: return@mapNotNull null
             "\"$value\" to $fqName::class.java"

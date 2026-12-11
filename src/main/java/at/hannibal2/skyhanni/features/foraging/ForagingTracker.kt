@@ -122,8 +122,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
-        if (!isInIsland() || event.source != ItemAddManager.Source.COMMAND) return
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
+        if (!isInIsland()) return
         event.addItemFromEvent()
     }
 

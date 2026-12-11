@@ -99,7 +99,7 @@ object TimiteTracker {
     )
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onItem(event: ItemAddEvent) {
+    fun onItem(event: ItemAddEvent<*>) {
         if (event.internalName in validItems) {
             tracker.addItem(event.internalName, event.amount, event.source == ItemAddManager.Source.COMMAND)
         }

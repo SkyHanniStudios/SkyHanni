@@ -193,7 +193,7 @@ object FishingProfitTracker {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
+    fun onItemAdd(event: ItemAddEvent<*>) {
         if (!isEnabled()) return
 
         if (event.source == ItemAddManager.Source.COMMAND) {

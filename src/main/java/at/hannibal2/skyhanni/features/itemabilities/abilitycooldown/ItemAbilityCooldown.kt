@@ -237,7 +237,7 @@ object ItemAbilityCooldown {
     }
 
     @HandleEvent
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<*>) {
         if (AshfangFreezeCooldown.isCurrentlyFrozen()) return
         handleItemClick(event.itemInHand)
     }

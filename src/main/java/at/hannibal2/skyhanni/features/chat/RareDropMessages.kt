@@ -143,8 +143,8 @@ object RareDropMessages {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemAdd(event: ItemAddEvent) {
-        if (event.amount != 1 || event.source != ItemAddManager.Source.ITEM_ADD) return
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.ItemAdd>) {
+        if (event.amount != 1) return
         if (!config.enchantedBook || !config.enchantedBookMissingMessage) return
         val internalName = event.internalName
         val category = internalName.getItemStackOrNull()?.getItemCategoryOrNull() ?: return
@@ -201,7 +201,7 @@ object RareDropMessages {
             simpleCallback {
                 ChatUtils.chat("§6§lRARE DROP! §r§fEnchanted Book §r§b(+§r§b208% §r§b${MAGIC_FIND.hypixelIcon} Magic Find§r§b)", prefix = false)
                 ChatUtils.chat("Testing Enchanted Book Name")
-                onItemAdd(ItemAddEvent("ANGLER;6".toInternalName(), 1, ItemAddManager.Source.ITEM_ADD))
+                onItemAdd(ItemAddEvent(ItemAddManager.Source.ItemAdd, "ANGLER;6".toInternalName(), 1))
             }
         }
     }

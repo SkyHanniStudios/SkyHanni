@@ -135,7 +135,7 @@ object DianaProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = HUB)
-    private fun onItemAdd(event: ItemAddEvent) {
+    private fun onItemAdd(event: ItemAddEvent<*>) {
         if (!DianaApi.isDoingDiana()) return
         val isCommand = event.source == ItemAddManager.Source.COMMAND
         if (isCommand && !config.enabled) return
