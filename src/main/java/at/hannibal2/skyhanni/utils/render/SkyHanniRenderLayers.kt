@@ -47,7 +47,7 @@ object SkyHanniRenderLayers {
     ): RenderType {
         //~ if < 26.4 'this::forStage' -> 'invoke()'
         val setup = RenderSetup.builder(this::forStage).apply {
-            //? if >= 26.3
+            //? if 26.3
             //oitPipelines()?.let(::setOitPipelines)
             configure()
         }.createRenderSetup()

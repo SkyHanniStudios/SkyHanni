@@ -31,7 +31,7 @@ import com.mojang.renderpearl.api.pipeline.UniformType
 //? if >= 26.4
 import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.renderer.BindGroupLayouts
-//? if >= 26.3
+//? if 26.3
 //import net.minecraft.client.renderer.oit.OitPipelineSet
 //? if >= 26.4
 import net.minecraft.client.renderer.oit.OitStage
@@ -204,7 +204,7 @@ enum class SkyHanniRenderPipeline(
         depthWrite: Boolean,
         usesShapeData: Boolean,
     ): RenderPipeline.Builder = apply {
-        //? if >= 26.2
+        //? if 26.2
         //withShaderDefine("NO_LAYOUT")
         //? if >= 26.2 {
         withVertexBinding(0, vFormat)
@@ -273,7 +273,7 @@ enum class SkyHanniRenderPipeline(
             blend?.let { withColorTargetState(ColorTargetState(it)) } ?: withCull?.let(this::withCull)
         }.build()
     //? }
-    //? if >= 26.3 {
+    //? if 26.3 {
     /*private val internalOitPipelines: OitPipelineSet? = oitSnippet?.let { oitBase ->
         RenderPipelines.register(
             OitPipelineSet.builder(
@@ -337,7 +337,7 @@ private object SkyHanniRenderPipelineUtils {
     val DEBUG_FILLED_SNIPPET = RenderPipelines.DEBUG_FILLED_SNIPPET
     val GUI_SNIPPET = RenderPipelines.GUI_SNIPPET*/
     //? }
-    //? if >= 26.3 {
+    //? if 26.3 {
     /*val OIT_LINES_SNIPPET = RenderPipelines.OIT_LINES_SNIPPET
     val OIT_DEBUG_FILLED_SNIPPET = RenderPipelines.OIT_DEBUG_FILLED_SNIPPET*/
     //? }
