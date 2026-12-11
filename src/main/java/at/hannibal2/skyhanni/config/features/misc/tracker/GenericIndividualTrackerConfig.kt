@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.TrackerSettings
 import at.hannibal2.skyhanni.utils.ChatUtils
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
@@ -8,8 +9,10 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 // have to make this an abstract class and make subclasses that specify the types and add buttons
-// or else moulconfig causes a crash when the user clicks a button
-abstract class GenericIndividualTrackerConfig<out Type : TrackerGenericConfig>(
+// or else moulconfig causes a crash when the user clicks a button.
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
+abstract class GenericIndividualTrackerConfig<out Type : TrackerSettings>(
     createType: () -> Type,
 ) {
     @Expose
