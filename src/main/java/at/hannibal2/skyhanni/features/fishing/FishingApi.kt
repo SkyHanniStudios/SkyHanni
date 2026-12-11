@@ -163,8 +163,6 @@ object FishingApi {
     var wearingEmberArmor = false
         private set
 
-    // When you reel and cast in the same tick, we want EntityJoinWorldEvent for the new
-    // bobber to be fired after EntityLeaveWorldEvent for the old bobber
     @HandleEvent(onlyOnSkyblock = true)
     private fun onJoinWorld(event: EntityEnterWorldEvent<FishingHook>) {
         if (event.entity.playerOwner?.isLocalPlayer != true) return
@@ -180,7 +178,7 @@ object FishingApi {
     * in the correct order to account for Hypixel latency (see HoppityApi), or rework the
     * logic to be order-independent and robust to events/packets arriving out of order.
     */
-    @HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onLeaveWorld(event: EntityLeaveWorldEvent<FishingHook>) {
         if (event.entity.playerOwner?.isLocalPlayer != true || !isFishing(true)) return
 
@@ -195,7 +193,12 @@ object FishingApi {
             FishingCatchEvent.post()
             lastFishingCatchEvent = SimpleTimeMark.now()
         }
-        resetBobber()
+
+        // When you reel and cast in the same tick, EntityJoinWorldEvent for the new bobber
+        // is sent before EntityLeaveWorldEvent for the old bobber
+        // Without this check, bobber will be mistakingly set to null in this case
+        if (event.entity.uuid == bobber?.uuid)
+            resetBobber()
     }
 
     private fun resetBobber() {
