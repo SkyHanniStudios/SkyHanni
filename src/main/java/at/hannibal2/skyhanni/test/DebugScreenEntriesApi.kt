@@ -18,7 +18,8 @@ import net.minecraft.client.gui.components.debug.DebugEntryCategory
 import net.minecraft.client.gui.components.debug.DebugGroups
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey
-//?}
+//?} else
+//import net.minecraft.client.gui.components.debug.DebugScreenEntries
 
 @SkyHanniModule
 object DebugScreenEntriesApi {
