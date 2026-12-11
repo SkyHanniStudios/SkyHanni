@@ -1,5 +1,8 @@
 package at.hannibal2.skyhanni.api.hypixelapi
 
+import at.hannibal2.skyhanni.api.skyblockapi.DataDomainType
+import at.hannibal2.skyhanni.api.skyblockapi.DataSource
+import at.hannibal2.skyhanni.api.skyblockapi.DataSourceType
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiJoinEvent
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -21,12 +24,16 @@ object HypixelEventApi {
         modApi.createHandler(ClientboundLocationPacket::class.java, ::onLocationPacket)
     }
 
+    private fun isSource() = DataSource.isActive<DataDomainType.HypixelPackets, DataSourceType.Skyhanni>()
+
     private fun onHelloPacket(packet: ClientboundHelloPacket) {
+        if (!isSource()) return
         val isAlpha = packet.environment != Environment.PRODUCTION
         HypixelApiJoinEvent(isAlpha).post()
     }
 
     private fun onLocationPacket(packet: ClientboundLocationPacket) {
+        if (!isSource()) return
         HypixelApiServerChangeEvent(
             packet.serverName,
             packet.serverType.getOrNull(),

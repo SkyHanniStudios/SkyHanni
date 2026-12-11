@@ -108,6 +108,9 @@ object BuildProgress {
     const val DIRECTORY = ProgressReport.DIRECTORY
     const val KOTLIN_PLUGIN_ID = KotlinProgressOptions.PLUGIN_ID
     const val KOTLIN_REPORT_FILE_OPTION = KotlinProgressOptions.REPORT_FILE_OPTION
+    const val KOTLIN_PACKAGE_GRAPH_FILE_OPTION = KotlinProgressOptions.PACKAGE_GRAPH_FILE_OPTION
+    const val PACKAGE_GRAPH_PROPERTY = "packageGraph"
+    const val ROOT_PACKAGE = KotlinProgressOptions.ROOT_PACKAGE
     const val DETEKT_REPORT_FILE_NAME = DetektProgressListener.REPORT_FILE_NAME
     const val TIMING_PROPERTY = "build.progress.log"
 

@@ -2,15 +2,19 @@
 
 package at.hannibal2.skyhanni.utils
 
+import com.google.common.collect.Multimap
+import com.google.common.collect.MultimapBuilder
 import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponentMap
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.PatchedDataComponentMap
 import net.minecraft.core.component.TypedDataComponent
+import net.minecraft.network.chat.Component
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
+import tech.thatgravyboat.skyblockapi.impl.debug.ItemDebugCategory
 
 //? if >= 26.3 {
 import net.minecraft.core.component.Removed.isNotRemoved
@@ -23,6 +27,7 @@ internal class DeferredItemStack private constructor(
 ) : ItemStack(Holder.direct(sourceItem), count, DataComponentPatch.EMPTY) {
     private var isBuilt = false
     private val removedComponents = mutableSetOf<DataComponentType<*>>()
+    private var debugEntries: Multimap<ItemDebugCategory, Component>? = null
 
     override fun isEmpty() = super.isEmpty()
 
@@ -44,6 +49,7 @@ internal class DeferredItemStack private constructor(
         }
         removedComponents.clear()
         isBuilt = true
+        super.applyComponents(DataComponentPatch.EMPTY)
     }
 
     override fun getComponents(): DataComponentMap {
@@ -101,12 +107,24 @@ internal class DeferredItemStack private constructor(
         super.applyComponents(components)
     }
 
-    override fun copy(): ItemStack =
-        if (isBuilt) super.copy()
+    override fun copy(): ItemStack {
+        val copy = if (isBuilt) super.copy()
         else DeferredItemStack(sourceItem, factory, this.count).also {
             it.applyComponents(pendingComponentsPatch())
             it.popTime = popTime
         }
+        debugEntries?.forEach(copy::`skyblockapi$addEntry`)
+        return copy
+    }
+
+    override fun `skyblockapi$addEntry`(category: ItemDebugCategory, entry: Component) {
+        val entries = debugEntries ?: MultimapBuilder.hashKeys().linkedListValues().build<ItemDebugCategory, Component>().also {
+            debugEntries = it
+        }
+        entries.put(category, entry)
+    }
+
+    override fun `skyblockapi$getEntries`(): Multimap<ItemDebugCategory, Component>? = debugEntries
 
     private fun pendingComponentsPatch(): DataComponentPatch {
         val pendingPatch = super.getComponentsPatch()

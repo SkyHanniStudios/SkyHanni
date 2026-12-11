@@ -148,8 +148,9 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         handleEvent: KSAnnotation,
         event: KSType,
     ) {
-        val eventParameterType = function.extensionReceiver?.resolve()
-            ?: function.parameters.firstOrNull()?.type?.resolve()
+        val eventParameterType = (function.extensionReceiver ?: function.parameters.firstOrNull()?.type)?.resolve()?.let { type ->
+            (type.declaration as? KSClassDeclaration)?.takeUnless { type.isMarkedNullable }?.asStarProjectedType() ?: type
+        }
         val parameterCount = function.parameters.size + if (function.extensionReceiver != null) 1 else 0
         val hasPrimaryFunction = function.simpleName.asString() in primaryFunctionNames
         val hasExplicitEventSpec = handleEvent.hasExplicitEventSpec()

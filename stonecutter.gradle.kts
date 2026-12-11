@@ -113,6 +113,16 @@ allprojects {
                 includeGroupAndSubgroups("net.azureaaron")
             }
         }
+
+        exclusiveContent {
+            forRepository {
+                maven("https://maven.teamresourceful.com/repository/maven-public/")
+            }
+            filter {
+                includeGroupAndSubgroups("tech.thatgravyboat")
+                includeGroup("me.owdding")
+            }
+        }
     }
 }
 
