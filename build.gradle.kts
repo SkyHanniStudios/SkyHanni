@@ -279,8 +279,7 @@ afterEvaluate {
 
 tasks.withType<KspAATask> {
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
-}
+    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)}
 
 tasks.withType<Test> {
     useJUnitPlatform()
@@ -417,8 +416,7 @@ tasks.withType<JavaCompile> {
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     options.annotationProcessorPath = (options.annotationProcessorPath ?: files()) + buildProgressJavacPlugin
     options.compilerArgumentProviders.add(JavacProgressArgument(reportFile))
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
-}
+    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)}
 
 tasks.withType<GradleJar> {
     archiveBaseName.set("SkyHanni")
@@ -551,6 +549,8 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
 }
+
+apply(from = rootProject.file("gradle/source-change-guard.gradle.kts"))
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {
     dependsOn("stonecutterGenerate")
