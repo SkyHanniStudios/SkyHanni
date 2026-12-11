@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DungeonHubRacesJson
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
+import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -23,6 +24,9 @@ object DungeonsRaceGuide {
     private val config get() = SkyHanniMod.feature.dungeon.dungeonsRaceGuide
 
     private val CANCEL_RACE_ITEM = "CANCEL_RACE_ITEM".toInternalName()
+
+    // Hypixel sends the SkyBlock Menu slot as raw slot 44, which is hotbar index 8
+    private const val SKYBLOCK_MENU_SLOT = 8
 
     /**
      * REGEX-TEST: §D§LPRECURSOR RUINS RACE §e00:05.443            §b1577/1577✎ Mana
@@ -45,11 +49,14 @@ object DungeonsRaceGuide {
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<DungeonHubRacesJson>("DungeonHubRaces")
+        parkourHelpers.clear()
         for ((key, map) in data.data) {
-            val nothingNoReturn = map["nothing:no_return"]
+            // Most race settings have no path recorded in the repo yet, only "nothing:no_return" is filled in
+            val path = map["nothing:no_return"] ?: continue
+            if (path.locations.isEmpty()) continue
             parkourHelpers[key] = ParkourHelper(
-                nothingNoReturn?.locations.orEmpty(),
-                nothingNoReturn?.shortCuts.orEmpty(),
+                path.locations,
+                path.shortCuts,
                 platformSize = 1.0,
                 detectionRange = 7.0,
                 depth = false,
@@ -65,13 +72,21 @@ object DungeonsRaceGuide {
         }
     }
 
+    @HandleEvent(OwnInventoryMenuUpdateEvent::class, onlyOnIsland = IslandType.DUNGEON_HUB)
+    fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) {
+        updateRaceState(event.itemStack.getInternalNameOrNull() == CANCEL_RACE_ITEM)
+    }
+
+    // Only a fallback: the menu slot has its own event, but a normal slot sync can arrive first
     @HandleEvent(OwnInventoryItemUpdateEvent::class, onlyOnIsland = IslandType.DUNGEON_HUB)
     fun onOwnInventoryItemUpdate() {
-        val menuStack = InventoryUtils.getItemsInOwnInventoryWithNull()?.get(8)
-        val nowInRace = menuStack?.getInternalNameOrNull() == CANCEL_RACE_ITEM
-        if (inRace && !nowInRace) {
-            reset()
-        }
+        val menuStack = InventoryUtils.getItemsInOwnInventoryWithNull()?.getOrNull(SKYBLOCK_MENU_SLOT)
+        updateRaceState(menuStack?.getInternalNameOrNull() == CANCEL_RACE_ITEM)
+    }
+
+    private fun updateRaceState(nowInRace: Boolean) {
+        if (inRace == nowInRace) return
+        if (!nowInRace) reset()
         inRace = nowInRace
     }
 
@@ -86,7 +101,8 @@ object DungeonsRaceGuide {
     @HandleEvent(onlyOnIsland = IslandType.DUNGEON_HUB)
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!config.enabled || !inRace) return
-        currentRace?.let { parkourHelpers[it]?.render(event) }
+        val helper = currentRace?.let { parkourHelpers[it] } ?: return
+        helper.render(event)
     }
 
     private fun updateConfig() {
