@@ -43,7 +43,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-//? if 26.2 {
+//? if = 26.2 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhases
 import net.minecraft.client.renderer.feature.TextFeatureRenderer
 import org.joml.Matrix4f
@@ -82,11 +82,6 @@ object WorldRenderUtils {
                     backgroundColor,
                     0,
                 ),
-            )
-            return
-            *///?} elif = 26.1 {
-            /*queuedSeeThroughText.add(
-                SeeThroughText(Matrix4f(matrices.last().pose()), x, y, text, shadow, light, color, backgroundColor),
             )
             return
             *///?}
