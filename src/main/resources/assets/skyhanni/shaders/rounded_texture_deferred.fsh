@@ -2,19 +2,19 @@
 
 #ifdef NO_LAYOUT
 in vec2 texCoord;
-in vec4 roundedParams0;
-in vec4 roundedParams1;
+flat in int shapeIndex;
 
 out vec4 outColor;
 #else
 #extension GL_ARB_separate_shader_objects : require
 
 layout(location = 0) in vec2 texCoord;
-layout(location = 1) in vec4 roundedParams0;
-layout(location = 2) in vec4 roundedParams1;
+layout(location = 1) flat in int shapeIndex;
 
 layout(location = 0) out vec4 outColor;
 #endif
+
+#include <skyhanni:shape_data.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -23,6 +23,8 @@ float roundedRectSDF(vec2 center, vec2 halfSize, float radius) {
 }
 
 void main() {
+    vec4 roundedParams0 = ShapeData[shapeIndex];
+    vec4 roundedParams1 = ShapeData[shapeIndex + 1];
     float radius = roundedParams0.x;
     float smoothness = roundedParams0.y;
     vec2 halfSize = roundedParams0.zw;
