@@ -11,7 +11,7 @@ import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
+import at.hannibal2.skyhanni.utils.compat.SkyHanniCanvasScreen
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.screens.ChatScreen
 import kotlin.time.Duration.Companion.seconds
@@ -95,7 +95,7 @@ object InputSequenceTracker {
         screen.onClose()
     }
 
-    private class SequenceOverlay : SkyHanniBaseScreen() {
+    private class SequenceOverlay : SkyHanniCanvasScreen() {
 
         private val openedAt = SimpleTimeMark.now()
 
@@ -135,7 +135,7 @@ object InputSequenceTracker {
             onClose()
         }
 
-        override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
+        override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key) {
             onClose()
         }
     }
