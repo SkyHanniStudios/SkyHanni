@@ -14,9 +14,9 @@ import net.minecraft.world.entity.LivingEntity
 import java.awt.Color
 
 //? if render_chest {
-/*import net.azureaaron.renderchest.api.CustomGlowCallback
+import net.azureaaron.renderchest.api.CustomGlowCallback
 import net.azureaaron.renderchest.api.GlowConstants
-*///?}
+//?}
 
 @SkyHanniModule
 object RenderLivingEntityHelper {
@@ -32,13 +32,13 @@ object RenderLivingEntityHelper {
     private var currentGlowEvent: RenderEntityOutlineEvent? = null
 
     //? if render_chest{
-    /*init {
+    init {
         CustomGlowCallback.EVENT.register { entity, _ ->
             // Minecraft already renders all glow as opaque, and non-opaque values are reserved by Render Chest.
             getEntityGlowColor(entity)?.let(ARGB::opaque) ?: GlowConstants.NO_GLOW
         }
     }
-    *///?}
+    //?}
 
     @JvmStatic
     fun postNoXrayOutlineEvent() {

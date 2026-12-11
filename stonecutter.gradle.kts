@@ -123,7 +123,7 @@ stonecutter parameters {
     constants {
         this["iris_compat"] = eval(current.version, "<= 26.4")
         this["rei_compat"] = eval(current.version, "<= 26.3")
-        this["render_chest"] = eval(current.version, "<= 26.3")
+        this["render_chest"] = eval(current.version, "<= 26.4")
     }
 
     replacements {
