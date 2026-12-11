@@ -174,7 +174,7 @@ dependencies {
     implementation(libs.autoservice.annotations)
 
     // TODO: not this
-    implementation(files(rootDir.resolve("versions/${target.projectName}/Meowdding-Chroma-0.1.0+${target.projectName}.jar")))
+    implementation(files(rootDir.resolve("versions/${target.projectName}/meowdding-chroma-0.1.0+${target.projectName}.jar")))
 
     target.fabricLoaderVersion.let {
         implementation(it)
