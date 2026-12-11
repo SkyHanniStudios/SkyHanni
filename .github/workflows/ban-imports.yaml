@@ -13,9 +13,17 @@ jobs:
         name: Checkout code
       - name: Check imports
         run: |
+          sed -E 's/#.*//;s/[[:space:]]+$//;/^$/d' .github/workflows/allowed-imports.txt > allowed
           while IFS=' ' read search banned; do
             echo Banning $banned from $search
-            grep -nrE -- "import $banned" src/main/java/"$search"|sed -E 's/^(.*):([0-9]+):(.*)/::error file=\1,line=\2::Illegal \3/g'|tee -a temp
+            grep -nrE -- "import $banned" src/main/java/"$search" \
+              | awk -F: 'FILENAME == ARGV[1] { allowed[$0]; next }
+                  {
+                    file = $1; sub("^src/main/java/", "", file)
+                    imp = $3; sub(/^[ \t]*import[ \t]+/, "", imp); sub(/[ \t;].*$/, "", imp)
+                    if (!((file " " imp) in allowed)) print
+                  }' allowed - \
+              | sed -E 's/^(.*):([0-9]+):(.*)/::error file=\1,line=\2::Illegal \3/g'|tee -a temp
           done<<<$(cat .github/workflows/illegal-imports.txt|sed -E 's/#.*//;/^$/d')
           found=$(wc -l temp|cut -d ' ' -f 1)
           echo Found "$found" invalid imports. Check the files tab for more information.
