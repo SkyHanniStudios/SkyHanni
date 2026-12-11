@@ -70,7 +70,8 @@ enum class LorenzRarity(val color: LorenzColor, val alternateName: String? = nul
 
         fun getByComponent(component: Component, stringMatch: String): LorenzRarity? {
             var rarity: LorenzRarity? = null
-            TextHelper.matcher(component, stringMatch)?.visit({ style: Style, string: String ->
+            //~ if < 26.4 'visitUnbounded(' -> 'visit('
+            TextHelper.matcher(component, stringMatch)?.visitUnbounded({ style: Style, string: String ->
                 if (string == stringMatch) {
                     rarity = when (style.color?.name) {
                         "dark_red" -> ULTIMATE

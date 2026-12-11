@@ -227,8 +227,10 @@ enum class OreBlock(
         )
 
         private fun BlockState.isGemstoneWithColor(color: DyeColor): Boolean = when (block) {
-            is StainedGlassBlock -> (block as StainedGlassBlock).color == color
-            is StainedGlassPaneBlock -> (block as StainedGlassPaneBlock).color == color
+            //~ if < 26.4 '== color.id' -> '== color'
+            is StainedGlassBlock -> (block as StainedGlassBlock).color == color.id
+            //~ if < 26.4 '== color.id' -> '== color'
+            is StainedGlassPaneBlock -> (block as StainedGlassPaneBlock).color == color.id
             else -> false
         }
     }

@@ -9,9 +9,12 @@ import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniAtlasKey
 import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.renderpearl.api.commands.RenderPass
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.navigation.ScreenRectangle
+//? if >= 26.4
+import net.minecraft.client.renderer.RenderPassLayouts
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
@@ -106,6 +109,8 @@ data class SkyHanniGuiItemRenderState(
         centerX: Float,
         centerY: Float,
         pixelSize: Int,
+        //? if >= 26.4
+        renderArea: RenderPass.RenderArea = RenderPass.RenderArea(colorTextureView),
     ) {
         val ps = PoseStack()
         ps.translate(centerX, centerY, 0.0f)
@@ -132,11 +137,14 @@ data class SkyHanniGuiItemRenderState(
             RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    Supplier { "SkyHanni Item to GUI item atlas" },
-                    colorTextureView,
+                    { "SkyHanni Item to GUI item atlas" },
+                    //~ if < 26.4 'RenderPassLayouts.COLOR_DEPTH, colorTextureView,' -> 'colorTextureView,'
+                    RenderPassLayouts.COLOR_DEPTH, colorTextureView,
                     Optional.empty<Vector4fc>(),
                     depthTextureView,
                     OptionalDouble.empty(),
+                    //? if >= 26.4
+                    renderArea,
                 )
                 .use { renderPass ->
                     RenderSystem.bindDefaultUniforms(renderPass)

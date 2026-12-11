@@ -1,14 +1,24 @@
 package at.hannibal2.skyhanni.utils.render.item
 
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.GpuFormat
 import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.renderer.texture.AbstractTexture
+//? if < 26.4
+//import net.minecraft.client.renderer.texture.AbstractTexture
 
-abstract class SkyHanniAbstractItemTexture : AbstractTexture(), AutoCloseable {
+//~ if < 26.4 ': AutoCloseable {' -> ': AbstractTexture(), AutoCloseable {'
+abstract class SkyHanniAbstractItemTexture : AutoCloseable {
+
+    companion object {
+        const val CLEAR_DEPTH = 0.0
+    }
+
+    //? if >= 26.4 {
+    protected var texture: GpuTexture? = null
+    protected var textureView: GpuTextureView? = null
+    //? }
     protected var depthTexture: GpuTexture? = null
     protected var depthTextureView: GpuTextureView? = null
     private val usageInt = GpuTexture.USAGE_RENDER_ATTACHMENT or GpuTexture.USAGE_COPY_DST
@@ -29,7 +39,7 @@ abstract class SkyHanniAbstractItemTexture : AbstractTexture(), AutoCloseable {
             texture!!,
             GuiRenderer.CLEAR_COLOR,
             depthTexture!!,
-            RenderCompat.CLEAR_DEPTH,
+            CLEAR_DEPTH,
         )
     }
 

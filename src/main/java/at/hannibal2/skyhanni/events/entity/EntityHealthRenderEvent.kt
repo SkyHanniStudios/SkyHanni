@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events.entity
 
-import at.hannibal2.skyhanni.events.SkyHanniRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.generic.SkyHanniEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Entity
@@ -10,4 +10,4 @@ import net.minecraft.world.entity.Entity
 class EntityHealthRenderEvent<T : Entity>(
     entity: T,
     var text: Component,
-) : SkyHanniRenderEntityEvent<T>(entity)
+) : SkyHanniEntityEvent<T>(entity)

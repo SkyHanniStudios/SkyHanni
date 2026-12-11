@@ -107,6 +107,7 @@ allprojects {
 
         exclusiveContent {
             forRepositories(
+                repositories.mavenLocal(),
                 repositories.maven("https://maven.azureaaron.net/releases"),
             )
             filter {
@@ -116,16 +117,26 @@ allprojects {
     }
 }
 
-stonecutter active "26.3"
+stonecutter active "26.4"
 
 stonecutter parameters {
     constants {
-        this["iris_compat"] = eval(current.version, "< 26.3")
+        this["iris_compat"] = eval(current.version, "<= 26.4")
         this["rei_compat"] = eval(current.version, "<= 26.3")
-        this["render_chest"] = eval(current.version, ">= 26.2")
+        this["render_chest"] = eval(current.version, "<= 26.4")
     }
 
     replacements {
+        string(current.parsed < "26.4") {
+            string(current.parsed >= "26.3" && current.parsed < "26.4") {
+                replace("import com.mojang.blaze3d.pipeline.RenderPipeline", "import com.mojang.renderpearl.api.pipeline.RenderPipeline")
+                replace("import com.mojang.blaze3d.vertex.VertexFormat", "import com.mojang.renderpearl.api.vertex.VertexFormat")
+                replace("com/mojang/blaze3d/pipeline/RenderPipeline", "com/mojang/renderpearl/api/pipeline/RenderPipeline")
+            }
+            replace("import net.minecraft.client.renderer.pipeline.RenderPipelines", "import net.minecraft.client.renderer.RenderPipelines")
+            replace("import net.minecraft.client.gui.GuiPipeline", "import net.minecraft.client.renderer.RenderPipelines")
+        }
+
         string(current.parsed < "26.3") {
             replace("import net.minecraft.world.entity.monster.Enderman;", "import net.minecraft.world.entity.monster.EnderMan;")
             replace("import net.minecraft.world.entity.monster.Enderman", "import net.minecraft.world.entity.monster.EnderMan as Enderman")
@@ -162,6 +173,9 @@ stonecutter parameters {
                 replace("com.mojang.renderpearl.api.$old", "com.mojang.blaze3d.$new")
                 replace("com/mojang/renderpearl/api/${old.descriptor}", "com/mojang/blaze3d/${new.descriptor}")
             }
+
+            replace(": ItemQuads", ": List<BakedQuad>")
+            replace("RenderTypes.wolfArmorCracks(", "RenderTypes.armorTranslucent(")
         }
 
         string(current.parsed < "26.2") {

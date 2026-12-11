@@ -5,6 +5,8 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ColorUtils.darker
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils.mouseX
+import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils.mouseY
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -32,8 +34,10 @@ class CustomWardrobeEditScreen(
         }
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
+    //~ if < 26.4 'graphics: GuiGraphicsExtractor)' -> 'graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)'
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
+        //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, partialTick)'
+        super.extractRenderState(graphics)
         DrawContextUtils.setContext(graphics)
         try {
             onDrawScreen()

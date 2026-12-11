@@ -1,1 +1,7 @@
-
+at/hannibal2/skyhanni/utils/render/texture/SkyHanniTextureProvider.kt
+at/hannibal2/skyhanni/mixins/hooks/SlotWidgetHook.kt
+at/hannibal2/skyhanni/mixins/transformers/MixinSlotWidget.java
+at/hannibal2/skyhanni/mixins/transformers/MixinEntityPortraitWidget.java
+at/hannibal2/skyhanni/mixins/transformers/MixinAbstractContainerScreenWidgets.java
+at/hannibal2/skyhanni/mixins/transformers/MixinSlotWidgetTooltipProvider.java
+at/hannibal2/skyhanni.mixins/transformers/MixinDebugScreenEntries.java

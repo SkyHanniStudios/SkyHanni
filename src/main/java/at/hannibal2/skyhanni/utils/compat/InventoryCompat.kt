@@ -26,20 +26,25 @@ val ContainerScreen.container: AbstractContainerMenu
 
 object InventoryCompat {
 
+    internal var scriptedClick = false
+        private set
+
     /**
      * Use [at.hannibal2.skyhanni.events.GuiKeyPressEvent.stackUnderCursor] instead when handling a
      * [at.hannibal2.skyhanni.events.GuiKeyPressEvent].
      */
     fun stackUnderCursor(): SafeItemStack? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        val stack = screen.hoveredSlot?.item
+        //~ if < 26.4 'hoveredSlot?.slot()' -> 'hoveredSlot'
+        val stack = screen.hoveredSlot?.slot()?.item
         if (stack != null) return stack
         return ReiCompat.getHoveredStackFromRei()
     }
 
     fun slotUnderCursor(): Slot? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        return screen.hoveredSlot
+        //~ if < 26.4 'hoveredSlot?.slot()' -> 'hoveredSlot'
+        return screen.hoveredSlot?.slot()
     }
 
     /**
@@ -57,9 +62,12 @@ object InventoryCompat {
     internal fun mouseClickInventorySlot(slot: Int, mouseButton: Int, mode: ContainerInput) {
         if (slot < 0) return
         val gui = MinecraftCompat.screen
-        if (gui is AbstractContainerScreen<*>) {
-            val slotObj = gui.menu.getSlot(slot)
-            gui.slotClicked(slotObj, slot, mouseButton, mode)
+        if (gui is AbstractContainerScreen<*>) try {
+            scriptedClick = true
+            //~ if < 26.4 'null' -> 'gui.menu.getSlot(slot)'
+            gui.slotClicked(null, slot, mouseButton, mode)
+        } finally {
+            scriptedClick = false
         }
     }
 

@@ -450,7 +450,8 @@ object ItemUtils {
         tooltipDisplay = tooltipDisplay.withHidden(DataComponents.ATTRIBUTE_MODIFIERS, true)
         tooltipDisplay = tooltipDisplay.withHidden(DataComponents.UNBREAKABLE, true)
         if (stack.hoverName.string.isBlank() && stack.getLoreComponent().isEmpty()) {
-            tooltipDisplay = TooltipDisplay(true, tooltipDisplay.hiddenComponents)
+            //~ if < 26.4 'TooltipDisplay(tooltipDisplay.splitLines, ' -> 'TooltipDisplay('
+            tooltipDisplay = TooltipDisplay(tooltipDisplay.splitLines, true, tooltipDisplay.hiddenComponents)
         }
         stack.set(DataComponents.TOOLTIP_DISPLAY, tooltipDisplay)
     }
