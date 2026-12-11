@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.hunting.safari
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
@@ -20,7 +20,7 @@ object CritterCapsuleHider {
     private val MASTERFUL_CRITTER_CAPSULE = "MASTERFUL_CRITTER_CAPSULE".toInternalName()
 
     @HandleEvent(onlyOnIsland = SAFARI)
-    private fun onCheckRenderFlying(event: CheckRenderEntityEvent<Display.ItemDisplay>) {
+    private fun onCheckRenderFlying(event: EntityRenderCheckEvent<Display.ItemDisplay>) {
         val mode = config.flyingMode
         if (mode == NEVER) return
         val isClose = event.isCloseToCamera()
@@ -30,14 +30,14 @@ object CritterCapsuleHider {
     }
 
     @HandleEvent(onlyOnIsland = SAFARI)
-    private fun onCheckRenderOnGround(event: CheckRenderEntityEvent<ItemEntity>) {
+    private fun onCheckRenderOnGround(event: EntityRenderCheckEvent<ItemEntity>) {
         if (!config.hideOnGround) return
         if (event.entity.item.getInternalName() != CRITTER_CAPSULE) return
         event.cancel()
     }
 
     // The camera position is used instead of the player position because the capsule blocks the view at eye height.
-    private fun CheckRenderEntityEvent<out Entity>.isCloseToCamera(): Boolean {
+    private fun EntityRenderCheckEvent<out Entity>.isCloseToCamera(): Boolean {
         val distance = config.closeDistance.toDouble()
         return entity.distanceToSqr(camX, camY, camZ) <= distance * distance
     }

@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandTypeTag
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DisplayEntityUtils.transformation
 import at.hannibal2.skyhanni.utils.DisplayEntityUtils.uniformScale
@@ -30,7 +30,7 @@ object ClearTreeLogs {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
-    private fun onRender(event: CheckRenderEntityEvent<Display.BlockDisplay>) {
+    private fun onRender(event: EntityRenderCheckEvent<Display.BlockDisplay>) {
         if (!isEnabled()) return
         val entity = event.entity
         if (entity.blockState !in treeBlocks) return
