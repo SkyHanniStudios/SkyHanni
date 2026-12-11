@@ -67,7 +67,7 @@ open class Enchant : Comparable<Enchant> {
 
         if (colorProperty.get() is LorenzColor &&
             colorProperty.get() == LorenzColor.CHROMA && // If enchant color is chroma
-            !(ChromaManager.config.enabled.get() || EnchantParser.isSbaLoaded)
+            !(ChromaManager.isEnabled() || EnchantParser.isSbaLoaded)
         ) { // and chroma is disabled
             return Style.EMPTY.withColor(ChatFormatting.GOLD).withBold(true) // return bold gold color
         }

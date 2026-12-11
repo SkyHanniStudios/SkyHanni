@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.config.features.skillprogress.SkillProgressConfig
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.SkillOverflowLevelUpEvent
+import at.hannibal2.skyhanni.features.chroma.ChromaManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils.chat
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -125,7 +126,7 @@ object SkillProgress {
         }
     }
 
-    private fun useChroma() = barConfig.useChroma.get() && SkyHanniMod.feature.gui.chroma.enabled.get()
+    private fun useChroma() = barConfig.useChroma.get() && ChromaManager.isEnabled()
 
     private fun renderBar() {
         val progress = if (barConfig.useTexturedBar.get()) {
