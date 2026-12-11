@@ -67,6 +67,7 @@ abstract class GuiContainerEvent(
         ) : DrawSlotEvent(gui, container, slot)
     }
 
+    @PrimaryFunction("onForegroundDrawn")
     class ForegroundDrawnEvent(
         override val context: GuiGraphicsExtractor,
         override val gui: SkyHanniGuiContainer,
