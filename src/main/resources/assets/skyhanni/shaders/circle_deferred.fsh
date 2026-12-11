@@ -2,23 +2,23 @@
 
 #ifdef NO_LAYOUT
 in vec4 vertexColor;
-in vec4 roundedParams0;
-in vec4 roundedParams1;
+flat in int shapeIndex;
 
 out vec4 fragColor;
 #else
 #extension GL_ARB_separate_shader_objects : require
 
 layout(location = 0) in vec4 vertexColor;
-layout(location = 1) in vec4 roundedParams0;
-layout(location = 2) in vec4 roundedParams1;
+layout(location = 1) flat in int shapeIndex;
 
 layout(location = 0) out vec4 fragColor;
 #endif
 
-const float pi = 3.14159265f;
+#include <skyhanni:shape_data.glsl>
 
 void main() {
+    vec4 roundedParams0 = shapeData(shapeIndex);
+    vec4 roundedParams1 = shapeData(shapeIndex + 1);
     float smoothness = roundedParams0.y;
     vec2 halfSize = roundedParams0.zw;
     vec2 centerPos = roundedParams1.xy;
