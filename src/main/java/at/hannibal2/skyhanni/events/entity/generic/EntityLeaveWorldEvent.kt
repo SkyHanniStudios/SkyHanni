@@ -3,10 +3,6 @@ package at.hannibal2.skyhanni.events.entity.generic
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.world.entity.Entity
 
-// TODO remove after 2026-11, kept so open PRs using the old name keep compiling
-@Deprecated("Use EntityLeaveWorldEvent instead", ReplaceWith("EntityLeaveWorldEvent"))
-typealias EntityRemovedEvent<T> = EntityLeaveWorldEvent<T>
-
 /**
  * Fired when an entity is removed from the client world.
  *
