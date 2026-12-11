@@ -3,10 +3,16 @@ name: 'Setup Java, Gradle and check out the source code'
 runs:
     using: composite
     steps:
-        -   name: Set up JDK 25
-            uses: actions/setup-java@v5
-            with:
-                distribution: 'temurin'
-                java-version: 25
+        -   uses: ./.github/actions/setup-maven-central-mirror
         -   name: Setup gradle
             uses: gradle/actions/setup-gradle@v5
+        -   name: Configure Gradle repository access
+            shell: bash
+            run: |
+                gradle_user_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+                mkdir -p "$gradle_user_home"
+                cat >> "$gradle_user_home/gradle.properties" <<'EOF'
+                org.gradle.mirror.maven.settings=true
+                systemProp.org.gradle.internal.repository.max.tentatives=5
+                systemProp.org.gradle.internal.repository.initial.backoff=2000
+                EOF
