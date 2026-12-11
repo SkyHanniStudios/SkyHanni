@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.api
+package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
@@ -10,55 +10,37 @@ import net.minecraft.world.level.chunk.LevelChunk
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import net.minecraft.client.gui.components.debug.DebugScreenEntries
 
 //? if >= 26.4 {
-import com.mojang.serialization.Lifecycle
 import net.minecraft.client.core.registries.BuiltInClientRegistries
 import net.minecraft.client.core.registries.ClientRegistries
 import net.minecraft.client.gui.components.debug.DebugEntryCategory
 import net.minecraft.client.gui.components.debug.DebugGroups
-import net.minecraft.core.RegistrationInfo
 import net.minecraft.core.Registry
-import net.minecraft.core.WritableRegistry
 import net.minecraft.resources.ResourceKey
-import net.minecraft.server.packs.repository.KnownPack
-import java.util.Optional
 //?}
 
 @SkyHanniModule
 object DebugScreenEntriesApi {
 
     @PrimaryFunction("onDebugScreenEntryRegistration")
-    class DebugScreenEntryRegistrationEvent internal constructor(
-        private val registerEntry: (String, () -> Boolean, MutableList<String>.() -> Unit) -> Unit,
-    ) : SkyHanniEvent() {
-
-        private var acceptingEntries = true
-
+    class DebugScreenEntryRegistrationEvent internal constructor() : SkyHanniEvent() {
         fun registerDebugScreenEntry(
             name: String,
             condition: () -> Boolean = { true },
             lineBuilder: MutableList<String>.() -> Unit,
         ) {
-            check(acceptingEntries) { "Debug screen entries can only be registered during registration event dispatch" }
-            registerEntry(name, condition, lineBuilder)
-        }
-
-        internal fun close() {
-            acceptingEntries = false
+            DebugScreenEntriesApi.registerDebugScreenEntry(name, condition, lineBuilder)
         }
     }
 
     @HandleEvent(priority = HandleEvent.LOW)
     private fun onPreInitFinished() {
-        val event = DebugScreenEntryRegistrationEvent(::registerDebugScreenEntry)
+        val event = DebugScreenEntryRegistrationEvent()
         try {
             event.post()
         } catch (t: Throwable) {
             ErrorManager.crashInDevEnv("Error while registering debug screen entries") { t }
-        } finally {
-            event.close()
         }
     }
 
