@@ -16,13 +16,17 @@ import at.hannibal2.skyhanni.utils.system.LazyVar
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
-import me.owdding.chroma.GradientDirection
-import me.owdding.chroma.GradientFill.animatedGradient
-import me.owdding.chroma.GradientShader
-import me.owdding.chroma.TextShader
-import me.owdding.chroma.TexturedGradient
-import me.owdding.chroma.textShader
-import me.owdding.chroma.withTextShader
+import me.owdding.chroma.gradient.GradientFill.animatedGradient
+import me.owdding.chroma.gradient.TextShader
+import me.owdding.chroma.gradient.TexturedGradient
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientDirection
+import me.owdding.chroma.gradient.util.GradientDirection.DOWN_LEFT
+import me.owdding.chroma.gradient.util.GradientDirection.DOWN_RIGHT
+import me.owdding.chroma.gradient.util.GradientDirection.UP_LEFT
+import me.owdding.chroma.gradient.util.GradientDirection.UP_RIGHT
+import me.owdding.chroma.gradient.util.GradientShader
+import me.owdding.chroma.gradient.withTextShader
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
 
@@ -32,12 +36,10 @@ object ChromaManager {
     val config get(): ChromaConfig = SkyHanniMod.feature.gui.chroma
     const val CHROMA_PREVIEW_COLOR_CODE = '\uE002'
 
-    private data class ChromaShaders(val gradient: GradientShader, val text: TextShader)
-
-    private var shaders by LazyVar { createChromaShaders() }
-
-    val gradientShader get() = shaders.gradient
-    val chromaShader get() = shaders.text
+    private var currentGradientShader by LazyVar { createGradientShader() }
+    val gradientShader get() = currentGradientShader
+    val chromaShader: TextShader = object : TextShader by currentGradientShader {
+    }
 
     fun drawGradient(x: Int, y: Int, width: Int, height: Int) {
         DrawContextUtils.drawContext.animatedGradient(x, y, width, height, gradientShader)
@@ -73,7 +75,7 @@ object ChromaManager {
             config.chromaSize,
             config.chromaSpeed,
             config.colors,
-        ) { shaders = createChromaShaders() }
+        ) { currentGradientShader = createGradientShader() }
     }
 
     @HandleEvent
@@ -85,7 +87,7 @@ object ChromaManager {
                 resetChromaSettings()
             }
             literalCallback("apply") {
-                shaders = createChromaShaders()
+                currentGradientShader = createGradientShader()
             }
             literalCallback("preview") {
                 ChatUtils.chat(
@@ -99,7 +101,7 @@ object ChromaManager {
         }
     }
 
-    private fun createChromaShaders(): ChromaShaders {
+    private fun createGradientShader(): GradientShader {
         val speed = config.chromaSpeed.get() / 6f
         val direction: GradientDirection = when (config.chromaDirection.get()) {
             FORWARD_RIGHT -> DOWN_RIGHT
@@ -112,7 +114,7 @@ object ChromaManager {
             listOf(ChromaColour.fromStaticRGB(255, 255, 255, 255))
         }.map { it.getEffectiveColourRGB() }
         val gradient = GradientShader(colors, direction, speed)
-        return ChromaShaders(gradient, gradient.asTextShader())
+        return gradient
     }
 
     @JvmStatic

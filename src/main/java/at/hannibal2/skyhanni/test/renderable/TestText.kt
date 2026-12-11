@@ -1,11 +1,11 @@
 package at.hannibal2.skyhanni.test.renderable
 
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
+import at.hannibal2.skyhanni.features.chroma.ChromaManager.appendWithChroma
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper
-import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
@@ -27,13 +27,13 @@ object TestText : RenderableTestSuite.TestRenderable("text") {
             ),
             Renderable.text(
                 componentBuilder {
-                    appendWithColor("This is a chroma text", TextHelper.chromaStyle)
+                    appendWithChroma("This is a chroma text")
                     append(" and this is normal text")
                 }
             ),
             Renderable.text(
                 componentBuilder {
-                    appendWithColor("This is transparent chroma text", TextHelper.chromaStyle)
+                    appendWithChroma("This is transparent chroma text")
                     append(" and this is not")
                 },
                 color = Color.YELLOW.addAlpha(100)

@@ -25,7 +25,7 @@ import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropCollectionAddEvent
 import at.hannibal2.skyhanni.events.garden.pests.PestKillEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
-import at.hannibal2.skyhanni.features.chroma.ChromaManager.withChroma
+import at.hannibal2.skyhanni.features.chroma.ChromaManager.appendWithChroma
 import at.hannibal2.skyhanni.features.garden.CropCollectionType
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -546,9 +546,7 @@ object EliteFarmersLeaderboard {
             name = "Better than the devs".asComponent(),
             description = componentBuilder {
                 append("Pass one of the")
-                append(" SkyHanni ") {
-                    withChroma()
-                }
+                appendWithChroma(" SkyHanni ")
                 append("contributors in the farming leaderboards")
             },
             userLuckAmount = 0f,

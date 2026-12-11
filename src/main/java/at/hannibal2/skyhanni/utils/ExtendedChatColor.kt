@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.utils
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.features.chroma.ChromaManager.withChroma
+import at.hannibal2.skyhanni.features.chroma.ChromaManager.appendWithChroma
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.chat.TextHelper
 import at.hannibal2.skyhanni.utils.compat.append
@@ -60,10 +60,9 @@ class ExtendedChatColor(
                         componentBuilder {
                             withColor(1146986)
                             append("Hello this is the componentBuilder ")
-                            append("example") {
+                            appendWithChroma("example") {
                                 underlined = true
                                 hover = Component.literal("ඞ")
-                                withChroma()
                             }
                             append(". ")
                             append {
