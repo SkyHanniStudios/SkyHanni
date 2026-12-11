@@ -173,9 +173,6 @@ dependencies {
     ksp(libs.autoservice.ksp)
     implementation(libs.autoservice.annotations)
 
-    // TODO: not this
-    implementation(files(rootDir.resolve("versions/${target.projectName}/Meowdding-Chroma-0.1.0+${target.projectName}.jar")))
-
     target.fabricLoaderVersion.let {
         implementation(it)
         "productionRuntimeMods"(it)
@@ -251,6 +248,14 @@ dependencies {
         "minecraftTestClientRuntimeLibraries"(dep) {
             isTransitive = false
         }
+    }
+
+    val file = files(rootProject.layout.projectDirectory.file(
+        "versions/${target.projectName}/Meowdding-Chroma-${target.meowddingChromaVersion}+${target.minecraftVersion.versionName}.jar"
+    ))
+    file.let {
+        implementation(it)
+        "productionRuntimeMods"(it)
     }
 }
 
@@ -341,6 +346,7 @@ tasks.processResources {
     val fabLangKotlinVersion = target.fabricLanguageKotlinVersion.split(":").last()
     val hypixelModApiVersion = target.hypixelModApiFabricVersion.split(":").last()
     val minecraftVersion = target.minecraftVersion.fabricModJsonVersion
+    val meowddingChromaVersion = target.meowddingChromaVersion ?: ""
     val renderChestVersion = target.renderChestVersion ?: ""
     val props = buildMap {
         put("version", version)
@@ -349,6 +355,7 @@ tasks.processResources {
         put("fabloader", fabLoaderVersion)
         put("fablangkotlin", fabLangKotlinVersion)
         put("hypixelmodapi", hypixelModApiVersion)
+        put("meowddingchroma", meowddingChromaVersion)
         put("renderchest", renderChestVersion)
     }
 
