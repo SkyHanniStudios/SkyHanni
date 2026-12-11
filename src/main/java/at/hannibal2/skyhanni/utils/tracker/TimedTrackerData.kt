@@ -37,7 +37,7 @@ open class TimedTrackerData<Data : TrackerData<*>>(
 
     fun getOrPutEntry(displayMode: DisplayMode, string: String): MutableMap.MutableEntry<String, Data> {
         val display = sessions.getOrPut(displayMode) { mutableMapOf() }
-        display.getOrPut(string) { createNewSession() }
+        if (string !in display) display[string] = createNewSession()
         return display.entries.first { it.key == string }
     }
 

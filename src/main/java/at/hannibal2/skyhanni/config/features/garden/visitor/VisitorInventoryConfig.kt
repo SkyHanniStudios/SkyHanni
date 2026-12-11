@@ -24,16 +24,16 @@ class VisitorInventoryConfig {
     var exactAmountAndTime: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Copper Price", desc = "Show the price per copper inside the visitor GUI.")
+    @ConfigOption(name = "Brass Price", desc = "Show the price per Brass inside the visitor GUI.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var copperPrice: Boolean = true
+    var brassPrice: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Copper Time", desc = "Show the time required per copper inside the visitor GUI.")
+    @ConfigOption(name = "Brass Time", desc = "Show the time required per Brass inside the visitor GUI.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var copperTime: Boolean = false
+    var brassTime: Boolean = false
 
     @Expose
     @ConfigOption(name = "Garden Exp Price", desc = "Show the price per garden experience inside the visitor GUI.")

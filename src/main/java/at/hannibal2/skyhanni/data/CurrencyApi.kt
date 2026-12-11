@@ -184,8 +184,9 @@ object CurrencyApi {
         for (line in event.new) {
             val message = line.trimWhiteSpace().removeResets()
 
-            ScoreboardPattern.copperPattern.matchMatcher(message) {
-                SkyblockCurrency.COPPER.setAmount(group("copper").formatLong())
+            ScoreboardPattern.brassPattern.matchMatcher(message) {
+                // TODO once we decide supporting 9.7.0 in patterns is non worthwhile this can be simplified to just group("brass") and rename copper group to brass
+                SkyblockCurrency.COPPER.setAmount(groupOrNull("amount")?.formatLong() ?: group("brass").formatLong())
             }
             // while sowdust is gained, hypixel shortens the number, those lines are skipped on purpose
             ScoreboardPattern.sowdustPattern.matchMatcher(message) {

@@ -19,19 +19,14 @@ enum class KuudraTier(val displayName: String) {
 
     var doneToday: Boolean = false
 
-    private var intLocation: LorenzVec? = null
-    private var intTierNumber: Int = ordinal + 1
-    private var intDisplayItem: NeuInternalName = "KUUDRA_${name}_TIER_KEY".toInternalName()
+    var location: LorenzVec? = null
+        private set
+    var tierNumber: Int = ordinal + 1
+        private set
+    var displayItem: NeuInternalName = "KUUDRA_${name}_TIER_KEY".toInternalName()
+        private set
 
-    val location: LorenzVec? get() = intLocation
-    val tierNumber: Int get() = intTierNumber
-    val displayItem: NeuInternalName get() = intDisplayItem
-
-    private fun setTierNumber(tierNumber: Int) { this.intTierNumber = tierNumber }
-    private fun setLocation(location: LorenzVec?) { this.intLocation = location }
-    private fun setDisplayItem(displayItem: NeuInternalName) { this.intDisplayItem = displayItem }
-
-    fun getTieredDisplayName() = "Tier $intTierNumber ($displayName)"
+    fun getTieredDisplayName() = "Tier $tierNumber ($displayName)"
 
     @SkyHanniModule
     companion object {
@@ -65,9 +60,9 @@ enum class KuudraTier(val displayName: String) {
             tier: Int,
         ) {
             val target = entries.firstOrNull { it.displayName == displayName } ?: return
-            target.setLocation(location)
-            target.setDisplayItem(displayItem)
-            target.setTierNumber(tier)
+            target.location = location
+            target.displayItem = displayItem
+            target.tierNumber = tier
         }
     }
 }

@@ -208,7 +208,6 @@ fun buildErrorComment(message: String, fix: String): String = buildString {
     } else {
         appendLine("GITHUB_RUN_ID is null, good luck finding the issue ;)")
     }
-
 }
 
 val Int.isHttpError: Boolean get() = this !in 200..299
@@ -995,7 +994,7 @@ fun runBuildMode(prNumber: String) {
 
     buildComment.staleExisting(prNumber)
 
-    if (log1.isNullOrBlank() && log2.isNullOrBlank()) {
+    if (log1.isNullOrBlank()) {
         // A missing artifact is not proof of a green build: a step failing before its upload leaves it missing
         // while the run is red. Only the conclusion tells those two apart.
         val conclusion = System.getenv("WORKFLOW_CONCLUSION")?.takeIf { it.isNotEmpty() }
@@ -1013,7 +1012,7 @@ fun runBuildMode(prNumber: String) {
         exitProcess(0)
     }
 
-    val versions = filterStonecutterDuplicates(listOf("26.1" to log1, "26.2" to log2))
+    val versions = filterStonecutterDuplicates(listOf("26.2" to log1, "26.3" to log2))
     buildComment.post(prNumber, buildBuildFailureBody(versions)) {
         "Error: could not post build failure comment (HTTP $it)"
     }

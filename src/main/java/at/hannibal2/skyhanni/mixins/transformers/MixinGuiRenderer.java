@@ -21,15 +21,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 
-//? if < 26.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?}
-
 @Mixin(GuiRenderer.class)
 public abstract class MixinGuiRenderer {
+
     @WrapOperation(
         method = "addElementToMesh",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;")
     )
     public RenderPipeline replacePipeline(GuiElementRenderState state, Operation<RenderPipeline> original) {
         return GuiRendererHook.INSTANCE.replaceTranslucentBlitPipeline(state, original);
@@ -43,24 +40,13 @@ public abstract class MixinGuiRenderer {
         skyhanni$frameNumber++;
     }
 
-    //? if < 26.2 {
-    /*@Shadow
-    @Final
-    private MultiBufferSource.BufferSource bufferSource;
-
-    @Unique
-    public MultiBufferSource.BufferSource getBufferSource() {
-        return bufferSource;
-    }
-    *///?}
-
     @Shadow
     @Final
     private FeatureRenderDispatcher featureRenderDispatcher;
 
     @Shadow
     @Final
-    GuiRenderState renderState;
+    private GuiRenderState renderState;
 
     @Shadow
     @Final
@@ -73,8 +59,6 @@ public abstract class MixinGuiRenderer {
     private void skyhanni$preRenderAtlas(CallbackInfo ci) {
         GuiRendererHook.INSTANCE.preRenderAtlas(
             pictureInPictureRenderers,
-            //? if < 26.2
-            //getBufferSource(),
             featureRenderDispatcher,
             skyhanni$frameNumber
         );
