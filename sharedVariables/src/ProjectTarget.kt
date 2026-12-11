@@ -53,7 +53,7 @@ enum class ProjectTarget(
         modMenuVersion = "22.0.0-rc.1",
         renderChestVersion = "3.0.0-beta.1+26.4",
         reiVersion = null,
-        modrinthInfo = ModrinthInfo.FABRIC_26_3,
+        modrinthInfo = ModrinthInfo.FABRIC_26_4,
     )
     ;
 
