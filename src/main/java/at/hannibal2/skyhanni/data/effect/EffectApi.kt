@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.data.effect
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.ProfileStorageData
+import at.hannibal2.skyhanni.data.effect.EffectApi.readNonGodPotEffects
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
@@ -219,39 +220,37 @@ object EffectApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        when (event.widget) {
-            TabWidget.ACTIVE_EFFECTS -> {
-                godPotTabPattern.firstMatcher(event.cleanLines) {
-                    profileStorage?.godPotExpiry = SimpleTimeMark.now() + TimeUtils.getDuration(group("time"))
-                }
-                event.lines.readNonGodPotEffects()
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<*>) = when (event.widget) {
+        TabWidget.ACTIVE_EFFECTS -> {
+            godPotTabPattern.firstMatcher(event.cleanLines) {
+                profileStorage?.godPotExpiry = SimpleTimeMark.now() + TimeUtils.getDuration(group("time"))
             }
-            TabWidget.SALTS -> {
-                saltTabPattern.matchAll(event.cleanLines) {
-                    val effect = group("effect")
-                    val duration = TimeUtils.getDuration(group("time"))
-                    val salt = saltEffects.firstOrNull {
-                        it.tablistNamePattern.matches(effect)
-                    } ?: return@matchAll
-                    EffectDurationChangeEvent(salt, EffectDurationChangeType.PARTIAL_SET, duration).post()
-                }
-            }
-            TabWidget.PESTS -> {
-                repellentPattern.firstMatcher(event.cleanLines) {
-                    val timeStr = groupOrNull("time") ?: return@firstMatcher
-                    val duration = TimeUtils.getDurationOrNull(timeStr) ?: return@firstMatcher
-                    val tier = group("tier").uppercase()
-                    val propTier = when (tier) {
-                        "MAX" -> NonGodPotEffect.PEST_REPELLENT_MAX
-                        "REGULAR" -> NonGodPotEffect.PEST_REPELLENT
-                        else -> return@firstMatcher
-                    }
-                    EffectDurationChangeEvent(propTier, EffectDurationChangeType.PARTIAL_SET, duration).post()
-                }
-            }
-            else -> {}
+            event.lines.readNonGodPotEffects()
         }
+        TabWidget.SALTS -> {
+            saltTabPattern.matchAll(event.cleanLines) {
+                val effect = group("effect")
+                val duration = TimeUtils.getDuration(group("time"))
+                val salt = saltEffects.firstOrNull {
+                    it.tablistNamePattern.matches(effect)
+                } ?: return@matchAll
+                EffectDurationChangeEvent(salt, EffectDurationChangeType.PARTIAL_SET, duration).post()
+            }
+        }
+        TabWidget.PESTS -> {
+            repellentPattern.firstMatcher(event.cleanLines) {
+                val timeStr = groupOrNull("time") ?: return@firstMatcher
+                val duration = TimeUtils.getDurationOrNull(timeStr) ?: return@firstMatcher
+                val tier = group("tier").uppercase()
+                val propTier = when (tier) {
+                    "MAX" -> NonGodPotEffect.PEST_REPELLENT_MAX
+                    "REGULAR" -> NonGodPotEffect.PEST_REPELLENT
+                    else -> return@firstMatcher
+                }
+                EffectDurationChangeEvent(propTier, EffectDurationChangeType.PARTIAL_SET, duration).post()
+            }
+        }
+        else -> {}
     }
 
     private fun List<Component>.readNonGodPotEffects() = tabEffectPattern.matchAllComponents(this) {

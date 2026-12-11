@@ -111,8 +111,7 @@ object ProfileStorageData {
     }
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.PROFILE)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Profile>) {
         noTabListTime = if (event.isClear()) SimpleTimeMark.now() else SimpleTimeMark.farPast()
     }
 

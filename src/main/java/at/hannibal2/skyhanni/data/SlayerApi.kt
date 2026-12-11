@@ -354,8 +354,7 @@ object SlayerApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.SLAYER)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Slayer>) {
         updateSlayerState()
     }
 

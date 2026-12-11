@@ -641,8 +641,7 @@ enum class HotmData(
         }
 
         @HandleEvent
-        private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-            if (!event.isWidget(TabWidget.POWDER)) return
+        private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Powder>) {
             event.cleanLines.forEach { line ->
                 widgetPowderPattern.matchMatcher(line) {
                     val type = HotmApi.PowderType.entries.firstOrNull { it.displayName == group("type") } ?: return

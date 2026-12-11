@@ -102,8 +102,7 @@ object CorpseFinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (event.widget != TabWidget.FROZEN_CORPSES) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.FrozenCorpses>) {
         totalCorpseCount = event.lines.count { tabWidgetCorpsePattern.matches(it) }
     }
 

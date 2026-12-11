@@ -66,8 +66,7 @@ object WrongDataFix {
     }
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.CROP_MILESTONE)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.CropMilestone>) {
         tabListPercentPattern.firstMatcher(event.lines.map { it.string }) {
             val tier = group("tier").toInt()
             val percentage = group("percentage").toDouble()

@@ -262,8 +262,7 @@ object PetStorageApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.PET)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Pet>) {
         if (event.isClear()) {
             if (SkyBlockUtils.lastWorldSwitch.passedSince() < WIDGET_LOAD_GRACE) return
             petWidgetState = PetWidgetState.NOT_READY
