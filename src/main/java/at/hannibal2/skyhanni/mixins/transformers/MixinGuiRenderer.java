@@ -27,8 +27,6 @@ public abstract class MixinGuiRenderer {
             value = "INVOKE",
             //? if >= 26.4 {
             target = "Lnet/minecraft/client/gui/GuiPipeline;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"
-            //? } elif 26.3 {
-            /*target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"*/
             //? } else {
             /*target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"*/
             //? }
