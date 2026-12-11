@@ -42,6 +42,7 @@ accessible field net/minecraft/client/MouseHandler ypos D
 accessible class net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen$SignLineEditBox
 accessible field net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen signLines [Lnet/minecraft/client/gui/screens/inventory/AbstractSignEditScreen$SignLineEditBox;
 accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen getHoveredSlot ()Lnet/minecraft/client/gui/components/inventory/SlotWidget;
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen slotGroups Ljava/util/List;
 accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen slotClicked (Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V
 #? }
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I

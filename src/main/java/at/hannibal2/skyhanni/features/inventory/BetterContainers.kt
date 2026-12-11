@@ -76,7 +76,7 @@ object BetterContainers {
     val disallowedInventory = InventoryDetector { disallowedInventoryPattern }
 
     //~ if < 26.4 '= loaded' -> '= loaded && gpuTex != null'
-    val isRendering: Boolean get() = loaded
+    val isRendering: Boolean get() = loaded && textureReady
     val isOverriding: Boolean get() = chestOpen && isRendering && !disallowedInventory.isInside()
 
     private var bufferedImageOn: BufferedImage? = null
@@ -87,6 +87,7 @@ object BetterContainers {
     private var lastSlots: List<Slot?>? = null
 
     private var loaded = false
+    private var textureReady = false
     private var gpuNative: NativeImage? = null
     //? if < 26.4
     //private var gpuTex: DynamicTexture? = null
@@ -113,6 +114,7 @@ object BetterContainers {
 
     fun reset() {
         loaded = false
+        textureReady = false
         clickedSlot = -1
         clickedSlotAt = SimpleTimeMark.farPast()
         chestOpen = false
@@ -245,7 +247,7 @@ object BetterContainers {
         }
 
         //~ if < 26.4 'if (loaded)' -> 'if (gpuTex != null && loaded)'
-        return if (loaded) customDynamicChest
+        return if (loaded) customDynamicChest.takeIf { textureReady } ?: original
         else original
     }
 
@@ -264,6 +266,7 @@ object BetterContainers {
         *///? } else {
         chestTexture.update(bImg)
         //? }
+        textureReady = true
     }
 
     private fun updateDynamicTexture(bImg: BufferedImage) {
@@ -279,6 +282,7 @@ object BetterContainers {
         *///? } else {
         chestTexture.update(bImg)
         //? }
+        textureReady = true
     }
 
     private fun processChestIndices(
@@ -386,6 +390,7 @@ object BetterContainers {
 
     private fun generateModernTex(handler: ChestMenu) {
         if (!hasItem || !hasNullPane) {
+            textureReady = false
             //? if < 26.4
             //gpuTex = null
             return

@@ -26,6 +26,9 @@ val ContainerScreen.container: AbstractContainerMenu
 
 object InventoryCompat {
 
+    internal var scriptedClick = false
+        private set
+
     /**
      * Use [at.hannibal2.skyhanni.events.GuiKeyPressEvent.stackUnderCursor] instead when handling a
      * [at.hannibal2.skyhanni.events.GuiKeyPressEvent].
@@ -59,9 +62,12 @@ object InventoryCompat {
     internal fun mouseClickInventorySlot(slot: Int, mouseButton: Int, mode: ContainerInput) {
         if (slot < 0) return
         val gui = MinecraftCompat.screen
-        if (gui is AbstractContainerScreen<*>) {
+        if (gui is AbstractContainerScreen<*>) try {
+            scriptedClick = true
             //~ if < 26.4 'null' -> 'gui.menu.getSlot(slot)'
             gui.slotClicked(null, slot, mouseButton, mode)
+        } finally {
+            scriptedClick = false
         }
     }
 

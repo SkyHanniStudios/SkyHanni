@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils.render
 
+import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.rendertype.LayeringTransform
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
@@ -77,7 +78,11 @@ object SkyHanniRenderLayers {
         return if (throughWalls) LINES_XRAY else LINES
     }
 
-    fun getChromaTexturedWithIdentifier(identifier: Identifier) = CHROMA_TEXTURED.apply(identifier)
+    fun getChromaTexturedWithIdentifier(identifier: Identifier): RenderType? =
+        CHROMA_TEXTURED.apply(identifier).takeUnless { worldTextUsesOit() }
+
+    //~ if 26.2 'Minecraft.getInstance().options.improvedTransparency().get()' -> 'false'
+    private fun worldTextUsesOit(): Boolean = Minecraft.getInstance().options.improvedTransparency().get()
 
     //~ if < 26.4 '.guiPipeline' -> '()'
     fun getChromaStandard() = SkyHanniRenderPipeline.CHROMA_STANDARD.guiPipeline

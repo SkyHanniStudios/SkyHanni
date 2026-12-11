@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.mixins.hooks
 import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.events.GuiContainerEvent.DrawSlotEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent.SlotClickEvent
+import at.hannibal2.skyhanni.utils.compat.InventoryCompat
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
@@ -69,21 +70,26 @@ object SlotWidgetHook {
         containerInput: ContainerInput,
     ) {
         val gui = screen as SkyHanniGuiContainer
+        val target = widget ?: if (InventoryCompat.scriptedClick) gui.widgetFor(slotId) else null
         val event = SlotClickEvent.postEvent(gui, gui.menu, slotId, containerButton, containerInput)
 
         if (event == null) {
-            original.call(widget, slotId, containerButton, containerInput)
+            original.call(target, slotId, containerButton, containerInput)
             return
         }
 
         if (event.isCancelled) return
 
         original.call(
-            widget.takeIf { event.slotId == slotId },
+            if (event.slotId == slotId) target else gui.widgetFor(event.slotId),
             event.slotId,
             event.rawButton(),
             event.clickType,
         )
+    }
+
+    private fun SkyHanniGuiContainer.widgetFor(slotId: Int): SlotWidget? = slotGroups.firstNotNullOfOrNull { group ->
+        group.children().firstOrNull { it.slot().index == slotId }
     }
 
     private inline fun <T> GuiGraphicsExtractor.translated(x: Int, y: Int, action: () -> T): T {
