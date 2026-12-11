@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launchCoroutine
+import at.hannibal2.skyhanni.api.DebugScreenEntriesApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.config.ConfigFileType
@@ -70,24 +71,7 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.mojang.blaze3d.platform.InputConstants
-//? if >= 26.4 {
-import com.mojang.serialization.Lifecycle
-import net.minecraft.client.core.registries.ClientRegistries
-import net.minecraft.client.gui.components.debug.DebugGroup
-//? }
-import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
-//? if < 26.4
-//import net.minecraft.client.gui.components.debug.DebugScreenEntries
-import net.minecraft.client.gui.components.debug.DebugScreenEntry
-//? if >= 26.4 {
-import net.minecraft.core.RegistrationInfo
-import net.minecraft.core.WritableRegistry
-//? }
 import net.minecraft.nbt.CompoundTag
-//? if >= 26.4 {
-import net.minecraft.resources.ResourceKey
-import net.minecraft.server.packs.repository.KnownPack
-//? }
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
@@ -97,8 +81,6 @@ import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.Mixin
 import java.util.Locale
-//? if >= 26.4
-import java.util.Optional
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -111,16 +93,17 @@ object SkyHanniDebugsAndTests {
     var displayLine: String? = null
     private var displayList = emptyList<Renderable>()
 
-    //~ if < 26.4 '(registry: WritableRegistry<DebugScreenEntry>)' -> '()'
-    private fun registerDebugScreens(registry: WritableRegistry<DebugScreenEntry>) {
-        //~ if < 26.4 'registerDebugScreenEntry(registry, ' -> 'registerDebugScreenEntry(' {
-        registerDebugScreenEntry(registry, "current_area", SkyBlockUtils::inSkyBlock) {
+    init {
+        registerDebugScreens()
+    }
+
+    private fun registerDebugScreens() {
+        DebugScreenEntriesApi.registerDebugScreenEntry("current_area", SkyBlockUtils::inSkyBlock) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
             add("[SkyHanni] Graph Area: ${SkyBlockUtils.graphArea}")
         }
 
-        // TODO can we rename this to ore_block?
-        registerDebugScreenEntry(registry, "targeted_oreblock", SkyBlockUtils::inSkyBlock) {
+        DebugScreenEntriesApi.registerDebugScreenEntry("targeted_oreblock", SkyBlockUtils::inSkyBlock) {
             BlockUtils.getTargetedBlockAtDistance(50.0).let { pos ->
                 OreBlock.getByStateOrNull(pos.getBlockStateAt())?.let { ore ->
                     add("[SkyHanni] Looking at: ${ore.name} (${pos.toCleanString()})")
@@ -128,20 +111,10 @@ object SkyHanniDebugsAndTests {
             }
         }
 
-        registerDebugScreenEntry(registry, "test", { !displayLine.isNullOrBlank() }) {
+        DebugScreenEntriesApi.registerDebugScreenEntry("test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
-        //~}
     }
-
-    //? if < 26.4 {
-    /*init {
-        registerDebugScreens()
-    }
-    *///? } else {
-    @JvmStatic
-    fun registerDebugScreensFromHook(registry: WritableRegistry<DebugScreenEntry>) = registerDebugScreens(registry)
-    //? }
 
     private fun run(compound: CompoundTag, text: String) {
         print("$text'$compound'")
@@ -365,45 +338,6 @@ object SkyHanniDebugsAndTests {
             "navigate" -> "`/shnavigate $localFormat`" to "navigate"
             else -> "LorenzVec(${location.x}, ${location.y}, ${location.z})" to "LorenzVec"
         }
-    }
-
-    private fun registerDebugScreenEntry(
-        //? if >= 26.4
-        registry: WritableRegistry<DebugScreenEntry>,
-        name: String,
-        condition: () -> Boolean = { true },
-        lineBuilder: MutableList<String>.() -> Unit,
-    ) {
-        val id = SkyHanniMod.id(name)
-        //? if >= 26.4
-        val key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id)
-        //~ if < 26.4 'registry.register(' -> 'DebugScreenEntries.register('
-        registry.register(
-            //~ if < 26.4 'key,' -> 'id,'
-            key,
-            object : DebugScreenEntry {
-                override fun display(
-                    displayer: DebugScreenDisplayer,
-                    level: Level?,
-                    clientChunk: LevelChunk?,
-                    serverChunk: LevelChunk?,
-                ) {
-                    if (level == null || !condition()) return
-                    //? if >= 26.4
-                    val group = DebugGroup.Builder.titled(id.path).build()
-                    //~ if < 26.4 'addToGroup(group, ' -> 'addToGroup(id, '
-                    displayer.addToGroup(group, buildList(lineBuilder))
-                }
-
-                override fun isAllowed(reducedDebugInfo: Boolean) = true
-            },
-            //? if >= 26.4 {
-            RegistrationInfo(
-                Optional.of(KnownPack("skyhanni", name, SkyHanniMod.VERSION)),
-                Lifecycle.stable()
-            )
-            //? }
-        )
     }
 
     private var skinId: String? = null

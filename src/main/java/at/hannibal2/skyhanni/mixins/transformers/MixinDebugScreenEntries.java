@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.mixins.hooks.ClientRegistriesHook;
+import at.hannibal2.skyhanni.api.DebugScreenEntriesApi;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.core.WritableRegistry;
@@ -14,7 +14,7 @@ public abstract class MixinDebugScreenEntries {
 
     @Inject(method = "bootstrap", at = @At("HEAD"))
     private static void bootstrap(WritableRegistry<DebugScreenEntry> registry, CallbackInfo ci) {
-        ClientRegistriesHook.INSTANCE.registerSkyHanniDebugScreens(registry);
+        DebugScreenEntriesApi.registerSkyHanniDebugScreens(registry);
     }
 
 }
