@@ -17,6 +17,7 @@ class PotentialBugsProvider : RuleSetProvider {
                 RuleName("ImmutableTypesWithExpectedInteriorMutabilityInConfig") to ::ImmutableTypesWithExpectedInteriorMutabilityInConfig,
                 RuleName("StorageNeedsExpose") to ::StorageNeedsExpose,
                 RuleName("NonStorageDoesntNeedExpose") to ::NonStorageDoesntNeedExpose,
+                RuleName("InlineFunctionAnonymousClass") to ::InlineFunctionAnonymousClass,
             ),
         )
     }
