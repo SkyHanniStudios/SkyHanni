@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launchCoroutine
-import at.hannibal2.skyhanni.api.DebugScreenEntriesApi
+import at.hannibal2.skyhanni.api.DebugScreenEntriesApi.DebugScreenEntryRegistrationEvent
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.config.ConfigFileType
@@ -93,17 +93,14 @@ object SkyHanniDebugsAndTests {
     var displayLine: String? = null
     private var displayList = emptyList<Renderable>()
 
-    init {
-        registerDebugScreens()
-    }
-
-    private fun registerDebugScreens() {
-        DebugScreenEntriesApi.registerDebugScreenEntry("current_area", SkyBlockUtils::inSkyBlock) {
+    @HandleEvent
+    private fun onDebugScreenEntryRegistration(event: DebugScreenEntryRegistrationEvent) {
+        event.registerDebugScreenEntry("current_area", { true }) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
             add("[SkyHanni] Graph Area: ${SkyBlockUtils.graphArea}")
         }
 
-        DebugScreenEntriesApi.registerDebugScreenEntry("targeted_oreblock", SkyBlockUtils::inSkyBlock) {
+        event.registerDebugScreenEntry("targeted_oreblock", { true }) {
             BlockUtils.getTargetedBlockAtDistance(50.0).let { pos ->
                 OreBlock.getByStateOrNull(pos.getBlockStateAt())?.let { ore ->
                     add("[SkyHanni] Looking at: ${ore.name} (${pos.toCleanString()})")
@@ -111,7 +108,7 @@ object SkyHanniDebugsAndTests {
             }
         }
 
-        DebugScreenEntriesApi.registerDebugScreenEntry("test", { !displayLine.isNullOrBlank() }) {
+        event.registerDebugScreenEntry("test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
     }
