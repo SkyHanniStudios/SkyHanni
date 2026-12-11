@@ -109,7 +109,7 @@ enum class SkyblockStat(
     // TODO get from Minecraft walk speed attribute (500+ Speed works fine now)
     SPEED(WHITE, '\uE022', hypixelId = "WALK_SPEED"),
     MAGIC_FIND(AQUA, '\uE01A'),
-    PET_GROWTH(LIGHT_PURPLE, '\uE013'),
+    PET_GROWTH(LIGHT_PURPLE, '\uE013', hypixelId = "PET_LUCK"),
     HEAT_RESISTANCE(RED, '\uE012'),
     COLD_RESISTANCE(AQUA, '\uE006'),
     RESPIRATION(DARK_AQUA, '\uE01D'),
