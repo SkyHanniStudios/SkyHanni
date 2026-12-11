@@ -27,7 +27,7 @@ import me.owdding.chroma.gradient.util.GradientDirection.UP_LEFT
 import me.owdding.chroma.gradient.util.GradientDirection.UP_RIGHT
 import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.chroma.gradient.withTextShader
-+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
 
