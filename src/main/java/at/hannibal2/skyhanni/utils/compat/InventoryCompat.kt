@@ -15,6 +15,11 @@ import net.minecraft.world.inventory.Slot
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
+//? if >= 26.4 {
+import net.minecraft.client.gui.components.inventory.SlotGroup
+import net.minecraft.client.gui.components.inventory.SlotWidget
+//?}
+
 fun LocalPlayer.getItemOnCursor(): SafeItemStack? {
     val stack = this.containerMenu.carried
     if (stack.isEmpty) return null
@@ -35,16 +40,28 @@ object InventoryCompat {
      */
     fun stackUnderCursor(): SafeItemStack? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        //~ if < 26.4 'hoveredSlot?.slot()' -> 'hoveredSlot'
-        val stack = screen.hoveredSlot?.slot()?.item
+        val stack = screen.slotUnderCursor()?.item
         if (stack != null) return stack
         return ReiCompat.getHoveredStackFromRei()
     }
 
     fun slotUnderCursor(): Slot? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        //~ if < 26.4 'hoveredSlot?.slot()' -> 'hoveredSlot'
-        return screen.hoveredSlot?.slot()
+        return screen.slotUnderCursor()
+    }
+
+    fun SkyHanniGuiContainer.slotUnderCursor(): Slot? {
+        //? if >= 26.4 {
+        // Supports Keyboard navigation
+        return this.children().flatMap {
+            when (it) {
+                is SlotWidget -> listOf(it)
+                is SlotGroup -> it.children()
+                else -> emptyList()
+            }
+        }.find { it.isHighlighted }?.slot()
+        //?} else
+        //return this.hoveredSlot
     }
 
     /**
