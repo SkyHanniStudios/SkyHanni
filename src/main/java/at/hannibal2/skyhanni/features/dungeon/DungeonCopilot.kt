@@ -71,12 +71,9 @@ object DungeonCopilot {
 
         // Key Pickup
         var foundKeyOrDoor = false
-        keyPatternsList.any {
-            it.matchMatcher(message) {
-                val key = group("key")
-                changeNextStep("Open $key Door")
-                foundKeyOrDoor = true
-            } != null
+        keyPatternsList.firstNotNullOfOrNull { it.matchMatcher(message) { group("key") } }?.let { key ->
+            changeNextStep("Open $key Door")
+            foundKeyOrDoor = true
         }
 
         witherDoorPattern.matchMatcher(message) {
