@@ -46,7 +46,7 @@ object OdgerWaypoint {
     }
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!config.odgerLocation || !trophyFishInInventory || FishingApi.holdingLavaRod || nearOdger) return
 
         event.drawWaypointFilled(odgerLocation, LorenzColor.WHITE.toColor())
