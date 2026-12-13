@@ -45,7 +45,7 @@ object OdgerWaypoint {
         }
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!config.odgerLocation || !trophyFishInInventory || FishingApi.holdingLavaRod || nearOdger) return
 

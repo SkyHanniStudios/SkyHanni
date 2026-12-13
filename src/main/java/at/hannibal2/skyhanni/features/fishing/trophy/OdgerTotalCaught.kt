@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.indexOfFirstOrNull
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
 @SkyHanniModule
@@ -43,7 +42,7 @@ object OdgerTotalCaught {
         if (event.toolTip.none { discoveredPattern.matcher(it.string).find() }) return
 
         val resolvedFish = TrophyFish.getByDisplayNameOrNull(event.itemStack.cleanName) ?: return
-        val counts = TrophyFishManager.caughtTrophyFish?.get(resolvedFish)?.takeIfNotEmpty() ?: return
+        val counts = TrophyFishManager.caughtTrophyFish?.get(resolvedFish) ?: return
         val bronzeLineIndex = event.toolTip.indexOfFirstOrNull { bronzePattern.matcher(it.string).find() } ?: return
 
         val bestRarity = counts.filterValues { it > 0 }.keys.maxOrNull() ?: TrophyRarity.BRONZE
