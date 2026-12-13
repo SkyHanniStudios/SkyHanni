@@ -65,8 +65,8 @@ object GhostTracker {
         }
 
     private val isMaxBestiary get() = currentBestiaryKills >= MAX_BESTIARY_KILLS
-    private var allowedDrops = setOf<NeuInternalName>()
-    private var allowedSackDrops = setOf<NeuInternalName>()
+    private var allowedDrops = emptySet<NeuInternalName>()
+    private var allowedSackDrops = emptySet<NeuInternalName>()
 
     // TODO: in the future get from neu bestiary data
     private const val MAX_BESTIARY_KILLS = 100_000
@@ -122,10 +122,12 @@ object GhostTracker {
     /**
      * REGEX-TEST: RARE DROP! Sorrow (+210%  Magic Find)
      * REGEX-TEST: RARE DROP! Sorrow (+210  Magic Find)
+     * REGEX-TEST: RARE DROP! Sorrow (+183 Magic Find)
+     * REGEX-TEST: RARE DROP! Plasma (+183 Magic Find)
      */
     private val itemDropPattern by patternGroup.pattern(
         "itemdrop.colorless",
-        "RARE DROP! (?<item>.+) \\(\\+(?<mf>\\d+)%? ${SkyblockStat.MAGIC_FIND.hypixelIcon} Magic Find\\)",
+        "RARE DROP! (?<item>.+) \\(\\+(?<mf>\\d+)%? ?${SkyblockStat.MAGIC_FIND.hypixelIcon} Magic Find\\)",
     )
 
     /**

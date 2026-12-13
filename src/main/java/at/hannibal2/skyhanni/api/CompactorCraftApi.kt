@@ -63,6 +63,9 @@ object CompactorCraftApi {
         return if (missing > 0) CraftState.Missing(upgrade, missing) else CraftState.Enough(upgrade)
     }
 
+    /** Null while not loaded, without a craft, or when the craft is ambiguous. */
+    fun getUpgradeOrNull(base: NeuInternalName): Upgrade? = lookup?.upgrades?.get(base)
+
     @HandleEvent
     private fun onNeuRepoReload() {
         // The sack item list is only rebuilt after this event, so the build has to wait for it.
