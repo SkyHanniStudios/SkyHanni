@@ -14,7 +14,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DBezier2
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
-import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactPlayerCrosshairLocation
+import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactPlayerEyeLocation
 import at.hannibal2.skyhanni.utils.toLorenzVec
 import java.awt.Color
 
@@ -82,7 +82,7 @@ class PathRenderer(val path: Graph, private val color: Color, private val target
     }
 
     private fun renderPathSegments(event: SkyHanniRenderWorldEvent) {
-        val eyePos = event.exactPlayerCrosshairLocation()
+        val eyePos = event.exactPlayerEyeLocation()
         val lineStartPos = eyePos.calculateEyePos()
         if (pathPoints.isEmpty()) return
 
