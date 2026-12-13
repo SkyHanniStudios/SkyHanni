@@ -36,7 +36,7 @@ plugins {
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
-val primaryTarget = ProjectTarget.MODERN_26300
+val primaryTarget = ProjectTarget.MODERN_26400
 
 // Toolchains:
 java {

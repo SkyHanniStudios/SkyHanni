@@ -27,7 +27,7 @@ object EntityTransparencyHook {
 
         constructor(tints: IntArray, quads: ItemQuads) {
             this.tints = itemTints(tints)
-            this.quads = itemQuads(quads, this.tints.size)
+            this.quads = itemQuads(quads, tints.size)
         }
     }
 

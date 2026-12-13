@@ -16,6 +16,7 @@ public abstract class MixinScreen {
         method = "extractRenderStateWithTooltipAndSubtitles",
         at = @At(
             value = "INVOKE",
+            shift = At.Shift.AFTER,
             //~ if < 26.4 'GuiGraphicsExtractor;)V' -> 'GuiGraphicsExtractor;IIF)V'
             target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
         )

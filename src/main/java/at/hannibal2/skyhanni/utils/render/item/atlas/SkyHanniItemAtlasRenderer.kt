@@ -50,6 +50,8 @@ internal class SkyHanniItemAtlasRenderer(
         submitNodeStorage: SubmitNodeStorage,
         featureRenderDispatcher: FeatureRenderDispatcher,
     ) {
+        //? if < 26.4
+        //RenderSystem.enableScissorForRenderTypeDraws(slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize)
         shState.renderItemToTexture(
             submitNodeStorage,
             featureRenderDispatcher,
@@ -61,6 +63,8 @@ internal class SkyHanniItemAtlasRenderer(
             //? if >= 26.4
             renderArea = RenderPass.RenderArea(slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize),
         )
+        //? if < 26.4
+        //RenderSystem.disableScissorForRenderTypeDraws()
     }
 
     fun submitBlitForState(
@@ -95,14 +99,28 @@ internal class SkyHanniItemAtlasRenderer(
     }
 
     fun clearSlot(x: Int, y: Int, size: Int) {
+        //? if >= 26.4 {
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "SkyHanni item atlas slot clear" },
-            //~ if < 26.4 'RenderPassLayouts.COLOR_DEPTH, colorTextureView,' -> 'colorTextureView,'
             RenderPassLayouts.COLOR_DEPTH, colorTextureView,
             Optional.of(GuiRenderer.CLEAR_COLOR),
             depthTextureView,
             OptionalDouble.of(SkyHanniAbstractItemTexture.CLEAR_DEPTH),
             RenderPass.RenderArea(x, sizePixels - y - size, size, size),
         ).close()
+        //? } else {
+        /*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
+            colorTexture,
+            GuiRenderer.CLEAR_COLOR,
+            depthTexture,
+            SkyHanniAbstractItemTexture.CLEAR_DEPTH,
+            x,
+            sizePixels - y - size,
+            size,
+            size,
+            //? if >= 26.3
+            0,
+        )*/
+        //? }
     }
 }
