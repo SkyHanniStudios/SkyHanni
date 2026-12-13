@@ -28,6 +28,7 @@ import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
 import at.hannibal2.skyhanni.utils.Stopwatch
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.system.MCVersion
@@ -82,8 +83,13 @@ private fun adaptableAdapter(clazz: Class<out SkyHanniAdaptable<*>>): TypeAdapte
 private fun enumAdapter(clazz: Class<out Enum<*>>, default: Enum<*>? = null): TypeAdapter<*> {
     val constants = clazz.enumConstants as Array<Enum<*>>
     return SimpleStringTypeAdapter<Any>(
-        { (this as Enum<*>).name },
-        { constants.firstOrNull { it.name == this } ?: default ?: error("Unknown ${clazz.simpleName} value: '$this'") },
+        { (this as Enum<*>).let { if (it == default) SimpleStringTypeAdapter.enumReplacementMap[it] ?: it.name else it.name } },
+        {
+            val normalized = replace(" ", "_").uppercase()
+            constants.firstOrNull { it.name == normalized }
+                ?: default?.also { SimpleStringTypeAdapter.enumReplacementMap[it] = this }
+                ?: error("Unknown ${clazz.simpleName} value: '$this'")
+        },
     )
 }
 
@@ -100,7 +106,13 @@ enum class SkyHanniTypeAdapter(
     ),
     NBT_BOOLEAN(NbtBoolean::class.java),
     VEC(LorenzVec::class.java),
-    TROPHY_RARITY(TrophyRarity::class.java),
+    TROPHY_RARITY(
+        TrophyRarity::class.java,
+        SimpleStringTypeAdapter(
+            { name },
+            { TrophyRarity.getByName(this) ?: error("Could not parse TrophyRarity from '$this'") },
+        ),
+    ),
     HYPIXEL_TROPHY_FISH(HypixelApiTrophyFish::class.java),
     NEU_RECIPE_COMPONENT(NeuRecipeComponent::class.java),
     NEU_ABSTRACT_RECIPE(
@@ -165,7 +177,10 @@ enum class SkyHanniTypeAdapter(
         EliteLeaderboardTypeAdapter(),
     ),
     TRACKER_DISPLAY_MODE(SkyHanniTracker.DefaultDisplayMode::class.java),
-    TIME_MARK(SimpleTimeMark::class.java),
+    TIME_MARK(
+        SimpleTimeMark::class.java,
+        SimpleLongTypeAdapter(SimpleTimeMark::toMillis) { asTimeMark() },
+    ),
     DURATION(
         Duration::class.java,
         SimpleLongTypeAdapter(Duration::inWholeMilliseconds) { milliseconds }
@@ -266,7 +281,7 @@ enum class SkyHanniTypeAdapter(
             }
         },
     ),
-    GRAPH(Graph::class.java),
+    GRAPH(Graph::class.java, Graph.typeAdapter),
     MODRINTH_VERSION_TYPE(ModrinthVersionType::class.java),
     ;
 

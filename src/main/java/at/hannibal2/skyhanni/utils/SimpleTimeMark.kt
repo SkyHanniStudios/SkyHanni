@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.utils.json.SkyHanniAdaptable
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -17,8 +16,7 @@ import kotlin.time.Instant as KInstant
 @JvmInline
 value class SimpleTimeMark(
     private val millis: Long,
-) : Comparable<SimpleTimeMark>, SkyHanniAdaptable<SimpleTimeMark> {
-    override fun toJsonString(): String = toMillis().toString()
+) : Comparable<SimpleTimeMark> {
 
     operator fun minus(other: SimpleTimeMark) =
         (millis - other.millis).milliseconds
@@ -72,9 +70,7 @@ value class SimpleTimeMark(
 
     fun toLocalDate(): LocalDate = toLocalDateTime().toLocalDate()
 
-    companion object : SkyHanniAdaptable.Factory<SimpleTimeMark> {
-        override fun fromJsonString(json: String) = (json.toLongOrNull() ?: FAR_PAST_MS).asTimeMark()
-
+    companion object {
         fun now(): SimpleTimeMark = SimpleTimeMark(timeProvider.currentTimeMillis())
 
         private const val FAR_PAST_MS = 0L
