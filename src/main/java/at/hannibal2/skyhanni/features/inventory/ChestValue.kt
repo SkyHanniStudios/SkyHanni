@@ -54,7 +54,7 @@ object ChestValue {
 
     private val config get() = SkyHanniMod.feature.inventory.chestValueConfig
     private var display = emptyList<Renderable>()
-    private var chestItems = mapOf<String, ChestItem>()
+    private var chestItems = emptyMap<String, ChestItem>()
     private val inInventory get() = currentType != null
     private var currentType: DisplayType? = null
     private val scrollValue = ScrollValue()
