@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.utils.ReflectionUtils
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import java.lang.reflect.Method
-import java.lang.reflect.Type
 import java.util.function.Consumer
 
 typealias EventPredicate = (event: SkyHanniEvent) -> Boolean
@@ -31,7 +30,7 @@ class EventListeners private constructor(val name: String, private val isGeneric
                 "Method ${method.name} must have either 0 or 1 parameters.",
             )
         }
-        val generic = if (isGeneric) method.genericParameterTypes.firstOrNull()?.let(::resolveGenericType) else null
+        val generic = if (isGeneric) resolveGenericType(method) else null
 
         listeners.add(Listener(name, eventConsumer, options, generic))
     }
@@ -58,14 +57,16 @@ class EventListeners private constructor(val name: String, private val isGeneric
         return { event -> consumer.accept(event) }
     }
 
-    private fun resolveGenericType(genericType: Type): Class<*> =
-        ReflectionUtils.resolveUpperBoundSuperClassGenericParameter(
-            genericType,
-            GenericSkyHanniEvent::class.java.typeParameters[0],
-        ) ?: error(
-            "Generic event handler type parameter is not present in " +
-                "event class hierarchy for type $genericType",
-        )
+    private fun resolveGenericType(method: Method): Class<*> =
+        method.genericParameterTypes.getOrNull(0)?.let { genericType ->
+            ReflectionUtils.resolveUpperBoundSuperClassGenericParameter(
+                genericType,
+                GenericSkyHanniEvent::class.java.typeParameters[0],
+            ) ?: error(
+                "Generic event handler type parameter is not present in " +
+                    "event class hierarchy for type $genericType",
+            )
+        } ?: error("Method ${method.name} does not have a generic parameter type.")
 
     fun getListeners(): List<Listener> = listeners
 
