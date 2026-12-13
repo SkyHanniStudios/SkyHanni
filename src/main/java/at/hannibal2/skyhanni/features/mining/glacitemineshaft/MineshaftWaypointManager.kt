@@ -42,7 +42,7 @@ object MineshaftWaypointManager {
     private const val LADDER_BLOCKS_DOWN = -15
 
     val waypoints = mutableListOf<MineshaftWaypoint>()
-    private var potentialCorpseLocations = mapOf<MineshaftDetection.MineshaftType, List<LorenzVec>>()
+    private var potentialCorpseLocations = emptyMap<MineshaftDetection.MineshaftType, List<LorenzVec>>()
 
     private var timeLastShared = SimpleTimeMark.farPast()
     private var isWorldLoaded = false
@@ -159,7 +159,7 @@ object MineshaftWaypointManager {
 
     @HandleEvent
     private fun onGlaciteMineshaftDetect(event: GlaciteMineshaftDetectEvent) {
-        potentialCorpseLocations.getOrElse(event.type) { listOf() }.forEach {
+        potentialCorpseLocations.getOrElse(event.type) { emptyList() }.forEach {
             waypoints.add(MineshaftWaypoint(POTENTIAL_CORPSE, it))
         }
     }
