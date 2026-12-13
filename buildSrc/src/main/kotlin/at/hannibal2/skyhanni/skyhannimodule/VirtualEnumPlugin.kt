@@ -45,7 +45,7 @@ class VirtualEnumRegistrar : CompilerPluginRegistrar() {
         if (configuration.kotlinSourceRoots.isNotEmpty()) return
         try {
             FirExtensionRegistrarAdapter.registerExtension(Frontend())
-        } catch (error: LinkageError) {
+        } catch (_: LinkageError) {
             return
         }
     }
@@ -92,7 +92,7 @@ class VirtualEnumGenerator(session: FirSession) : FirDeclarationGenerationExtens
 
     private inline fun <T> guarded(fallback: T, block: () -> T): T = try {
         block()
-    } catch (error: LinkageError) {
+    } catch (_: LinkageError) {
         fallback
     }
 

@@ -6,7 +6,9 @@ import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.com.intellij.psi.PsiElement
+import org.jetbrains.kotlin.com.intellij.psi.PsiErrorElement
 import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace
+import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -19,6 +21,8 @@ import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtSuperTypeCallEntry
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlin.system.exitProcess
 
 /** Names shared by the writer of virtual enum members and the IDE generator. */
@@ -54,43 +58,62 @@ object VirtualEnumWriter {
     @JvmStatic
     fun main(args: Array<String>) {
         val (root, marker) = args.take(2).map(::File)
+        val sources = root.walk()
+            .filter { it.isFile && it.extension == "kt" }
+            .map { it.path to it.readText() }
+            .filter { (_, text) -> annotationName in text }
+            .toMap()
         val problems = mutableListOf<String>()
-        val outdated = collect(root, problems)
+        val outdated = generate(sources, problems)
         if (CHECK in args) problems += outdated.keys.map { "$it is out of date. Run the $TASK Gradle task and commit the result." }
         if (problems.isNotEmpty()) {
             problems.forEach(System.err::println)
             exitProcess(1)
         }
-        outdated.forEach { (file, text) -> file.writeText(text) }
+        outdated.forEach { (path, text) -> write(File(path), text) }
         marker.apply { parentFile.mkdirs() }.writeText("")
     }
 
-    private fun collect(root: File, problems: MutableList<String>): Map<File, String> {
-        val sources = root.walk()
-            .filter { it.isFile && it.extension == "kt" }
-            .map { it to it.readText() }
-            .filter { (_, text) -> annotationName in text }
-            .toList()
+    fun generate(sources: Map<String, String>, problems: MutableList<String>): Map<String, String> {
         if (sources.isEmpty()) return emptyMap()
         val disposable = Disposer.newDisposable()
         try {
             val configuration = CompilerConfiguration().apply { extensionsStorage = CompilerPluginRegistrar.ExtensionStorage() }
             val environment = KotlinCoreEnvironment.createForProduction(disposable, configuration, EnvironmentConfigFiles.JVM_CONFIG_FILES)
             val factory = KtPsiFactory(environment.project, markGenerated = false)
-            val result = mutableMapOf<File, String>()
-            for ((source, raw) in sources) {
-                val text = raw.replace("\r\n", "\n")
-                val file = factory.createFile(source.name, text)
-                val edits = file.declarations.filterIsInstance<KtClassOrObject>().flatMap { visit(it, text, problems) }
-                if (edits.isEmpty()) continue
-                val updated = apply(text, edits + importEdits(file, apply(text, edits)))
-                val restored = if ("\r\n" in raw) updated.replace("\n", "\r\n") else updated
-                if (restored != raw) result[source] = restored
-            }
-            return result
+            return sources.mapNotNull { (path, raw) -> process(factory, path, raw, problems)?.let { path to it } }.toMap()
         } finally {
             Disposer.dispose(disposable)
         }
+    }
+
+    private fun process(factory: KtPsiFactory, path: String, raw: String, problems: MutableList<String>): String? {
+        val name = File(path).name
+        val text = raw.replace("\r\n", "\n")
+        val file = factory.createFile(name, text)
+        if (file.hasErrors()) return null
+        val updated = transform(file, text, problems)
+        if (updated == text) return null
+        val regenerated = factory.createFile(name, updated)
+        if (regenerated.hasErrors() || transform(regenerated, updated, mutableListOf()) != updated) {
+            problems += "$path: generated members do not parse or are not stable, the file was left unchanged"
+            return null
+        }
+        return if ("\r\n" in raw) updated.replace("\n", "\r\n") else updated
+    }
+
+    private fun transform(file: KtFile, text: String, problems: MutableList<String>): String {
+        val edits = file.declarations.filterIsInstance<KtClassOrObject>().flatMap { visit(it, text, problems) }
+        if (edits.isEmpty()) return text
+        return apply(text, edits + importEdits(file, apply(text, edits)))
+    }
+
+    private fun KtFile.hasErrors() = PsiTreeUtil.findChildOfType(this, PsiErrorElement::class.java) != null
+
+    private fun write(file: File, text: String) {
+        val temp = File(file.parentFile, "${file.name}.tmp")
+        temp.writeText(text)
+        Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
     }
 
     private fun visit(declaration: KtClassOrObject, text: String, problems: MutableList<String>): List<Edit> =
