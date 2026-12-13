@@ -258,7 +258,7 @@ enum class SkyHanniRenderPipeline(
         }
         if (opaque) {
             withColorTargetState(ColorTargetState.DEFAULT)
-            withDepthStencilState(com.mojang.renderpearl.api.pipeline.DepthStencilState.DEFAULT)
+            withDepthStencilState(DepthStencilState.DEFAULT)
         }
     }
 
