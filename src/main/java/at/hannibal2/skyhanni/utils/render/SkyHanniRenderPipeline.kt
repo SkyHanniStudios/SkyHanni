@@ -56,6 +56,7 @@ enum class SkyHanniRenderPipeline(
     @Suppress("unused")
     val irisProgram: IrisProgram = BASIC,
     usesShapeData: Boolean = false,
+    private val opaque: Boolean = false,
 ) {
     LINES(
         snippet = LINES_SNIPPET,
@@ -127,6 +128,25 @@ enum class SkyHanniRenderPipeline(
         //? if >= 26.3
         oitSnippet = OIT_DEBUG_FILLED_SNIPPET,
         depthWrite = false,
+    ),
+    FILLED_OPAQUE(
+        snippet = DEBUG_FILLED_SNIPPET,
+        vDrawMode = PrimitiveTopology.TRIANGLE_STRIP,
+        opaque = true,
+    ),
+    TRIANGLES_OPAQUE(
+        snippet = DEBUG_FILLED_SNIPPET,
+        vDrawMode = PrimitiveTopology.TRIANGLES,
+        opaque = true,
+    ),
+    TRIANGLE_FAN_OPAQUE(
+        snippet = DEBUG_FILLED_SNIPPET,
+        vDrawMode = PrimitiveTopology.TRIANGLE_FAN,
+        opaque = true,
+    ),
+    QUADS_OPAQUE(
+        snippet = DEBUG_FILLED_SNIPPET,
+        opaque = true,
     ),
     CHROMA_STANDARD(
         snippet = MATRICES_PROJECTION_SNIPPET,
@@ -235,6 +255,10 @@ enum class SkyHanniRenderPipeline(
 
         if (!depthWrite) {
             withDepthStencilState(Optional.empty())
+        }
+        if (opaque) {
+            withColorTargetState(ColorTargetState.DEFAULT)
+            withDepthStencilState(com.mojang.renderpearl.api.pipeline.DepthStencilState.DEFAULT)
         }
     }
 
