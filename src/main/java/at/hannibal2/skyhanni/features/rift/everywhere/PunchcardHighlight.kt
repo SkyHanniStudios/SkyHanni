@@ -46,7 +46,7 @@ object PunchcardHighlight {
 
     private val patternGroup = RepoPattern.group("rift.punchcard")
 
-        /**
+    /**
      * REGEX-TEST: PUNCHCARD! You punched [VIP] JustFired and both regained +25 Rift Time!
      * REGEX-TEST: PUNCHCARD! You punched [VIP+] Fuchsboy_jgb and both regained +25 Rift Time!
      * REGEX-TEST: PUNCHCARD! You punched [MVP] TooManyHoppers and both regained +25 Rift Time!
