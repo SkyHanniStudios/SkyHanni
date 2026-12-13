@@ -67,15 +67,15 @@ object ChestValue {
      * REGEX-TEST: Redstone Minion XII
      * REGEX-FAIL: Inferno Minion Recipes
      */
-    private val minionPattern by patternGroup.pattern(
-        "minionstorage",
+    private val minionInventoryPattern by patternGroup.pattern(
+        "minion",
         ".* Minion (?:[IVX]{1,4}|\\d+)$"
     )
 
     /**
      * REGEX-TEST: Ender Chest (1/4)
      * REGEX-TEST: Small Backpack (Slot #1)
-     * REGEX-TEST: Small Backpack (✦ Slot #9)
+     * REGEX-TEST: Small Backpack ✦ (Slot #9)
      * REGEX-TEST: Rift Storage (1/2)
      */
     // TODO: StorageApi
@@ -225,7 +225,7 @@ object ChestValue {
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val isMinion = minionPattern.matches(InventoryUtils.openInventoryName())
+            val isMinion = minionInventoryPattern.matches(InventoryUtils.openInventoryName())
             InventoryUtils.getItemsInOpenChest().filter {
                 it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory && (!isMinion || it.index % 9 != 1)
             }
@@ -275,7 +275,7 @@ object ChestValue {
 
         if (storagesPattern.matches(name)) return true
 
-        val inMinion = minionPattern.matches(name) && IslandType.PRIVATE_ISLAND.isInIsland()
+        val inMinion = minionInventoryPattern.matches(name) && IslandType.PRIVATE_ISLAND.isInIsland()
         return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
     }
 
