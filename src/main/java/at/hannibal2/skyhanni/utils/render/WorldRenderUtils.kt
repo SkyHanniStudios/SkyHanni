@@ -37,6 +37,7 @@ import net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.material.FogType
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec3
 import org.joml.Vector3f
 import java.awt.Color
 import kotlin.math.cos
@@ -922,9 +923,9 @@ object WorldRenderUtils {
         return exactLocation(player).add(y = eyeHeight)
     }
 
+    // Credit to Skyblocker
     internal fun SkyHanniRenderWorldEvent.exactPlayerCrosshairLocation(): LorenzVec {
-        val look = Vector3f(0f, 0f, -1f).rotate(camera.rotation())
-        return camera.position.toLorenzVec() + LorenzVec(look.x.toDouble(), look.y.toDouble(), look.z.toDouble()).times(2)
+        return camera.pos.add(Vec3(camera.orientation.transform(Vector3f(0f, 0f, -1f)))).toLorenzVec()
     }
 
     fun SkyHanniRenderWorldEvent.exactBoundingBox(entity: Entity): AABB {
