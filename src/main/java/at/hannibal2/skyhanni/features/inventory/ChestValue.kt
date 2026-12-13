@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.SortingTypeEntry
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
@@ -52,18 +51,43 @@ object ChestValue {
     private var inOwnInventory = false
     private val scrollValue = ScrollValue()
 
+    private val patternGroup = RepoPattern.group("inventory.chestvalue")
+
     /**
      * REGEX-TEST: Personal Vault
      * REGEX-TEST: Chest Storage
      * REGEX-TEST: Wood Chest+
      */
-    private val relevantChestValuePattern by RepoPattern.pattern(
-        "inventory.chestvalue.relevant",
+    private val relevantChestValuePattern by patternGroup.pattern(
+        "relevant",
         "Personal Vault|Chest Storage|Wood Chest\\+"
     )
 
+    /**
+     * REGEX-TEST: Redstone Minion XII
+     * REGEX-FAIL: Inferno Minion Recipes
+     */
+    private val minionInventoryPattern by patternGroup.pattern(
+        "minion",
+        ".* Minion (?:[IVX]{1,4}|\\d+)$"
+    )
+
+    /**
+     * REGEX-TEST: Ender Chest (1/4)
+     * REGEX-TEST: Small Backpack (Slot #1)
+     * REGEX-TEST: Small Backpack ✦ (Slot #9)
+     * REGEX-TEST: Rift Storage (1/2)
+     */
+    // TODO: StorageApi
+    private val storagesPattern by patternGroup.list(
+        "storages",
+        "Ender Chest \\((?<page>\\d+)/\\d+\\)",
+        ".* Backpack (?:✦ )?\\(Slot #(?<page>\\d+)\\)",
+        "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?"
+    )
+
     @HandleEvent
-    fun onChestGuiRender() {
+    private fun onChestGuiRender() {
         if (!isEnabled()) return
         if (DungeonApi.inDungeon() && !config.enableInDungeons) return
         if (!inOwnInventory) {
@@ -84,7 +108,7 @@ object ChestValue {
     private fun featureName() = if (inOwnInventory) "Estimated Inventory Value" else "Estimated Chest Value"
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return
         if (!event.isMod(5)) return
         val inInv = MinecraftCompat.screen is InventoryScreen
@@ -94,7 +118,7 @@ object ChestValue {
     }
 
     @HandleEvent(InventoryOpenEvent::class)
-    fun onInventoryOpen() {
+    private fun onInventoryOpen() {
         if (!isEnabled()) return
         if (inInventory) {
             DelayedRun.runOrNextTick {
@@ -103,8 +127,8 @@ object ChestValue {
         }
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
-    fun onInventoryClose() {
+    @HandleEvent
+    private fun onInventoryClose() {
         chestItems = emptyMap()
     }
 
@@ -201,7 +225,7 @@ object ChestValue {
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val isMinion = InventoryUtils.openInventoryName().contains(" Minion ")
+            val isMinion = minionInventoryPattern.matches(InventoryUtils.openInventoryName())
             InventoryUtils.getItemsInOpenChest().filter {
                 it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory && (!isMinion || it.index % 9 != 1)
             }
@@ -249,10 +273,9 @@ object ChestValue {
         if (MinionFeatures.minionInventoryOpen) return false
         if (MinionFeatures.minionStorageInventoryOpen) return false
 
-        val storageRegex = "^Ender Chest \\(|.*(?:Backpack|Slot #)".toPattern()
-        if (storageRegex.matches(name)) return true
+        if (storagesPattern.matches(name)) return true
 
-        val inMinion = name.contains("Minion") && !name.contains("Recipe") && IslandType.PRIVATE_ISLAND.isInIsland()
+        val inMinion = minionInventoryPattern.matches(name) && IslandType.PRIVATE_ISLAND.isInIsland()
         return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
     }
 

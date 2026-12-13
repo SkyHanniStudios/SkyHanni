@@ -200,6 +200,8 @@ potential-bugs:
         active: true
     ImmutableTypesWithExpectedInteriorMutabilityInConfig:
         active: true
+    InlineFunctionAnonymousClass:
+        active: true
     UnreachableCode:
         active: false
     IgnoredReturnValue:
