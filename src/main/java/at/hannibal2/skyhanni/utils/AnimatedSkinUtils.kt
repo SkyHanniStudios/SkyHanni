@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag
  * Central store for data loaded from the NEU `animatedskulls` repository entry (as well as `dyes`)
  *
  * Provides the shared skin-variant-index lookup used by both armor and pet skin rendering,
- * and exposes the pre-split skin maps consumed by [at.hannibal2.skyhanni.features.inventory.wardrobe.WardrobeApi]
+ * and exposes the pre-split skin maps consumed by [at.hannibal2.skyhanni.features.inventory.wardrobe.AbstractWardrobeApi]
  * and [PetUtils].
  */
 @SkyHanniModule
@@ -24,25 +24,25 @@ object AnimatedSkinUtils {
     private val repoReloadCoroutine = CoroutineSettings("animated skin utils repo reload")
 
     /** Animated dye entries for armor, with hex strings pre-parsed into color integers. */
-    var animatedDyes: Map<NeuInternalName, List<Int>> = mapOf()
+    var animatedDyes: Map<NeuInternalName, List<Int>> = emptyMap()
         private set
 
     /** Animated skin entries for armor (keys do not start with `PET_SKIN`). */
-    var armorSkins: Map<String, AnimatedSkinJson> = mapOf()
+    var armorSkins: Map<String, AnimatedSkinJson> = emptyMap()
         private set
 
     /** Animated skin entries for pet skins (keys start with `PET_SKIN`). */
-    var petSkins: Map<String, AnimatedSkinJson> = mapOf()
+    var petSkins: Map<String, AnimatedSkinJson> = emptyMap()
         private set
 
     /**
      * Maps a pet skin's internal name to an ordered list of variant-skin identifiers,
      * each of which is itself a key in [petSkins].
      */
-    var petSkinVariants: Map<NeuInternalName, List<String>> = mapOf()
+    var petSkinVariants: Map<NeuInternalName, List<String>> = emptyMap()
         private set
 
-    private var petSkinNbtNames: Set<String> = setOf()
+    private var petSkinNbtNames: Set<String> = emptySet()
 
     /**
      * NBT keys used to store the variant index on armor items with variant skins.
@@ -54,7 +54,9 @@ object AnimatedSkinUtils {
     @HandleEvent
     private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) = repoReloadCoroutine.launch {
         val dyeData = event.getConstantAsync<NeuAnimatedDyeJson>("dyes")
-        animatedDyes = dyeData.animated.mapValues { (_, colors) -> colors.map { it.trimStart('#').toLong(16).toInt() } }
+        animatedDyes = dyeData.animated.mapValues { [_, colors] ->
+            colors.map { it.trimStart('#').toLong(16).toInt() }
+        }
 
         val skinData = event.getConstantAsync<NeuAnimatedSkullsJson>("animatedskulls")
         armorSkins = skinData.skins.filterKeys { !it.startsWith("PET_SKIN") }

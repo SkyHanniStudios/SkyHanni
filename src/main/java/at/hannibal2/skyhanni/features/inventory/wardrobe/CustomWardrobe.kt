@@ -303,16 +303,15 @@ object CustomWardrobe {
             Color.GRAY.addAlpha(100)
         } else null
 
-        return Renderable.animatedFakePlayer(
-            player = fakePlayer,
-            animatedSlots = animatedSlots,
-            followMouse = config.eyesFollowMouse,
-            width = containerWidth,
-            height = containerHeight,
-            entityScale = scale.toInt(),
-            padding = 0,
-            color = playerColor,
-        )
+        return Renderable.animatedFakePlayer(fakePlayer) {
+            this@animatedFakePlayer.animatedSlots = animatedSlots
+            followMouse = config.eyesFollowMouse
+            width = containerWidth
+            height = containerHeight
+            entityScale = scale.toInt()
+            padding = 0
+            color = playerColor
+        }
     }
 
     private fun createRenderables(): Renderable {

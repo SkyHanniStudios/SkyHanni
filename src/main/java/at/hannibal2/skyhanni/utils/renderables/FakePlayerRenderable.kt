@@ -13,33 +13,25 @@ import java.awt.Color
 
 open class FakePlayerRenderable(
     protected val player: FakePlayer,
-    private val followMouse: Boolean,
-    private val eyesX: Float,
-    private val eyesY: Float,
-    private val entityScale: Int,
-    private val padding: Int,
-    private val color: Color?,
-    private val colorCondition: () -> Boolean,
-    rawWidth: Int,
-    rawHeight: Int,
+    open val config: FakePlayerRenderableConfig,
 ) : Renderable {
 
-    override val width = rawWidth + 2 * padding
-    override val height = rawHeight + 2 * padding
+    override val width get() = config.width + 2 * config.padding
+    override val height get() = config.height + 2 * config.padding
     override val horizontalAlign = HorizontalAlignment.LEFT
     override val verticalAlign = VerticalAlignment.TOP
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) = drawPlayer(mouseOffsetX, mouseOffsetY)
 
     protected fun drawPlayer(mouseOffsetX: Int, mouseOffsetY: Int) {
-        if (color != null) RenderLivingEntityHelper.setEntityColor(player, color, colorCondition)
+        config.color?.let { RenderLivingEntityHelper.setEntityColor(player, it, config.colorCondition) }
         val mouse = Renderable.currentRenderPassMousePosition ?: return
         DrawContextUtils.pushPop {
             val peeked = DrawContextUtils.drawContext.pose().get(Matrix3x2f())
             val translationX = peeked.m20().toInt()
             val translationY = peeked.m21().toInt()
             val averageScale = (peeked.m00() + peeked.m11()) / 2
-            val adjustedPadding = (padding * averageScale).toInt()
+            val adjustedPadding = (config.padding * averageScale).toInt()
             val adjustedWidth = (width * averageScale).toInt()
             val adjustedHeight = (height * averageScale).toInt()
             drawEntityWithoutScissor(
@@ -48,28 +40,32 @@ open class FakePlayerRenderable(
                 adjustedPadding + translationY,
                 adjustedPadding + adjustedWidth + translationX,
                 adjustedPadding + adjustedHeight + translationY,
-                (entityScale * averageScale).toInt(),
+                (config.entityScale * averageScale).toInt(),
                 0.0625f * averageScale,
-                if (followMouse) (mouse.first - mouseOffsetX.toFloat()) * averageScale + translationX else eyesX,
-                if (followMouse) (mouse.second - mouseOffsetY.toFloat()) * averageScale + translationY else eyesY,
+                if (config.followMouse) (mouse.first - mouseOffsetX.toFloat()) * averageScale + translationX else config.eyesX,
+                if (config.followMouse) (mouse.second - mouseOffsetY.toFloat()) * averageScale + translationY else config.eyesY,
                 player,
             )
         }
     }
 }
 
+open class FakePlayerRenderableConfig {
+    var followMouse: Boolean = false
+    var eyesX: Float = 0f
+    var eyesY: Float = 0f
+    var width: Int = 50
+    var height: Int = 100
+    var entityScale: Int = 30
+    var padding: Int = 5
+    var color: Color? = null
+    var colorCondition: () -> Boolean = { true }
+}
+
 fun Renderable.Companion.fakePlayer(
     player: FakePlayer,
-    followMouse: Boolean = false,
-    eyesX: Float = 0f,
-    eyesY: Float = 0f,
-    width: Int = 50,
-    height: Int = 100,
-    entityScale: Int = 30,
-    padding: Int = 5,
-    color: Color? = null,
-    colorCondition: () -> Boolean = { true },
-) = FakePlayerRenderable(player, followMouse, eyesX, eyesY, entityScale, padding, color, colorCondition, width, height)
+    config: FakePlayerRenderableConfig.() -> Unit = {},
+) = FakePlayerRenderable(player, FakePlayerRenderableConfig().apply(config))
 
 internal fun drawEntityWithoutScissor(
     guiGraphics: GuiGraphicsExtractor,

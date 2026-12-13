@@ -16,7 +16,7 @@ import kotlin.random.Random
 object TestFakePlayer : RenderableTestSuite.TestRenderable("fakeplayer") {
 
     private fun lazyFakePlayer() = lazy {
-        Renderable.fakePlayer(createFakePlayer(), followMouse = true)
+        Renderable.fakePlayer(createFakePlayer()) { followMouse = true }
     }
 
     private val fakePlayer1 by lazyFakePlayer()
