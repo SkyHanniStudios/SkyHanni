@@ -15,7 +15,8 @@ class ComponentArgumentType(
     override fun parse(reader: StringReader): Component {
         val input = reader.readGreedyString().escapeDoubleQuote().trim()
 
-        if (!input.matches(jsonRegex) && allowPlainText) {
+        val looksJson = input.length >= 2 && input.first() in "[{"
+        if (!looksJson && allowPlainText) {
             return Component.literal(input)
         }
 
@@ -32,7 +33,6 @@ class ComponentArgumentType(
 
         fun component(allowPlainText: Boolean = false) = ComponentArgumentType(allowPlainText)
 
-        private val jsonRegex = "^[\\[{].".toRegex()
         private val INVALID_JSON = SimpleCommandExceptionType(Component.literal("Invalid JSON"))
         private val INVALID_COMPONENT = SimpleCommandExceptionType(Component.literal("Invalid component"))
         private val adapter get() = SkyHanniTypeAdapter.COMPONENT.typed<Component>()
