@@ -551,7 +551,7 @@ object ForagingBeaconSolver {
                 return false
             }
 
-            getOffsetBySlot(slot.containerSlot).takeIf { it == 0 } ?: return false
+            if (getOffsetBySlot(slot.containerSlot) != 0) return false
             slot.highlight(LorenzColor.GREEN.addOpacity(200))
             return true
         }

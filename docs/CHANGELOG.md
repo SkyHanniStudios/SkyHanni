@@ -101,6 +101,7 @@
 + Fixed Ghost Tracker not tracking ghost drops. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6695)
 + Possibly fixed many features not detecting the player's own Slayer boss. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6734)
    + This includes Kill Time and Line To Voidgloom Seraph/Tarantula.
++ Fixed Damage Indicator not working on Arachne. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6739)
 
 #### Events
 
@@ -143,6 +144,7 @@
 
 + Fixed the Kernel donation message from Feast Chef Ted not being hidden. - Shana (https://github.com/hannibal002/SkyHanni/pull/6546)
 + Fixed a typo in the Custom Angles config. - meeeeeooooow (https://github.com/SkyHanniStudios/SkyHanni/pull/6698)
++ Fixed Stereo Harmony Display showing barriers instead of pest heads. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6740)
 
 #### Command
 
@@ -188,6 +190,7 @@
    + Changelog Viewer never showing the "version may not exist" hint.
    + Changelog Viewer text going outside its box.
    + Block Strength Guide showing outdated Mining Speed.
++ Fixed crash when using Chroma on the Skill Progress Bar with global Chroma disabled. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6743)
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -242,6 +245,8 @@
 + Updated Stonecutter to 0.10. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6702)
 + Fixed Gson resetting parts of user configs on migration. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6672)
 + Reworked the keybind system from scratch. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6538)
++ Removed SkyHanni keystore for UpdateManager. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6744)
+   + Will now follow the "same" basic SSL flow that every other network request does.
 
 ### Removed Features
 
