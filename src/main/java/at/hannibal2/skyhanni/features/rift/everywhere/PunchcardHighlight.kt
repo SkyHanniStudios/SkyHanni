@@ -46,15 +46,18 @@ object PunchcardHighlight {
 
     private val patternGroup = RepoPattern.group("rift.punchcard")
 
-    /**
-     * REGEX-TEST: PUNCHCARD! You punched [MVP+] ThorQOM and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched Metafighter and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched [VIP] RickyLafleur22 and both regained +25 Rift Time!
+        /**
+     * REGEX-TEST: PUNCHCARD! You punched [VIP] JustFired and both regained +25 Rift Time!
+     * REGEX-TEST: PUNCHCARD! You punched [VIP+] Fuchsboy_jgb and both regained +25 Rift Time!
+     * REGEX-TEST: PUNCHCARD! You punched [MVP] TooManyHoppers and both regained +25 Rift Time!
+     * REGEX-TEST: PUNCHCARD! You punched [MVP+] Gerrit_TEST_E and both regained +25 Rift Time!
+     * REGEX-TEST: PUNCHCARD! You punched [MVP++] catgirlvape and both regained +25 Rift Time!
+     * REGEX-TEST: PUNCHCARD! You punched real_fake_Dream and both regained +25 Rift Time!
      */
     @Suppress("MaxLineLength")
     private val punchedPattern by patternGroup.pattern(
         "new.colorless",
-        "PUNCHCARD! You punched (?:.*?)?(?<name>\\w+) and both regained \\+25${SkyblockStat.RIFT_TIME.hypixelIcon} Rift Time!",
+        "PUNCHCARD! You punched (?:\\[[^]]+\\] )?(?<name>\\w+) and both regained \\+25${SkyblockStat.RIFT_TIME.hypixelIcon} Rift Time!",
     )
 
     /**
