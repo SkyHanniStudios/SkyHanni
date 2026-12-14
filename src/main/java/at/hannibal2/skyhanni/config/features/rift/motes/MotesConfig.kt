@@ -24,9 +24,4 @@ class MotesConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var motesPerSession: Boolean = true
-
-    @Expose
-    @ConfigOption(name = "Inventory Value", desc = "")
-    @Accordion
-    val inventoryValue: RiftInventoryValueConfig = RiftInventoryValueConfig()
 }

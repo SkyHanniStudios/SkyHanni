@@ -27,6 +27,25 @@ class ChestValueConfig {
     var enableInDungeons: Boolean = false
 
     @Expose
+    @ConfigOption(name = "Enabled in Minions", desc = "Enable the feature in the minion menu and in the Minion Chest.")
+    @ConfigEditorBoolean
+    var enableInMinions: Boolean = true
+
+    @Expose
+    @ConfigOption(name = "Include Tools", desc = "Count the tool column of the minion menu.")
+    @ConfigEditorBoolean
+    var includeMinionTools: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Motes in the Rift",
+        desc = "Show the Motes NPC value while in the Rift. In the Rift, this option is used instead of Enabled.",
+    )
+    @ConfigEditorBoolean
+    @FeatureToggle
+    var showMotesInRift: Boolean = true
+
+    @Expose
     @ConfigOption(
         name = "Enable during Item Value",
         desc = "Show this display even if the Estimated Item Value is visible."
@@ -100,7 +119,7 @@ class ChestValueConfig {
     @ConfigOption(
         name = "Hide below",
         desc = "Hide items with value below configured amount.\n" +
-            "Items are still counted for the total value."
+            "Items are still counted for the total value. Not used for Motes in the Rift.",
     )
     @ConfigEditorSlider(minValue = 50000f, maxValue = 10000000f, minStep = 50000f)
     var hideBelow: Int = 100000
@@ -108,7 +127,7 @@ class ChestValueConfig {
     @Expose
     @ConfigOption(
         name = "Ignore Soulbound",
-        desc = "Exclude Soulbound items from being counted in total value."
+        desc = "Exclude Soulbound items from being counted in total value. Not used for Motes in the Rift.",
     )
     @ConfigEditorBoolean
     var ignoreSoulbound: Boolean = false

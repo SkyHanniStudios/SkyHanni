@@ -4,8 +4,6 @@ import at.hannibal2.skyhanni.data.OtherInventoryData
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacks
 import at.hannibal2.skyhanni.events.MouseClickType
 import at.hannibal2.skyhanni.utils.EntityUtils.getArmorInventory
-import at.hannibal2.skyhanni.utils.InventoryUtils.clickSlot
-import at.hannibal2.skyhanni.utils.InventoryUtils.mouseClickSlot
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedSet
@@ -66,8 +64,8 @@ object InventoryUtils {
             return null
         }
 
-        val changesBetween = pastItemsInHand.any {
-            it.first > start && it.first <= end && it.second != itemAtStart
+        val changesBetween = pastItemsInHand.any { (first, second) ->
+            first > start && first <= end && second != itemAtStart
         }
 
         return if (changesBetween) null else itemAtStart
@@ -112,7 +110,7 @@ object InventoryUtils {
     fun getItemsInOwnInventoryWithNull(): Array<SafeItemStack?>? =
         MinecraftCompat.localPlayerOrNull?.inventory?.nonEquipmentItems?.normalizeAsArray().convertEmptyToNull()
 
-    // TODO use this instead of getItemsInOwnInventory() for many cases, e.g. vermin tracker, diana spade, etc
+    // TODO use this instead of getItemsInOwnInventory() for many cases, e.g. vermin tracker, Diana spade, etc
     fun getItemsInHotbar(): List<SafeItemStack> =
         getItemsInOwnInventoryWithNull()?.slice(0..8)?.filterNotNull().orEmpty()
 
@@ -127,11 +125,6 @@ object InventoryUtils {
 
     fun countItemsInLowerInventoryInternalName(predicate: (NeuInternalName) -> Boolean): Int =
         countItemsInLowerInventory { it.getInternalNameOrNull()?.let(predicate) ?: false }
-
-    fun inStorage() = openInventoryName().let {
-        (it.contains("Storage") && !it.contains("Rift Storage")) ||
-            it.contains("Ender Chest") || it.contains("Backpack")
-    }
 
     fun getItemInHand(): SafeItemStack? = MinecraftCompat.localPlayerOrNull?.mainHandItem?.takeUnlessEmpty()
 
@@ -151,14 +144,14 @@ object InventoryUtils {
     fun isItemInInventory(name: NeuInternalName) = name.getAmountInInventory() > 0
 
     fun ChestMenu.getUpperItems(): Map<Slot, SafeItemStack> = buildMap {
-        for ((slot, stack) in getAllItems()) {
+        for ([slot, stack] in getAllItems()) {
             if (slot.index != slot.containerSlot) continue
             this[slot] = stack
         }
     }
 
     fun ChestMenu.getLowerItems(): Map<Slot, SafeItemStack> = buildMap {
-        for ((slot, stack) in getAllItems()) {
+        for ([slot, stack] in getAllItems()) {
             if (slot.index == slot.containerSlot) continue
             this[slot] = stack
         }
