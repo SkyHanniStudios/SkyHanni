@@ -166,8 +166,8 @@ object ChestValue {
         val shown = counted.filter { useMotes || it.total >= config.hideBelow }.take(config.itemToShow.coerceAtLeast(0))
         addString("§7$featureName: §o(Showing ${shown.size} of ${counted.size} items)")
 
-        for ((index, amount, stack, total, tips) in shown) {
-            val text = formatItemLine(amount, stack.displayNameWithPetLevel(), priceColor, total)
+        for ((index, amount, stack, total, tips, name) in shown) {
+            val text = formatItemLine(amount, name ?: stack.displayNameWithPetLevel(), priceColor, total)
             addLine { addItemLine(text, tips, stack, index) }
         }
 
@@ -290,6 +290,7 @@ object ChestValue {
         ItemUtils.getCoinItemStack(coins),
         coins,
         listOf("§aHeld Coins: §6§l${coins.formatPrice()} coins"),
+        name = "§6Hopper Coins",
     )
 
     private fun SafeItemStack.isMinionItem() = getInternalNameOrNull()?.contains("_GENERATOR_") == true
@@ -383,6 +384,7 @@ object ChestValue {
         val stack: SafeItemStack,
         var total: Double,
         val tips: List<String>,
+        val name: String? = null,
     )
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && if (RiftApi.inRift()) config.showMotesInRift else config.enabled
