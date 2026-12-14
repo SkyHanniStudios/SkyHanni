@@ -109,7 +109,7 @@ enum class SkyblockStat(
     // TODO get from Minecraft walk speed attribute (500+ Speed works fine now)
     SPEED(WHITE, '\uE022', hypixelId = "WALK_SPEED"),
     MAGIC_FIND(AQUA, '\uE01A'),
-    PET_LUCK(LIGHT_PURPLE, '\uE013'),
+    PET_GROWTH(LIGHT_PURPLE, '\uE013', hypixelId = "PET_LUCK"),
     HEAT_RESISTANCE(RED, '\uE012'),
     COLD_RESISTANCE(AQUA, '\uE006'),
     RESPIRATION(DARK_AQUA, '\uE01D'),
@@ -258,8 +258,12 @@ enum class SkyblockStat(
             assignEntry(event.lines.map { it.string }, type) { it.tablistPattern }
         }
 
-        private fun assignEntry(lines: List<String>, type: StatSourceType, pattern: (SkyblockStat) -> Pattern) {
-            for (line in lines) for (entry in entries) {
+        private fun assignEntry(
+            lines: List<String>,
+            type: StatSourceType,
+            pattern: (SkyblockStat) -> Pattern,
+        ) = lines.forEach { line ->
+            for (entry in entries) {
                 val matchResult = pattern(entry).matchMatcher(line) {
                     groupOrNull("value")?.replace("[,%]".toRegex(), "")?.toDouble()
                 } ?: continue
@@ -285,6 +289,7 @@ enum class SkyblockStat(
             // Left behind by stats that were read back while their rename was still missing
             event.remove(142, "#profile.stats.unknown")
             event.move(147, "#profile.stats.trophy_fish_chance", "#profile.stats.trophy_chance")
+            event.move(151, "#profile.stats.pet_luck", "#profile.stats.pet_growth")
         }
     }
 }
