@@ -22,7 +22,7 @@ object SphinxSolver {
      */
     private val sphinxAnswerPattern by patternGroup.pattern(
         "answer",
-        " {3}[A-C]\\) (?<answer>[\\w+ ]+)"
+        " {3}[A-C]\\) (?<answer>[\\w+ ]+)",
     )
 
     private var currentSphinxQuestion: String? = null
@@ -54,7 +54,8 @@ object SphinxSolver {
                         append(original.copy().withStyle { it.withClickEvent(null) })
                         original.siblings.forEach { component ->
                             append(
-                                component.copy().withStyle { it.withClickEvent(null) })
+                                component.copy().withStyle { it.withClickEvent(null) },
+                            )
                         }
                     }
                     event.replaceComponent(newComponent, "remove clickability from incorrect Sphinx Answer")
@@ -92,4 +93,5 @@ object SphinxSolver {
         CORRECT,
         INCORRECT,
     }
+
 }

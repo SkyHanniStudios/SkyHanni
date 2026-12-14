@@ -14,7 +14,7 @@ data class DianaJson(
 
 data class SphinxQuestions(
     @Expose @SerializedName("wrong") val wrongAnswers: List<String>,
-    @Expose @SerializedName("correct") val correctAnswers: List<String>
+    @Expose @SerializedName("correct") val correctAnswers: List<String>,
 )
 
 @KSerializable

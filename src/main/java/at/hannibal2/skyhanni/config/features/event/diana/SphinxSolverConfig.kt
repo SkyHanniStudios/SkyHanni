@@ -12,7 +12,7 @@ class SphinxSolverConfig {
         desc = "Makes correct answers green."
     )
     @ConfigEditorBoolean
-    val recolourCorrectAnswer: Boolean = false
+    var recolourCorrectAnswer: Boolean = false
 
     @Expose
     @ConfigOption(
@@ -20,7 +20,7 @@ class SphinxSolverConfig {
         desc = "Makes wrong answers red."
     )
     @ConfigEditorBoolean
-    val recolourIncorrectAnswer: Boolean = false
+    var recolourIncorrectAnswer: Boolean = false
 
     @Expose
     @ConfigOption(
@@ -28,7 +28,7 @@ class SphinxSolverConfig {
         desc = "Makes incorrect Sphinx answers unclickable."
     )
     @ConfigEditorBoolean
-    val removeClickabilityFromWrongAnswers: Boolean = false
+    var removeClickabilityFromWrongAnswers: Boolean = false
 
     @Expose
     @ConfigOption(
@@ -36,5 +36,6 @@ class SphinxSolverConfig {
         desc = "Removes wrong answers from chat entirely."
     )
     @ConfigEditorBoolean
-    val fullyRemoveIncorrectAnswersFromChat: Boolean = false
+    var fullyRemoveIncorrectAnswersFromChat: Boolean = false
+    
 }

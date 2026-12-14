@@ -201,4 +201,5 @@ class DianaConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var muteBuggedSpade: Boolean = true
+
 }
