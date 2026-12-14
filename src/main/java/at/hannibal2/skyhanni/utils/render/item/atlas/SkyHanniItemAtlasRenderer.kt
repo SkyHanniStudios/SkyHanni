@@ -1,27 +1,22 @@
 package at.hannibal2.skyhanni.utils.render.item.atlas
 
+//? if < 26.4 {
+/*import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.commands.RenderPass
 import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
-import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.Projection
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
-//? if >= 26.4
-import net.minecraft.client.renderer.RenderPassLayouts
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
 import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
-import java.util.Optional
-import java.util.OptionalDouble
-import java.util.function.Supplier
 import kotlin.math.roundToInt
 
 internal class SkyHanniItemAtlasRenderer(
@@ -50,8 +45,7 @@ internal class SkyHanniItemAtlasRenderer(
         submitNodeStorage: SubmitNodeStorage,
         featureRenderDispatcher: FeatureRenderDispatcher,
     ) {
-        //? if < 26.4
-        //RenderSystem.enableScissorForRenderTypeDraws(slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize)
+        RenderSystem.enableScissorForRenderTypeDraws(slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize)
         shState.renderItemToTexture(
             submitNodeStorage,
             featureRenderDispatcher,
@@ -60,11 +54,8 @@ internal class SkyHanniItemAtlasRenderer(
             centerX = slotX.toFloat() + pixelSize / 2.0f,
             centerY = slotY.toFloat() + pixelSize / 2.0f,
             pixelSize = pixelSize,
-            //? if >= 26.4
-            renderArea = RenderPass.RenderArea(slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize),
         )
-        //? if < 26.4
-        //RenderSystem.disableScissorForRenderTypeDraws()
+        RenderSystem.disableScissorForRenderTypeDraws()
     }
 
     fun submitBlitForState(
@@ -86,8 +77,7 @@ internal class SkyHanniItemAtlasRenderer(
         val v1 = v + (-slotF) / size
         guiRenderState.addBlitToCurrentLayer(
             BlitRenderState(
-                //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
-                GuiPipeline.TEXTURED,
+                SkyHanniRenderPipeline.GUI_TEXTURED,
                 TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                 shState.pose(),
                 shState.x0(), shState.y0(), shState.x1(), shState.y1(),
@@ -99,17 +89,7 @@ internal class SkyHanniItemAtlasRenderer(
     }
 
     fun clearSlot(x: Int, y: Int, size: Int) {
-        //? if >= 26.4 {
-        RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            { "SkyHanni item atlas slot clear" },
-            RenderPassLayouts.COLOR_DEPTH, colorTextureView,
-            Optional.of(GuiRenderer.CLEAR_COLOR),
-            depthTextureView,
-            OptionalDouble.of(SkyHanniAbstractItemTexture.CLEAR_DEPTH),
-            RenderPass.RenderArea(x, sizePixels - y - size, size, size),
-        ).close()
-        //? } else {
-        /*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
             colorTexture,
             GuiRenderer.CLEAR_COLOR,
             depthTexture,
@@ -120,7 +100,7 @@ internal class SkyHanniItemAtlasRenderer(
             size,
             //? if >= 26.3
             0,
-        )*/
-        //? }
+        )
     }
-}
+}*/
+//? }

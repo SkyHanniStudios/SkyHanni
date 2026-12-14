@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.api.minecraftevents.RenderEvents;
+//? if < 26.4 {
+/*import at.hannibal2.skyhanni.api.minecraftevents.RenderEvents;
 import at.hannibal2.skyhanni.data.ScoreboardData;
 import at.hannibal2.skyhanni.events.TitleReceivedEvent;
 import at.hannibal2.skyhanni.features.chat.ChatPeek;
@@ -23,32 +24,27 @@ import net.minecraft.client.gui.Hud;
 public abstract class MixinHud {
 
     @Inject(method = "extractItemHotbar", at = @At("HEAD"), cancellable = true)
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker tickCounter, '
-    public void renderHotbar(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderHotbar(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (RenderEvents.postHotbarLayerEventPre(context).isCancelled()) {
             ci.cancel();
         }
     }
 
     @Inject(method = "extractItemHotbar", at = @At("TAIL"))
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker tickCounter, '
-    public void renderHotbarTail(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderHotbarTail(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
         RenderEvents.postHotbarLayerEventPost(context);
     }
 
     @Inject(
-        //~ if < 26.4 'extractRenderState' -> 'extractTabList'
-        method = "extractRenderState",
+        method = "extractTabList",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)'
-            target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V",
             shift = At.Shift.BEFORE
         ),
         cancellable = true
     )
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker tickCounter, '
-    public void renderPlayerList(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderPlayerList(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (RenderEvents.postTablistLayerEventPre(context).isCancelled()) {
             ci.cancel();
         }
@@ -58,14 +54,12 @@ public abstract class MixinHud {
         method = "extractHotbarAndDecorations",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)'
-            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             shift = At.Shift.BEFORE
         ),
         cancellable = true
     )
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker deltaTracker, '
-    public void renderExperienceBar(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderExperienceBar(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (RenderEvents.postExperienceBarLayerEventPre(context).isCancelled()) {
             ci.cancel();
         }
@@ -75,27 +69,23 @@ public abstract class MixinHud {
         method = "extractHotbarAndDecorations",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)'
-            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             shift = At.Shift.AFTER
         )
     )
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker deltaTracker, '
-    public void renderExperienceBarTail(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderExperienceBarTail(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
         RenderEvents.postExperienceBarLayerEventPost(context);
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V", shift = At.Shift.BEFORE), cancellable = true)
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker deltaTracker, '
-    public void renderExperienceLevelHead(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderExperienceLevelHead(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (RenderEvents.postExperienceNumberLayerEventPre(context).isCancelled()) {
             ci.cancel();
         }
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V", shift = At.Shift.AFTER))
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker deltaTracker, '
-    public void renderExperienceLevelTail(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderExperienceLevelTail(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
         RenderEvents.postExperienceNumberLayerEventPost(context);
     }
 
@@ -115,11 +105,9 @@ public abstract class MixinHud {
         method = "extractChat",
         at = @At(
             value = "INVOKE",
-            //~ if < 26.4 'ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z' -> 'IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z'
-            target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"
+            target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"
         ),
-        //~ if < 26.4 '= 3' -> '= 5'
-        index = 3
+        index = 5
     )
     private ChatComponent.DisplayMode modifyRenderText(ChatComponent.DisplayMode mode) {
         if (ChatPeek.peek()) return ChatComponent.DisplayMode.FOREGROUND;
@@ -155,8 +143,7 @@ public abstract class MixinHud {
     }
 
     @Inject(method = "extractOverlayMessage", at = @At("HEAD"), cancellable = true)
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker deltaTracker, '
-    public void renderOverlayMessagePre(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderOverlayMessagePre(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (RenderEvents.postActionBarLayerEventPre(context).isCancelled()) {
             ci.cancel();
         }
@@ -164,8 +151,8 @@ public abstract class MixinHud {
 
     // RETURN rather than TAIL: the method returns early when there is no overlay message
     @Inject(method = "extractOverlayMessage", at = @At("RETURN"))
-    //~ if < 26.4 'GuiGraphicsExtractor context, ' -> 'GuiGraphicsExtractor context, DeltaTracker deltaTracker, '
-    public void renderOverlayMessagePost(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void renderOverlayMessagePost(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
         RenderEvents.postActionBarLayerEventPost(context);
     }
-}
+}*/
+//? }

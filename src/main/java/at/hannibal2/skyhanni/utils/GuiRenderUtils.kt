@@ -11,8 +11,6 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.ItemRenderableConfig
 import com.mojang.blaze3d.platform.Lighting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
-//~ if < 26.4 'gui.GuiPipeline' -> 'renderer.RenderPipelines'
-import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
 import net.minecraft.network.chat.Component
@@ -174,10 +172,8 @@ object GuiRenderUtils {
         )
     }
 
-    //~ if < 26.4 '.guiPipeline' -> '()'
     fun texturedPipeline(alpha: Float) = if (alpha < 1f) SkyHanniRenderPipeline.GUI_TEXTURED_TRANSLUCENT.guiPipeline
-    //~ if < 26.4 'GuiPipeline.TEXTURED' -> 'RenderPipelines.GUI_TEXTURED'
-    else GuiPipeline.TEXTURED
+    else SkyHanniRenderPipeline.GUI_TEXTURED
 
     fun enableScissor(left: Int, top: Int, right: Int, bottom: Int) {
         DrawContextUtils.drawContext.enableScissor(left, top, right, bottom)

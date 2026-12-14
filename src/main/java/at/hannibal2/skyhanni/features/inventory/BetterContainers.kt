@@ -23,15 +23,9 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.container
 import at.hannibal2.skyhanni.utils.compat.getTooltip
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-//? if >= 26.4
-import at.hannibal2.skyhanni.utils.render.texture.SkyHanniImageTexture
 import com.google.gson.JsonObject
-import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
-//?if < 26.4 {
-//import net.minecraft.client.renderer.texture.DynamicTexture
-//? }
 import net.minecraft.resources.Identifier
 import net.minecraft.world.Container
 import net.minecraft.world.inventory.ChestMenu
@@ -51,10 +45,6 @@ import kotlin.time.Duration.Companion.milliseconds
 @SkyHanniModule
 object BetterContainers {
 
-    //? if >= 26.4 {
-    private val chestTexture by lazy { SkyHanniImageTexture(customDynamicChest) }
-    //? }
-
     private val patternGroup = RepoPattern.group("inventory.bettercontainers")
 
     private val config get() = SkyHanniMod.feature.inventory.improvedSBMenus
@@ -65,6 +55,7 @@ object BetterContainers {
     private val dynamic54Slot = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/style1/dynamic_54_slot_ctm.png")
     private val dynamic54Button = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/style1/dynamic_54_button_ctm.png")
     private val customDynamicChest = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_chest_inventory.png")
+    private val texture = BetterContainersTexture(customDynamicChest)
 
     /**
      * REGEX-TEST: navigate the maze
@@ -75,8 +66,7 @@ object BetterContainers {
     )
     val disallowedInventory = InventoryDetector { disallowedInventoryPattern }
 
-    //~ if < 26.4 '= loaded' -> '= loaded && gpuTex != null'
-    val isRendering: Boolean get() = loaded && textureReady
+    val isRendering: Boolean get() = loaded && texture.ready
     val isOverriding: Boolean get() = chestOpen && isRendering && !disallowedInventory.isInside()
 
     private var bufferedImageOn: BufferedImage? = null
@@ -87,10 +77,6 @@ object BetterContainers {
     private var lastSlots: List<Slot?>? = null
 
     private var loaded = false
-    private var textureReady = false
-    private var gpuNative: NativeImage? = null
-    //? if < 26.4
-    //private var gpuTex: DynamicTexture? = null
     private var lastClickedSlot = 0
     private var clickedSlot = 0
     private var clickedSlotAt: SimpleTimeMark = SimpleTimeMark.farPast()
@@ -114,13 +100,10 @@ object BetterContainers {
 
     fun reset() {
         loaded = false
-        textureReady = false
+        texture.reset()
         clickedSlot = -1
         clickedSlotAt = SimpleTimeMark.farPast()
         chestOpen = false
-        //? if < 26.4
-        //gpuTex = null
-        gpuNative = null
     }
 
     @HandleEvent
@@ -239,50 +222,13 @@ object BetterContainers {
             ?: return original
         if (inv !is ChestMenu) return original
         val invHash = inv.hashCode()
-        //~ if < 26.4 'if (lastClickedSlot !=' -> 'if (gpuTex == null || lastClickedSlot !='
-        if (lastClickedSlot != getClickedSlot() || lastInvHashcode != invHash) {
+        if (texture.needsUpload || lastClickedSlot != getClickedSlot() || lastInvHashcode != invHash) {
             lastInvHashcode = invHash
             lastClickedSlot = getClickedSlot()
             generateModernTex(inv)
         }
 
-        //~ if < 26.4 'if (loaded)' -> 'if (gpuTex != null && loaded)'
-        return if (loaded) customDynamicChest.takeIf { textureReady } ?: original
-        else original
-    }
-
-    private fun uploadDynamicTexture(bImg: BufferedImage) {
-        //? if < 26.4 {
-        /*val native = NativeImage(NativeImage.Format.RGBA, bImg.width, bImg.height, false)
-        for (y in 0 until bImg.height) {
-            for (x in 0 until bImg.width) {
-                native.setPixel(x, y, bImg.getRGB(x, y))
-            }
-        }
-        val backed = DynamicTexture(::toString, native)
-        Minecraft.getInstance().textureManager.register(customDynamicChest, backed)
-        gpuNative = native
-        gpuTex = backed
-        *///? } else {
-        chestTexture.update(bImg)
-        //? }
-        textureReady = true
-    }
-
-    private fun updateDynamicTexture(bImg: BufferedImage) {
-        //? if < 26.4 {
-        /*val native = gpuNative ?: return uploadDynamicTexture(bImg)
-        val backed = gpuTex ?: return uploadDynamicTexture(bImg)
-        for (y in 0 until bImg.height) {
-            for (x in 0 until bImg.width) {
-                native.setPixel(x, y, bImg.getRGB(x, y))
-            }
-        }
-        backed.upload()
-        *///? } else {
-        chestTexture.update(bImg)
-        //? }
-        textureReady = true
+        return if (loaded && texture.ready) customDynamicChest else original
     }
 
     private fun processChestIndices(
@@ -390,9 +336,7 @@ object BetterContainers {
 
     private fun generateModernTex(handler: ChestMenu) {
         if (!hasItem || !hasNullPane) {
-            textureReady = false
-            //? if < 26.4
-            //gpuTex = null
+            texture.reset()
             return
         }
 
@@ -419,14 +363,7 @@ object BetterContainers {
 
         try {
             processChestIndices(handlerInventory, horizontalTexMult, verticalTexMult, bufferedImageNew)
-            //? if < 26.4 {
-            /*when (gpuTex) {
-                null -> uploadDynamicTexture(bufferedImageNew)
-                else -> updateDynamicTexture(bufferedImageNew)
-            }
-            *///? } else {
-            uploadDynamicTexture(bufferedImageNew)
-            //? }
+            texture.update(bufferedImageNew)
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
                 e,

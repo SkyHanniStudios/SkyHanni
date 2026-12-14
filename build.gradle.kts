@@ -459,6 +459,7 @@ val sourcesJar = tasks.register<Jar>("sourcesJar") {
     description = "Assemble main source set into a jar, for Maven publication"
     destinationDirectory.set(layout.buildDirectory.dir("badjars"))
     archiveClassifier.set("src")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(sourceSets.main.get().allSource)
 }
 

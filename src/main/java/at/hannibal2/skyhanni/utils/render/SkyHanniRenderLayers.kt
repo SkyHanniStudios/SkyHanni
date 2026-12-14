@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.utils.render
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.rendertype.LayeringTransform
-import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
 import net.minecraft.util.Util
@@ -33,13 +32,9 @@ object SkyHanniRenderLayers {
     private val QUADS_OPAQUE = SkyHanniRenderPipeline.QUADS_OPAQUE.createRenderType()
 
     private val CHROMA_TEXTURED: java.util.function.Function<Identifier, RenderType> = Util.memoize { texture ->
-        RenderType.create(
-            "skyhanni_text_chroma",
-            //~ if < 26.4 '::forStage)' -> '())'
-            RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT::forStage)
-                .withTexture("Sampler0", texture)
-                .createRenderSetup(),
-        )
+        SkyHanniRenderPipeline.CHROMA_TEXT.createRenderType("skyhanni_text_chroma") {
+            withTexture("Sampler0", texture)
+        }
     }
 
     private val LINES = SkyHanniRenderPipeline.LINES.createRenderType {
@@ -48,22 +43,6 @@ object SkyHanniRenderLayers {
 
     private val LINES_XRAY = SkyHanniRenderPipeline.LINES_XRAY.createRenderType {
         setLayeringTransform(LayeringTransform.NO_LAYERING)
-    }
-
-    private inline fun SkyHanniRenderPipeline.createRenderType(
-        crossinline configure: RenderSetup.RenderSetupBuilder.() -> Unit = {},
-    ): RenderType {
-        //~ if < 26.4 'this::forStage' -> 'invoke()'
-        val setup = RenderSetup.builder(this::forStage).apply {
-            //? if 26.3
-            //oitPipelines()?.let(::setOitPipelines)
-            configure()
-        }.createRenderSetup()
-
-        return RenderType.create(
-            "skyhanni_${name.lowercase()}",
-            setup,
-        )
     }
 
     fun getFilled(throughWalls: Boolean, opaque: Boolean = false): RenderType = when {
@@ -100,8 +79,6 @@ object SkyHanniRenderLayers {
     //~ if 26.2 'Minecraft.getInstance().options.improvedTransparency().get()' -> 'false'
     private fun worldTextUsesOit(): Boolean = Minecraft.getInstance().options.improvedTransparency().get()
 
-    //~ if < 26.4 '.guiPipeline' -> '()'
     fun getChromaStandard() = SkyHanniRenderPipeline.CHROMA_STANDARD.guiPipeline
-    //~ if < 26.4 '.guiPipeline' -> '()'
     fun getChromaTextured() = SkyHanniRenderPipeline.CHROMA_TEXT.guiPipeline
 }
