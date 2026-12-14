@@ -24,6 +24,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getPetInternalNameWithLevel
 import at.hannibal2.skyhanni.utils.ItemUtils.isAnySoulbound
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemNameCompact
+import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
@@ -108,6 +109,7 @@ object ChestValue {
         inOwnInventory && RiftApi.inRift() -> "Estimated Inventory Motes Value"
         inOwnInventory -> "Estimated Inventory Value"
         RiftApi.inRift() -> "Estimated Motes Value"
+        minionMenu.isInside() -> "Estimated Minion Value"
         else -> "Estimated Chest Value"
     }
 
@@ -252,6 +254,14 @@ object ChestValue {
                 onChange = { update() },
                 scrollValue = scrollValue,
             )
+            addRenderableButton(
+                label = "Include Minion",
+                config = config::includeMinionItem,
+                enabled = "Yes",
+                disabled = "No",
+                onChange = { update() },
+                scrollValue = scrollValue,
+            )
         }
     }
 
@@ -260,9 +270,13 @@ object ChestValue {
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val skipToolColumn = minionMenu.isInside() && !config.includeMinionTools
+            val inMinionMenu = minionMenu.isInside()
+            val skipToolColumn = inMinionMenu && !config.includeMinionTools
+            val skipMinionItem = inMinionMenu && !config.includeMinionItem
             InventoryUtils.getItemsInOpenChest().filter {
-                it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory && (!skipToolColumn || it.index % 9 != 1)
+                it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory &&
+                    (!skipToolColumn || it.index % 9 != 1) &&
+                    (!skipMinionItem || !it.item.isMinionItem())
             }
         }
         val stacks = buildMap {
@@ -273,34 +287,39 @@ object ChestValue {
         chestItems = createItems(stacks, useMotes = RiftApi.inRift())
     }
 
-    fun createItems(stacks: Map<Int, SafeItemStack>, useMotes: Boolean = false) = buildMap {
-        for ([i, stack] in stacks) {
-            val internalName = stack.getInternalNameOrNull() ?: continue
-            if (internalName.getItemStackOrNull() == null) continue
-            val list = mutableListOf<String>()
-            val total = if (useMotes) {
-                // The stack overload returns null for items transferred into the Rift
-                if (stack.motesNpcPrice() == null) continue
-                internalName.motesNpcPrice() ?: continue
-            } else {
-                EstimatedItemValueCalculator.calculate(stack, list).first
-            }
-            val key = "$internalName+$total"
+    private fun SafeItemStack.isMinionItem() = getInternalNameOrNull()?.contains("_GENERATOR_") == true
 
-            val totalLine = if (useMotes) {
-                "§aValue per item: §d§l${total.formatPrice()} Motes"
-            } else {
-                "§aTotal: §6§l${total.formatPrice()} coins"
-            }
-            list.add(totalLine)
-            if (total == 0.0) continue
-            val item = getOrPut(key) {
-                ChestItem(mutableListOf(), 0, stack, 0.0, list)
+    fun createItems(stacks: Map<Int, SafeItemStack>, useMotes: Boolean = false): Map<String, ChestItem> = buildMap {
+        for ([i, stack] in stacks) {
+            val (internalName, value, tips) = stack.getItemValueOrNull(useMotes) ?: continue
+            val item = getOrPut("$internalName+$value") {
+                ChestItem(mutableListOf(), 0, stack, 0.0, tips)
             }
             item.index.add(i)
             item.amount += stack.count
-            item.total += total * stack.count
+            item.total += value * stack.count
         }
+    }
+
+    private data class ItemValue(val internalName: NeuInternalName, val value: Double, val tips: List<String>)
+
+    private fun SafeItemStack.getItemValueOrNull(useMotes: Boolean): ItemValue? {
+        val internalName = getInternalNameOrNull() ?: return null
+        if (internalName.getItemStackOrNull() == null) return null
+        val tips = mutableListOf<String>()
+        val value = if (useMotes) {
+            // The stack overload returns null for items transferred into the Rift
+            if (motesNpcPrice() == null) return null
+            internalName.motesNpcPrice() ?: return null
+        } else {
+            EstimatedItemValueCalculator.calculate(this, tips).first
+        }
+        if (value == 0.0) return null
+        tips.add(
+            if (useMotes) "§aValue per item: §d§l${value.formatPrice()} Motes"
+            else "§aTotal: §6§l${value.formatPrice()} coins",
+        )
+        return ItemValue(internalName, value, tips)
     }
 
     private fun Double.formatPrice(): String {

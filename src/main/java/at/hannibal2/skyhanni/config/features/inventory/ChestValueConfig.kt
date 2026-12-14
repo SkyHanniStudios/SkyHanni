@@ -31,10 +31,13 @@ class ChestValueConfig {
     @ConfigEditorBoolean
     var enableInMinions: Boolean = true
 
+    /** Toggled with a button in the Chest Value display of the minion menu. */
     @Expose
-    @ConfigOption(name = "Include Tools", desc = "Count the tool column of the minion menu.")
-    @ConfigEditorBoolean
     var includeMinionTools: Boolean = false
+
+    /** Toggled with a button in the Chest Value display of the minion menu. */
+    @Expose
+    var includeMinionItem: Boolean = false
 
     @Expose
     @ConfigOption(
