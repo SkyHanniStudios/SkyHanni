@@ -84,11 +84,6 @@ object WorldRenderUtils {
                 ),
             )
             return
-            *///?} elif = 26.1 {
-            /*queuedSeeThroughText.add(
-                SeeThroughText(Matrix4f(matrices.last().pose()), x, y, text, shadow, light, color, backgroundColor),
-            )
-            return
             *///?}
         }
 
