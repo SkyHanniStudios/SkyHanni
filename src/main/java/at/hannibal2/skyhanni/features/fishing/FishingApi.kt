@@ -194,9 +194,7 @@ object FishingApi {
             lastFishingCatchEvent = SimpleTimeMark.now()
         }
 
-        // When you reel and cast in the same tick, EntityJoinWorldEvent for the new bobber
-        // is sent before EntityLeaveWorldEvent for the old bobber
-        // Without this check, bobber will be mistakingly set to null in this case
+        // Reeling and recasting in the same tick can add the new bobber before the old one leaves
         if (event.entity.uuid == bobber?.uuid)
             resetBobber()
     }
