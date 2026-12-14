@@ -5,9 +5,9 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import at.hannibal2.skyhanni.utils.render.texture.SkyHanniTextureProvider
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.GpuFormat
-import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTexture
 import net.minecraft.client.renderer.texture.TextureResources
 import net.minecraft.resources.Identifier
@@ -21,7 +21,7 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
                 ensureAllocated()
                 val color = texture ?: ErrorManager.skyHanniError("Atlas $identifier has no color texture")
                 val view = textureView ?: ErrorManager.skyHanniError("Atlas $identifier has no color texture view")
-                return TextureResources(color, view, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST))
+                return TextureResources(color, view, TextureUtils.repeatSampler())
             }
 
             override fun release(handle: TextureResources) = Unit

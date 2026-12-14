@@ -30,10 +30,10 @@ import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
+import at.hannibal2.skyhanni.utils.compat.OldScreenRenderContext
 import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
 import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import at.hannibal2.skyhanni.utils.renderables.RenderableTooltips
@@ -56,11 +56,7 @@ class GuiPositionEditor(
     private var grabbedX = 0
     private var grabbedY = 0
     private var clickedPos = -1
-    private val oldScreenRenderContext = OldScreenRenderContext(
-        oldScreen,
-        { getEditorScaledWidth() },
-        { getEditorScaledHeight() },
-    )
+    private val oldScreenRenderContext = OldScreenRenderContext(oldScreen)
 
     override fun guiClosed() {
         clickedPos = -1
@@ -74,7 +70,7 @@ class GuiPositionEditor(
         width = getEditorScaledWidth()
         height = getEditorScaledHeight()
         drawDefaultBackground(mouseX, mouseY, partialTicks)
-        oldScreenRenderContext.render(mouseX, mouseY, partialTicks)
+        oldScreenRenderContext.render()
 
         val hoveredPos = renderRectangles()
 
@@ -299,60 +295,5 @@ class GuiPositionEditor(
         } else {
             MinecraftCompat.screen = oldScreen
         }
-    }
-}
-
-private class OldScreenRenderContext(
-    private val oldScreen: SkyHanniGuiContainer?,
-    private val getEditorScaledWidth: () -> Int,
-    private val getEditorScaledHeight: () -> Int,
-) {
-
-    fun render(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val oldScreen = oldScreen ?: return
-        val scaleX = oldScreenScaleX(oldScreen)
-        val scaleY = oldScreenScaleY(oldScreen)
-        val oldScreenMouseX = (mouseX / scaleX).toInt()
-        val oldScreenMouseY = (mouseY / scaleY).toInt()
-
-        DrawContextUtils.pushPop {
-            DrawContextUtils.scale(scaleX, scaleY)
-            //~ if < 26.4 '.drawContext)' -> '.drawContext, oldScreenMouseX, oldScreenMouseY, partialTicks)'
-            oldScreen.extractBackground(DrawContextUtils.drawContext)
-            //~ if < 26.4 '.drawContext)' -> '.drawContext, oldScreenMouseX, oldScreenMouseY, partialTicks)'
-            oldScreen.extractRenderState(DrawContextUtils.drawContext)
-        }
-    }
-
-    fun <T> withMetrics(action: () -> T): T {
-        val oldScreen = oldScreen ?: return action()
-        return withMetrics(oldScreen, action)
-    }
-
-    fun <T> withRenderTransform(action: () -> T): T {
-        val oldScreen = oldScreen ?: return action()
-        return withMetrics(oldScreen) {
-            DrawContextUtils.pushPopResult {
-                DrawContextUtils.scale(oldScreenScaleX(oldScreen), oldScreenScaleY(oldScreen))
-                action()
-            }
-        }
-    }
-
-    private fun <T> withMetrics(oldScreen: SkyHanniGuiContainer, action: () -> T): T {
-        return GuiScreenUtils.withScreenMetricsOverride(
-            oldScreen.width,
-            oldScreen.height,
-            oldScreenScaleFactor(oldScreen),
-            action,
-        )
-    }
-
-    private fun oldScreenScaleX(oldScreen: SkyHanniGuiContainer) = getEditorScaledWidth().toFloat() / oldScreen.width
-    private fun oldScreenScaleY(oldScreen: SkyHanniGuiContainer) = getEditorScaledHeight().toFloat() / oldScreen.height
-
-    private fun oldScreenScaleFactor(oldScreen: SkyHanniGuiContainer): Int {
-        val windowWidth = Minecraft.getInstance().window.width
-        return ((windowWidth + oldScreen.width - 1) / oldScreen.width).coerceAtLeast(1)
     }
 }

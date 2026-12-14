@@ -1,10 +1,11 @@
 package at.hannibal2.skyhanni.utils.render.item
 
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.clearWithDepth
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.closeAndClear
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.GpuFormat
 import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
-import net.minecraft.client.gui.render.GuiRenderer
 
 abstract class SkyHanniAbstractItemTexture : AutoCloseable {
 
@@ -18,34 +19,25 @@ abstract class SkyHanniAbstractItemTexture : AutoCloseable {
     protected var depthTextureView: GpuTextureView? = null
     private val usageInt = GpuTexture.USAGE_RENDER_ATTACHMENT or GpuTexture.USAGE_COPY_DST
 
-    @Suppress("UnsafeCallOnNullableType")
     protected fun allocateTextures(
         size: Int,
         colorLabel: String,
         depthLabel: String,
         colorUsage: Int,
-    ) {
-        val device = RenderSystem.getDevice()
-        texture = device.createTexture(colorLabel, colorUsage, GpuFormat.RGBA8_UNORM, size, size, 1, 1)
-        textureView = device.createTextureView(texture!!)
-        depthTexture = device.createTexture(depthLabel, usageInt, GpuFormat.D32_FLOAT, size, size, 1, 1)
-        depthTextureView = device.createTextureView(depthTexture!!)
-        device.createCommandEncoder().clearColorAndDepthTextures(
-            texture!!,
-            GuiRenderer.CLEAR_COLOR,
-            depthTexture!!,
-            CLEAR_DEPTH,
-        )
+    ) = with(RenderSystem.getDevice()) {
+        val color = createTexture(colorLabel, colorUsage, GpuFormat.RGBA8_UNORM, size, size, 1, 1)
+        val depth = createTexture(depthLabel, usageInt, GpuFormat.D32_FLOAT, size, size, 1, 1)
+        texture = color
+        textureView = createTextureView(color)
+        depthTexture = depth
+        depthTextureView = createTextureView(depth)
+        color.clearWithDepth(depth)
     }
 
     override fun close() {
-        textureView?.close()
-        textureView = null
-        texture?.close()
-        texture = null
-        depthTextureView?.close()
-        depthTextureView = null
-        depthTexture?.close()
-        depthTexture = null
+        ::textureView.closeAndClear()
+        ::texture.closeAndClear()
+        ::depthTextureView.closeAndClear()
+        ::depthTexture.closeAndClear()
     }
 }

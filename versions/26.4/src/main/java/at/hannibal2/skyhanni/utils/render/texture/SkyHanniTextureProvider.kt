@@ -1,8 +1,7 @@
 package at.hannibal2.skyhanni.utils.render.texture
 
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import com.mojang.blaze3d.platform.NativeImage
-import com.mojang.blaze3d.systems.RenderSystem
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.toNativeImage
 import com.mojang.renderpearl.api.textures.FilterMode
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.TextureProvider
@@ -54,13 +53,8 @@ class SkyHanniImageTexture(
 
     override fun create(): TextureResources {
         val source = image ?: ErrorManager.skyHanniError("No image set for texture $identifier")
-        return NativeImage(source.width, source.height, false).use { native ->
-            for (y in 0 until source.height) {
-                for (x in 0 until source.width) {
-                    native.setPixel(x, y, source.getRGB(x, y))
-                }
-            }
-            TextureResources.from2dImage(identifier::toString, native, RenderSystem.getSamplerCache().getRepeat(filter))
+        return source.toNativeImage().use { native ->
+            TextureResources.from2dImage(identifier::toString, native, TextureUtils.repeatSampler(filter))
         }
     }
 }

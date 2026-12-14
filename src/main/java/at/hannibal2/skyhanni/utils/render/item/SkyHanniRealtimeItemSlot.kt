@@ -1,13 +1,10 @@
 package at.hannibal2.skyhanni.utils.render.item
 
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
-import com.mojang.blaze3d.ProjectionType
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.textures.FilterMode
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.asTextureSetup
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.clearWithDepth
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.setOrthoProjection
 import com.mojang.renderpearl.api.textures.GpuTexture
-import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.Projection
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
 import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
@@ -40,17 +37,8 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
         val depthTextureView = depthTextureView ?: return
 
         // Clear before rendering
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
-            colorTexture,
-            GuiRenderer.CLEAR_COLOR,
-            depthTexture,
-            CLEAR_DEPTH,
-        )
-
-        val size = slotSize.toFloat()
-        val bufferSlice = projectionBuffer.getBuffer(Projection().apply { setupOrtho(-1000f, 1000f, size, size, true) })
-
-        RenderSystem.setProjectionMatrix(bufferSlice, ProjectionType.ORTHOGRAPHIC)
+        colorTexture.clearWithDepth(depthTexture)
+        projectionBuffer.setOrthoProjection(slotSize.toFloat())
 
         state.renderItemToTexture(
             context.submitNodeStorage,
@@ -75,7 +63,7 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
         guiRenderState.addBlitToCurrentLayer(
             BlitRenderState(
                 SkyHanniRenderPipeline.GUI_TEXTURED,
-                TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
+                colorTextureView.asTextureSetup(),
                 state.pose(),
                 state.x0(),
                 state.y0(),

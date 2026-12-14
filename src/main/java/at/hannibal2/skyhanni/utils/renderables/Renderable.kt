@@ -614,12 +614,12 @@ interface Renderable {
                     } else {
                         if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                             DrawContextUtils.drawContext.blitSprite(
-                                SkyHanniRenderPipeline.GUI_TEXTURED,createResourceLocation("hud/experience_bar_progress"),
+                                SkyHanniRenderPipeline.GUI_TEXTURED, createResourceLocation("hud/experience_bar_progress"),
                                 width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
                             )
                         } else {
                             DrawContextUtils.drawContext.blit(
-                                SkyHanniRenderPipeline.GUI_TEXTURED,createResourceLocation(texture.path),
+                                SkyHanniRenderPipeline.GUI_TEXTURED, createResourceLocation(texture.path),
                                 mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
                             )
                         }

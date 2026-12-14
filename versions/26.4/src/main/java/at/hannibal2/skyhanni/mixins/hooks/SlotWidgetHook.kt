@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.mixins.hooks
 import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.events.GuiContainerEvent.DrawSlotEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent.SlotClickEvent
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.components.inventory.SlotWidget
 import net.minecraft.network.chat.Component
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
-import net.minecraft.world.item.ItemStack
 
 object SlotWidgetHook {
     private var tooltipGraphics: GuiGraphicsExtractor? = null
@@ -53,7 +53,7 @@ object SlotWidgetHook {
     }
 
     @JvmStatic
-    fun createTooltip(lines: MutableList<Component>, stack: ItemStack, original: Operation<Tooltip?>): Tooltip? {
+    fun createTooltip(lines: MutableList<Component>, stack: SafeItemStack, original: Operation<Tooltip?>): Tooltip? {
         val graphics = tooltipGraphics ?: return original.call(lines, stack)
         val processed = ToolTipData.processModernTooltip(graphics, stack, lines)
         return if (processed.isEmpty()) null else original.call(processed, stack)

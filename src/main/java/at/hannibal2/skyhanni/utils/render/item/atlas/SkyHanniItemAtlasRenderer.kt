@@ -1,17 +1,17 @@
+@file:Suppress("NoEmptyFile")
+
 package at.hannibal2.skyhanni.utils.render.item.atlas
 
 //? if < 26.4 {
 /*import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
-import com.mojang.blaze3d.ProjectionType
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.asTextureSetup
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.setOrthoProjection
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.Projection
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
@@ -30,10 +30,7 @@ internal class SkyHanniItemAtlasRenderer(
         projectionBuffer: ProjectionMatrixBuffer,
         block: () -> Unit,
     ) {
-        val size = sizePixels.toFloat()
-        val bufferSlice = projectionBuffer.getBuffer(Projection().apply { setupOrtho(-1000f, 1000f, size, size, true) })
-        RenderSystem.setProjectionMatrix(bufferSlice, ProjectionType.ORTHOGRAPHIC)
-
+        projectionBuffer.setOrthoProjection(sizePixels.toFloat())
         block()
     }
 
@@ -78,7 +75,7 @@ internal class SkyHanniItemAtlasRenderer(
         guiRenderState.addBlitToCurrentLayer(
             BlitRenderState(
                 SkyHanniRenderPipeline.GUI_TEXTURED,
-                TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
+                colorTextureView.asTextureSetup(),
                 shState.pose(),
                 shState.x0(), shState.y0(), shState.x1(), shState.y1(),
                 u, u1, v, v1,

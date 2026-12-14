@@ -1,4 +1,5 @@
 @file:Suppress("FunctionOnlyReturningConstant")
+
 package at.hannibal2.skyhanni.compat
 
 import at.hannibal2.skyhanni.utils.SafeItemStack
