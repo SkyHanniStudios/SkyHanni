@@ -54,7 +54,7 @@ object SkillProgress {
     private var etaDisplay = emptyList<Renderable>()
     private var lastGainUpdate = SimpleTimeMark.farPast()
     private var maxWidth = 182
-    var hideInActionBar = listOf<String>()
+    var hideInActionBar = emptyList<String>()
 
     @HandleEvent
     private fun onGuiRenderOverlay() {
@@ -125,6 +125,8 @@ object SkillProgress {
         }
     }
 
+    private fun useChroma() = barConfig.useChroma.get() && SkyHanniMod.feature.gui.chroma.enabled.get()
+
     private fun renderBar() {
         val progress = if (barConfig.useTexturedBar.get()) {
             val factor = (skillExpPercentage.toFloat().coerceAtMost(1f)) * 182
@@ -133,7 +135,7 @@ object SkillProgress {
                 percent = factor.toDouble(),
                 startColor = barConfig.barStartColor.toColor(),
                 texture = barConfig.texturedBar.usedTexture.get(),
-                useChroma = barConfig.useChroma.get(),
+                useChroma = useChroma(),
             )
 
         } else {
@@ -145,7 +147,7 @@ object SkillProgress {
                 endColor = barConfig.barStartColor.toColor(),
                 width = maxWidth,
                 height = barConfig.regularBar.height,
-                useChroma = barConfig.useChroma.get(),
+                useChroma = useChroma(),
             )
         }
 

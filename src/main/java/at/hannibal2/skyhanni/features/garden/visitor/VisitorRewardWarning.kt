@@ -125,11 +125,11 @@ object VisitorRewardWarning {
         }
 
         blockedToolTip.add("")
-        val pricePerCopper = visitor.pricePerCopper?.shortFormat()
+        val pricePerBrass = visitor.pricePerBrass?.shortFormat()
         // TODO remove !! - best by creating new class LoadedVisitor without any nullable objects
         val loss = visitor.totalPrice!! - visitor.totalReward!!
         val formattedLoss = loss.absoluteValue.shortFormat()
-        blockedToolTip.add(blockDescription(blockReason, pricePerCopper, loss, formattedLoss))
+        blockedToolTip.add(blockDescription(blockReason, pricePerBrass, loss, formattedLoss))
         blockedToolTip.add("  §7(Bypass by holding ${config.bypassKey.fullDisplayName})")
 
         visitor.blockedLore = blockedToolTip
@@ -137,12 +137,12 @@ object VisitorRewardWarning {
 
     private fun blockDescription(
         blockReason: VisitorBlockReason,
-        pricePerCopper: String?,
+        pricePerBrass: String?,
         loss: Double,
         formattedLoss: String,
     ) = blockReason.description + when (blockReason) {
-        VisitorBlockReason.CHEAP_COPPER, VisitorBlockReason.EXPENSIVE_COPPER ->
-            " §7(paying §6$pricePerCopper §7per)"
+        VisitorBlockReason.CHEAP_BRASS, VisitorBlockReason.EXPENSIVE_BRASS ->
+            " §7(paying §6$pricePerBrass §7per)"
 
         VisitorBlockReason.LOW_LOSS, VisitorBlockReason.HIGH_LOSS ->
             " §7(§6$formattedLoss §7${if (loss > 0) "loss" else "profit"} selling §9Green Thumb I§7)"
