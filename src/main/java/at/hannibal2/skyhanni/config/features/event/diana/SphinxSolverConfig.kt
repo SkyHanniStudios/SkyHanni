@@ -37,5 +37,5 @@ class SphinxSolverConfig {
     )
     @ConfigEditorBoolean
     var fullyRemoveIncorrectAnswersFromChat: Boolean = false
-    
+
 }
