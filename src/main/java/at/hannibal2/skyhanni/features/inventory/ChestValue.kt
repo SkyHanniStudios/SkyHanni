@@ -158,26 +158,19 @@ object ChestValue {
     }
 
     fun MutableList<Renderable>.addToList(values: Collection<ChestItem>, featureName: String, useMotes: Boolean = false) {
-        var totalPrice = 0.0
-        var rendered = 0
         val priceColor = if (useMotes) "§d" else "§6"
 
-        val sortedList = sortedList(values)
-        val amountShowing = if (config.itemToShow > sortedList.size) sortedList.size else config.itemToShow
-        addString("§7$featureName: §o(Showing $amountShowing of ${sortedList.size} items)")
+        val counted = sortedList(values).filter { useMotes || !config.ignoreSoulbound || !it.stack.isAnySoulbound() }
+        val shown = counted.filter { useMotes || it.total >= config.hideBelow }.take(config.itemToShow.coerceAtLeast(0))
+        addString("§7$featureName: §o(Showing ${shown.size} of ${counted.size} items)")
 
-        for ((index, amount, stack, total, tips) in sortedList) {
-            if (!useMotes && config.ignoreSoulbound && stack.isAnySoulbound()) continue
-            totalPrice += total
-            if (rendered >= config.itemToShow) continue
-            if (!useMotes && total < config.hideBelow) continue
+        for ((index, amount, stack, total, tips) in shown) {
             val text = formatItemLine(amount, stack.displayNameWithPetLevel(), priceColor, total)
             addLine { addItemLine(text, tips, stack, index) }
-            rendered++
         }
 
         val currency = if (useMotes) "Motes" else "coins"
-        addString("§aTotal value: $priceColor${totalPrice.formatPrice()} $currency")
+        addString("§aTotal value: $priceColor${counted.sumOf { it.total }.formatPrice()} $currency")
     }
 
     private fun SafeItemStack.displayNameWithPetLevel(): String {
