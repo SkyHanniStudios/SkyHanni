@@ -32,17 +32,18 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceTo
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
-import at.hannibal2.skyhanni.utils.NumberUtil.formatDouble
+import at.hannibal2.skyhanni.utils.NumberUtil.formatDoubleOrNull
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimal
 import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.RegexUtils.find
+import at.hannibal2.skyhanni.utils.RegexUtils.firstComponentMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -68,6 +69,7 @@ object MinionFeatures {
 
     const val MINION_FUEL_SLOT = 19
     const val MINION_PICKUP_SLOT = 53
+    const val MINION_HOPPER_SLOT = 28
 
     private val config get() = SkyHanniMod.feature.misc.minions
     private var lastClickedEntity: LorenzVec? = null
@@ -131,6 +133,14 @@ object MinionFeatures {
     val eyedropsRanOutPattern by patternGroup.pattern(
         "eyedrops.ranout",
         "You applied the eyedrops on the minion and ran out!",
+    )
+
+    /**
+     * REGEX-TEST: Held Coins: 151,389
+     */
+    private val heldCoinsPattern by patternGroup.pattern(
+        "item.heldcoins",
+        "Held Coins: (?<coins>[\\d,]+)",
     )
 
     var lastMinion: LorenzVec? = null
@@ -318,12 +328,16 @@ object MinionFeatures {
         return list.joinToString(" ") + " $number"
     }
 
+    /** Coins held by the hopper of the open minion menu. */
+    fun getHeldCoinsOrNull(): Double? {
+        val hopper = InventoryUtils.getItemsInOpenChest().find { it.index == MINION_HOPPER_SLOT }?.item ?: return null
+        return heldCoinsPattern.firstComponentMatcher(hopper.getLoreComponent()) { group("coins").formatDoubleOrNull() }
+    }
+
     private fun updateCoinsPerDay(): String {
         val loc = lastMinion ?: return "§cNo last minion found! Try reopening the minion view."
-        val slot = InventoryUtils.getItemsInOpenChest().find { it.index == 28 } ?: return ""
-
-        val stack = slot.item
-        val line = stack.getLore().find { it.contains("Held Coins") } ?: return ""
+        val slot = InventoryUtils.getItemsInOpenChest().find { it.index == MINION_HOPPER_SLOT } ?: return ""
+        val coins = getHeldCoinsOrNull() ?: return ""
 
         val duration = minions?.get(loc)?.let {
             val lastClicked = it.lastClicked
@@ -333,14 +347,10 @@ object MinionFeatures {
             SimpleTimeMark.now() - lastClicked
         } ?: return "§cCan't calculate coins/day: No time data available!"
 
-        // §7Held Coins: §b151,389
-        // TODO use regex
-        val coins = line.split(": §b")[1].formatDouble()
-
         val coinsPerDay = (coins / (duration.inWholeMilliseconds)) * 1000 * 60 * 60 * 24
 
         val format = coinsPerDay.toInt().addSeparators()
-        return "§7Coins/day with ${stack.hoverName.formattedTextCompatLeadingWhiteLessResets()}§7: §6$format coins"
+        return "§7Coins/day with ${slot.item.hoverName.formattedTextCompatLeadingWhiteLessResets()}§7: §6$format coins"
     }
 
     // TODO reshape to data class, use Resettable

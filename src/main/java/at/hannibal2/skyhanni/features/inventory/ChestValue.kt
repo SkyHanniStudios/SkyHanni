@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
+import at.hannibal2.skyhanni.features.minion.MinionFeatures
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
 import at.hannibal2.skyhanni.features.rift.RiftApi
@@ -19,6 +20,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
+import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getPetInternalNameWithLevel
@@ -277,8 +279,18 @@ object ChestValue {
                 put(it.containerSlot, it.item)
             }
         }
-        chestItems = createItems(stacks, useMotes = RiftApi.inRift())
+        val items = createItems(stacks, useMotes = RiftApi.inRift())
+        val heldCoins = if (minionMenu.isInside()) MinionFeatures.getHeldCoinsOrNull()?.takeIf { it > 0 } else null
+        chestItems = heldCoins?.let { items + ("Held Coins" to heldCoinsItem(it)) } ?: items
     }
+
+    private fun heldCoinsItem(coins: Double) = ChestItem(
+        mutableListOf(MinionFeatures.MINION_HOPPER_SLOT),
+        1,
+        ItemUtils.getCoinItemStack(coins),
+        coins,
+        listOf("§aHeld Coins: §6§l${coins.formatPrice()} coins"),
+    )
 
     private fun SafeItemStack.isMinionItem() = getInternalNameOrNull()?.contains("_GENERATOR_") == true
 
