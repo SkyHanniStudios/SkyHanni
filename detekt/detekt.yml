@@ -92,6 +92,8 @@ style:
     # TODO Remove this at some point, probably. We want a custom version instead, that doesn't flag Regex Tests.
     StringShouldBeRawString:
         active: false
+    NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
+        active: false
 
 standard-library:
     UseCheckOrError:
@@ -99,7 +101,6 @@ standard-library:
 
 ktlint:
     FinalNewLine: # handled by detekt.style "NewLineAtEndOfFile"
-        active: false
     MaximumLineLength: # ktlint - handled by detekt
         active: false
     MultiLineIfElse:
