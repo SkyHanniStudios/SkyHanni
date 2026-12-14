@@ -88,10 +88,11 @@ enum class SkyblockCurrency(
         ownedAmount = { ChocolateAmount.CURRENT.chocolate() + ChocolateAmount.chocolateSinceUpdate() },
     ),
 
+    // TODO Rename to Brass
     // SkyMart in Garden
     COPPER(
-        NeuInternalName.SKYBLOCK_COPPER, "Copper", RED, loreNames = setOf("copper"),
-        pluralName = "Copper",
+        NeuInternalName.SKYBLOCK_COPPER, "Brass", RED, loreNames = setOf("brass"),
+        pluralName = "Brass",
         ownedAmount = { getFromStorage() },
     ),
 
@@ -213,7 +214,7 @@ enum class SkyblockCurrency(
         /**
          * REGEX-TEST: 5,000 Bits
          * REGEX-TEST: 40 Pests
-         * REGEX-TEST: 250 Copper
+         * REGEX-TEST: 250 Brass
          * REGEX-TEST: 1,940,000 Coins
          * REGEX-TEST: 29.1 Coins
          * REGEX-TEST: 46,559,892,200 Chocolate
