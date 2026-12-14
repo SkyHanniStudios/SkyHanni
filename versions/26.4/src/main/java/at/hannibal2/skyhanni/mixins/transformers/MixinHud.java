@@ -33,21 +33,6 @@ public abstract class MixinHud {
     }
 
     @Inject(
-        method = "extractRenderState",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-            shift = At.Shift.BEFORE
-        ),
-        cancellable = true
-    )
-    public void renderPlayerList(GuiGraphicsExtractor context, CallbackInfo ci) {
-        if (RenderEvents.postTablistLayerEventPre(context).isCancelled()) {
-            ci.cancel();
-        }
-    }
-
-    @Inject(
         method = "extractHotbarAndDecorations",
         at = @At(
             value = "INVOKE",

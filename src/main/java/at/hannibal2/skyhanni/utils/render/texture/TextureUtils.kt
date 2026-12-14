@@ -18,10 +18,12 @@ object TextureUtils {
     private const val ORTHO_NEAR = -1000f
     private const val ORTHO_FAR = 1000f
 
-    internal fun <T : AutoCloseable> KMutableProperty0<T?>.closeAndClear() {
-        get()?.close()
+    internal fun <T : Any> KMutableProperty0<T?>.closeAndClear(close: (T) -> Unit) {
+        get()?.let(close)
         set(null)
     }
+
+    internal fun <T : AutoCloseable> KMutableProperty0<T?>.closeAndClear() = closeAndClear(AutoCloseable::close)
 
     fun repeatSampler(filter: FilterMode = FilterMode.NEAREST) = RenderSystem.getSamplerCache().getRepeat(filter)
 

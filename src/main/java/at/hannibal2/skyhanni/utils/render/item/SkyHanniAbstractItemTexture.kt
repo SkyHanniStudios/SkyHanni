@@ -23,12 +23,11 @@ abstract class SkyHanniAbstractItemTexture : AbstractTexture(), AutoCloseable {
 
     protected fun allocateTextures(
         size: Int,
-        colorLabel: String,
-        depthLabel: String,
-        colorUsage: Int,
+        label: String,
+        colorUsage: Int = GpuTexture.USAGE_RENDER_ATTACHMENT or GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_COPY_DST,
     ) = with(RenderSystem.getDevice()) {
-        val color = createTexture(colorLabel, colorUsage, GpuFormat.RGBA8_UNORM, size, size, 1, 1)
-        val depth = createTexture(depthLabel, usageInt, GpuFormat.D32_FLOAT, size, size, 1, 1)
+        val color = createTexture(label, colorUsage, GpuFormat.RGBA8_UNORM, size, size, 1, 1)
+        val depth = createTexture("$label depth", usageInt, GpuFormat.D32_FLOAT, size, size, 1, 1)
         texture = color
         textureView = createTextureView(color)
         depthTexture = depth
@@ -37,10 +36,8 @@ abstract class SkyHanniAbstractItemTexture : AbstractTexture(), AutoCloseable {
     }
 
     override fun close() {
-        textureView?.close()
-        textureView = null
-        texture?.close()
-        texture = null
+        ::textureView.closeAndClear()
+        ::texture.closeAndClear()
         ::depthTextureView.closeAndClear()
         ::depthTexture.closeAndClear()
     }

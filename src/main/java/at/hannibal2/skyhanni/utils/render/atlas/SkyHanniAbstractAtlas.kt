@@ -31,8 +31,7 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
     protected val entries = HashMap<K, E>()
     private var packer: SkyHanniAtlasBinPacker? = null
 
-    protected abstract val colorLabel: String
-    protected abstract val depthLabel: String
+    protected abstract val label: String
 
     private val textureUsage = GpuTexture.USAGE_RENDER_ATTACHMENT or
         GpuTexture.USAGE_TEXTURE_BINDING or
@@ -43,7 +42,7 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
         if (texture != null) return
         val size = 512.coerceAtMost(RenderSystem.getDevice().deviceInfo.limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
         sizePixels = size
-        allocateTextures(size, colorLabel, depthLabel, textureUsage)
+        allocateTextures(size, label, textureUsage)
         packer = SkyHanniAtlasBinPacker(size)
         onAllocated()
     }

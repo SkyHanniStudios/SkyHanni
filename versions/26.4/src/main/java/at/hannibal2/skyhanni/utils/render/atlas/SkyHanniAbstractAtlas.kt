@@ -1,60 +1,40 @@
 package at.hannibal2.skyhanni.utils.render.atlas
 
-import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
-import at.hannibal2.skyhanni.utils.render.texture.SkyHanniTextureProvider
 import at.hannibal2.skyhanni.utils.render.texture.TextureUtils
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.GpuFormat
-import com.mojang.renderpearl.api.textures.GpuTexture
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
 import net.minecraft.client.renderer.texture.TextureResources
 import net.minecraft.resources.Identifier
 
 abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : SkyHanniAbstractItemTexture() {
     protected abstract val identifier: Identifier
+    protected abstract val label: String
 
-    private val provider by lazy {
-        object : SkyHanniTextureProvider(identifier) {
-            override fun create(): TextureResources {
-                ensureAllocated()
-                val color = texture ?: ErrorManager.skyHanniError("Atlas $identifier has no color texture")
-                val view = textureView ?: ErrorManager.skyHanniError("Atlas $identifier has no color texture view")
-                return TextureResources(color, view, TextureUtils.repeatSampler())
-            }
-
-            override fun release(handle: TextureResources) = Unit
-        }
-    }
-
-    init {
-        DelayedRun.runNextTick {
-            ChatUtils.debug("Registering SkyHanniAbstractAtlas $identifier")
-            provider.register()
-        }
-    }
+    private val textureManager get() = Minecraft.getInstance().textureManager
 
     protected var sizePixels = 0
         private set
     protected val entries = HashMap<K, E>()
     private var packer: SkyHanniAtlasBinPacker? = null
 
-    protected abstract val colorLabel: String
-    protected abstract val depthLabel: String
-
-    private val textureUsage = GpuTexture.USAGE_RENDER_ATTACHMENT or
-        GpuTexture.USAGE_TEXTURE_BINDING or
-        GpuTexture.USAGE_COPY_SRC or
-        GpuTexture.USAGE_COPY_DST
-
     protected fun ensureAllocated() {
         if (texture != null) return
         val size = 512.coerceAtMost(RenderSystem.getDevice().deviceInfo.limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
         sizePixels = size
-        allocateTextures(size, colorLabel, depthLabel, textureUsage)
+        allocateTextures(size, label)
         packer = SkyHanniAtlasBinPacker(size)
+        register()
         onAllocated()
+    }
+
+    private fun register() {
+        val resources = TextureResources(texture ?: return, textureView ?: return, TextureUtils.repeatSampler())
+        ChatUtils.debug("Registering SkyHanniAbstractAtlas $identifier")
+        textureManager.registerProvider(identifier, ExternalTextureProvider(resources))
     }
 
     protected open fun onAllocated() {}
@@ -76,8 +56,8 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
 
     fun invalidate() {
         entries.clear()
+        textureManager.release(identifier)
         close()
-        provider.register()
     }
 
     override fun close() {
