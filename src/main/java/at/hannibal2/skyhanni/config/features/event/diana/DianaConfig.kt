@@ -189,6 +189,11 @@ class DianaConfig {
     val mythologicalMobtracker: MythologicalMobTrackerConfig = MythologicalMobTrackerConfig()
 
     @Expose
+    @ConfigOption(name = "Sphinx Solver", desc = "")
+    @Accordion
+    val sphinxSolver: SphinxSolverConfig = SphinxSolverConfig()
+
+    @Expose
     @ConfigOption(
         name = "Mute Bugged Spade Sounds",
         desc = "Stops the spade from occasionally playing low-pitched Minecraft music.",
