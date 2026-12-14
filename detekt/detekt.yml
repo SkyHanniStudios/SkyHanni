@@ -100,7 +100,6 @@ standard-library:
         active: false
 
 ktlint:
-    FinalNewLine: # handled by detekt.style "NewLineAtEndOfFile"
     MaximumLineLength: # ktlint - handled by detekt
         active: false
     MultiLineIfElse:
