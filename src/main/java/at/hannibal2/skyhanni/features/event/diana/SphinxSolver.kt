@@ -29,7 +29,7 @@ object SphinxSolver {
     private val config get() = SkyHanniMod.feature.event.diana.sphinxSolver
 
     @HandleEvent(onlyOnIsland = HUB)
-    private fun onChatMessage(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!DianaApi.isRitualActive()) return
         val message = event.cleanMessage
         val type = getCurrentSphinxAnswerType(message)
