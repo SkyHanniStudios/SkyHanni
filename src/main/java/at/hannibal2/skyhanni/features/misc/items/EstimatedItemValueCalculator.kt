@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.ReforgeApi
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemValueCalculationDataJson
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.isBazaarItem
+import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue.shouldIgnoreDraw
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi.getArmorKuudraTier
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi.isKuudraArmor
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi.kuudraArmorTiers
@@ -54,6 +55,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHelmetSkin
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHotPotatoCount
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemId
+import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemUuid
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getManaDisintegrators
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getMithrilInfusion
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getOverclockerCount
@@ -77,6 +79,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.hasWoodSingularity
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.isRecombobulated
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.allLettersFirstUppercase
+import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sorted
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sortedDesc
@@ -88,6 +91,7 @@ import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import at.hannibal2.skyhanni.utils.compat.getStringOrDefault
 import io.github.notenoughupdates.moulconfig.observer.Property
 import java.util.Locale
+import kotlin.random.Random
 
 // TODO split into smaller sub classes
 @Suppress("LargeClass")
@@ -184,7 +188,17 @@ object EstimatedItemValueCalculator {
         val foldValue = if (stack.getItemId() == "ENCHANTED_BOOK") 0.0
         else basePrice
         val totalPrice = additionalCostFunctions.fold(foldValue) { total, function -> total + function(stack, list) }
+        if (totalPrice != basePrice) addSentimentalValue(stack, list)
         return totalPrice to basePrice
+    }
+
+    // Not part of the total
+    private fun addSentimentalValue(stack: SafeItemStack, list: MutableList<String>) {
+        if (!TimeUtils.isAprilFoolsDay) return
+        if (stack.shouldIgnoreDraw()) return
+        val seed = (stack.getItemUuid() ?: stack.getInternalName().asString()).hashCode()
+        val value = Random(seed).nextInt(50, 20_001)
+        list.add("§7Sentimental Value: ${value.formatCoinWithBrackets()}")
     }
 
     private fun addReforgeStone(stack: SafeItemStack, list: MutableList<String>): Double {
