@@ -29,6 +29,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -328,7 +329,7 @@ object HoppityEggsManager {
             )
         } else ChatUtils.notifyOrDisable(message, unclaimedEggsConfig::warningsEnabled)
         TitleManager.sendTitle("§e$amount Hoppity Eggs!")
-        SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
+        SoundUtils.repeatSound(100.milliseconds, 10, SoundUtils.plingSound)
     }
 
     // <editor-fold desc="Mass Migration Map">

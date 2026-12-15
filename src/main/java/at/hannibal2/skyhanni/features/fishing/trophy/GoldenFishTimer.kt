@@ -51,6 +51,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -309,7 +310,7 @@ object GoldenFishTimer {
         if (!config.throwRodWarning || hasWarnedRod) return
         hasWarnedRod = true
         TitleManager.sendTitle("§cThrow your rod!")
-        SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
+        SoundUtils.repeatSound(100.milliseconds, 10, SoundUtils.plingSound)
     }
 
     @HandleEvent

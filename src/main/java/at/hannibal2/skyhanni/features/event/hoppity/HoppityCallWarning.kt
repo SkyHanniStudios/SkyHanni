@@ -14,8 +14,10 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
+import at.hannibal2.skyhanni.utils.system.LazyVar
 import java.time.Instant
 import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -39,7 +41,9 @@ object HoppityCallWarning {
     // </editor-fold>
 
     private val config get() = HoppityEggsManager.config.hoppityCallWarning
-    private var warningSound = SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
+    private var warningSound by LazyVar {
+        SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
+    }
     private var activeWarning = false
     private var nextWarningTime: Instant? = null
     private var finalWarningTime: Instant? = null
@@ -69,7 +73,7 @@ object HoppityCallWarning {
         if (nextWarningTime == null || finalWarningTime == null) return
         val currentTime = Instant.now()
         if (currentTime.isAfter(nextWarningTime)) {
-            SoundUtils.repeatSound(100, 10, warningSound)
+            SoundUtils.repeatSound(100.milliseconds, 10, warningSound)
             nextWarningTime = currentTime.plusMillis(100)
         }
         if (currentTime >= finalWarningTime) stopWarningUser()
@@ -102,7 +106,7 @@ object HoppityCallWarning {
     private fun startWarningUser() {
         if (activeWarning) return
         activeWarning = true
-        SoundUtils.repeatSound(100, 10, warningSound)
+        SoundUtils.repeatSound(100.milliseconds, 10, warningSound)
         val currentTime = Instant.now()
         nextWarningTime = currentTime.plusMillis(100)
         finalWarningTime = finalWarningTime ?: currentTime.plusMillis(callLength.inWholeMilliseconds)

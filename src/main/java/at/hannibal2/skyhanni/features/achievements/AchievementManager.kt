@@ -41,7 +41,9 @@ object AchievementManager {
     private val config get() = SkyHanniMod.achievementStorage.achievements
     val shouldShowMessages get() = SkyHanniMod.feature.misc.achievementMessages
     val patternGroup = RepoPattern.group("achievements")
-    private val achievementSound = SoundUtils.createSound("ui.toast.challenge_complete", 1f, .8f, isWarning = false)
+    private val achievementSound by lazy {
+        SoundUtils.createSound("ui.toast.challenge_complete", 1f, .8f, isWarning = false)
+    }
 
     @HandleEvent
     private fun onInitFinished() {

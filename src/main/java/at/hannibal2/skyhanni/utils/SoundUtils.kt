@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -8,10 +8,13 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.compat.SoundCompat
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import com.google.gson.JsonPrimitive
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.resources.Identifier
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 @SkyHanniModule
@@ -73,13 +76,39 @@ object SoundUtils {
         (if (isWarning) errorSound else errorUiSound).playSound()
     }
 
-    // TODO use duration for delay
-    fun repeatSound(delay: Long, repeat: Int, sound: SoundInstance) {
-        SkyHanniMod.launchCoroutine("repeatSound") {
-            repeat(repeat) {
-                sound.playSound()
-                delay(delay)
-            }
+    /**
+     * Play a [sound], which will play [repeat] times, on the given [delay].
+     * @param delay
+     * @param repeat
+     * @param sound
+     */
+    @Deprecated(
+        "Use SoundInstance.repeatSound() instead",
+        ReplaceWith(
+            "sound.repeatSound(delay, repeat)",
+            "at.hannibal2.skyhanni.utils.SoundUtils.repeatSound",
+        )
+    )
+    fun repeatSound(
+        delay: Duration = 100.milliseconds,
+        repeat: Int,
+        sound: SoundInstance,
+    ) = sound.repeatSound(delay, repeat)
+
+    private val repeatSoundConfig = CoroutineSettings("repeatSound")
+
+    /**
+     * Repeat sound on the receiver [SoundInstance], [repeat] times, on the given [delay].
+     * @param repeatDelay delay between repetitions
+     * @param repeatCount count of sound repetitions before stopping
+     */
+    fun SoundInstance.repeatSound(
+        repeatDelay: Duration = 100.milliseconds,
+        repeatCount: Int,
+    ) = repeatSoundConfig.launch {
+        repeat(repeatCount) {
+            playSound()
+            delay(repeatDelay)
         }
     }
 
