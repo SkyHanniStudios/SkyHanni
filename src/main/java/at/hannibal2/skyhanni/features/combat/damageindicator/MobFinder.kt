@@ -28,7 +28,7 @@ import net.minecraft.world.entity.animal.wolf.Wolf
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.boss.wither.WitherBoss
 import net.minecraft.world.entity.monster.Blaze
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.entity.monster.Ghast
 import net.minecraft.world.entity.monster.Giant
 import net.minecraft.world.entity.monster.Guardian
@@ -44,7 +44,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class MobFinder {
-
     // F1
     private var floor1bonzo1 = false
     private var floor1bonzo1SpawnTime = SimpleTimeMark.farPast()
@@ -102,7 +101,7 @@ class MobFinder {
         is IronGolem -> tryAddEntityIronGolem(mob)
         is ZombifiedPiglin -> tryAddEntityPigZombie(mob)
         is MagmaCube -> tryAddEntityMagmaCube(mob)
-        is EnderMan -> tryAddEntityEnderman(mob)
+        is Enderman -> tryAddEntityEnderman(mob)
         is AbstractSkeleton -> tryAddEntitySkeleton(mob)
         is Guardian -> tryAddEntityGuardian(mob)
         is Zombie -> tryAddEntityZombie(mob)
@@ -426,21 +425,25 @@ class MobFinder {
     private fun checkArachne(mob: Mob): EntityResult? {
         if (mob.name != "Arachne") return null
         return when (mob.levelOrTier) {
-            300 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
-            500 -> EntityResult(bossType = BossType.ARACHNE_BIG)
+            87 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
+            143 -> EntityResult(bossType = BossType.ARACHNE_BIG)
             else -> null
         }
     }
 
-    private fun tryAddEntityWolf(mob: Mob) = if (mob.name == "Sven Packmaster") {
-        when (mob.levelOrTier) {
-            1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
-            2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
-            3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
-            4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+    // TODO clean it up somehow (idk)
+    private fun tryAddEntityWolf(mob: Mob) =
+        when (mob.name) {
+            "Packmaster Soul" -> EntityResult(bossType = BossType.SLAYER_WOLF_5)
+            "Sven Packmaster" -> when (mob.levelOrTier) {
+                1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
+                2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
+                3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
+                4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+                else -> null
+            }
             else -> null
         }
-    } else null
 
     private fun tryAddEntityGuardian(mob: Mob) = if (mob.baseEntity.hasMaxHealth(35_000_000)) {
         EntityResult(bossType = BossType.THUNDER)
