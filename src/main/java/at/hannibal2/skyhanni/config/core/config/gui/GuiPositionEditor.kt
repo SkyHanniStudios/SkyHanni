@@ -99,7 +99,7 @@ class GuiPositionEditor(
 
         // When the mouse isn't currently hovering over a gui element
         val text = if (displayPos == -1) {
-            val extraInfo = SkyHanniMod.feature.gui.keyBindOpen == InputConstants.UNKNOWN
+            val extraInfo = !GuiEditManager.openKeyBind.isBound
 
             buildList {
                 add("§cSkyHanni Position Editor")
