@@ -62,25 +62,15 @@ object GardenVisitorShoppingList {
     private fun drawDisplay() = buildList {
         if (!config.enabled) return@buildList
         val (shoppingList, activeVisitors) = prepareDrawingData()
-        val (newVisitors, knownVisitors) = activeVisitors.partition { visitor ->
-            visitor.shoppingList.isEmpty()
+        val (newVisitors, knownVisitors) = activeVisitors.partition {
+            it.shoppingList.isEmpty()
         }
 
         drawShoppingList(shoppingList)
-        drawVisitorSection(
-            visitors = newVisitors,
-            header = "New Visitor",
-            renderer = {
-                drawNewVisitor(it)
-            },
-        )
-        drawVisitorSection(
-            visitors = knownVisitors,
-            header = "Visitor",
-            renderer = {
-                drawVisitor(it)
-            },
-        )
+        drawVisitorSection(newVisitors, "New Visitor") { drawNewVisitor(it) }
+        if (!config.hideKnownVisitors) {
+            drawVisitorSection(knownVisitors, "Visitor") { drawVisitor(it) }
+        }
     }
 
     private fun MutableList<Renderable>.drawVisitorSection(
@@ -236,7 +226,6 @@ object GardenVisitorShoppingList {
 
     /**
      * Draws a single new-visitor entry with item preview.
-     * Click toggles [VisitorApi.Visitor.ignoreShoppingList].
      */
     private fun MutableList<Renderable>.drawNewVisitor(visitor: VisitorApi.Visitor) {
         val visitorName = visitor.visitorName
@@ -333,8 +322,14 @@ object GardenVisitorShoppingList {
         renderDisplay()
     }
 
+    private var lastHideKnownVisitors: Boolean? = null
+
     private fun renderDisplay() {
         if (showGui() && shouldShowShoppingList()) {
+            if (lastHideKnownVisitors != config.hideKnownVisitors) {
+                lastHideKnownVisitors = config.hideKnownVisitors
+                updateDisplay()
+            }
             config.position.renderRenderables(display, posLabel = "Visitor Shopping List")
         }
     }
