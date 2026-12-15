@@ -22,7 +22,6 @@
     <ID>CyclomaticComplexMethod:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$private fun getStackTip: String?</ID>
     <ID>CyclomaticComplexMethod:OrderedTextUtils.kt:OrderedTextUtils$fun requiredStyleChangeString: String</ID>
     <ID>CyclomaticComplexMethod:PacketTest.kt:PacketTest$private fun Packet&lt;*&gt;.print</ID>
-    <ID>CyclomaticComplexMethod:VampireSlayerFeatures.kt:VampireSlayerFeatures$private fun RemotePlayer.process</ID>
     <ID>EnumWrapping:EliteItemResourceJson.kt:EliteRequirementType</ID>
     <ID>EnumWrapping:SessionUptime.kt:NormalSession</ID>
     <ID>ImplicitDefaultLocale:BloodTimer.kt:BloodTimer$"%.2f".format(it)</ID>
@@ -80,10 +79,10 @@
     <ID>MaxLineLength:ColoredBlockCompat.kt:ColoredBlockCompat.Companion$block.glassBlock == this.block || block.glassPaneBlock == this.block || block.woolBlock == this.block || block.clayBlock == this.block</ID>
     <ID>MaxLineLength:EssenceShopHelper.kt:EssenceShopHelper$if</ID>
     <ID>MaxLineLength:EstimatedItemValueCalculator.kt:EstimatedItemValueCalculator$"Wrong item rarity detected in estimated item value for item ${stack.hoverName.formattedTextCompatLeadingWhiteLessResets()}"</ID>
+    <ID>MaxLineLength:GeneratedEventPrimaryFunctionNames.kt:GeneratedEventPrimaryFunctionNames$"onEntityTransparencyFeatureActive" to at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent::class.java</ID>
     <ID>MaxLineLength:InfernoMinionFeatures.kt:InfernoMinionFeatures$val containsFuel = NeuInternalName.fromItemNameOrNull(event.itemStack.hoverName.formattedTextCompatLeadingWhiteLessResets()) in fuelItemIds</ID>
     <ID>MaxLineLength:InvisibugHighlighter.kt:InvisibugHighlighter$val nearestArmorStand = EntityUtils.getEntitiesInBoundingBox&lt;ArmorStand&gt;(aabb).minByOrNull { it.distanceTo(event.location) } ?: return</ID>
     <ID>MaxLineLength:IslandExceptions.kt:IslandExceptions$(armorStand.name.formattedTextCompatLessResets() == "§e﴾ §5♃ §c§lThe Watcher§r§r §e﴿" || armorStand.name.formattedTextCompatLessResets() == "§3§lWatchful Eye§r")</ID>
-    <ID>MaxLineLength:MiscConfig.kt:MiscConfig$@SearchTag("Fixes Hypixel not setting colored particles properly such as Slayer Specific Spawn Particles or Motes Fix Colored Particles")</ID>
     <ID>MaxLineLength:SackApi.kt:SackApi$if (quality == GemstoneQuality.FINE || gemstoneStackFilter != null) gemstoneItem[value.hoverName.formattedTextCompatLeadingWhiteLessResets()] = gem</ID>
     <ID>MaxLineLength:SkyBlockItemModifierUtils.kt:SkyBlockItemModifierUtils$ChatUtils.debug("Gemstone quality is null for item name().formattedTextCompatLeadingWhiteLessResets()§7: ('$key' = '$value')")</ID>
     <ID>MaxLineLength:SkyBlockItemModifierUtils.kt:SkyBlockItemModifierUtils$ChatUtils.debug("Gemstone type is null for item name().formattedTextCompatLeadingWhiteLessResets()§7: ('$newKey' with '$key' = '$value')")</ID>
@@ -258,7 +257,6 @@
     <ID>PrivateEventListener:CarnivalGoal.kt:CarnivalGoal.Companion$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:CarnivalGoal.kt:CarnivalGoal.Companion$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:CarnivalQuickStart.kt:CarnivalQuickStart$@HandleEvent fun onChat</ID>
-    <ID>PrivateEventListener:CarnivalQuickStart.kt:CarnivalQuickStart$@HandleEvent fun onEntityClick</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onSecondPassed</ID>
@@ -267,7 +265,6 @@
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:ChangelogViewer.kt:ChangelogViewer$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:ChatClickActionManager.kt:ChatClickActionManager$@HandleEvent fun onCommandRegistration</ID>
@@ -316,8 +313,6 @@
     <ID>PrivateEventListener:CoralFishHelper.kt:CoralFishHelper$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:CoralFishHelper.kt:CoralFishHelper$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onChestGuiRender</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onEntityClick</ID>
-    <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onPlayerMove</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onWidgetUpdate</ID>
     <ID>PrivateEventListener:CorpseLoot.kt:CorpseLoot$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onChat</ID>
@@ -384,8 +379,6 @@
     <ID>PrivateEventListener:CurrentPing.kt:CurrentPing$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:CustomGoals.kt:CustomGoals$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:CustomGoals.kt:CustomGoals$@HandleEvent fun onDebugDataCollect</ID>
-    <ID>PrivateEventListener:CustomLoadoutKeybinds.kt:CustomLoadoutKeybinds$@HandleEvent fun onGuiKeyPress</ID>
-    <ID>PrivateEventListener:CustomLoadoutKeybinds.kt:CustomLoadoutKeybinds$@HandleEvent fun onGuiMouseInput</ID>
     <ID>PrivateEventListener:CustomScoreboardConfigFix.kt:CustomScoreboardConfigFix$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:CustomTextBox.kt:CustomTextBox$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:CustomTextBox.kt:CustomTextBox$@HandleEvent fun onConfigLoad</ID>
@@ -608,9 +601,6 @@
     <ID>PrivateEventListener:GardenCropSpeed.kt:GardenCropSpeed$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:GardenCropTimeCommand.kt:GardenCropTimeCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:GardenCropsInCommand.kt:GardenCropsInCommand$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onConfigLoad</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:GardenInventoryNumbers.kt:GardenInventoryNumbers$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:GardenInventoryNumbers.kt:GardenInventoryNumbers$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onRenderItemTip</ID>
     <ID>PrivateEventListener:GardenInventoryTooltipOverflow.kt:GardenInventoryTooltipOverflow$@HandleEvent fun onToolTip</ID>
@@ -661,7 +651,6 @@
     <ID>PrivateEventListener:GeyserFishing.kt:GeyserFishing$@HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true) fun onParticle</ID>
     <ID>PrivateEventListener:GiftApi.kt:GiftApi$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:GiftApi.kt:GiftApi$@HandleEvent(onlyOnSkyblock = true) fun onItemInHandChange</ID>
-    <ID>PrivateEventListener:GiftCleanDisplay.kt:GiftCleanDisplay$@HandleEvent(onlyOnSkyblock = true) fun onNameTagRender</ID>
     <ID>PrivateEventListener:GiftProfitTracker.kt:GiftProfitTracker$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:GiftProfitTracker.kt:GiftProfitTracker$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:GlacitePowderFeatures.kt:GlacitePowderFeatures$@HandleEvent fun onRenderItemTip</ID>
@@ -699,7 +688,6 @@
     <ID>PrivateEventListener:HellionShieldHelper.kt:HellionShieldHelper$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:HellionShieldHelper.kt:HellionShieldHelper$@HandleEvent(onlyOnSkyblock = true) fun onRenderWorld</ID>
     <ID>PrivateEventListener:HelpCommand.kt:HelpCommand$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyActive</ID>
     <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:HideNotClickableConfig.kt:HideNotClickableConfig.Companion$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:HideSlayerSpawnParticles.kt:HideSlayerSpawnParticles$@HandleEvent(onlyOnSkyblock = true) fun onEntityHealthUpdate</ID>
@@ -768,7 +756,6 @@
     <ID>PrivateEventListener:HypixelItemApi.kt:HypixelItemApi.Companion$@HandleEvent fun onNeuRepoReload</ID>
     <ID>PrivateEventListener:InGameDateDisplay.kt:InGameDateDisplay$@HandleEvent(onlyOnSkyblock = true) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:InGameDateDisplay.kt:InGameDateDisplay$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed: Unit</ID>
-    <ID>PrivateEventListener:InWaterDisplay.kt:InWaterDisplay$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:InfernoMinionFeatures.kt:InfernoMinionFeatures$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:InfernoMinionFeatures.kt:InfernoMinionFeatures$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:InfernoMinionFeatures.kt:InfernoMinionFeatures$@HandleEvent fun onRepoReload</ID>
@@ -815,7 +802,6 @@
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onSecondPassed</ID>
-    <ID>PrivateEventListener:KeyboardManager.kt:KeyboardManager$@HandleEvent fun onGuiOpen</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onGuiRenderOverlay</ID>
@@ -900,7 +886,6 @@
     <ID>PrivateEventListener:MinionXP.kt:MinionXP$@HandleEvent(onlyOnSkyblock = true) fun onToolTip</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onActionBarUpdate</ID>
-    <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onEndermanTeleport</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onParticle</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onRenderBlockOverlay</ID>
     <ID>PrivateEventListener:MobDebug.kt:MobDebug$@HandleEvent fun onMobEvent</ID>
@@ -983,7 +968,6 @@
     <ID>PrivateEventListener:PetCandyUsedDisplay.kt:PetCandyUsedDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:PetCandyUsedDisplay.kt:PetCandyUsedDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderItemOverlayPost</ID>
     <ID>PrivateEventListener:PetItemDisplay.kt:PetItemDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderItemOverlayPost</ID>
-    <ID>PrivateEventListener:PetNametag.kt:PetNametag$@HandleEvent fun onNameTagRender</ID>
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST) fun onSlotClick</ID>
@@ -999,9 +983,6 @@
     <ID>PrivateEventListener:PhantomleafSolver.kt:PhantomleafSolver$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onPlaySound</ID>
     <ID>PrivateEventListener:PhantomleafSolver.kt:PhantomleafSolver$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onRenderWorld</ID>
     <ID>PrivateEventListener:PigFeatures.kt:PigFeatures$@HandleEvent fun onRenderWorld</ID>
-    <ID>PrivateEventListener:PigFeaturesApi.kt:PigFeaturesApi$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:PigFeaturesApi.kt:PigFeaturesApi$@HandleEvent(onlyOnIsland = IslandType.HUB) fun onChat</ID>
-    <ID>PrivateEventListener:PigFeaturesApi.kt:PigFeaturesApi$@HandleEvent(onlyOnIsland = IslandType.HUB) fun onEntityClick</ID>
     <ID>PrivateEventListener:PlatformUtils.kt:PlatformUtils$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:PlatformUtils.kt:PlatformUtils$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:PlayerChatFilter.kt:PlayerChatFilter$@HandleEvent fun onRepoReload</ID>
@@ -1109,14 +1090,12 @@
     <ID>PrivateEventListener:RiftAgaricusCap.kt:RiftAgaricusCap$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:RiftAgaricusCap.kt:RiftAgaricusCap$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:RiftAgaricusCap.kt:RiftAgaricusCap$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onAreaChange</ID>
-    <ID>PrivateEventListener:RiftLarva.kt:RiftLarva$@HandleEvent fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:RiftLarva.kt:RiftLarva$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:RiftLarva.kt:RiftLarva$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onChat</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onRenderWorld</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT, receiveCancelled = true) fun onParticle</ID>
-    <ID>PrivateEventListener:RiftOdonata.kt:RiftOdonata$@HandleEvent fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:RiftOdonata.kt:RiftOdonata$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:RiftOdonata.kt:RiftOdonata$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onActionBarValueUpdate</ID>
@@ -1124,7 +1103,6 @@
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onEntityHealthDisplay</ID>
     <ID>PrivateEventListener:RngMeterInventory.kt:RngMeterInventory$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:RngMeterInventory.kt:RngMeterInventory$@HandleEvent fun onRenderItemTip</ID>
     <ID>PrivateEventListener:RngMeterInventory.kt:RngMeterInventory$@HandleEvent(priority = HandleEvent.LOW, onlyOnSkyblock = true) fun onBackgroundDrawn</ID>
@@ -1134,10 +1112,6 @@
     <ID>PrivateEventListener:ScreenData.kt:ScreenData$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:SeaCreatureCocoonWarning.kt:SeaCreatureCocoonWarning$@HandleEvent fun onHypixelCocoonMessage</ID>
     <ID>PrivateEventListener:SeaCreatureKillTime.kt:SeaCreatureKillTime$@HandleEvent fun onSeaCreatureDeath</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent fun onSeaCreatureRemove</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent fun onSeaCreatureSpawn</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent(onlyOnSkyblock = true) fun onRenderWorld</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:SeaCreatureTracker.kt:SeaCreatureTracker$@HandleEvent fun onBobberCast</ID>
     <ID>PrivateEventListener:SeaCreatureTracker.kt:SeaCreatureTracker$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SeaCreatureTracker.kt:SeaCreatureTracker$@HandleEvent fun onConfigLoad</ID>
@@ -1158,10 +1132,6 @@
     <ID>PrivateEventListener:SharkFishCounter.kt:SharkFishCounter$@HandleEvent fun onSeaCreatureFish</ID>
     <ID>PrivateEventListener:SharkFishCounter.kt:SharkFishCounter$@HandleEvent(onlyOnSkyblock = true) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:SharkFishCounter.kt:SharkFishCounter$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onShinyOrbCharged</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onShinyOrbLooted</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onShinyOrbUsed</ID>
     <ID>PrivateEventListener:ShortenWarpCommand.kt:ShortenWarpCommand$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:ShortenWarpCommand.kt:ShortenWarpCommand$@HandleEvent(onlyOnSkyblock = true) fun onMessageSendToServer</ID>
     <ID>PrivateEventListener:ShortenWarpCommand.kt:ShortenWarpCommand$@HandleEvent(onlyOnSkyblock = true) fun onTabComplete</ID>
@@ -1198,7 +1168,6 @@
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent(priority = HandleEvent.HIGHEST) fun onTick</ID>
-    <ID>PrivateEventListener:SkyHanniConfigSearchResetCommand.kt:SkyHanniConfigSearchResetCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:SkyHanniTracker.kt:SkyHanniTracker.Companion$@HandleEvent fun onTick</ID>
@@ -1294,7 +1263,6 @@
     <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onChar</ID>
     <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:TiaRelayHelper.kt:TiaRelayHelper$@HandleEvent fun onConfigFix</ID>
@@ -1363,8 +1331,6 @@
     <ID>PrivateEventListener:UniqueGiftCounter.kt:UniqueGiftCounter$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:UniqueGiftCounter.kt:UniqueGiftCounter$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:UniqueGiftCounter.kt:UniqueGiftCounter$@HandleEvent fun onIslandChange</ID>
-    <ID>PrivateEventListener:UpdateKeybinds.kt:UpdateKeybinds$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:UpdateKeybinds.kt:UpdateKeybinds$@HandleEvent(priority = HandleEvent.HIGH) fun onTick</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onSecondPassed</ID>
@@ -1412,7 +1378,6 @@
     <ID>PrivateEventListener:ZorroCapeContestProtection.kt:ZorroCapeContestProtection$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onSlotClick</ID>
     <ID>PropertyName:FishingApi.kt:FishingApi$const val babySlugName = "Baby Magma Slug"</ID>
     <ID>PropertyName:FrozenTreasureHighlighter.kt:FrozenTreasureHighlighter$private const val yOffset = 2</ID>
-    <ID>PropertyName:KingTalismanHelper.kt:KingTalismanHelper$var farDisplay_: String? = null</ID>
     <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var BOBBERS_DISTANCE = 30.0</ID>
     <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var BOBBERS_LIMIT = 5</ID>
     <ID>PropertyName:LegionBobbinOverlay.kt:LegionBobbinOverlay$private var BOBBIN_MULT = 0.2</ID>
@@ -1430,75 +1395,75 @@
     <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val legacyBlockPos = "net.minecraft.util.BlockPos"</ID>
     <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val modernAABB = "net.minecraft.util.math.Box"</ID>
     <ID>PropertyName:WorldEdit.kt:WorldEdit$private const val modernBlockPos = "net.minecraft.util.math.BlockPos"</ID>
-    <ID>RepoPatternRegexTestMissing:AshfangFreezeCooldown.kt:AshfangFreezeCooldown$cryogenicBlastPattern</ID>
-    <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$goalCompletePattern</ID>
-    <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$percentagePattern</ID>
-    <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$personalHiddenGoalPattern</ID>
-    <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$crystalFoundPattern</ID>
-    <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$crystalObtainedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$crystalPattern</ID>
-    <ID>RepoPatternRegexTestMissing:CarryTracker.kt:CarryTracker$rawNamePattern</ID>
-    <ID>RepoPatternRegexTestMissing:CarryTracker.kt:CarryTracker$tradeCompletedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ChatFilter.kt:ChatFilter$fireSalePattern</ID>
-    <ID>RepoPatternRegexTestMissing:CityProjectFeatures.kt:CityProjectFeatures$completedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:CityProjectFeatures.kt:CityProjectFeatures$contributeAgainPattern</ID>
-    <ID>RepoPatternRegexTestMissing:CompactBingoChat.kt:CompactBingoChat$borderPattern</ID>
-    <ID>RepoPatternRegexTestMissing:DojoRankDisplay.kt:DojoRankDisplay$testNamePattern</ID>
-    <ID>RepoPatternRegexTestMissing:DojoRankDisplay.kt:DojoRankDisplay$testRankPattern</ID>
-    <ID>RepoPatternRegexTestMissing:DungeonArchitectFeatures.kt:DungeonArchitectFeatures$puzzleFailPattern</ID>
-    <ID>RepoPatternRegexTestMissing:DungeonArchitectFeatures.kt:DungeonArchitectFeatures$quizPuzzleFailPattern</ID>
-    <ID>RepoPatternRegexTestMissing:DungeonCopilot.kt:DungeonCopilot$countdownPattern</ID>
-    <ID>RepoPatternRegexTestMissing:DungeonFinderFeatures.kt:DungeonFinderFeatures$nonPugPattern</ID>
-    <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$armorAbilityPattern</ID>
-    <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$tooltipFortunePattern</ID>
-    <ID>RepoPatternRegexTestMissing:GlacitePowderFeatures.kt:GlacitePowderFeatures$glacitePowderPattern</ID>
-    <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$basketPattern</ID>
-    <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$halloweenEventPattern</ID>
-    <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$scoreboardBasketPattern</ID>
-    <ID>RepoPatternRegexTestMissing:HighlightPlaceableNpcs.kt:HighlightPlaceableNpcs$locationPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ItemAbilityCooldown.kt:ItemAbilityCooldown$youAlignedOthersPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$bestiaryStackPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$bingoGoalRankPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$harvestPattern</ID>
-    <ID>RepoPatternRegexTestMissing:KuudraApi.kt:KuudraApi$completePattern</ID>
-    <ID>RepoPatternRegexTestMissing:MaxPurseItems.kt:MaxPurseItems$instantPattern</ID>
-    <ID>RepoPatternRegexTestMissing:MaxPurseItems.kt:MaxPurseItems$orderPattern</ID>
-    <ID>RepoPatternRegexTestMissing:MaxwellApi.kt:MaxwellApi$noPowerSelectedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:MaxwellApi.kt:MaxwellApi$thaumaturgyDataPattern</ID>
-    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$displayNpcCompressedNamePattern</ID>
-    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$dojoFilter</ID>
-    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$petCareNamePattern</ID>
-    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$summonFilter</ID>
-    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$wokeSleepingGolemPattern</ID>
-    <ID>RepoPatternRegexTestMissing:NewYearCakeReminder.kt:NewYearCakeReminder$sidebarDetectionPattern</ID>
-    <ID>RepoPatternRegexTestMissing:PartyApi.kt:PartyApi$kuudraFinderJoinPattern</ID>
-    <ID>RepoPatternRegexTestMissing:PresentWaypoints.kt:PresentWaypoints$presentFoundPattern</ID>
-    <ID>RepoPatternRegexTestMissing:QuiverApi.kt:QuiverApi$addedToQuiverPattern</ID>
-    <ID>RepoPatternRegexTestMissing:QuiverApi.kt:QuiverApi$clearedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ScoreboardPattern.kt:ScoreboardPattern$clearedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ScoreboardPattern.kt:ScoreboardPattern$keysPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ShowMotesNpcSellPrice.kt:ShowMotesNpcSellPrice$burgerPattern</ID>
-    <ID>RepoPatternRegexTestMissing:SkillExperience.kt:SkillExperience$inventoryPattern</ID>
-    <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$changedItemPattern</ID>
-    <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$inventoryNamePattern</ID>
-    <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$updatePattern</ID>
-    <ID>RepoPatternRegexTestMissing:TabListRenderer.kt:TabListRenderer$fireSalePattern</ID>
-    <ID>RepoPatternRegexTestMissing:TeleportPadInventoryNumber.kt:TeleportPadInventoryNumber$padNumberPattern</ID>
-    <ID>RepoPatternRegexTestMissing:TerracottaPhase.kt:TerracottaPhase$terracottaStartPattern</ID>
-    <ID>RepoPatternRegexTestMissing:TunnelsMaps.kt:TunnelsMaps$invalidGoalPattern</ID>
-    <ID>RepoPatternRegexTestMissing:TunnelsMaps.kt:TunnelsMaps$newGemstonePattern</ID>
-    <ID>RepoPatternRegexTestMissing:TunnelsMaps.kt:TunnelsMaps$oldGemstonePattern</ID>
-    <ID>RepoPatternRegexTestMissing:UniqueGiftCounter.kt:UniqueGiftCounter$giftedAmountPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UpgradeReminder.kt:UpgradeReminder$upgradeClaimedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UpgradeReminder.kt:UpgradeReminder$upgradeDurationPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UpgradeReminder.kt:UpgradeReminder$upgradeStartedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$enchantmentNamePattern</ID>
-    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$isRomanPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$playerChatPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$potionPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$readAmountAfterPattern</ID>
-    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$timeAmountPattern</ID>
-    <ID>RepoPatternRegexTestMissing:VisitorListener.kt:VisitorListener$offersAcceptedPattern</ID>
+    <ID>RepoPatternRegexTestMissing:AshfangFreezeCooldown.kt:AshfangFreezeCooldown$by RepoPattern.pattern( "ashfang.freeze.cryogenic", "§cAshfang Follower's Cryogenic Blast hit you for .* damage!", )</ID>
+    <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$by patternGroup.pattern( "goalcomplete", "§6§lBINGO GOAL COMPLETE! §r§e(?&lt;name&gt;.*)" )</ID>
+    <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$by patternGroup.pattern( "hiddengoal", ".*§7§eThe next hint will unlock in (?&lt;time&gt;.*)" )</ID>
+    <ID>RepoPatternRegexTestMissing:BingoCardReader.kt:BingoCardReader$by patternGroup.pattern( "percentage", " {2}§8Top §.(?&lt;percentage&gt;.*)%" )</ID>
+    <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$by patternGroup.pattern( "crystal.found", " *§r§5§l✦ CRYSTAL FOUND §r§7\\(.§r§7/5§r§7\\)", )</ID>
+    <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$by patternGroup.pattern( "crystal.obtain", "Obtain a (?&lt;name&gt;\\w+) Crystal in the Crystal Hollows\\.", )</ID>
+    <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$by patternGroup.pattern( "crystal.obtained", " *§r§e(?&lt;crystalName&gt;Topaz|Sapphire|Jade|Amethyst|Amber) Crystal", )</ID>
+    <ID>RepoPatternRegexTestMissing:CarryTracker.kt:CarryTracker$by patternGroup.pattern( "trade.coins.gained", " §r§a§l\\+ §r§6(?&lt;coins&gt;.*) coins", )</ID>
+    <ID>RepoPatternRegexTestMissing:CarryTracker.kt:CarryTracker$by patternGroup.pattern( "trade.completed", "§6Trade completed with (?&lt;name&gt;.*)§r§6!", )</ID>
+    <ID>RepoPatternRegexTestMissing:ChatFilter.kt:ChatFilter$by RepoPattern.pattern( "chat.firesale", "§6§k§lA§r §c§lFIRE SALE §r§6§k§lA(?:\\n|.)*", )</ID>
+    <ID>RepoPatternRegexTestMissing:CityProjectFeatures.kt:CityProjectFeatures$by patternGroup.pattern( "completed", "§aProject is (?:being built|released)!", )</ID>
+    <ID>RepoPatternRegexTestMissing:CityProjectFeatures.kt:CityProjectFeatures$by patternGroup.pattern( "contribute", "§7Contribute again: §e(?&lt;time&gt;.*)", )</ID>
+    <ID>RepoPatternRegexTestMissing:CompactBingoChat.kt:CompactBingoChat$by patternGroup.pattern( "border", "§[e3]§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬" )</ID>
+    <ID>RepoPatternRegexTestMissing:DojoRankDisplay.kt:DojoRankDisplay$by patternGroup.pattern( "name", "(?&lt;color&gt;§\\w)Test of (?&lt;name&gt;.*)", )</ID>
+    <ID>RepoPatternRegexTestMissing:DojoRankDisplay.kt:DojoRankDisplay$by patternGroup.pattern( "rank", "(?:§\\w)+Your Rank: (?&lt;rank&gt;§\\w.) §8\\((?&lt;score&gt;\\d+)\\)", )</ID>
+    <ID>RepoPatternRegexTestMissing:DungeonArchitectFeatures.kt:DungeonArchitectFeatures$by patternGroup.pattern( "puzzle.fail.normal", "(?:§c§lPUZZLE FAIL!|§4) §.§.(?&lt;name&gt;\\S*) .*", )</ID>
+    <ID>RepoPatternRegexTestMissing:DungeonArchitectFeatures.kt:DungeonArchitectFeatures$by patternGroup.pattern( "puzzle.fail.quiz", "§4\\[STATUE] Oruo the Omniscient§r§f: (?:§.)*(?&lt;name&gt;\\S*) (?:§.)*chose the wrong .*", )</ID>
+    <ID>RepoPatternRegexTestMissing:DungeonCopilot.kt:DungeonCopilot$by patternGroup.pattern( "countdown", ".* has started the dungeon countdown. The dungeon will begin in 1 minute.", )</ID>
+    <ID>RepoPatternRegexTestMissing:DungeonFinderFeatures.kt:DungeonFinderFeatures$by patternGroup.pattern( "nonpug", "(?i).*(?:PERM|VC|DISCORD).*", )</ID>
+    <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$by patternGroup.pattern( "armorability", "Tiered Bonus: .* [(](?&lt;pieces&gt;.*)/4[)]", )</ID>
+    <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$by patternGroup.pattern( "tooltip.new", "^§7Farming Fortune: §6\\+(?&lt;display&gt;[\\d.]+)(?: §2\\(\\+\\d\\))?(?: §9\\(\\+(?&lt;reforge&gt;\\d+)\\))?(?: §d\\(\\+(?&lt;gemstone&gt;\\d+)\\))?\$", )</ID>
+    <ID>RepoPatternRegexTestMissing:GlacitePowderFeatures.kt:GlacitePowderFeatures$by patternGroup.pattern( "glacitepowder", "Glacite Powder x(?&lt;amount&gt;.*)" )</ID>
+    <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$by patternGroup.pattern( "basket", "^(?:(?:§.)+You found a Candy Basket! (?:(?:§.)+\\((?:§.)+(?&lt;current&gt;\\d+)(?:§.)+/(?:§.)+(?&lt;max&gt;\\d+)(?:§.)+\\))?|(?:§.)+You already found this Candy Basket!)\$", )</ID>
+    <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$by patternGroup.pattern( "main.scoreboard.basket", "^Baskets Found: §a\\d+§f/§a\\d+\$", )</ID>
+    <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$by patternGroup.pattern( "main.scoreboard.halloween", "^§6Halloween \\d+$", )</ID>
+    <ID>RepoPatternRegexTestMissing:HighlightPlaceableNpcs.kt:HighlightPlaceableNpcs$by patternGroup.pattern( "location", "§7Location: §f\\[§e\\d+§f, §e\\d+§f, §e\\d+§f]", )</ID>
+    <ID>RepoPatternRegexTestMissing:ItemAbilityCooldown.kt:ItemAbilityCooldown$by patternGroup.pattern( "alignedother", "§eYou aligned §r§a.* §r§eother players?!", )</ID>
+    <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$by patternGroup.pattern( "bestiarystack", "§7Progress to Tier (?&lt;tier&gt;[\\dIVXC]+): §b[\\d.]+%", )</ID>
+    <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$by patternGroup.pattern( "bingogoalrank", "(?:§.)*You were the (?:§.)*(?&lt;rank&gt;\\w+)(?&lt;ordinal&gt;st|nd|rd|th) (?:§.)*to", )</ID>
+    <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$by patternGroup.pattern( "harvest", "§7§7You may harvest §6(?&lt;amount&gt;.).*", )</ID>
+    <ID>RepoPatternRegexTestMissing:KuudraApi.kt:KuudraApi$by patternGroup.pattern( "chat.complete", "§.\\s*(?:§.)*KUUDRA DOWN!", )</ID>
+    <ID>RepoPatternRegexTestMissing:MaxPurseItems.kt:MaxPurseItems$by patternGroup.pattern( "instant", ".*Price per unit: §6(?&lt;coins&gt;[\\d.,]+) coins.*", )</ID>
+    <ID>RepoPatternRegexTestMissing:MaxPurseItems.kt:MaxPurseItems$by patternGroup.pattern( "order", ".*§6(?&lt;coins&gt;[\\d.,]+) coins §7each.*", )</ID>
+    <ID>RepoPatternRegexTestMissing:MaxwellApi.kt:MaxwellApi$by patternGroup.pattern( "gui.noselectedpower", "(?:§.)*Visit Maxwell in the Hub to learn", )</ID>
+    <ID>RepoPatternRegexTestMissing:MaxwellApi.kt:MaxwellApi$by patternGroup.pattern( "gui.thaumaturgy.data", "§(?&lt;color&gt;.)\\+(?&lt;amount&gt;[^ ]+)(?&lt;icon&gt;.) (?&lt;name&gt;.+)", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.dojo", "^(?:(?&lt;points&gt;\\d+) pts|(?&lt;empty&gt;\\w+))$", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.summon", "^(?&lt;owner&gt;\\w+)'s (?&lt;name&gt;.*) \\d+.*", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.dungeon.woke.golem", "(?:§c§lWoke|§5§lSleeping) Golem§r", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.petcare", "^\\[\\w+ (?&lt;level&gt;\\d+)\\] (?&lt;name&gt;.*)", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern("displaynpc.name", "[a-z0-9]{10}")</ID>
+    <ID>RepoPatternRegexTestMissing:NewYearCakeReminder.kt:NewYearCakeReminder$by RepoPattern.pattern( "event.winter.newyearcake.reminder.sidebar", "§dNew Year Event!§f (?&lt;time&gt;.*)", )</ID>
+    <ID>RepoPatternRegexTestMissing:PartyApi.kt:PartyApi$by patternGroup.pattern( "kuudrafinder.join", "§dParty Finder §f&gt; (?&lt;name&gt;.*?) §ejoined the group! \\(§[a-fA-F0-9]+Combat Level \\d+§e\\)", )</ID>
+    <ID>RepoPatternRegexTestMissing:PresentWaypoints.kt:PresentWaypoints$by patternGroup.pattern( "found", "§aYou found a.*present! §r§e\\(§r§b\\d+§r§e/§r§b\\d+§r§e\\)", )</ID>
+    <ID>RepoPatternRegexTestMissing:QuiverApi.kt:QuiverApi$by chatGroup.pattern( "addedtoquiver", "(?:§.)*You've added (?:§.)*(?&lt;type&gt;.*) x(?&lt;amount&gt;.*) (?:§.)*to your quiver!", )</ID>
+    <ID>RepoPatternRegexTestMissing:QuiverApi.kt:QuiverApi$by chatGroup.pattern( "cleared", "§aCleared your quiver!|§c§lYour quiver is now completely empty!", )</ID>
+    <ID>RepoPatternRegexTestMissing:ScoreboardPattern.kt:ScoreboardPattern$by dungeonSB.pattern( "cleared", "(?:§.)*Cleared: (?:§.)*(?&lt;percent&gt;[\\w,.]+)% (?:§.)*\\((?:§.)*(?&lt;score&gt;[\\w,.]+)(?:§.)*\\)", )</ID>
+    <ID>RepoPatternRegexTestMissing:ScoreboardPattern.kt:ScoreboardPattern$by dungeonSB.pattern( "keys", "Keys: §.■ §.[✗✓] §.■ §a.x", )</ID>
+    <ID>RepoPatternRegexTestMissing:ShowMotesNpcSellPrice.kt:ShowMotesNpcSellPrice$by RepoPattern.pattern( "rift.everywhere.burger", ".*(?:§\\w)+You have (?:§\\w)+(?&lt;amount&gt;\\d) Grubber Stacks.*", )</ID>
+    <ID>RepoPatternRegexTestMissing:SkillExperience.kt:SkillExperience$by patternGroup.pattern( "inventory", ".* §e(?&lt;number&gt;.*)§6/.*", )</ID>
+    <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$by patternGroup.pattern( "changeditem", "§aYou set your §r.* RNG Meter §r§ato drop §r.*§a!", )</ID>
+    <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$by patternGroup.pattern( "inventoryname", "(?&lt;name&gt;.*) RNG Meter", )</ID>
+    <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$by patternGroup.pattern( "update", " {3}§dRNG Meter §f- §d(?&lt;exp&gt;.*) Stored XP", )</ID>
+    <ID>RepoPatternRegexTestMissing:TabListRenderer.kt:TabListRenderer$by RepoPattern.pattern( "tablist.firesaletitle", "§.§lFire Sales: §r§f\\([0-9]+\\)", )</ID>
+    <ID>RepoPatternRegexTestMissing:TeleportPadInventoryNumber.kt:TeleportPadInventoryNumber$by RepoPattern.pattern( "misc.teleportpad.number", "§.(?&lt;number&gt;.*) teleport pad" )</ID>
+    <ID>RepoPatternRegexTestMissing:TerracottaPhase.kt:TerracottaPhase$by patternGroup.pattern( "start", "§c\\[BOSS] Sadan§r§f: So you made it all the way here... Now you wish to defy me\\? Sadan\\?!", )</ID>
+    <ID>RepoPatternRegexTestMissing:TunnelsMaps.kt:TunnelsMaps$by RepoPattern.pattern( "mining.commisson.collector.invalid", "Glacite|Scrap", )</ID>
+    <ID>RepoPatternRegexTestMissing:TunnelsMaps.kt:TunnelsMaps$by RepoPattern.pattern( "mining.tunnels.maps.gem.new", ".*(?:Aquamarine|Onyx|Citrine|Peridot).*", )</ID>
+    <ID>RepoPatternRegexTestMissing:TunnelsMaps.kt:TunnelsMaps$by RepoPattern.pattern( "mining.tunnels.maps.gem.old", ".*(?:Ruby|Amethyst|Jade|Sapphire|Amber|Topaz).*", )</ID>
+    <ID>RepoPatternRegexTestMissing:UniqueGiftCounter.kt:UniqueGiftCounter$by RepoPattern.pattern( "event.winter.uniqugifts.counter.amount", "§7Unique Players Gifted: §a(?&lt;amount&gt;.*)", )</ID>
+    <ID>RepoPatternRegexTestMissing:UpgradeReminder.kt:UpgradeReminder$by patternGroup.pattern( "claimed", "§eYou claimed the §r§a(?&lt;upgrade&gt;.+) §r§eupgrade!", )</ID>
+    <ID>RepoPatternRegexTestMissing:UpgradeReminder.kt:UpgradeReminder$by patternGroup.pattern( "duration", "§8Duration: (?&lt;duration&gt;.+)", )</ID>
+    <ID>RepoPatternRegexTestMissing:UpgradeReminder.kt:UpgradeReminder$by patternGroup.pattern( "started", "§eYou started the §r§a(?&lt;upgrade&gt;.+) §r§eupgrade!", )</ID>
+    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$by RepoPattern.pattern( "string.isroman", "^M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})", )</ID>
+    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$by patternGroup.pattern( "item.amount.behind", "(?&lt;name&gt;(?:§.)*(?:[^§] ?)+)(?:§8x(?&lt;amount&gt;[\\d,]+))?", )</ID>
+    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$by patternGroup.pattern( "item.name.potion", ".*Potion", )</ID>
+    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$by patternGroup.pattern( "item.neuitems.enchantmentname", "^(?&lt;format&gt;(?:§.)*)(?&lt;name&gt;[^§]+) (?&lt;level&gt;[IVXL]+)(?: Book)?$", )</ID>
+    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$by patternGroup.pattern( "string.playerchat", "(?&lt;important&gt;.*?)(?:§[f7r])*: .*", )</ID>
+    <ID>RepoPatternRegexTestMissing:UtilsPatterns.kt:UtilsPatterns$by patternGroup.pattern( "time.amount", "(?:(?&lt;y&gt;\\d+) ?y(?:\\w* ?)?)?(?:(?&lt;d&gt;\\d+) ?d(?:\\w* ?)?)?(?:(?&lt;h&gt;\\d+) ?h(?:\\w* ?)?)?(?:(?&lt;m&gt;\\d+) ?m(?:\\w* ?)?)?(?:(?&lt;s&gt;\\d+) ?s(?:\\w* ?)?)?", )</ID>
+    <ID>RepoPatternRegexTestMissing:VisitorListener.kt:VisitorListener$by RepoPattern.pattern( "garden.visitor.offersaccepted", "§7Offers Accepted: §a(?&lt;offersAccepted&gt;\\d+)", )</ID>
     <ID>ReturnCount:ArachneChatMessageHider.kt:ArachneChatMessageHider$private fun shouldHide: Boolean</ID>
     <ID>ReturnCount:BingoNextStepHelper.kt:BingoNextStepHelper$private fun readDescription: NextStep?</ID>
     <ID>ReturnCount:CompactBingoChat.kt:CompactBingoChat$private fun onSkyBlockLevelUp: Boolean</ID>

@@ -95,7 +95,6 @@ object HotxFeatures {
             stack.hoverName.string == it.item?.hoverName?.string
         }?.let {
             stackTip = if (it.activeLevel == 0 || it.activeLevel == it.maxLevel) "" else "§e${it.activeLevel}"
-            it.activeLevel.toString()
         }
     }
 

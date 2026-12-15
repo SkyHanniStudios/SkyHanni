@@ -14,7 +14,8 @@ class PrimaryFunctionIndex {
     @Volatile
     private var entries: Map<String, List<ClassId>>? = null
 
-    fun lookup(session: KaSession, name: String): List<ClassId>? = index(session)?.let { it[name].orEmpty() }
+    context(session: KaSession)
+    fun lookup(name: String): List<ClassId>? = index(session)?.let { it[name].orEmpty() }
 
     private fun index(session: KaSession): Map<String, List<ClassId>>? =
         entries ?: synchronized(this) { entries ?: build(session).takeIf { it.isNotEmpty() }?.also { entries = it } }

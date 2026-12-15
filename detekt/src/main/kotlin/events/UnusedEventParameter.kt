@@ -4,7 +4,8 @@ import SkyHanniAnalysisRule
 import dev.detekt.api.Config
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
@@ -34,7 +35,7 @@ class UnusedEventParameter(config: Config, private val index: PrimaryFunctionInd
             if (!function.symbol.hasAnnotation(SkyHanniFqNames.HANDLE_EVENT)) return@analyze null
             val eventId = (eventParameterType(function) as? KaClassType)?.classId ?: return@analyze null
             if (isUsed(parameter, function) || isReferencedInFile(function)) return@analyze null
-            val primary = index.lookup(this, name) ?: return@analyze null
+            val primary = index.lookup(name) ?: return@analyze null
             val source = when {
                 primary.isNotEmpty() -> "@PrimaryFunction(\"$name\")".takeIf { primary == listOf(eventId) }
                 function.symbol.explicitEventTypes() == listOf(eventId) -> "eventType"
@@ -50,11 +51,12 @@ class UnusedEventParameter(config: Config, private val index: PrimaryFunctionInd
     }
 
     @OptIn(KaExperimentalApi::class)
-    private fun KaSession.isUsed(parameter: KtParameter, function: KtNamedFunction): Boolean =
+    context(session: KaSession)
+    private fun isUsed(parameter: KtParameter, function: KtNamedFunction): Boolean =
         function.bodyExpression
             ?.collectDescendantsOfType<KtNameReferenceExpression> { it.getReferencedName() == parameter.name }
             .orEmpty()
-            .any { it.resolveSymbol()?.psi == parameter }
+            .any { with(session) { it.resolveSymbol() }?.psi == parameter }
 
     private fun KtNamedFunction.hasOverloadSibling(name: String): Boolean =
         containingClassOrObject?.declarations.orEmpty().any { it != this && it is KtNamedFunction && it.name == name }

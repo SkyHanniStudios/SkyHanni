@@ -2,7 +2,8 @@ package modules
 
 import SkyHanniAnalysisRule
 import dev.detekt.api.Config
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.classSymbol
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtClass
 import utils.SkyHanniFqNames

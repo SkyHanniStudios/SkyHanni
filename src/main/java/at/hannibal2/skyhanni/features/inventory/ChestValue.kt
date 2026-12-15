@@ -44,19 +44,44 @@ object ChestValue {
 
     private val config get() = SkyHanniMod.feature.inventory.chestValueConfig
     private var display = emptyList<Renderable>()
-    private var chestItems = mapOf<String, ChestItem>()
+    private var chestItems = emptyMap<String, ChestItem>()
     private val inInventory get() = isValidStorage()
     private var inOwnInventory = false
     private val scrollValue = ScrollValue()
+
+    private val patternGroup = RepoPattern.group("inventory.chestvalue")
 
     /**
      * REGEX-TEST: Personal Vault
      * REGEX-TEST: Chest Storage
      * REGEX-TEST: Wood Chest+
      */
-    private val relevantChestValuePattern by RepoPattern.pattern(
-        "inventory.chestvalue.relevant",
+    private val relevantChestValuePattern by patternGroup.pattern(
+        "relevant",
         "Personal Vault|Chest Storage|Wood Chest\\+"
+    )
+
+    /**
+     * REGEX-TEST: Redstone Minion XII
+     * REGEX-FAIL: Inferno Minion Recipes
+     */
+    private val minionInventoryPattern by patternGroup.pattern(
+        "minion",
+        ".* Minion (?:[IVX]{1,4}|\\d+)$"
+    )
+
+    /**
+     * REGEX-TEST: Ender Chest (1/4)
+     * REGEX-TEST: Small Backpack (Slot #1)
+     * REGEX-TEST: Small Backpack ✦ (Slot #9)
+     * REGEX-TEST: Rift Storage (1/2)
+     */
+    // TODO: StorageApi
+    private val storagesPattern by patternGroup.list(
+        "storages",
+        "Ender Chest \\((?<page>\\d+)/\\d+\\)",
+        ".* Backpack (?:✦ )?\\(Slot #(?<page>\\d+)\\)",
+        "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?"
     )
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -194,7 +219,7 @@ object ChestValue {
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val isMinion = InventoryUtils.openInventoryName().contains(" Minion ")
+            val isMinion = minionInventoryPattern.matches(InventoryUtils.openInventoryName())
             InventoryUtils.getItemsInOpenChest().filter {
                 it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory && (!isMinion || it.index % 9 != 1)
             }
@@ -242,11 +267,9 @@ object ChestValue {
         if (MinionFeatures.minionInventoryOpen) return false
         if (MinionFeatures.minionStorageInventoryOpen) return false
 
-        if ((name.contains("Backpack") && name.contains("Slot #") || name.startsWith("Ender Chest ("))) {
-            return true
-        }
+        if (storagesPattern.matches(name)) return true
 
-        val inMinion = name.contains("Minion") && !name.contains("Recipe") && IslandType.PRIVATE_ISLAND.isInIsland()
+        val inMinion = minionInventoryPattern.matches(name) && IslandType.PRIVATE_ISLAND.isInIsland()
         return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
     }
 

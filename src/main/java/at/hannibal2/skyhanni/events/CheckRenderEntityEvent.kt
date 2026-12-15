@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.api.event.GenericSkyHanniEvent
+import at.hannibal2.skyhanni.events.entity.generic.SkyHanniEntityEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.world.entity.Entity
 
@@ -12,9 +12,9 @@ import net.minecraft.world.entity.Entity
  * Internally we directly mixin to shouldRender.
  */
 @PrimaryFunction("onCheckRenderEntity")
-data class CheckRenderEntityEvent<T : Entity>(
-    val entity: T,
+class CheckRenderEntityEvent<T : Entity>(
+    entity: T,
     val camX: Double,
     val camY: Double,
     val camZ: Double,
-) : GenericSkyHanniEvent<T>(entity.javaClass)
+) : SkyHanniEntityEvent<T>(entity)

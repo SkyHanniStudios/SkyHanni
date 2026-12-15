@@ -40,7 +40,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -323,7 +323,7 @@ object PestApi {
     private fun onSkyblockMobFirstSeen(event: MobEvent.FirstSeen.SkyblockMob) {
         val type = PestType.getByNameOrNull(event.mob.name) ?: return
         val plot = GardenPlotApi.plots.find { it.box.isInside(event.mob.centerCords) } ?: return
-        if (lastCheckedPlot != plot.id) gardenPestTypes[plot] = listOf()
+        if (lastCheckedPlot != plot.id) gardenPestTypes[plot] = emptyList()
         if (plot.pests >= 1 && !plot.isPestCountInaccurate && (gardenPestTypes[plot]?.size ?: 0) == plot.pests) return
 
         gardenPestTypes.addToPlot(plot, type)
@@ -434,7 +434,7 @@ object PestApi {
             return
         }
         val disabled = with(config.pestFinder) {
-            !showDisplay && !showPlotInWorld && teleportHotkey == GLFW.GLFW_KEY_UNKNOWN
+            !showDisplay && !showPlotInWorld && teleportHotkey == InputConstants.UNKNOWN
         }
         if (disabled) {
             event.addIrrelevant("disabled in config")

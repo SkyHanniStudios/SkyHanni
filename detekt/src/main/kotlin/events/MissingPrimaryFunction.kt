@@ -3,8 +3,9 @@ package events
 import SkyHanniAnalysisRule
 import dev.detekt.api.Config
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.classSymbol
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import utils.SkyHanniFqNames
@@ -34,12 +35,14 @@ class MissingPrimaryFunction(config: Config, private val index: PrimaryFunctionI
         missing.candidate?.let { classOrObject.addAnnotation(SkyHanniFqNames.PRIMARY_FUNCTION, "\"$it\"") }
     }
 
-    private fun KaSession.needsPrimaryFunction(symbol: KaClassSymbol): Boolean =
+    context(_: KaSession)
+    private fun needsPrimaryFunction(symbol: KaClassSymbol): Boolean =
         !symbol.isAbstractDeclaration() && isSkyHanniEventClass(symbol) && !symbol.hasAnnotation(SkyHanniFqNames.PRIMARY_FUNCTION)
 
-    private fun KaSession.freeCandidate(classOrObject: KtClassOrObject, symbol: KaClassSymbol): String? {
+    context(_: KaSession)
+    private fun freeCandidate(classOrObject: KtClassOrObject, symbol: KaClassSymbol): String? {
         val candidate = symbol.primaryFunctionCandidate() ?: return null
-        if (index.lookup(this, candidate)?.isEmpty() != true) return null
+        if (index.lookup(candidate)?.isEmpty() != true) return null
         val sameFile = classOrObject.containingKtFile.collectDescendantsOfType<KtClassOrObject> { it != classOrObject }
             .mapNotNull { it.classSymbol?.takeIf { other -> needsPrimaryFunction(other) } }
         return candidate.takeIf { primaryFuncCandidate ->

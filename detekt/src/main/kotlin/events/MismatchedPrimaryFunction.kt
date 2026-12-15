@@ -3,8 +3,10 @@ package events
 import SkyHanniAnalysisRule
 import dev.detekt.api.Config
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
+import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
@@ -53,10 +55,11 @@ class MismatchedPrimaryFunction(config: Config) : SkyHanniAnalysisRule(
         if (function.nameIdentifier?.replaceText(mismatch.expected) == true) mismatch.redundantEventType?.removeArgument()
     }
 
-    private fun KaSession.handledEvent(function: KtNamedFunction): KaClassSymbol? {
+    context(session: KaSession)
+    private fun handledEvent(function: KtNamedFunction): KaClassSymbol? {
         val symbol = function.symbol
         symbol.handleEventEntry() ?: return null
-        return symbol.explicitEventTypes().firstOrNull()?.let { findClass(it) }
+        return symbol.explicitEventTypes().firstOrNull()?.let { session.findClass(it) }
             ?: (eventParameterType(function) ?: eventReceiverType(function))?.expandedSymbol
     }
 }

@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.AreaNodesUpdatedEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -26,7 +26,7 @@ object IslandAreaBackend {
 
     private val areaListConfig get() = config.areasList
 
-    var areaNodes = listOf<AreaNode>()
+    var areaNodes = emptyList<AreaNode>()
     private var nodeUpdateJob: Job? = null
     private val nodeSaveMutex = Mutex()
 
