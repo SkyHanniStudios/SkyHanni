@@ -31,7 +31,8 @@ object TrophyFishMessages {
     @Suppress("MaxLineLength")
     val trophyFishPattern by RepoPattern.pattern(
         "fishing.trophy.trophyfish",
-        "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught §r(?<displayName>§[0-9a-f](?:§k)?[\\w -]+) §r(?<displayRarity>§[0-9a-f]§l\\w+)§r§f!",
+        // Golden Fish catches add an "a " whose position among the color codes is unconfirmed, so both sides allow them.
+        "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught (?:§.)*(?:a )?(?:§.)*(?<displayName>§[0-9a-f](?:§k)?[\\w -]+) §r(?<displayRarity>§[0-9a-f]§l\\w+)§r§f!",
     )
 
     @HandleEvent(onlyOnSkyblock = true)

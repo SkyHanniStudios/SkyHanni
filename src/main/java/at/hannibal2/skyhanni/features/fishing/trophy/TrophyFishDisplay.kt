@@ -51,7 +51,7 @@ object TrophyFishDisplay {
     private var display = emptyList<Renderable>()
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
-    fun onIslandJoin() {
+    private fun onIslandJoin() {
         DelayedRun.runDelayed(200.milliseconds) {
             TrophyFishManager.loadMissingTrophyFish()
             update()
@@ -59,7 +59,7 @@ object TrophyFishDisplay {
     }
 
     @HandleEvent
-    fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
+    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
         TrophyFishManager.loadMissingTrophyFish()
         recentlyDroppedTrophies[getInternalName(event.trophyFishName)] = event.rarity
         update()
@@ -69,14 +69,14 @@ object TrophyFishDisplay {
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         display = emptyList()
         TrophyFishManager.loadMissingTrophyFish()
         update()
     }
 
     @HandleEvent
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         with(config) {
             ConditionalUtils.onToggle(
                 enabled,
@@ -98,11 +98,14 @@ object TrophyFishDisplay {
     }
 
     fun update() {
-        if (!isEnabled()) return
-        val list = mutableListOf<Renderable>()
-        list.addString("§e§lTrophy Fish Display")
-        list.add(Renderable.table(createTable(), ySpacing = config.extraSpace.get()))
-        display = list
+        // Building the table measures text, which needs the render thread, so the rebuild can finish after this returns.
+        DelayedRun.runOrNextTick {
+            if (!isEnabled()) return@runOrNextTick
+            val list = mutableListOf<Renderable>()
+            list.addString("§e§lTrophy Fish Display")
+            list.add(Renderable.table(createTable(), ySpacing = config.extraSpace.get()))
+            display = list
+        }
     }
 
     private fun createTable(): List<List<Renderable>> {
@@ -115,7 +118,7 @@ object TrophyFishDisplay {
             return table
         }
 
-        for ((rawName, data) in getOrder(trophyFishes)) {
+        for ([rawName, data] in getOrder(trophyFishes)) {
             addRow(rawName, data, table)
         }
         if (table.isNotEmpty()) return table
@@ -250,7 +253,7 @@ object TrophyFishDisplay {
     }
 
     private fun readInternalName(rawName: String): NeuInternalName? {
-        for ((name, internalName) in NeuItems.allItemsCache) {
+        for ([name, internalName] in NeuItems.allItemsCache) {
             val test = name.removeColor().replace(" ", "").replace("-", "")
             if (test.startsWith(rawName)) {
                 return internalName
@@ -264,7 +267,7 @@ object TrophyFishDisplay {
     }
 
     @HandleEvent
-    fun onGuiRenderTop() {
+    private fun onGuiRenderTop() {
         if (InventoryUtils.inAnyInventory()) {
             InventoryGuiScaleCompat.withOriginalHudScale {
                 renderDisplay()
@@ -299,7 +302,7 @@ object TrophyFishDisplay {
     private fun isEnabled() = (IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.isStrandedProfile) && config.enabled.get()
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val base = "fishing.trophyFishing.display"
         event.move(94, "$base.requireHunterArmor", "$base.requireArmor")
     }
