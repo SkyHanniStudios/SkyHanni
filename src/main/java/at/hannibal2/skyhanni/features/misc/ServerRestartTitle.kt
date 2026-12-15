@@ -64,7 +64,7 @@ object ServerRestartTitle {
     }
 
     @HandleEvent(WorldChangeEvent::class)
-    fun onWorldChange() {
+    private fun onWorldChange() {
         timerTitleContext = null
     }
 }

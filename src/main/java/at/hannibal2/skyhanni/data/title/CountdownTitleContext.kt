@@ -27,7 +27,7 @@ data class CountdownTitleContext(
 
     override val alive get() = super.alive && isActive
 
-    private var virtualEndTime: SimpleTimeMark = now() + countdownDuration
+    private val virtualEndTime: SimpleTimeMark = now() + countdownDuration
     private var virtualTimeLeft: Duration = getTimeLeft()
     private val internalUpdateInterval: Duration = 100.milliseconds.takeIf { it < updateInterval } ?: updateInterval
     private var isActive: Boolean = false
