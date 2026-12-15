@@ -36,6 +36,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.contents.PlainTextContents
+import org.lwjgl.glfw.GLFW
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import java.util.TreeSet
 
@@ -210,17 +211,22 @@ object EnchantParser {
         enchants: Map<String, Int>,
         chatComponent: Component?,
     ) {
-        // Check if the lore is already cached so continuous hover isn't 1 fps
-        if (loreCache.isCached(loreList)) {
-            loreList.clear()
-            if (loreCache.cachedLoreAfter.isNotEmpty()) {
-                loreList.addAll(loreCache.cachedLoreAfter)
-            } else {
-                loreList.addAll(loreCache.cachedLoreBefore)
+        // Only do loreCaching checks if showMaxEnchantLevel is not enabled
+        if (!config.showMaxEnchantLevel.enabled &&
+            config.showMaxEnchantLevel.keybind == GLFW.GLFW_KEY_UNKNOWN
+        ) {
+            // Check if the lore is already cached so continuous hover isn't 1 fps
+            if (loreCache.isCached(loreList)) {
+                loreList.clear()
+                if (loreCache.cachedLoreAfter.isNotEmpty()) {
+                    loreList.addAll(loreCache.cachedLoreAfter)
+                } else {
+                    loreList.addAll(loreCache.cachedLoreBefore)
+                }
+                // Need to still set replacement component even if its cached
+                if (chatComponent != null) editChatComponent(chatComponent, loreList)
+                return
             }
-            // Need to still set replacement component even if its cached
-            if (chatComponent != null) editChatComponent(chatComponent, loreList)
-            return
         }
         loreCache.updateBefore(loreList)
 
