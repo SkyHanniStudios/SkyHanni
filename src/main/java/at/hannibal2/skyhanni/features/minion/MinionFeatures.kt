@@ -137,10 +137,11 @@ object MinionFeatures {
 
     /**
      * REGEX-TEST: Held Coins: 151,389
+     * REGEX-TEST: Held Coins: 11,064,211.9
      */
     private val heldCoinsPattern by patternGroup.pattern(
         "item.heldcoins",
-        "Held Coins: (?<coins>[\\d,]+)",
+        "Held Coins: (?<coins>[\\d,.]+)",
     )
 
     var lastMinion: LorenzVec? = null
