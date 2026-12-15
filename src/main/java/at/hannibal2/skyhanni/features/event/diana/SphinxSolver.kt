@@ -33,6 +33,7 @@ object SphinxSolver {
         if (!DianaApi.isRitualActive()) return
         val message = event.cleanMessage
         val type = getCurrentSphinxAnswerType(message)
+        if (message.isBlank()) return
         if (type == INCORRECT) {
             if (config.fullyRemoveIncorrectAnswersFromChat) event.blockedReason = "incorrect_sphinx"
             return
