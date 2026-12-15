@@ -89,8 +89,7 @@ object PestSpawnTimer {
     }.get().seconds
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(PESTS)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Pests>) {
         val widgetLines = event.cleanLines
 
         // Hypixel can sometimes send partial widget

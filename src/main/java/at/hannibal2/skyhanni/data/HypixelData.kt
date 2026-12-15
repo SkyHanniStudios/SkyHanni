@@ -212,7 +212,7 @@ object HypixelData {
     }
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<*>) {
         when (event.widget) {
             TabWidget.AREA -> checkIsland(event)
             TabWidget.PROFILE -> checkProfile()
@@ -270,7 +270,7 @@ object HypixelData {
         tabListDataDirty = true
     }
 
-    private fun checkIsland(event: WidgetUpdateEvent) {
+    private fun checkIsland(event: WidgetUpdateEvent<*>) {
         TabListData.fullyLoaded = !event.isClear()
 
         if (HypixelLocationApi.inSkyblock && tabListDataDirty) {
@@ -289,7 +289,7 @@ object HypixelData {
         return displayName
     }
 
-    private fun countPlayersOnIsland(event: WidgetUpdateEvent) {
+    private fun countPlayersOnIsland(event: WidgetUpdateEvent<*>) {
         if (event.isClear()) return
         playerAmountOnIsland = playerAmountOnIslandPattern.allMatchesComponent(event.lines).size
     }

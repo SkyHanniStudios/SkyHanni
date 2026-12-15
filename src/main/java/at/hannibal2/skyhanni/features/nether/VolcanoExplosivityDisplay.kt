@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.nether
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -20,29 +19,23 @@ object VolcanoExplosivityDisplay {
     private val config get() = SkyHanniMod.feature.crimsonIsle
     private var display: Component = Component.empty()
 
-    @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!isEnabled()) return
-        if (!event.isWidget(TabWidget.VOLCANO)) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Volcano>) {
+        if (!config.volcanoExplosivity) return
 
-        if (event.isClear()) {
-            display = Component.empty()
-            return
-        }
-
-        TabWidget.VOLCANO.pattern.matchGroup(event.lines.first(), "status")?.let {
-            display = componentBuilder {
+        display = if (event.isClear()) {
+            Component.empty()
+        } else TabWidget.VOLCANO.pattern.matchGroup(event.lines.first(), "status")?.let {
+            componentBuilder {
                 append("§bVolcano Explosivity§7: ")
                 append(it)
             }
-        }
+        } ?: Component.empty()
     }
 
-    @HandleEvent
-    fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+        if (!config.volcanoExplosivity) return
         config.positionVolcano.renderRenderable(Renderable.text(display), posLabel = "Volcano Explosivity")
     }
-
-    private fun isEnabled() = IslandType.CRIMSON_ISLE.isInIsland() && config.volcanoExplosivity
 }

@@ -42,8 +42,7 @@ object MotesSession {
     private const val MOTES_ACHIEVEMENT = "Mote Collector"
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.RIFT_INFO)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.RiftInfo>) {
         lifetimeMotesPattern.firstMatcher(event.widget.lines.map { it.string }) {
             val amount = group("motes").formatLong()
             if (initialMotes == null) {

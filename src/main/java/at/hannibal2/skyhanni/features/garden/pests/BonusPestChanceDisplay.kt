@@ -41,8 +41,7 @@ object BonusPestChanceDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.STATS)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Stats>) {
         val compact = config.pestChanceDisplay.get() == DisplayFormat.COMPACT
         bonusPestChancePattern.matchAllComponents(event.widget.lines) { line ->
             val disabled = line.iterator().any { it.style.isStrikethrough }

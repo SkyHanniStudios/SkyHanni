@@ -306,8 +306,7 @@ object GhostTracker {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.BESTIARY)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Bestiary>) {
         if (isMaxBestiary || !inArea) return
         parseBestiaryWidget(event.lines)
     }

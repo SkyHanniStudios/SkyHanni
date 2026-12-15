@@ -193,8 +193,7 @@ object GardenNextJacobContest {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.JACOB_CONTEST)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.JacobContest>) {
         simpleDisplay = Renderable.vertical {
             event.lines.forEach { add(Renderable.text(it)) }
             if (isCloseToNewYear()) addString(CLOSE_TO_NEW_YEAR_TEXT)
@@ -206,7 +205,7 @@ object GardenNextJacobContest {
         event.tryUpdateBoostedCrop()
     }
 
-    private fun WidgetUpdateEvent.tryUpdateBoostedCrop() {
+    private fun WidgetUpdateEvent<TabWidget.JacobContest>.tryUpdateBoostedCrop() {
         nextContest ?: return
         val firstLine = lines.firstOrNull() ?: return
         if (timeLeftPattern.matches(firstLine)) return

@@ -71,9 +71,7 @@ object ComposterDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.COMPOSTER)) return
-
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Composter>) {
         val newData = mutableMapOf<DataType, Component>()
 
         for (line in event.lines) {
