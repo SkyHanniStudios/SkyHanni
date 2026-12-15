@@ -14,6 +14,7 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
     override val id: Identifier = SkyHanniMod.id("chroma")
     var shaderOrNull = if (ChromaManager.config.enabled.get()) ChromaManager.gradientShader else null
 
+    // TODO: use RenderPipelines.text in 26.4
     private val defaultPipelineGetter: (Font.DisplayMode?, Boolean) -> PipelineResult = { mode, grayscale ->
         when (mode) {
             null if grayscale ->  RenderPipelines.GUI_TEXT_GRAYSCALE to null
