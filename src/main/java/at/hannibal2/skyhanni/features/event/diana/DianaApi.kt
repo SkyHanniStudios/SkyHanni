@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DianaJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.MythologicalCreatureType
-import at.hannibal2.skyhanni.data.jsonobjects.repo.SphinxQuestions
+import at.hannibal2.skyhanni.data.jsonobjects.repo.SphinxAnswers
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -56,7 +56,7 @@ object DianaApi {
         if (creature.trackerId == name) creature else null
     }
 
-    var sphinxQuestions = emptyMap<String, SphinxQuestions>()
+    var sphinxAnswers = emptyMap<String, SphinxAnswers>()
         private set
 
     private val patternGroup = RepoPattern.group("event-diana")
@@ -110,7 +110,7 @@ object DianaApi {
         val dianaJson = event.getConstant<DianaJson>("events/Diana")
 
         mythologicalCreatures = dianaJson.mythologicalCreatures
-        sphinxQuestions = dianaJson.sphinxQuestions
+        sphinxAnswers = dianaJson.sphinxAnswers
         spades = dianaJson.spadeTypes.toSet()
     }
 

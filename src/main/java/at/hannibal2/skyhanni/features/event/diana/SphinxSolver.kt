@@ -6,9 +6,9 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.ChatFormatting
-import net.minecraft.network.chat.Component
 
 @SkyHanniModule
 object SphinxSolver {
@@ -22,15 +22,15 @@ object SphinxSolver {
      */
     private val sphinxAnswerPattern by patternGroup.pattern(
         "answer",
-        " {3}[A-C]\\) (?<answer>[\\w+ ]+)",
+        " {3}[A-C]\\) (?<answer>[\\w+' ]+)",
     )
 
     private var currentSphinxQuestion: String? = null
     private val config get() = SkyHanniMod.feature.event.diana.sphinxSolver
 
-    @HandleEvent(onlyOnIsland = HUB)
+    @HandleEvent//(onlyOnIsland = HUB)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!DianaApi.isRitualActive()) return
+        // if (!DianaApi.isRitualActive()) return
         val message = event.cleanMessage
         val type = getCurrentSphinxAnswerType(message)
         if (message.isBlank()) return
@@ -39,40 +39,26 @@ object SphinxSolver {
             return
         }
         if (type == CORRECT) return
-        currentSphinxQuestion = DianaApi.sphinxQuestions.keys.firstOrNull { it == message }
+        currentSphinxQuestion = DianaApi.sphinxAnswers.keys.firstOrNull { it == message }
     }
 
-    @HandleEvent(onlyOnIsland = HUB)
+    @HandleEvent//(onlyOnIsland = HUB)
     private fun onChatMessage(event: SkyHanniChatEvent.Modify) {
-        if (!DianaApi.isRitualActive()) return
+        // if (!DianaApi.isRitualActive()) return
         val message = event.cleanMessage
         val type = getCurrentSphinxAnswerType(message)
         when (type) {
             INCORRECT -> {
-                if (config.removeClickabilityFromWrongAnswers) {
-                    val original = event.chatComponent
-                    val newComponent = Component.empty().apply {
-                        append(original.copy().withStyle { it.withClickEvent(null) })
-                        original.siblings.forEach { component ->
-                            append(
-                                component.copy().withStyle { it.withClickEvent(null) },
-                            )
-                        }
-                    }
-                    event.replaceComponent(newComponent, "remove clickability from incorrect Sphinx Answer")
-                }
                 if (config.recolourIncorrectAnswer) {
-                    val component = event.chatComponent.copy()
-                    val newComponent = component.withStyle(ChatFormatting.RED)
-                    event.replaceComponent(newComponent, "recolor incorrect Sphinx answer")
+                    val component = message.asComponent().withStyle(ChatFormatting.RED)
+                    event.replaceComponent(component, "wrong Sphinx")
                 }
             }
 
             CORRECT -> {
                 if (config.recolourCorrectAnswer) {
-                    val component = event.chatComponent.copy()
-                    val newComponent = component.withStyle(ChatFormatting.GREEN)
-                    event.replaceComponent(newComponent, "recolor correct Sphinx answer")
+                    val component = message.asComponent().withStyle(ChatFormatting.GREEN)
+                    event.replaceComponent(component, "correct Sphinx")
                 }
             }
 
@@ -83,7 +69,7 @@ object SphinxSolver {
     private fun getCurrentSphinxAnswerType(message: String): SphinxAnswer? {
         sphinxAnswerPattern.matchMatcher(message) {
             val answer = groupOrNull("answer") ?: return null
-            val current = DianaApi.sphinxQuestions[currentSphinxQuestion] ?: return null
+            val current = DianaApi.sphinxAnswers[currentSphinxQuestion] ?: return null
             return if (current.wrongAnswers.contains(answer)) INCORRECT
             else CORRECT
         }
@@ -94,5 +80,30 @@ object SphinxSolver {
         CORRECT,
         INCORRECT,
     }
+
+    /*
+    private fun sendFake(message: String) = addChatMessageToChat(componentBuilder { append(message) }, true)
+
+    private fun createFakeMessages() {
+        DianaApi.sphinxAnswers.forEach { [question, answers] ->
+            sendFake(question)
+            answers.wrongAnswers.forEach {
+                sendFake("   A) $it")
+            }
+            answers.correctAnswers.forEach {
+                sendFake("   B) $it")
+            }
+        }
+    }
+
+    @HandleEvent
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
+        event.registerBrigadier("shfakesphinxmessages") {
+            description = "sends fake sphinx messages."
+            category = CommandCategory.DEVELOPER_TEST
+            simpleCallback { createFakeMessages() }
+        }
+    }
+    */
 
 }

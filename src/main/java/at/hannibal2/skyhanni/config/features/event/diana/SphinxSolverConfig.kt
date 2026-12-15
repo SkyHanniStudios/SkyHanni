@@ -24,14 +24,6 @@ class SphinxSolverConfig {
 
     @Expose
     @ConfigOption(
-        name = "Unclickable wrong answers",
-        desc = "Makes incorrect Sphinx answers unclickable."
-    )
-    @ConfigEditorBoolean
-    var removeClickabilityFromWrongAnswers: Boolean = false
-
-    @Expose
-    @ConfigOption(
         name = "Remove wrong answers",
         desc = "Removes wrong answers from chat entirely."
     )

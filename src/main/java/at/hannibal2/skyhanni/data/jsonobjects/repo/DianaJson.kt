@@ -8,11 +8,11 @@ import com.google.gson.annotations.SerializedName
 
 data class DianaJson(
     @Expose @SerializedName("spade_types") val spadeTypes: List<NeuInternalName>,
-    @Expose @SerializedName("sphinx_questions_new") val sphinxQuestions: Map<String, SphinxQuestions>,
+    @Expose @SerializedName("sphinx_questions_new") val sphinxAnswers: Map<String, SphinxAnswers>,
     @Expose @SerializedName("mythological_mobs") val mythologicalCreatures: Map<String, MythologicalCreatureType>,
 )
 
-data class SphinxQuestions(
+data class SphinxAnswers(
     @Expose @SerializedName("wrong") val wrongAnswers: List<String>,
     @Expose @SerializedName("correct") val correctAnswers: List<String>,
 )
