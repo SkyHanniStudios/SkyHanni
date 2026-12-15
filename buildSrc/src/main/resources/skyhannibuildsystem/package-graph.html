@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package graph</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --band: #171b23;
+  --line: #252b36;
+  --fg: #e4e7ec;
+  --dim: #8b94a3;
+  --up: 245, 158, 66;
+  --dn: 125, 145, 180;
+  --strong-ink: #0e1014;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f7f8fa;
+    --band: #eceff4;
+    --line: #dce1e9;
+    --fg: #15181d;
+    --dim: #667085;
+    --up: 200, 80, 20;
+    --dn: 60, 84, 120;
+    --strong-ink: #ffffff;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+.mono, .m, td, .fl { font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; font-size: 12px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.head { display: flex; gap: 10px; align-items: center; padding: 0 10px; height: 36px; flex: none; border-bottom: 1px solid var(--line); }
+.head h2 { font-size: 13px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dim { color: var(--dim); white-space: nowrap; }
+.grow { flex: 1; min-width: 0; }
+.views { display: flex; flex-direction: column; height: 85vh; }
+.view { overflow: auto; min-height: 0; }
+#mx-wrap { flex: 0 0 auto; max-height: 62%; }
+#gr-wrap { flex: 1 1 0; border-top: 1px solid var(--line); }
+.views[data-mode="matrix"] #mx-wrap { flex: 1 1 0; max-height: none; }
+.views[data-mode="matrix"] #gr-wrap, .views[data-mode="graph"] #mx-wrap { display: none; }
+.views[data-mode="graph"] #gr-wrap { border-top: 0; }
+#p-detail { border-top: 1px solid var(--line); height: 85vh; }
+.body { overflow: auto; flex: 1; min-height: 0; }
+@media (min-width: 1100px) {
+  html, body { height: 100%; overflow: hidden; }
+  main { height: 100%; grid-template-columns: minmax(0, 1fr) clamp(360px, 27vw, 600px); grid-template-rows: minmax(0, 1fr); }
+  .views { height: auto; flex: 1; min-height: 0; }
+  #p-detail { border-top: 0; border-left: 1px solid var(--line); height: auto; }
+}
+button, input { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 2px 9px; }
+button { cursor: pointer; }
+button:hover { background: var(--band); }
+input { width: 140px; min-width: 60px; }
+.seg { display: flex; flex: none; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; color: var(--dim); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.key { display: inline-block; width: 10px; height: 10px; background: rgb(var(--up)); margin-right: 5px; vertical-align: -1px; }
+#crumb { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+#crumb button { border: 0; padding: 2px 4px; }
+#ro { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ro b { font-weight: 600; padding-left: 8px; }
+#ro i { font-style: normal; color: var(--dim); padding: 0 6px; }
+
+.mx { display: grid; grid-template-columns: max-content max-content; width: max-content; }
+#mx-corner { position: sticky; top: 0; left: 0; z-index: 3; background: var(--bg); display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+#mx-head { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+#mx-rows { position: sticky; left: 0; z-index: 1; background: var(--bg); border-right: 1px solid var(--line); }
+.r, .hr { display: grid; grid-template-columns: var(--nw) repeat(5, var(--mw)); align-items: center; }
+.hr { width: 100%; color: var(--dim); height: 22px; }
+.hr span { cursor: pointer; text-align: right; padding-right: 6px; white-space: nowrap; user-select: none; }
+.hr span:first-child { text-align: left; padding-left: 8px; }
+.r { border-bottom: 1px solid var(--line); }
+.r.exp { background: var(--band); }
+.r.zero .lb, .r.zero .m { color: var(--dim); }
+.r.hot .lb { color: rgb(var(--up)); }
+.nm { display: flex; align-items: center; min-width: 0; height: 100%; cursor: pointer; }
+.car { flex: none; width: 14px; color: var(--dim); }
+.lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.in { flex: none; border: 0; padding: 0 7px; color: var(--dim); align-self: stretch; }
+.in:hover { color: var(--fg); }
+.m { text-align: right; padding-right: 6px; }
+.m.u { color: rgb(var(--up)); }
+
+svg { display: block; }
+svg text { font-size: 12px; fill: var(--fg); }
+svg .dimt { fill: var(--dim); }
+svg .cl, svg .grp, svg .node { cursor: pointer; }
+svg .leaf { cursor: default; }
+svg .hot { fill: rgb(var(--up)); font-weight: 600; }
+svg .band { fill: var(--band); }
+svg .sep { stroke: var(--line); stroke-width: 1; pointer-events: none; }
+svg .c { cursor: pointer; }
+svg .c.up { fill: rgb(var(--up)); }
+svg .c.dn { fill: rgb(var(--dn)); }
+svg .c.self { fill: var(--band); fill-opacity: 1; stroke: var(--line); }
+svg .c:hover { stroke: var(--fg); stroke-width: 1.5; }
+svg .n { font-size: 11px; text-anchor: middle; pointer-events: none; font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; }
+svg .n.s { fill: var(--strong-ink); }
+svg .n.d { fill: var(--dim); }
+svg .sel { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
+svg .e { cursor: pointer; }
+svg .e path { fill: none; }
+svg .e .h { stroke: transparent; stroke-width: 12; }
+svg .e .v { pointer-events: none; }
+svg .e.up .v { stroke: rgb(var(--up)); stroke-opacity: 0.6; }
+svg .e.dn .v { stroke: rgb(var(--dn)); stroke-opacity: 0.8; }
+svg .e.dn { display: none; }
+svg .e.dn.lit { display: inline; }
+svg .e:hover .v, svg .e.on .v { stroke: var(--fg); stroke-opacity: 1; }
+svg.focus .e.up:not(.lit) .v { stroke-opacity: 0.06; }
+svg.focus .e.up.lit .v { stroke-opacity: 1; }
+svg.focus .node:not(.lit) text { fill: var(--dim); }
+svg .node rect { fill: var(--band); stroke: var(--line); }
+svg .node:hover rect { stroke: var(--dim); }
+svg .node .mk { fill: rgb(var(--up)); stroke: none; }
+
+.th, .g, .it { display: grid; grid-template-columns: minmax(0, 1fr) 24% 48px 60px; gap: 0 10px; align-items: center; width: 100%; padding: 2px 16px 2px 12px; }
+.three .th, .three .g, .three .it { grid-template-columns: minmax(0, 1fr) 30% 48px; }
+.th { position: sticky; top: 0; z-index: 1; background: var(--bg); color: var(--dim); border-bottom: 1px solid var(--line); }
+.th span:nth-child(n+3), .g .v, .it .v { text-align: right; }
+.g, .it { border: 0; border-radius: 0; text-align: left; }
+.g { border-bottom: 1px solid var(--line); }
+.g .gn { font-weight: 600; }
+.g .gn, .it span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it { padding-left: 28px; }
+.it.dim { color: var(--dim); }
+.bar { display: block; height: 6px; background: rgb(var(--up)); }
+.it .bar { opacity: 0.55; }
+th:last-child, td:last-child { padding-right: 16px; }
+details { border-bottom: 1px solid var(--line); }
+summary { display: flex; gap: 10px; padding: 3px 12px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, details[open] summary { background: var(--band); }
+summary .gn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl { column-width: 190px; column-gap: 14px; padding: 4px 12px 8px; line-height: 1.35; }
+.fl div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; break-inside: avoid; }
+.none { color: var(--dim); padding: 12px; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+th { position: sticky; top: 0; background: var(--bg); color: var(--dim); font-weight: 400; text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; user-select: none; width: 54px; }
+th:nth-child(1) { width: 40%; text-align: left; padding-left: 12px; }
+th:nth-child(2) { width: auto; text-align: left; }
+td { padding: 1px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+td:nth-child(1) { text-align: left; padding-left: 12px; }
+td:nth-child(2) { text-align: left; color: var(--dim); }
+td.u { color: rgb(var(--up)); }
+</style>
+</head>
+<body>
+<main>
+  <section class="pane">
+    <div class="head">
+      <div class="seg" id="mode">
+        <button data-mode="both" aria-pressed="true">Both</button>
+        <button data-mode="matrix" aria-pressed="false">Matrix</button>
+        <button data-mode="graph" aria-pressed="false">Graph</button>
+      </div>
+      <span class="dim"><span class="key"></span>upward</span>
+      <div id="crumb"></div>
+      <div class="grow mono" id="ro"></div>
+      <button id="expand">Expand</button>
+      <button id="collapse">Collapse</button>
+      <span class="dim mono" id="source"></span>
+      <button id="open">Open</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="views" id="views" data-mode="both">
+      <div class="view" id="mx-wrap">
+        <div class="mx" id="mx">
+          <div id="mx-corner"></div>
+          <svg id="mx-head"></svg>
+          <div id="mx-rows"></div>
+          <svg id="mx-cells"></svg>
+        </div>
+      </div>
+      <div class="view" id="gr-wrap"><svg id="gr"></svg></div>
+    </div>
+  </section>
+  <section class="pane" id="p-detail">
+    <div class="head">
+      <div class="seg" id="tabs">
+        <button data-tab="symbols" aria-pressed="true">Symbols</button>
+        <button data-tab="links" aria-pressed="false">Links</button>
+        <button data-tab="files" aria-pressed="false">Files</button>
+      </div>
+      <button id="d-by" hidden></button>
+      <button id="d-back" hidden>Back</button>
+      <h2 class="mono" id="d-title"></h2>
+      <span class="dim mono" id="d-meta"></span>
+      <span class="grow"></span>
+      <input type="search" id="d-filter" placeholder="Filter">
+    </div>
+    <div class="body" id="d-body"></div>
+  </section>
+</main>
+<script>
+let P = [], S = [], L = [], F = [], nodes = [], leafNode = [], root = null;
+const CHAR = 6.7;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const short = (v) => v >= 10000 ? Math.round(v / 1000) + "k" : String(v);
+const trunc = (s, room) => s.length > room ? s.slice(0, Math.max(1, room - 1)) + "…" : s;
+const clamp = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
+
+const isMinor = (n) => n.minor;
+const nodeName = (n) => n.full || "all";
+const graphLabel = (n) => n.own ? n.parent.label + "/*.kt" : n.label;
+function isAncestor(a, b) {
+  for (let n = b; n; n = n.parent) if (n === a) return true;
+  return false;
+}
+function under(node) {
+  const out = new Uint8Array(P.length);
+  for (let p = 0; p < P.length; p++) if (isAncestor(node, leafNode[p])) out[p] = 1;
+  return out;
+}
+function mapTo(index) {
+  const out = new Int32Array(P.length).fill(-1);
+  for (let p = 0; p < P.length; p++) {
+    let n = leafNode[p];
+    while (n && !index.has(n.id)) n = n.parent;
+    if (n) out[p] = index.get(n.id);
+  }
+  return out;
+}
+
+const METRICS = [
+  { key: "files", label: "Files" },
+  { key: "lines", label: "Lines" },
+  { key: "nanos", label: "ms" },
+  { key: "small", label: "Small" },
+  { key: "up", label: "Up" },
+];
+const openR = new Set(), openC = new Set();
+let scope = root, sort = { key: "ord", dir: 1 }, sel = null, tab = "symbols";
+let rows = [], cols = [], cells = [], colTotal = [], upList = [], glinks = [], rowOf = new Int32Array(0);
+let maxUp = 1, maxDn = 1, selR = -1, selC = -1;
+
+function ordered(list) {
+  if (sort.key === "ord") return list;
+  const k = sort.key;
+  return [...list].sort((a, b) => (k === "label" ? a.label.localeCompare(b.label) : a.stat[k] - b.stat[k]) * sort.dir || a.ord - b.ord);
+}
+function walk(node, open, out, sorted) {
+  for (const child of sorted ? ordered(node.children) : node.children) {
+    const exp = child.children.length > 0 && open.has(child.id);
+    out.push({ node: child, exp });
+    if (exp) walk(child, open, out, sorted);
+  }
+}
+function bump(map, key, up) {
+  const e = map.get(key);
+  if (e) {
+    e.v++;
+    if (up) e.u++;
+  } else {
+    map.set(key, { v: 1, u: up ? 1 : 0 });
+  }
+}
+
+function compute() {
+  rows = [];
+  walk(scope, openR, rows, true);
+  const all = [];
+  walk(root, openC, all, false);
+  const leaves = all.filter((e) => !e.exp).map((e) => e.node);
+  const rIndex = new Map();
+  rows.forEach((e, i) => { if (!e.exp) rIndex.set(e.node.id, i); });
+  rowOf = mapTo(rIndex);
+  const colOf = mapTo(new Map(leaves.map((n, i) => [n.id, i])));
+  const NC = leaves.length, NR = rows.length;
+  const counts = new Map(), graph = new Map(), seen = new Map(), seenG = new Map();
+  for (const f of F) {
+    const r = rowOf[f.pkg];
+    if (r < 0) continue;
+    seen.clear();
+    seenG.clear();
+    for (const t of f.targets) {
+      const up = t > f.pkg;
+      const c = colOf[t];
+      if (c >= 0) seen.set(c, seen.get(c) || up);
+      const g = rowOf[t];
+      if (g >= 0 && g !== r) seenG.set(g, seenG.get(g) || up);
+    }
+    for (const [c, up] of seen) bump(counts, r * NC + c, up);
+    for (const [g, up] of seenG) bump(graph, r * NR + g, up);
+  }
+  const remap = new Int32Array(NC).fill(-1);
+  const used = new Set([...counts.keys()].map((k) => k % NC));
+  cols = [];
+  leaves.forEach((n, c) => {
+    if (!used.has(c)) return;
+    remap[c] = cols.length;
+    cols.push(n);
+  });
+  cells = [];
+  colTotal = cols.map(() => 0);
+  maxUp = 1;
+  maxDn = 1;
+  for (const [key, e] of counts) {
+    const c0 = key % NC, r = (key - c0) / NC, c = remap[c0];
+    const rn = rows[r].node, cn = cols[c];
+    const kind = isAncestor(rn, cn) || isAncestor(cn, rn) ? "self" : e.u ? "up" : "dn";
+    cells.push({ r, c, v: e.v, kind });
+    colTotal[c] += e.v;
+    if (kind === "up") maxUp = Math.max(maxUp, e.v);
+    if (kind === "dn") maxDn = Math.max(maxDn, e.v);
+  }
+  upList = cells.filter((x) => x.kind === "up").sort((a, b) => b.v - a.v);
+  glinks = [];
+  for (const [key, e] of graph) {
+    const c = key % NR;
+    glinks.push({ r: (key - c) / NR, c, v: e.v, up: e.u > 0 });
+  }
+  selR = -1;
+  selC = -1;
+  if (sel && sel.from != null) {
+    selR = rows.findIndex((e) => !e.exp && e.node.id === sel.from);
+    selC = cols.findIndex((n) => n.id === sel.to);
+  }
+}
+
+function renderCrumb() {
+  const path = [];
+  for (let n = scope; n; n = n.parent) path.unshift(n);
+  $("crumb").innerHTML = scope === root ? "" : path.map((n) => `<button data-node="${n.id}">${esc(n.label)}</button>`).join('<span class="dim">/</span>');
+}
+
+function renderMatrix() {
+  const views = $("views"), wrap = $("mx-wrap");
+  const mode = views.dataset.mode;
+  if (mode === "graph") return;
+  const W = wrap.clientWidth, VH = views.clientHeight;
+  if (!W || !VH) return;
+  const NW = W < 900 ? 150 : 210, MW = W < 900 ? 42 : 50, LW = NW + METRICS.length * MW + 1;
+  const n = cols.length;
+  const MINOR_W = 44, MINOR_H = 20, FLAT_MIN = 64;
+  const colMinor = cols.map(isMinor), rowMinor = rows.map((e) => isMinor(e.node));
+  const minorCols = colMinor.filter(Boolean).length, minorRows = rowMinor.filter(Boolean).length;
+  const names = cols.map((c) => (c.children.length ? "▸ " : "") + c.label);
+  const longest = Math.max(1, ...names.map((s) => s.length));
+  const fit = (w) => clamp(18, Math.floor((w - minorCols * MINOR_W) / Math.max(1, n - minorCols)), 160);
+  let cw = fit(W - LW), over = 0, ws = [], xs = [];
+  const place = () => {
+    ws = colMinor.map((m) => (m ? Math.min(MINOR_W, cw) : cw));
+    let x = 0;
+    ws.forEach((w, i) => {
+      xs[i] = x;
+      x += w;
+    });
+    return x;
+  };
+  let gridW = place();
+  const flat = cw >= FLAT_MIN;
+  if (!flat) {
+    for (let pass = 0; pass < 2; pass++) {
+      over = Math.max(0, ...names.map((s, i) => xs[i] + ws[i] / 2 + s.length * CHAR * 0.71 + 8 - gridW));
+      cw = fit(W - LW - over);
+      gridW = place();
+    }
+  }
+  const TH = 18, TOT = 16;
+  const tiers = n ? Math.max(...cols.map((c) => c.depth)) : 0;
+  const labelH = flat ? 22 : Math.ceil(longest * CHAR * 0.71) + 12;
+  const HH = tiers * TH + labelH + TOT;
+  const room = (mode === "both" ? VH * 0.62 : VH) - HH - 4 - minorRows * MINOR_H;
+  const rh = clamp(20, Math.floor(room / Math.max(1, rows.length - minorRows)), mode === "both" ? 40 : 80);
+  const hs = rowMinor.map((m) => (m ? MINOR_H : rh)), ys = [];
+  let height = 0;
+  hs.forEach((h, i) => {
+    ys[i] = height;
+    height += h;
+  });
+  const width = gridW + over;
+
+  $("mx").style.setProperty("--nw", NW + "px");
+  $("mx").style.setProperty("--mw", MW + "px");
+  const corner = $("mx-corner");
+  corner.style.height = HH + 1 + "px";
+  corner.style.width = LW + "px";
+  const mark = (k) => sort.key === k ? (sort.dir > 0 ? " ↑" : " ↓") : "";
+  corner.innerHTML = `<div class="hr"><span data-k="label">Package${mark("label")}</span>${METRICS.map((m) => `<span data-k="${m.key}">${m.label}${mark(m.key)}</span>`).join("")}</div>`;
+
+  $("mx-rows").innerHTML = rows.map((e, i) => {
+    const nd = e.node, st = nd.stat, kids = nd.children.length > 0;
+    const values = [st.files, short(st.lines), Math.round(st.nanos / 1e6), st.small || "", st.up || ""];
+    return `<div class="r${e.exp ? " exp" : ""}${st.files && !rowMinor[i] ? "" : " zero"}" data-row="${i}" data-node="${nd.id}" style="height:${hs[i]}px">`
+      + `<span class="nm" style="padding-left:${6 + (nd.depth - scope.depth - 1) * 14}px"><span class="car">${kids ? (e.exp ? "▾" : "▸") : ""}</span><span class="lb">${esc(nd.label)}</span>${kids ? `<button class="in" data-in="${nd.id}">›</button>` : ""}</span>`
+      + values.map((v, k) => `<span class="m${k === 4 ? " u" : ""}">${v}</span>`).join("") + "</div>";
+  }).join("");
+
+  let head = "";
+  const ancestorAt = (c, d) => {
+    let a = c;
+    while (a.depth > d) a = a.parent;
+    return a !== c && a.depth === d ? a : null;
+  };
+  for (let d = 0; d < tiers; d++) {
+    let start = 0;
+    while (start < n) {
+      const a = ancestorAt(cols[start], d);
+      let end = start + 1;
+      while (end < n && ancestorAt(cols[end], d) === a) end++;
+      if (a) {
+        const w = xs[end - 1] + ws[end - 1] - xs[start];
+        const chars = Math.floor((w - 8) / CHAR);
+        head += `<rect class="band grp" data-cnode="${a.id}" x="${xs[start] + 1}" y="${d * TH + 1}" width="${w - 2}" height="${TH - 2}"/>`;
+        if (chars >= 3) head += `<text class="grp" data-cnode="${a.id}" x="${xs[start] + 5}" y="${d * TH + 13}">${esc(trunc("▾ " + a.label, chars))}</text>`;
+      }
+      start = end;
+    }
+  }
+  const labelY = tiers * TH + labelH;
+  cols.forEach((c, i) => {
+    const cls = "cl" + (c.children.length ? "" : " leaf") + (colMinor[i] ? " dimt" : "");
+    const cx = xs[i] + ws[i] / 2;
+    head += flat
+      ? `<text class="${cls}" data-cnode="${c.id}" data-col="${i}" x="${cx}" y="${labelY - 6}" text-anchor="middle">${esc(trunc(names[i], Math.floor((ws[i] - 4) / CHAR)))}</text>`
+      : `<text class="${cls}" data-cnode="${c.id}" data-col="${i}" transform="translate(${cx + 2},${labelY - 4}) rotate(-45)">${esc(names[i])}</text>`;
+    if (ws[i] >= 30) head += `<text class="n d" x="${cx}" y="${HH - 4}">${short(colTotal[i])}</text>`;
+  });
+  const headSvg = $("mx-head");
+  headSvg.setAttribute("width", width);
+  headSvg.setAttribute("height", HH);
+  headSvg.innerHTML = head;
+
+  let out = "";
+  rows.forEach((e, i) => { if (e.exp) out += `<rect class="band" x="0" y="${ys[i]}" width="${gridW}" height="${hs[i] - 1}"/>`; });
+  const top = (c) => {
+    let a = c;
+    while (a.depth > 0) a = a.parent;
+    return a;
+  };
+  cols.forEach((c, i) => { if (i && top(c) !== top(cols[i - 1])) out += `<line class="sep" x1="${xs[i]}" y1="0" x2="${xs[i]}" y2="${height}"/>`; });
+  for (const x of cells) {
+    const self = x.kind === "self";
+    const w = ws[x.c], h = hs[x.r];
+    const alpha = self ? 1 : 0.14 + 0.86 * Math.sqrt(x.v / (x.kind === "up" ? maxUp : maxDn));
+    out += `<rect class="c ${x.kind}" data-r="${x.r}" data-c="${x.c}" data-v="${x.v}" x="${xs[x.c] + 0.5}" y="${ys[x.r] + 0.5}" width="${w - 1}" height="${h - 2}" fill-opacity="${alpha.toFixed(2)}"/>`;
+    if (w >= 26 && h >= 15) out += `<text class="n${self ? " d" : alpha > 0.55 ? " s" : ""}" x="${xs[x.c] + w / 2}" y="${ys[x.r] + h / 2 + 3.5}">${short(x.v)}</text>`;
+  }
+  if (selR >= 0 && selC >= 0) out += `<rect class="sel" x="${xs[selC]}" y="${ys[selR]}" width="${ws[selC]}" height="${hs[selR] - 1}"/>`;
+  const cellSvg = $("mx-cells");
+  cellSvg.setAttribute("width", width);
+  cellSvg.setAttribute("height", height);
+  cellSvg.innerHTML = out;
+}
+
+function renderGraph() {
+  const views = $("views"), wrap = $("gr-wrap"), svg = $("gr");
+  if (views.dataset.mode === "matrix") return;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  if (!W || !H) return;
+  const list = rows.map((e, i) => ({ node: e.node, i, exp: e.exp })).filter((x) => !x.exp).sort((a, b) => a.node.ord - b.node.ord);
+  let columns, heads = null;
+  if (scope === root) {
+    const byLayer = L.map(() => []), minor = [];
+    for (const x of list) (isMinor(x.node) ? minor : byLayer[P[x.node.ord].layer]).push(x);
+    heads = L.filter((_, i) => byLayer[i].length);
+    columns = byLayer.filter((col) => col.length);
+    if (columns.length) columns[columns.length - 1].push(...minor);
+    else if (minor.length) columns = [minor];
+  } else {
+    const k = clamp(1, Math.ceil(list.length / 10), 5);
+    const per = Math.ceil(list.length / k);
+    columns = Array.from({ length: k }, (_, c) => list.slice(c * per, (c + 1) * per)).filter((col) => col.length);
+  }
+  const k = Math.max(1, columns.length);
+  const top = heads ? 26 : 8, nodeH = 22;
+  const colW = Math.max(200, Math.floor(W / k));
+  const nodeW = clamp(120, colW - 90, 300);
+  const room = Math.max(4, Math.floor((nodeW - 70) / CHAR));
+  const avail = H - top - 10;
+  const pos = [];
+  let height = H - 2;
+  columns.forEach((col, ci) => {
+    const step = Math.max(nodeH + 4, avail / col.length);
+    col.forEach((x, j) => { pos[x.i] = { x: ci * colW + 10, y: top + (j + 0.5) * step - nodeH / 2 }; });
+    height = Math.max(height, top + col.length * step + 8);
+  });
+  const width = Math.max(k * colW, W - 2);
+
+  let out = heads ? heads.map((name, ci) => `<text class="dimt" x="${ci * colW + 10}" y="17">${esc(name)}</text>`).join("") : "";
+  const hasUp = new Set();
+  const maxAll = Math.max(1, ...glinks.map((l) => l.v));
+  for (const l of glinks) {
+    if (l.up) hasUp.add(l.r);
+    const a = pos[l.r], b = pos[l.c];
+    const y1 = a.y + nodeH / 2, y2 = b.y + nodeH / 2;
+    let d;
+    if (a.x === b.x) {
+      const bulge = 22 + Math.min(56, Math.abs(y2 - y1) / 4);
+      d = `M${a.x + nodeW},${y1} C${a.x + nodeW + bulge},${y1} ${a.x + nodeW + bulge},${y2} ${a.x + nodeW},${y2}`;
+    } else if (b.x > a.x) {
+      const mid = (a.x + nodeW + b.x) / 2;
+      d = `M${a.x + nodeW},${y1} C${mid},${y1} ${mid},${y2} ${b.x},${y2}`;
+    } else {
+      const mid = (b.x + nodeW + a.x) / 2;
+      d = `M${a.x},${y1} C${mid},${y1} ${mid},${y2} ${b.x + nodeW},${y2}`;
+    }
+    const sw = (1 + 5 * Math.sqrt(l.v / maxAll)).toFixed(2);
+    const on = l.r === selR && sel && rows[l.c].node.id === sel.to ? " on" : "";
+    out += `<g class="e ${l.up ? "up" : "dn"}${on}" data-r="${l.r}" data-g="${l.c}" data-v="${l.v}"><path class="h" d="${d}"/><path class="v" d="${d}" stroke-width="${sw}"/></g>`;
+  }
+  for (const x of list) {
+    const node = x.node, p = pos[x.i], kids = node.children.length > 0;
+    const caret = kids ? (openR.has(node.id) ? "▾" : "▸") : "";
+    const mark = hasUp.has(x.i) ? `<rect class="mk" width="3" height="${nodeH}"/>` : "";
+    out += `<g class="node${kids ? "" : " leaf"}" data-node="${node.id}" data-i="${x.i}" transform="translate(${p.x},${p.y})"><rect width="${nodeW}" height="${nodeH}" rx="2"/>${mark}`
+      + `<text x="9" y="15"><tspan>${caret}</tspan><tspan x="23">${esc(trunc(graphLabel(node), room))}</tspan></text>`
+      + `<text class="n d" x="${nodeW - 8}" y="15" style="text-anchor:end">${node.stat.files}</text></g>`;
+  }
+  svg.setAttribute("width", width);
+  svg.setAttribute("height", height);
+  svg.classList.remove("focus");
+  svg.innerHTML = out;
+}
+
+function focusGraph(i) {
+  const svg = $("gr");
+  svg.querySelectorAll(".lit").forEach((el) => el.classList.remove("lit"));
+  svg.classList.toggle("focus", i != null);
+  if (i == null) return;
+  const near = new Set([String(i)]);
+  svg.querySelectorAll(".e").forEach((g) => {
+    if (g.dataset.r !== String(i) && g.dataset.g !== String(i)) return;
+    g.classList.add("lit");
+    near.add(g.dataset.r);
+    near.add(g.dataset.g);
+  });
+  svg.querySelectorAll(".node").forEach((g) => { if (near.has(g.dataset.i)) g.classList.add("lit"); });
+}
+
+let hotEls = [], focused = null;
+function setHot(r, c) {
+  hotEls.forEach((el) => el.classList.remove("hot"));
+  hotEls = [];
+  if (r != null) hotEls.push($("mx-rows").querySelector(`.r[data-row="${r}"]`));
+  if (c != null) hotEls.push($("mx-head").querySelector(`.cl[data-col="${c}"]`));
+  hotEls = hotEls.filter(Boolean);
+  hotEls.forEach((el) => el.classList.add("hot"));
+}
+const readout = (from, to, v) => { $("ro").innerHTML = from ? `${esc(nodeName(from))}<i>→</i>${esc(nodeName(to))}<b>${v}</b>` : ""; };
+function refresh() {
+  if (!root) return;
+  compute();
+  renderCrumb();
+  renderMatrix();
+  renderGraph();
+  renderDetail();
+}
+function select(next) {
+  sel = next;
+  $("d-filter").value = "";
+  refresh();
+  $("d-body").scrollTop = 0;
+}
+
+$("mx-cells").addEventListener("mousemove", (e) => {
+  const t = e.target.closest(".c");
+  if (!t) {
+    setHot(null, null);
+    readout(null);
+    return;
+  }
+  setHot(t.dataset.r, t.dataset.c);
+  readout(rows[+t.dataset.r].node, cols[+t.dataset.c], t.dataset.v);
+});
+$("mx-cells").addEventListener("mouseleave", () => {
+  setHot(null, null);
+  readout(null);
+});
+$("mx-cells").addEventListener("click", (e) => {
+  const t = e.target.closest(".c");
+  if (t) select({ from: rows[+t.dataset.r].node.id, to: cols[+t.dataset.c].id });
+});
+$("mx-head").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-cnode]");
+  if (!t) return;
+  const node = nodes[+t.dataset.cnode];
+  if (!node.children.length) return;
+  if (!openC.delete(node.id)) openC.add(node.id);
+  refresh();
+});
+$("mx-rows").addEventListener("click", (e) => {
+  const into = e.target.closest(".in");
+  if (into) {
+    scope = nodes[+into.dataset.in];
+    refresh();
+    return;
+  }
+  const row = e.target.closest(".nm");
+  if (!row) return;
+  const node = nodes[+row.parentElement.dataset.node];
+  if (!node.children.length) return;
+  if (!openR.delete(node.id)) openR.add(node.id);
+  refresh();
+});
+$("mx-corner").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-k]");
+  if (!t) return;
+  const key = t.dataset.k;
+  if (key === "label") sort = sort.key === "label" ? { key: "ord", dir: 1 } : { key: "label", dir: 1 };
+  else sort = { key, dir: sort.key === key ? -sort.dir : -1 };
+  refresh();
+});
+$("crumb").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-node]");
+  if (!t) return;
+  scope = nodes[+t.dataset.node];
+  refresh();
+});
+$("gr").addEventListener("mousemove", (e) => {
+  const node = e.target.closest(".node"), edge = e.target.closest(".e");
+  const i = node ? +node.dataset.i : null;
+  if (i !== focused) {
+    focused = i;
+    focusGraph(i);
+  }
+  if (edge) readout(rows[+edge.dataset.r].node, rows[+edge.dataset.g].node, edge.dataset.v);
+  else readout(null);
+});
+$("gr").addEventListener("mouseleave", () => {
+  focused = null;
+  focusGraph(null);
+  readout(null);
+});
+$("gr").addEventListener("click", (e) => {
+  const edge = e.target.closest(".e");
+  if (edge) {
+    select({ from: rows[+edge.dataset.r].node.id, to: rows[+edge.dataset.g].node.id });
+    return;
+  }
+  const t = e.target.closest(".node");
+  if (!t) return;
+  const node = nodes[+t.dataset.node];
+  if (!node.children.length) return;
+  if (!openR.delete(node.id)) openR.add(node.id);
+  focused = null;
+  refresh();
+});
+$("expand").addEventListener("click", () => {
+  rows.forEach((e) => { if (!e.exp && e.node.children.length) openR.add(e.node.id); });
+  refresh();
+});
+$("collapse").addEventListener("click", () => {
+  openR.clear();
+  openC.clear();
+  refresh();
+});
+function press(group, button) {
+  group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+}
+$("mode").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  $("views").dataset.mode = b.dataset.mode;
+  press($("mode"), b);
+  renderMatrix();
+  renderGraph();
+});
+let lastSize = "";
+new ResizeObserver(() => {
+  const v = $("views"), size = v.clientWidth + "x" + v.clientHeight;
+  if (!root || size === lastSize) return;
+  lastSize = size;
+  renderMatrix();
+  renderGraph();
+}).observe($("views"));
+
+function groups(map, q) {
+  const list = [...map.entries()].map(([name, files]) => {
+    const hit = !q || name.toLowerCase().includes(q);
+    return { name, files: hit ? files : files.filter((x) => x.toLowerCase().includes(q)) };
+  }).filter((g) => g.files.length).sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
+  return list.map((g) =>
+    `<details${g.files.length <= 30 ? " open" : ""}><summary><span class="gn mono">${esc(g.name)}</span><span class="mono">${g.files.length}</span></summary>`
+    + `<div class="fl">${g.files.sort().map((x) => `<div>${esc(x)}</div>`).join("")}</div></details>`,
+  ).join("");
+}
+function relativeFile(f, node) {
+  const pkg = P[f.pkg].name, base = node.full;
+  const rest = base && pkg.startsWith(base + ".") ? pkg.slice(base.length + 1).replace(/\./g, "/") + "/" : "";
+  return rest + f.name;
+}
+function add(map, key, value) {
+  if (!map.has(key)) map.set(key, []);
+  map.get(key).push(value);
+}
+
+const GROUP_ROWS = 12;
+const moreOpen = new Set(), openG = new Set();
+let by = "to";
+function groupOf(node, base) {
+  let n = node;
+  while (n.parent && n.parent !== base) n = n.parent;
+  return n;
+}
+let groupName = [];
+const barCell = (v, max) => `<span><i class="bar" style="width:${(100 * v / max).toFixed(1)}%"></i></span>`;
+function tableGroups(map, labels, totals, clears) {
+  const rank = (x) => clears ? x.w : x.v;
+  const order = (a, b) => rank(b) - rank(a) || b.v - a.v;
+  const list = [...map.entries()].map(([name, items]) => ({
+    name,
+    items: items.sort(order),
+    v: totals ? totals.get(name).size : items.reduce((s, x) => s + x.v, 0),
+    w: clears ? clears.get(name) || 0 : 0,
+  })).sort(order);
+  if (!list.length) return "";
+  const last = (x) => clears ? `<span class="v">${x.w || ""}</span>` : "";
+  const max = Math.max(1, ...list.map(rank));
+  const head = `<div class="th"><span>${labels[0]}</span><span></span><span>${labels[1]}</span>${clears ? `<span>${labels[2]}</span>` : ""}</div>`;
+  const body = list.map((g) => {
+    const open = openG.has(g.name);
+    let html = `<button class="g mono" data-group="${esc(g.name)}"><span class="gn">${open ? "▾" : "▸"} ${esc(g.name)}</span>${barCell(rank(g), max)}<span class="v">${g.v}</span>${last(g)}</button>`;
+    if (!open) return html;
+    const shown = moreOpen.has(g.name) ? g.items : g.items.slice(0, GROUP_ROWS);
+    const top = Math.max(1, ...g.items.map(rank));
+    html += shown.map((x) => `<button class="it mono" ${x.attrs} title="${esc(x.title || x.label)}"><span>${esc(x.label)}</span>${barCell(rank(x), top)}<span class="v">${x.v}</span>${last(x)}</button>`).join("");
+    if (g.items.length > shown.length) html += `<button class="it mono dim" data-more="${esc(g.name)}"><span>${g.items.length - shown.length} more</span></button>`;
+    return html;
+  }).join("");
+  return `<div${clears ? "" : ' class="three"'}>${head}${body}</div>`;
+}
+
+const fileCols = [
+  { key: "name", label: "File" },
+  { key: "pkg", label: "Package" },
+  { key: "lines", label: "Lines" },
+  { key: "nanos", label: "ms" },
+  { key: "ups", label: "Up" },
+];
+let fileSort = { key: "nanos", dir: -1 };
+
+function renderDetail() {
+  const q = $("d-filter").value.trim().toLowerCase();
+  const body = $("d-body");
+  $("tabs").hidden = !!sel;
+  $("d-back").hidden = !sel;
+  $("d-by").hidden = !!sel || tab !== "links";
+  $("d-by").textContent = by === "to" ? "By target" : "By source";
+  let title = "", meta = "", html = "";
+  if (sel && sel.from != null) {
+    const from = nodes[sel.from], to = nodes[sel.to];
+    const inFrom = under(from), inTo = under(to);
+    const map = new Map();
+    let count = 0;
+    for (const f of F) {
+      if (!inFrom[f.pkg]) continue;
+      let any = false;
+      for (const s of f.refs) {
+        const sym = S[s];
+        if (!inTo[sym.pkg] || sym.pkg === f.pkg) continue;
+        add(map, P[sym.pkg].name + "." + sym.name, relativeFile(f, from));
+        any = true;
+      }
+      if (any) count++;
+    }
+    title = `${nodeName(from)} → ${nodeName(to)}`;
+    meta = `${count} files`;
+    html = groups(map, q);
+  } else if (sel) {
+    const sym = S[sel.sym];
+    const map = new Map();
+    let count = 0;
+    for (const f of F) {
+      if (rowOf[f.pkg] < 0 || f.pkg >= sym.pkg || !f.refs.includes(sel.sym)) continue;
+      add(map, P[f.pkg].name, f.name);
+      count++;
+    }
+    title = P[sym.pkg].name + "." + sym.name;
+    meta = `${count} files`;
+    html = groups(map, q);
+  } else if (tab === "links") {
+    const map = new Map();
+    for (const u of upList) {
+      const from = rows[u.r].node, to = cols[u.c];
+      if (q && !nodeName(from).toLowerCase().includes(q) && !nodeName(to).toLowerCase().includes(q)) continue;
+      const gFrom = groupOf(from, scope), gTo = groupOf(to, root);
+      const fromName = nodeName(from), toName = nodeName(to);
+      const label = by === "from" ? (from === gFrom ? toName : `${fromName} → ${toName}`) : (to === gTo ? fromName : `${fromName} → ${toName}`);
+      add(map, nodeName(by === "from" ? gFrom : gTo), { label, v: u.v, attrs: `data-from="${from.id}" data-to="${to.id}"` });
+    }
+    html = tableGroups(map, [by === "to" ? "Target / source" : "Source / target", "Files"]);
+  } else if (tab === "symbols") {
+    const counts = new Map(), totals = new Map(), symOnly = new Map(), groupOnly = new Map();
+    F.forEach((f, i) => {
+      if (rowOf[f.pkg] < 0) return;
+      const ups = f.upRefs;
+      if (!ups.length) return;
+      if (ups.length === 1) symOnly.set(ups[0], (symOnly.get(ups[0]) || 0) + 1);
+      const targets = new Set(ups.map((s) => groupName[S[s].pkg]));
+      if (targets.size === 1) {
+        const g = groupName[S[ups[0]].pkg];
+        groupOnly.set(g, (groupOnly.get(g) || 0) + 1);
+      }
+      for (const s of ups) {
+        const sym = S[s];
+        if (q && !(P[sym.pkg].name + "." + sym.name).toLowerCase().includes(q)) continue;
+        counts.set(s, (counts.get(s) || 0) + 1);
+        const g = groupName[sym.pkg];
+        if (!totals.has(g)) totals.set(g, new Set());
+        totals.get(g).add(i);
+      }
+    });
+    const map = new Map();
+    for (const [s, v] of counts) {
+      const sym = S[s];
+      add(map, groupName[sym.pkg], { label: sym.name, title: P[sym.pkg].name + "." + sym.name, v, w: symOnly.get(s) || 0, attrs: `data-sym="${s}"` });
+    }
+    html = tableGroups(map, ["Package / symbol", "Files", "Only ref"], totals, groupOnly);
+  } else {
+    const k = fileSort.key;
+    const list = F.filter((f) => rowOf[f.pkg] >= 0 && (!q || f.path.toLowerCase().includes(q))).sort((a, b) => {
+      const x = k === "pkg" ? P[a.pkg].name : a[k], y = k === "pkg" ? P[b.pkg].name : b[k];
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * fileSort.dir;
+    });
+    const head = fileCols.map((c) => `<th data-key="${c.key}">${c.label}${k === c.key ? (fileSort.dir > 0 ? " ↑" : " ↓") : ""}</th>`).join("");
+    const rowsHtml = list.slice(0, 200).map((f) =>
+      `<tr><td>${esc(f.name)}</td><td>${esc(P[f.pkg].name)}</td><td>${f.lines}</td><td>${(f.nanos / 1e6).toFixed(1)}</td><td class="u">${f.ups || ""}</td></tr>`,
+    ).join("");
+    html = `<table><thead><tr>${head}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  }
+  $("d-title").textContent = title;
+  $("d-meta").textContent = meta;
+  body.innerHTML = html || '<div class="none">None</div>';
+}
+$("d-body").addEventListener("click", (e) => {
+  const th = e.target.closest("th");
+  if (th) {
+    const key = th.dataset.key;
+    fileSort = { key, dir: fileSort.key === key ? -fileSort.dir : key === "name" || key === "pkg" || key === "lines" ? 1 : -1 };
+    renderDetail();
+    return;
+  }
+  const group = e.target.closest("[data-group]");
+  if (group) {
+    if (!openG.delete(group.dataset.group)) openG.add(group.dataset.group);
+    renderDetail();
+    return;
+  }
+  const b = e.target.closest(".it");
+  if (!b) return;
+  if (b.dataset.more != null) {
+    moreOpen.add(b.dataset.more);
+    renderDetail();
+    return;
+  }
+  select(b.dataset.sym != null ? { sym: +b.dataset.sym } : { from: +b.dataset.from, to: +b.dataset.to });
+});
+$("d-by").addEventListener("click", () => {
+  by = by === "to" ? "from" : "to";
+  moreOpen.clear();
+  openG.clear();
+  renderDetail();
+});
+$("d-back").addEventListener("click", () => select(null));
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  tab = b.dataset.tab;
+  moreOpen.clear();
+  openG.clear();
+  press($("tabs"), b);
+  $("d-filter").value = "";
+  renderDetail();
+});
+$("d-filter").addEventListener("input", renderDetail);
+
+function load(report, source) {
+  P = report.packages;
+  S = report.symbols;
+  L = report.layers;
+  F = report.files;
+  nodes = report.nodes.map((n, id) => ({ ...n, id }));
+  for (const n of nodes) {
+    n.parent = n.parent < 0 ? null : nodes[n.parent];
+    n.children = n.children.map((i) => nodes[i]);
+  }
+  root = nodes[0];
+  leafNode = P.map((p) => nodes[p.node]);
+  groupName = P.map((p) => p.group);
+  scope = root;
+  sel = null;
+  openR.clear();
+  openC.clear();
+  openG.clear();
+  moreOpen.clear();
+  $("d-filter").value = "";
+  $("source").textContent = source;
+  refresh();
+}
+function noReport(message) {
+  $("source").textContent = "";
+  $("d-body").innerHTML = `<div class="none">${esc(message)}</div>`;
+}
+async function openFile(file) {
+  try {
+    load(JSON.parse(await file.text()), file.name);
+  } catch (error) {
+    noReport(`${file.name} is not a package graph report`);
+  }
+}
+$("open").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => {
+  if (e.target.files[0]) openFile(e.target.files[0]);
+  e.target.value = "";
+});
+addEventListener("dragover", (e) => e.preventDefault());
+addEventListener("drop", (e) => {
+  e.preventDefault();
+  if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]);
+});
+async function boot() {
+  try {
+    const response = await fetch("report.json");
+    if (!response.ok) throw new Error(response.statusText);
+    load(await response.json(), "report.json");
+    return;
+  } catch (error) {
+    root = null;
+  }
+  const shim = document.createElement("script");
+  shim.src = "report.js";
+  shim.onload = () => load(window.PACKAGE_GRAPH_REPORT, "report.json");
+  shim.onerror = () => noReport("No report.json next to this page");
+  document.head.append(shim);
+}
+boot();
+</script>
+</body>
+</html>

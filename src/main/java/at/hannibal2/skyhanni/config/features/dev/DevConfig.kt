@@ -22,6 +22,10 @@ class DevConfig {
     @Category(name = "Main Toggles", desc = "Main Toggles")
     val mainToggles: MainTogglesConfig = MainTogglesConfig()
 
+    @Expose
+    @Category(name = "Data Sources", desc = "Choose between SkyHanni's own data and SkyBlockAPI's, per kind of data.")
+    val dataSources: DataSourcesConfig = DataSourcesConfig()
+
     // old config entries: all below options will get moved soon
 
     @Expose
