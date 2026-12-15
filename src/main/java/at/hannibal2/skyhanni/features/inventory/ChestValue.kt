@@ -181,9 +181,11 @@ object ChestValue {
         val shown = counted.filter { useMotes || it.total >= config.hideBelow }.take(config.itemToShow.coerceAtLeast(0))
         addString("§7$featureName: §o(Showing ${shown.size} of ${counted.size} items)")
 
-        for ((index, amount, stack, total, tips, name) in shown) {
-            val text = formatItemLine(amount, name ?: stack.displayNameWithPetLevel(), priceColor, total)
-            addLine { addItemLine(text, tips, stack, index) }
+        for (item in shown) {
+            with(item) {
+                val text = formatItemLine(amount, name ?: stack.displayNameWithPetLevel(), priceColor, total)
+                addLine { addItemLine(text, tips, stack, index) }
+            }
         }
 
         val currency = if (useMotes) "Motes" else "coins"
