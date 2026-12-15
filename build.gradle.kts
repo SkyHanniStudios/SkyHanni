@@ -250,12 +250,10 @@ dependencies {
         }
     }
 
-    val file = files(rootProject.layout.projectDirectory.file(
-        "versions/${target.projectName}/Meowdding-Chroma-${target.meowddingChromaVersion}+${target.minecraftVersion.versionName}.jar"
-    ))
-    file.let {
-        implementation(it)
-        "productionRuntimeMods"(it)
+    shadowImpl(libs.meowdding.chroma) {
+        capabilities {
+            requireCapability("me.owdding:chroma-${target.minecraftVersion.versionName}")
+        }
     }
 }
 

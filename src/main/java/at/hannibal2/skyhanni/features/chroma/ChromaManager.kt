@@ -17,7 +17,6 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
 import me.owdding.chroma.gradient.GradientFill.animatedGradient
-import me.owdding.chroma.gradient.TextShader
 import me.owdding.chroma.gradient.TexturedGradient
 import me.owdding.chroma.gradient.textShader
 import me.owdding.chroma.gradient.util.GradientDirection
@@ -37,10 +36,9 @@ object ChromaManager {
     val config get(): ChromaConfig = SkyHanniMod.feature.gui.chroma
     const val CHROMA_PREVIEW_COLOR_CODE = '\uE002'
 
-    private var currentGradientShader by LazyVar { createGradientShader() }
+    var currentGradientShader by LazyVar { createGradientShader() }
+        private set
     val gradientShader get() = currentGradientShader
-    val chromaShader: TextShader = object : TextShader by currentGradientShader {
-    }
 
     fun drawGradient(x: Int, y: Int, width: Int, height: Int) {
         DrawContextUtils.drawContext.animatedGradient(x, y, width, height, gradientShader)
@@ -122,13 +120,13 @@ object ChromaManager {
     fun setChromaColorStyle(style: Style, @Suppress("unused") text: String, colorCode: Char): Style {
         if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return style
         if (colorCode.lowercaseChar() == 'z' || colorCode == CHROMA_PREVIEW_COLOR_CODE) {
-            return style.withTextShader(chromaShader)
+            return style.withTextShader(ChromaShaderBridge)
         }
         return style
     }
 
     fun MutableComponent.withChroma(): MutableComponent {
-        this.textShader = chromaShader
+        this.textShader = ChromaShaderBridge
         return this
     }
 

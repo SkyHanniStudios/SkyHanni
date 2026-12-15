@@ -45,6 +45,12 @@
                 "adapter": "kotlin",
                 "value": "at.hannibal2.skyhanni.test.RepoPatternDumpTest"
             }
+        ],
+        "me.owdding.chroma.codecs": [
+            {
+                "adapter": "kotlin",
+                "value": "at.hannibal2.skyhanni.features.chroma.ChromaShaderBridge"
+            }
         ]
     },
     "depends": {
