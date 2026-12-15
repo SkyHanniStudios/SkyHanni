@@ -30,7 +30,7 @@ object GardenCropSpeed {
 
     init {
         // TODO use SecondPassedEvent + passedSince
-        fixedRateTimer(name = "skyhanni-crop-milestone-speed", daemon = true, period = 1000L) {
+        val _ = fixedRateTimer(name = "skyhanni-crop-milestone-speed", daemon = true, period = 1000L) {
             if (isEnabled()) {
                 checkSpeed()
             }
