@@ -22,11 +22,12 @@ data class CountdownTitleContext(
     var loomDuration: Duration = 250.milliseconds,
     var onInterval: () -> Unit = {},
     var onFinish: () -> Unit = {},
-) : TitleContext() {
+    private val titleWeight: Double = 1.0,
+) : TitleContext(weight = titleWeight) {
 
-    override val alive get() = super.alive && (virtualEndTime?.isInFuture() == true) && isActive
+    override val alive get() = super.alive && isActive
 
-    private var virtualEndTime: SimpleTimeMark? = null
+    private var virtualEndTime: SimpleTimeMark = now() + countdownDuration
     private var virtualTimeLeft: Duration = getTimeLeft()
     private val internalUpdateInterval: Duration = 100.milliseconds.takeIf { it < updateInterval } ?: updateInterval
     private var isActive: Boolean = false
@@ -41,11 +42,9 @@ data class CountdownTitleContext(
     override fun start() {
         if (isActive) return
         isActive = true
-        virtualEndTime = if (virtualEndTime == null) (now() + countdownDuration) else {
-            virtualEndTime?.also {
-                endTime = it + loomDuration
-            }
-        }
+
+        endTime = virtualEndTime + loomDuration
+
         onIntervalOutward()
         onIntervalInternal()
     }
@@ -59,8 +58,10 @@ data class CountdownTitleContext(
     override fun equals(other: Any?): Boolean = this === other || other is CountdownTitleContext && this.dataEquivalent(other)
     override fun hashCode(): Int = formattedTitleText.hashCode() * 31 + (formattedSubtitleText?.hashCode() ?: 0) * 31 +
         countdownDuration.hashCode() * 31 + displayType.hashCode() * 31 +
+        titleWeight.hashCode() * 31 +
         updateInterval.hashCode() * 31 + loomDuration.hashCode() * 31 +
         onInterval.hashCode() * 31 + onFinish.hashCode()
+
 
     private fun dataEquivalent(other: CountdownTitleContext): Boolean = super.dataEquivalent(other) &&
         countdownDuration == other.countdownDuration &&
@@ -68,23 +69,25 @@ data class CountdownTitleContext(
         updateInterval == other.updateInterval &&
         loomDuration == other.loomDuration &&
         onInterval == other.onInterval &&
+        formattedTitleText == other.formattedTitleText &&
+        formattedSubtitleText == other.formattedSubtitleText &&
         onFinish == other.onFinish
 
     private fun getTimeLeft(): Duration = when (displayType) {
-        CountdownTitleDisplayType.WHOLE_SECONDS -> (virtualEndTime?.timeUntil()?.inWholeSeconds ?: 0).seconds
-        CountdownTitleDisplayType.PARTIAL_SECONDS -> (virtualEndTime?.timeUntil()?.inPartialSeconds ?: 0.0).seconds
+        CountdownTitleDisplayType.WHOLE_SECONDS -> virtualEndTime.timeUntil().inWholeSeconds.seconds
+        CountdownTitleDisplayType.PARTIAL_SECONDS -> virtualEndTime.timeUntil().inPartialSeconds.seconds
     }
 
     // TODO instead of run delayed, use tick event or similar. inaccuracies below one tick (50 ms) are not relevant imo
     private fun onIntervalOutward() {
-        if (!alive) return
+        if (!alive || !virtualEndTime.isInFuture()) return
         onInterval()
         DelayedRun.runDelayed(updateInterval) { onIntervalOutward() }
     }
 
     private fun onIntervalInternal() {
         if (!alive) return stop()
-        virtualTimeLeft = if (virtualEndTime?.isInFuture() == true) getTimeLeft() else Duration.ZERO
+        virtualTimeLeft = if (virtualEndTime.isInFuture()) getTimeLeft() else Duration.ZERO
         DelayedRun.runDelayed(internalUpdateInterval) { onIntervalInternal() }
     }
 
@@ -103,6 +106,7 @@ data class CountdownTitleContext(
             displayType = displayType,
             updateInterval = updateInterval,
             loomDuration = loomDuration,
+            titleWeight = weight,
             onInterval = onInterval,
             onFinish = onFinish,
         ).apply {

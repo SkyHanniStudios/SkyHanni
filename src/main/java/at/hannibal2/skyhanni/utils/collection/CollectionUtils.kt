@@ -482,7 +482,7 @@ object CollectionUtils {
         fun copyWithFilter(predicate: (T) -> Boolean): OrderedQueue<T> {
             val newQueue = OrderedQueue<T>()
             for (item in this) {
-                if (!predicate(item.item)) {
+                if (predicate(item.item)) {
                     newQueue.add(item.item, item.weight)
                 }
             }
@@ -494,7 +494,7 @@ object CollectionUtils {
     }
 
     data class WeightedItem<T>(val item: T, val weight: Double) : Comparable<WeightedItem<T>> {
-        override fun compareTo(other: WeightedItem<T>): Int = this.weight.compareTo(other.weight)
+        override fun compareTo(other: WeightedItem<T>): Int = other.weight.compareTo(this.weight)
     }
 
     class ObservableMutableMap<K, V>(
