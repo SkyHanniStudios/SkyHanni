@@ -84,7 +84,7 @@ object CorpseFinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         val clickedEntityUuid = event.entity.uuid
         val (entity, canBeSeenTicks) = corpseEntities.entries.firstOrNull { it.key.uuid == clickedEntityUuid } ?: return
 

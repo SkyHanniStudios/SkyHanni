@@ -56,7 +56,7 @@ object GardenUptimeManager {
     }
 
     @HandleEvent
-    fun onCropBreak(event: CropClickEvent) {
+    fun onCropBreak(event: CropClickEvent<*>) {
         // we do not want this tracker to be greedy, and exclude visitor/pest downtime whenever possible
         modify { it.swapActiveSession(SessionUptime.Garden(GardenSession.CROP), false) }
         afkTracker.start(true)

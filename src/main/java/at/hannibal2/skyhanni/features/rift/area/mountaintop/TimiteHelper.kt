@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.rift.area.mountaintop
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
@@ -45,10 +45,10 @@ object TimiteHelper {
     private var doubleTimeShooting = false
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockHit(event: BlockClickEvent) {
+    fun onBlockHit(event: BlockClickEvent<*>) {
         if (!isEnabled() || !config.evolutionTimer) return
         if (InventoryUtils.itemInHandId != TIME_GUN) return
-        if (event.clickType != InteractClickType.RIGHT_CLICK) return
+        if (event.clickType != InteractClick.RIGHT_CLICK) return
         if (event.position != currentPos || currentBlockState != event.blockState) {
             lastClick = SimpleTimeMark.farPast()
 

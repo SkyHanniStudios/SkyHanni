@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.livingcave
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
+import at.hannibal2.skyhanni.data.InteractClick
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
@@ -90,7 +90,7 @@ object LivingCaveSnakeFeatures {
     private var lastClickedBlock: LorenzVec? = null
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onBlockClick(event: BlockClickEvent) {
+    fun onBlockClick(event: BlockClickEvent<*>) {
         if (!isEnabled()) return
 
         lastClickedBlock = event.position
@@ -98,13 +98,11 @@ object LivingCaveSnakeFeatures {
         val snake = snakes.find { event.position in it.blocks } ?: return
 
         selectedSnake = snake
-        if (event.clickType == InteractClickType.RIGHT_CLICK) {
+        if (event.clickType == InteractClick.RIGHT_CLICK) {
             if (InventoryUtils.itemInHandId == FROZEN_WATER_PUNGI)
                 snake.lastCalmTime = SimpleTimeMark.now()
-        } else {
-            if (InventoryUtils.itemInHandId in pickaxes) {
-                snake.lastHitTime = SimpleTimeMark.now()
-            }
+        } else if (InventoryUtils.itemInHandId in pickaxes) {
+            snake.lastHitTime = SimpleTimeMark.now()
         }
     }
 

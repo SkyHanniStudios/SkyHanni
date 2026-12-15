@@ -106,8 +106,8 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
-        if (!DragonFightAPI.inNestArea() || event.source != ItemAddManager.Source.COMMAND) return
+    private fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
+        if (!DragonFightAPI.inNestArea()) return
         event.addItemFromEvent()
         ChatUtils.debug("Added item to tracker: ${event.internalName} (amount: ${event.amount})")
     }

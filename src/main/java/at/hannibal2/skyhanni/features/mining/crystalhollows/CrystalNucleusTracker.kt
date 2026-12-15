@@ -188,12 +188,10 @@ object CrystalNucleusTracker {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (!isEnabled()) return
 
-        if (event.source == ItemAddManager.Source.COMMAND) {
-            tracker.addItem(event.internalName, event.amount, command = true)
-        }
+        tracker.addItem(event.internalName, event.amount, command = true)
     }
 
     init {

@@ -231,8 +231,8 @@ object GhostTracker {
     }
 
     @HandleEvent
-    private fun onItemAdd(event: ItemAddEvent) {
-        if (!inArea || event.source != ItemAddManager.Source.COMMAND) return
+    private fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
+        if (!inArea) return
 
         tracker.addItem(event.internalName, event.amount, command = true)
     }

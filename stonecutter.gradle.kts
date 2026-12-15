@@ -1,3 +1,5 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
+
 plugins {
     alias(libs.plugins.loom) apply false
     alias(libs.plugins.kotlin.jvm) apply false
@@ -114,6 +116,26 @@ allprojects {
             }
         }
     }
+}
+
+val virtualEnumWriter = configurations.create("virtualEnumWriter") {
+    isCanBeConsumed = false
+}
+
+dependencies {
+    virtualEnumWriter(libs.kotlin.compiler.embeddable)
+}
+
+tasks.register<JavaExec>(VirtualEnumWriter.TASK) {
+    description = "Write the nested type and entry objects into every enum annotated with VirtualEnum"
+    val sources = layout.projectDirectory.dir("src/main/java")
+    val marker = layout.buildDirectory.file("virtual-enums/state")
+    inputs.files(fileTree(sources) { include("**/*.kt") })
+    outputs.file(marker)
+    mainClass.set(VirtualEnumWriter::class.java.name)
+    classpath(layout.projectDirectory.file("buildSrc/build/libs/buildSrc.jar"), virtualEnumWriter)
+    args(sources.asFile.absolutePath, marker.get().asFile.absolutePath)
+    if (System.getenv("CI") != null) args(VirtualEnumWriter.CHECK)
 }
 
 stonecutter active "26.3"
