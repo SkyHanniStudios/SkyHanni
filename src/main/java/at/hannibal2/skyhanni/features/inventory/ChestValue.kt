@@ -288,7 +288,9 @@ object ChestValue {
                 put(it.containerSlot, it.item)
             }
         }
-        chestItems = createItems(stacks, context.useMotes)
+        val items = createItems(stacks, context.useMotes)
+        val heldCoins = if (context == MINION_MENU) MinionFeatures.getHeldCoinsOrNull()?.takeIf { it > 0 } else null
+        chestItems = heldCoins?.let { items + ("Held Coins" to heldCoinsItem(it)) } ?: items
     }
 
     /** The tool column and the minion itself only count when their button in the display is on. */
