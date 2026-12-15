@@ -47,6 +47,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.world.inventory.Slot
 
 @SkyHanniModule
 object ChestValue {
@@ -79,14 +80,35 @@ object ChestValue {
         ".* Minion (?:[IVX]{1,4}|\\d+)$",
     )
 
-    private val minionChestPattern by patternGroup.pattern(
-        "minionchest",
-        "Minion Chest",
-    )
+    private val minionChestPattern by patternGroup.pattern("minionchest", "Minion Chest")
 
     private val chestValueInventory = InventoryDetector(checkInventoryName = ::isChestValueInventory)
-    private val minionMenu = InventoryDetector(checkInventoryName = ::isMinionMenu)
-    private val minionChest = InventoryDetector(checkInventoryName = ::isMinionChest)
+    private val minionMenu = InventoryDetector(
+        checkInventoryName = { IslandType.PRIVATE_ISLAND.isInIsland() && minionInventoryPattern.matches(it.removeColor()) },
+    )
+    private val minionChest = InventoryDetector(
+        checkInventoryName = { IslandType.PRIVATE_ISLAND.isInIsland() && minionChestPattern.matches(it.removeColor()) },
+    )
+
+    private enum class ValueContext(val displayName: String, val useMotes: Boolean = false) {
+        OWN_INVENTORY("Estimated Inventory Value"),
+        OWN_INVENTORY_RIFT("Estimated Inventory Motes Value", useMotes = true),
+        RIFT("Estimated Motes Value", useMotes = true),
+        MINION_MENU("Estimated Minion Value"),
+        MINION_CHEST("Estimated Chest Value"),
+        CHEST("Estimated Chest Value"),
+    }
+
+    private fun currentContext(): ValueContext {
+        val inRift = RiftApi.inRift()
+        return when {
+            inOwnInventory -> if (inRift) ValueContext.OWN_INVENTORY_RIFT else ValueContext.OWN_INVENTORY
+            inRift -> ValueContext.RIFT
+            minionMenu.isInside() -> ValueContext.MINION_MENU
+            minionChest.isInside() -> ValueContext.MINION_CHEST
+            else -> ValueContext.CHEST
+        }
+    }
 
     @HandleEvent
     private fun onChestGuiRender() {
@@ -102,17 +124,9 @@ object ChestValue {
             config.position.renderRenderables(
                 display,
                 extraSpace = -1,
-                posLabel = featureName(),
+                posLabel = currentContext().displayName,
             )
         }
-    }
-
-    private fun featureName() = when {
-        inOwnInventory && RiftApi.inRift() -> "Estimated Inventory Motes Value"
-        inOwnInventory -> "Estimated Inventory Value"
-        RiftApi.inRift() -> "Estimated Motes Value"
-        minionMenu.isInside() -> "Estimated Minion Value"
-        else -> "Estimated Chest Value"
     }
 
     @HandleEvent
@@ -150,13 +164,14 @@ object ChestValue {
     }
 
     private fun drawDisplay() = buildList {
-        init()
+        val context = currentContext()
+        init(context)
 
         if (chestItems.isEmpty()) return@buildList
 
         val values = chestItems.values
-        addToList(values, featureName(), useMotes = RiftApi.inRift())
-        addButton()
+        addToList(values, context.displayName, context.useMotes)
+        addButton(context)
     }
 
     fun MutableList<Renderable>.addToList(values: Collection<ChestItem>, featureName: String, useMotes: Boolean = false) {
@@ -195,14 +210,12 @@ object ChestValue {
     private fun MutableList<Renderable>.addItemLine(text: String, tips: List<String>, stack: SafeItemStack, index: MutableList<Int>) {
         addString(" §7- ")
         if (config.showStacks) addItemStack(stack)
-        add(
-            Renderable.hoverTips(
-                text,
-                tips,
-                stack = stack,
-                highlightsOnHoverSlots = if (config.enableHighlight) index else emptyList(),
-            ),
-        )
+        Renderable.hoverTips(
+            text,
+            tips,
+            stack = stack,
+            highlightsOnHoverSlots = if (config.enableHighlight) index else emptyList(),
+        ).let(::add)
     }
 
     private fun sortedList(values: Collection<ChestItem>): List<ChestItem> = when (config.sortingType) {
@@ -210,7 +223,7 @@ object ChestValue {
         SortingTypeEntry.ASCENDING -> values.sortedBy { it.total }
     }
 
-    private fun MutableList<Renderable>.addButton() {
+    private fun MutableList<Renderable>.addButton(context: ValueContext) {
         addRenderableButton<SortingTypeEntry>(
             label = "Price Sorting",
             current = config.sortingType,
@@ -240,7 +253,7 @@ object ChestValue {
             scrollValue = scrollValue,
         )
 
-        if (minionMenu.isInside()) {
+        if (context == MINION_MENU) {
             addRenderableButton(
                 label = "Include Tools",
                 config = config::includeMinionTools,
@@ -260,18 +273,14 @@ object ChestValue {
         }
     }
 
-    private fun init() {
+    private fun init(context: ValueContext) {
         if (!inInventory) return
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val inMinionMenu = minionMenu.isInside()
-            val skipToolColumn = inMinionMenu && !config.includeMinionTools
-            val skipMinionItem = inMinionMenu && !config.includeMinionItem
             InventoryUtils.getItemsInOpenChest().filter {
                 it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory &&
-                    (!skipToolColumn || it.index % 9 != 1) &&
-                    (!skipMinionItem || !it.item.isMinionItem())
+                    (context != MINION_MENU || it.isCountedInMinionMenu())
             }
         }
         val stacks = buildMap {
@@ -279,9 +288,14 @@ object ChestValue {
                 put(it.containerSlot, it.item)
             }
         }
-        val items = createItems(stacks, useMotes = RiftApi.inRift())
-        val heldCoins = if (minionMenu.isInside()) MinionFeatures.getHeldCoinsOrNull()?.takeIf { it > 0 } else null
-        chestItems = heldCoins?.let { items + ("Held Coins" to heldCoinsItem(it)) } ?: items
+        chestItems = createItems(stacks, context.useMotes)
+    }
+
+    /** The tool column and the minion itself only count when their button in the display is on. */
+    private fun Slot.isCountedInMinionMenu(): Boolean {
+        if (index % 9 == 1 && !config.includeMinionTools) return false
+        if (item.isMinionItem() && !config.includeMinionItem) return false
+        return true
     }
 
     private fun heldCoinsItem(coins: Double) = ChestItem(
@@ -335,12 +349,12 @@ object ChestValue {
         }
     }
 
-    @Suppress("ReturnCount")
     private fun isValidStorage(): Boolean {
         if (inOwnInventory) return true
         if (MinecraftCompat.screen !is ContainerScreen) return false
         if (BazaarApi.inBazaarInventory) return false
-        if (minionMenu.isInside() || minionChest.isInside()) return config.enableInMinions
+        val context = currentContext()
+        if (context == MINION_MENU || context == MINION_CHEST) return config.enableInMinions
         return chestValueInventory.isInside()
     }
 
@@ -348,12 +362,6 @@ object ChestValue {
         if (StorageApi.isStorageInventory(inventoryName)) return true
         return InventoryUtils.isInNormalChest(inventoryName) || relevantChestValuePattern.matches(inventoryName.removeColor())
     }
-
-    private fun isMinionMenu(inventoryName: String): Boolean =
-        IslandType.PRIVATE_ISLAND.isInIsland() && minionInventoryPattern.matches(inventoryName.removeColor())
-
-    private fun isMinionChest(inventoryName: String): Boolean =
-        IslandType.PRIVATE_ISLAND.isInIsland() && minionChestPattern.matches(inventoryName.removeColor())
 
     private fun String.reduceStringLength(targetLength: Int, char: Char): String {
         val font = Minecraft.getInstance().font
@@ -387,5 +395,5 @@ object ChestValue {
         val name: String? = null,
     )
 
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && if (RiftApi.inRift()) config.showMotesInRift else config.enabled
+    private fun isEnabled() = SkyBlockUtils.inSkyBlock && if (currentContext().useMotes) config.showMotesInRift else config.enabled
 }
