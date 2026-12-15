@@ -125,7 +125,7 @@ object CFApi {
     var bestAffordableSlot = -1
     var bestPossibleSlot = -1
 
-    var specialRabbitTextures = listOf<String>()
+    var specialRabbitTextures = emptyList<String>()
     val mainInventory = InventoryDetector { HoppityApi.chocolateFactoryInvPattern }
 
     private val partyModeRegex = Regex("§[a-fA-F0-9]")
