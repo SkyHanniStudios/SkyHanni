@@ -9,7 +9,10 @@ import at.hannibal2.skyhanni.config.features.commands.CommandsConfig
 import at.hannibal2.skyhanni.config.features.minion.MinionsConfig
 import at.hannibal2.skyhanni.config.features.misc.frogmask.FrogMaskFeaturesConfig
 import at.hannibal2.skyhanni.config.features.misc.navigation.NavigationConfig
-import at.hannibal2.skyhanni.config.features.misc.tracker.UniversalTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.generic.TimedTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig.TrackerSync.setUseUniversalConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig.TrackerSync.syncAllTrackers
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
 import at.hannibal2.skyhanni.config.features.pets.PetConfig
 import at.hannibal2.skyhanni.config.features.stranded.StrandedConfig
 import at.hannibal2.skyhanni.utils.SoundUtils
@@ -94,9 +97,31 @@ class MiscConfig {
     val kickDuration: KickDurationConfig = KickDurationConfig()
 
     @Expose
-    @ConfigOption(name = "Tracker", desc = "Tracker Config")
+    @ConfigOption(name = "Tracker", desc = "Tracker Settings")
     @Accordion
-    val tracker: UniversalTrackerConfig = UniversalTrackerConfig()
+    val tracker: UniversalTrackerSettings = UniversalTrackerSettings()
+
+    class UniversalTrackerSettings : ItemTrackerSettings() {
+        @Expose
+        @ConfigOption(name = "Timed Tracker", desc = "Timed Tracker Settings")
+        @Accordion
+        val timedTracker: TimedTrackerConfig = TimedTrackerConfig()
+
+        @ConfigOption(
+            name = "Use Universal Settings",
+            desc = "Sets the \"Use Universal Settings\" option in all tracker configs to True."
+        )
+        @ConfigEditorButton(buttonText = "SET")
+        val useUniversal: Runnable = Runnable { setUseUniversalConfig(true) }
+
+        @ConfigOption(
+            name = "Sync All Trackers",
+            desc = "Sync all SkyHanni Trackers with these settings.\n§c§lTHIS WILL OVERRIDE ALL OF YOUR INDIVIDUAL TRACKER SETTINGS!"
+        )
+        @ConfigEditorButton(buttonText = "Sync")
+        val sync: Runnable = Runnable { syncAllTrackers() }
+
+    }
 
     @Expose
     @ConfigOption(name = "Pet Candy Display", desc = "")

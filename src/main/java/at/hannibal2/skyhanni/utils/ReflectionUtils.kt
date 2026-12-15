@@ -159,13 +159,10 @@ object ReflectionUtils {
         MethodType.methodType(Nothing::class.javaPrimitiveType),
     )
 
-    inline fun <reified Stop : Any, reified T> Any.findGenericSuperclassTypeArgument(index: Int = 0): Class<T> {
-        var type = javaClass.genericSuperclass
-        while (type !is ParameterizedType || (type.rawType as Class<*>) != Stop::class.java) {
-            type = (type as? Class<*>)?.genericSuperclass
-                ?: error("Reached top of hierarchy without finding ${Stop::class.simpleName}")
-        }
+    inline fun <reified Stop : Any, T> Any.findGenericSuperclassTypeArgument(index: Int = 0): Class<T> {
+        val resolved = resolveUpperBoundSuperClassGenericParameter(javaClass, Stop::class.java.typeParameters[index])
+            ?: error("Could not resolve type argument $index of ${Stop::class.simpleName} for ${javaClass.name}")
         @Suppress("UNCHECKED_CAST")
-        return type.actualTypeArguments[index] as Class<T>
+        return resolved as Class<T>
     }
 }

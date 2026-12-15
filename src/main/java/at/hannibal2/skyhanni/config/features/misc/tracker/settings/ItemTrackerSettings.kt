@@ -1,4 +1,4 @@
-package at.hannibal2.skyhanni.config.features.misc.tracker
+package at.hannibal2.skyhanni.config.features.misc.tracker.settings
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.FeatureToggle
@@ -11,12 +11,16 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
 import io.github.notenoughupdates.moulconfig.observer.Property
 
-open class ItemTrackerGenericConfig : TrackerGenericConfig() {
+/**
+ * Extends [TrackerSettings] with item-tracker-specific options.
+ *
+ * Used for all trackers that display a collected-items list. Garden item trackers should
+ * use [GardenItemTrackerSettings] instead,
+ * which also adds the uptime redirect button.
+ */
+open class ItemTrackerSettings : TrackerSettings() {
     @Expose
-    @ConfigOption(
-        name = "Item Tracker Settings",
-        desc = ""
-    )
+    @ConfigOption(name = "Item Tracker Settings", desc = "")
     @Accordion
     val itemTracker: ItemTrackerConfig = ItemTrackerConfig()
 
@@ -71,7 +75,7 @@ open class ItemTrackerGenericConfig : TrackerGenericConfig() {
             @Expose
             @ConfigOption(
                 name = "Price in Chat",
-                desc = "Show an extra chat message when you pick up an expensive item. (This contains name, amount and price)"
+                desc = "Show an extra chat message when you pick up an expensive item. (This contains name, amount and price)",
             )
             @ConfigEditorBoolean
             @FeatureToggle

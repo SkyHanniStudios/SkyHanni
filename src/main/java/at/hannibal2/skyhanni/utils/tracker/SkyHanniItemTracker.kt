@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.utils.tracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig.ItemTrackerConfig.TextPart
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings.ItemTrackerConfig.TextPart
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.SlayerApi
@@ -53,26 +53,27 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
     createNewSession: () -> Data,
     getStorage: (ProfileSpecificStorage) -> Data,
     extraDisplayModes: Map<DisplayMode, (ProfileSpecificStorage) -> Data> = emptyMap(),
-    trackerConfig: () -> GenericIndividualTrackerConfig<ItemTrackerGenericConfig>,
+    trackerConfig: () -> GenericIndividualTrackerConfig<ItemTrackerSettings>,
     customUptimeControl: Boolean = false,
     drawDisplay: (Data) -> List<Searchable>,
-) : SkyHanniTracker<Data, GenericIndividualTrackerConfig<ItemTrackerGenericConfig>>(
+) : SkyHanniTracker<Data, GenericIndividualTrackerConfig<ItemTrackerSettings>>(
     name,
     createNewSession,
     getStorage,
     extraDisplayModes,
     customUptimeControl = customUptimeControl,
     drawDisplay = drawDisplay,
-    trackerConfig = { trackerConfig() }
+    trackerConfig = { trackerConfig() },
 ) {
     companion object {
         private val universalTracker get() = SkyHanniMod.feature.misc.tracker
     }
 
-    private val config: ItemTrackerGenericConfig get() =
-        if (trackerSpecificConfig.useUniversalConfig) universalTracker else trackerSpecificConfig.trackerConfig
+    private val config: ItemTrackerSettings
+        get() =
+            if (trackerSpecificConfig.useUniversalConfig) universalTracker else trackerSpecificConfig.trackerConfig
 
-    private val itemTrackerConfig: ItemTrackerGenericConfig.ItemTrackerConfig get() = config.itemTracker
+    private val itemTrackerConfig: ItemTrackerSettings.ItemTrackerConfig get() = config.itemTracker
 
     private var scrollValue = ScrollValue()
 
@@ -299,8 +300,8 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
                 listOf(
                     "",
                     "§eClick to copy line!",
-                    "§eShift Click to include stats in this tooltip!"
-                )
+                    "§eShift Click to include stats in this tooltip!",
+                ),
             )
         }
 
@@ -315,7 +316,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
                 val tipStats = profitTips.take(2)
                 val fullTipsLine = line + "\n " + tipStats.joinToString(" \n") { it.removeColor() }
                 copyOnClick(line, fullTipsLine, "profit")
-            }
+            },
         )
         val profitPerHourRenderable =
             if (shouldShowProfitPerHour()) profitPerHourRenderable(profit, duration) else Renderable.empty()
@@ -337,7 +338,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
             "§7Uptime: §b${duration.format()}",
             "",
             "§eClick to copy line!",
-            "§eShift Click to include stats in this tooltip!"
+            "§eShift Click to include stats in this tooltip!",
         )
         return Renderable.clickable(
             text,
@@ -347,7 +348,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
                 val tipStats = tips[0]
                 val fullTipsLine = "$line\n${tipStats.removeColor()}"
                 copyOnClick(line, fullTipsLine, "profit per hour")
-            }
+            },
         )
     }
 
@@ -365,7 +366,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
                     appendWithColor("+Tracker Drop", ChatFormatting.GREEN)
                     appendWithColor(": ", ChatFormatting.GRAY)
                     append("§r$itemName")
-                }
+                },
             )
         }
         if (itemTrackerConfig.warnings.title && price >= itemTrackerConfig.warnings.minimumTitle) {
