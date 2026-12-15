@@ -249,7 +249,7 @@ dependencies {
         }
     }
 
-    includeImplementation(libs.meowdding.chroma) {
+    implementation(libs.meowdding.chroma) {
         capabilities {
             requireCapability("me.owdding:chroma-${target.minecraftVersion.versionName}")
         }
