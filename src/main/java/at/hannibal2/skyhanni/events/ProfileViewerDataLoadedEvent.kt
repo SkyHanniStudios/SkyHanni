@@ -3,8 +3,15 @@ package at.hannibal2.skyhanni.events
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelPlayerApiJson
+import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.PlayerUtils
 
+/**
+ * Posted on the game thread when the SkyBlock Profile Viewer mod has loaded the API data of the selected profile.
+ *
+ * @param playerData The loaded API data, it only contains the selected profile.
+ */
+@PrimaryFunction("onProfileViewerDataLoaded")
 class ProfileViewerDataLoadedEvent(val playerData: HypixelPlayerApiJson) : SkyHanniEvent() {
     fun getCurrentProfileData() =
         playerData.profiles.firstOrNull { it.profileName.equals(HypixelData.profileName, ignoreCase = true) }

@@ -70,7 +70,6 @@ object TrophyFishManager {
     private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<TrophyFishJson>("TrophyFish")
         trophyFishInfo = data.trophyFish
-        // The repo reload runs on a coroutine, the counts map is only changed on the game thread.
         DelayedRun.runOrNextTick {
             loadMissingTrophyFish()
             TrophyFishDisplay.update()
@@ -84,42 +83,39 @@ object TrophyFishManager {
 
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
-        // The thread of this event is not known, the counts map is only changed on the game thread.
-        DelayedRun.runOrNextTick {
-            if (loadedPV || !config.loadFromNeuPV) return@runOrNextTick
+        if (loadedPV || !config.loadFromNeuPV) return
 
-            val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return@runOrNextTick
+        val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
 
-            loadedPV = true
+        loadedPV = true
 
-            val savedFishes = fish ?: return@runOrNextTick
-            var changed = false
+        val savedFishes = fish ?: return
+        var changed = false
 
-            val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
-            for ([fishName, apiAmount] in caughtTrophyFish) {
-                val rarity = TrophyRarity.getByName(fishName) ?: continue
-                val name = fishName.split("_").dropLast(1).joinToString("")
+        val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
+        for ([fishName, apiAmount] in caughtTrophyFish) {
+            val rarity = TrophyRarity.getByName(fishName) ?: continue
+            val name = fishName.split("_").dropLast(1).joinToString("")
 
-                val savedFishData = savedFishes.getOrPut(name) { mutableMapOf() }
+            val savedFishData = savedFishes.getOrPut(name) { mutableMapOf() }
 
-                val currentSavedAmount = savedFishData[rarity] ?: 0
-                pvData.add(Triple(name, rarity, apiAmount))
-                if (apiAmount > currentSavedAmount) {
-                    changed = true
-                }
+            val currentSavedAmount = savedFishData[rarity] ?: 0
+            pvData.add(Triple(name, rarity, apiAmount))
+            if (apiAmount > currentSavedAmount) {
+                changed = true
             }
-            if (changed) {
-                val message = "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!"
+        }
+        if (changed) {
+            val message = "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!"
 
-                ChatUtils.clickableChat(
-                    message,
-                    onClick = {
-                        updateFromPv(savedFishes, pvData)
-                    },
-                    "§eClick to load!",
-                    oneTimeClick = true,
-                )
-            }
+            ChatUtils.clickableChat(
+                message,
+                onClick = {
+                    updateFromPv(savedFishes, pvData)
+                },
+                "§eClick to load!",
+                oneTimeClick = true,
+            )
         }
     }
 
@@ -129,7 +125,6 @@ object TrophyFishManager {
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (event.inventoryName != "Trophy Fish") return
 
-        // This event can run on the Netty thread, the counts map is only changed on the game thread.
         DelayedRun.runOrNextTick {
             var updatedFishes = loadMissingTrophyFish()
             val savedFishes = fish ?: return@runOrNextTick
