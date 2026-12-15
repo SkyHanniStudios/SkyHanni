@@ -19,27 +19,27 @@ object VisitorPriceCalculator {
     private val greenThumb = "GREEN_THUMB;1".toInternalName()
 
     /**
-     * Calculates the estimated value of copper based on Green Thumb I price.
-     * Formula: Green Thumb price / 1500 (copper from Green Thumb)
+     * Calculates the estimated value of Brass based on Green Thumb I price.
+     * Formula: Green Thumb price / 1500 (Brass cost of Green Thumb I)
      */
-    fun getEstimatedCopperValue(): Double = greenThumb.getPrice() / 1500
+    fun getEstimatedBrassValue(): Double = greenThumb.getPrice() / 1500
 
     /**
-     * Calculates cost per copper unit.
-     * @return Price per copper as integer
+     * Calculates cost per Brass unit.
+     * @return Price per Brass as integer
      */
-    fun calculatePricePerCopper(totalPrice: Double, copper: Int): Int {
-        if (copper <= 0) return 0
-        return (totalPrice / copper).toInt()
+    fun calculatePricePerBrass(totalPrice: Double, brass: Int): Int {
+        if (brass <= 0) return 0
+        return (totalPrice / brass).toInt()
     }
 
     /**
-     * Calculates total reward value based on copper amount.
-     * @param copper Amount of copper offered
-     * @return Estimated coin value of the copper
+     * Calculates total reward value based on Brass amount.
+     * @param brass Amount of Brass offered
+     * @return Estimated coin value of the Brass
      */
-    fun calculateTotalReward(copper: Int): Double {
-        return copper * getEstimatedCopperValue()
+    fun calculateTotalReward(brass: Int): Double {
+        return brass * getEstimatedBrassValue()
     }
 
     /**

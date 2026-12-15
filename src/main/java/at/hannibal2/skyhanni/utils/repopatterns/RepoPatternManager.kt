@@ -170,7 +170,7 @@ object RepoPatternManager {
      */
     private fun reloadPatterns() {
         val remotePatterns = remotePattern
-        for (it in usedKeys.values) {
+        for (it: CommonPatternInfo<*, *> in usedKeys.values) {
             when (it) {
                 is RepoPatternListImpl -> loadArrayPatterns(remotePatterns, it)
                 is RepoPatternImpl -> loadStandalonePattern(remotePatterns, it)

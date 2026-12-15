@@ -360,7 +360,7 @@ object HoppityEventSummary {
 
             put(HoppityStat.HITMAN_EGGS) { statList, stats, year ->
                 // We only want to show events after hitman was added (Hunt #41)
-                getHoppityEventNumber(year).takeIf { it > 41 } ?: return@put
+                if (getHoppityEventNumber(year) <= 41) return@put
                 val hitmanCount = stats.mealsFound[HoppityEggType.HITMAN]?.takeIf { it > 0 } ?: return@put
 
                 val spawnedMealEggs = stats.getSpawnedEggCountsWithInfPossible(year)
