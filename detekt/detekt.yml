@@ -82,14 +82,21 @@ style:
     UnusedPrivateProperty: # loops that don't use their iterator
         active: true
         allowedNames: "^(unused|_)$"
-    UseCheckOrError:
-        active: false
     ForbiddenComment: # every TODO gets flagged
         active: false
     DestructuringDeclarationWithTooManyEntries: # too aggressive
         active: true
         maxDestructuringEntries: 5
     AbstractClassCanBeConcreteClass: # this is usually intentional
+        active: false
+    # TODO Remove this at some point, probably. We want a custom version instead, that doesn't flag Regex Tests.
+    StringShouldBeRawString:
+        active: false
+    NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
+        active: false
+
+standard-library:
+    UseCheckOrError:
         active: false
 
 ktlint:
@@ -196,6 +203,8 @@ potential-bugs:
         active: true
         autoCorrect: true
     ImmutableWritableConfigDeclaration:
+        active: true
+    InlineFunctionAnonymousClass:
         active: true
     UnreachableCode:
         active: false

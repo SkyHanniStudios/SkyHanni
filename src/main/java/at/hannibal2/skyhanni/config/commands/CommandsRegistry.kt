@@ -42,21 +42,6 @@ object CommandsRegistry {
         addBuilder(builders)
     }
 
-    fun <T : CommandBuilderBase> T.addToRegister(
-        dispatcher: CommandDispatcher<FabricClientCommandSource>,
-        builders: MutableList<CommandData>,
-    ) {
-        if (this !is CommandBuilder) return // complex commands are not supported in 1.21+ right now
-        val builder = BaseBrigadierBuilder(name).apply {
-            this.description = this@addToRegister.descriptor
-            this.aliases = this@addToRegister.aliases
-            this.category = this@addToRegister.category
-
-            legacyCallbackArgs(this@addToRegister.getCallback())
-        }
-        builder.addToRegister(dispatcher, builders)
-    }
-
     // Adds the command to the builders list in a way that all commands are ordered depending on their category and name.
     private fun CommandData.addBuilder(builders: MutableList<CommandData>) {
         val comparator = compareBy(CommandData::category, CommandData::name)

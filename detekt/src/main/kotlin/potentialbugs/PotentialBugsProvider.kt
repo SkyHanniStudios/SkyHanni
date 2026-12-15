@@ -10,5 +10,6 @@ class PotentialBugsProvider : SkyHanniRuleSetProvider("potential-bugs") {
         rule(::ImmutableWritableConfigDeclaration)
         rule(::StorageNeedsExpose)
         rule(::NonStorageDoesntNeedExpose)
+        rule(::InlineFunctionAnonymousClass)
     }
 }

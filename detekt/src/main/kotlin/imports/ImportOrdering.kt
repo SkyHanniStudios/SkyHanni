@@ -21,14 +21,14 @@ object ImportOrdering {
 
     fun createImportBlocks(lines: List<String>): List<ImportBlock> {
         val blocks = mutableListOf<ImportBlock>()
-        var currentImports = mutableListOf<ImportLine>()
+        val currentImports = mutableListOf<ImportLine>()
         var inPreprocessingBlock = false
         var inImportSection = false
 
         fun flush() {
             if (currentImports.isNotEmpty()) {
                 blocks += ImportBlock(inPreprocessingBlock, currentImports)
-                currentImports = mutableListOf()
+                currentImports.clear()
             }
         }
 
@@ -36,7 +36,7 @@ object ImportOrdering {
             line.startsWith("import ") ||
                 line.startsWith("/*import ")
 
-        for ((index, rawLine) in lines.withIndex()) {
+        for ([index, rawLine] in lines.withIndex()) {
             val line = rawLine.trim()
 
             when {

@@ -6,10 +6,12 @@ import dev.detekt.api.RequiresAnalysisApi
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.expressions.returnType
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.KaTypeArgumentWithVariance
+import org.jetbrains.kotlin.analysis.api.types.directSupertypes
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -67,7 +69,8 @@ class ImmutableWritableConfigDeclaration(config: Config) : RequiresAnalysisApi, 
         }
     }
 
-    private fun KaSession.resolveAllClassIds(type: KaType, visited: MutableSet<KaType> = mutableSetOf()): Set<ClassId> {
+    context(_: KaSession)
+    private fun resolveAllClassIds(type: KaType, visited: MutableSet<KaType> = mutableSetOf()): Set<ClassId> {
         if (!visited.add(type)) return emptySet()
         val classType = type as? KaClassType ?: return emptySet()
         val result = mutableSetOf(classType.classId)
