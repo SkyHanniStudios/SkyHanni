@@ -19,7 +19,7 @@ class ChromaConfig {
     @ConfigOption(name = "Enabled", desc = "Toggle SkyHanni's chroma.")
     @ConfigEditorBoolean
     @FeatureToggle
-    val enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Chroma Colors", desc = "Add, remove, and edit the colors used by the chroma gradient.")

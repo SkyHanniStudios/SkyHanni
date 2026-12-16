@@ -30,9 +30,10 @@ import net.minecraft.network.chat.Style
 
 @SkyHanniModule
 object ChromaManager {
-
     val config get(): ChromaConfig = SkyHanniMod.feature.gui.chroma
     const val CHROMA_PREVIEW_COLOR_CODE = '\uE002'
+
+    fun isEnabled(): Boolean = config.enabled.get()
 
     var gradientShader by LazyVar { createGradientShader() }
         private set
@@ -129,7 +130,7 @@ object ChromaManager {
 
     @JvmStatic
     fun setChromaColorStyle(style: Style, @Suppress("unused") text: String, colorCode: Char): Style {
-        if (!config.enabled) return style
+        if (!isEnabled()) return style
         if (colorCode.lowercaseChar() == 'z' || colorCode == CHROMA_PREVIEW_COLOR_CODE) {
             return style.withTextShader(ChromaShaderBridge)
         }
