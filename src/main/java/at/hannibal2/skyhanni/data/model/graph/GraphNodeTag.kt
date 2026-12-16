@@ -13,6 +13,7 @@ enum class GraphNodeTag(
     // only show the node tag in the graph editor when on those islands. this is just a debug visual thing, no user impact
     val onlyIslands: IslandTypeTag? = null,
     val onlySkyblock: Boolean? = true,
+    val orderImportant: Boolean = false,
 ) {
     DEV("dev", LorenzColor.WHITE, "Dev", "Intentionally marked as dev.", onlySkyblock = null), // E.g. Spawn points, todos, etc
 
@@ -215,6 +216,15 @@ enum class GraphNodeTag(
         "Floor Drops",
         "A location where a Floor Drop can be found.",
         onlyIsland = IslandType.SAFARI,
+    ),
+
+    SPOT_LOCATION(
+        "spot",
+        LorenzColor.WHITE,
+        "Spot",
+        "All 10 Locations of Spot.",
+        onlyIsland = IslandType.GOLD_MINES,
+        orderImportant = true,
     ),
 
     ;
