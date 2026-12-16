@@ -15,6 +15,7 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
     val shaderOrNull get() = if (ChromaManager.isEnabled()) ChromaManager.gradientShader else null
 
     // TODO: use RenderPipelines.text in 26.4
+    //? if >= 26.3 {
     private val defaultPipelineGetter: (Font.DisplayMode?, Boolean) -> PipelineResult = { mode, grayscale ->
         when (mode) {
             null if grayscale ->  RenderPipelines.GUI_TEXT_GRAYSCALE to null
@@ -27,6 +28,20 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
             SEE_THROUGH -> RenderPipelines.TEXT_SEE_THROUGH to null
         }
     }
+    //?} else {
+    /*private val defaultPipelineGetter: (Font.DisplayMode?, Boolean) -> PipelineResult = { mode, grayscale ->
+        when (mode) {
+            null if grayscale ->  RenderPipelines.GUI_TEXT_GRAYSCALE
+            null ->  RenderPipelines.GUI_TEXT
+            NORMAL if grayscale -> RenderPipelines.TEXT_GRAYSCALE
+            NORMAL -> RenderPipelines.TEXT
+            POLYGON_OFFSET if grayscale -> RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET
+            POLYGON_OFFSET -> RenderPipelines.TEXT_POLYGON_OFFSET
+            SEE_THROUGH if grayscale -> RenderPipelines.TEXT_GRAYSCALE_SEE_THROUGH
+            SEE_THROUGH -> RenderPipelines.TEXT_SEE_THROUGH
+        }
+    }
+    *///?}
 
     override val pipeline: (Font.DisplayMode?, Boolean) -> PipelineResult get() = shaderOrNull?.pipeline ?: defaultPipelineGetter
     override val codec: MapCodec<ChromaShaderBridge> = MapCodec.unit { ChromaShaderBridge }
