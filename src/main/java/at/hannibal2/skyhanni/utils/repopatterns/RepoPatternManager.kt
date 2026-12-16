@@ -72,6 +72,12 @@ object RepoPatternManager {
     private val localLoading: Boolean
         get() = config.forceLocal.get() || (!insideTest && PlatformUtils.isDevEnvironment) || SkyHanniRepoManager.isUsingBackup
 
+    private val testLogger by lazy { System.getLogger(RepoPatternManager::class.java.name) }
+
+    private fun logError(message: String, cause: Throwable? = null) =
+        if (insideTest) testLogger.log(System.Logger.Level.ERROR, message, cause)
+        else SkyHanniMod.logger.error(message, cause)
+
     /**
      * Crash if in a development environment.
      */
@@ -167,7 +173,7 @@ object RepoPatternManager {
      */
     private fun reloadPatterns() {
         val remotePatterns = remotePattern
-        for (it: CommonPatternInfo<*, *> in usedKeys.values.toList()) {
+        for (it: CommonPatternInfo<*, *> in usedKeys.values) {
             when (it) {
                 is RepoPatternListImpl -> loadArrayPatterns(remotePatterns, it)
                 is RepoPatternImpl -> loadStandalonePattern(remotePatterns, it)
@@ -186,7 +192,7 @@ object RepoPatternManager {
                 return
             }
         } catch (e: PatternSyntaxException) {
-            SkyHanniMod.logger.error("Error while loading pattern from repo", e)
+            logError("Error while loading pattern from repo", e)
         }
         it.value = Pattern.compile(it.defaultPattern)
         it.isLoadedRemotely = false
@@ -214,7 +220,7 @@ object RepoPatternManager {
         }
 
         if (patternMap.mapTo(mutableSetOf()) { it.first } != patternMap.indices.toSet()) {
-            SkyHanniMod.logger.error("Incorrect index set for $arrayPattern")
+            logError("Incorrect index set for $arrayPattern")
             setDefaultPatterns()
         }
 
@@ -225,7 +231,7 @@ object RepoPatternManager {
             arrayPattern.wasOverridden = patternStrings != arrayPattern.defaultPattern
             return
         } catch (e: PatternSyntaxException) {
-            SkyHanniMod.logger.error("Error while loading pattern from repo", e)
+            logError("Error while loading pattern from repo", e)
         }
         setDefaultPatterns()
     }
