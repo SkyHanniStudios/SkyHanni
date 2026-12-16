@@ -7,8 +7,8 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import net.minecraft.world.entity.monster.spider.Spider
@@ -33,7 +33,7 @@ object SlayerSpiderFeatures {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityClick(event: EntityClickEvent) {
         if (event.action != EntityClickEvent.ActionType.ATTACK) return
-        val mob = event.clickedEntity.mob ?: return
+        val mob = event.entity.mob ?: return
         if (mob in allTier) {
             lastClicked = mob
         }
@@ -50,7 +50,7 @@ object SlayerSpiderFeatures {
     }
 
     @HandleEvent
-    private fun onPlayerMove(event: EntityMoveEvent<Spider>) {
+    private fun onEntityMove(event: EntityMoveEvent<Spider>) {
         val mob = event.entity.mob ?: return
         if (mob in stuckMobs) {
             stuckMobs.remove(mob)

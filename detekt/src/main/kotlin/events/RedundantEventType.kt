@@ -2,7 +2,8 @@ package events
 
 import SkyHanniAnalysisRule
 import dev.detekt.api.Config
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import utils.SkyHanniSymbols.eventTypeArguments
 import utils.SkyHanniSymbols.explicitEventTypes
@@ -21,7 +22,7 @@ class RedundantEventType(config: Config, private val index: PrimaryFunctionIndex
         val (argument, primary) = analyze(function) {
             val symbol = function.symbol
             val argument = symbol.handleEventEntry()?.eventTypeArguments()?.singleOrNull() ?: return@analyze null
-            val primary = index.lookup(this, name)?.singleOrNull() ?: return@analyze null
+            val primary = index.lookup(name)?.singleOrNull() ?: return@analyze null
             (argument to primary).takeIf { symbol.explicitEventTypes() == listOf(primary) }
         } ?: return
         argument.reportIssue(

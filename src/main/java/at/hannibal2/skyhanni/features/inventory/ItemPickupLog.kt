@@ -12,7 +12,7 @@ import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemNameResolver
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.formatCoin
-import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
+import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -308,7 +308,7 @@ object ItemPickupLog {
         // Handle purse coins as a special case
         amount.toDouble()
     } else {
-        val pricePer = neuInternalName?.getPriceOrNull(coinConfig.priceSource) ?: 0.0
+        val pricePer = neuInternalName?.getPrice(coinConfig.priceSource) ?: 0.0
         pricePer * amount
     }
 

@@ -84,7 +84,7 @@ object NpcDayLimitTracker {
         return soldCoins
     }
 
-    fun formatCoinsLabel(coins: Long): String = when (config.numberFormat.get()) {
+    fun formatCoinsLabel(coins: Long): String = when (val _: NumberFormatEntry = config.numberFormat.get()) {
         NumberFormatEntry.SHORT -> coins.shortFormat()
         NumberFormatEntry.LONG -> coins.addSeparators()
     }

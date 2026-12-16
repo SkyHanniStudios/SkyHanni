@@ -47,16 +47,13 @@ object WorldEdit {
         ChatUtils.chat("Copied text to clipboard.")
     }
 
-    private val modernBlockPos = BlockPos::class.qualifiedName!!
-    private val modernAABB = AABB::class.qualifiedName!!
+    private const val BLOCK_POS = "net.minecraft.util.math.BlockPos"
+    private const val MATH_BOX = "net.minecraft.util.math.Box"
 
-    private fun generateCodeSnippet(): String {
-
-        var text = ""
-        leftPos?.run { text += "val redLeft = $modernBlockPos($x, $y, $z)\n" }
-        rightPos?.run { text += "val blueRight = $modernAABB($x, $y, $z)\n" }
-        aabb?.run { text += "val aabb = $modernAABB($minX, $minY, $minZ, $maxX, $maxY, $maxZ)\n" }
-        return text
+    private fun generateCodeSnippet(): String = buildString {
+        leftPos?.run { append("val redLeft = $BLOCK_POS($x, $y, $z)\n") }
+        rightPos?.run { append("val blueRight = $BLOCK_POS($x, $y, $z)\n") }
+        aabb?.run { append("val aabb = $MATH_BOX($minX, $minY, $minZ, $maxX, $maxY, $maxZ)\n") }
     }
 
     @HandleEvent
@@ -112,10 +109,8 @@ object WorldEdit {
                         "Then use /shworldedit copy or /shworldedit reset.",
                 )
             }
-            literal("copy") {
-                simpleCallback {
-                    copyToClipboard()
-                }
+            literalCallback("copy") {
+                copyToClipboard()
             }
             literalCallback("reset") {
                 leftPos = null

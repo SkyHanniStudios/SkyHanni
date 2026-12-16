@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.foraging
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.CompactorCraftApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -147,9 +148,12 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         }
     }.values.forEach { (treeType, delta, deltaEnchanted) ->
         val baseLog = treeType.getBaseLog()
-        if (delta > 0) addItem(treeType, baseLog, delta, command = false)
-
         val enchantedLog = treeType.getEnchantedLog()
+        val baseLogsPerCraft = CompactorCraftApi.getUpgradeOrNull(baseLog)
+            ?.takeIf { it.result == enchantedLog }
+            ?.baseAmount
+        val baseLogDelta = baseLogsPerCraft?.let { delta - deltaEnchanted * it } ?: delta
+        if (baseLogDelta > 0) addItem(treeType, baseLog, baseLogDelta, command = false)
         if (deltaEnchanted > 0) addItem(treeType, enchantedLog, deltaEnchanted, command = false)
     }
 

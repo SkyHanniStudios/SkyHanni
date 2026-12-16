@@ -69,7 +69,6 @@ object FossilExcavatorApi {
         inExcavatorMenu = false
     }
 
-    @Suppress("Kdoc")
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         val message = event.message
@@ -88,16 +87,10 @@ object FossilExcavatorApi {
             inLoot = false
             return
         }
-
-        /**
-         * TODO fix the bug that readItemAmount produces two different outputs:
-         * See also, [at.hannibal2.skyhanni.features.mining.glacitemineshaft.corpse.CorpseLoot.onChat]
-         *
-         * §r§fEnchanted Book -> §fEnchanted
-         * §fEnchanted Book §r§8x -> §fEnchanted Book
-         *
-         * also maybe this is no bug, as enchanted book is no real item?
-         */
+        // TODO fix the bug that readItemAmount produces two different outputs:
+        //  §r§fEnchanted Book -> §fEnchanted
+        //  §fEnchanted Book §r§8x -> §fEnchanted Book
+        //   also maybe this is no bug, as enchanted book is no real item?
         var pair = itemPattern.matchMatcher(message) {
             ItemUtils.readItemAmount(group("item"))
         } ?: return

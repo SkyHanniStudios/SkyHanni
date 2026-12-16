@@ -16,11 +16,11 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.isRiftExportable
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.wasRiftTransferred
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyblockCurrency
 import at.hannibal2.skyhanni.utils.getLorenzVec
 
 @SkyHanniModule
 object RiftApi {
-
     fun inRift() = IslandType.THE_RIFT.isInIsland()
 
     val config: RiftConfig get() = SkyHanniMod.feature.rift
@@ -51,6 +51,8 @@ object RiftApi {
     var inRiftRace = false
     var trackingButtons = false
     var allButtonsHit = false
+
+    val motes: Long get() = SkyblockCurrency.MOTES.getOwnedAmountOrNull() ?: 0
 
     @HandleEvent
     private fun onAreaChange(event: GraphAreaChangeEvent) {

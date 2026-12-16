@@ -11,9 +11,10 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils.isTopInventory
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
+import com.mojang.blaze3d.platform.InputConstants
 
 @SkyHanniModule
 object FocusMode {
@@ -35,9 +36,8 @@ object FocusMode {
             if (inBazaar) return
         }
 
-        val keyName = KeyboardManager.getKeyName(config.toggleKey)
-
-        val hint = !config.disableHint && !config.alwaysEnabled && keyName != "NONE"
+        val keyName = config.toggleKey.fullDisplayName
+        val hint = !config.disableHint && !config.alwaysEnabled && config.toggleKey != InputConstants.UNKNOWN
         if (active || config.alwaysEnabled) {
             val newTooltip = buildList {
                 add(event.toolTip.first())
@@ -73,7 +73,7 @@ object FocusMode {
     private fun onKeyDown(event: KeyDownEvent) {
         if (!isEnabled()) return
         if (config.alwaysEnabled) return
-        if (event.keyCode != config.toggleKey) return
+        if (event.key != config.toggleKey) return
         active = !active
     }
 

@@ -37,7 +37,7 @@ abstract class SkyHanniRule(config: Config, description: String, url: URI? = nul
 
     private var isCorrectionPass = false
 
-    final override fun visit(root: KtFile) {
+    override fun visit(root: KtFile) {
         corrections.clear()
         super.visit(root)
         if (corrections.isEmpty) return

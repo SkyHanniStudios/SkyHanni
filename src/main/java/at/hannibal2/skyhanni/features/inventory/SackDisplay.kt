@@ -24,7 +24,6 @@ import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -295,7 +294,7 @@ object SackDisplay {
                         Renderable.optionalLink(
                             name,
                             onLeftClick = {
-                                BazaarApi.searchForBazaarItemOrRecipe(name.removeColor().dropLast(1))
+                                BazaarApi.searchForBazaarItemOrRecipe(gem.internalName)
                             },
                             highlightsOnHoverSlots = listOf(gem.slot),
                         ),

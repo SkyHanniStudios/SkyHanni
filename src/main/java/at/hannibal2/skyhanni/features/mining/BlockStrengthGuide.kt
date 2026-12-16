@@ -514,10 +514,10 @@ object BlockStrengthGuide {
     @HandleEvent
     private fun onTick() {
         val now = KeyboardManager.isModifierKeyDown()
-        if (showExtraInfos != now) {
-            showExtraInfos = now
-            display = createDisplay()
-        }
+        if (showExtraInfos == now) return
+        showExtraInfos = now
+        // display only exists while the guide is shown
+        if (display != null) display = createDisplay()
     }
 
     @HandleEvent

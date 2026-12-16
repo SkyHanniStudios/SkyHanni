@@ -4,9 +4,11 @@ import SkyHanniAnalysisRule
 import dev.detekt.api.Config
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorInfoText
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.expressions.returnType
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
+import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtProperty
@@ -50,13 +52,25 @@ class StorageVarOrVal(config: Config) : SkyHanniAnalysisRule(
 
     private fun shouldBeVar(property: KtProperty): Boolean {
         val isInfoText = property.hasAnnotation<ConfigEditorInfoText>()
-        return !isInfoText && analyze(property) {
+        val isKeyMapping = property.hasAnnotation(SkyHanniFqNames.CONFIG_EDITOR_KEY_MAPPING)
+
+        return analyze(property) {
             val type = property.returnType
             val classId = (type as? KaClassType)?.classId
-            classId in PRIMITIVE_CLASS_IDS ||
-                classId == StandardClassIds.String ||
-                type.expandedSymbol?.classKind == KaClassKind.ENUM_CLASS ||
-                classId == CHROMA_COLOUR_CLASS_ID
+
+            // Property<T> should always be val.
+            if (classId?.shortClassName?.asString() == "Property") {
+                return@analyze false
+            }
+
+            isKeyMapping || (
+                !isInfoText && (
+                    classId in PRIMITIVE_CLASS_IDS ||
+                        classId == StandardClassIds.String ||
+                        type.expandedSymbol?.classKind == KaClassKind.ENUM_CLASS ||
+                        classId == CHROMA_COLOUR_CLASS_ID
+                    )
+                )
         }
     }
 }

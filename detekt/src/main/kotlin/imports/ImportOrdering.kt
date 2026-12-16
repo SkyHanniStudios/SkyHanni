@@ -36,7 +36,7 @@ object ImportOrdering {
             line.startsWith("import ") ||
                 line.startsWith("/*import ")
 
-        for ((index, rawLine) in lines.withIndex()) {
+        for ([index, rawLine] in lines.withIndex()) {
             val line = rawLine.trim()
 
             when {

@@ -116,6 +116,8 @@ style:
         maxDestructuringEntries: 5
     AbstractClassCanBeConcreteClass: # this is usually intentional
         active: false
+    NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
+        active: false
 
 standard-library:
     UseCheckOrError:
@@ -225,6 +227,8 @@ potential-bugs:
         active: true
         autoCorrect: true
     ImmutableWritableConfigDeclaration:
+        active: true
+    InlineFunctionAnonymousClass:
         active: true
     UnreachableCode:
         active: false

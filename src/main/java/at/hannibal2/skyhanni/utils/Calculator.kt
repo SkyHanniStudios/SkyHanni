@@ -55,10 +55,10 @@ object Calculator {
             description = "Calculates a math expression"
 
             argCallback("expr", BrigadierArguments.greedyString()) { expr ->
-                val chatMessage = calculateOrNull(expr)?.let { parsed ->
-                    "$expr = §a${parsed.addSeparators()}"
+                val calculation = calculateOrNull(expr)?.let { result ->
+                    "$expr = §a${result.addSeparators()}"
                 } ?: "§cFailed to calculate $expr"
-                ChatUtils.chat(chatMessage)
+                ChatUtils.chat(calculation)
             }
         }
     }

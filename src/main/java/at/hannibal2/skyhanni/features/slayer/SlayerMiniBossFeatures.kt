@@ -22,6 +22,10 @@ object SlayerMiniBossFeatures {
     private val miniBosses = mutableSetOf<Mob>()
     private val cocoons = mutableSetOf<Entity>()
 
+    init {
+        SlayerMiniBossType.entries.forEach { it.pattern }
+    }
+
     @HandleEvent
     private fun onSkyblockMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
         val mob = event.mob

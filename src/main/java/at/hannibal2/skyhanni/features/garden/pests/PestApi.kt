@@ -40,7 +40,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -434,7 +434,7 @@ object PestApi {
             return
         }
         val disabled = with(config.pestFinder) {
-            !showDisplay && !showPlotInWorld && teleportHotkey == GLFW.GLFW_KEY_UNKNOWN
+            !showDisplay && !showPlotInWorld && teleportHotkey == InputConstants.UNKNOWN
         }
         if (disabled) {
             event.addIrrelevant("disabled in config")

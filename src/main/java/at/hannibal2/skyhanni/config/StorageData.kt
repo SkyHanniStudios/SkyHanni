@@ -17,6 +17,6 @@ class StorageData {
 
     class ProfileSpecific {
         @Expose
-        var data: NavigableMap<String, SkyHanniInventoryContainer> = TreeMap()
+        val data: NavigableMap<String, SkyHanniInventoryContainer> = TreeMap()
     }
 }

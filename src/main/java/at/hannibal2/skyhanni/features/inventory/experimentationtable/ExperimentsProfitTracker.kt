@@ -19,7 +19,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemPriceSource
-import at.hannibal2.skyhanni.utils.ItemPriceUtils.getNpcPriceOrNull
+import at.hannibal2.skyhanni.utils.ItemPriceUtils.getNpcPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
@@ -183,7 +183,7 @@ object ExperimentsProfitTracker {
 
     private fun calculateBottlePrice(internalName: NeuInternalName): Int {
         val price = tracker.getPricePer(internalName)
-        val npcPrice = internalName.getNpcPriceOrNull() ?: 0.0
+        val npcPrice = internalName.getNpcPrice()
         return npcPrice.coerceAtLeast(price).toInt()
     }
 

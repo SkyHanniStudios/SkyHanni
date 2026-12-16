@@ -5,11 +5,15 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.base.KaConstantValue
+import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.defaultType
+import org.jetbrains.kotlin.analysis.api.types.isSubtypeOf
+import org.jetbrains.kotlin.analysis.api.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtClassOrObject
@@ -26,10 +30,12 @@ object SkyHanniSymbols {
 
     fun KaAnnotated.hasAnnotation(classId: ClassId): Boolean = annotations.contains(classId)
 
-    fun KaSession.isSkyHanniEvent(type: KaType): Boolean =
+    context(_: KaSession)
+    fun isSkyHanniEvent(type: KaType): Boolean =
         (type as? KaClassType)?.classId != SkyHanniFqNames.SKYHANNI_EVENT && type.isSubtypeOf(SkyHanniFqNames.SKYHANNI_EVENT)
 
-    fun KaSession.isSkyHanniEventClass(symbol: KaClassSymbol): Boolean = isSkyHanniEvent(symbol.defaultType)
+    context(_: KaSession)
+    fun isSkyHanniEventClass(symbol: KaClassSymbol): Boolean = isSkyHanniEvent(symbol.defaultType)
 
     fun KaClassSymbol.isAbstractDeclaration(): Boolean =
         classKind == KaClassKind.INTERFACE || modality == KaSymbolModality.ABSTRACT || modality == KaSymbolModality.SEALED
@@ -74,19 +80,22 @@ object SkyHanniSymbols {
         else -> emptyList()
     }
 
-    fun KaSession.eventParameterType(function: KtNamedFunction): KaType? =
+    context(_: KaSession)
+    fun eventParameterType(function: KtNamedFunction): KaType? =
         function.valueParameters.singleOrNull()?.returnType?.takeIf { isSkyHanniEvent(it) }
 
-    fun KaSession.eventReceiverType(function: KtNamedFunction): KaType? =
+    context(_: KaSession)
+    fun eventReceiverType(function: KtNamedFunction): KaType? =
         function.receiverTypeReference?.type?.takeIf { isSkyHanniEvent(it) }
 
     fun KtNamedFunction.isObjectMember(): Boolean = containingClassOrObject is KtObjectDeclaration
 
     @OptIn(KaExperimentalApi::class)
-    fun KaSession.isReferencedInFile(function: KtNamedFunction): Boolean =
+    context(session: KaSession)
+    fun isReferencedInFile(function: KtNamedFunction): Boolean =
         function.containingKtFile
             .collectDescendantsOfType<KtNameReferenceExpression> { it.getReferencedName() == function.name }
-            .any { it.resolveSymbol()?.psi == function }
+            .any { with(session) { it.resolveSymbol() }?.psi == function }
 
     fun KtClassOrObject.isInSkyHanniPackage(): Boolean =
         getClassId()?.packageFqName?.startsWith(SkyHanniFqNames.ROOT_PACKAGE) == true

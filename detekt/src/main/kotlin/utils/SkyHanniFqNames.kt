@@ -16,6 +16,7 @@ object SkyHanniFqNames {
     val PRIMARY_FUNCTION: ClassId = classId("at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction")
     val SKYHANNI_MODULE: ClassId = classId("at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule")
     val SKYHANNI_EVENT: ClassId = classId("at.hannibal2.skyhanni.api.event.SkyHanniEvent")
+    val CONFIG_EDITOR_KEY_MAPPING: ClassId = classId("at.hannibal2.skyhanni.config.ConfigEditorKeyMapping")
 
     private fun classId(fqName: String): ClassId = ClassId.topLevel(FqName(fqName))
 }

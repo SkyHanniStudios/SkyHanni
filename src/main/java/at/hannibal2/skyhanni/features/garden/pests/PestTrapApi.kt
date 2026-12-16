@@ -43,7 +43,7 @@ object PestTrapApi {
         private set
     var noBaitTraps: Set<Int>? = null
         private set
-    var maximumPlaceableTraps = 3
+    var maxTraps = 3
         private set
 
     private var timeEnteredGarden: SimpleTimeMark? = null
@@ -86,7 +86,7 @@ object PestTrapApi {
         }
 
         PestTrapDataEvent(
-            trapsPlaced = trapsPlaced ?: maximumPlaceableTraps,
+            trapsPlaced = trapsPlaced ?: maxTraps,
             fullTraps = fullTraps.orEmpty(),
             noBaitTraps = noBaitTraps.orEmpty(),
         ).post()
@@ -109,7 +109,7 @@ object PestTrapApi {
 
     private fun Component.getTrapsPlacedOrNull(): Int? = tabListPestTrapsPattern.matchMatcher(this) {
         widgetEnabledAndVisible[TabWidget.PEST_TRAPS] = true
-        maximumPlaceableTraps = groupOrNull("max")?.toIntOrNull() ?: maximumPlaceableTraps
+        maxTraps = groupOrNull("max")?.toIntOrNull() ?: maxTraps
         lastHashes[TabWidget.PEST_TRAPS] = TabWidget.PEST_TRAPS.getNewHashOrNull(this@getTrapsPlacedOrNull)
             ?: return@matchMatcher trapsPlaced
         return groupOrNull("count")?.toIntOrNull()

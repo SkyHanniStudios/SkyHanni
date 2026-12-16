@@ -26,16 +26,6 @@ enum class KuudraTier(val displayName: String) {
     var displayItem: NeuInternalName = "KUUDRA_${name}_TIER_KEY".toInternalName()
         private set
 
-    private fun setTierNumber(tierNumber: Int) {
-        this.tierNumber = tierNumber
-    }
-    private fun setLocation(location: LorenzVec?) {
-        this.location = location
-    }
-    private fun setDisplayItem(displayItem: NeuInternalName) {
-        this.displayItem = displayItem
-    }
-
     fun getTieredDisplayName() = "Tier $tierNumber ($displayName)"
 
     @SkyHanniModule
@@ -70,9 +60,9 @@ enum class KuudraTier(val displayName: String) {
             tier: Int,
         ) {
             val target = entries.firstOrNull { it.displayName == displayName } ?: return
-            target.setLocation(location)
-            target.setDisplayItem(displayItem)
-            target.setTierNumber(tier)
+            target.location = location
+            target.displayItem = displayItem
+            target.tierNumber = tier
         }
     }
 }

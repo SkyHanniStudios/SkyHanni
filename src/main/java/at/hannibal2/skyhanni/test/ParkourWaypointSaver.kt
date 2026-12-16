@@ -37,18 +37,11 @@ object ParkourWaypointSaver {
         if (GraphEditor.isEnabled()) return
         if (timeLastSaved.passedSince() < 250.milliseconds) return
 
-        when (event.keyCode) {
+        when (event.key) {
             config.deleteKey -> {
-                if (locations.isEmpty()) {
-                    loadClipboard()
-                } else {
-                    if (PlayerUtils.isSneaking()) {
-                        locations.clear()
-                    } else {
-                        locations.removeAt(locations.lastIndex)
-                    }
-//                     update()
-                }
+                if (locations.isEmpty()) loadClipboard()
+                else if (PlayerUtils.isSneaking()) locations.clear()
+                else locations.removeLast()
             }
 
             config.saveKey -> {
@@ -57,6 +50,7 @@ object ParkourWaypointSaver {
                 locations.add(newLocation)
                 update()
             }
+            else -> return
         }
     }
 
@@ -70,12 +64,11 @@ object ParkourWaypointSaver {
         SkyHanniMod.launchCoroutine("parkour waypoint load clipboard") {
             val clipboard = OSUtils.readFromClipboard() ?: return@launchCoroutine
             try {
-                val loaded = clipboard.split("\n").map { line ->
+                locations.clear()
+                clipboard.split("\n").map { line ->
                     val raw = line.replace("\"", "").replace(",", "")
                     raw.split(":").map { it.toDouble() }.toLorenzVec()
-                }
-                locations.clear()
-                locations.addAll(loaded)
+                }.let(locations::addAll)
             } catch (e: NumberFormatException) {
                 ErrorManager.logErrorWithData(
                     e,
@@ -98,10 +91,10 @@ object ParkourWaypointSaver {
     private fun MutableList<LorenzVec>.copyLocations() {
         val resultList = mutableListOf<String>()
         timeLastSaved = SimpleTimeMark.now()
-        for (location in this) {
-            val x = location.x.toString().replace(",", ".")
-            val y = location.y.toString().replace(",", ".")
-            val z = location.z.toString().replace(",", ".")
+        for ((x, y, z) in this) {
+            val x = x.toString().replace(",", ".")
+            val y = y.toString().replace(",", ".")
+            val z = z.toString().replace(",", ".")
             resultList.add("\"$x:$y:$z\"")
         }
         OSUtils.copyToClipboard(resultList.joinToString((",\n")))

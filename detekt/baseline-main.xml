@@ -18,7 +18,6 @@
     <ID>CyclomaticComplexMethod:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$private fun getStackTip: String?</ID>
     <ID>CyclomaticComplexMethod:OrderedTextUtils.kt:OrderedTextUtils$fun requiredStyleChangeString: String</ID>
     <ID>CyclomaticComplexMethod:PacketTest.kt:PacketTest$private fun Packet&lt;*&gt;.print</ID>
-    <ID>CyclomaticComplexMethod:VampireSlayerFeatures.kt:VampireSlayerFeatures$private fun RemotePlayer.process</ID>
     <ID>ImplicitDefaultLocale:BloodTimer.kt:BloodTimer$"%.2f".format(it)</ID>
     <ID>ImplicitDefaultLocale:CakeTracker.kt:CakeTracker$"%.2f".format(data.ownedCakes.size * 100.0 / currentYear)</ID>
     <ID>ImplicitDefaultLocale:DanceRoomHelper.kt:DanceRoomHelper$"%s%01d:%03d".format( config.danceRoomFormatting.color.countdown.formatColor(), totalMilliseconds / 1000, totalMilliseconds % 1000, )</ID>
@@ -61,10 +60,10 @@
     <ID>MaxLineLength:ColoredBlockCompat.kt:ColoredBlockCompat.Companion$block.glassBlock == this.block || block.glassPaneBlock == this.block || block.woolBlock == this.block || block.clayBlock == this.block</ID>
     <ID>MaxLineLength:EssenceShopHelper.kt:EssenceShopHelper$if</ID>
     <ID>MaxLineLength:EstimatedItemValueCalculator.kt:EstimatedItemValueCalculator$"Wrong item rarity detected in estimated item value for item ${stack.hoverName.formattedTextCompatLeadingWhiteLessResets()}"</ID>
+    <ID>MaxLineLength:GeneratedEventPrimaryFunctionNames.kt:GeneratedEventPrimaryFunctionNames$"onEntityTransparencyFeatureActive" to at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent::class.java</ID>
     <ID>MaxLineLength:InfernoMinionFeatures.kt:InfernoMinionFeatures$val containsFuel = NeuInternalName.fromItemNameOrNull(event.itemStack.hoverName.formattedTextCompatLeadingWhiteLessResets()) in fuelItemIds</ID>
     <ID>MaxLineLength:InvisibugHighlighter.kt:InvisibugHighlighter$val nearestArmorStand = EntityUtils.getEntitiesInBoundingBox&lt;ArmorStand&gt;(aabb).minByOrNull { it.distanceTo(event.location) } ?: return</ID>
     <ID>MaxLineLength:IslandExceptions.kt:IslandExceptions$(armorStand.name.formattedTextCompatLessResets() == "§e﴾ §5♃ §c§lThe Watcher§r§r §e﴿" || armorStand.name.formattedTextCompatLessResets() == "§3§lWatchful Eye§r")</ID>
-    <ID>MaxLineLength:MiscConfig.kt:MiscConfig$@SearchTag("Fixes Hypixel not setting colored particles properly such as Slayer Specific Spawn Particles or Motes Fix Colored Particles")</ID>
     <ID>MaxLineLength:SackApi.kt:SackApi$if (quality == GemstoneQuality.FINE || gemstoneStackFilter != null) gemstoneItem[value.hoverName.formattedTextCompatLeadingWhiteLessResets()] = gem</ID>
     <ID>MaxLineLength:SkyBlockItemModifierUtils.kt:SkyBlockItemModifierUtils$ChatUtils.debug("Gemstone quality is null for item name().formattedTextCompatLeadingWhiteLessResets()§7: ('$key' = '$value')")</ID>
     <ID>MaxLineLength:SkyBlockItemModifierUtils.kt:SkyBlockItemModifierUtils$ChatUtils.debug("Gemstone type is null for item name().formattedTextCompatLeadingWhiteLessResets()§7: ('$newKey' with '$key' = '$value')")</ID>
@@ -236,7 +235,6 @@
     <ID>PrivateEventListener:CarnivalGoal.kt:CarnivalGoal.Companion$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:CarnivalGoal.kt:CarnivalGoal.Companion$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:CarnivalQuickStart.kt:CarnivalQuickStart$@HandleEvent fun onChat</ID>
-    <ID>PrivateEventListener:CarnivalQuickStart.kt:CarnivalQuickStart$@HandleEvent fun onEntityClick</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:CarnivalReminder.kt:CarnivalReminder$@HandleEvent fun onSecondPassed</ID>
@@ -245,7 +243,6 @@
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onSystemMessage</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:CenturyPartyInvitation.kt:CenturyPartyInvitation$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:ChangelogViewer.kt:ChangelogViewer$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:ChargeBottleNotification.kt:ChargeBottleNotification$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:ChatClickActionManager.kt:ChatClickActionManager$@HandleEvent fun onCommandRegistration</ID>
@@ -294,8 +291,6 @@
     <ID>PrivateEventListener:CoralFishHelper.kt:CoralFishHelper$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:CoralFishHelper.kt:CoralFishHelper$@HandleEvent(onlyOnIsland = IslandType.GALATEA) fun onChestGuiRender</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onEntityClick</ID>
-    <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onPlayerMove</ID>
     <ID>PrivateEventListener:CorpseFinder.kt:CorpseFinder$@HandleEvent(onlyOnIsland = IslandType.MINESHAFT) fun onWidgetUpdate</ID>
     <ID>PrivateEventListener:CorpseLoot.kt:CorpseLoot$@HandleEvent(onlyOnSkyblock = true) fun onIslandChange</ID>
@@ -582,9 +577,6 @@
     <ID>PrivateEventListener:GardenCropSpeed.kt:GardenCropSpeed$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:GardenCropTimeCommand.kt:GardenCropTimeCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:GardenCropsInCommand.kt:GardenCropsInCommand$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onConfigLoad</ID>
-    <ID>PrivateEventListener:GardenCustomKeybinds.kt:GardenCustomKeybinds$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:GardenInventoryNumbers.kt:GardenInventoryNumbers$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:GardenInventoryNumbers.kt:GardenInventoryNumbers$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onRenderItemTip</ID>
     <ID>PrivateEventListener:GardenInventoryTooltipOverflow.kt:GardenInventoryTooltipOverflow$@HandleEvent fun onToolTip</ID>
@@ -635,7 +627,6 @@
     <ID>PrivateEventListener:GeyserFishing.kt:GeyserFishing$@HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true) fun onParticle</ID>
     <ID>PrivateEventListener:GiftApi.kt:GiftApi$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:GiftApi.kt:GiftApi$@HandleEvent(onlyOnSkyblock = true) fun onItemInHandChange</ID>
-    <ID>PrivateEventListener:GiftCleanDisplay.kt:GiftCleanDisplay$@HandleEvent(onlyOnSkyblock = true) fun onNameTagRender</ID>
     <ID>PrivateEventListener:GiftProfitTracker.kt:GiftProfitTracker$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:GiftProfitTracker.kt:GiftProfitTracker$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:GlacitePowderFeatures.kt:GlacitePowderFeatures$@HandleEvent fun onRenderItemTip</ID>
@@ -673,7 +664,6 @@
     <ID>PrivateEventListener:HellionShieldHelper.kt:HellionShieldHelper$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:HellionShieldHelper.kt:HellionShieldHelper$@HandleEvent(onlyOnSkyblock = true) fun onRenderWorld</ID>
     <ID>PrivateEventListener:HelpCommand.kt:HelpCommand$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyActive</ID>
     <ID>PrivateEventListener:HideIrrelevantMobsInSlayerArea.kt:HideIrrelevantMobsInSlayerArea$@HandleEvent fun onEntityTransparencyTick</ID>
     <ID>PrivateEventListener:HideNotClickableConfig.kt:HideNotClickableConfig.Companion$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:HideSlayerSpawnParticles.kt:HideSlayerSpawnParticles$@HandleEvent(onlyOnSkyblock = true) fun onEntityHealthUpdate</ID>
@@ -742,7 +732,6 @@
     <ID>PrivateEventListener:HypixelItemApi.kt:HypixelItemApi.Companion$@HandleEvent fun onNeuRepoReload</ID>
     <ID>PrivateEventListener:InGameDateDisplay.kt:InGameDateDisplay$@HandleEvent(onlyOnSkyblock = true) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:InGameDateDisplay.kt:InGameDateDisplay$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed: Unit</ID>
-    <ID>PrivateEventListener:InWaterDisplay.kt:InWaterDisplay$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:InfernoMinionFeatures.kt:InfernoMinionFeatures$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:InfernoMinionFeatures.kt:InfernoMinionFeatures$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:InfernoMinionFeatures.kt:InfernoMinionFeatures$@HandleEvent fun onRepoReload</ID>
@@ -789,7 +778,6 @@
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onProfileJoin</ID>
     <ID>PrivateEventListener:JyrreTimer.kt:JyrreTimer$@HandleEvent fun onSecondPassed</ID>
-    <ID>PrivateEventListener:KeyboardManager.kt:KeyboardManager$@HandleEvent fun onGuiOpen</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:KingTalismanHelper.kt:KingTalismanHelper$@HandleEvent fun onGuiRenderOverlay</ID>
@@ -874,7 +862,6 @@
     <ID>PrivateEventListener:MinionXP.kt:MinionXP$@HandleEvent(onlyOnSkyblock = true) fun onToolTip</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onActionBarUpdate</ID>
-    <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onEndermanTeleport</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onParticle</ID>
     <ID>PrivateEventListener:MiscFeatures.kt:MiscFeatures$@HandleEvent(onlyOnSkyblock = true) fun onRenderBlockOverlay</ID>
     <ID>PrivateEventListener:MobDebug.kt:MobDebug$@HandleEvent fun onMobEvent</ID>
@@ -957,7 +944,6 @@
     <ID>PrivateEventListener:PetCandyUsedDisplay.kt:PetCandyUsedDisplay$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:PetCandyUsedDisplay.kt:PetCandyUsedDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderItemOverlayPost</ID>
     <ID>PrivateEventListener:PetItemDisplay.kt:PetItemDisplay$@HandleEvent(onlyOnSkyblock = true) fun onRenderItemOverlayPost</ID>
-    <ID>PrivateEventListener:PetNametag.kt:PetNametag$@HandleEvent fun onNameTagRender</ID>
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST) fun onSlotClick</ID>
@@ -973,9 +959,6 @@
     <ID>PrivateEventListener:PhantomleafSolver.kt:PhantomleafSolver$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onPlaySound</ID>
     <ID>PrivateEventListener:PhantomleafSolver.kt:PhantomleafSolver$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onRenderWorld</ID>
     <ID>PrivateEventListener:PigFeatures.kt:PigFeatures$@HandleEvent fun onRenderWorld</ID>
-    <ID>PrivateEventListener:PigFeaturesApi.kt:PigFeaturesApi$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:PigFeaturesApi.kt:PigFeaturesApi$@HandleEvent(onlyOnIsland = IslandType.HUB) fun onChat</ID>
-    <ID>PrivateEventListener:PigFeaturesApi.kt:PigFeaturesApi$@HandleEvent(onlyOnIsland = IslandType.HUB) fun onEntityClick</ID>
     <ID>PrivateEventListener:PlatformUtils.kt:PlatformUtils$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:PlatformUtils.kt:PlatformUtils$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:PlayerChatFilter.kt:PlayerChatFilter$@HandleEvent fun onRepoReload</ID>
@@ -1083,14 +1066,12 @@
     <ID>PrivateEventListener:RiftAgaricusCap.kt:RiftAgaricusCap$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:RiftAgaricusCap.kt:RiftAgaricusCap$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:RiftAgaricusCap.kt:RiftAgaricusCap$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onAreaChange</ID>
-    <ID>PrivateEventListener:RiftLarva.kt:RiftLarva$@HandleEvent fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:RiftLarva.kt:RiftLarva$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:RiftLarva.kt:RiftLarva$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onChat</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onRenderWorld</ID>
     <ID>PrivateEventListener:RiftMotesOrb.kt:RiftMotesOrb$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT, receiveCancelled = true) fun onParticle</ID>
-    <ID>PrivateEventListener:RiftOdonata.kt:RiftOdonata$@HandleEvent fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:RiftOdonata.kt:RiftOdonata$@HandleEvent fun onSecondPassed</ID>
     <ID>PrivateEventListener:RiftOdonata.kt:RiftOdonata$@OptIn(AllEntitiesGetter::class) @HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onActionBarValueUpdate</ID>
@@ -1098,7 +1079,6 @@
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:RiftTimer.kt:RiftTimer$@HandleEvent(onlyOnIsland = IslandType.THE_RIFT) fun onEntityHealthDisplay</ID>
     <ID>PrivateEventListener:RngMeterInventory.kt:RngMeterInventory$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:RngMeterInventory.kt:RngMeterInventory$@HandleEvent fun onRenderItemTip</ID>
     <ID>PrivateEventListener:RngMeterInventory.kt:RngMeterInventory$@HandleEvent(priority = HandleEvent.LOW, onlyOnSkyblock = true) fun onBackgroundDrawn</ID>
@@ -1108,10 +1088,6 @@
     <ID>PrivateEventListener:ScreenData.kt:ScreenData$@HandleEvent fun onTick</ID>
     <ID>PrivateEventListener:SeaCreatureCocoonWarning.kt:SeaCreatureCocoonWarning$@HandleEvent fun onHypixelCocoonMessage</ID>
     <ID>PrivateEventListener:SeaCreatureKillTime.kt:SeaCreatureKillTime$@HandleEvent fun onSeaCreatureDeath</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent fun onSeaCreatureRemove</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent fun onSeaCreatureSpawn</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent(onlyOnSkyblock = true) fun onRenderWorld</ID>
-    <ID>PrivateEventListener:SeaCreatureLootshareSphere.kt:SeaCreatureLootshareSphere$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
     <ID>PrivateEventListener:SeaCreatureTracker.kt:SeaCreatureTracker$@HandleEvent fun onBobberCast</ID>
     <ID>PrivateEventListener:SeaCreatureTracker.kt:SeaCreatureTracker$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SeaCreatureTracker.kt:SeaCreatureTracker$@HandleEvent fun onConfigLoad</ID>
@@ -1132,10 +1108,6 @@
     <ID>PrivateEventListener:SharkFishCounter.kt:SharkFishCounter$@HandleEvent fun onSeaCreatureFish</ID>
     <ID>PrivateEventListener:SharkFishCounter.kt:SharkFishCounter$@HandleEvent(onlyOnSkyblock = true) fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:SharkFishCounter.kt:SharkFishCounter$@HandleEvent(onlyOnSkyblock = true) fun onTick</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onShinyOrbCharged</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onShinyOrbLooted</ID>
-    <ID>PrivateEventListener:ShinyOrbTracker.kt:ShinyOrbTracker$@HandleEvent fun onShinyOrbUsed</ID>
     <ID>PrivateEventListener:ShortenWarpCommand.kt:ShortenWarpCommand$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:ShortenWarpCommand.kt:ShortenWarpCommand$@HandleEvent(onlyOnSkyblock = true) fun onMessageSendToServer</ID>
     <ID>PrivateEventListener:ShortenWarpCommand.kt:ShortenWarpCommand$@HandleEvent(onlyOnSkyblock = true) fun onTabComplete</ID>
@@ -1172,7 +1144,6 @@
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:SkyHanniBlockHighlighter.kt:SkyHanniBlockHighlighter.Companion$@HandleEvent(priority = HandleEvent.HIGHEST) fun onTick</ID>
-    <ID>PrivateEventListener:SkyHanniConfigSearchResetCommand.kt:SkyHanniConfigSearchResetCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:SkyHanniRepoManager.kt:SkyHanniRepoManager$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:SkyHanniTracker.kt:SkyHanniTracker.Companion$@HandleEvent fun onTick</ID>
@@ -1268,7 +1239,6 @@
     <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onChar</ID>
     <ID>PrivateEventListener:TextInput.kt:TextInput.Companion$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onEntityEquipmentChange</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:ThunderSparksHighlight.kt:ThunderSparksHighlight$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:TiaRelayHelper.kt:TiaRelayHelper$@HandleEvent fun onConfigFix</ID>
@@ -1337,8 +1307,6 @@
     <ID>PrivateEventListener:UniqueGiftCounter.kt:UniqueGiftCounter$@HandleEvent fun onGuiRenderOverlay</ID>
     <ID>PrivateEventListener:UniqueGiftCounter.kt:UniqueGiftCounter$@HandleEvent fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:UniqueGiftCounter.kt:UniqueGiftCounter$@HandleEvent fun onIslandChange</ID>
-    <ID>PrivateEventListener:UpdateKeybinds.kt:UpdateKeybinds$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:UpdateKeybinds.kt:UpdateKeybinds$@HandleEvent(priority = HandleEvent.HIGH) fun onTick</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onInventoryClose</ID>
     <ID>PrivateEventListener:UpgradeReminder.kt:UpgradeReminder$@HandleEvent fun onSecondPassed</ID>
@@ -1427,8 +1395,6 @@
     <ID>RepoPatternRegexTestMissing:PresentWaypoints.kt:PresentWaypoints$presentFoundPattern</ID>
     <ID>RepoPatternRegexTestMissing:QuiverApi.kt:QuiverApi$addedToQuiverPattern</ID>
     <ID>RepoPatternRegexTestMissing:QuiverApi.kt:QuiverApi$clearedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ScoreboardPattern.kt:ScoreboardPattern$clearedPattern</ID>
-    <ID>RepoPatternRegexTestMissing:ScoreboardPattern.kt:ScoreboardPattern$keysPattern</ID>
     <ID>RepoPatternRegexTestMissing:ShowMotesNpcSellPrice.kt:ShowMotesNpcSellPrice$burgerPattern</ID>
     <ID>RepoPatternRegexTestMissing:SkillExperience.kt:SkillExperience$inventoryPattern</ID>
     <ID>RepoPatternRegexTestMissing:SlayerRngMeterDisplay.kt:SlayerRngMeterDisplay$changedItemPattern</ID>

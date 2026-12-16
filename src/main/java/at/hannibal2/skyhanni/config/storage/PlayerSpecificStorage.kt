@@ -47,7 +47,7 @@ class PlayerSpecificStorage {
     val currencies: MutableMap<SkyblockCurrency, Long> = enumMapOf()
 
     @Expose
-    var bazaar: BazaarStorage = BazaarStorage()
+    val bazaar: BazaarStorage = BazaarStorage()
 
     class BazaarStorage {
         @Expose
@@ -61,7 +61,7 @@ class PlayerSpecificStorage {
     }
 
     @Expose
-    var winter: WinterStorage = WinterStorage()
+    val winter: WinterStorage = WinterStorage()
 
     class WinterStorage {
         @Expose
@@ -86,7 +86,7 @@ class PlayerSpecificStorage {
     }
 
     @Expose
-    var limbo: LimboStats = LimboStats()
+    val limbo: LimboStats = LimboStats()
 
     class LimboStats {
         @Expose

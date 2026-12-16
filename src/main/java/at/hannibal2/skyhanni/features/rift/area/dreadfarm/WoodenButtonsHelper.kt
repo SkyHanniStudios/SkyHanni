@@ -151,7 +151,7 @@ object WoodenButtonsHelper {
         if (event.message != "§eYou've hit all §r§b56 §r§ewooden buttons!") return
         RiftApi.allButtonsHit = true
         hitButtons.clear()
-        hitButtons.addAll(buttonLocations.values.flatten())
+        buttonLocations.values.flatten().let(hitButtons::addAll)
         soulLocations["Dreadfarm"]?.get("Buttons")?.let {
             IslandGraphs.pathFind(
                 it,

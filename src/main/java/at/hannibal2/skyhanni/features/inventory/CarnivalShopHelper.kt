@@ -119,7 +119,7 @@ object CarnivalShopHelper {
         val repoTokenShops = event.getConstant<NeuMiscJson>("carnivalshops").carnivalTokenShops
         repoEventShops = repoTokenShops.map { (key, value) ->
             EventShop(key.replace("_", " "), value.values.toMutableList())
-        }.toMutableList()
+        }
         checkSavedProgress()
         regenerateOverviewItemStack()
     }

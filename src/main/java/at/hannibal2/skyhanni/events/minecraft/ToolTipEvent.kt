@@ -9,4 +9,8 @@ import net.minecraft.world.inventory.Slot
  */
 @Deprecated("Use ToolTipTextEvent instead", ReplaceWith("ToolTipTextEvent"))
 @Suppress("MissingPrimaryFunction")
-class ToolTipEvent(val slot: Slot, val itemStack: SafeItemStack, val toolTip: MutableList<String>) : CancellableSkyHanniEvent()
+class ToolTipEvent(
+    val slot: Slot,
+    val itemStack: SafeItemStack,
+    val toolTip: MutableList<String>,
+) : CancellableSkyHanniEvent()

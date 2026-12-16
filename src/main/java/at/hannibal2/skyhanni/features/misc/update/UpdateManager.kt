@@ -21,7 +21,6 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
-import at.hannibal2.skyhanni.utils.api.ApiInternalUtils
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -41,7 +40,6 @@ import net.minecraft.world.item.Items
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import javax.net.ssl.HttpsURLConnection
 import kotlin.time.Duration
 
 @SkyHanniModule
@@ -51,6 +49,10 @@ object UpdateManager {
     private val repoReloadCoroutine = CoroutineSettings("update manager repo reload")
 
     private var activePromise: CompletableFuture<*>? = null
+        set(value) {
+            field?.cancel(true)
+            field = value
+        }
 
     var updateState: UpdateState = UpdateState.NONE
         private set
@@ -217,9 +219,6 @@ object UpdateManager {
     init {
         UpdateUtils.patchConnection {
             it.setRequestProperty("User-Agent", SkyHanniMod.userAgent)
-            if (it is HttpsURLConnection) {
-                ApiInternalUtils.patchHttpsRequest(it)
-            }
         }
     }
 

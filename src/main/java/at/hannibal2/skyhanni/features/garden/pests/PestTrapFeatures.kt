@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.config.features.garden.pests.PestTrapConfig
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.garden.pests.PestTrapDataEvent
 import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.fullTraps
-import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.maximumPlaceableTraps
+import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.maxTraps
 import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.noBaitTraps
 import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.trapsPlaced
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -87,17 +87,17 @@ object PestTrapFeatures {
         }
 
         WarningReason.UNPLACED_TRAPS -> {
-            val trapsLeft = maximumPlaceableTraps - (trapsPlaced ?: 0)
+            val trapsLeft = maxTraps - (trapsPlaced ?: 0)
             val unPlacedTrapFormatting = StringUtils.pluralize(trapsLeft, "Trap")
             val placedTrapFormatting = StringUtils.pluralize((trapsPlaced ?: 0), "Trap")
-            "§aUnplaced $unPlacedTrapFormatting: §c$trapsPlaced§4/§c$maximumPlaceableTraps §a$placedTrapFormatting Placed"
+            "§aUnplaced $unPlacedTrapFormatting: §c$trapsPlaced§4/§c$maxTraps §a$placedTrapFormatting Placed"
         }
     }
 
     @HandleEvent
     private fun onPestTrapDataUpdate(event: PestTrapDataEvent) {
         allActiveWarnings.clear()
-        if (event.trapsPlaced < maximumPlaceableTraps) allActiveWarnings.add(WarningReason.UNPLACED_TRAPS)
+        if (event.trapsPlaced < maxTraps) allActiveWarnings.add(WarningReason.UNPLACED_TRAPS)
         if (event.fullTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.TRAP_FULL)
         if (event.noBaitTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.NO_BAIT)
     }

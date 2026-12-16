@@ -30,9 +30,9 @@ object LegionBobbinOverlay {
 
     private val config get() = SkyHanniMod.feature.gui.legionBobbinOverlay
 
-    private var bobberDistance = 30.0
-    private var bobberLimit = 5
-    private var bobbinTimeMult = 0.2
+    private var bobbersDistance = 30.0
+    private var bobbersLimit = 5
+    private var bobbersMult = 0.2
 
     private var legionDistance = 30.0
     private var legionLimit = 20
@@ -71,9 +71,9 @@ object LegionBobbinOverlay {
         legionMult = legion?.perStackMultiplier ?: 0.07
 
         val bobbin = data["BOBBIN"]
-        bobberDistance = bobbin?.distance ?: 30.0
-        bobberLimit = bobbin?.maxAmount ?: 5
-        bobbinTimeMult = bobbin?.perStackMultiplier ?: 0.2
+        bobbersDistance = bobbin?.distance ?: 30.0
+        bobbersLimit = bobbin?.maxAmount ?: 5
+        bobbersMult = bobbin?.perStackMultiplier ?: 0.2
 
         display = null
     }
@@ -81,11 +81,11 @@ object LegionBobbinOverlay {
     @HandleEvent(onlyOnSkyblock = true)
     fun onTick() {
         if (!isEnabled()) return
-        val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(bobberDistance).size
+        val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(bobbersDistance).size
         val players = EntityUtils.getEntitiesNearby<Player>(legionDistance).count {
             !it.isLocalPlayer && it.isRealPlayer()
         }
-        nearbyBobbers = modifyValue(nearbyBobbers, bobbers.coerceAtMost(bobberLimit))
+        nearbyBobbers = modifyValue(nearbyBobbers, bobbers.coerceAtMost(bobbersLimit))
         nearbyPlayers = modifyValue(nearbyPlayers, players.coerceAtMost(legionLimit))
     }
 
@@ -105,7 +105,7 @@ object LegionBobbinOverlay {
                 ArmorData(legion, bobbin)
             }
             newLegionBuff += data.legion * legionMult
-            newBobbinBuff += data.bobbin * bobbinTimeMult
+            newBobbinBuff += data.bobbin * bobbersMult
         }
         armorLegionBuff = modifyValue(armorLegionBuff, newLegionBuff)
         armorBobbinBuff = modifyValue(armorBobbinBuff, newBobbinBuff)

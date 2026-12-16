@@ -9,10 +9,10 @@ import kotlin.reflect.KProperty
  * var x: Int by LazyVar<Int> { lateLoadCallGetInt() }
  */
 class LazyVar<T>(val initializer: () -> T) : ReadWriteProperty<Any?, T> {
-    private var value: T? = null
+    private var internalValue: T? = null
     override fun getValue(thisRef: Any?, property: KProperty<*>): T =
-        value ?: initializer().also { value = it }
+        internalValue ?: initializer().also { internalValue = it }
     override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
-        this@LazyVar.value = value
+        internalValue = value
     }
 }

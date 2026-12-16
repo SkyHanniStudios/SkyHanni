@@ -73,9 +73,10 @@ class CustomTodos(
     }
 
     fun save() {
-        val saved = todos.map { it.into() }
-        SkyHanniMod.customTodos.customTodos.clear()
-        SkyHanniMod.customTodos.customTodos.addAll(saved)
+        SkyHanniMod.customTodos.customTodos.let { storedTodos ->
+            storedTodos.clear()
+            todos.map { it.into() }.let(storedTodos::addAll)
+        }
         SkyHanniMod.configManager.saveConfig(ConfigFileType.CUSTOM_TODOS, "Save file")
     }
 

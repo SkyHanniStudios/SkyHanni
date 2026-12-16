@@ -268,23 +268,23 @@ enum class TabWidget(
         // language=RegExp
         "Pest Traps: (?<count>\\d+)\\/(?<max>\\d+)",
     ),
+    /**
+     * REGEX-TEST: Full Traps: #1, #2, #3
+     * REGEX-TEST: Full Traps: #2, #3
+     * REGEX-TEST: Full Traps: #3
+     * REGEX-TEST: Full Traps: None
+     */
     FULL_TRAPS(
-        /**
-         * REGEX-TEST: Full Traps: #1, #2, #3
-         * REGEX-TEST: Full Traps: #2, #3
-         * REGEX-TEST: Full Traps: #3
-         * REGEX-TEST: Full Traps: None
-         */
         // language=RegExp
         "Full Traps: (?:None|(?<traps>#\\d(?:, #\\d(?:, #\\d)?)?))",
     ),
+    /**
+     * REGEX-TEST: No Bait: #1, #2, #3
+     * REGEX-TEST: No Bait: #2, #3
+     * REGEX-TEST: No Bait: #3
+     * REGEX-TEST: No Bait: None
+     */
     NO_BAIT(
-        /**
-         * REGEX-TEST: No Bait: #1, #2, #3
-         * REGEX-TEST: No Bait: #2, #3
-         * REGEX-TEST: No Bait: #3
-         * REGEX-TEST: No Bait: None
-         */
         // language=RegExp
         "No Bait: (?:None|(?<traps>#\\d(?:, #\\d(?:, #\\d)?)?))"
     ),
@@ -502,14 +502,14 @@ enum class TabWidget(
 
             separatorIndexes.clear()
 
-            for ((index, line) in tabList.withIndex()) {
-                val match = entries.firstOrNull { it.pattern.matches(line) }
-                    ?: if (extraPatterns.any { it.matches(line) }) null else continue
+            tabList.forEachIndexed { index, component ->
+                val match = entries.firstOrNull { it.pattern.matches(component) }
+                    ?: if (extraPatterns.any { it.matches(component) }) null else return@forEachIndexed
                 separatorIndexes.add(index to match)
             }
             separatorIndexes.add(tabList.size to null)
 
-            separatorIndexes.zipWithNext { (firstIndex, widget), (secondIndex, _) ->
+            val _ = separatorIndexes.zipWithNext { [firstIndex, widget], [secondIndex, _] ->
                 widget?.boundary = firstIndex to secondIndex - 1
                 widget?.gotChecked = true
                 widget?.postNewEvent(tabList.subList(firstIndex, secondIndex).filter { it.string.isNotEmpty() })
@@ -540,15 +540,15 @@ enum class TabWidget(
 
             val removeIndexes = mutableListOf<Int>()
 
-            for ((index, header) in headers) {
-                when {
-                    PLAYER_LIST.pattern.matches(header) ->
-                        if (playerListFound) removeIndexes.add(index - removeIndexes.size)
-                        else playerListFound = true
+            headers.forEach { (index, header) ->
+                if (PLAYER_LIST.pattern.matches(header)) {
+                    if (playerListFound) removeIndexes.add(index - removeIndexes.size)
+                    else playerListFound = true
+                }
 
-                    INFO.pattern.matches(header) ->
-                        if (infoFound) removeIndexes.add(index - removeIndexes.size)
-                        else infoFound = true
+                if (INFO.pattern.matches(header)) {
+                    if (infoFound) removeIndexes.add(index - removeIndexes.size)
+                    else infoFound = true
                 }
             }
 

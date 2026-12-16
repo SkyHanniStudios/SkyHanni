@@ -346,7 +346,7 @@ object AttributeShardOverlay {
                 text,
                 tips = tooltip,
                 onLeftClick = {
-                    BazaarApi.searchForBazaarItem(shardItemName, bazaarAmount)
+                    BazaarApi.searchForBazaarItem(internalName, bazaarAmount)
                 },
             )
         } else {

@@ -108,8 +108,8 @@ object CFApi {
     var maxRabbits = 503
     var hitmanCosts = TreeSet<Long>()
     private var chocolateMilestones = TreeSet<Long>()
-    private var chocolateFactoryMilestones: List<MilestoneJson> = emptyList()
-    private var chocolateShopMilestones: List<MilestoneJson> = emptyList()
+    private val chocolateFactoryMilestones: MutableList<MilestoneJson> = mutableListOf()
+    private val chocolateShopMilestones: MutableList<MilestoneJson> = mutableListOf()
     private var maxPrestige = 6
     var cfShortcutIndex = 16
 
@@ -178,8 +178,10 @@ object CFApi {
         cfShortcutIndex = data.cfShortcutIndex
         chocolateMilestones = data.chocolateMilestones
         hitmanCosts = data.hitmanCosts
-        chocolateFactoryMilestones = data.chocolateFactoryMilestones
-        chocolateShopMilestones = data.chocolateShopMilestones
+        chocolateFactoryMilestones.clear()
+        data.chocolateFactoryMilestones.let(chocolateFactoryMilestones::addAll)
+        chocolateShopMilestones.clear()
+        data.chocolateShopMilestones.let(chocolateShopMilestones::addAll)
         specialRabbitTextures = data.specialRabbits
 
         CFUpgrade.updateIgnoredSlots()
