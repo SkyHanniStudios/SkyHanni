@@ -277,10 +277,6 @@ object NeuItems {
         return isVanillaItem(vanillaName)
     }
 
-    private val generatorPattern = "GENERATOR_\\d+".toPattern()
-
-    fun NeuInternalName.isGenerator(): Boolean = generatorPattern.matches(this.asString())
-
     fun NeuInternalName.removePrefix(prefix: String): NeuInternalName {
         if (prefix.isEmpty()) return this
         val string = asString()
