@@ -140,11 +140,13 @@ abstract class ArgFileClientProductionRunTask : ClientProductionRunTask() {
     }
 }
 
+@Suppress("UnstableApiUsage")
 tasks.register<ArgFileClientProductionRunTask>("prodClient") {
     description = "Interactive Minecraft client"
     notCompatibleWithConfigurationCache("Interactive client launches must start a new process every time.")
     outputs.upToDateWhen { false }
     runDir = file("run")
+    mods.setFrom(tasks.shadowJar, configurations.named("productionRuntimeMods"))
 }
 
 if (target == primaryTarget) {
