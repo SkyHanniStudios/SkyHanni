@@ -3,11 +3,12 @@ package at.hannibal2.skyhanni.config.features.chroma
 import at.hannibal2.skyhanni.utils.KSerializable
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.ChromaColour
+import me.owdding.chroma.gradient.PrideShader
 import me.owdding.chroma.gradient.util.GradientDirection
 
 @KSerializable
 data class GradientSettings(
-    @Expose val size: Float,
+    @Expose val width: Float,
     @Expose val speed: Float,
     @Expose val direction: GradientDirection,
     @Expose val colors: List<ChromaColour>,
@@ -16,7 +17,7 @@ data class GradientSettings(
     companion object {
         @Suppress("StorageNeedsExpose")
         val DEFAULT = GradientSettings(
-            size = 30f,
+            width = 30f,
             speed = 6f,
             direction = GradientDirection.UP_RIGHT,
             colors = listOf(

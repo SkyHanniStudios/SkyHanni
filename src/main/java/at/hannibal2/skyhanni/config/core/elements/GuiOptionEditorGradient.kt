@@ -22,12 +22,12 @@ import me.owdding.chroma.gradient.util.GradientDirection
 
 @Suppress("AvoidBritishSpelling")
 class GuiOptionEditorGradient(option: ProcessedOption) : GuiOptionEditorAccordion(option, -1) {
-    private val sizeSlider = createSlider(
-        minValue = SIZE_MIN,
-        maxValue = SIZE_MAX,
+    private val widthSlider = createSlider(
+        minValue = WIDTH_MIN,
+        maxValue = WIDTH_MAX,
         minStep = 1f,
-        getValue = { it.size },
-        update = { settings, value -> settings.copy(size = value) },
+        getValue = { it.width },
+        update = { settings, value -> settings.copy(width = value) },
     )
     private val speedSlider = createSlider(
         minValue = SPEED_MIN,
@@ -45,7 +45,7 @@ class GuiOptionEditorGradient(option: ProcessedOption) : GuiOptionEditorAccordio
     )
 
     private val content = ColumnComponent(
-        sliderField("Size", sizeSlider),
+        sliderField("Width", widthSlider),
         sliderField("Speed", speedSlider),
         directionField,
         SpacerComponent({ 0 }, { SECTION_GAP }),
@@ -274,8 +274,8 @@ class GuiOptionEditorGradient(option: ProcessedOption) : GuiOptionEditorAccordio
     }
 
     private companion object {
-        const val SIZE_MIN = 1f
-        const val SIZE_MAX = 100f
+        const val WIDTH_MIN = 1f
+        const val WIDTH_MAX = 100f
         const val SPEED_MIN = 0f
         const val SPEED_MAX = 20f
         const val SLIDER_WIDTH = 55

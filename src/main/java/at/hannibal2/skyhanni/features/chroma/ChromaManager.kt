@@ -68,7 +68,7 @@ object ChromaManager {
             }
             val chromaColors = GradientSettings.DEFAULT.colors
             val newGradientSettings = GradientSettings(
-                size = chromaSize,
+                width = chromaSize,
                 speed = chromaSpeed,
                 direction = chromaDirection,
                 colors = chromaColors
