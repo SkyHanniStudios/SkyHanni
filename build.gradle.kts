@@ -241,10 +241,9 @@ dependencies {
     "minecraftTestClientRuntimeLibraries"(libs.httpclient)
 
     target.renderChestVersion?.let {
-        val dep = "net.azureaaron:render-chest:$it+${target.minecraftVersion.versionName}"
-        includeImplementation(dep)
-        "productionRuntimeMods"(dep)
-        "minecraftTestClientRuntimeLibraries"(dep) {
+        includeImplementation("net.azureaaron:render-chest:$it")
+        "productionRuntimeMods"("net.azureaaron:render-chest:$it")
+        "minecraftTestClientRuntimeLibraries"("net.azureaaron:render-chest:$it") {
             isTransitive = false
         }
     }
