@@ -6,15 +6,15 @@ import at.hannibal2.skyhanni.data.repo.RepoLogger
 import at.hannibal2.skyhanni.utils.StringUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineUtils
 import com.google.gson.JsonElement
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
-import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.GZIPInputStream
 import kotlin.text.endsWith
 import kotlin.text.isEmpty
 
 private const val MAX_EMPTY_TGZ_ENTRIES = 10
+private const val TGZ_BUFFER_SIZE = 1 shl 16
 
 /**
  * In-memory repo file store. [loadFromTgz] and [loadFromDirectory] clear and refill it, [dispose] empties it after a reload.
@@ -102,20 +102,18 @@ class RepoFileSystem(private val logger: RepoLogger) {
         return false
     }
 
-    private inline fun <T> File.useTgz(block: (TarArchiveInputStream) -> T): T = inputStream().buffered().use { rawInput ->
-        GzipCompressorInputStream(rawInput).use { gzipInput ->
-            TarArchiveInputStream(gzipInput).use(block)
-        }
+    private inline fun <T> File.useTgz(block: (TarReader) -> T): T = inputStream().use { rawInput ->
+        TarReader(GZIPInputStream(rawInput, TGZ_BUFFER_SIZE).buffered(TGZ_BUFFER_SIZE)).use(block)
     }
 
     private fun File.readTgzEntry(path: String): ByteArray? = useTgz { tgzInput ->
-        generateSequence { tgzInput.nextEntry }.firstOrNull { entry ->
+        generateSequence(tgzInput::nextEntry).firstOrNull { entry ->
             !entry.isDirectory && entry.name.substringAfter('/') == path
         }?.let { tgzInput.readBytes() }
     }
 
-    private fun TarArchiveInputStream.writeToStorage(): Int {
-        val fileEntries = generateSequence { nextEntry }.filterNot { it.isDirectory }
+    private fun TarReader.writeToStorage(): Int {
+        val fileEntries = generateSequence(::nextEntry).filterNot { it.isDirectory }
         val (empty, filled) = fileEntries.mapNotNull { entry ->
             entry.name.substringAfter('/').takeIfNotEmpty()?.let { it to readBytes() }
         }.partition { (_, data) -> data.isEmpty() }
