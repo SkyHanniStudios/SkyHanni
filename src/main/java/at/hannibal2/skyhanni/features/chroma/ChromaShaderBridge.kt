@@ -18,8 +18,8 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
     //? if >= 26.3 {
     private val defaultPipelineGetter: (Font.DisplayMode?, Boolean) -> PipelineResult = { mode, grayscale ->
         when (mode) {
-            null if grayscale ->  RenderPipelines.GUI_TEXT_GRAYSCALE to null
-            null ->  RenderPipelines.GUI_TEXT to null
+            null if grayscale -> RenderPipelines.GUI_TEXT_GRAYSCALE to null
+            null -> RenderPipelines.GUI_TEXT to null
             NORMAL if grayscale -> RenderPipelines.TEXT_GRAYSCALE to RenderPipelines.OIT_TEXT_GRAYSCALE
             NORMAL -> RenderPipelines.TEXT to RenderPipelines.OIT_TEXT
             POLYGON_OFFSET if grayscale -> RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET to RenderPipelines.OIT_TEXT_GRAYSCALE_POLYGON_OFFSET
@@ -31,8 +31,8 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
     //?} else {
     /*private val defaultPipelineGetter: (Font.DisplayMode?, Boolean) -> PipelineResult = { mode, grayscale ->
         when (mode) {
-            null if grayscale ->  RenderPipelines.GUI_TEXT_GRAYSCALE
-            null ->  RenderPipelines.GUI_TEXT
+            null if grayscale -> RenderPipelines.GUI_TEXT_GRAYSCALE
+            null -> RenderPipelines.GUI_TEXT
             NORMAL if grayscale -> RenderPipelines.TEXT_GRAYSCALE
             NORMAL -> RenderPipelines.TEXT
             POLYGON_OFFSET if grayscale -> RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET
@@ -43,7 +43,8 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
     }
     *///?}
 
-    override val pipeline: (Font.DisplayMode?, Boolean) -> PipelineResult get() = shaderOrNull?.pipeline ?: defaultPipelineGetter
+    override val pipeline: (Font.DisplayMode?, Boolean) -> PipelineResult
+        get() = shaderOrNull?.pipeline ?: defaultPipelineGetter
     override val codec: MapCodec<ChromaShaderBridge> = MapCodec.unit { ChromaShaderBridge }
 
     override val useWhite: Boolean get() = shaderOrNull?.useWhite ?: false

@@ -10,8 +10,8 @@ import io.github.notenoughupdates.moulconfig.gui.GuiComponent
 import io.github.notenoughupdates.moulconfig.gui.GuiImmediateContext
 import io.github.notenoughupdates.moulconfig.gui.KeyboardEvent
 import io.github.notenoughupdates.moulconfig.gui.MouseEvent
-import io.github.notenoughupdates.moulconfig.gui.component.ColumnComponent
 import io.github.notenoughupdates.moulconfig.gui.component.ColorSelectComponent
+import io.github.notenoughupdates.moulconfig.gui.component.ColumnComponent
 import io.github.notenoughupdates.moulconfig.gui.component.PanelComponent
 import io.github.notenoughupdates.moulconfig.gui.component.SliderWithTextComponent
 import io.github.notenoughupdates.moulconfig.gui.component.SpacerComponent
@@ -240,16 +240,22 @@ class GuiOptionEditorGradient(option: ProcessedOption) : GuiOptionEditorAccordio
     }
 
     private fun openColorPicker(index: Int, color: ChromaColour, context: GuiImmediateContext) {
-        val picker = ColorSelectComponent(0, 0, color.toLegacyString(), { value ->
-            val argb = ChromaColour.specialToSimpleRGB(value)
-            val updatedColor = ChromaColour.fromStaticRGB(
-                (argb shr 16) and 0xFF,
-                (argb shr 8) and 0xFF,
-                argb and 0xFF,
-                (argb shr 24) and 0xFF,
-            )
-            updateColors { if (index in indices) set(index, updatedColor) }
-        }, ::closeOverlay)
+        val picker = ColorSelectComponent(
+            0,
+            0,
+            color.toLegacyString(),
+            { value ->
+                val argb = ChromaColour.specialToSimpleRGB(value)
+                val updatedColor = ChromaColour.fromStaticRGB(
+                    (argb shr 16) and 0xFF,
+                    (argb shr 8) and 0xFF,
+                    argb and 0xFF,
+                    (argb shr 24) and 0xFF,
+                )
+                updateColors { if (index in indices) set(index, updatedColor) }
+            },
+            ::closeOverlay,
+        )
         val x = context.absoluteMouseX.coerceIn(0, IMinecraft.INSTANCE.scaledWidth - picker.width)
         val y = context.absoluteMouseY.coerceIn(0, IMinecraft.INSTANCE.scaledHeight - picker.height)
         openOverlay(picker, x, y)

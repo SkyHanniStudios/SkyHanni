@@ -14,6 +14,7 @@ data class GradientSettings(
 ) {
 
     companion object {
+        @Suppress("StorageNeedsExpose")
         val DEFAULT = GradientSettings(
             size = 30f,
             speed = 6f,
