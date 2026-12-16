@@ -2,21 +2,22 @@ package at.hannibal2.skyhanni.features.chroma
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.config.ConfigEditorGradient
+import at.hannibal2.skyhanni.config.ConfigEditorChromaColourList
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.config.core.elements.GuiOptionEditorGradient
+import at.hannibal2.skyhanni.config.core.elements.GuiOptionEditorChromaColourList
 import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig
-import at.hannibal2.skyhanni.config.features.chroma.GradientSettings
+import at.hannibal2.skyhanni.config.features.chroma.ChromaColorSettings
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.system.LazyVar
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
-import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
 import me.owdding.chroma.gradient.GradientFill.animatedGradient
 import me.owdding.chroma.gradient.TexturedGradient
@@ -45,8 +46,8 @@ object ChromaManager {
     fun texturedGradientPipeline(): RenderPipeline = TexturedGradient.guiTexturedGradient(gradientShader)
 
     fun injectConfigProcessor(processor: MoulConfigProcessor<*>) {
-        processor.registerConfigEditor(ConfigEditorGradient::class.java) { option, _ ->
-            GuiOptionEditorGradient(option)
+        processor.registerConfigEditor(ConfigEditorChromaColourList::class.java) { option, _ ->
+            GuiOptionEditorChromaColourList(option)
         }
     }
 
@@ -66,21 +67,24 @@ object ChromaManager {
                     else -> UP_RIGHT
                 }
             }
-            val chromaColors = GradientSettings.DEFAULT.colors
-            val newGradientSettings = GradientSettings(
-                width = chromaSize,
-                speed = chromaSpeed,
-                direction = chromaDirection,
-                colors = chromaColors
-            )
-            obj.add("gradientSettings", ConfigManager.gson.toJsonTree(newGradientSettings))
+            val settings = JsonObject()
+            settings.addProperty("width", chromaSize)
+            settings.addProperty("speed", chromaSpeed)
+            settings.addProperty("direction",chromaDirection.name)
+            settings.add("colors", ConfigManager.gson.toJsonTree(ChromaColorSettings.DEFAULT_COLORS))
+            obj.add("colorSettings", settings)
             obj
         }
     }
 
     @HandleEvent
     private fun onConfigLoad() {
-        config.gradientSettings.onToggle {
+        ConditionalUtils.onToggle(
+            config.colorSettings.width,
+            config.colorSettings.speed,
+            config.colorSettings.direction,
+            config.colorSettings.colors,
+        ) {
             refreshGradientShader()
         }
     }
@@ -90,17 +94,19 @@ object ChromaManager {
     }
 
     private fun createGradientShader(): GradientShader {
-        with(config.gradientSettings.get()) {
-            val colors = colors.ifEmpty {
-                listOf(ChromaColour.fromStaticRGB(255, 255, 255, 255))
-            }.map { it.getEffectiveColourRGB() }
-            val gradient = GradientShader(colors, direction, speed)
-            return gradient
-        }
+        val settings = config.colorSettings
+        val colors = settings.colors.get().ifEmpty {
+            ChromaColorSettings.DEFAULT_COLORS
+        }.map { it.getEffectiveColourRGB() }
+        return GradientShader(colors, settings.direction.get(), settings.speed.get())
     }
 
     fun resetChromaSettings() {
-        config.gradientSettings.set(GradientSettings.DEFAULT)
+        val settings = ChromaColorSettings()
+        config.colorSettings.width.set(settings.width.get())
+        config.colorSettings.speed.set(settings.speed.get())
+        config.colorSettings.direction.set(settings.direction.get())
+        config.colorSettings.colors.set(settings.colors.get())
     }
 
     @HandleEvent
