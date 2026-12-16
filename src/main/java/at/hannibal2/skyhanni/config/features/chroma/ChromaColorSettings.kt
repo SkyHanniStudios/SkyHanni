@@ -7,7 +7,6 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
-import me.owdding.chroma.gradient.PrideShader
 import me.owdding.chroma.gradient.util.GradientDirection
 
 class ChromaColorSettings {
@@ -33,13 +32,14 @@ class ChromaColorSettings {
 
     companion object {
         @Suppress("StorageNeedsExpose")
-        val DEFAULT_COLORS = PrideShader.RAINBOW.getColors().map {
-            ChromaColour.fromStaticRGB(
-                (it shr 16) and 0xFF,
-                (it shr 8) and 0xFF,
-                it and 0xFF,
-                255
-            )
-        }.toMutableList()
+        val DEFAULT_COLORS = listOf(
+            ChromaColour.fromStaticRGB(255, 64, 64, 255),
+            ChromaColour.fromStaticRGB(255, 159, 64, 255),
+            ChromaColour.fromStaticRGB(255, 255, 64, 255),
+            ChromaColour.fromStaticRGB(64, 255, 64, 255),
+            ChromaColour.fromStaticRGB(64, 64, 255, 255),
+            ChromaColour.fromStaticRGB(89, 32, 130, 255),
+            ChromaColour.fromStaticRGB(168, 64, 255, 255),
+        )
     }
 }
