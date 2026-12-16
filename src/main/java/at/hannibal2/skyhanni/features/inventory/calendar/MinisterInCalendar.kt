@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.splitLines
 import at.hannibal2.skyhanni.utils.compat.setCustomItemName
 import net.minecraft.world.SimpleContainer
+import net.minecraft.world.item.Items
 
 @SkyHanniModule
 object MinisterInCalendar {
@@ -38,12 +39,12 @@ object MinisterInCalendar {
     )
 
     @HandleEvent
-    fun onInventoryOpen(event: InventoryOpenEvent) {
+    private fun onInventoryOpen(event: InventoryOpenEvent) {
         if (!isEnabled()) return
         if (!CalendarApi.inMainCalendar) return
         val minister = ElectionApi.currentMinister ?: return
+        val itemStack = getMinisterItemStack(minister)
 
-        val itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
         val ministerColor = ElectionApi.mayorNameToColorCode(minister.mayorName)
 
         DelayedRun.runOrNextTick {
@@ -52,14 +53,14 @@ object MinisterInCalendar {
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         if (!isEnabled()) return
         if (!CalendarApi.inMainCalendar) return
         ministerItemStack = null
     }
 
     @HandleEvent
-    fun replaceItem(event: ReplaceItemEvent) {
+    private fun replaceItem(event: ReplaceItemEvent) {
         if (!isEnabled()) return
         if (event.inventory !is SimpleContainer || event.slot != MINISTER_SLOT) return
         if (!CalendarApi.inMainCalendar) return
@@ -89,5 +90,18 @@ object MinisterInCalendar {
         return item.setLoreString(ministerLore).setCustomItemName(ministerDisplayName)
     }
 
-    fun isEnabled() = SkyHanniMod.feature.inventory.ministerInCalendar
+    private fun getMinisterItemStack(minister: ElectionCandidate): SafeItemStack {
+        var itemStack = "${minister.name}_MAYOR".toInternalName().getItemStack()
+        if (itemStack.`is`(Items.BARRIER)) {
+            /*
+             If the itemStack of the previous internalName is a Barrier then it doesn't exist in Repo/hasn't been loaded
+             if it doesn't exist in repo it means we are prior to the rename, and attempt the current (16th December 2026 00:18 GMT) ID.
+             TODO Hopefully the NEU Repo change this is pre-empting will have happened by January/February 2027 and this code can stop being this way
+             */
+            itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
+        }
+        return itemStack
+    }
+
+    private fun isEnabled() = SkyHanniMod.feature.inventory.ministerInCalendar
 }
