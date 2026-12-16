@@ -89,7 +89,7 @@ object ChromaManager {
         }
     }
 
-    private fun refreshGradientShader() {
+    fun refreshGradientShader() {
         gradientShader = createGradientShader()
     }
 

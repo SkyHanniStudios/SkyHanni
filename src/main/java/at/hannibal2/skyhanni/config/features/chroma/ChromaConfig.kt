@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.config.features.chroma
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
 import com.google.gson.annotations.Expose
-import com.google.gson.annotations.SerializedName
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
@@ -26,6 +25,10 @@ class ChromaConfig {
     @ConfigOption(name = "Chroma Colors", desc = "Settings for the chroma gradient.")
     @Accordion
     val colorSettings: ChromaColorSettings = ChromaColorSettings()
+
+    @ConfigOption(name = "Refresh Settings", desc = "Reapplies the chroma gradient settings")
+    @ConfigEditorButton(buttonText = "Refresh")
+    val refreshSettings: Runnable = Runnable { ChromaManager.refreshGradientShader() }
 
     @ConfigOption(name = "Reset to Default", desc = "Reset all chroma settings to the default.")
     @ConfigEditorButton(buttonText = "Reset")
