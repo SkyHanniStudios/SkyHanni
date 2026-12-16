@@ -15,7 +15,6 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.substringBeforeLastOrNull
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
-import org.apache.logging.log4j.LogManager
 import java.io.File
 import java.util.NavigableMap
 import java.util.TreeMap
@@ -72,8 +71,6 @@ object RepoPatternManager {
 
     private val localLoading: Boolean
         get() = config.forceLocal.get() || (!insideTest && PlatformUtils.isDevEnvironment) || SkyHanniRepoManager.isUsingBackup
-
-    private val logger = LogManager.getLogger("SkyHanni")
 
     /**
      * Crash if in a development environment.
@@ -189,7 +186,7 @@ object RepoPatternManager {
                 return
             }
         } catch (e: PatternSyntaxException) {
-            logger.error("Error while loading pattern from repo", e)
+            SkyHanniMod.logger.error("Error while loading pattern from repo", e)
         }
         it.value = Pattern.compile(it.defaultPattern)
         it.isLoadedRemotely = false
@@ -217,7 +214,7 @@ object RepoPatternManager {
         }
 
         if (patternMap.mapTo(mutableSetOf()) { it.first } != patternMap.indices.toSet()) {
-            logger.error("Incorrect index set for $arrayPattern")
+            SkyHanniMod.logger.error("Incorrect index set for $arrayPattern")
             setDefaultPatterns()
         }
 
@@ -228,7 +225,7 @@ object RepoPatternManager {
             arrayPattern.wasOverridden = patternStrings != arrayPattern.defaultPattern
             return
         } catch (e: PatternSyntaxException) {
-            logger.error("Error while loading pattern from repo", e)
+            SkyHanniMod.logger.error("Error while loading pattern from repo", e)
         }
         setDefaultPatterns()
     }
