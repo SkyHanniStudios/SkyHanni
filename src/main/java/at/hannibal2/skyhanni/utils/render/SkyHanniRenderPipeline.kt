@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import com.mojang.renderpearl.api.pipeline.BlendFunction
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
+import com.mojang.renderpearl.api.pipeline.DepthStencilState
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
@@ -35,6 +36,7 @@ enum class SkyHanniRenderPipeline(
     depthWrite: Boolean = true,
     @Suppress("unused")
     val irisProgram: IrisProgram = BASIC,
+    private val opaque: Boolean = false,
 ) {
     LINES(
         snippet = RenderPipelines.LINES_SNIPPET,
@@ -106,6 +108,25 @@ enum class SkyHanniRenderPipeline(
         //? if >= 26.3
         oitSnippet = RenderPipelines.OIT_DEBUG_FILLED_SNIPPET,
         depthWrite = false,
+    ),
+    FILLED_OPAQUE(
+        snippet = RenderPipelines.DEBUG_FILLED_SNIPPET,
+        vDrawMode = PrimitiveTopology.TRIANGLE_STRIP,
+        opaque = true,
+    ),
+    TRIANGLES_OPAQUE(
+        snippet = RenderPipelines.DEBUG_FILLED_SNIPPET,
+        vDrawMode = PrimitiveTopology.TRIANGLES,
+        opaque = true,
+    ),
+    TRIANGLE_FAN_OPAQUE(
+        snippet = RenderPipelines.DEBUG_FILLED_SNIPPET,
+        vDrawMode = PrimitiveTopology.TRIANGLE_FAN,
+        opaque = true,
+    ),
+    QUADS_OPAQUE(
+        snippet = RenderPipelines.DEBUG_FILLED_SNIPPET,
+        opaque = true,
     ),
     ROUNDED_RECT_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
@@ -192,6 +213,10 @@ enum class SkyHanniRenderPipeline(
 
         if (!depthWrite) {
             withDepthStencilState(Optional.empty())
+        }
+        if (opaque) {
+            withColorTargetState(ColorTargetState.DEFAULT)
+            withDepthStencilState(DepthStencilState.DEFAULT)
         }
     }
 

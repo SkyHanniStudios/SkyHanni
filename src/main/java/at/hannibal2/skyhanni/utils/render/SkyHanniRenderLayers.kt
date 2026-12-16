@@ -22,6 +22,14 @@ object SkyHanniRenderLayers {
 
     private val QUADS_XRAY = SkyHanniRenderPipeline.QUADS_XRAY.createRenderType()
 
+    private val FILLED_OPAQUE = SkyHanniRenderPipeline.FILLED_OPAQUE.createRenderType()
+
+    private val TRIANGLES_OPAQUE = SkyHanniRenderPipeline.TRIANGLES_OPAQUE.createRenderType()
+
+    private val TRIANGLE_FAN_OPAQUE = SkyHanniRenderPipeline.TRIANGLE_FAN_OPAQUE.createRenderType()
+
+    private val QUADS_OPAQUE = SkyHanniRenderPipeline.QUADS_OPAQUE.createRenderType()
+
     private val LINES = SkyHanniRenderPipeline.LINES.createRenderType {
         setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
     }
@@ -45,20 +53,28 @@ object SkyHanniRenderLayers {
         )
     }
 
-    fun getFilled(throughWalls: Boolean): RenderType {
-        return if (throughWalls) FILLED_XRAY else FILLED
+    fun getFilled(throughWalls: Boolean, opaque: Boolean = false): RenderType = when {
+        throughWalls -> FILLED_XRAY
+        opaque -> FILLED_OPAQUE
+        else -> FILLED
     }
 
-    fun getTriangles(throughWalls: Boolean): RenderType {
-        return if (throughWalls) TRIANGLES_XRAY else TRIANGLES
+    fun getTriangles(throughWalls: Boolean, opaque: Boolean = false): RenderType = when {
+        throughWalls -> TRIANGLES_XRAY
+        opaque -> TRIANGLES_OPAQUE
+        else -> TRIANGLES
     }
 
-    fun getTriangleFan(throughWalls: Boolean): RenderType {
-        return if (throughWalls) TRIANGLE_FAN_XRAY else TRIANGLE_FAN
+    fun getTriangleFan(throughWalls: Boolean, opaque: Boolean = false): RenderType = when {
+        throughWalls -> TRIANGLE_FAN_XRAY
+        opaque -> TRIANGLE_FAN_OPAQUE
+        else -> TRIANGLE_FAN
     }
 
-    fun getQuads(throughWalls: Boolean): RenderType {
-        return if (throughWalls) QUADS_XRAY else QUADS
+    fun getQuads(throughWalls: Boolean, opaque: Boolean = false): RenderType = when {
+        throughWalls -> QUADS_XRAY
+        opaque -> QUADS_OPAQUE
+        else -> QUADS
     }
 
     fun getLines(throughWalls: Boolean): RenderType {
