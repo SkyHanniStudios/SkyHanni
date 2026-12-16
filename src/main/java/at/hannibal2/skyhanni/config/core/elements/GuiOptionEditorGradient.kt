@@ -4,24 +4,23 @@ import at.hannibal2.skyhanni.config.ConfigEditorGradient
 import at.hannibal2.skyhanni.config.features.chroma.GradientSettings
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
-import io.github.notenoughupdates.moulconfig.GuiTextures
 import io.github.notenoughupdates.moulconfig.common.IMinecraft
 import io.github.notenoughupdates.moulconfig.common.text.StructuredText
 import io.github.notenoughupdates.moulconfig.gui.GuiComponent
 import io.github.notenoughupdates.moulconfig.gui.GuiImmediateContext
 import io.github.notenoughupdates.moulconfig.gui.KeyboardEvent
 import io.github.notenoughupdates.moulconfig.gui.MouseEvent
+import io.github.notenoughupdates.moulconfig.gui.component.ColumnComponent
 import io.github.notenoughupdates.moulconfig.gui.component.ColorSelectComponent
 import io.github.notenoughupdates.moulconfig.gui.component.SliderWithTextComponent
-import io.github.notenoughupdates.moulconfig.gui.editors.ComponentEditor
+import io.github.notenoughupdates.moulconfig.gui.component.SpacerComponent
+import io.github.notenoughupdates.moulconfig.gui.editors.GuiOptionEditorAccordion
 import io.github.notenoughupdates.moulconfig.observer.GetSetter
 import io.github.notenoughupdates.moulconfig.processor.ProcessedOption
 import me.owdding.chroma.gradient.util.GradientDirection
 
 @Suppress("AvoidBritishSpelling")
-class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option) {
-    private val directions = GradientDirection.entries
-
+class GuiOptionEditorGradient(option: ProcessedOption) : GuiOptionEditorAccordion(option, -1) {
     private val sizeSlider = createSlider(
         minValue = SIZE_MIN,
         maxValue = SIZE_MAX,
@@ -37,202 +36,39 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
         update = { settings, value -> settings.copy(speed = value) },
     )
 
-    private val directionDropdown = object : GuiComponent() {
-        override fun getWidth() = DIRECTION_WIDTH
-        override fun getHeight() = directions.size * DIRECTION_OPTION_HEIGHT
+    private val directionField = DirectionField()
+    private val colorList = GuiOptionEditorChromaColourListComponent(
+        currentColors = ::currentColors,
+        updateColors = ::updateColors,
+        openColorPicker = ::openColorPicker,
+    )
 
-        override fun render(context: GuiImmediateContext) {
-            context.renderContext.drawDarkRect(0, 0, width, height, false)
-            directions.forEachIndexed { index, direction ->
-                context.renderContext.drawStringScaledMaxWidth(
-                    StructuredText.of(direction.name),
-                    IMinecraft.INSTANCE.defaultFontRenderer,
-                    4,
-                    index * DIRECTION_OPTION_HEIGHT + 3,
-                    false,
-                    width - 8,
-                    if (direction == currentSettings().direction) 0xFFFFFFFF.toInt() else 0xFFA0A0A0.toInt(),
-                )
-            }
-        }
-
-        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
-            val click = mouseEvent as? MouseEvent.Click ?: return false
-            if (!click.mouseState) return false
-            if (click.mouseButton == InputConstants.MOUSE_BUTTON_LEFT && context.isHovered) {
-                val index = context.mouseY / DIRECTION_OPTION_HEIGHT
-                if (index in directions.indices) {
-                    updateSettings { copy(direction = directions[index]) }
-                }
-            }
-            closeOverlay()
-            return true
-        }
-    }
-
-    private val settingsComponent = object : GuiComponent() {
+    private val content = ColumnComponent(
+        sliderField("Size", sizeSlider),
+        sliderField("Speed", speedSlider),
+        directionField,
+        SpacerComponent({ 0 }, { SECTION_GAP }),
+        colorList,
+    )
+    private val accordionBody = object : GuiComponent() {
         override fun getWidth() = 0
-        override fun getHeight() = SETTINGS_HEIGHT
+        override fun getHeight() = if (getToggled()) content.height else 0
 
         override fun render(context: GuiImmediateContext) {
-            val renderContext = context.renderContext
-            renderContext.drawString(
-                IMinecraft.INSTANCE.defaultFontRenderer,
-                StructuredText.of("Size"),
-                2,
-                SIZE_ROW_Y + 4,
-                0xFFFFFFFF.toInt(),
-                false,
-            )
-            renderSlider(sizeSlider, context, SIZE_ROW_Y)
-
-            renderContext.drawString(
-                IMinecraft.INSTANCE.defaultFontRenderer,
-                StructuredText.of("Speed"),
-                2,
-                SPEED_ROW_Y + 4,
-                0xFFFFFFFF.toInt(),
-                false,
-            )
-            renderSlider(speedSlider, context, SPEED_ROW_Y)
-
-            renderContext.drawString(
-                IMinecraft.INSTANCE.defaultFontRenderer,
-                StructuredText.of("Direction"),
-                2,
-                DIRECTION_ROW_Y + 4,
-                0xFFFFFFFF.toInt(),
-                false,
-            )
-            renderContext.drawDarkRect(
-                DIRECTION_X,
-                DIRECTION_ROW_Y + 1,
-                DIRECTION_X + DIRECTION_WIDTH,
-                DIRECTION_ROW_Y + DIRECTION_ROW_HEIGHT,
-                false,
-            )
-            renderContext.drawStringScaledMaxWidth(
-                StructuredText.of(currentSettings().direction.name),
-                IMinecraft.INSTANCE.defaultFontRenderer,
-                DIRECTION_X + 4,
-                DIRECTION_ROW_Y + 4,
-                false,
-                DIRECTION_WIDTH - 8,
-                0xFFFFFFFF.toInt(),
-            )
+            if (getToggled()) content.render(context)
         }
 
-        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
-            if (sizeSlider.mouseEvent(mouseEvent, context.translated(SLIDER_X, SIZE_ROW_Y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))) {
-                return true
-            }
-            if (speedSlider.mouseEvent(mouseEvent, context.translated(SLIDER_X, SPEED_ROW_Y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))) {
-                return true
-            }
+        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean =
+            getToggled() && content.mouseEvent(mouseEvent, context)
 
-            val click = mouseEvent as? MouseEvent.Click ?: return false
-            if (!click.mouseState || click.mouseButton != InputConstants.MOUSE_BUTTON_LEFT) return false
-            if (context.mouseY !in DIRECTION_ROW_Y until DIRECTION_ROW_Y + DIRECTION_ROW_HEIGHT ||
-                context.mouseX !in DIRECTION_X until DIRECTION_X + DIRECTION_WIDTH
-            ) {
-                return false
-            }
-
-            val x = (context.renderOffsetX + DIRECTION_X).coerceAtMost(
-                IMinecraft.INSTANCE.scaledWidth - directionDropdown.width,
-            )
-            val y = (context.renderOffsetY + DIRECTION_ROW_Y).coerceAtMost(
-                IMinecraft.INSTANCE.scaledHeight - directionDropdown.height,
-            )
-            openOverlay(directionDropdown, x, y)
-            return true
-        }
-
-        override fun keyboardEvent(event: KeyboardEvent, context: GuiImmediateContext): Boolean {
-            return sizeSlider.keyboardEvent(event, context.translated(SLIDER_X, SIZE_ROW_Y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT)) ||
-                speedSlider.keyboardEvent(event, context.translated(SLIDER_X, SPEED_ROW_Y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))
-        }
+        override fun keyboardEvent(event: KeyboardEvent, context: GuiImmediateContext): Boolean =
+            getToggled() && content.keyboardEvent(event, context)
     }
 
-    private val colorListComponent = object : GuiComponent() {
-        override fun getWidth() = 0
-
-        override fun getHeight() = currentColors().size * ROW_HEIGHT + ADD_BUTTON_HEIGHT
-
-        override fun render(context: GuiImmediateContext) {
-            val colors = currentColors()
-            colors.forEachIndexed { index, color ->
-                val y = index * ROW_HEIGHT
-                val argb = color.getEffectiveColourRGB()
-                context.renderContext.drawColoredRect(0f, y.toFloat(), SWATCH_SIZE.toFloat(), (y + SWATCH_SIZE).toFloat(), argb)
-                context.renderContext.drawString(
-                    IMinecraft.INSTANCE.defaultFontRenderer,
-                    StructuredText.of("Color ${index + 1}: #${"%06X".format(argb and 0xFFFFFF)}"),
-                    SWATCH_SIZE + 8,
-                    y + 4,
-                    0xFFFFFFFF.toInt(),
-                    false,
-                )
-                context.renderContext.drawTexturedRect(
-                    GuiTextures.DELETE,
-                    (context.width - DELETE_SIZE - 2).toFloat(),
-                    (y + 3).toFloat(),
-                    DELETE_SIZE.toFloat(),
-                    DELETE_SIZE.toFloat(),
-                )
-            }
-
-            val addY = colors.size * ROW_HEIGHT
-            context.renderContext.pushMatrix()
-            context.renderContext.translate(0f, addY.toFloat())
-            context.renderContext.drawTexturedRect(
-                GuiTextures.BUTTON,
-                0f,
-                0f,
-                ADD_BUTTON_WIDTH.toFloat(),
-                ADD_BUTTON_HEIGHT.toFloat(),
-            )
-            context.renderContext.drawStringCenteredScaledMaxWidth(
-                StructuredText.of(" + "),
-                IMinecraft.INSTANCE.defaultFontRenderer,
-                (ADD_BUTTON_WIDTH / 2).toFloat(),
-                (ADD_BUTTON_HEIGHT / 2).toFloat(),
-                false,
-                ADD_BUTTON_WIDTH - 4,
-                0xFFFFFFFF.toInt(),
-            )
-            context.renderContext.popMatrix()
-        }
-
-        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
-            val click = mouseEvent as? MouseEvent.Click ?: return false
-            if (!click.mouseState || click.mouseButton != InputConstants.MOUSE_BUTTON_LEFT) return false
-
-            val colors = currentColors()
-            val row = context.mouseY / ROW_HEIGHT
-            if (context.mouseY in 0 until colors.size * ROW_HEIGHT && row in colors.indices) {
-                if (context.mouseX >= context.width - DELETE_SIZE - 4) {
-                    updateColors { removeAt(row) }
-                    return true
-                }
-
-                openColorPicker(row, colors[row], context)
-                return true
-            }
-            val addY = colors.size * ROW_HEIGHT
-            if (context.mouseY in addY until addY + ADD_BUTTON_HEIGHT &&
-                context.mouseX in 0 until ADD_BUTTON_WIDTH
-            ) {
-                updateColors { add(ChromaColour.fromStaticRGB(255, 255, 255, 255)) }
-                return true
-            }
-            return false
-        }
-    }
-
-    private val delegate = wrapComponent(settingsComponent, colorListComponent)
+    private val delegate = ColumnComponent(super.getDelegate(), accordionBody)
 
     init {
+        setToggled(true)
         require(option.get() is GradientSettings) {
             "${ConfigEditorGradient::class.simpleName} requires a GradientSettings field: ${option.debugDeclarationLocation}"
         }
@@ -240,32 +76,40 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
 
     override fun getDelegate(): GuiComponent = delegate
 
-    private fun openColorPicker(index: Int, color: ChromaColour, context: GuiImmediateContext) {
-        val picker = ColorSelectComponent(0, 0, color.toLegacyString(), { value ->
-            val argb = ChromaColour.specialToSimpleRGB(value)
-            val updatedColor = ChromaColour.fromStaticRGB(
-                (argb shr 16) and 0xFF,
-                (argb shr 8) and 0xFF,
-                argb and 0xFF,
-                (argb shr 24) and 0xFF,
+    override fun getHeight(): Int = delegate.height
+
+    private fun sliderField(label: String, slider: SliderWithTextComponent) = object : GuiComponent() {
+        override fun getWidth() = 0
+        override fun getHeight() = SLIDER_ROW_HEIGHT
+
+        private fun sliderX(context: GuiImmediateContext): Int =
+            context.width - SLIDER_VISUAL_END - RIGHT_PADDING
+
+        override fun render(context: GuiImmediateContext) {
+            context.renderContext.drawString(
+                IMinecraft.INSTANCE.defaultFontRenderer,
+                StructuredText.of(label),
+                FIELD_PADDING,
+                LABEL_Y,
+                0xFFFFFFFF.toInt(),
+                false,
             )
-            updateColors { if (index in indices) set(index, updatedColor) }
-        }, ::closeOverlay)
-        val x = context.absoluteMouseX.coerceIn(0, IMinecraft.INSTANCE.scaledWidth - picker.width)
-        val y = context.absoluteMouseY.coerceIn(0, IMinecraft.INSTANCE.scaledHeight - picker.height)
-        openOverlay(picker, x, y)
-    }
+            val x = sliderX(context)
+            context.renderContext.pushMatrix()
+            context.renderContext.translate(x.toFloat(), SLIDER_Y.toFloat())
+            slider.render(context.translated(x, SLIDER_Y, SLIDER_WIDTH, SLIDER_HEIGHT))
+            context.renderContext.popMatrix()
+        }
 
-    private fun updateColors(update: MutableList<ChromaColour>.() -> Unit) {
-        updateSettings { copy(colors = colors.toMutableList().apply(update)) }
-    }
+        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
+            val x = sliderX(context)
+            return slider.mouseEvent(mouseEvent, context.translated(x, SLIDER_Y, SLIDER_WIDTH, SLIDER_HEIGHT))
+        }
 
-    private fun currentSettings(): GradientSettings = option.get() as GradientSettings
-
-    private fun currentColors(): List<ChromaColour> = currentSettings().colors
-
-    private fun updateSettings(update: GradientSettings.() -> GradientSettings) {
-        option.set(currentSettings().update())
+        override fun keyboardEvent(event: KeyboardEvent, context: GuiImmediateContext): Boolean {
+            val x = sliderX(context)
+            return slider.keyboardEvent(event, context.translated(x, SLIDER_Y, SLIDER_WIDTH, SLIDER_HEIGHT))
+        }
     }
 
     private fun createSlider(
@@ -288,11 +132,138 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
         SLIDER_WIDTH,
     )
 
-    private fun renderSlider(slider: SliderWithTextComponent, context: GuiImmediateContext, y: Int) {
-        context.renderContext.pushMatrix()
-        context.renderContext.translate(SLIDER_X.toFloat(), y.toFloat())
-        slider.render(context.translated(SLIDER_X, y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))
-        context.renderContext.popMatrix()
+    private inner class DirectionField : GuiComponent() {
+        private val directions = GradientDirection.entries
+
+        private val dropdown = object : GuiComponent() {
+            override fun getWidth() = DROPDOWN_WIDTH
+            override fun getHeight() = directions.size * DROPDOWN_ROW_HEIGHT
+
+            override fun render(context: GuiImmediateContext) {
+                context.renderContext.drawDarkRect(0, 0, width, height, false)
+                directions.forEachIndexed { index, direction ->
+                    if (direction == currentSettings().direction) {
+                        context.renderContext.drawDarkRect(
+                            1,
+                            index * DROPDOWN_ROW_HEIGHT + 1,
+                            width - 2,
+                            DROPDOWN_ROW_HEIGHT - 2,
+                            true,
+                        )
+                    }
+                    context.renderContext.drawStringScaledMaxWidth(
+                        StructuredText.of(direction.name),
+                        IMinecraft.INSTANCE.defaultFontRenderer,
+                        DROPDOWN_PADDING,
+                        index * DROPDOWN_ROW_HEIGHT + DROPDOWN_TEXT_Y,
+                        false,
+                        width - DROPDOWN_PADDING * 2,
+                        if (direction == currentSettings().direction) 0xFFFFFFFF.toInt() else 0xFFA0A0A0.toInt(),
+                    )
+                }
+            }
+
+            override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
+                val click = mouseEvent as? MouseEvent.Click ?: return false
+                if (!click.mouseState) return false
+                if (click.mouseButton == InputConstants.MOUSE_BUTTON_LEFT && context.isHovered) {
+                    val index = context.mouseY / DROPDOWN_ROW_HEIGHT
+                    if (index in directions.indices) {
+                        updateSettings { copy(direction = directions[index]) }
+                    }
+                }
+                closeOverlay()
+                return true
+            }
+        }
+
+        override fun getWidth() = 0
+        override fun getHeight() = DIRECTION_ROW_HEIGHT
+
+        private fun controlX(context: GuiImmediateContext): Int =
+            context.width - DROPDOWN_WIDTH - RIGHT_PADDING
+
+        override fun render(context: GuiImmediateContext) {
+            context.renderContext.drawString(
+                IMinecraft.INSTANCE.defaultFontRenderer,
+                StructuredText.of("Direction"),
+                FIELD_PADDING,
+                LABEL_Y,
+                0xFFFFFFFF.toInt(),
+                false,
+            )
+            val x = controlX(context)
+            context.renderContext.drawDarkRect(x, CONTROL_Y, DROPDOWN_WIDTH, CONTROL_HEIGHT, false)
+            context.renderContext.drawStringScaledMaxWidth(
+                StructuredText.of(currentSettings().direction.name),
+                IMinecraft.INSTANCE.defaultFontRenderer,
+                x + DROPDOWN_PADDING,
+                CONTROL_Y + DROPDOWN_TEXT_Y,
+                false,
+                DROPDOWN_WIDTH - DROPDOWN_PADDING * 2 - TRIANGLE_SPACE,
+                0xFFFFFFFF.toInt(),
+            )
+            context.renderContext.drawOpenCloseTriangle(
+                true,
+                (x + DROPDOWN_WIDTH - TRIANGLE_SPACE).toFloat(),
+                (CONTROL_Y + TRIANGLE_Y).toFloat(),
+                TRIANGLE_SIZE,
+                TRIANGLE_SIZE,
+                -1,
+            )
+        }
+
+        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
+            val click = mouseEvent as? MouseEvent.Click ?: return false
+            val x = controlX(context)
+            if (!click.mouseState || click.mouseButton != InputConstants.MOUSE_BUTTON_LEFT ||
+                context.mouseY !in CONTROL_Y until CONTROL_Y + CONTROL_HEIGHT ||
+                context.mouseX !in x until x + DROPDOWN_WIDTH
+            ) {
+                return false
+            }
+
+            val overlayX = (context.renderOffsetX + x).coerceIn(
+                0,
+                IMinecraft.INSTANCE.scaledWidth - dropdown.width,
+            )
+            val anchorY = context.renderOffsetY + CONTROL_Y
+            val overlayY = (if (anchorY + dropdown.height <= IMinecraft.INSTANCE.scaledHeight) {
+                anchorY
+            } else {
+                anchorY + CONTROL_HEIGHT - dropdown.height
+            }).coerceIn(0, IMinecraft.INSTANCE.scaledHeight - dropdown.height)
+            openOverlay(dropdown, overlayX, overlayY)
+            return true
+        }
+    }
+
+    private fun openColorPicker(index: Int, color: ChromaColour, context: GuiImmediateContext) {
+        val picker = ColorSelectComponent(0, 0, color.toLegacyString(), { value ->
+            val argb = ChromaColour.specialToSimpleRGB(value)
+            val updatedColor = ChromaColour.fromStaticRGB(
+                (argb shr 16) and 0xFF,
+                (argb shr 8) and 0xFF,
+                argb and 0xFF,
+                (argb shr 24) and 0xFF,
+            )
+            updateColors { if (index in indices) set(index, updatedColor) }
+        }, ::closeOverlay)
+        val x = context.absoluteMouseX.coerceIn(0, IMinecraft.INSTANCE.scaledWidth - picker.width)
+        val y = context.absoluteMouseY.coerceIn(0, IMinecraft.INSTANCE.scaledHeight - picker.height)
+        openOverlay(picker, x, y)
+    }
+
+    private fun currentSettings(): GradientSettings = option.get() as GradientSettings
+
+    private fun currentColors(): List<ChromaColour> = currentSettings().colors
+
+    private fun updateColors(update: MutableList<ChromaColour>.() -> Unit) {
+        updateSettings { copy(colors = colors.toMutableList().apply(update)) }
+    }
+
+    private fun updateSettings(update: GradientSettings.() -> GradientSettings) {
+        option.set(currentSettings().update())
     }
 
     private companion object {
@@ -300,21 +271,24 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
         const val SIZE_MAX = 100f
         const val SPEED_MIN = 0f
         const val SPEED_MAX = 20f
-        const val SLIDER_X = 64
         const val SLIDER_WIDTH = 55
-        const val SLIDER_ROW_HEIGHT = 22
-        const val SIZE_ROW_Y = 0
-        const val SPEED_ROW_Y = 30
-        const val DIRECTION_ROW_Y = 78
-        const val DIRECTION_ROW_HEIGHT = 18
-        const val DIRECTION_OPTION_HEIGHT = 16
-        const val DIRECTION_X = 64
-        const val DIRECTION_WIDTH = 120
-        const val SETTINGS_HEIGHT = 100
-        const val ROW_HEIGHT = 20
-        const val SWATCH_SIZE = 16
-        const val DELETE_SIZE = 11
-        const val ADD_BUTTON_WIDTH = 30
-        const val ADD_BUTTON_HEIGHT = 16
+        const val SLIDER_HEIGHT = 16
+        const val SLIDER_ROW_HEIGHT = 26
+        const val SLIDER_Y = 4
+        const val SLIDER_VISUAL_END = 62
+        const val RIGHT_PADDING = 4
+        const val FIELD_PADDING = 4
+        const val LABEL_Y = 9
+        const val DIRECTION_ROW_HEIGHT = 24
+        const val CONTROL_Y = 3
+        const val CONTROL_HEIGHT = 18
+        const val DROPDOWN_WIDTH = 120
+        const val DROPDOWN_ROW_HEIGHT = 16
+        const val DROPDOWN_PADDING = 4
+        const val DROPDOWN_TEXT_Y = 3
+        const val TRIANGLE_SPACE = 14
+        const val TRIANGLE_Y = 5
+        const val TRIANGLE_SIZE = 6f
+        const val SECTION_GAP = 6
     }
 }
