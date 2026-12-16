@@ -107,6 +107,8 @@ object ChromaManager {
         config.colorSettings.speed.set(settings.speed.get())
         config.colorSettings.direction.set(settings.direction.get())
         config.colorSettings.colors.set(settings.colors.get())
+        // TODO: figure out why the onToggle listener doesn't trigger
+        refreshGradientShader()
     }
 
     @HandleEvent
