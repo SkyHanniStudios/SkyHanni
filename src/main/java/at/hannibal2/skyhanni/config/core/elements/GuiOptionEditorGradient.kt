@@ -20,6 +20,8 @@ import me.owdding.chroma.gradient.util.GradientDirection
 
 @Suppress("AvoidBritishSpelling")
 class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option) {
+    private val directions = GradientDirection.entries
+
     private val sizeSlider = createSlider(
         minValue = SIZE_MIN,
         maxValue = SIZE_MAX,
@@ -34,6 +36,39 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
         getValue = { it.speed },
         update = { settings, value -> settings.copy(speed = value) },
     )
+
+    private val directionDropdown = object : GuiComponent() {
+        override fun getWidth() = DIRECTION_WIDTH
+        override fun getHeight() = directions.size * DIRECTION_OPTION_HEIGHT
+
+        override fun render(context: GuiImmediateContext) {
+            context.renderContext.drawDarkRect(0, 0, width, height, false)
+            directions.forEachIndexed { index, direction ->
+                context.renderContext.drawStringScaledMaxWidth(
+                    StructuredText.of(direction.name),
+                    IMinecraft.INSTANCE.defaultFontRenderer,
+                    4,
+                    index * DIRECTION_OPTION_HEIGHT + 3,
+                    false,
+                    width - 8,
+                    if (direction == currentSettings().direction) 0xFFFFFFFF.toInt() else 0xFFA0A0A0.toInt(),
+                )
+            }
+        }
+
+        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
+            val click = mouseEvent as? MouseEvent.Click ?: return false
+            if (!click.mouseState) return false
+            if (click.mouseButton == InputConstants.MOUSE_BUTTON_LEFT && context.isHovered) {
+                val index = context.mouseY / DIRECTION_OPTION_HEIGHT
+                if (index in directions.indices) {
+                    updateSettings { copy(direction = directions[index]) }
+                }
+            }
+            closeOverlay()
+            return true
+        }
+    }
 
     private val settingsComponent = object : GuiComponent() {
         override fun getWidth() = 0
@@ -69,18 +104,18 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
                 0xFFFFFFFF.toInt(),
                 false,
             )
-            renderContext.drawTexturedRect(
-                GuiTextures.BUTTON,
-                DIRECTION_X.toFloat(),
-                (DIRECTION_ROW_Y + 1).toFloat(),
-                DIRECTION_WIDTH.toFloat(),
-                16f,
+            renderContext.drawDarkRect(
+                DIRECTION_X,
+                DIRECTION_ROW_Y + 1,
+                DIRECTION_X + DIRECTION_WIDTH,
+                DIRECTION_ROW_Y + DIRECTION_ROW_HEIGHT,
+                false,
             )
-            renderContext.drawStringCenteredScaledMaxWidth(
+            renderContext.drawStringScaledMaxWidth(
                 StructuredText.of(currentSettings().direction.name),
                 IMinecraft.INSTANCE.defaultFontRenderer,
-                (DIRECTION_X + DIRECTION_WIDTH / 2).toFloat(),
-                (DIRECTION_ROW_Y + 9).toFloat(),
+                DIRECTION_X + 4,
+                DIRECTION_ROW_Y + 4,
                 false,
                 DIRECTION_WIDTH - 8,
                 0xFFFFFFFF.toInt(),
@@ -103,9 +138,13 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
                 return false
             }
 
-            val directions = GradientDirection.entries.toTypedArray()
-            val currentIndex = directions.indexOf(currentSettings().direction)
-            updateSettings { copy(direction = directions[(currentIndex + 1) % directions.size]) }
+            val x = (context.renderOffsetX + DIRECTION_X).coerceAtMost(
+                IMinecraft.INSTANCE.scaledWidth - directionDropdown.width,
+            )
+            val y = (context.renderOffsetY + DIRECTION_ROW_Y).coerceAtMost(
+                IMinecraft.INSTANCE.scaledHeight - directionDropdown.height,
+            )
+            openOverlay(directionDropdown, x, y)
             return true
         }
 
@@ -261,16 +300,17 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
         const val SIZE_MAX = 100f
         const val SPEED_MIN = 0f
         const val SPEED_MAX = 20f
-        const val SLIDER_X = 48
-        const val SLIDER_WIDTH = 80
+        const val SLIDER_X = 64
+        const val SLIDER_WIDTH = 55
         const val SLIDER_ROW_HEIGHT = 22
         const val SIZE_ROW_Y = 0
-        const val SPEED_ROW_Y = 22
-        const val DIRECTION_ROW_Y = 44
+        const val SPEED_ROW_Y = 30
+        const val DIRECTION_ROW_Y = 78
         const val DIRECTION_ROW_HEIGHT = 18
-        const val DIRECTION_X = 65
+        const val DIRECTION_OPTION_HEIGHT = 16
+        const val DIRECTION_X = 64
         const val DIRECTION_WIDTH = 120
-        const val SETTINGS_HEIGHT = 64
+        const val SETTINGS_HEIGHT = 100
         const val ROW_HEIGHT = 20
         const val SWATCH_SIZE = 16
         const val DELETE_SIZE = 11
