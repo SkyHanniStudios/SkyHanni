@@ -1,6 +1,9 @@
 package at.hannibal2.skyhanni.config.core.elements
 
 import at.hannibal2.skyhanni.config.ConfigEditorChromaColourList
+import at.hannibal2.skyhanni.config.core.elements.Preset.Companion.getPrideShaderName
+import at.hannibal2.skyhanni.config.features.chroma.ChromaColorSettings
+import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.GuiTextures
@@ -15,6 +18,9 @@ import io.github.notenoughupdates.moulconfig.gui.component.ColorSelectComponent
 import io.github.notenoughupdates.moulconfig.gui.component.TextComponent
 import io.github.notenoughupdates.moulconfig.gui.editors.ComponentEditor
 import io.github.notenoughupdates.moulconfig.processor.ProcessedOption
+import me.owdding.chroma.gradient.PrideShader
+import me.owdding.chroma.gradient.withTextShader
+import net.minecraft.network.chat.Component
 import java.lang.reflect.ParameterizedType
 
 @Suppress("AvoidBritishSpelling")
@@ -32,54 +38,15 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
     private val colorList = object : GuiComponent() {
         override fun getWidth() = 0
 
-        override fun getHeight() = currentColors().size * ROW_HEIGHT + addButton.height
+        override fun getHeight() =
+            currentColors().size * ROW_HEIGHT + addButton.height + PRESET_TOP_PADDING + PRESET_BUTTON_SIZE + PRESET_BOTTOM_PADDING
 
         override fun render(context: GuiImmediateContext) {
             val colors = currentColors()
-            colors.forEachIndexed { index, color ->
-                val y = index * ROW_HEIGHT
-                val argb = color.getEffectiveColourRGB()
-                val handleColor = if (index == draggingColorIndex) DRAG_HANDLE_ACTIVE_COLOR else DRAG_HANDLE_COLOR
-                repeat(HANDLE_LINE_COUNT) { line ->
-                    val lineY = y + HANDLE_TOP + line * HANDLE_LINE_SPACING
-                    context.renderContext.drawColoredRect(
-                        HANDLE_LEFT.toFloat(),
-                        lineY.toFloat(),
-                        (HANDLE_LEFT + HANDLE_LINE_WIDTH).toFloat(),
-                        (lineY + HANDLE_LINE_HEIGHT).toFloat(),
-                        handleColor,
-                    )
-                }
-                val swatchX = HANDLE_WIDTH + HANDLE_GAP
-                context.renderContext.drawColoredRect(
-                    swatchX.toFloat(),
-                    y.toFloat(),
-                    (swatchX + SWATCH_SIZE).toFloat(),
-                    (y + SWATCH_SIZE).toFloat(),
-                    argb,
-                )
-                context.renderContext.drawString(
-                    IMinecraft.INSTANCE.defaultFontRenderer,
-                    StructuredText.of("Color ${index + 1}: #${"%06X".format(argb and 0xFFFFFF)}"),
-                    swatchX + SWATCH_SIZE + 8,
-                    y + 4,
-                    0xFFFFFFFF.toInt(),
-                    false,
-                )
-                context.renderContext.drawTexturedRect(
-                    GuiTextures.DELETE,
-                    (context.width - DELETE_SIZE - 2).toFloat(),
-                    (y + 3).toFloat(),
-                    DELETE_SIZE.toFloat(),
-                    DELETE_SIZE.toFloat(),
-                )
-            }
-
+            renderColorRows(context, colors)
             val addY = colors.size * ROW_HEIGHT
-            context.renderContext.pushMatrix()
-            context.renderContext.translate(0f, addY.toFloat())
-            addButton.render(context.translated(0, addY, addButton.width, addButton.height))
-            context.renderContext.popMatrix()
+            renderAddButton(context, addY)
+            renderPresets(context, addY + addButton.height + PRESET_TOP_PADDING)
         }
 
         override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
@@ -139,6 +106,30 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
                             context.translated(0, addY, addButton.width, addButton.height),
                         )
                     }
+                    val presetsY = addY + addButton.height + PRESET_TOP_PADDING
+                    if (context.mouseY in presetsY until presetsY + PRESET_BUTTON_SIZE) {
+                        val presetIndex = presets.indices.firstOrNull { index ->
+                            val centerX = presetX(index) + PRESET_BUTTON_SIZE / 2
+                            val centerY = presetsY + PRESET_BUTTON_SIZE / 2
+                            val dx = context.mouseX - centerX
+                            val dy = context.mouseY - centerY
+                            dx * dx + dy * dy <= PRESET_BUTTON_SIZE * PRESET_BUTTON_SIZE / 4
+                        } ?: return false
+                        updateColors {
+                            clear()
+                            addAll(
+                                presets[presetIndex].getColors().map { color ->
+                                    ChromaColour.fromStaticRGB(
+                                        (color shr 16) and 0xFF,
+                                        (color shr 8) and 0xFF,
+                                        color and 0xFF,
+                                        255,
+                                    )
+                                },
+                            )
+                        }
+                        return true
+                    }
                     return false
                 }
 
@@ -176,6 +167,112 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
         option.set(currentColors().toMutableList().apply(update))
     }
 
+    private fun renderColorRows(context: GuiImmediateContext, colors: List<ChromaColour>) {
+        colors.forEachIndexed { index, color ->
+            val y = index * ROW_HEIGHT
+            val argb = color.getEffectiveColourRGB()
+            val handleColor = if (index == draggingColorIndex) DRAG_HANDLE_ACTIVE_COLOR else DRAG_HANDLE_COLOR
+            repeat(HANDLE_LINE_COUNT) { line ->
+                val lineY = y + HANDLE_TOP + line * HANDLE_LINE_SPACING
+                context.renderContext.drawColoredRect(
+                    HANDLE_LEFT.toFloat(),
+                    lineY.toFloat(),
+                    (HANDLE_LEFT + HANDLE_LINE_WIDTH).toFloat(),
+                    (lineY + HANDLE_LINE_HEIGHT).toFloat(),
+                    handleColor,
+                )
+            }
+            val swatchX = HANDLE_WIDTH + HANDLE_GAP
+            context.renderContext.drawColoredRect(
+                swatchX.toFloat(),
+                y.toFloat(),
+                (swatchX + SWATCH_SIZE).toFloat(),
+                (y + SWATCH_SIZE).toFloat(),
+                argb,
+            )
+            context.renderContext.drawString(
+                IMinecraft.INSTANCE.defaultFontRenderer,
+                StructuredText.of("Color ${index + 1}: #${"%06X".format(argb and 0xFFFFFF)}"),
+                swatchX + SWATCH_SIZE + 8,
+                y + 4,
+                0xFFFFFFFF.toInt(),
+                false,
+            )
+            context.renderContext.drawTexturedRect(
+                GuiTextures.DELETE,
+                (context.width - DELETE_SIZE - 2).toFloat(),
+                (y + 3).toFloat(),
+                DELETE_SIZE.toFloat(),
+                DELETE_SIZE.toFloat(),
+            )
+        }
+    }
+
+    private fun renderAddButton(context: GuiImmediateContext, y: Int) {
+        context.renderContext.pushMatrix()
+        context.renderContext.translate(0f, y.toFloat())
+        addButton.render(context.translated(0, y, addButton.width, addButton.height))
+        context.renderContext.popMatrix()
+    }
+
+    private fun renderPresets(context: GuiImmediateContext, y: Int) {
+        presets.forEachIndexed { index, preset ->
+            renderPreset(context, preset.getColors(), presetX(index), y)
+
+            val x = presetX(index)
+            if (context.mouseX in x until x + PRESET_BUTTON_SIZE &&
+                context.mouseY in y until y + PRESET_BUTTON_SIZE
+            ) {
+                context.renderContext.scheduleDrawTooltip(
+                    context.mouseX,
+                    context.mouseY,
+                    listOf(preset.name),
+                )
+            }
+        }
+    }
+
+    private fun renderPreset(context: GuiImmediateContext, colors: List<Int>, x: Int, y: Int) {
+        val center = PRESET_BUTTON_SIZE / 2f
+        val outerRadiusSquared = center * center
+        val innerRadius = center - PRESET_BORDER_WIDTH
+        val innerRadiusSquared = innerRadius * innerRadius
+        for (pixelY in 0 until PRESET_BUTTON_SIZE) {
+            var runStart = -1
+            var runColor = 0
+            for (pixelX in 0..PRESET_BUTTON_SIZE) {
+                val dx = pixelX + 0.5f - center
+                val dy = pixelY + 0.5f - center
+                val distanceSquared = dx * dx + dy * dy
+                val color = when {
+                    pixelX == PRESET_BUTTON_SIZE || distanceSquared > outerRadiusSquared -> null
+                    distanceSquared >= innerRadiusSquared -> PRESET_BORDER_COLOR
+                    else -> {
+                        val angle = (kotlin.math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2)
+                        val colorIndex = ((angle / (Math.PI * 2) * colors.size).toInt() + colors.size / 4) % colors.size
+                        colors[colorIndex] or 0xFF000000.toInt()
+                    }
+                }
+                if (color != runColor) {
+                    if (runStart >= 0) {
+                        context.renderContext.drawColoredRect(
+                            (x + runStart).toFloat(),
+                            (y + pixelY).toFloat(),
+                            (x + pixelX).toFloat(),
+                            (y + pixelY + 1).toFloat(),
+                            runColor,
+                        )
+                    }
+                    runStart = if (color == null) -1 else pixelX
+                    if (color != null) runColor = color
+                }
+            }
+        }
+    }
+
+    private fun presetX(index: Int): Int =
+        PRESET_BUTTON_PADDING + index * (PRESET_BUTTON_SIZE + PRESET_BUTTON_GAP)
+
     private fun openColorPicker(index: Int, color: ChromaColour, context: GuiImmediateContext) {
         val picker = ColorSelectComponent(
             0,
@@ -212,5 +309,30 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
         const val HANDLE_LINE_SPACING = 3
         const val DRAG_HANDLE_COLOR = 0xFFAAAAAA.toInt()
         const val DRAG_HANDLE_ACTIVE_COLOR = 0xFFFFFFFF.toInt()
+        const val PRESET_BUTTON_SIZE = 16
+        const val PRESET_BORDER_WIDTH = 1.5f
+        const val PRESET_BORDER_COLOR = 0xFF303030.toInt()
+        const val PRESET_BUTTON_PADDING = 4
+        const val PRESET_BUTTON_GAP = 4
+        const val PRESET_TOP_PADDING = 5
+        const val PRESET_BOTTOM_PADDING = 4
+
+        val presets: List<Preset> =
+            PrideShader.entries.map {
+                Preset(getPrideShaderName(it), { it.getColors() })
+            }.toList()
+    }
+}
+
+private data class Preset(val name: StructuredText, private val colors: () -> List<Int>) {
+    fun getColors(): List<Int> = colors()
+
+    companion object {
+        fun getPrideShaderName(prideShader: PrideShader): StructuredText {
+            val name = prideShader.name.replace('_', ' ').firstLetterUppercase()
+            return IMinecraft.INSTANCE.createStructuredTextInternal(
+                Component.literal(name).withTextShader(prideShader)
+            )!!
+        }
     }
 }
