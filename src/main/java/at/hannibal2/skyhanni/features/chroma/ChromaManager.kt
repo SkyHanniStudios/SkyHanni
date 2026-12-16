@@ -34,9 +34,8 @@ object ChromaManager {
     val config get(): ChromaConfig = SkyHanniMod.feature.gui.chroma
     const val CHROMA_PREVIEW_COLOR_CODE = '\uE002'
 
-    var currentGradientShader by LazyVar { createGradientShader() }
+    var gradientShader by LazyVar { createGradientShader() }
         private set
-    val gradientShader get() = currentGradientShader
 
     fun drawGradient(x: Int, y: Int, width: Int, height: Int) {
         DrawContextUtils.drawContext.animatedGradient(x, y, width, height, gradientShader)
@@ -82,7 +81,7 @@ object ChromaManager {
     private fun onConfigLoad() {
         ConditionalUtils.onToggle(
             config.gradientSettings,
-        ) { currentGradientShader = createGradientShader() }
+        ) { gradientShader = createGradientShader() }
     }
 
     private fun createGradientShader(): GradientShader {
@@ -109,7 +108,7 @@ object ChromaManager {
                 ChatUtils.chat("Reset Chroma settings to default.")
             }
             literalCallback("apply") {
-                currentGradientShader = createGradientShader()
+                gradientShader = createGradientShader()
                 ChatUtils.chat("Force applied Chroma settings.")
             }
             literalCallback("preview") {
