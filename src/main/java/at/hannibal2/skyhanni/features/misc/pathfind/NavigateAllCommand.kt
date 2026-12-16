@@ -56,7 +56,7 @@ object NavigateAllCommand {
             },
             continueNavigationCondition = NavigationCondition.None,
             condition = { true },
-            optimizeRoute = nodeType != GraphNodeTag.SPOT_LOCATION,
+            optimizeRoute = !nodeType.orderImportant,
         )
     }
 
