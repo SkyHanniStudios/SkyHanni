@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.Slot
  * Use [ToolTipTextEvent] Instead
  */
 @Deprecated("Use ToolTipTextEvent instead", ReplaceWith("ToolTipTextEvent"))
+@Suppress("MissingPrimaryFunction")
 class ToolTipEvent(
     val slot: Slot,
     val itemStack: SafeItemStack,

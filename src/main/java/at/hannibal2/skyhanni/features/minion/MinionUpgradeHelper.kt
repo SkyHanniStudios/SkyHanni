@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.GetFromSackApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacksOrNull
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.MinionCloseEvent
 import at.hannibal2.skyhanni.events.MinionOpenEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
@@ -65,7 +64,7 @@ object MinionUpgradeHelper {
     }
 
     @HandleEvent
-    private fun onMinionClose(event: MinionCloseEvent) {
+    private fun onMinionClose() {
         resetItems()
     }
 
@@ -133,7 +132,7 @@ object MinionUpgradeHelper {
     }
 
     @HandleEvent
-    private fun replaceItem(event: ReplaceItemEvent) {
+    private fun onReplaceItem(event: ReplaceItemEvent) {
         if (!config.minionConfigHelper) return
         if (event.inventory !is Inventory && event.slot == 51) {
             displayItem?.let { event.replace(it) }

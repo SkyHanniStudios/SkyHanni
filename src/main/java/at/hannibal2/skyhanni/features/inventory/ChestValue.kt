@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.SortingTypeEntry
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
@@ -27,7 +26,6 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getPetLevel
-import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -86,9 +84,9 @@ object ChestValue {
         "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?"
     )
 
-    @HandleEvent
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onChestGuiRender() {
-        if (!isEnabled()) return
+        if (!config.enabled) return
         if (DungeonApi.inDungeon() && !config.enableInDungeons) return
         if (!inOwnInventory) {
             if (InventoryUtils.openInventoryName() == "") return
@@ -107,9 +105,9 @@ object ChestValue {
 
     private fun featureName() = if (inOwnInventory) "Estimated Inventory Value" else "Estimated Chest Value"
 
-    @HandleEvent
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled()) return
+        if (!config.enabled) return
         if (!event.isMod(5)) return
         val inInv = MinecraftCompat.screen is InventoryScreen
         inOwnInventory = inInv && config.enableInOwnInventory
@@ -117,14 +115,10 @@ object ChestValue {
         update()
     }
 
-    @HandleEvent(InventoryOpenEvent::class)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onInventoryOpen() {
-        if (!isEnabled()) return
-        if (inInventory) {
-            DelayedRun.runOrNextTick {
-                update()
-            }
-        }
+        if (!config.enabled || !inInventory) return
+        DelayedRun.runOrNextTick(::update)
     }
 
     @HandleEvent
@@ -309,6 +303,4 @@ object ChestValue {
         var total: Double,
         val tips: List<String>,
     )
-
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled
 }

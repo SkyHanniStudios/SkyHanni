@@ -11,9 +11,7 @@ class EntityTransparencyFeatureActiveEvent : SkyHanniEvent() {
     private var status = false
 
     fun setActive(status: Boolean = true) {
-        if (status) {
-            this.status = true
-        }
+        if (status) this.status = true
     }
 
     fun isActive() = status

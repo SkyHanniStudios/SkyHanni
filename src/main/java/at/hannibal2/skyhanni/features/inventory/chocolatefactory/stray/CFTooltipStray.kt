@@ -25,7 +25,7 @@ object CFTooltipStray {
     )
 
     @HandleEvent(priority = HandleEvent.HIGH)
-    fun onTooltip(event: ToolTipTextEvent) {
+    private fun onToolTip(event: ToolTipTextEvent) {
         if (!CFApi.inChocolateFactory) return
         if (!config.showStrayTime) return
         event.slot ?: return

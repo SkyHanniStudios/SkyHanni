@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import net.minecraft.world.entity.monster.spider.Spider
@@ -22,7 +21,7 @@ object SlayerSpiderFeatures {
     val stuckMobs = mutableSetOf<Mob>()
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
+    private fun onSkyblockMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
         val mob = event.mob
         if (mob.isRightTier()) {
             allTier.add(mob)
@@ -33,7 +32,7 @@ object SlayerSpiderFeatures {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityClick(event: EntityClickEvent) {
-        if (event.action != ATTACK) return
+        if (event.action != EntityClickEvent.ActionType.ATTACK) return
         val mob = event.entity.mob ?: return
         if (mob in allTier) {
             lastClicked = mob
@@ -59,8 +58,8 @@ object SlayerSpiderFeatures {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
-    fun onWorldChange() {
+    @HandleEvent
+    private fun onWorldChange() {
         allTier.clear()
         lastClicked = null
         stuckMobs.clear()

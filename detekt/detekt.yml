@@ -46,7 +46,29 @@ SkyHanniStyle:
         active: true
     OnlyOnIslandSpecificity:
         active: true
+
+EventRules:
     PrivateEventListener:
+        active: true
+    MissingHandleEvent:
+        active: true
+    RedundantHandleEvent:
+        active: true
+    MissingPrimaryFunction:
+        active: true
+    DuplicatePrimaryFunction:
+        active: true
+    MismatchedPrimaryFunction:
+        active: true
+    UnusedEventParameter:
+        active: true
+    RedundantEventType:
+        active: true
+
+ModuleRules:
+    MissingSkyHanniModule:
+        active: true
+    SkyHanniModuleOnlyOnObjects:
         active: true
 
 style:
@@ -82,15 +104,17 @@ style:
     UnusedPrivateProperty: # loops that don't use their iterator
         active: true
         allowedNames: "^(unused|_)$"
+    StringShouldBeRawString:
+        active: true
+        ignoredCharacters:
+            - '\\'
+            - '\n'
     ForbiddenComment: # every TODO gets flagged
         active: false
     DestructuringDeclarationWithTooManyEntries: # too aggressive
         active: true
         maxDestructuringEntries: 5
     AbstractClassCanBeConcreteClass: # this is usually intentional
-        active: false
-    # TODO Remove this at some point, probably. We want a custom version instead, that doesn't flag Regex Tests.
-    StringShouldBeRawString:
         active: false
     NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
         active: false
@@ -198,9 +222,11 @@ potential-bugs:
         active: false
     StorageNeedsExpose:
         active: true
+        autoCorrect: true
     NonStorageDoesntNeedExpose:
         active: true
-    ImmutableTypesWithExpectedInteriorMutabilityInConfig:
+        autoCorrect: true
+    ImmutableWritableConfigDeclaration:
         active: true
     InlineFunctionAnonymousClass:
         active: true

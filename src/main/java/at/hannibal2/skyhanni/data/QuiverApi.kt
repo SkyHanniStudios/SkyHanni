@@ -68,6 +68,7 @@ object QuiverApi {
 
     var noneArrowType: ArrowType? = null
         private set
+
     private var flintArrowType: ArrowType? = null
 
     private val patternGroup = RepoPattern.group("data.quiver")
@@ -351,8 +352,6 @@ object QuiverApi {
     fun getArrowByNameOrNull(internalName: NeuInternalName): ArrowType? {
         return arrows.firstOrNull { it.internalName == internalName }
     }
-
-    private fun NeuInternalName.asArrowTypeOrNull() = getArrowByNameOrNull(this)
 
     fun isEnabled() = SkyBlockUtils.inSkyBlock && storage != null
 

@@ -65,10 +65,6 @@ open class TextInput {
         updateEvents[key] = event
     }
 
-    fun removeFromEvent(key: Int) {
-        updateEvents.remove(key)
-    }
-
     @SkyHanniModule
     companion object {
         private var activeInstance: TextInput? = null

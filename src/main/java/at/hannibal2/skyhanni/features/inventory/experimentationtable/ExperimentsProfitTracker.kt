@@ -97,7 +97,7 @@ object ExperimentsProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    private fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
+    private fun onTableTaskComplete(event: TableTaskCompletedEvent) {
         tracker.modify {
             if (event.type == ExperimentationTableApi.ExperimentationTaskType.SUPERPAIRS) {
                 it.experimentsDone++

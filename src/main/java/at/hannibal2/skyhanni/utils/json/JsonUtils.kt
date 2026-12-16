@@ -58,15 +58,15 @@ fun File.writeJson(json: JsonElement, gson: Gson = ConfigManager.gson): Boolean 
  * so this reimplementation is here as an always public alternative.
  */
 fun JsonElement.shDeepCopy(): JsonElement = when (this) {
-    is JsonObject -> JsonObject().also {
-        this.entrySet().forEach { (key, value) ->
-            it.add(key, value.shDeepCopy())
+    is JsonObject -> JsonObject().also { copy ->
+        entrySet().forEach { (key, value) ->
+            copy.add(key, value.shDeepCopy())
         }
     }
 
-    is JsonArray -> JsonArray().also {
-        this.forEach { entry ->
-            add(entry.deepCopy())
+    is JsonArray -> JsonArray().also { copy ->
+        forEach {
+            copy.add(it.shDeepCopy())
         }
     }
 

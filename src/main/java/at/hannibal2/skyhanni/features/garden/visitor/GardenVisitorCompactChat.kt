@@ -143,7 +143,7 @@ object GardenVisitorCompactChat {
         if (visitorNameFormatted.isBlank()) return
 
         if (visitorAcceptedChat.isNotEmpty()) {
-            ChatUtils.hoverableChat(createCompactVisitorMessage(), hover = visitorAcceptedChat, prefix = false)
+            ChatUtils.hoverableChat(createCompactVisitorMessage(), hover = visitorAcceptedChat.toList(), prefix = false)
         }
 
         this.visitorNameFormatted = ""

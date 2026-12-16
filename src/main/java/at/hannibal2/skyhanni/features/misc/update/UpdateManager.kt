@@ -46,7 +46,6 @@ import kotlin.time.Duration
 object UpdateManager {
 
     private val logger = SkyHanniLogger("update_manager")
-
     private val repoReloadCoroutine = CoroutineSettings("update manager repo reload")
 
     private var activePromise: CompletableFuture<*>? = null
@@ -120,6 +119,7 @@ object UpdateManager {
 
         logger.log("Starting update check (source: ${context.source.javaClass.simpleName}")
 
+        activePromise?.cancel(true)
         activePromise = context.checkUpdate(forcedUpdateStream.stream)
             .orTimeout(15, TimeUnit.SECONDS)
             .whenCompleteAsync(
@@ -311,7 +311,7 @@ object UpdateManager {
     }
 
     @HandleEvent
-    private fun onUserLuck(event: UserLuckCalculateEvent) {
+    private fun onUserLuckCalculate(event: UserLuckCalculateEvent) {
         if (PlatformUtils.MC_VERSION in discontinuedVersions) {
             val luck = discontinuedVersions[PlatformUtils.MC_VERSION]?.luckAmount ?: -10f
             event.addLuck(luck)

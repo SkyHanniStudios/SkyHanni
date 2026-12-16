@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 
 /** Base for events fired while an entity renders. */
+@Suppress("MissingPrimaryFunction")
 abstract class SkyHanniRenderEntityEvent<T : Entity>(entity: T) : SkyHanniEntityEvent<T>(entity) {
 
     // TODO replace all "cancel only" usages of this event. the only remaining stuff should be EntityTransparencyManager

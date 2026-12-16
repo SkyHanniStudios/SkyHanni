@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.events.entity.generic.SkyHanniEntityEvent
+import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.world.entity.Entity
 
 /**
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.Entity
  * Do not use this event when you want to do further render calls!
  * Internally we directly mixin to shouldRender.
  */
+@PrimaryFunction("onCheckRenderEntity")
 class CheckRenderEntityEvent<T : Entity>(
     entity: T,
     val camX: Double,

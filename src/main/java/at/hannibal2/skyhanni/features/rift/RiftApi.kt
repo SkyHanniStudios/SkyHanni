@@ -63,14 +63,14 @@ object RiftApi {
     private val temporalPillars = mutableListOf<Mob>()
 
     @HandleEvent
-    private fun onMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
+    private fun onSkyblockMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
         if (event.mob.name == "Temporal Pillar") {
             temporalPillars.add(event.mob)
         }
     }
 
     @HandleEvent
-    private fun onMobDeSpawn(event: MobEvent.DeSpawn.SkyblockMob) {
+    private fun onSkyblockMobDeSpawn(event: MobEvent.DeSpawn.SkyblockMob) {
         if (event.mob.name == "Temporal Pillar") {
             temporalPillars.remove(event.mob)
         }

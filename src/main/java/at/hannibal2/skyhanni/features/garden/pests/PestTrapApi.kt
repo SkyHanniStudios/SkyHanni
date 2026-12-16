@@ -33,17 +33,20 @@ object PestTrapApi {
 
     private val delayEvent: MutableMap<TabWidget, Boolean> = enumMapOf()
     private val lastHashes: TimeLimitedCache<TabWidget, Int> = TimeLimitedCache(10.seconds)
+    private val inventoryNames = setOf("Pest Trap", "Mouse Trap", "Vermin Trap")
+
+    val inInventory get() = InventoryUtils.openInventoryName() in inventoryNames
+
     var trapsPlaced: Int? = null
         private set
     var fullTraps: Set<Int>? = null
         private set
     var noBaitTraps: Set<Int>? = null
         private set
-    private var timeEnteredGarden: SimpleTimeMark? = null
     var maxTraps = 3
         private set
-    private val inventoryNames = setOf("Pest Trap", "Mouse Trap", "Vermin Trap")
-    val inInventory get() = InventoryUtils.openInventoryName() in inventoryNames
+
+    private var timeEnteredGarden: SimpleTimeMark? = null
 
     @HandleEvent
     fun onWidgetUpdate(event: WidgetUpdateEvent) {

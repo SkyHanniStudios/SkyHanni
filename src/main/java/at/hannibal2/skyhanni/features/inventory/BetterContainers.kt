@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
-import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat.Companion.isStainedGlassPane
@@ -50,8 +49,6 @@ object BetterContainers {
     private val patternGroup = RepoPattern.group("inventory.bettercontainers")
 
     private val config get() = SkyHanniMod.feature.inventory.improvedSBMenus
-
-    private val x: Identifier = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54")
 
     private val toggleOff = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/toggle_off.png")
     private val toggleOn = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/toggle_on.png")
@@ -113,7 +110,7 @@ object BetterContainers {
     }
 
     @HandleEvent
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isOverriding) return
         val slot = event.slot ?: return
         val isBlankStack = isBlankStack(slot.item)
@@ -124,18 +121,17 @@ object BetterContainers {
     }
 
     @HandleEvent
-    fun onSlotPre(event: GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPre) {
+    private fun onGuiContainerDrawSlotPre(event: GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPre) {
         if (!isOverriding) return
         val slot = event.slot
         val shouldRender = shouldRenderStack(slot.item)
         if (!shouldRender) event.cancel()
     }
 
-    @HandleEvent
-    fun onGuiContainerPreDraw(event: GuiContainerEvent.PreDraw) {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onPreDraw(event: GuiContainerEvent.PreDraw) {
         if (event.gui !is ContainerScreen) return reset()
-        chestOpen = SkyBlockUtils.inSkyBlock && config.enabled
-        if (!chestOpen) return
+        if (!config.enabled) return
 
         val inventory = (event.container as ChestMenu).container
         lastInvHashcode = inventory.hashCode()

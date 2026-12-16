@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.data.hotx.HotmData
 import at.hannibal2.skyhanni.data.hotx.HotmReward
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi
@@ -448,7 +447,7 @@ object BlockStrengthGuide {
     }
 
     @HandleEvent
-    private fun onGuiContainerPreDraw(event: GuiContainerEvent.PreDraw) {
+    private fun onPreDraw(event: GuiContainerEvent.PreDraw) {
         if (!shouldBlockSHMenu) return
 
         if (waitingForStats) {
@@ -500,7 +499,7 @@ object BlockStrengthGuide {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened() {
         if (!CurrentEquipmentApi.inventory.isInside()) return
         if (waitingForStats && lastRunCommand.passedSince() < 3.seconds) {
             statsMenuOpened = true
