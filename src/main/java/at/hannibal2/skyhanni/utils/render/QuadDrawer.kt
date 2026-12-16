@@ -14,7 +14,7 @@ class QuadDrawer @PublishedApi internal constructor(val event: SkyHanniRenderWor
         c: Color,
     ) {
         event.matrices.pushPose()
-        val layer = SkyHanniRenderLayers.getQuads(throughWalls = false)
+        val layer = SkyHanniRenderLayers.getQuads(throughWalls = false, opaque = c.alpha == 255)
 
         event.submitCustomGeometry(layer) { buf ->
             val viewerPos = WorldRenderUtils.getViewerPos()

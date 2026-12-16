@@ -13,8 +13,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
         Identifier.fromNamespaceAndPath("skyhanni", "item_atlas")
     }
 
-    override val colorLabel = "SkyHanni item atlas"
-    override val depthLabel = "SkyHanni item atlas depth"
+    override val label = "SkyHanni item atlas"
 
     private var renderer: SkyHanniItemAtlasRenderer? = null
 
