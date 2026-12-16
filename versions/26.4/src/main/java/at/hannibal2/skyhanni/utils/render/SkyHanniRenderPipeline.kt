@@ -30,7 +30,6 @@ import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
 import java.util.Optional
-import java.util.function.Supplier
 
 typealias SkyHanniGuiPipeline = GuiPipeline
 
@@ -45,7 +44,7 @@ enum class SkyHanniRenderPipeline(
     fragmentShaderPath: String? = vertexShaderPath,
     sampler: String? = null,
     uniforms: Map<String, UniformType> = emptyMap(),
-    depthWrite: Boolean = true,
+    depthTest: Boolean = true,
     @Suppress("unused")
     val irisProgram: IrisProgram = BASIC,
     usesShapeData: Boolean = false,
@@ -65,7 +64,7 @@ enum class SkyHanniRenderPipeline(
         vFormat = PosColorNormal,
         vDrawMode = PrimitiveTopology.LINES,
         blend = BlendFunction.TRANSLUCENT,
-        depthWrite = false,
+        depthTest = false,
         irisProgram = IrisProgram.LINES,
     ),
     FILLED(
@@ -77,7 +76,7 @@ enum class SkyHanniRenderPipeline(
         snippet = DEBUG_FILLED_SNIPPET,
         oitSnippet = OIT_DEBUG_FILLED_SNIPPET,
         vDrawMode = PrimitiveTopology.TRIANGLE_STRIP,
-        depthWrite = false,
+        depthTest = false,
     ),
     TRIANGLES(
         snippet = DEBUG_FILLED_SNIPPET,
@@ -88,7 +87,7 @@ enum class SkyHanniRenderPipeline(
         snippet = DEBUG_FILLED_SNIPPET,
         oitSnippet = OIT_DEBUG_FILLED_SNIPPET,
         vDrawMode = PrimitiveTopology.TRIANGLES,
-        depthWrite = false,
+        depthTest = false,
     ),
     TRIANGLE_FAN(
         snippet = DEBUG_FILLED_SNIPPET,
@@ -99,7 +98,7 @@ enum class SkyHanniRenderPipeline(
         snippet = DEBUG_FILLED_SNIPPET,
         oitSnippet = OIT_DEBUG_FILLED_SNIPPET,
         vDrawMode = PrimitiveTopology.TRIANGLE_FAN,
-        depthWrite = false,
+        depthTest = false,
     ),
     QUADS(
         snippet = DEBUG_FILLED_SNIPPET,
@@ -108,7 +107,7 @@ enum class SkyHanniRenderPipeline(
     QUADS_XRAY(
         snippet = DEBUG_FILLED_SNIPPET,
         oitSnippet = OIT_DEBUG_FILLED_SNIPPET,
-        depthWrite = false,
+        depthTest = false,
     ),
     FILLED_OPAQUE(
         snippet = DEBUG_FILLED_SNIPPET,
@@ -149,21 +148,21 @@ enum class SkyHanniRenderPipeline(
         snippet = MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_deferred",
-        depthWrite = false,
+        depthTest = false,
         usesShapeData = true,
     ),
     ROUNDED_RECT_OUTLINE_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_outline_deferred",
-        depthWrite = false,
+        depthTest = false,
         usesShapeData = true,
     ),
     CIRCLE_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "circle_deferred",
-        depthWrite = false,
+        depthTest = false,
         usesShapeData = true,
     ),
     ROUNDED_TEXTURED_RECT_DEFERRED(
@@ -172,7 +171,7 @@ enum class SkyHanniRenderPipeline(
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_texture_deferred",
         sampler = "Sampler0",
-        depthWrite = false,
+        depthTest = false,
         irisProgram = IrisProgram.TEXTURED,
         usesShapeData = true,
     ),
@@ -181,7 +180,7 @@ enum class SkyHanniRenderPipeline(
         vFormat = DefaultVertexFormat.POSITION,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "radial_gradient_circle_deferred",
-        depthWrite = false,
+        depthTest = false,
         usesShapeData = true,
     ),
     GUI_TEXTURED_TRANSLUCENT(
@@ -190,7 +189,7 @@ enum class SkyHanniRenderPipeline(
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "gui_textured_translucent",
         sampler = "Sampler0",
-        depthWrite = false,
+        depthTest = false,
         irisProgram = IrisProgram.TEXTURED,
     ),
     ;
@@ -202,7 +201,7 @@ enum class SkyHanniRenderPipeline(
         fragmentShaderPath: String?,
         sampler: String?,
         uniforms: Map<String, UniformType>,
-        depthWrite: Boolean,
+        depthTest: Boolean,
         usesShapeData: Boolean,
     ): RenderPipeline.Builder = apply {
         withVertexBinding(0, vFormat)
@@ -223,7 +222,7 @@ enum class SkyHanniRenderPipeline(
             )
         }
 
-        if (!depthWrite) {
+        if (!depthTest) {
             withDepthStencilState(Optional.empty())
         }
         if (opaque) {
@@ -241,7 +240,7 @@ enum class SkyHanniRenderPipeline(
             fragmentShaderPath,
             sampler,
             uniforms,
-            depthWrite,
+            depthTest,
             usesShapeData,
         ).apply {
             blend?.let { withColorTargetState(ColorTargetState(it)) } ?: withCull?.let(this::withCull)
@@ -258,7 +257,7 @@ enum class SkyHanniRenderPipeline(
                     fragmentShaderPath,
                     sampler,
                     uniforms,
-                    depthWrite,
+                    depthTest,
                     usesShapeData,
                 ).apply {
                     withCull?.let(this::withCull)
@@ -266,9 +265,11 @@ enum class SkyHanniRenderPipeline(
         }
     }.orEmpty()
 
-    val guiPipeline: SkyHanniGuiPipeline = GuiPipeline.of(Supplier { internalPipeline })
+    val guiPipeline: SkyHanniGuiPipeline = GuiPipeline.of { internalPipeline }
 
-    fun forStage(stage: OitStage?): RenderPipeline? = if (stage == null) internalPipeline else internalOitPipelines[stage]
+    fun forStage(stage: OitStage?): RenderPipeline = stage?.let {
+        internalOitPipelines[it]
+    } ?: internalPipeline
 
     fun createRenderType(
         typeName: String = "skyhanni_${name.lowercase()}",
