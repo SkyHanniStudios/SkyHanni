@@ -13,11 +13,11 @@ import at.hannibal2.skyhanni.utils.ItemUtils.setLoreString
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getMinecraftId
 import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.splitLines
 import at.hannibal2.skyhanni.utils.compat.setCustomItemName
 import net.minecraft.world.SimpleContainer
+import net.minecraft.world.item.Items
 
 @SkyHanniModule
 object MinisterInCalendar {
@@ -43,7 +43,7 @@ object MinisterInCalendar {
         if (!isEnabled()) return
         if (!CalendarApi.inMainCalendar) return
         val minister = ElectionApi.currentMinister ?: return
-        val itemStack = getMayorItemStack(minister)
+        val itemStack = getMinisterItemStack(minister)
 
         val ministerColor = ElectionApi.mayorNameToColorCode(minister.mayorName)
 
@@ -90,9 +90,16 @@ object MinisterInCalendar {
         return item.setLoreString(ministerLore).setCustomItemName(ministerDisplayName)
     }
 
-    private fun getMayorItemStack(minister: ElectionCandidate): SafeItemStack {
+    private fun getMinisterItemStack(minister: ElectionCandidate): SafeItemStack {
         var itemStack = "${minister.name}_MAYOR".toInternalName().getItemStack()
-        if (itemStack.getMinecraftId().path == "barrier") itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
+        if (itemStack.`is`(Items.BARRIER)) {
+            /*
+             If the itemStack of the previous internalName is a Barrier then it doesn't exist in Repo/hasn't been loaded
+             if it doesn't exist in repo it means we are prior to the rename, and attempt the current (as of 16th December 2026 00:18 GMT) ID.
+             // TODO Hopefully the NEU Repo change this is pre-empting will have happened by January/February 2027 and this code can stop being this way
+             */
+            itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
+        }
         return itemStack
     }
 
