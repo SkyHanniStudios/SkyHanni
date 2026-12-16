@@ -19,9 +19,6 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import net.minecraft.client.ComponentCollector
-import net.minecraft.network.chat.FormattedText
-import java.util.Optional
 
 @SkyHanniModule
 object TrophyFishMessages {
@@ -99,19 +96,7 @@ object TrophyFishMessages {
             edited.append((" §7(${total.addSeparators()}${total.ordinal()} total)"))
         }
 
-        if (config.tooltip) {
-            getTooltipStyle(internalName)?.let {
-                //?if < 26.4 {
-                /*edited.toFlatList(it)
-                *///? } else {
-                val collector = ComponentCollector()
-                edited.visitWithoutResult({ style, contents ->
-                    collector.append(FormattedText.of(contents, style))
-                    return@visitWithoutResult Optional.empty()
-                }, it)
-                //? }
-            }
-        }
+        if (config.tooltip) getTooltipStyle(internalName)?.let { edited.withStyle(it::applyTo) }
 
         event.replaceComponent(edited, "TROPHY_FISH")
     }

@@ -10,7 +10,6 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import com.mojang.blaze3d.platform.TextureUtil
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.GpuFormat
-import com.mojang.renderpearl.api.textures.GpuTexture
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.Dumpable
 import net.minecraft.resources.Identifier
@@ -33,16 +32,11 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
 
     protected abstract val label: String
 
-    private val textureUsage = GpuTexture.USAGE_RENDER_ATTACHMENT or
-        GpuTexture.USAGE_TEXTURE_BINDING or
-        GpuTexture.USAGE_COPY_SRC or
-        GpuTexture.USAGE_COPY_DST
-
     protected fun ensureAllocated() {
         if (texture != null) return
         val size = 512.coerceAtMost(RenderSystem.getDevice().deviceInfo.limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
         sizePixels = size
-        allocateTextures(size, label, textureUsage)
+        allocateTextures(size, label)
         packer = SkyHanniAtlasBinPacker(size)
         onAllocated()
     }

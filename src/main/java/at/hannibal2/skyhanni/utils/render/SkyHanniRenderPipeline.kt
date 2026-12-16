@@ -51,6 +51,7 @@ enum class SkyHanniRenderPipeline(
     depthWrite: Boolean = true,
     @Suppress("unused")
     val irisProgram: IrisProgram = BASIC,
+    private val opaque: Boolean = false,
     usesShapeData: Boolean = false,
     private val opaque: Boolean = false,
 ) {
