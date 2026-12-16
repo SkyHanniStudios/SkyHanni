@@ -1,10 +1,5 @@
 package at.hannibal2.skyhanni.utils.api
 
-import at.hannibal2.skyhanni.SkyHanniMod
-import java.net.URI
-import java.net.http.HttpRequest
-import kotlin.time.toJavaDuration
-
 /**
  * Represents a static API path that can be used to fetch data from a predefined URL.
  * @param url The URL of the API endpoint.
@@ -18,20 +13,6 @@ open class ApiStaticPath(
 ) {
     fun toGet(tryForceGzip: Boolean = false) = ApiStaticGetPath(url, apiName, silentError, tryForceGzip)
     fun toPost(failOnNoContentLength: Boolean = false) = ApiStaticPostPath(url, apiName, silentError, failOnNoContentLength)
-
-    /**
-     * Builds a request for this path, pre-filled with the headers every SkyHanni request shares.
-     * @param block Applied to the builder, may override any of the defaults.
-     */
-    fun buildRequest(block: HttpRequest.Builder.() -> Unit = {}): HttpRequest =
-        HttpRequest.newBuilder(URI.create(url))
-            .timeout(ApiInternalUtils.requestTimeout.toJavaDuration())
-            .header("User-Agent", SkyHanniMod.userAgent)
-            .header("Pragma", "no-cache")
-            .header("Cache-Control", "no-cache")
-            .header("Accept-Encoding", "gzip")
-            .apply(block)
-            .build()
 }
 
 /**
@@ -44,9 +25,7 @@ data class ApiStaticGetPath(
     override val apiName: String,
     override val silentError: Boolean = true,
     val tryForceGzip: Boolean = false,
-) : ApiStaticPath(url, apiName, silentError) {
-    fun buildGetRequest(): HttpRequest = buildRequest { GET() }
-}
+) : ApiStaticPath(url, apiName, silentError)
 
 /**
  * See [ApiStaticPath] for general field definitions.
@@ -59,9 +38,4 @@ data class ApiStaticPostPath(
     override val silentError: Boolean = true,
     val failOnNoContentLength: Boolean = false,
     val contentType: String = "application/json; charset=UTF-8",
-) : ApiStaticPath(url, apiName, silentError) {
-    fun buildPostRequest(body: String): HttpRequest = buildRequest {
-        header("Content-Type", contentType)
-        POST(HttpRequest.BodyPublishers.ofString(body))
-    }
-}
+) : ApiStaticPath(url, apiName, silentError)

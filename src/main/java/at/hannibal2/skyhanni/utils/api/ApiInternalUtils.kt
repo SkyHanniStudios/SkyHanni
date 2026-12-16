@@ -9,7 +9,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.ProxySelector
 import java.net.http.HttpClient
-import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.zip.GZIPInputStream
 import kotlin.jvm.optionals.getOrNull
@@ -33,9 +32,9 @@ object ApiInternalUtils {
 
     private val httpClient: HttpClient = HttpClient.newBuilder()
         .connectTimeout(connectTimeout.toJavaDuration())
-        .followRedirects(HttpClient.Redirect.NORMAL)
-        .apply { ProxySelector.getDefault()?.let { proxy(it) } }
-        .build()
+        .followRedirects(HttpClient.Redirect.NORMAL).apply {
+            ProxySelector.getDefault()?.let(::proxy)
+        }.build()
 
     /**
      * Driving logic for fetching a Binary response from the API.
@@ -43,10 +42,10 @@ object ApiInternalUtils {
      * @param file The [File] to save the Binary response to.
      * @return A [BinaryApiResponse] containing the result of the request.
      */
-    internal suspend fun ApiStaticPath.internalGetBinaryResponse(file: File): BinaryApiResponse = execute(
-        request = buildRequest { timeout(binaryRequestTimeout.toJavaDuration()) },
-        respond = ::BinaryApiResponse,
-    ) { takeIfSuccessful()?.readBodyToFile(file) }
+    internal suspend fun ApiStaticPath.internalGetBinaryResponse(file: File): BinaryApiResponse =
+        ApiIntentionContext(this, timeout = binaryRequestTimeout).execute(::BinaryApiResponse) {
+            takeIfSuccessful()?.readBodyToFile(file)
+        }
 
     /**
      * Driving logic for posting a JSON body to the API.
@@ -54,11 +53,10 @@ object ApiInternalUtils {
      * @param jsonBody The JSON body to post as a String.
      * @return A [JsonApiResponse] containing the result of the request, with the response data as a [JsonElement].
      */
-    internal suspend fun ApiStaticPostPath.internalPostJson(jsonBody: String): JsonApiResponse<JsonElement> = execute(
-        request = buildPostRequest(jsonBody),
-        respond = ::JsonApiResponse,
-        requestBody = jsonBody,
-    ) { readJsonResponse(JsonElement::class.java, failOnNoContentLength = failOnNoContentLength) }
+    internal suspend fun ApiStaticPostPath.internalPostJson(jsonBody: String): JsonApiResponse<JsonElement> =
+        ApiIntentionContext(this, jsonBody).execute(::JsonApiResponse) {
+            readJsonResponse(JsonElement::class.java, failOnNoContentLength = failOnNoContentLength)
+        }
 
     /**
      * Driving logic for fetching a JSON response from the API.
@@ -68,10 +66,8 @@ object ApiInternalUtils {
      * @return A [JsonApiResponse] containing the result of the request.
      */
     @PublishedApi
-    internal suspend fun <T : JsonElement> ApiStaticGetPath.internalGetJsonResponse(type: Class<T>): JsonApiResponse<T> = execute(
-        request = buildGetRequest(),
-        respond = ::JsonApiResponse,
-    ) { readJsonResponse(type, tryForceGzip) }
+    internal suspend fun <T : JsonElement> ApiStaticGetPath.internalGetJsonResponse(type: Class<T>): JsonApiResponse<T> =
+        ApiIntentionContext(this).execute(::JsonApiResponse) { readJsonResponse(type, tryForceGzip) }
 
     // <editor-fold desc="Client Execution Wrappers">
     /**
@@ -80,34 +76,28 @@ object ApiInternalUtils {
      * If the request fails, the error is logged unless the intention is silent.
      * @param Res The type of ApiResponse expected (e.g., [BinaryApiResponse] or [JsonApiResponse]).
      * @param T The type of data expected in the ApiResponse (e.g., [Long] for Binary responses or [JsonElement] for JSON responses).
-     * @receiver The [ApiStaticPath] to execute on the client.
-     * @param request The [HttpRequest] for the API request.
+     * @receiver The [ApiIntentionContext] to execute on the client.
      * @param respond Consumes the data and returns an ApiResponse of type [Res].
-     * @param requestBody The body sent with the request, if any, used for error logging only.
      * @param read Reads the response body and returns data of type [T].
      * @return An ApiResponse of type [Res] containing the result of the request.
      */
-    private suspend fun <Res : ApiResponse<T>, T> ApiStaticPath.execute(
-        request: HttpRequest,
+    private suspend fun <Res : ApiResponse<T>, T> ApiIntentionContext.execute(
         respond: (Boolean, String, T?) -> Res,
-        requestBody: String? = null,
         read: HttpResponse<InputStream>.() -> T?,
     ): Res = withContext(Dispatchers.IO) {
-        val intention = ApiIntentionContext(request, this@execute, requestBody)
         var data: T? = null
         runCatching {
-            val response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream())
-            intention.response = response
+            val response = send(httpClient)
             response.body().use { data = response.read() }
             val statusCode = response.statusCode()
             if (statusCode !in successCodes) throw IOException("Request failed with status code $statusCode")
             respond(true, "OK", data)
         }.getOrElse { e ->
-            val message = e.message ?: "Request to $apiName failed"
-            if (neverSilent || !silentError) ErrorManager.logErrorWithData(
+            val message = e.message ?: "Request to ${path.apiName} failed"
+            if (neverSilent || !path.silentError) ErrorManager.logErrorWithData(
                 e,
                 message,
-                extraData = intention.collectInterestingFields().toTypedArray(),
+                extraData = collectInterestingFields().toTypedArray(),
             )
             respond(false, message, data)
         }

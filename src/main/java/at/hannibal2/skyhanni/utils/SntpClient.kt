@@ -17,12 +17,17 @@ object SntpClient {
     private const val NTP_VERSION = 3
     private const val MODE_CLIENT = 3
     private const val MODE_SERVER = 4
+    private const val MODE_MASK = 0x7
+    private const val KISS_OF_DEATH_STRATUM = 0
 
     /** Seconds between the NTP epoch (1900-01-01) and the unix epoch (1970-01-01). */
     private const val EPOCH_OFFSET_SECONDS = 2_208_988_800L
+    private const val MILLIS_PER_SECOND = 1000
+    private const val FRACTIONS_PER_SECOND = 1L shl 32
 
     private const val REFERENCE_IDENTIFIER_INDEX = 12
     private const val KISS_CODE_LENGTH = 4
+    private const val TIMESTAMP_SIZE = 8
     private const val ORIGINATE_TIMESTAMP_INDEX = 24
     private const val RECEIVE_TIMESTAMP_INDEX = 32
     private const val TRANSMIT_TIMESTAMP_INDEX = 40
@@ -44,59 +49,58 @@ object SntpClient {
      * @throws KissOfDeathException if the server asks the client to stop or slow down
      * @throws IOException if the response is not a valid NTP server reply
      */
-    @Suppress("ThrowsCount")
-    fun getOffset(server: String): Duration {
-        val address = InetAddress.getByName(server)
-        val buffer = ByteArray(PACKET_SIZE)
-        buffer[0] = ((NTP_VERSION shl 3) or MODE_CLIENT).toByte()
+    fun getOffset(server: String): Duration = query(InetAddress.getByName(server))
 
-        DatagramSocket().use { socket ->
-            socket.soTimeout = TIMEOUT.inWholeMilliseconds.toInt()
+    private fun query(address: InetAddress): Duration = DatagramSocket().use { socket ->
+        socket.soTimeout = TIMEOUT.inWholeMilliseconds.toInt()
+        val buffer = ByteArray(PACKET_SIZE).apply { this[0] = ((NTP_VERSION shl 3) or MODE_CLIENT).toByte() }
 
-            val originateTime = System.currentTimeMillis()
-            buffer.writeTimestamp(TRANSMIT_TIMESTAMP_INDEX, originateTime)
-            val request = buffer.copyOfRange(TRANSMIT_TIMESTAMP_INDEX, PACKET_SIZE)
-            socket.send(DatagramPacket(buffer, buffer.size, address, NTP_PORT))
+        val originateTime = System.currentTimeMillis()
+        buffer.writeTimestamp(TRANSMIT_TIMESTAMP_INDEX, originateTime)
+        val request = buffer.timestampBytes(TRANSMIT_TIMESTAMP_INDEX)
+        socket.send(DatagramPacket(buffer, buffer.size, address, NTP_PORT))
 
-            val response = DatagramPacket(buffer, buffer.size)
-            socket.receive(response)
-            val destinationTime = System.currentTimeMillis()
+        val response = DatagramPacket(buffer, buffer.size).also(socket::receive)
+        val destinationTime = System.currentTimeMillis()
 
-            if (response.length < PACKET_SIZE) throw IOException("NTP response is too short (${response.length} bytes)")
-            val mode = buffer[0].toInt() and 0x7
-            if (mode != MODE_SERVER) throw IOException("NTP response has unexpected mode $mode")
-            val stratum = buffer[1].toInt() and 0xFF
-            if (stratum == 0) throw KissOfDeathException(buffer.readKissCode())
-            val originate = buffer.copyOfRange(ORIGINATE_TIMESTAMP_INDEX, RECEIVE_TIMESTAMP_INDEX)
-            if (!originate.contentEquals(request)) throw IOException("NTP response does not match the request")
+        buffer.checkReply(response.length, request)
+        val receiveTime = buffer.readTimestamp(RECEIVE_TIMESTAMP_INDEX)
+        val transmitTime = buffer.readTimestamp(TRANSMIT_TIMESTAMP_INDEX)
+        (((receiveTime - originateTime) + (transmitTime - destinationTime)) / 2).milliseconds
+    }
 
-            val receiveTime = buffer.readTimestamp(RECEIVE_TIMESTAMP_INDEX)
-            val transmitTime = buffer.readTimestamp(TRANSMIT_TIMESTAMP_INDEX)
-            return (((receiveTime - originateTime) + (transmitTime - destinationTime)) / 2).milliseconds
-        }
+    private fun ByteArray.checkReply(length: Int, request: ByteArray) {
+        val mode = this[0].toInt() and MODE_MASK
+        val stratum = this[1].toUByte().toInt()
+        when {
+            length < PACKET_SIZE -> "NTP response is too short ($length bytes)"
+            mode != MODE_SERVER -> "NTP response has unexpected mode $mode"
+            stratum == KISS_OF_DEATH_STRATUM -> throw KissOfDeathException(readKissCode())
+            !timestampBytes(ORIGINATE_TIMESTAMP_INDEX).contentEquals(request) -> "NTP response does not match the request"
+            else -> null
+        }?.let { throw IOException(it) }
     }
 
     private fun ByteArray.readKissCode(): String =
         String(this, REFERENCE_IDENTIFIER_INDEX, KISS_CODE_LENGTH, Charsets.US_ASCII)
-            .filter { it.isLetterOrDigit() }
+            .filter(Char::isLetterOrDigit)
             .ifEmpty { "unknown" }
 
+    private fun ByteArray.timestampBytes(index: Int) = copyOfRange(index, index + TIMESTAMP_SIZE)
+
     private fun ByteArray.writeTimestamp(index: Int, millis: Long) {
-        val seconds = millis / 1000 + EPOCH_OFFSET_SECONDS
-        val fraction = (millis % 1000) * (1L shl 32) / 1000
-        for (i in 0..<4) {
-            this[index + i] = (seconds shr (24 - i * 8)).toByte()
-            this[index + 4 + i] = (fraction shr (24 - i * 8)).toByte()
-        }
+        writeUInt(index, millis / MILLIS_PER_SECOND + EPOCH_OFFSET_SECONDS)
+        writeUInt(index + Int.SIZE_BYTES, (millis % MILLIS_PER_SECOND) * FRACTIONS_PER_SECOND / MILLIS_PER_SECOND)
     }
 
-    private fun ByteArray.readTimestamp(index: Int): Long {
-        var seconds = 0L
-        var fraction = 0L
-        for (i in 0..<4) {
-            seconds = (seconds shl 8) or (this[index + i].toLong() and 0xFF)
-            fraction = (fraction shl 8) or (this[index + 4 + i].toLong() and 0xFF)
-        }
-        return (seconds - EPOCH_OFFSET_SECONDS) * 1000 + fraction * 1000 / (1L shl 32)
+    private fun ByteArray.readTimestamp(index: Int): Long =
+        (readUInt(index) - EPOCH_OFFSET_SECONDS) * MILLIS_PER_SECOND +
+            readUInt(index + Int.SIZE_BYTES) * MILLIS_PER_SECOND / FRACTIONS_PER_SECOND
+
+    private fun ByteArray.writeUInt(index: Int, value: Long) = repeat(Int.SIZE_BYTES) {
+        this[index + it] = (value shr (Byte.SIZE_BITS * (Int.SIZE_BYTES - 1 - it))).toByte()
     }
+
+    private fun ByteArray.readUInt(index: Int): Long =
+        (index..<index + Int.SIZE_BYTES).fold(0L) { value, i -> (value shl Byte.SIZE_BITS) or this[i].toUByte().toLong() }
 }

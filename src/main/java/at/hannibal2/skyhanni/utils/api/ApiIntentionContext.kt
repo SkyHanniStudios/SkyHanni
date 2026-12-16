@@ -1,35 +1,44 @@
 package at.hannibal2.skyhanni.utils.api
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addAll
+import java.io.InputStream
+import java.net.URI
+import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlin.jvm.optionals.getOrNull
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
 
 /**
- * Represents the intention to perform an API request, and the data associated with it.
- * This class is used to encapsulate the request and response data.
- *
- * @param url The URL of the API request.
- * @param apiName The name of the API being requested.
- * @param request The HTTP request to be executed.
- * @param silentError If true, errors will not be logged unless debugConfig.apiUtilsNeverSilent is true.
- * @param requestBody The body sent with the request, if any. [HttpRequest] does not expose it once built.
+ * One API request in flight. Builds the request for [path], keeps the response, and lists both for error logging.
+ * [requestBody] is only sent for an [ApiStaticPostPath].
  */
 internal class ApiIntentionContext(
-    val url: String,
-    val apiName: String,
-    val request: HttpRequest,
-    val silentError: Boolean,
-    val requestBody: String? = null,
+    val path: ApiStaticPath,
+    private val requestBody: String? = null,
+    timeout: Duration = ApiInternalUtils.requestTimeout,
 ) {
-    var response: HttpResponse<*>? = null
+    // TODO I'm gonna come back to this, because we're doing this setup a lot all over the place. -Dae
+    private val request: HttpRequest = HttpRequest.newBuilder(URI.create(path.url))
+        .timeout(timeout.toJavaDuration())
+        .header("User-Agent", SkyHanniMod.userAgent)
+        .header("Pragma", "no-cache")
+        .header("Cache-Control", "no-cache")
+        .header("Accept-Encoding", "gzip")
+        .apply {
+            if (path is ApiStaticPostPath && requestBody != null) {
+                header("Content-Type", path.contentType)
+                POST(HttpRequest.BodyPublishers.ofString(requestBody))
+            }
+        }
+        .build()
 
-    constructor(request: HttpRequest, path: ApiStaticPath, requestBody: String? = null) : this(
-        url = path.url,
-        apiName = path.apiName,
-        request = request,
-        silentError = path.silentError,
-        requestBody = requestBody,
-    )
+    private var response: HttpResponse<InputStream>? = null
+
+    fun send(client: HttpClient): HttpResponse<InputStream> =
+        client.send(request, HttpResponse.BodyHandlers.ofInputStream()).also { response = it }
 
     /**
      * Collects "interesting" fields related to an API request, for use in error logging.
@@ -40,8 +49,8 @@ internal class ApiIntentionContext(
      */
     fun collectInterestingFields(): List<Pair<String, Any?>> = buildList {
         addAll(
-            "api name" to apiName,
-            "url" to url,
+            "api name" to path.apiName,
+            "url" to path.url,
             "request method" to request.method(),
         )
         response?.let { resp ->
@@ -51,7 +60,7 @@ internal class ApiIntentionContext(
         requestBody?.let { body ->
             addAll(
                 "post body" to body,
-                "content mime type" to request.headers().firstValue("Content-Type").orElse("unknown"),
+                "content mime type" to (request.headers().firstValue("Content-Type").getOrNull() ?: "unknown"),
             )
         }
     }
