@@ -6,7 +6,6 @@ import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import io.github.notenoughupdates.moulconfig.annotations.ConfigOrder
 import io.github.notenoughupdates.moulconfig.observer.Property
 import me.owdding.chroma.gradient.PrideShader
 import me.owdding.chroma.gradient.util.GradientDirection
@@ -30,16 +29,17 @@ class ChromaColorSettings {
     @Expose
     @ConfigOption(name = "Colors", desc = "Add, remove, edit, or reorder the colors in the gradient.")
     @ConfigEditorChromaColourList
-    val colors: Property<List<ChromaColour>> = Property.of(DEFAULT_COLORS)
+    val colors: Property<MutableList<ChromaColour>> = Property.of(DEFAULT_COLORS)
 
     companion object {
-        val DEFAULT_COLORS: List<ChromaColour> = PrideShader.RAINBOW.getColors().map {
+        @Suppress("StorageNeedsExpose")
+        val DEFAULT_COLORS = PrideShader.RAINBOW.getColors().map {
             ChromaColour.fromStaticRGB(
                 (it shr 16) and 0xFF,
                 (it shr 8) and 0xFF,
                 it and 0xFF,
                 255
             )
-        }
+        }.toMutableList()
     }
 }

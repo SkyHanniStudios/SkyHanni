@@ -16,7 +16,6 @@ import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.system.LazyVar
 import com.google.gson.JsonObject
-import com.google.gson.JsonPrimitive
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
 import me.owdding.chroma.gradient.GradientFill.animatedGradient
@@ -70,7 +69,7 @@ object ChromaManager {
             val settings = JsonObject()
             settings.addProperty("width", chromaSize)
             settings.addProperty("speed", chromaSpeed)
-            settings.addProperty("direction",chromaDirection.name)
+            settings.addProperty("direction", chromaDirection.name)
             settings.add("colors", ConfigManager.gson.toJsonTree(ChromaColorSettings.DEFAULT_COLORS))
             obj.add("colorSettings", settings)
             obj

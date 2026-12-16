@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.config.core.elements
 
 import at.hannibal2.skyhanni.config.ConfigEditorChromaColourList
 import at.hannibal2.skyhanni.config.core.elements.Preset.Companion.getPrideShaderName
-import at.hannibal2.skyhanni.config.features.chroma.ChromaColorSettings
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
@@ -49,92 +48,10 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
             renderPresets(context, addY + addButton.height + PRESET_TOP_PADDING)
         }
 
-        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean {
-            val colors = currentColors()
-            when (mouseEvent) {
-                is MouseEvent.Move -> {
-                    if (draggingColorIndex < 0) return false
-                    if (!context.renderContext.isMouseButtonDown(IMinecraft.INSTANCE.getMouseConstants().left())) {
-                        draggingColorIndex = -1
-                        return true
-                    }
-
-                    if (draggingColorIndex !in colors.indices) {
-                        draggingColorIndex = -1
-                        return true
-                    }
-                    if (context.mouseY !in 0 until colors.size * ROW_HEIGHT) return true
-                    val targetIndex = (context.mouseY / ROW_HEIGHT).coerceIn(colors.indices)
-                    if (targetIndex != draggingColorIndex) {
-                        val draggedColor = colors[draggingColorIndex]
-                        updateColors {
-                            removeAt(draggingColorIndex)
-                            add(targetIndex, draggedColor)
-                        }
-                        draggingColorIndex = targetIndex
-                    }
-                    return true
-                }
-
-                is MouseEvent.Click -> {
-                    if (mouseEvent.mouseButton != InputConstants.MOUSE_BUTTON_LEFT) return false
-                    if (!mouseEvent.mouseState) {
-                        val wasDragging = draggingColorIndex >= 0
-                        draggingColorIndex = -1
-                        return wasDragging
-                    }
-
-                    val row = context.mouseY / ROW_HEIGHT
-                    if (context.mouseY in 0 until colors.size * ROW_HEIGHT && row in colors.indices) {
-                        if (context.mouseX in 0 until HANDLE_WIDTH) {
-                            draggingColorIndex = row
-                            return true
-                        }
-                        if (context.mouseX >= context.width - DELETE_SIZE - 4) {
-                            updateColors { removeAt(row) }
-                            return true
-                        }
-
-                        openColorPicker(row, colors[row], context)
-                        return true
-                    }
-
-                    val addY = colors.size * ROW_HEIGHT
-                    if (context.mouseY in addY until addY + addButton.height) {
-                        return addButton.mouseEvent(
-                            mouseEvent,
-                            context.translated(0, addY, addButton.width, addButton.height),
-                        )
-                    }
-                    val presetsY = addY + addButton.height + PRESET_TOP_PADDING
-                    if (context.mouseY in presetsY until presetsY + PRESET_BUTTON_SIZE) {
-                        val presetIndex = presets.indices.firstOrNull { index ->
-                            val centerX = presetX(index) + PRESET_BUTTON_SIZE / 2
-                            val centerY = presetsY + PRESET_BUTTON_SIZE / 2
-                            val dx = context.mouseX - centerX
-                            val dy = context.mouseY - centerY
-                            dx * dx + dy * dy <= PRESET_BUTTON_SIZE * PRESET_BUTTON_SIZE / 4
-                        } ?: return false
-                        updateColors {
-                            clear()
-                            addAll(
-                                presets[presetIndex].getColors().map { color ->
-                                    ChromaColour.fromStaticRGB(
-                                        (color shr 16) and 0xFF,
-                                        (color shr 8) and 0xFF,
-                                        color and 0xFF,
-                                        255,
-                                    )
-                                },
-                            )
-                        }
-                        return true
-                    }
-                    return false
-                }
-
-                else -> return false
-            }
+        override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean = when (mouseEvent) {
+            is MouseEvent.Move -> handleColorDrag(context)
+            is MouseEvent.Click -> handleClick(mouseEvent, context)
+            else -> false
         }
     }
 
@@ -150,7 +67,7 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
         val listType = option.type as? ParameterizedType
         require(
             listType != null &&
-                listType.rawType == List::class.java &&
+                listType.rawType == MutableList::class.java &&
                 listType.actualTypeArguments.contentEquals(arrayOf(ChromaColour::class.java))
         ) {
             "${ConfigEditorChromaColourList::class.simpleName} requires a List<ChromaColour> field: " +
@@ -165,6 +82,89 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
 
     private fun updateColors(update: MutableList<ChromaColour>.() -> Unit) {
         option.set(currentColors().toMutableList().apply(update))
+    }
+
+    private fun handleColorDrag(context: GuiImmediateContext): Boolean {
+        if (draggingColorIndex < 0) return false
+        if (!context.renderContext.isMouseButtonDown(IMinecraft.INSTANCE.getMouseConstants().left())) {
+            draggingColorIndex = -1
+            return true
+        }
+
+        val colors = currentColors()
+        if (draggingColorIndex !in colors.indices || context.mouseY !in 0 until colors.size * ROW_HEIGHT) return true
+        val targetIndex = (context.mouseY / ROW_HEIGHT).coerceIn(colors.indices)
+        if (targetIndex != draggingColorIndex) {
+            val draggedColor = colors[draggingColorIndex]
+            updateColors {
+                removeAt(draggingColorIndex)
+                add(targetIndex, draggedColor)
+            }
+            draggingColorIndex = targetIndex
+        }
+        return true
+    }
+
+    private fun handleClick(click: MouseEvent.Click, context: GuiImmediateContext): Boolean {
+        if (click.mouseButton != InputConstants.MOUSE_BUTTON_LEFT) return false
+        if (!click.mouseState) {
+            val wasDragging = draggingColorIndex >= 0
+            draggingColorIndex = -1
+            return wasDragging
+        }
+        return handlePressedClick(click, context)
+    }
+
+    private fun handlePressedClick(click: MouseEvent.Click, context: GuiImmediateContext): Boolean {
+        val colors = currentColors()
+        val row = context.mouseY / ROW_HEIGHT
+        if (context.mouseY in 0 until colors.size * ROW_HEIGHT && row in colors.indices) {
+            return handleColorRowClick(row, colors[row], context)
+        }
+
+        val addY = colors.size * ROW_HEIGHT
+        if (context.mouseY in addY until addY + addButton.height) {
+            return addButton.mouseEvent(click, context.translated(0, addY, addButton.width, addButton.height))
+        }
+        return handlePresetClick(context, addY + addButton.height + PRESET_TOP_PADDING)
+    }
+
+    private fun handleColorRowClick(row: Int, color: ChromaColour, context: GuiImmediateContext): Boolean {
+        if (context.mouseX in 0 until HANDLE_WIDTH) {
+            draggingColorIndex = row
+            return true
+        }
+        if (context.mouseX >= context.width - DELETE_SIZE - 4) {
+            updateColors { removeAt(row) }
+            return true
+        }
+        openColorPicker(row, color, context)
+        return true
+    }
+
+    private fun handlePresetClick(context: GuiImmediateContext, presetsY: Int): Boolean {
+        if (context.mouseY !in presetsY until presetsY + PRESET_BUTTON_SIZE) return false
+        val presetIndex = presets.indices.firstOrNull { index ->
+            val centerX = presetX(index) + PRESET_BUTTON_SIZE / 2
+            val centerY = presetsY + PRESET_BUTTON_SIZE / 2
+            val dx = context.mouseX - centerX
+            val dy = context.mouseY - centerY
+            dx * dx + dy * dy <= PRESET_BUTTON_SIZE * PRESET_BUTTON_SIZE / 4
+        } ?: return false
+        updateColors {
+            clear()
+            addAll(
+                presets[presetIndex].getColors().map { color ->
+                    ChromaColour.fromStaticRGB(
+                        (color shr 16) and 0xFF,
+                        (color shr 8) and 0xFF,
+                        color and 0xFF,
+                        255,
+                    )
+                },
+            )
+        }
+        return true
     }
 
     private fun renderColorRows(context: GuiImmediateContext, colors: List<ChromaColour>) {
@@ -319,7 +319,7 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
 
         val presets: List<Preset> =
             PrideShader.entries.map {
-                Preset(getPrideShaderName(it), { it.getColors() })
+                Preset(getPrideShaderName(it)) { it.getColors() }
             }.toList()
     }
 }
@@ -330,9 +330,9 @@ private data class Preset(val name: StructuredText, private val colors: () -> Li
     companion object {
         fun getPrideShaderName(prideShader: PrideShader): StructuredText {
             val name = prideShader.name.replace('_', ' ').firstLetterUppercase()
-            return IMinecraft.INSTANCE.createStructuredTextInternal(
+            return requireNotNull(IMinecraft.INSTANCE.createStructuredTextInternal(
                 Component.literal(name).withTextShader(prideShader)
-            )!!
+            )) { "Failed to create pride shader text for ${prideShader.name}" }
         }
     }
 }

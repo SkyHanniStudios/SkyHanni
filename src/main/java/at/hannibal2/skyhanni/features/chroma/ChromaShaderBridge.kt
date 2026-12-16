@@ -22,7 +22,8 @@ data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
             null -> RenderPipelines.GUI_TEXT to null
             NORMAL if grayscale -> RenderPipelines.TEXT_GRAYSCALE to RenderPipelines.OIT_TEXT_GRAYSCALE
             NORMAL -> RenderPipelines.TEXT to RenderPipelines.OIT_TEXT
-            POLYGON_OFFSET if grayscale -> RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET to RenderPipelines.OIT_TEXT_GRAYSCALE_POLYGON_OFFSET
+            POLYGON_OFFSET if grayscale ->
+                RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET to RenderPipelines.OIT_TEXT_GRAYSCALE_POLYGON_OFFSET
             POLYGON_OFFSET -> RenderPipelines.TEXT_POLYGON_OFFSET to RenderPipelines.OIT_TEXT_POLYGON_OFFSET
             SEE_THROUGH if grayscale -> RenderPipelines.TEXT_GRAYSCALE_SEE_THROUGH to null
             SEE_THROUGH -> RenderPipelines.TEXT_SEE_THROUGH to null
