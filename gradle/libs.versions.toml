@@ -25,6 +25,8 @@ commons-net = "3.13.0"
 httpclient = "4.5.14"
 detektrules-neu = "1.0.0"
 
+meowdding-chroma = "1.0.0"
+
 [libraries]
 libautoupdate = { module = "moe.nea:libautoupdate", version.ref = "libautoupdate" }
 jbAnnotations = { module = "org.jetbrains:annotations", version.ref = "jbAnnotations" }
@@ -54,6 +56,8 @@ detekt-test = { module = "io.github.davidarthurcole.daetekt:detekt-test", versio
 detektrules-neu = { module = "org.notenoughupdates:detektrules", version.ref = "detektrules-neu" }
 detektrules-authors = { module = "io.github.davidarthurcole.daetekt:detekt-rules-ruleauthors", version.ref = "detekt" }
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
+
+meowdding-chroma = { module = "me.owdding:chroma", version.ref = "meowdding-chroma" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

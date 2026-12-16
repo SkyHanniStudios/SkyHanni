@@ -1,11 +1,8 @@
 package at.hannibal2.skyhanni.utils.render
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.renderer.rendertype.LayeringTransform
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
-import net.minecraft.resources.Identifier
-import net.minecraft.util.Util
 
 object SkyHanniRenderLayers {
     private val FILLED = SkyHanniRenderPipeline.FILLED.createRenderType()
@@ -31,15 +28,6 @@ object SkyHanniRenderLayers {
     private val TRIANGLE_FAN_OPAQUE = SkyHanniRenderPipeline.TRIANGLE_FAN_OPAQUE.createRenderType()
 
     private val QUADS_OPAQUE = SkyHanniRenderPipeline.QUADS_OPAQUE.createRenderType()
-
-    private val CHROMA_TEXTURED: java.util.function.Function<Identifier, RenderType> = Util.memoize { texture ->
-        RenderType.create(
-            "skyhanni_text_chroma",
-            RenderSetup.builder(SkyHanniRenderPipeline.CHROMA_TEXT())
-                .withTexture("Sampler0", texture)
-                .createRenderSetup(),
-        )
-    }
 
     private val LINES = SkyHanniRenderPipeline.LINES.createRenderType {
         setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
@@ -91,9 +79,4 @@ object SkyHanniRenderLayers {
     fun getLines(throughWalls: Boolean): RenderType {
         return if (throughWalls) LINES_XRAY else LINES
     }
-
-    fun getChromaTexturedWithIdentifier(identifier: Identifier) = CHROMA_TEXTURED.apply(identifier)
-
-    fun getChromaStandard(): RenderPipeline = SkyHanniRenderPipeline.CHROMA_STANDARD()
-    fun getChromaTextured(): RenderPipeline = SkyHanniRenderPipeline.CHROMA_TEXT()
 }

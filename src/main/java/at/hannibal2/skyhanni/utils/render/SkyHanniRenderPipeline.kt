@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.compat.IrisCompat.IrisProgram
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.PosColorNormal
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.commonChromaUniforms
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import com.mojang.renderpearl.api.pipeline.BlendFunction
@@ -128,22 +127,6 @@ enum class SkyHanniRenderPipeline(
     QUADS_OPAQUE(
         snippet = RenderPipelines.DEBUG_FILLED_SNIPPET,
         opaque = true,
-    ),
-    CHROMA_STANDARD(
-        snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = DefaultVertexFormat.POSITION_COLOR,
-        blend = BlendFunction.TRANSLUCENT,
-        vertexShaderPath = "standard_chroma",
-        uniforms = commonChromaUniforms,
-    ),
-    CHROMA_TEXT(
-        snippet = MATRICES_PROJECTION_SNIPPET,
-        vFormat = DefaultVertexFormat.POSITION_TEX_COLOR,
-        blend = BlendFunction.TRANSLUCENT,
-        vertexShaderPath = "textured_chroma",
-        sampler = "Sampler0",
-        uniforms = commonChromaUniforms,
-        irisProgram = IrisProgram.TEXTURED,
     ),
     ROUNDED_RECT_DEFERRED(
         snippet = MATRICES_PROJECTION_SNIPPET,
@@ -292,6 +275,5 @@ private object SkyHanniRenderPipelineUtils {
     //?} else
     //val MATRICES_PROJECTION_SNIPPET = RenderPipelines.MATRICES_PROJECTION_SNIPPET
 
-    val commonChromaUniforms = mapOf("SkyHanniChromaUniforms" to UniformType.UNIFORM_BUFFER)
     val PosColorNormal: VertexFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
 }
