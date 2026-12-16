@@ -12,6 +12,7 @@ import io.github.notenoughupdates.moulconfig.gui.KeyboardEvent
 import io.github.notenoughupdates.moulconfig.gui.MouseEvent
 import io.github.notenoughupdates.moulconfig.gui.component.ColumnComponent
 import io.github.notenoughupdates.moulconfig.gui.component.ColorSelectComponent
+import io.github.notenoughupdates.moulconfig.gui.component.PanelComponent
 import io.github.notenoughupdates.moulconfig.gui.component.SliderWithTextComponent
 import io.github.notenoughupdates.moulconfig.gui.component.SpacerComponent
 import io.github.notenoughupdates.moulconfig.gui.editors.GuiOptionEditorAccordion
@@ -52,23 +53,23 @@ class GuiOptionEditorGradient(option: ProcessedOption) : GuiOptionEditorAccordio
     )
     private val accordionBody = object : GuiComponent() {
         override fun getWidth() = 0
-        override fun getHeight() = if (getToggled()) content.height else 0
+        override fun getHeight() = if (toggled) content.height else 0
 
         override fun render(context: GuiImmediateContext) {
-            if (getToggled()) content.render(context)
+            if (toggled) content.render(context)
         }
 
         override fun mouseEvent(mouseEvent: MouseEvent, context: GuiImmediateContext): Boolean =
-            getToggled() && content.mouseEvent(mouseEvent, context)
+            toggled && content.mouseEvent(mouseEvent, context)
 
         override fun keyboardEvent(event: KeyboardEvent, context: GuiImmediateContext): Boolean =
-            getToggled() && content.keyboardEvent(event, context)
+            toggled && content.keyboardEvent(event, context)
     }
 
-    private val delegate = ColumnComponent(super.getDelegate(), accordionBody)
+    private val delegate = PanelComponent(ColumnComponent(super.getDelegate(), accordionBody))
 
     init {
-        setToggled(true)
+        toggled = true
         require(option.get() is GradientSettings) {
             "${ConfigEditorGradient::class.simpleName} requires a GradientSettings field: ${option.debugDeclarationLocation}"
         }
