@@ -84,7 +84,7 @@ object SntpClient {
     private fun ByteArray.writeTimestamp(index: Int, millis: Long) {
         val seconds = millis / 1000 + EPOCH_OFFSET_SECONDS
         val fraction = (millis % 1000) * (1L shl 32) / 1000
-        for (i in 0 until 4) {
+        for (i in 0..<4) {
             this[index + i] = (seconds shr (24 - i * 8)).toByte()
             this[index + 4 + i] = (fraction shr (24 - i * 8)).toByte()
         }
@@ -93,7 +93,7 @@ object SntpClient {
     private fun ByteArray.readTimestamp(index: Int): Long {
         var seconds = 0L
         var fraction = 0L
-        for (i in 0 until 4) {
+        for (i in 0..<4) {
             seconds = (seconds shl 8) or (this[index + i].toLong() and 0xFF)
             fraction = (fraction shl 8) or (this[index + 4 + i].toLong() and 0xFF)
         }

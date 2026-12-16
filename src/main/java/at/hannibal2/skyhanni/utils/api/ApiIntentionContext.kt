@@ -14,7 +14,6 @@ import java.net.http.HttpResponse
  * @param silentError If true, errors will not be logged unless debugConfig.apiUtilsNeverSilent is true.
  * @param requestBody The body sent with the request, if any. [HttpRequest] does not expose it once built.
  */
-@PublishedApi
 internal class ApiIntentionContext(
     val url: String,
     val apiName: String,
@@ -37,7 +36,6 @@ internal class ApiIntentionContext(
      * This includes the API name, URL, request method, response headers, status, and any post body content.
      * Feel free to add more fields as you need them.
      *
-     * @param this The ApiIntentionContext containing the API request and possibly response data.
      * @return A [List] of pairs where each pair contains a field name and its corresponding value.
      */
     fun collectInterestingFields(): List<Pair<String, Any?>> = buildList {
