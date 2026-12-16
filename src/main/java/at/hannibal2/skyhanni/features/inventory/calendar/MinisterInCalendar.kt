@@ -95,7 +95,7 @@ object MinisterInCalendar {
         if (itemStack.`is`(Items.BARRIER)) {
             /*
              If the itemStack of the previous internalName is a Barrier then it doesn't exist in Repo/hasn't been loaded
-             if it doesn't exist in repo it means we are prior to the rename, and attempt the current (as of 16th December 2026 00:18 GMT) ID.
+             if it doesn't exist in repo it means we are prior to the rename, and attempt the current (16th December 2026 00:18 GMT) ID.
              // TODO Hopefully the NEU Repo change this is pre-empting will have happened by January/February 2027 and this code can stop being this way
              */
             itemStack = "${minister.name}_MAYOR_MONSTER".toInternalName().getItemStack()
