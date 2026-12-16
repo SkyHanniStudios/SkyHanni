@@ -6,8 +6,9 @@ import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelPlayerApiJson
 import at.hannibal2.skyhanni.utils.PlayerUtils
 
 class ProfileViewerDataLoadedEvent(val playerData: HypixelPlayerApiJson) : SkyHanniEvent() {
-    fun getCurrentProfileData() =
-        playerData.profiles.firstOrNull { it.profileName.equals(HypixelData.profileName, ignoreCase = true) }
+    fun getCurrentProfileData() = playerData.profiles.firstOrNull {
+        it.profileName.equals(HypixelData.profileName, ignoreCase = true)
+    }
 
     fun getCurrentPlayerData() = getCurrentProfileData()?.members?.get(PlayerUtils.getUuid())
 }
