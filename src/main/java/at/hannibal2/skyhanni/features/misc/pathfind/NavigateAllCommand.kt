@@ -32,6 +32,7 @@ object NavigateAllCommand {
         GraphNodeTag.PANGOLIN,
         GraphNodeTag.SANGER,
         GraphNodeTag.FLOOR_DROPS,
+        GraphNodeTag.SPOT_LOCATION,
     )
 
     /**
@@ -55,6 +56,7 @@ object NavigateAllCommand {
             },
             continueNavigationCondition = NavigationCondition.None,
             condition = { true },
+            optimizeRoute = nodeType != GraphNodeTag.SPOT_LOCATION,
         )
     }
 

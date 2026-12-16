@@ -217,6 +217,14 @@ enum class GraphNodeTag(
         onlyIsland = IslandType.SAFARI,
     ),
 
+    SPOT_LOCATION(
+        "spot",
+        LorenzColor.WHITE,
+        "Spot",
+        "All 10 Locations of Spot.",
+        onlyIsland = IslandType.GOLD_MINES,
+    ),
+
     ;
 
     val displayName: String = color.getChatColor() + cleanName
