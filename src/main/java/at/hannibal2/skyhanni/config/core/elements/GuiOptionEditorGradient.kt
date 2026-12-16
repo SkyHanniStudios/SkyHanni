@@ -49,7 +49,7 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
                 0xFFFFFFFF.toInt(),
                 false,
             )
-            sizeSlider.render(context.translated(SLIDER_X, SIZE_ROW_Y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))
+            renderSlider(sizeSlider, context, SIZE_ROW_Y)
 
             renderContext.drawString(
                 IMinecraft.INSTANCE.defaultFontRenderer,
@@ -59,7 +59,7 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
                 0xFFFFFFFF.toInt(),
                 false,
             )
-            speedSlider.render(context.translated(SLIDER_X, SPEED_ROW_Y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))
+            renderSlider(speedSlider, context, SPEED_ROW_Y)
 
             renderContext.drawString(
                 IMinecraft.INSTANCE.defaultFontRenderer,
@@ -248,6 +248,13 @@ class GuiOptionEditorGradient(option: ProcessedOption) : ComponentEditor(option)
         minStep,
         SLIDER_WIDTH,
     )
+
+    private fun renderSlider(slider: SliderWithTextComponent, context: GuiImmediateContext, y: Int) {
+        context.renderContext.pushMatrix()
+        context.renderContext.translate(SLIDER_X.toFloat(), y.toFloat())
+        slider.render(context.translated(SLIDER_X, y, SLIDER_WIDTH, SLIDER_ROW_HEIGHT))
+        context.renderContext.popMatrix()
+    }
 
     private companion object {
         const val SIZE_MIN = 1f
