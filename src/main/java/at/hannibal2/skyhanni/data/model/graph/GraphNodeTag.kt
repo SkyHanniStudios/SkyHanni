@@ -13,7 +13,7 @@ enum class GraphNodeTag(
     // only show the node tag in the graph editor when on those islands. this is just a debug visual thing, no user impact
     val onlyIslands: IslandTypeTag? = null,
     val onlySkyblock: Boolean? = true,
-    val orderImportant: Boolean = false
+    val orderImportant: Boolean = false,
 ) {
     DEV("dev", LorenzColor.WHITE, "Dev", "Intentionally marked as dev.", onlySkyblock = null), // E.g. Spawn points, todos, etc
 
