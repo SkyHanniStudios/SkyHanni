@@ -73,15 +73,13 @@ class RenderEntityOutlineEvent : SkyHanniEvent() {
         computed = true
 
         @OptIn(AllEntitiesGetter::class)
-        val entities: List<Entity> = EntityUtils.getAllEntities().toList()
+        val entities: List<Entity> = EntityUtils.getEntities<ItemFrame>().toList()
         // Only render outlines around non-null entities within the camera frustum
         entitiesToChooseFrom.clear()
-        // Empty invisible armor stands are common and never render an outlineable model
-        for (entity in entities) {
-            if (!entity.isEmptyInvisibleArmorStand() && entity !is ItemFrame) {
-                entitiesToChooseFrom.add(entity)
-            }
-        }
+        entities.filterNot {
+            // Empty invisible armor stands are common and never render an outlineable model
+            it.isEmptyInvisibleArmorStand()
+        }.let(entitiesToChooseFrom::addAll)
         entitiesToOutline.clear()
     }
 }
