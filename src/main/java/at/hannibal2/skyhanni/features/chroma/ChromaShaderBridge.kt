@@ -12,7 +12,7 @@ import net.minecraft.util.ExtraCodecs
 
 data object ChromaShaderBridge : TextShader, ChromaCodecEntrypoint {
     override val id: Identifier = SkyHanniMod.id("chroma")
-    val shaderOrNull get() = if (ChromaManager.config.enabled.get()) ChromaManager.gradientShader else null
+    val shaderOrNull get() = if (ChromaManager.config.enabled) ChromaManager.gradientShader else null
 
     // TODO: use RenderPipelines.text in 26.4
     private val defaultPipelineGetter: (Font.DisplayMode?, Boolean) -> PipelineResult = { mode, grayscale ->

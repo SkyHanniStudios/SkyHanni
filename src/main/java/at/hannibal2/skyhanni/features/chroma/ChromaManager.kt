@@ -11,7 +11,7 @@ import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig
 import at.hannibal2.skyhanni.config.features.chroma.GradientSettings
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.system.LazyVar
@@ -79,9 +79,13 @@ object ChromaManager {
 
     @HandleEvent
     private fun onConfigLoad() {
-        ConditionalUtils.onToggle(
-            config.gradientSettings,
-        ) { gradientShader = createGradientShader() }
+        config.gradientSettings.onToggle {
+            refreshGradientShader()
+        }
+    }
+
+    private fun refreshGradientShader() {
+        gradientShader = createGradientShader()
     }
 
     private fun createGradientShader(): GradientShader {
@@ -108,7 +112,7 @@ object ChromaManager {
                 ChatUtils.chat("Reset Chroma settings to default.")
             }
             literalCallback("apply") {
-                gradientShader = createGradientShader()
+                refreshGradientShader()
                 ChatUtils.chat("Force applied Chroma settings.")
             }
             literalCallback("preview") {
@@ -125,7 +129,7 @@ object ChromaManager {
 
     @JvmStatic
     fun setChromaColorStyle(style: Style, @Suppress("unused") text: String, colorCode: Char): Style {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return style
+        if (!config.enabled) return style
         if (colorCode.lowercaseChar() == 'z' || colorCode == CHROMA_PREVIEW_COLOR_CODE) {
             return style.withTextShader(ChromaShaderBridge)
         }
