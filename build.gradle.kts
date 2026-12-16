@@ -249,9 +249,20 @@ dependencies {
         }
     }
 
-    implementation(libs.meowdding.chroma) {
-        capabilities {
-            requireCapability("me.owdding:chroma-${target.minecraftVersion.versionName}")
+    libs.meowdding.chroma.let { dep ->
+        val capability = "me.owdding:chroma-${target.minecraftVersion.versionName}"
+        include(dep) {
+            capabilities { requireCapability(capability) }
+        }
+        implementation(dep) {
+            capabilities { requireCapability(capability) }
+        }
+        "productionRuntimeMods"(dep) {
+            capabilities { requireCapability(capability) }
+        }
+        "minecraftTestClientRuntimeLibraries"(dep) {
+            capabilities { requireCapability(capability) }
+            isTransitive = false
         }
     }
 }
