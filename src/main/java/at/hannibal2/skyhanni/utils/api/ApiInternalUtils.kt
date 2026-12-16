@@ -12,14 +12,10 @@ import java.net.ProxySelector
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.nio.charset.StandardCharsets
-import java.security.KeyStore
-import java.time.Duration
 import java.util.zip.GZIPInputStream
-import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.KeyManagerFactory
-import javax.net.ssl.SSLContext
-import javax.net.ssl.TrustManagerFactory
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -28,37 +24,15 @@ object ApiInternalUtils {
     private val debugConfig get() = SkyHanniMod.feature.dev.debug
     val neverSilent get() = debugConfig.apiUtilsNeverSilent
 
-    private val ctx: SSLContext? = runCatching {
-        val ks = KeyStore.getInstance("JKS")
-        ks.load(
-            ApiUtils.javaClass.getResourceAsStream("/skyhanni-keystore.jks"),
-            "changeit".toCharArray()
-        )
-        val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
-        kmf.init(ks, null)
-        val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
-        tmf.init(ks)
-        SSLContext.getInstance("TLS").apply {
-            init(kmf.keyManagers, tmf.trustManagers, null)
-        }
-    }.onFailure {
-        println("Failed to load keystore. A lot of API requests won't work")
-        it.printStackTrace()
-    }.getOrNull()
-
-    fun patchHttpsRequest(connection: HttpsURLConnection) = ctx?.let {
-        connection.sslSocketFactory = it.socketFactory
-    }
-
-    private val connectTimeout: Duration = Duration.ofSeconds(10)
-    internal val requestTimeout: Duration = Duration.ofSeconds(30)
+    private val connectTimeout = 10.seconds
+    internal val requestTimeout = 30.seconds
 
     /** Binary downloads are whole repository archives, which take far longer than a single API call. */
-    internal val binaryRequestTimeout: Duration = Duration.ofMinutes(5)
+    internal val binaryRequestTimeout = 5.minutes
 
     @PublishedApi
     internal val httpClient: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(connectTimeout)
+        .connectTimeout(connectTimeout.toJavaDuration())
         .followRedirects(HttpClient.Redirect.NORMAL)
         .apply { ProxySelector.getDefault()?.let { proxy(it) } }
         .build()
@@ -170,7 +144,7 @@ object ApiInternalUtils {
      * See [withHttpClient] for general field definitions.
      * Specific to fetching a Binary response and saving it to a file.
      * Executes the given API intention and returns a BinaryApiResponse.
-     * @param this The [ApiStaticPath] to execute on the client.
+     * @param [this] The [ApiStaticPath] to execute on the client.
      * @param file The [File] to save the Binary response to.
      * @return A [BinaryApiResponse] containing the result of the request.
      */
@@ -178,7 +152,7 @@ object ApiInternalUtils {
         file: File,
         crossinline responseReader: (HttpResponse<InputStream>?) -> Long? = { it.readBodyToFile(file) },
         crossinline requestFactory: ApiStaticPath.() -> HttpRequest = {
-            buildRequest { timeout(binaryRequestTimeout) }
+            buildRequest { timeout(binaryRequestTimeout.toJavaDuration()) }
         },
     ): BinaryApiResponse = withHttpClient(requestFactory, responseReader, ::BinaryApiResponse)
 
@@ -240,7 +214,7 @@ object ApiInternalUtils {
     ): T? = when {
         this == null || (contentLength == 0L && failOnNoContentLength) -> null
         else -> runCatching {
-            val text = decodedBody(tryForceGzip).bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+            val text = decodedBody(tryForceGzip).bufferedReader().use { it.readText() }
             if (text.isBlank()) null
             else ConfigManager.gson.fromJson<T>(text)
         }.getOrNull()

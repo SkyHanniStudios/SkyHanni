@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.utils.api
 import at.hannibal2.skyhanni.SkyHanniMod
 import java.net.URI
 import java.net.http.HttpRequest
-import java.nio.charset.StandardCharsets
+import kotlin.time.toJavaDuration
 
 /**
  * Represents a static API path that can be used to fetch data from a predefined URL.
@@ -25,7 +25,7 @@ open class ApiStaticPath(
      */
     fun buildRequest(block: HttpRequest.Builder.() -> Unit = {}): HttpRequest =
         HttpRequest.newBuilder(URI.create(url))
-            .timeout(ApiInternalUtils.requestTimeout)
+            .timeout(ApiInternalUtils.requestTimeout.toJavaDuration())
             .header("User-Agent", SkyHanniMod.userAgent)
             .header("Pragma", "no-cache")
             .header("Cache-Control", "no-cache")
@@ -62,6 +62,6 @@ data class ApiStaticPostPath(
 ) : ApiStaticPath(url, apiName, silentError) {
     fun buildPostRequest(body: String): HttpRequest = buildRequest {
         header("Content-Type", contentType)
-        POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+        POST(HttpRequest.BodyPublishers.ofString(body))
     }
 }

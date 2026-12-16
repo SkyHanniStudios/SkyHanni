@@ -199,17 +199,17 @@ object InstanceChestProfit {
     @HandleEvent
     private fun onGuiKeyPress(event: GuiKeyPressEvent) {
         if (!config.keybind.isKeyHeld()) return
-        val favoriteItems = profileStorage?.instanceChestFavoriteItems ?: mutableListOf()
-        event.stackUnderCursor?.getInternalNameOrNull()?.let {
-            if (favoriteItems.contains(it)) {
-                favoriteItems.remove(it)
-                ChatUtils.chat("Removed ${it.repoItemName}§e from Favorites List.")
-            } else {
-                favoriteItems.add(it)
-                ChatUtils.chat("Added ${it.repoItemName}§e to Favorites List.")
+        profileStorage?.instanceChestFavoriteItems?.let { favoriteItems ->
+            event.stackUnderCursor?.getInternalNameOrNull()?.let {
+                if (favoriteItems.contains(it)) {
+                    favoriteItems.remove(it)
+                    ChatUtils.chat("Removed ${it.repoItemName}§e from Favorites List.")
+                } else {
+                    favoriteItems.add(it)
+                    ChatUtils.chat("Added ${it.repoItemName}§e to Favorites List.")
+                }
             }
         }
-        profileStorage?.instanceChestFavoriteItems = favoriteItems
     }
 
     @HandleEvent(InventoryCloseEvent::class)

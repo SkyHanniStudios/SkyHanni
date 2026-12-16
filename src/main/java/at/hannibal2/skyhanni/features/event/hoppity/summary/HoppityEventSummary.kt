@@ -360,7 +360,7 @@ object HoppityEventSummary {
 
             put(HoppityStat.HITMAN_EGGS) { statList, stats, year ->
                 // We only want to show events after hitman was added (Hunt #41)
-                getHoppityEventNumber(year).takeIf { it > 41 } ?: return@put
+                if (getHoppityEventNumber(year) <= 41) return@put
                 val hitmanCount = stats.mealsFound[HoppityEggType.HITMAN]?.takeIf { it > 0 } ?: return@put
 
                 val spawnedMealEggs = stats.getSpawnedEggCountsWithInfPossible(year)
@@ -563,7 +563,7 @@ object HoppityEventSummary {
 
     fun getSpawnedEggCounts(year: Int): Map<HoppityEggType, Int> = when {
         (year in yearSpawnCache.keys) -> yearSpawnCache[year].orEmpty()
-        (year > SkyBlockTime.now().year) -> mapOf()
+        (year > SkyBlockTime.now().year) -> emptyMap()
         // Hoppity Event #41 was the first event with the new egg types
         (getHoppityEventNumber(year) < 41) -> mapOf(
             HoppityEggType.BREAKFAST to 93,
