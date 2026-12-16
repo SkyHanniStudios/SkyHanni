@@ -444,6 +444,8 @@ tasks.shadowJar {
     relocate("io.github.notenoughupdates.moulconfig", "at.hannibal2.skyhanni.deps.moulconfig")
     relocate("moe.nea.libautoupdate", "at.hannibal2.skyhanni.deps.libautoupdate")
     relocate("com.notkamui.keval", "at.hannibal2.skyhanni.deps.keval")
+    // httpclient 4.5.14 bundles commons-codec 1.11, which fucked up `net.minecraft.util.crypto.SessionKeys` ???? 😭 -Dae
+    relocate("org.apache.commons.codec", "at.hannibal2.skyhanni.deps.commonscodec")
 }
 // Loom only nests `include`d jars into the default jar task; wire them into the final jar too
 @Suppress("UnstableApiUsage")
