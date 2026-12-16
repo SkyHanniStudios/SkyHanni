@@ -58,6 +58,7 @@ object EnoughUpdatesManager {
 
     private var neuPetsJson: NeuPetsJson? = null
     private var neuPetNums: NeuPetNumsJson? = null
+    private var repoItemFileCount = 0
 
     val titleWordMap = TreeMap<String, MutableMap<String, MutableList<Int>>>()
 
@@ -94,6 +95,7 @@ object EnoughUpdatesManager {
         progress.update("loadItemMap")
         val fileSystem = EnoughUpdatesRepoManager.repoFileSystem
         val list = fileSystem.listFiles("items", "json")
+        repoItemFileCount = list.size
         progress.innerProgressStart(list.size)
         val parsedItems = list.mapNotNullAsync { name ->
             try {
@@ -321,7 +323,7 @@ object EnoughUpdatesManager {
 
     fun reportItemStatus() {
         val loadedItems = itemMap.size
-        val directorySize = EnoughUpdatesRepoManager.repoFileSystem.listFiles("items", "json").size
+        val directorySize = repoItemFileCount
 
         val status = when {
             directorySize == 0 -> "§cNo item directory entries found!"

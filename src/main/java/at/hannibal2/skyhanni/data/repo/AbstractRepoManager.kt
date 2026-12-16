@@ -26,6 +26,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
@@ -98,13 +99,17 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     private val repoInitCoroutineConfig = repoCoroutineConfig("Init", repoMutex)
     private val repoReloadCoroutineConfig = repoCoroutineConfig("Reload", repoMutex)
     private val repoUpdateCoroutineConfig = repoCoroutineConfig("Update", repoMutex)
-    private val repoStatusCoroutineConfig = repoCoroutineConfig("Status", repoMutex)
+    private val repoStatusCoroutineConfig = repoCoroutineConfig("Status")
 
     abstract val updateCommand: String
     abstract val statusCommand: String
     abstract val reloadCommand: String
 
     val repoFileSystem by lazy { RepoFileSystem(logger) }
+
+    private val repoDirectory: File by lazy { SkyHanniMod.dataDir.resolve(repoFolderName) }
+    private val loadFromDisk get() = SkyHanniMod.feature.dev.debug.loadRepoFromDisk
+    private val repoSource get() = if (loadFromDisk) repoDirectory else repoTgzFile
 
     var localRepoCommit: RepoCommit = RepoCommit()
         private set
@@ -133,6 +138,21 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         withIOContext = true,
     ).withMutex(repoMutex)
 
+    private fun CoroutineSettings.launchRepoLoad(block: suspend () -> Unit): Job = launch {
+        try {
+            block()
+        } finally {
+            repoFileSystem.dispose()
+        }
+    }
+
+    private fun readLocalCommit(): RepoCommit = (commitStorage.readFromFile() ?: RepoCommit()).also { localRepoCommit = it }
+
+    private fun writeLocalCommit(commit: RepoCommit) {
+        commitStorage.writeToFile(commit)
+        localRepoCommit = commit
+    }
+
     // Will be invoked by the implementation of this class
     internal fun registerCommands(event: CommandRegistrationEvent) {
         event.registerBrigadier(updateCommand) {
@@ -148,6 +168,10 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             description = "Shows the status of the $commonName repo"
             category = CommandCategory.USERS_BUG_FIX
             coroutineSimpleCallback(repoStatusCoroutineConfig) {
+                if (repoMutex.isLocked) {
+                    logger.chat("$commonName repo is currently loading, try again once it is done.", color = "§e")
+                    return@coroutineSimpleCallback
+                }
                 val progress = progressCategory.start("showing status via /$statusCommand")
                 displayRepoStatus(progress, joinEvent = false, command = true)
                 progress.end("done showing status")
@@ -160,7 +184,12 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
                 val progress = progressCategory.start("reloading local repo via /$reloadCommand")
                 progress.update("reloadLocalRepo")
                 shouldManuallyReload = true
-                repoReloadCoroutineConfig.launch {
+                repoReloadCoroutineConfig.launchRepoLoad {
+                    if (!loadRepoFiles(progress)) {
+                        progress.end("Failed to load local repo files - aborting repository reload.")
+                        logger.chatError("Could not load the local $commonName repo files, try /$updateCommand to fix it!")
+                        return@launchRepoLoad
+                    }
                     reloadRepository(progress, "$commonName repo loaded from local files successfully.")
                 }
             }
@@ -173,7 +202,8 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     @PublishedApi
     internal fun readJsonElement(path: String): JsonElement? {
         if (repoFileSystem.exists(path)) return repoFileSystem.readJson(path)
-        logger.error("Repo file not found in memory: $path")
+        with(repoFileSystem) { repoSource.readJsonFromSource(path) }?.let { return it }
+        logger.error("Repo file not found: $path")
         return null
     }
 
@@ -203,21 +233,21 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             resetRepositoryLocation()
         }
 
-        repoUpdateCoroutineConfig.launch {
+        repoUpdateCoroutineConfig.launchRepoLoad {
             if (!fetchAndUnpackRepo(progress, command = true, forceReset = forceReset).canContinue) {
                 logger.warn("Failed to fetch & unpack repo - aborting repository reload.")
                 dumpDiagnosticsToLog("operation" to "fetchAndUnpack", "forceReset" to forceReset)
-                return@launch
+                return@launchRepoLoad
             }
             reloadRepository(progress, "$commonName repo updated successfully.")
-            if (unsuccessfulConstants.isEmpty() && !isUsingBackup) return@launch
+            if (unsuccessfulConstants.isEmpty() && !isUsingBackup) return@launchRepoLoad
             val informed = logger.errorStateWithData(
                 "Error updating reading $commonName repo",
                 "no success",
                 "usingBackupRepo" to isUsingBackup,
                 "unsuccessfulConstants" to unsuccessfulConstants,
             )
-            if (informed) return@launch
+            if (informed) return@launchRepoLoad
             logger.chat("§cFailed to load the $commonShortNameCased repo! See above for more infos.")
         }
     }
@@ -240,17 +270,18 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
 
     fun initRepo() = progressCategory.startBlock("auto loading on init") { progress ->
         shouldManuallyReload = true
-        repoInitCoroutineConfig.launch {
+        repoInitCoroutineConfig.launchRepoLoad {
             deleteLegacyFiles()
+            readLocalCommit()
             if (config.repoAutoUpdate) {
                 if (!fetchAndUnpackRepo(progress, command = false).canContinue) {
                     progress.end("Failed to fetch & unpack repo - aborting.")
-                    return@launch
+                    return@launchRepoLoad
                 }
-            } else if (!loadRepoFromTgz(progress)) {
+            } else if (!loadRepoFiles(progress)) {
                 if (!switchToBackupRepo(progress).canContinue) {
                     progress.end("No repo on disk and backup failed.")
-                    return@launch
+                    return@launchRepoLoad
                 }
             }
             reloadRepository(progress)
@@ -271,9 +302,6 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         progress: ChatProgressUpdates,
     ): FetchUnpackResult = CoroutineUtils.runCoroutineCatching {
         progress.update("switchToBackupRepo")
-        // TODO I don't know if this was a "you shall not," or "you cannot," but if it's the latter;
-        //  that definitely is not true. The backup repo is downloaded as a part of the gradle build,
-        //  and should definitely be technically reachable.
         if (PlatformUtils.isDevEnvironment) {
             progress.end("Can not use backup repo in dev env.")
             return FetchUnpackResult.FAILED
@@ -305,7 +333,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
 
         isUsingBackup = true
         progress.update("writeToFile: switchToBackupRepo")
-        commitStorage.writeToFile(RepoCommit("backup-repo", time = null))
+        writeLocalCommit(RepoCommit("backup-repo", time = null))
         progress.update("Successfully switched to backup repo")
         logger.debug("Successfully switched to backup repo")
         return FetchUnpackResult.SWITCHED_TO_BACKUP
@@ -331,7 +359,11 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         }
         if (isOutdated) {
             logger.chat("Repo Issue caught, however the repo is outdated.\n§aTrying to update it now...")
-            val result = fetchAndUnpackRepo(progress, command = false)
+            val result = try {
+                fetchAndUnpackRepo(progress, command = false)
+            } finally {
+                repoFileSystem.dispose()
+            }
             if (result == FetchUnpackResult.SUCCESS) {
                 logger.chat("§a$commonName repo updated successfully!")
                 progress.update("repo update successfully!")
@@ -407,7 +439,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     ): RepoComparison? = gitRepo.getLatestCommit(silentError)?.let { latestCommit ->
         RepoComparison(
             commonName,
-            commitStorage.readFromFile() ?: RepoCommit(),
+            readLocalCommit(),
             latestCommit,
         )
     }
@@ -453,7 +485,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
                 shouldManuallyReload = false
             }
 
-            return if (loadRepoFromTgz(progress)) {
+            return if (loadRepoFiles(progress)) {
                 FetchUnpackResult.SUCCESS
             } else if (switchToBackupOnFail) {
                 switchToBackupRepo(progress)
@@ -481,16 +513,20 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             }
         }
 
-        if (!loadRepoFromTgz(progress)) {
+        if (!loadRepoFiles(progress)) {
             return if (switchToBackupOnFail) switchToBackupRepo(progress)
             else FetchUnpackResult.FAILED
         }
 
         progress.update("writeToFile: fetchAndUnpackRepo")
-        commitStorage.writeToFile(comparison.latest)
+        writeLocalCommit(comparison.latest)
         isUsingBackup = false
         return FetchUnpackResult.SUCCESS
     }
+
+    private suspend fun loadRepoFiles(progress: ChatProgressUpdates): Boolean =
+        if (loadFromDisk) with(repoFileSystem) { repoDirectory.loadFromDirectory(progress) }
+        else loadRepoFromTgz(progress)
 
     // TODO `loadRepoFromTgz` should take the `switchToBackupOnFail` param, and be the central
     //  handler + dispatcher for doing so, instead of having each caller handle it "themselves".
@@ -560,7 +596,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
 
     // TODO: Remove in 10.0.0
     private fun deleteLegacyFiles() {
-        // TODO: delete dataDir/repoFolderName
+        if (!loadFromDisk) repoDirectory.deleteRecursivelySafe()
         val configDirectory = legacyConfigDirectory ?: return
         configDirectory.resolve("repo").deleteRecursivelySafe()
         configDirectory.resolve("currentCommit.json").delete()

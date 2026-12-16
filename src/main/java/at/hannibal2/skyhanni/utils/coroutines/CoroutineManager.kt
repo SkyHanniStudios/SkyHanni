@@ -3,15 +3,8 @@ package at.hannibal2.skyhanni.utils.coroutines
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.nio.ByteBuffer
-import java.nio.channels.AsynchronousFileChannel
-import java.nio.channels.CompletionHandler
-import java.nio.file.StandardOpenOption
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
@@ -25,7 +18,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -101,32 +93,8 @@ object CoroutineUtils {
         if (it is CancellationException) throw it
     }
 
-    // We can safely suppress this, since all callers stem from [AbstractRepoManager]
-    // which safely uses IO coroutine settings.
-    @Suppress("BlockingMethodInNonBlockingContext")
-    suspend fun File.readBytesAsync(): ByteArray = AsynchronousFileChannel.open(toPath(), StandardOpenOption.READ).use { channel ->
-        val output = ByteArrayOutputStream()
-        val buffer = ByteBuffer.allocate(DEFAULT_BUFFER_SIZE)
-        while (channel.readAsync(buffer, output.size().toLong()) > 0) {
-            output.write(buffer.array(), 0, buffer.position())
-            buffer.clear()
-        }
-        output.toByteArray()
-    }
-
-    private suspend fun AsynchronousFileChannel.readAsync(
-        buffer: ByteBuffer,
-        position: Long,
-    ): Int = suspendCancellableCoroutine { continuation ->
-        read(
-            buffer,
-            position,
-            Unit,
-            object : CompletionHandler<Int, Unit> {
-                override fun completed(result: Int, attachment: Unit) = continuation.resume(result)
-                override fun failed(exc: Throwable, attachment: Unit) = continuation.resumeWithException(exc)
-            },
-        )
+    suspend fun checkIOContext() = check(currentCoroutineContext()[ContinuationInterceptor] == Dispatchers.IO) {
+        "Blocking file access outside of an IO context"
     }
 }
 
