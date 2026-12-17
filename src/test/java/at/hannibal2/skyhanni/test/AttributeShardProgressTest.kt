@@ -3,8 +3,9 @@ package at.hannibal2.skyhanni.test
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAttributeShardData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAttributeShardJson
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
-import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.shardStorageKey
+import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.storageKey
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.syphonedAtTier
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -20,17 +21,18 @@ class AttributeShardProgressTest {
     private val packrat = "ATTRIBUTE_SHARD_FIESTA_FORTUNE;1".toInternalName()
     private val chameleon = "ATTRIBUTE_SHARD_REPTILOID;1".toInternalName()
 
+    private val packratData = NeuAttributeShardData(
+        bazaarName = "SHARD_PACKRAT_SKULL".toInternalName(),
+        displayName = "Packrat",
+        rarity = LorenzRarity.UNCOMMON,
+        internalName = packrat,
+        abilityName = "Fiesta Fortune",
+        family = emptyList(),
+        alignment = "Forest",
+        shardId = "U73",
+    )
+
     private fun withMenuShards(check: AttributeShardsData.() -> Unit) {
-        val packratData = NeuAttributeShardData(
-            bazaarName = "SHARD_PACKRAT_SKULL".toInternalName(),
-            displayName = "Packrat",
-            rarity = LorenzRarity.UNCOMMON,
-            internalName = packrat,
-            abilityName = "Fiesta Fortune",
-            family = emptyList(),
-            alignment = "Forest",
-            shardId = "U73",
-        )
         val chameleonData = packratData.copy(
             bazaarName = "SHARD_CHAMELEON".toInternalName(),
             displayName = "Chameleon",
@@ -52,6 +54,12 @@ class AttributeShardProgressTest {
     fun `Packrat source ID takes precedence over a different known ability`() = withMenuShards {
         assertEquals(packrat, resolveMenuShardInternalName("Reptiloid I", listOf("Source: Packrat Shard (U73)")))
         assertEquals(packrat, resolveMenuShardInternalName("Reptiloid I", listOf("Source: Chameleon Shard (U73)")))
+    }
+
+    @Test
+    fun `display and Bazaar names resolve to the same Packrat item`() = withMenuShards {
+        assertEquals(packrat, findInternalNameByShardName("Packrat".toShardName()))
+        assertEquals(packrat, findInternalNameByShardName("Packrat Skull".toShardName()))
     }
 
     @Test
@@ -114,14 +122,15 @@ class AttributeShardProgressTest {
 
     @Test
     fun `Rainbug without a Bazaar name gets a storage key from its display name`() {
-        assertEquals("SHARD_RAINBUG".toInternalName(), shardStorageKey("".toInternalName(), "Rainbug"))
+        val rainbug = packratData.copy(bazaarName = "".toInternalName(), displayName = "Rainbug")
+        assertEquals("SHARD_RAINBUG".toInternalName(), rainbug.storageKey)
     }
 
     @Test
     fun `Packrat keeps its Bazaar key and unlocks after the first syphon`() {
         val uncommon = listOf(1, 2, 3, 4, 5, 6, 7, 8, 12, 16)
         val bazaarName = "SHARD_PACKRAT_SKULL".toInternalName()
-        assertEquals(bazaarName, shardStorageKey(bazaarName, "Packrat"))
+        assertEquals(bazaarName, packratData.storageKey)
         assertEquals(0, syphonedAtTier(uncommon, 0, 1))
         assertEquals(1, syphonedAtTier(uncommon, 1, 2))
     }

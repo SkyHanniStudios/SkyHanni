@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -187,10 +188,10 @@ class ItemResolutionQuery {
 
         fun attributeNameToInternalName(attributeName: String): String? {
             // Some shards have different names on the Bazaar.
-            AttributeShardsData.findInternalNameByShardName(attributeName)?.let { return it.asString() }
+            val name = attributeName.toShardName()
+            AttributeShardsData.findInternalNameByShardName(name)?.let { return it.asString() }
 
-            var fixedAttributeName = attributeName.uppercase().replace(" ", "_")
-            fixedAttributeName = shardNameOverrides[fixedAttributeName] ?: fixedAttributeName
+            val fixedAttributeName = shardNameOverrides[name.value] ?: name.value
             val shardName = "SHARD_$fixedAttributeName"
             return ItemUtils.bazaarOverrides[shardName]
         }

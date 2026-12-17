@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.item.ShardEvent
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.events.item.ShardSource
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -57,20 +58,17 @@ object AttributeShardsData {
     private var internalNameToShard = emptyMap<NeuInternalName, NeuInternalName>()
     private var attributeAbilityNameToShard = emptyMap<String, NeuInternalName>()
     private var shardIdToShard = emptyMap<String, NeuInternalName>()
-    private var shardNameToShard = emptyMap<String, NeuInternalName>()
+    private var shardNameToShard = emptyMap<ShardName, NeuInternalName>()
 
     private val validItemSlots = 9..44
     private const val ADVANCED_MODE_SLOT = 52
-    private const val BAZAAR_PREFIX = "SHARD_"
 
     var maxShards = 0
         private set
 
     val attributeMenuInventory = InventoryDetector { attributeMenuPattern }
     val huntingBoxInventory = InventoryDetector { huntingBoxPattern }
-    val bazaarShardsInventory = InventoryDetector(
-        onOpenInventory = { DelayedRun.runNextTick { AttributeShardOverlay.updateDisplay() } },
-    ) { bazaarShardsInventoryPattern }
+    val bazaarShardsInventory = InventoryDetector { bazaarShardsInventoryPattern }
     val confirmFusionInventory = InventoryDetector(
         onOpenInventory = { DelayedRun.runNextTick { FusionData.updateFusionData() } },
     ) { confirmFusionPattern }
@@ -199,13 +197,7 @@ object AttributeShardsData {
         "(?<name>.+?)(?: (?<tier>[IVXL]+|\\d+))? \\(\\w+\\)$",
     )
 
-    /**
-     * REGEX-TEST: Attribute Maxed!
-     */
-    private val attributeMaxedPattern by patternGroup.pattern(
-        "hunting-box.maxed",
-        "Attribute Maxed!",
-    )
+    private val attributeMaxedPattern by patternGroup.pattern("hunting-box.maxed", "Attribute Maxed!")
 
     /**
      * REGEX-TEST: Owned: 1 Shard
@@ -403,38 +395,30 @@ object AttributeShardsData {
     internal fun loadShardData(attributesJson: NeuAttributeShardJson) {
         attributeLevelling = attributesJson.attributeLevelling
         unconsumableAttributes = attributesJson.unconsumableAttributes
-        val attributes = attributesJson.attributes
-        attributeInfo = attributes.associateBy { it.shardKey() }
-        maxShards = attributeInfo.size - unconsumableAttributes.size
-        internalNameToShard = attributeInfo.map { (name, info) ->
-            info.internalName to name
-        }.toMap()
-        attributeAbilityNameToShard = attributeInfo.map { (name, info) ->
-            info.abilityName to name
-        }.toMap()
-        shardIdToShard = attributeInfo.map { (name, info) ->
-            info.shardId to name
-        }.toMap()
-        shardNameToShard = buildMap {
-            for ((name, info) in attributeInfo) put(normalizeShardName(info.displayName), name)
-            for ((name, info) in attributeInfo) {
-                val bazaarName = info.bazaarName.asString()
-                if (bazaarName.startsWith(BAZAAR_PREFIX)) putIfAbsent(bazaarName.removePrefix(BAZAAR_PREFIX), name)
-            }
+        attributeInfo = attributesJson.attributes.associateBy { it.storageKey }
+        maxShards = attributeInfo.keys.count { it !in unconsumableAttributes }
+        val byInternalName = mutableMapOf<NeuInternalName, NeuInternalName>()
+        val byAbility = mutableMapOf<String, NeuInternalName>()
+        val byId = mutableMapOf<String, NeuInternalName>()
+        val byName = mutableMapOf<ShardName, NeuInternalName>()
+        for ((key, shard) in attributeInfo) {
+            byInternalName[shard.internalName] = key
+            byAbility[shard.abilityName] = key
+            byId[shard.shardId] = key
+            byName[shard.displayName.toShardName()] = key
+            ShardName.fromBazaarName(shard.bazaarName)?.let { byName.putIfAbsent(it, key) }
         }
+        internalNameToShard = byInternalName
+        attributeAbilityNameToShard = byAbility
+        shardIdToShard = byId
+        shardNameToShard = byName
     }
 
-    private fun normalizeShardName(name: String): String = name.uppercase().replace(" ", "_")
+    internal val NeuAttributeShardData.storageKey: NeuInternalName
+        get() = bazaarName.takeUnless { it.asString().isEmpty() } ?: displayName.toShardName().toBazaarName()
 
-    /** Shards without a Bazaar name (e.g. Rainbug) use their display name for storage. */
-    private fun NeuAttributeShardData.shardKey(): NeuInternalName = shardStorageKey(bazaarName, displayName)
-
-    internal fun shardStorageKey(bazaarName: NeuInternalName, displayName: String): NeuInternalName =
-        if (bazaarName.asString().isEmpty()) (BAZAAR_PREFIX + displayName).toInternalName() else bazaarName
-
-    /** Accepts both display names and old Bazaar names. */
-    fun findInternalNameByShardName(name: String): NeuInternalName? =
-        shardNameToShard[normalizeShardName(name)]?.let { attributeInfo[it]?.internalName }
+    fun findInternalNameByShardName(name: ShardName): NeuInternalName? =
+        shardNameToShard[name]?.let { attributeInfo[it]?.internalName }
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -549,7 +533,7 @@ object AttributeShardsData {
         val key = source?.let { shardIdToShard[it.second] }
             ?: attributeAbilityNameToShard[abilityName]
             ?: attributeAbilityNameToShard[cleanName]
-            ?: source?.let { shardNameToShard[normalizeShardName(it.first)] }
+            ?: source?.let { shardNameToShard[it.first.toShardName()] }
             ?: return null
         return MenuShard(key, tier)
     }
@@ -564,9 +548,10 @@ object AttributeShardsData {
     }
 
     private fun processAttributeMenuItems(items: Map<Int, SafeItemStack>) {
+        val visibleShards = mutableSetOf<NeuInternalName>()
         for (item in items.values) {
             try {
-                processAttributeMenuItem(item)
+                processAttributeMenuItem(item)?.let { visibleShards.add(it) }
             } catch (e: Exception) {
                 ErrorManager.logErrorWithData(
                     e, "Failed to read an attribute shard in the attribute menu",
@@ -580,17 +565,18 @@ object AttributeShardsData {
             addAllMissingShards()
         }
 
-        AttributeShardOverlay.updateDisplay()
+        AttributeShardOverlay.onShardsUpdated(visibleShards)
     }
 
-    private fun processAttributeMenuItem(item: SafeItemStack) {
+    private fun processAttributeMenuItem(item: SafeItemStack): NeuInternalName? {
         val cleanLore = item.getCleanLore()
-        val shard = readMenuShard(item.cleanName, cleanLore) ?: return
-        if (shard.key in unconsumableAttributes) return
+        val shard = readMenuShard(item.cleanName, cleanLore) ?: return null
+        if (shard.key in unconsumableAttributes) return null
 
         val toNextTier = syphonAmountPattern.firstMatcher(cleanLore) { group("amount").formatInt() }
         processShard(shard.key, shard.tier, toNextTier)
         readAttributeEnabled(cleanLore)?.let { shard.key.setAttributeState(it) }
+        return attributeInfo[shard.key]?.internalName
     }
 
     internal fun readAttributeEnabled(cleanLore: List<String>): Boolean? =
@@ -611,7 +597,7 @@ object AttributeShardsData {
     private fun migrateLegacyStorage(element: JsonElement): JsonElement {
         val obj = element as? JsonObject ?: return element
         val legacy = obj.remove("") ?: return obj
-        val target = shardStorageKey("".toInternalName(), "Rainbug").asString()
+        val target = "Rainbug".toShardName().toBazaarName().asString()
         if (!obj.has(target)) {
             obj.add(target, legacy)
         }
@@ -626,12 +612,18 @@ object AttributeShardsData {
     private fun getOrCreateData(attributeName: NeuInternalName): ProfileSpecificStorage.AttributeShardData? =
         storage?.getOrPut(attributeName) { ProfileSpecificStorage.AttributeShardData(syphonKnown = false) }
 
+    internal data class AttributeShard(val storageKey: NeuInternalName, val internalName: NeuInternalName)
+
     /** Copies the entries so the overlay can compare them after the next update. */
-    fun getTrackedShards(): Map<NeuInternalName, ProfileSpecificStorage.AttributeShardData> {
+    internal fun getTrackedShards(): Map<AttributeShard, ProfileSpecificStorage.AttributeShardData> {
         val data = storage ?: return emptyMap()
-        return data
-            .filterKeys { it in attributeInfo && it !in unconsumableAttributes }
-            .mapValues { it.value.copy() }
+        return buildMap {
+            for ((key, progress) in data) {
+                if (key in unconsumableAttributes) continue
+                val shard = attributeInfo[key] ?: continue
+                put(AttributeShard(key, shard.internalName), progress.copy())
+            }
+        }
     }
 
     /** Display names of shards with missing syphon data. */
@@ -647,8 +639,14 @@ object AttributeShardsData {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (attributeMenuInventory.isInside()) {
-            val menuItems = event.inventoryItems
-            DelayedRun.runOrNextTick { processAttributeMenuItems(menuItems) }
+            processAttributeMenuItems(event.inventoryItems)
+            return
+        }
+        if (bazaarShardsInventory.isInside()) {
+            val visibleShards = event.inventoryItems.values.mapNotNullTo(mutableSetOf()) {
+                it.getInternalNameOrNull()?.takeIf(::isTrackedShard)
+            }
+            AttributeShardOverlay.onShardsUpdated(visibleShards)
             return
         }
         if (!huntingBoxInventory.isInside()) return
@@ -789,7 +787,7 @@ object AttributeShardsData {
         return shardName
     }
 
-    fun shardNameToInternalName(shardName: NeuInternalName): NeuInternalName? {
+    private fun shardNameToInternalName(shardName: NeuInternalName): NeuInternalName? {
         val internalName = attributeInfo[shardName]?.internalName
         if (internalName == null) {
             ItemUtils.addMissingRepoItem(shardName.asString(), "Could not find internal name for attribute shard: $shardName")

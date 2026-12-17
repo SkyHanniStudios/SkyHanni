@@ -1,0 +1,16 @@
+package at.hannibal2.skyhanni.features.inventory.attribute
+
+import at.hannibal2.skyhanni.utils.NeuInternalName
+import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
+
+@JvmInline
+value class ShardName private constructor(val value: String) {
+    fun toBazaarName(): NeuInternalName = "SHARD_$value".toInternalName()
+
+    companion object {
+        fun String.toShardName() = ShardName(uppercase().replace(" ", "_"))
+
+        fun fromBazaarName(name: NeuInternalName): ShardName? =
+            if (name.startsWith("SHARD_")) ShardName(name.asString().removePrefix("SHARD_")) else null
+    }
+}
