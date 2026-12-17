@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName
 import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -87,13 +88,15 @@ class ItemResolutionQuery {
         )
 
         private var renamedEnchantments: Map<String, String> = emptyMap()
-        private var shardNameOverrides: Map<String, String> = emptyMap()
+        private var shardNameOverrides: Map<ShardName, ShardName> = emptyMap()
 
         @HandleEvent
         fun onRepoReload(event: RepositoryReloadEvent) {
             val data = event.getConstant<ItemsJson>("Items")
             renamedEnchantments = data.renamedEnchantments
-            shardNameOverrides = data.shardNameOverrides
+            shardNameOverrides = data.shardNameOverrides.entries.associate { (name, overrideName) ->
+                name.toShardName() to overrideName.toShardName()
+            }
         }
 
         fun transformHypixelBazaarToNeuItemId(hypixelId: String): String {
@@ -186,14 +189,10 @@ class ItemResolutionQuery {
 
         private fun String.renamedEnchantmentCheck(): String = renamedEnchantments[this] ?: this
 
-        fun attributeNameToInternalName(attributeName: String): String? {
-            // Some shards have different names on the Bazaar.
-            val name = attributeName.toShardName()
-            AttributeShardsData.findInternalNameByShardName(name)?.let { return it.asString() }
-
-            val fixedAttributeName = shardNameOverrides[name.value] ?: name.value
-            val shardName = "SHARD_$fixedAttributeName"
-            return ItemUtils.bazaarOverrides[shardName]
+        fun attributeNameToInternalName(name: ShardName): NeuInternalName? {
+            AttributeShardsData.findInternalNameByShardName(name)?.let { return it }
+            val bazaarName = shardNameOverrides[name] ?: name
+            return ItemUtils.bazaarOverrides[bazaarName.bazaarKey]?.toInternalName()
         }
     }
 
@@ -346,13 +345,13 @@ class ItemResolutionQuery {
             return it
         }
         UtilsPatterns.attributeSourcePattern.firstMatcher(lore) {
-            return attributeNameToInternalName(group("source"))?.toInternalName()
+            return attributeNameToInternalName(group("source").toShardName())
         }
         return null
     }
 
     private fun resolveItemInHuntingBoxMenu(displayName: String): NeuInternalName? {
-        return attributeNameToInternalName(displayName.removeColor())?.toInternalName()
+        return attributeNameToInternalName(displayName.removeColor().toShardName())
     }
 
     private fun resolveContextualName(): NeuInternalName? {

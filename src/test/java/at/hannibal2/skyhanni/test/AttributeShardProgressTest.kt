@@ -1,15 +1,20 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAttributeShardData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAttributeShardJson
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.storageKey
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.syphonedAtTier
+import at.hannibal2.skyhanni.features.inventory.attribute.HuntingBoxPages
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardInventory
 import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 
@@ -58,14 +63,48 @@ class AttributeShardProgressTest {
 
     @Test
     fun `display and Bazaar names resolve to the same Packrat item`() = withMenuShards {
-        assertEquals(packrat, findInternalNameByShardName("Packrat".toShardName()))
-        assertEquals(packrat, findInternalNameByShardName("Packrat Skull".toShardName()))
+        assertEquals(packrat, ItemResolutionQuery.attributeNameToInternalName("Packrat".toShardName()))
+        assertEquals(packrat, ItemResolutionQuery.attributeNameToInternalName("Packrat Skull".toShardName()))
     }
 
     @Test
     fun `current inventory only counts shards with levels`() = withMenuShards {
         val items = setOf(packrat, chameleon, "ARROW".toInternalName())
         assertEquals(setOf(packrat), items.filterTo(mutableSetOf(), this::isTrackedShard))
+    }
+
+    @Test
+    fun `only current inventory uses the latest page even after toggling the filter`() {
+        val inventory = ShardInventory()
+        inventory.submit(setOf(packrat))
+        assertTrue(inventory.poll())
+        assertEquals(setOf(packrat), inventory.filter(true))
+        assertNull(inventory.filter(false))
+
+        inventory.submit(setOf(packrat))
+        inventory.submit(emptySet())
+        assertTrue(inventory.poll())
+        assertTrue(inventory.filter(true)?.isEmpty() == true)
+        assertFalse(inventory.poll())
+    }
+
+    @Test
+    fun `revisiting a Hunting Box page replaces its previous contents`() {
+        val pages = HuntingBoxPages()
+        assertNull(pages.update(1, 2, setOf(packrat)))
+        assertEquals(setOf(packrat, chameleon), pages.update(2, 2, setOf(chameleon)))
+        assertEquals(setOf(packrat), pages.update(2, 2, emptySet()))
+        assertNull(pages.update(1, 2, emptySet()))
+    }
+
+    @Test
+    fun `a search or page count change invalidates earlier Hunting Box pages`() {
+        val pages = HuntingBoxPages()
+        assertNull(pages.update(1, 2, setOf(packrat)))
+        pages.clear()
+        assertNull(pages.update(2, 2, emptySet()))
+        assertNull(pages.update(1, 3, setOf(packrat)))
+        assertNull(pages.update(2, 2, emptySet()))
     }
 
     @Test

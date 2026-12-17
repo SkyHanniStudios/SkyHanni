@@ -25,7 +25,6 @@ import at.hannibal2.skyhanni.utils.renderables.buildSearchableScrollable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.toSearchable
-import java.util.concurrent.atomic.AtomicReference
 
 @SkyHanniModule
 object AttributeShardOverlay {
@@ -45,27 +44,21 @@ object AttributeShardOverlay {
         val missing: List<String>,
         val orders: Map<AttributeShard, Int>,
         val missingLimit: Int,
+        val visibleShards: Set<NeuInternalName>?,
     )
 
     private var lastData: OverlayData? = null
-    private var lastItemIdsInInventory = emptySet<NeuInternalName>()
-
-    private val pendingShards = AtomicReference<Set<NeuInternalName>?>()
+    private val inventory = ShardInventory()
 
     internal fun onShardsUpdated(visibleShards: Set<NeuInternalName>) {
-        pendingShards.set(visibleShards)
+        inventory.submit(visibleShards)
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
-        val visibleShards = pendingShards.getAndSet(null) ?: return
-        if (!config.enabled) return
-
-        val inventoryChanged = lastItemIdsInInventory != visibleShards
-        lastItemIdsInInventory = visibleShards
+        if (!inventory.poll() || !config.enabled) return
         val data = getOverlayData()
-        val filterChanged = inventoryChanged && config.onlyCurrentInventory
-        if (!filterChanged && data == lastData) return
+        if (data == lastData) return
         lastData = data
         reconstructDisplay()
     }
@@ -73,7 +66,10 @@ object AttributeShardOverlay {
     private fun getOverlayData(): OverlayData {
         val shards = AttributeShardsData.getTrackedShards()
         val orders = if (config.includeBazaarOrders) shards.keys.associateWith { it.getOpenBuyOrderAmount() } else emptyMap()
-        return OverlayData(shards, AttributeShardsData.getMissingDataShards(), orders, config.missingShardLimit)
+        return OverlayData(
+            shards, AttributeShardsData.getMissingDataShards(), orders, config.missingShardLimit,
+            inventory.filter(config.onlyCurrentInventory),
+        )
     }
 
     private fun AttributeShard.getOpenBuyOrderAmount(): Int = internalName.getOpenBuyOrderAmount()
@@ -112,7 +108,7 @@ object AttributeShardOverlay {
         val lines = mutableListOf<AttributeShardDisplayLine>()
 
         for ((shard, shardData) in data.shards) {
-            if (config.onlyCurrentInventory && shard.internalName !in lastItemIdsInInventory) continue
+            if (data.visibleShards != null && shard.internalName !in data.visibleShards) continue
             val amountSyphoned = shardData.amountSyphoned
             val (tier, toNextTier, toMax) = AttributeShardsData.findTierAndAmountUntilNext(shard.storageKey, amountSyphoned)
             if (tier == 10) {
@@ -140,7 +136,7 @@ object AttributeShardOverlay {
         }
         val filtered = sorted.filter { it.isVisible() }
 
-        val adjustedMaxShards = if (config.onlyCurrentInventory) lastItemIdsInInventory.size else AttributeShardsData.maxShards
+        val adjustedMaxShards = data.visibleShards?.size ?: AttributeShardsData.maxShards
 
         display = buildDisplay(adjustedMaxShards, data.missing, filtered)
     }
@@ -254,6 +250,7 @@ object AttributeShardOverlay {
             enabled = "Only in Current Inventory",
             disabled = "Show All Shards",
             onChange = {
+                lastData = getOverlayData()
                 reconstructDisplay()
             },
         )

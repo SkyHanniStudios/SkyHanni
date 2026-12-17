@@ -30,7 +30,6 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.RegexUtils.anyMatches
@@ -77,8 +76,12 @@ object AttributeShardsData {
 
     private var lastSyphonedMessage = SimpleTimeMark.farPast()
 
-    private val huntingBoxSeenShards = mutableSetOf<NeuInternalName>()
-    private val huntingBoxSeenPages = mutableSetOf<Int>()
+    private val huntingBoxPages = HuntingBoxPages()
+
+    @HandleEvent
+    private fun onWorldChange() {
+        huntingBoxPages.clear()
+    }
 
     private val patternGroup = RepoPattern.group("inventory.attributeshards")
 
@@ -474,7 +477,7 @@ object AttributeShardsData {
                 val shardName = group("shardName")
                 val amount = groupOrNull("amount")?.formatInt() ?: 1
 
-                val shardInternalName = ItemResolutionQuery.attributeNameToInternalName(shardName)?.toInternalName()
+                val shardInternalName = ItemResolutionQuery.attributeNameToInternalName(shardName.toShardName())
                 if (shardInternalName == null) {
                     ItemUtils.addMissingRepoItem(shardName, "Could not find internal name for attribute shard: $shardName")
                     return
@@ -701,21 +704,14 @@ object AttributeShardsData {
      * Shards missing from the box are gone, not unknown. Skipped while a search or an unvisited page hides shards.
      */
     private fun syncHuntingBoxAmounts(inventoryName: String, shardsInBox: Set<NeuInternalName>, searchActive: Boolean) {
-        if (searchActive) return
+        if (searchActive) return huntingBoxPages.clear()
         val (page, totalPages) = huntingBoxPagePattern.matchMatcher(inventoryName) {
             (groupOrNull("page")?.toInt() ?: 1) to (groupOrNull("pages")?.toInt() ?: 1)
         } ?: return
 
-        if (page == 1) {
-            huntingBoxSeenShards.clear()
-            huntingBoxSeenPages.clear()
-        }
-        huntingBoxSeenShards.addAll(shardsInBox)
-        huntingBoxSeenPages.add(page)
-        if (huntingBoxSeenPages.size < totalPages) return
-
+        val seen = huntingBoxPages.update(page, totalPages, shardsInBox) ?: return
         storage?.forEach { (shardName, shardData) ->
-            if (shardName !in huntingBoxSeenShards) shardData.amountInBox = 0
+            if (shardName !in seen) shardData.amountInBox = 0
         }
     }
 

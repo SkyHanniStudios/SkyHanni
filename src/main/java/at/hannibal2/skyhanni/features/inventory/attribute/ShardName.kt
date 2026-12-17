@@ -4,8 +4,10 @@ import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 
 @JvmInline
-value class ShardName private constructor(val value: String) {
-    fun toBazaarName(): NeuInternalName = "SHARD_$value".toInternalName()
+value class ShardName private constructor(private val value: String) {
+    val bazaarKey: String get() = "SHARD_$value"
+
+    fun toBazaarName(): NeuInternalName = bazaarKey.toInternalName()
 
     companion object {
         fun String.toShardName() = ShardName(uppercase().replace(" ", "_"))

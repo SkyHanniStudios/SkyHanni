@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -205,8 +206,8 @@ object ShardTrackerDisplay {
             clearTrackedShards()
             for (shardData in skyShardsData) {
                 if (shardData.source != "Direct" && shardData.source != null) continue
-                val shardName = ItemResolutionQuery.attributeNameToInternalName(shardData.name) ?: continue
-                trackedShards[shardName] = shardData.needed
+                val shardName = ItemResolutionQuery.attributeNameToInternalName(shardData.name.toShardName()) ?: continue
+                trackedShards[shardName.asString()] = shardData.needed
             }
         }
     }
