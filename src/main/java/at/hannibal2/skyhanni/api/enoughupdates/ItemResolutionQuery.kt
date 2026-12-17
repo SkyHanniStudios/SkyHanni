@@ -6,12 +6,15 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemNameResolver
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.extraAttributes
+import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
 import at.hannibal2.skyhanni.utils.LorenzRarity
@@ -85,13 +88,15 @@ class ItemResolutionQuery {
         )
 
         private var renamedEnchantments: Map<String, String> = emptyMap()
-        private var shardNameOverrides: Map<String, String> = emptyMap()
+        private var shardNameOverrides: Map<ShardName, ShardName> = emptyMap()
 
         @HandleEvent
         fun onRepoReload(event: RepositoryReloadEvent) {
             val data = event.getConstant<ItemsJson>("Items")
             renamedEnchantments = data.renamedEnchantments
-            shardNameOverrides = data.shardNameOverrides
+            shardNameOverrides = data.shardNameOverrides.entries.associate { (name, overrideName) ->
+                name.toShardName() to overrideName.toShardName()
+            }
         }
 
         fun transformHypixelBazaarToNeuItemId(hypixelId: String): String {
@@ -184,11 +189,10 @@ class ItemResolutionQuery {
 
         private fun String.renamedEnchantmentCheck(): String = renamedEnchantments[this] ?: this
 
-        fun attributeNameToInternalName(attributeName: String): String? {
-            var fixedAttributeName = attributeName.uppercase().replace(" ", "_")
-            fixedAttributeName = shardNameOverrides[fixedAttributeName] ?: fixedAttributeName
-            val shardName = "SHARD_$fixedAttributeName"
-            return ItemUtils.bazaarOverrides[shardName]
+        fun attributeNameToInternalName(name: ShardName): NeuInternalName? {
+            AttributeShardsData.findInternalNameByShardName(name)?.let { return it }
+            val bazaarName = shardNameOverrides[name] ?: name
+            return ItemUtils.bazaarOverrides[bazaarName.bazaarKey]?.toInternalName()
         }
     }
 
@@ -336,15 +340,18 @@ class ItemResolutionQuery {
         return null
     }
 
-    private fun resolveItemInAttributeMenu(lore: List<String>): NeuInternalName? {
+    private fun resolveItemInAttributeMenu(displayName: String, lore: List<String>): NeuInternalName? {
+        AttributeShardsData.resolveMenuShardInternalName(displayName, lore)?.let {
+            return it
+        }
         UtilsPatterns.attributeSourcePattern.firstMatcher(lore) {
-            return attributeNameToInternalName(group("source"))?.toInternalName()
+            return attributeNameToInternalName(group("source").toShardName())
         }
         return null
     }
 
     private fun resolveItemInHuntingBoxMenu(displayName: String): NeuInternalName? {
-        return attributeNameToInternalName(displayName.removeColor())?.toInternalName()
+        return attributeNameToInternalName(displayName.removeColor().toShardName())
     }
 
     private fun resolveContextualName(): NeuInternalName? {
@@ -375,7 +382,7 @@ class ItemResolutionQuery {
         } else if (guiName.endsWith("Experimentation Table RNG")) {
             resolveEnchantmentByName(displayName)
         } else if (AttributeShardsData.attributeMenuInventory.isInside()) {
-            resolveItemInAttributeMenu(compound.getLore())
+            resolveItemInAttributeMenu(displayName.removeColor(), compound.getCleanLore())
         } else if (
             AttributeShardsData.huntingBoxInventory.isInside() ||
             AttributeShardsData.fusionBoxInventory.isInside() ||
