@@ -21,13 +21,14 @@ object ProfitPerMineshaftCorpse {
     fun onCorpseLooted(event: CorpseLootedEvent) {
         if (!config.profitPerCorpseLoot) return
         val loot = event.loot
+        val priceSource = config.trackerSettings.priceSource
 
         var totalProfit = 0.0
         val map = mutableMapOf<String, Double>()
         for ((name, amount) in loot) {
             if (name == "§bGlacite Powder") continue
             val internalName = NeuInternalName.fromItemNameOrNull(name) ?: continue
-            val pricePer = internalName.getPriceOrNull() ?: continue
+            val pricePer = internalName.getPriceOrNull(priceSource) ?: continue
             val profit = amount * pricePer
             val text = "§eFound ${internalName.getPriceName(amount, pricePer)}"
             map[text] = profit
