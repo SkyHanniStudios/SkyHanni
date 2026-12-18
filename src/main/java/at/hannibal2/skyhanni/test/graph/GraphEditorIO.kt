@@ -41,6 +41,7 @@ object GraphEditorIO {
                 node.name,
                 node.tags.map { it.internalName },
                 node.extraWeight,
+                node.routeOrders.toMap(),
             )
         }
 
@@ -67,7 +68,7 @@ object GraphEditorIO {
 
     fun createStateFrom(graph: Graph): GraphEditorState {
         val newState = GraphEditorState()
-        val (nodes, edges) = convertToGraphingData(graph) { it.id }
+        val [nodes, edges] = convertToGraphingData(graph) { it.id }
         newState.nodes.addAll(nodes)
         newState.edges.addAll(edges)
         newState.id = newState.nodes.maxOfOrNull { it.id }?.plus(1) ?: 0
@@ -157,7 +158,7 @@ object GraphEditorIO {
         GraphEditorHistory.save("merge from clipboard")
 
         var nextId = state.id
-        val (newNodes, newEdges) = convertToGraphingData(graph) { nextId++ }
+        val [newNodes, newEdges] = convertToGraphingData(graph) { nextId++ }
         nodes.addAll(newNodes)
         edges.addAll(newEdges)
         state.id = nextId
