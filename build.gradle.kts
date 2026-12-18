@@ -12,6 +12,7 @@ import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.DownloadBackupRepo
 import skyhannibuildsystem.PublishToModrinth
 import com.google.devtools.ksp.gradle.KspAATask
+import me.davidarthurcole.daetangle.gradle.split.CompileStrategy
 import org.gradle.jvm.tasks.Jar as GradleJar
 
 plugins {
@@ -68,22 +69,31 @@ val shadowImpl = configurations.create("shadowImpl") {
 }
 
 val shadowOnly = configurations.create("shadowOnly")
-
 val buildSrcJar = files(rootProject.layout.projectDirectory.file("buildSrc/build/libs/buildSrc.jar"))
-
-val kspProcessorCount = rootProject.layout.projectDirectory
-    .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
-    .asFile.readLines().count(String::isNotBlank)
 
 daetangle {
     packageGraph {
         rootPackage = "at.hannibal2.skyhanni"
-        layers = listOf("utils, skyhannimodule", "compat, shader", "data, api, events, config", "features", "mixins, test, (root)")
+        layers {
+            layer("contact")
+            layer("utils", "skyhannimodule")
+            layer("compat", "shader")
+            layer("data", "api", "events", "config")
+            layer("features")
+            layer(root, "mixins", "test")
+        }
     }
-    ksp { processorCount = kspProcessorCount }
     splitMeasurement {
-        strategies = listOf("single", "cycles")
-        coreCounts = listOf(1, 2, 4, 8)
+        strategies = listOf(
+            CompileStrategy.SINGLE,
+            CompileStrategy.FILES,
+            CompileStrategy.FILES_ABI,
+        )
+        coreCounts = listOf(1, 2, 4)
+    }
+    fixPatterns {
+        contactPackage = "contact"
+        strategy = CompileStrategy.FILES
     }
 }
 
