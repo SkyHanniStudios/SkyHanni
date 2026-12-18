@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierUtils
 import at.hannibal2.skyhanni.config.commands.brigadier.arguments.EnumArgumentType
 import at.hannibal2.skyhanni.data.IslandGraphs
+import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -48,7 +49,7 @@ object NavigateAllCommand {
         val targetNodes = graph.getNodesWithTags(nodeType)
 
         NavigateAllApi.navigateAll(
-            targetNodes,
+            if (nodeType.orderImportant) orderRoute(targetNodes, nodeType) else targetNodes,
             nodeType.displayName,
             nodeType.color.toColor(),
             onFinish = {
@@ -89,6 +90,23 @@ object NavigateAllCommand {
                 ChatUtils.userError("Usage: /shnavigateall <location type>")
             }
         }
+    }
+
+    private fun orderRoute(targetNodes: List<GraphNode>, graphNodeTag: GraphNodeTag): List<GraphNode> {
+        val nodesWithOrder = targetNodes.map { node ->
+            val order = node.routeOrders[graphNodeTag.internalName] ?: run {
+                ChatUtils.userError(
+                    "${graphNodeTag.cleanName} node ${node.id} is missing a route order!",
+                )
+                return targetNodes
+            }
+
+            node to order
+        }
+
+        return nodesWithOrder
+            .sortedBy { [_, order] -> order }
+            .map { [node, _] -> node }
     }
 
     private fun getValidTagNames(): Set<GraphNodeTag> {
