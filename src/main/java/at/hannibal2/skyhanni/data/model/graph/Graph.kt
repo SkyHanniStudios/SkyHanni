@@ -96,11 +96,19 @@ value class Graph(
                 }
                 if (node.extraWeight != 0) out.name("ExtraWeight").value(node.extraWeight)
                 // JSON key intentionally kept as "Neighbours" for backward compatibility
+                node.routeOrders.takeIf { it.isNotEmpty() }?.let { routeOrders ->
+                    out.name("RouteOrders").beginObject()
+                    routeOrders.toSortedMap().forEach { [tag, order] ->
+                        out.name(tag).value(order)
+                    }
+                    out.endObject()
+                }
+
                 out.name("Neighbours").beginObject()
 
                 // sort neighbors by id of the node
                 val sorted = node.neighbors.toList().sortedBy { it.first.id }
-                for ((neighbor, weight) in sorted) {
+                for ([neighbor, weight] in sorted) {
                     out.name(neighbor.id.toString()).value(weight.roundTo(2))
                 }
                 out.endObject()
@@ -111,7 +119,7 @@ value class Graph(
 
         private fun deserializeGraph(reader: JsonReader): Graph {
             reader.beginObject()
-            val (nodes, neighborMap) = parseNodes(reader)
+            val [nodes, neighborMap] = parseNodes(reader)
             reader.endObject()
             linkNeighbors(nodes, neighborMap)
             return Graph(nodes)
@@ -134,7 +142,7 @@ value class Graph(
                 val nodeData = parseNodeData(reader)
                 reader.endObject()
                 nodeData.position?.let { pos ->
-                    val node = GraphNode(id, pos, nodeData.name, nodeData.tags, nodeData.extraWeight)
+                    val node = GraphNode(id, pos, nodeData.name, nodeData.tags, nodeData.extraWeight, nodeData.routeOrders)
                     list.add(node)
                     neighborMap[node] = nodeData.neighbors
                 }
@@ -148,6 +156,7 @@ value class Graph(
             var tags: List<String> = emptyList(),
             val neighbors: MutableList<Pair<Int, Double>> = mutableListOf(),
             var extraWeight: Int = 0,
+            val routeOrders: MutableMap<String, Int> = mutableMapOf(),
         )
 
         private fun parseNodeData(reader: JsonReader): NodeData {
@@ -166,6 +175,7 @@ value class Graph(
                     "Neighbours" -> parseNeighbors(reader, data.neighbors)
                     "Name" -> data.name = reader.nextString()
                     "Tags" -> data.tags = parseTags(reader)
+                    "RouteOrders" -> parseRouteOrders(reader, data.routeOrders)
                 }
             }
             return data
@@ -185,10 +195,16 @@ value class Graph(
             return tags
         }
 
+        private fun parseRouteOrders(reader: JsonReader, routeOrders: MutableMap<String, Int>) {
+            reader.beginObject()
+            while (reader.hasNext()) routeOrders[reader.nextName()] = reader.nextInt()
+            reader.endObject()
+        }
+
         private fun linkNeighbors(nodes: List<GraphNode>, neighborMap: Map<GraphNode, List<Pair<Int, Double>>>) {
             val lookup = nodes.associateBy { it.id }
-            for ((node, edges) in neighborMap) {
-                node.neighbors = edges.associate { (id, distance) ->
+            for ([node, edges] in neighborMap) {
+                node.neighbors = edges.associate { [id, distance] ->
                     (lookup[id] ?: error("Node ${node.id} references non-existent neighbor $id")) to distance
                 }
             }
