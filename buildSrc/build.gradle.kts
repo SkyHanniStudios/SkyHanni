@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.samWithReceiver)
+    alias(libs.plugins.daetangle)
 }
 
 java {
@@ -14,6 +15,7 @@ java {
 
 repositories {
     mavenCentral()
+    mavenLocal()
     maven("https://jitpack.io") {
         content {
             @Suppress("UnstableApiUsage")
@@ -32,13 +34,8 @@ dependencies {
     implementation(libs.changelog.builder)
     implementation(files("../sharedVariables/build/libs/sharedVariables.jar"))
     implementation(libs.methanol)
-    compileOnly(libs.kotlin.compiler.embeddable) {
-        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
-    }
     compileOnly(libs.ksp.api)
-    compileOnly(libs.detekt.api) {
-        exclude(group = "org.jetbrains.kotlin")
-    }
+    compileOnly("me.davidarthurcole:daetangle-${libs.versions.kotlin.get()}:${libs.versions.daetangle.get()}")
 }
 
 tasks.withType<KotlinCompile> {

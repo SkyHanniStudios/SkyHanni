@@ -6,22 +6,13 @@ import net.fabricmc.loom.task.RemapSourcesJarTask
 import net.fabricmc.loom.task.ValidateAccessWidenerTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-import org.gradle.build.event.BuildEventsListenerRegistry
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.plugin.CompilerPluginConfig
-import org.jetbrains.kotlin.gradle.plugin.InternalSubpluginOption
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import skyhannibuildsystem.BuildProgress
-import skyhannibuildsystem.BuildProgressService
 import skyhannibuildsystem.ChangelogVerification
-import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
 import skyhannibuildsystem.PublishToModrinth
-import skyhannibuildsystem.progress.DetektProgressListener
-import skyhannibuildsystem.progress.KspProgressProbe
 import com.google.devtools.ksp.gradle.KspAATask
-import kotlin.jvm.java
+import me.davidarthurcole.daetangle.gradle.split.CompileStrategy
 import org.gradle.jvm.tasks.Jar as GradleJar
 
 plugins {
@@ -33,6 +24,7 @@ plugins {
     id("com.google.devtools.ksp")
     `maven-publish`
     id("io.github.davidarthurcole.daetekt")
+    id("me.davidarthurcole.daetangle")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -77,26 +69,32 @@ val shadowImpl = configurations.create("shadowImpl") {
 }
 
 val shadowOnly = configurations.create("shadowOnly")
-
 val buildSrcJar = files(rootProject.layout.projectDirectory.file("buildSrc/build/libs/buildSrc.jar"))
 
-val buildProgressService = gradle.sharedServices.registerIfAbsent("buildProgress", BuildProgressService::class.java) {}
-serviceOf<BuildEventsListenerRegistry>().onTaskCompletion(buildProgressService)
-val buildProgressDirectory = layout.projectDirectory.dir(BuildProgress.DIRECTORY).asFile
-val buildProgressTimings = System.getenv("CI") != null || findProperty(BuildProgress.TIMING_PROPERTY) == "true"
-val kspProcessorCount = rootProject.layout.projectDirectory
-    .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
-    .asFile.readLines().count(String::isNotBlank)
-
-val buildProgressPlugin = configurations.create("buildProgressPlugin") {
-    isCanBeConsumed = false
-    isTransitive = false
-}
-
-val buildProgressJavacPlugin = configurations.create("buildProgressJavacPlugin") {
-    isCanBeConsumed = false
-    isTransitive = false
-    extendsFrom(buildProgressPlugin)
+daetangle {
+    packageGraph {
+        rootPackage = "at.hannibal2.skyhanni"
+        layers {
+            layer("contact")
+            layer("utils", "skyhannimodule")
+            layer("compat", "shader")
+            layer("data", "api", "events", "config")
+            layer("features")
+            layer(root, "mixins", "test")
+        }
+    }
+    splitMeasurement {
+        strategies = listOf(
+            CompileStrategy.SINGLE,
+            CompileStrategy.FILES,
+            CompileStrategy.FILES_ABI,
+        )
+        coreCounts = listOf(1, 2, 4)
+    }
+    fixPatterns {
+        contactPackage = "contact"
+        strategy = CompileStrategy.FILES
+    }
 }
 
 val mixinTestRuntime = configurations.create("mixinTestRuntime") {
@@ -165,9 +163,6 @@ dependencies {
     compileOnly(libs.jbAnnotations)
     ksp(buildSrcJar)
     compileOnly(buildSrcJar)
-    buildProgressPlugin(buildSrcJar)
-    buildProgressJavacPlugin(libs.kotlin.stdlib)
-    detektPlugins(buildSrcJar)
 
     ksp(libs.autoservice.ksp)
     implementation(libs.autoservice.annotations)
@@ -272,14 +267,11 @@ afterEvaluate {
         arg("skyhanni.mcver", target.minecraftVersion.versionName)
         arg("skyhanni.buildpaths", project.file("buildpaths-excluded.txt").absolutePath)
         arg("skyhanni.cachedir", layout.buildDirectory.get().asFile.absolutePath)
-        arg(KspProgressProbe.REPORT_FILE_OPTION, buildProgressDirectory.resolve("kspKotlin.txt").absolutePath)
-        arg(KspProgressProbe.PROCESSOR_COUNT_OPTION, kspProcessorCount.toString())
     }
 }
 
 tasks.withType<KspAATask> {
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
 }
 
 tasks.withType<Test> {
@@ -386,11 +378,6 @@ excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.main)
 excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.test)
 
 tasks.withType<KotlinCompile> {
-    val reportFile = buildProgressDirectory.resolve("$name.txt")
-    val reportFileOption = InternalSubpluginOption(BuildProgress.KOTLIN_REPORT_FILE_OPTION, reportFile.absolutePath)
-    pluginClasspath.from(buildProgressPlugin)
-    pluginOptions.add(CompilerPluginConfig().apply { addPluginArgument(BuildProgress.KOTLIN_PLUGIN_ID, reportFileOption) })
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
     compilerOptions {
         val jvmTargetStr = target.minecraftVersion.formattedKotlinJvmTarget
         jvmTarget.set(JvmTarget.fromTarget(jvmTargetStr))
@@ -414,10 +401,6 @@ tasks.withType<KotlinCompile> {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    val reportFile = buildProgressDirectory.resolve("$name.txt")
-    options.annotationProcessorPath = (options.annotationProcessorPath ?: files()) + buildProgressJavacPlugin
-    options.compilerArgumentProviders.add(JavacProgressArgument(reportFile))
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
 }
 
 tasks.withType<GradleJar> {
@@ -517,10 +500,6 @@ tasks.withType<Detekt>().configureEach {
     }
     val skipDetekt = project.findProperty("skipDetekt") == "true"
     onlyIf { !skipDetekt }
-
-    val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
-    val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings, DetektProgressListener.SESSION_STATUS)
 
     val isDetektMain = name == "detektMain"
     val outputFileName = if (isDetektMain) "main" else "detekt"

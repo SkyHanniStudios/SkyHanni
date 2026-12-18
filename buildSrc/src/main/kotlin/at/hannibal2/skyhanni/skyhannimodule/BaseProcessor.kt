@@ -6,7 +6,7 @@ import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessor
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.symbol.KSAnnotated
-import skyhannibuildsystem.progress.KspProgressProbe
+import me.davidarthurcole.daetangle.probe.KspProgress
 
 abstract class BaseProcessor(environment: SymbolProcessorEnvironment) : SymbolProcessor {
 
@@ -16,17 +16,16 @@ abstract class BaseProcessor(environment: SymbolProcessorEnvironment) : SymbolPr
     protected val mcVersion: String = environment.options[MC_VERSION_OPTION] ?: DEFAULT_MC_VERSION
     protected val options: Map<String, String> = environment.options
 
-    private val probe = KspProgressProbe.fromOptions(environment.options)?.also { it.created(name) }
-    private val name get() = this::class.simpleName.orEmpty()
+    private val probe = KspProgress.probe(environment, this::class.simpleName.orEmpty()).also { it.created() }
     private var processed = false
 
     final override fun process(resolver: Resolver): List<KSAnnotated> {
         if (processed || modVersion == UNVERSIONED) return emptyList()
         processed = true
-        return processSymbols(resolver).also { probe?.processed(name) }
+        return processSymbols(resolver).also { probe.processed() }
     }
 
-    final override fun finish() = probe?.finished(name) ?: Unit
+    final override fun finish() = probe.finished()
 
     protected abstract fun processSymbols(resolver: Resolver): List<KSAnnotated>
 

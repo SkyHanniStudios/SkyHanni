@@ -5,6 +5,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     id("io.github.davidarthurcole.daetekt")
+    id("me.davidarthurcole.daetangle")
 }
 
 dependencies {
