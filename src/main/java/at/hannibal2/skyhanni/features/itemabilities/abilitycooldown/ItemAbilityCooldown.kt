@@ -161,7 +161,7 @@ object ItemAbilityCooldown {
                 }
             }
             // Weird Tuba & Weirder Tuba
-            event.soundName == "entity.wolf.death" && event.volume == 0.5f -> {
+            event.soundName in setOf("hypixel_skyblock:mob.wolf_howl1", "hypixel_skyblock:mob.wolf_howl2") && event.volume == 0.5f -> {
                 if (WEIRD_TUBA.recentlyHeld()) {
                     ItemAbility.WEIRD_TUBA.sound()
                 }
