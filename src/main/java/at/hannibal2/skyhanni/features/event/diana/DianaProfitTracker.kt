@@ -145,7 +145,7 @@ object DianaProfitTracker {
 
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
         if (!isAllowedItem(internalName) && internalName != NeuInternalName.SKYBLOCK_COIN) {
-            ChatUtils.debug("Ignored non-diana item pickup: '$internalName'")
+            ChatUtils.debug(DIANA, "Ignored non-diana item pickup: '$internalName'")
             return
         }
 

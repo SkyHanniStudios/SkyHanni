@@ -55,7 +55,7 @@ object BloodTimer {
 
             val bloodLag = bloodMove - bloodMoveTime
 
-            ChatUtils.debug("Blood Timer: $bloodMoveTime move time.")
+            ChatUtils.debug(DUNGEONS, "Blood Timer: $bloodMoveTime move time.")
 
             // Selects move prediction for 4th/5th mob based on how long watcher took to say activation line
             val bloodMovePredictionNumber = selectMoveTime(bloodMoveTime, bloodLag)
@@ -67,7 +67,7 @@ object BloodTimer {
             ChatUtils.chat("§7Move Prediction: §f$bloodMovePrediction Seconds§7.")
             TitleManager.sendTitle("", "§7Move Prediction: §f${bloodMovePrediction}s", 2.5.seconds)
             val delay = bloodMovePredictionNumber - bloodMoveTime - 150.milliseconds
-            ChatUtils.debug("Blood Timer: $delay delay.")
+            ChatUtils.debug(DUNGEONS, "Blood Timer: $delay delay.")
             runDelayed(delay) {
                 TitleManager.sendTitle("", "§cKill Blood", 1.5.seconds)
             }

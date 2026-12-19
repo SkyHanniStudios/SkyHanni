@@ -18,7 +18,7 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
 
     init {
         DelayedRun.runNextTick {
-            ChatUtils.debug("Registering SkyHanniAbstractAtlas $identifier")
+            ChatUtils.debug(RENDERING, "Registering SkyHanniAbstractAtlas $identifier")
             Minecraft.getInstance().textureManager.register(identifier, this)
         }
     }
@@ -70,8 +70,8 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
     }
 
     override fun dumpContents(id: Identifier, path: Path) {
-        ChatUtils.debug("dumping $id to $path")
-        val texture = this.texture ?: return ChatUtils.debug("no texture")
+        ChatUtils.debug(RENDERING, "dumping $id to $path")
+        val texture = this.texture ?: return ChatUtils.debug(RENDERING, "no texture")
         try {
             TextureUtil.writeAsPNG(path, id.toDebugFileName(), texture, 0) { i -> i }
         } catch (e: Exception) {

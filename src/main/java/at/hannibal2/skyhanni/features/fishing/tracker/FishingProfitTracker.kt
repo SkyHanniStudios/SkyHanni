@@ -247,7 +247,7 @@ object FishingProfitTracker {
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
         if (!FishingApi.isFishing(checkRodInHand = false)) return
         if (!isAllowedItem(internalName)) {
-            ChatUtils.debug("Ignored non-fishing item pickup: $internalName'")
+            ChatUtils.debug(FISHING, "Ignored non-fishing item pickup: $internalName'")
             return
         }
 

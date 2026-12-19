@@ -941,12 +941,13 @@ object ItemUtils {
         // If we're currently loading the repo (async in a coroutine), we don't want to show the warning
         if (EnoughUpdatesManager.inLoadingState()) {
             return ChatUtils.debug(
+                ITEMS,
                 "Ignoring missing repo item warning, repo is currently loading or fetching",
                 replaceSameMessage = true,
             )
         }
 
-        ChatUtils.debug(message)
+        ChatUtils.debug(ITEMS, message)
         if (!SkyBlockUtils.debug && !PlatformUtils.isDevEnvironment) return
 
         if (lastRepoWarning.passedSince() < 3.minutes) return
@@ -1011,7 +1012,7 @@ object ItemUtils {
     }
 
     private fun createCoinItemStack(coinAmount: Number, texture: CoinTexture): SafeItemStack {
-        ChatUtils.debug("Generating coin skull for amount ${coinAmount.addSeparators()}")
+        ChatUtils.debug(ITEMS, "Generating coin skull for amount ${coinAmount.addSeparators()}")
         val skull = createSkull("<placeholder>", texture.uuid, texture.texture)
 
         return skull.apply {

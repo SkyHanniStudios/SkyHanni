@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.features.dev.ChatDebugCategory
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -65,10 +66,13 @@ object ChatUtils {
      * @see DEBUG_PREFIX
      */
     fun debug(
+        category: ChatDebugCategory,
         message: String,
         replaceSameMessage: Boolean = false,
     ) {
-        if (SkyBlockUtils.debug && internalChat(DEBUG_PREFIX + message, replaceSameMessage)) {
+        if (SkyBlockUtils.debug && DevConfigAccess.isChatDebugEnabled(category) &&
+            internalChat(DEBUG_PREFIX + message, replaceSameMessage)
+        ) {
             consoleLog("[Debug] $message")
         }
     }

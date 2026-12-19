@@ -372,7 +372,7 @@ object ExperimentationTableApi {
         currentBottlesInInventory = getBottlesInOwnInventory().takeIf {
             it != currentBottlesInInventory
         } ?: return
-        ChatUtils.debug("Updated bottles in inventory: $currentBottlesInInventory")
+        ChatUtils.debug(EXPERIMENTATION, "Updated bottles in inventory: $currentBottlesInInventory")
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
@@ -537,7 +537,7 @@ object ExperimentationTableApi {
         }
 
         val internalName = NeuInternalName.fromItemNameOrNull(this)
-            ?: return ChatUtils.debug("Could not read item name from $this")
+            ?: return ChatUtils.debug(EXPERIMENTATION, "Could not read item name from $this")
         currentExperimentData.addReward(internalName, 1)
     }
 

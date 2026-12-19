@@ -78,10 +78,10 @@ object HotmApi {
             current = value
             if (!postEvent) return
             if (diff > 0) {
-                if (shouldSendDebug) ChatUtils.debug("Gained §a${diff.addSeparators()} $color$displayName Powder")
+                if (shouldSendDebug) ChatUtils.debug(HOTM, "Gained §a${diff.addSeparators()} $color$displayName Powder")
                 PowderEvent.Gain(this, diff).post()
             } else {
-                if (shouldSendDebug) ChatUtils.debug("Spent §a${diff.addSeparators()} $color$displayName Powder")
+                if (shouldSendDebug) ChatUtils.debug(HOTM, "Spent §a${diff.addSeparators()} $color$displayName Powder")
                 PowderEvent.Spent(this, diff).post()
             }
         }

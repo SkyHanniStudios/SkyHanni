@@ -156,7 +156,7 @@ object NeuItems {
             val cleanName = internalName.getRepoItemNameFromJson(itemInfo, replaceRomanNumerals = false)?.lowercase()
                 ?.removePrefix(neuPetLevelPattern)
                 ?.let { if (isKnownPet) it.removeSuffix(" pet") else it }?.takeIf { it.isNotEmpty() } ?: run {
-                ChatUtils.debug("skipped `$internalName` from readAllNeuItems")
+                ChatUtils.debug(NEU_ITEMS, "skipped `$internalName` from readAllNeuItems")
                 return@forEach
             }
 
@@ -178,7 +178,7 @@ object NeuItems {
         // These resolve through allItemsCache, so they have to follow every rebuild, not just the neu repo event.
         ItemNameResolver.clearCache()
         NeuInternalName.clearItemNameCache()
-        ChatUtils.debug("Cleared the NEUItems stack resolution cache")
+        ChatUtils.debug(NEU_ITEMS, "Cleared the NEUItems stack resolution cache")
         reportDuplicateDisplayNames(duplicates)
         reportNonPetsWithPetSuffix(nonPetsWithPetSuffix)
         reportLeftoverLevelNames(leftoverLevelNames)
@@ -190,7 +190,7 @@ object NeuItems {
      */
     private fun reportDuplicateDisplayNames(duplicates: Map<String, List<NeuInternalName>>) {
         if (duplicates.isEmpty()) return
-        ChatUtils.debug("Found ${duplicates.size} duplicate item display names, see console for details.")
+        ChatUtils.debug(NEU_ITEMS, "Found ${duplicates.size} duplicate item display names, see console for details.")
         for ((displayName, internalNames) in duplicates.toSortedMap()) {
             val all = internalNames.joinToString(", ") { it.asString() }
             println("duplicate item display name '$displayName': $all")

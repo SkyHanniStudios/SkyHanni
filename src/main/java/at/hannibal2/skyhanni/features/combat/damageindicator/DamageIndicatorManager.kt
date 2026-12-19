@@ -1056,14 +1056,14 @@ object DamageIndicatorManager {
             when (val bossType = data.bossType) {
                 BossType.SLAYER_SPIDER_5_1 -> {
                     if (tarantulaFoundTime < data.foundTime) {
-                        ChatUtils.debug("Setting tarantulaFoundTime to ${data.foundTime}")
+                        ChatUtils.debug(DAMAGE_INDICATOR, "Setting tarantulaFoundTime to ${data.foundTime}")
                         tarantulaFoundTime = data.foundTime
                     }
                 }
 
                 BossType.SLAYER_SPIDER_5_2 -> if (!tarantulaFoundTime.isFarPast()) {
                     if (data.foundTime > tarantulaFoundTime) {
-                        ChatUtils.debug("Setting foundTime to $tarantulaFoundTime")
+                        ChatUtils.debug(DAMAGE_INDICATOR, "Setting foundTime to $tarantulaFoundTime")
                         data.foundTime = tarantulaFoundTime
                     }
                 } else if (uuid !in tarantulaErrored) {
@@ -1078,7 +1078,7 @@ object DamageIndicatorManager {
                 }
 
                 else -> if (bossType.isSlayer) {
-                    ChatUtils.debug("Setting tarantulaFoundTime to farPast (found other boss)")
+                    ChatUtils.debug(DAMAGE_INDICATOR, "Setting tarantulaFoundTime to farPast (found other boss)")
                     tarantulaFoundTime = SimpleTimeMark.farPast()
                 }
             }
@@ -1088,7 +1088,7 @@ object DamageIndicatorManager {
             if (!data.firstDeath) {
                 data.firstDeath = true
                 if (event.entity.belongsToPlayer() && data.bossType != BossType.SLAYER_SPIDER_5_1) {
-                    ChatUtils.debug("Setting tarantulaFoundTime to farPast (death)")
+                    ChatUtils.debug(DAMAGE_INDICATOR, "Setting tarantulaFoundTime to farPast (death)")
                     tarantulaFoundTime = SimpleTimeMark.farPast()
                 }
                 DamageIndicatorDeathEvent(event.entity, data).post()

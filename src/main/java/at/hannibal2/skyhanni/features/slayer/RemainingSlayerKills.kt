@@ -338,7 +338,7 @@ object RemainingSlayerKills {
     }
 
     private fun debugMessage(message: String) {
-        if (debugToggle) ChatUtils.debug(message)
+        if (debugToggle) ChatUtils.debug(SLAYER, message)
     }
 
     private fun remindToUpdateCombatWisdom() {

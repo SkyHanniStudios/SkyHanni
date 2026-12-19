@@ -101,6 +101,6 @@ object MobDebug {
         }"
         MobData.logger.log(text)
         LorenzDebug.log(text)
-        ChatUtils.debug(text)
+        ChatUtils.debug(MOB_DETECTION, text)
     }
 }

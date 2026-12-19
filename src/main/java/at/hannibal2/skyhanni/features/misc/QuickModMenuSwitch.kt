@@ -65,6 +65,7 @@ object QuickModMenuSwitch {
 
             if (SkyHanniMod.feature.dev.debug.modMenuLog) {
                 ChatUtils.debug("Open GUI: $latestGuiPath")
+                ChatUtils.debug(MISC, "Open GUI: $latestGuiPath")
             }
         }
         val mods = mods ?: return
