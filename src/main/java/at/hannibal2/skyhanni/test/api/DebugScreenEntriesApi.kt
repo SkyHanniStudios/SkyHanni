@@ -1,19 +1,25 @@
-@file:Suppress("NoEmptyFile")
-
 package at.hannibal2.skyhanni.test.api
 
-//? if < 26.4 {
-/*import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
-import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.command.ErrorManager
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
-import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
+import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.command.ErrorManager
+
+//? if >= 26.4 {
+import net.minecraft.client.core.registries.BuiltInClientRegistries
+import net.minecraft.client.core.registries.ClientRegistries
+import net.minecraft.client.gui.components.debug.DebugEntryCategory
+import net.minecraft.client.gui.components.debug.DebugGroups
+import net.minecraft.core.Registry
+import net.minecraft.resources.ResourceKey
+//?} else
+//import net.minecraft.client.gui.components.debug.DebugScreenEntries
 
 @SkyHanniModule
 object DebugScreenEntriesApi {
@@ -34,7 +40,40 @@ object DebugScreenEntriesApi {
         }
     }
 
+    //? if >= 26.4 {
     private fun registerDebugScreenEntry(
+        name: String,
+        condition: () -> Boolean,
+        lineBuilder: MutableList<String>.() -> Unit,
+    ) {
+        val id = SkyHanniMod.id(name)
+        val key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id)
+        Registry.register(
+            BuiltInClientRegistries.DEBUG_SCREEN_ENTRY,
+            key,
+            object : DebugScreenEntry {
+                override fun display(
+                    displayer: DebugScreenDisplayer,
+                    level: Level?,
+                    clientChunk: LevelChunk?,
+                    serverChunk: LevelChunk?,
+                ) {
+                    if (level == null || !condition()) return
+
+                    displayer.addToGroup(
+                        DebugGroups.MISC,
+                        buildList(lineBuilder)
+                    )
+                }
+
+                override fun isAllowed(reducedDebugInfo: Boolean) = true
+
+                override fun category() = DebugEntryCategory.SCREEN_TEXT
+            }
+        )
+    }
+    //?} else {
+    /*private fun registerDebugScreenEntry(
         name: String,
         condition: () -> Boolean,
         lineBuilder: MutableList<String>.() -> Unit,
@@ -43,7 +82,12 @@ object DebugScreenEntriesApi {
         DebugScreenEntries.register(
             id,
             object : DebugScreenEntry {
-                override fun display(displayer: DebugScreenDisplayer, level: Level?, clientChunk: LevelChunk?, serverChunk: LevelChunk?) {
+                override fun display(
+                    displayer: DebugScreenDisplayer,
+                    level: Level?,
+                    clientChunk: LevelChunk?,
+                    serverChunk: LevelChunk?,
+                ) {
                     if (level == null || !condition()) return
                     displayer.addToGroup(id, buildList(lineBuilder))
                 }
@@ -52,5 +96,5 @@ object DebugScreenEntriesApi {
             },
         )
     }
-}*/
-//? }
+    *///?}
+}
