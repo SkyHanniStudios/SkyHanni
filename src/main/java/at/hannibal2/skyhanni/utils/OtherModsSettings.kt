@@ -2,14 +2,15 @@ package at.hannibal2.skyhanni.utils
 
 import java.lang.reflect.Field
 import java.util.concurrent.ConcurrentHashMap
+import java.util.function.Consumer
 
-class OtherModsSettings private constructor(private val modConfigPath: String) {
+open class OtherModsSettings protected constructor(protected val modConfigPath: String) {
 
     companion object {
         private val classCache = ConcurrentHashMap<String, Class<*>>()
         private val fieldCache = ConcurrentHashMap<Triple<String, Class<*>, String>, Field>()
 
-        fun aaron() = OtherModsSettings("net.azureaaron.mod.config.AaronModConfigManager")
+        fun aaron(): OtherModsSettings = AaronModSettings()
 
         internal fun loadClass(path: String): Class<*>? =
             runCatching { classCache.getOrPut(path) { Class.forName(path) } }
@@ -42,8 +43,7 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
 
     private inline fun <reified T> getNestedValue(path: String): T? {
         loadClass(modConfigPath) ?: return null
-        val key = modConfigPath to path
-        val chain = chainCache.computeIfAbsent(key) { buildFieldChain(path) }
+        val chain = getChain(path)
         if (chain.isEmpty()) return null
 
         val (rootInstance, firstField) = getOptionPair(chain[0].name) ?: return null
@@ -55,10 +55,9 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         return current as? T
     }
 
-    private fun setNestedValue(path: String, value: Any) {
+    protected open fun setNestedValue(path: String, value: Any) {
         loadClass(modConfigPath) ?: return
-        val key = modConfigPath to path
-        val chain = chainCache.computeIfAbsent(key) { buildFieldChain(path) }
+        val chain = getChain(path)
         if (chain.size < 2) return
 
         val (rootInstance, firstField) = getOptionPair(chain[0].name) ?: return
@@ -69,6 +68,9 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         }
         val _ = runCatching { chain.last().set(current, value) }
     }
+
+    protected fun getChain(path: String): List<Field> =
+        chainCache.computeIfAbsent(modConfigPath to path) { buildFieldChain(path) }
 
     private fun buildFieldChain(path: String): List<Field> {
         val segments = path.split('.')
@@ -99,5 +101,31 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
     fun clearCaches() {
         Companion.clearCaches()
         chainCache.clear()
+    }
+}
+
+private class AaronModSettings : OtherModsSettings("net.azureaaron.mod.config.AaronModConfigManager") {
+
+    override fun setNestedValue(path: String, value: Any) {
+        val managerClass = loadClass(modConfigPath) ?: return
+        val chain = getChain(path)
+        if (chain.size < 2) return
+        val updateMethod = managerClass.methods.firstOrNull {
+            it.name == "update" && it.parameterCount == 1 &&
+                Consumer::class.java.isAssignableFrom(it.parameterTypes[0])
+        } ?: return
+
+        val _ = runCatching {
+            updateMethod.invoke(
+                null,
+                Consumer<Any> { config ->
+                    var current: Any? = config
+                    for (field in chain.dropLast(1)) {
+                        current = current?.let { field.get(it) } ?: return@Consumer
+                    }
+                    chain.last().set(current, value)
+                }
+            )
+        }
     }
 }
