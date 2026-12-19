@@ -6,13 +6,10 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
-import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
-import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.isPlayerInside
@@ -20,7 +17,6 @@ import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
-import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
@@ -32,14 +28,12 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import net.minecraft.ChatFormatting
 import net.minecraft.world.phys.AABB
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 
 @SkyHanniModule
 object LimboTimeTracker {
 
-    private const val LIMBO_ACHIEVEMENT = "Limbo Time"
 
     private val storage get() = ProfileStorageData.playerSpecific?.limbo
     private val config get() = SkyHanniMod.feature.misc
@@ -132,21 +126,6 @@ object LimboTimeTracker {
         config.showTimeInLimboPosition.renderRenderable(display, posLabel = "Limbo Time Tracker")
     }
 
-    @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
-        val achievement = Achievement(
-            name = "Forgot to turn off the PC".asComponent(),
-            description = componentBuilder {
-                append("Spend 6 hours in limbo at once! ")
-                append("What a waste of electricity :(") {
-                    withColor(ChatFormatting.DARK_GRAY)
-                }
-            },
-            userLuckAmount = 6f,
-        )
-        event.register(achievement, LIMBO_ACHIEVEMENT)
-    }
-
     private fun enterLimbo() {
         limboJoinTime = SimpleTimeMark.now()
         onFire = MinecraftCompat.localPlayerOrThrow.isOnFire
@@ -157,7 +136,6 @@ object LimboTimeTracker {
         val duration = passedSince.format()
         val currentPB = (storage?.personalBest ?: 0).seconds
         val oldLuck = storage?.userLuck ?: 0f
-        if (passedSince > 6.hours || currentPB > 6.hours) AchievementManager.completeAchievement(LIMBO_ACHIEVEMENT)
         if (config.showTimeInLimbo) {
             if (passedSince > currentPB) {
                 oldPB = currentPB

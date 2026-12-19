@@ -3,17 +3,14 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.SackChangeEvent
-import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
-import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.inventory.SuperCraftFeatures.craftedPattern
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -153,31 +150,11 @@ object ItemAddManager {
     private var lastDiceRoll = SimpleTimeMark.farPast()
     private val superCraftedItems = TimeLimitedSet<NeuInternalName>(30.seconds)
 
-    private const val DICE_ACHIEVEMENT = "100 dice rolls"
-
-    @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
-        val achievement = Achievement(
-            "Professional Gambler".asComponent(),
-            componentBuilder {
-                append("Spin 100 dice")
-                append(" I doubt you make money from this...") {
-                    withColor(ChatFormatting.DARK_GRAY)
-                }
-            },
-            7f,
-            false,
-            listOf(100),
-        )
-        event.register(achievement, DICE_ACHIEVEMENT)
-    }
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (diceRollChatPattern.matches(event.message)) {
             lastDiceRoll = SimpleTimeMark.now()
-            val achievement = AchievementManager.getAchievement(DICE_ACHIEVEMENT)
-            AchievementManager.updateTieredAchievement(DICE_ACHIEVEMENT, achievement.data.progress + 1)
         }
         craftedPattern.matchMatcher(event.message) {
             val internalName = NeuInternalName.fromItemName(group("item"))
