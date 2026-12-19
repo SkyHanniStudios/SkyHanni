@@ -4,6 +4,8 @@ import at.hannibal2.skyhanni.data.EntityData;
 import at.hannibal2.skyhanni.mixins.hooks.RendererLivingEntityHook;
 import at.hannibal2.skyhanni.utils.SkyBlockUtils;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;

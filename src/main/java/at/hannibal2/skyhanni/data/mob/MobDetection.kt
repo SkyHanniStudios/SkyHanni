@@ -255,7 +255,7 @@ object MobDetection {
     }
 
     @HandleEvent
-    fun onEntityHealthUpdateEvent(event: EntityHealthUpdateEvent) {
+    private fun onEntityHealthUpdate(event: EntityHealthUpdateEvent) {
         when {
             // Very high false positive rate
             /*event.entity is Bat && event.health == 6 -> {
