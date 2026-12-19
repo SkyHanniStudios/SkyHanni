@@ -296,7 +296,7 @@ object HypixelData {
 
     @HandleEvent(HypixelJoinEvent::class)
     fun onHypixelJoin() {
-        CoroutineSettings("hypixel join repo update").launchCoroutine {
+        CoroutineSettings("hypixel join repo update", withIOContext = true).launchCoroutine {
             val progress = progressCategory.start("hypixel join repo update check")
             SkyHanniRepoManager.displayRepoStatus(progress, joinEvent = true)
             EnoughUpdatesRepoManager.displayRepoStatus(progress, joinEvent = true)

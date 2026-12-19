@@ -102,7 +102,7 @@ object ElectionApi {
 
     var rawMayorData: MayorJson? = null
         private set
-    private var candidates = mapOf<Int, MayorCandidate>()
+    private var candidates = emptyMap<Int, MayorCandidate>()
 
     var nextMayorTimestamp = SimpleTimeMark.farPast()
         private set
@@ -171,7 +171,7 @@ object ElectionApi {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!CalendarApi.inCalendar) return
+        if (!CalendarApi.inMainCalendar) return
 
         val stack: SafeItemStack = event.inventoryItems.values.firstOrNull {
             mayorHeadPattern.matchMatcher(it.hoverName.formattedTextCompatLeadingWhiteLessResets()) {

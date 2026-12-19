@@ -3,45 +3,61 @@ package at.hannibal2.skyhanni.data.repo.filesystem
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.data.repo.RepoLogger
+import at.hannibal2.skyhanni.utils.StringUtils.takeIfNotEmpty
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineUtils
 import com.google.gson.JsonElement
-import org.apache.commons.compress.archivers.ArchiveEntry
+import com.mojang.math.Quadrant.parseJson
+import net.minecraft.client.gui.ComponentPath.path
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
+import sun.security.krb5.Confounder.bytes
 import java.io.File
+import java.io.FileNotFoundException
+import java.nio.charset.Charset
+import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.io.resolve
+import kotlin.text.endsWith
+import kotlin.text.isEmpty
 
 private const val MAX_EMPTY_TGZ_ENTRIES = 10
 
-sealed interface RepoFileSystem {
-    val logger: RepoLogger
+/**
+ * In-memory repo file store. [loadFromTgz] and [loadFromDirectory] clear and refill it, [dispose] empties it after a reload.
+ * [loadFromTgz] aborts at [MAX_EMPTY_TGZ_ENTRIES] empty entries. [readJsonFromSource] reads one file without the store.
+ */
+class RepoFileSystem(private val logger: RepoLogger) {
+    private val storage = ConcurrentHashMap<String, ByteArray>()
 
-    fun exists(path: String): Boolean
-    fun readAllBytes(path: String): ByteArray
-    fun write(path: String, data: ByteArray)
-    fun listFiles(path: String, extension: String): List<String>
-    fun listDirectories(path: String): List<String>
-    fun clear() = deleteRecursively("")
+    fun exists(path: String) = storage.containsKey(path)
+    fun dispose() = storage.clear()
 
-    /**
-     * Deletes everything under [path].
-     * If [path] is empty, deletes all entries.
-     */
-    fun deleteRecursively(path: String)
+    private fun pathDiagnostics(path: String) =
+        "path='$path', inMemory=${storage.containsKey(path)}, totalEntries=${storage.size}"
 
-    /**
-     * Returns a human-readable diagnostic string for [path] in this file system.
-     * Implementations should include OS-level details where applicable (e.g. file existence,
-     * size, permissions, parent directory state).
-     */
-    fun pathDiagnostics(path: String): String = "path='$path'"
+    fun listFiles(path: String, extension: String): List<String> = buildList {
+        val prefix = if (path.isEmpty() || path.endsWith("/")) path else "$path/"
+        val fileType = ".$extension"
+        storage.keys.filter {
+            it.startsWith(prefix) && it.endsWith(fileType)
+        }.map { key ->
+            key.substring(prefix.length)
+        }.filterNot { it.contains("/") }.let(::addAll)
+    }
 
-    /**
-     * Reads and parses the file at [path] as a [JsonElement].
-     *
-     * On failure, calls [pathDiagnostics] to surface OS-level context in the exception message,
-     * so the root cause is visible without needing to inspect the stack trace.
-     */
-    fun readJson(path: String): JsonElement {
-        val bytes = readAllBytes(path)
+    fun File.readAsJson(path: String): JsonElement = parseJson(path, storage[path] ?: throw FileNotFoundException(path))
+
+    fun readJson(path: String): JsonElement = parseJson(path, storage[path] ?: throw FileNotFoundException(path))
+
+    internal inline fun <reified T> readRaw(path: String, charset: Charset = Charsets.UTF_8): T =
+        ConfigManager.gson.fromJson(File(path).readText(charset), T::class.java)
+
+    private fun File.getRepoFileBytes() =
+        if (isFile) readTgzEntry(path)
+        else resolve(path).takeIf { it.isFile }?.readBytes()
+
+    internal fun File.readJsonFromSource(path: String): JsonElement? = getRepoFileBytes()?.let { parseJson(path, it) }
+    private fun parseJson(path: String, bytes: ByteArray): JsonElement {
         check(bytes.isNotEmpty()) {
             "Repo file '$path' is empty (0 bytes)\n${pathDiagnostics(path)}"
         }
@@ -52,87 +68,70 @@ sealed interface RepoFileSystem {
         )
     }
 
-    /**
-     * Reads [tgzFile], validates each entry path, and writes each file into this [RepoFileSystem].
-     * Note that this does clear the repo before writing, so any existing files will be deleted.
-     *
-     * Aborts and returns `false` if more than [MAX_EMPTY_TGZ_ENTRIES] entries are empty,
-     * as this strongly suggests the tar.gz file is corrupt and continuing would silently produce
-     * an unusable repo on disk.
-     *
-     * This is a plain suspend function.
-     * Callers are responsible for ensuring they are already running in an appropriate dispatcher (e.g. IO).
-     */
-    suspend fun loadFromTgz(progress: ChatProgressUpdates, tgzFile: File): Boolean = runCatching {
+    internal suspend fun File.loadFromTgz(progress: ChatProgressUpdates): Boolean = CoroutineUtils.runCoroutineCatching {
+        CoroutineUtils.checkIOContext()
+        progress.update("repo memory file system loadFromTgz")
         progress.update("loadFromTgz: clearing repo")
-        clear()
+        storage.clear()
         progress.update("loadFromTgz")
-        val entries = countTgzEntries(tgzFile)
-        tgzFile.inputStream().use { rawInput ->
-            GzipCompressorInputStream(rawInput).use { gzipInput ->
-                TarArchiveInputStream(gzipInput).use { tgzInput ->
-                    progress.update("tar.gz entries stream")
-                    progress.innerProgressStart(entries)
-                    val emptySkipped = writeTgzEntries(tgzInput, tgzFile, progress)
-                    progress.update("done writing tar.gz entries ($emptySkipped empty entries skipped)")
-                }
-            }
+
+        useTgz { tgzInput ->
+            progress.update("tar.gz entries stream")
+            val emptySkipped = tgzInput.writeToStorage()
+            if (emptySkipped >= MAX_EMPTY_TGZ_ENTRIES) throw IllegalStateException(
+                "Aborted: $emptySkipped empty tar.gz entries in '$name'. tar.gz is likely corrupt"
+            )
+            progress.update("done writing ${storage.size} tar.gz entries ($emptySkipped empty entries skipped)")
         }
         true
     }.getOrElse { e ->
-        progress.update("Failed to load repo from tar.gz '${tgzFile.name}': ${e.message}")
-        logger.error("Failed to load repo from tar.gz '${tgzFile.name}': ${e.message}")
-        false
+        loadFailed(progress, "Failed to load repo from tar.gz '$name': ${e.message}")
+    }.also {
+        progress.update("loadFromTgz end")
     }
 
-    private fun countTgzEntries(tgzFile: File): Int = tgzFile.inputStream().use { rawInput ->
+    internal suspend fun File.loadFromDirectory(progress: ChatProgressUpdates): Boolean = CoroutineUtils.runCoroutineCatching {
+        CoroutineUtils.checkIOContext()
+        progress.update("loadFromDirectory: clearing repo")
+        storage.clear()
+        val files = walkTopDown().filter { it.isFile }.associate { file ->
+            file.relativeTo(this).invariantSeparatorsPath to file.readBytes()
+        }
+        check(files.isNotEmpty()) { "No files found in '$absolutePath'" }
+        storage.putAll(files)
+        progress.update("done reading ${storage.size} files from '$name'")
+        true
+    }.getOrElse { e ->
+        loadFailed(progress, "Failed to load repo from folder '$name': ${e.message}")
+    }
+
+    private fun loadFailed(progress: ChatProgressUpdates, message: String): Boolean {
+        storage.clear()
+        progress.update(message)
+        logger.error(message)
+        return false
+    }
+
+    private inline fun <T> File.useTgz(block: (TarArchiveInputStream) -> T): T = inputStream().buffered().use { rawInput ->
         GzipCompressorInputStream(rawInput).use { gzipInput ->
-            TarArchiveInputStream(gzipInput).use { tgzInput ->
-                var count = 0
-                var entry = tgzInput.nextEntry
-                while (entry != null) {
-                    if (!entry.isDirectory) count++
-                    entry = tgzInput.nextEntry
-                }
-                count
-            }
+            TarArchiveInputStream(gzipInput).use(block)
         }
     }
 
-    /**
-     * Writes each entry from [tgzInput] into this file system, validating paths and skipping empty data.
-     *
-     * Throws if more than [MAX_EMPTY_TGZ_ENTRIES] entries are empty, treating that as a signal
-     * that [tgzFile] is corrupt rather than silently producing an incomplete repo.
-     *
-     * @return the number of empty entries that were skipped.
-     */
-    private fun writeTgzEntries(
-        tgzInput: TarArchiveInputStream,
-        tgzFile: File,
-        progress: ChatProgressUpdates,
-    ): Int {
-        var emptyDataCount = 0
-        var entry: ArchiveEntry? = tgzInput.nextEntry
-        while (entry != null) {
-            if (!entry.isDirectory) {
-                progress.innerProgressStep()
-                val relativePath = entry.name.substringAfter('/', entry.name)
-                if (relativePath.isNotEmpty()) {
-                    val data = tgzInput.readBytes()
-                    if (data.isEmpty()) {
-                        emptyDataCount += 1
-                        logger.error("Empty tar.gz entry: $relativePath ($emptyDataCount/$MAX_EMPTY_TGZ_ENTRIES)")
-                        check(emptyDataCount <= MAX_EMPTY_TGZ_ENTRIES) {
-                            "Aborting: $emptyDataCount empty tar.gz entries in '${tgzFile.name}'. tar.gz is likely corrupt"
-                        }
-                    } else {
-                        write(relativePath, data)
-                    }
-                }
-            }
-            entry = tgzInput.nextEntry
-        }
-        return emptyDataCount
+    private fun File.readTgzEntry(path: String): ByteArray? = useTgz { tgzInput ->
+        generateSequence { tgzInput.nextEntry }.firstOrNull { entry ->
+            !entry.isDirectory && entry.name.substringAfter('/') == path
+        }?.let { tgzInput.readBytes() }
+    }
+
+    private fun TarArchiveInputStream.writeToStorage(): Int {
+        val fileEntries = generateSequence { nextEntry }.filterNot { it.isDirectory }
+        val (empty, filled) = fileEntries.mapNotNull { entry ->
+            entry.name.substringAfter('/').takeIfNotEmpty()?.let { it to readBytes() }
+        }.partition { (_, data) -> data.isEmpty() }
+
+        empty.forEach { (relativePath, _) -> logger.error("Empty tar.gz entry: $relativePath") }
+        storage.putAll(filled)
+        return empty.size
     }
 }

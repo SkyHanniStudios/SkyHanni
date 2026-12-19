@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.utils.coroutines
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -71,7 +72,7 @@ interface CompatCoroutineManager : CoroutineManager {
         )
     )
     fun launchCoroutineWithMutex(
-        name: String, mutex: Mutex, timeout: Duration = 10.seconds, block: suspend CoroutineScope.() -> Unit
+        name: String, mutex: Mutex, timeout: Duration = 10.seconds, block: suspend CoroutineScope.() -> Unit,
     ): Job = CoroutineSettings(name, timeout).withMutex(mutex).launchCoroutine(block)
 
     @Deprecated(
@@ -82,8 +83,19 @@ interface CompatCoroutineManager : CoroutineManager {
         )
     )
     fun launchIOCoroutineWithMutex(
-        name: String, mutex: Mutex, timeout: Duration = 10.seconds, block: suspend CoroutineScope.() -> Unit
+        name: String, mutex: Mutex, timeout: Duration = 10.seconds, block: suspend CoroutineScope.() -> Unit,
     ): Job = CoroutineSettings(name, timeout).withIOContext().withMutex(mutex).launchCoroutine(block)
+}
+
+/** Coroutine helpers. [runCoroutineCatching] is [runCatching] that rethrows [CancellationException], so cancellation still works. */
+object CoroutineUtils {
+    inline fun <T> runCoroutineCatching(block: () -> T): Result<T> = runCatching(block).onFailure {
+        if (it is CancellationException) throw it
+    }
+
+    suspend fun checkIOContext() = check(currentCoroutineContext()[ContinuationInterceptor] == Dispatchers.IO) {
+        "Blocking file access outside of an IO context"
+    }
 }
 
 @OptIn(InternalCoroutinesApi::class)

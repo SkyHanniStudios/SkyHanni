@@ -113,6 +113,7 @@ object EnoughUpdatesManager {
 
     private var neuPetsJson: NeuPetsJson? = null
     private var neuPetNums: NeuPetNumsJson? = null
+    private var repoItemFileCount = 0
 
     private var overlayOps: RegistryOps<Tag>? = null
     private var overlayOpsRegistries: HolderLookup.Provider? = null
@@ -154,6 +155,7 @@ object EnoughUpdatesManager {
         val list = fileSystem.listFiles("items", "json")
         val overlays = fileSystem.findNeuItemOverlayCandidates()
         val worldDataVersion = SharedConstants.WORLD_VERSION
+        repoItemFileCount = list.size
         progress.innerProgressStart(list.size)
         val parsedItems = list.mapNotNullAsync { name ->
             try {
@@ -194,20 +196,19 @@ object EnoughUpdatesManager {
         }
     }
 
-    internal fun RepoFileSystem.findNeuItemOverlayCandidates(): Map<String, List<NeuItemOverlayCandidate>> {
-        return listDirectories("itemsOverlay")
-            .mapNotNull { it.formatIntOrNull() }
-            .flatMap { version ->
-                listFiles("itemsOverlay/$version", "snbt").map { fileName ->
-                    NeuItemOverlayCandidate(
-                        internalName = fileName.removeSuffix(".snbt"),
-                        version = version,
-                        path = "itemsOverlay/$version/$fileName",
-                    )
-                }
-            }
-            .groupBy { it.internalName }
-    }
+    private fun String.toOverlayCandidate(version: Int): NeuItemOverlayCandidate = NeuItemOverlayCandidate(
+        internalName = this.removeSuffix(".snbt"),
+        version = version,
+        path = "itemsOverlay/$version/$this"
+    )
+
+    internal fun RepoFileSystem.findNeuItemOverlayCandidates() = listFiles("itemsOverlay", ".snbt").mapNotNull {
+        it.formatIntOrNull()
+    }.flatMap { version ->
+        listFiles("itemsOverlay/$version", "snbt").map {
+            it.toOverlayCandidate(version)
+        }
+    }.groupBy { it.internalName }
 
     internal fun selectNeuItemOverlayCandidate(
         candidates: List<NeuItemOverlayCandidate>,
@@ -251,10 +252,10 @@ object EnoughUpdatesManager {
         fileSystem: RepoFileSystem,
         worldDataVersion: Int,
     ) {
-        val candidate = selectNeuItemOverlayCandidate(candidates, worldDataVersion) ?: return
+        (val version, val path) = selectNeuItemOverlayCandidate(candidates, worldDataVersion) ?: return
         runCatching {
-            val snbt = String(fileSystem.readAllBytes(candidate.path), Charsets.UTF_8)
-            val overlay = parseNeuItemOverlay(snbt, candidate.path)
+            val snbt = fileSystem.readRaw<String>(path)
+            val overlay = parseNeuItemOverlay(snbt, path)
             itemId = overlay.itemId
             itemOverlay = overlay
         }.onFailure {
@@ -263,8 +264,8 @@ object EnoughUpdatesManager {
                 "Failed to parse NEU item overlay for item $internalName",
                 extraData = listOf(
                     "internalName" to internalName,
-                    "selectedOverlayVersion" to candidate.version,
-                    "path" to candidate.path,
+                    "selectedOverlayVersion" to version,
+                    "path" to path,
                     "worldDataVersion" to worldDataVersion,
                 ).toTypedArray(),
             )
@@ -442,7 +443,7 @@ object EnoughUpdatesManager {
     }
 
     private fun processLore(lore: List<String>, replacements: Map<String, String>): List<StringTag> = buildList {
-        lore.onEach { line ->
+        lore.forEach { line ->
             var replacedLine = line
             for ((key, value) in replacements) {
                 replacedLine = replacedLine.replace("{$key}", value)
@@ -470,7 +471,7 @@ object EnoughUpdatesManager {
 
     fun reportItemStatus() {
         val loadedItems = itemMap.size
-        val directorySize = EnoughUpdatesRepoManager.repoFileSystem.listFiles("items", "json").size
+        val directorySize = repoItemFileCount
 
         val status = when {
             directorySize == 0 -> "§cNo item directory entries found!"
