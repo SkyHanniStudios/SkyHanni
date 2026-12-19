@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.features.event.diana
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.data.ElectionCandidate
@@ -34,7 +34,7 @@ object DianaApi {
     fun isRitualActive(): Boolean {
         ritualActiveOverride?.let { return it }
         return (Perk.MYTHOLOGICAL_RITUAL.isActive || Perk.PERKPOCALYPSE.isActive) ||
-            SkyHanniMod.feature.dev.debug.assumeMayor.get() == ElectionCandidate.DIANA
+            DevConfigAccess.simulation.assumeMayor.get() == ElectionCandidate.DIANA
     }
 
     fun hasGriffinPet() = CurrentPetApi.isCurrentPet("Griffin")

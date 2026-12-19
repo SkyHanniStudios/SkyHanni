@@ -1,11 +1,11 @@
 package at.hannibal2.skyhanni.features.misc
 
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -38,7 +38,7 @@ object CurrentPing {
                 if (!isEnabled()) {
                     ChatUtils.chatAndOpenConfig(
                         "This requires you to turn on \"Ping API\". Click this message to open the config.",
-                        DevApi.mainToggles::pingApi,
+                        DevConfigAccess.mainToggles::pingApi,
                     )
                 } else {
                     ChatUtils.chat(getFormattedPing())
@@ -47,7 +47,7 @@ object CurrentPing {
         }
     }
 
-    fun isEnabled() = DevApi.mainToggles.pingApi
+    fun isEnabled() = DevConfigAccess.mainToggles.pingApi
 
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {

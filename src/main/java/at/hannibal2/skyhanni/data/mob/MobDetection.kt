@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.data.mob
 
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
@@ -9,7 +10,6 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -59,7 +59,7 @@ object MobDetection {
 
     private const val MAX_RETRIES = 20 * 5
 
-    private val mainToggle get() = DevApi.mainToggles.mobDetection
+    private val mainToggle get() = DevConfigAccess.mainToggles.mobDetection
 
     private val shouldClear: AtomicBoolean = AtomicBoolean(false)
 

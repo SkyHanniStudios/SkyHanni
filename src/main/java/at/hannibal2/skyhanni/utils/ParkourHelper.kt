@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ParkourShortCut
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -136,7 +136,7 @@ class ParkourHelper(
                 drawFilledBoundingBox(aabb, colorForIndex(index), 1f)
                 if (outline) outlineTopFace(aabb, 2, Color.BLACK, depth)
             }
-            if (SkyHanniMod.feature.dev.waypoint.showPlatformNumber && !isMovingPlatform) {
+            if (DevConfigAccess.tools.waypoint.showPlatformNumber && !isMovingPlatform) {
                 drawString(location.offsetCenter().up(1), "§a§l$index", seeThroughBlocks = true)
             }
         }

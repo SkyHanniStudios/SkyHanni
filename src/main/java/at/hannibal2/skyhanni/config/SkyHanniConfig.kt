@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.config.features.About
 import at.hannibal2.skyhanni.config.features.chat.ChatConfig
 import at.hannibal2.skyhanni.config.features.combat.CombatConfig
 import at.hannibal2.skyhanni.config.features.crimsonisle.CrimsonIsleConfig
-import at.hannibal2.skyhanni.config.features.dev.DevConfig
 import at.hannibal2.skyhanni.config.features.dungeon.DungeonConfig
 import at.hannibal2.skyhanni.config.features.event.EventConfig
 import at.hannibal2.skyhanni.config.features.fishing.FishingConfig
@@ -61,7 +60,7 @@ class SkyHanniConfig : Config() {
     /*
      * If you are adding a new category, please insert it alphabetically
      * The only exceptions to this are About and GUI, which are pinned to the top
-     * and Misc and Dev, which are to be at the bottom. Thanks!
+     * and Misc, which is pinned to the bottom. Thanks!
      */
     // Top
     @Expose
@@ -139,10 +138,6 @@ class SkyHanniConfig : Config() {
     val misc: MiscConfig = MiscConfig()
 
     // Bottom
-    @Expose
-    @Category(name = "Dev", desc = "Debug and test stuff. Developers are cool.")
-    val dev: DevConfig = DevConfig()
-
     @Expose
     val storage: Storage = Storage()
 

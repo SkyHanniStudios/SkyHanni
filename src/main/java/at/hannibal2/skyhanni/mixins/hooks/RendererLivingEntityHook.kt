@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.features.misc.ContributorManager
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player
 import java.util.UUID
 
 object RendererLivingEntityHook {
-    private val config get() = SkyHanniMod.feature.dev
+    private val config get() = DevConfigAccess.tools.contributor
 
     /**
      * Check if the player is on the cool person list and if they should be flipped.

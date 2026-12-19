@@ -89,7 +89,7 @@ object VisitorApi {
         if (visitor == null) {
             // workaround if the tab list has not yet updated when opening the visitor
             addVisitor(name)
-            ChatUtils.debug("Found visitor from npc that is not in tab list. Adding it still.")
+            ChatUtils.debug(GARDEN, "Found visitor from npc that is not in tab list. Adding it still.")
             visitor = visitors[name]
         }
 

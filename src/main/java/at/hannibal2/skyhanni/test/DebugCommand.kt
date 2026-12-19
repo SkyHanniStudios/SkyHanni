@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesRepoManager
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.hypixelapi.HypixelLocationApi
@@ -154,7 +155,7 @@ object DebugCommand {
     // todo clean this up so that it commonly reports on any AbstractRepoManager
     private fun repoData(event: DebugDataCollectEvent) {
         event.title("Repo Information")
-        val config = DevApi.config.repo
+        val config = DevConfigAccess.simulation.repo
 
         val hasDefaultSettings = config.location.hasDefaultSettings()
         val unsuccessfulConstants = SkyHanniRepoManager.getFailedConstants()
@@ -174,7 +175,7 @@ object DebugCommand {
                 }
             }
 
-            val neuRepoConfig = DevApi.config.neuRepo
+            val neuRepoConfig = DevConfigAccess.simulation.neuRepo
             add(" neuRepoAutoUpdate: ${neuRepoConfig.repoAutoUpdate}")
 
             if (!neuRepoConfig.location.hasDefaultSettings()) {
@@ -208,7 +209,7 @@ object DebugCommand {
     private fun networkInfo(event: DebugDataCollectEvent) {
         event.title("Network Information")
         val tps = TpsCounter.rawTps ?: 0.0
-        val pingEnabled = DevApi.mainToggles.pingApi
+        val pingEnabled = DevConfigAccess.mainToggles.pingApi
 
         val list = buildList {
             add("tps: $tps")

@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.utils.api
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.json.fromJson
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withContext
 @Suppress("InjectDispatcher")
 object ApiInternalUtils {
 
-    private val debugConfig get() = SkyHanniMod.feature.dev.debug
+    private val debugConfig get() = DevConfigAccess.debug
     val neverSilent get() = debugConfig.apiUtilsNeverSilent
 
     private val defaultHeaders = listOf(

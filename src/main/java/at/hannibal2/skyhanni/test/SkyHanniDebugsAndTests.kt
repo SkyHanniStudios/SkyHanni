@@ -2,12 +2,12 @@ package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launchCoroutine
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.config.ConfigFileType
 import at.hannibal2.skyhanni.config.ConfigGuiManager
 import at.hannibal2.skyhanni.config.ConfigManager
-import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.arguments.LorenzVecArgumentType
@@ -17,32 +17,23 @@ import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
-import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.events.mining.OreMinedEvent
 import at.hannibal2.skyhanni.features.garden.GardenNextJacobContest
 import at.hannibal2.skyhanni.features.garden.visitor.GardenVisitorColorNames
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.getBazaarData
 import at.hannibal2.skyhanni.features.mining.OreBlock
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.api.DebugScreenEntriesApi
 import at.hannibal2.skyhanni.utils.BlockUtils
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemPriceUtils.getNpcPriceOrNull
-import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
-import at.hannibal2.skyhanni.utils.ItemPriceUtils.getRawCraftCostOrNull
-import at.hannibal2.skyhanni.utils.ItemPriceUtils.isAuctionHouseItem
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
-import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
-import at.hannibal2.skyhanni.utils.ItemUtils.getItemRarityOrNull
-import at.hannibal2.skyhanni.utils.ItemUtils.getRawBaseStats
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullOwner
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
-import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -70,14 +61,8 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.mojang.blaze3d.platform.InputConstants
-import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
-import net.minecraft.client.gui.components.debug.DebugScreenEntries
-import net.minecraft.client.gui.components.debug.DebugScreenEntry
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
-import net.minecraft.world.level.Level
-import net.minecraft.world.level.chunk.LevelChunk
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
@@ -90,20 +75,20 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object SkyHanniDebugsAndTests {
 
-    private val config get() = DevApi.config
-    private val debugConfig get() = config.debug
+    private val debugConfig get() = DevConfigAccess.debug
 
     var displayLine: String? = null
     private var displayList = emptyList<Renderable>()
 
-    init {
-        registerDebugScreenEntry("current_area", SkyBlockUtils::inSkyBlock) {
+    @HandleEvent
+    private fun onDebugScreenEntryRegistration(event: DebugScreenEntriesApi.DebugScreenEntryRegistrationEvent) {
+        event.registerDebugScreenEntry("current_area", SkyBlockUtils::inSkyBlock) {
             add("[SkyHanni] Current Area: ${HypixelData.skyBlockArea}")
             add("[SkyHanni] Graph Area: ${SkyBlockUtils.graphArea}")
         }
 
         // TODO can we rename this to ore_block?
-        registerDebugScreenEntry("targeted_oreblock", SkyBlockUtils::inSkyBlock) {
+        event.registerDebugScreenEntry("targeted_oreblock", SkyBlockUtils::inSkyBlock) {
             BlockUtils.getTargetedBlockAtDistance(50.0).let { pos ->
                 OreBlock.getByStateOrNull(pos.getBlockStateAt())?.let { ore ->
                     add("[SkyHanni] Looking at: ${ore.name} (${pos.toCleanString()})")
@@ -111,7 +96,7 @@ object SkyHanniDebugsAndTests {
             }
         }
 
-        registerDebugScreenEntry("test", { !displayLine.isNullOrBlank() }) {
+        event.registerDebugScreenEntry("test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
     }
@@ -218,6 +203,7 @@ object SkyHanniDebugsAndTests {
     private fun resetConfig() {
         // saving old config state
         SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.DEV, "reload config manager", now = true)
         SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager", now = true)
         SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager", now = true)
         Thread {
@@ -257,7 +243,7 @@ object SkyHanniDebugsAndTests {
                             val internalName = NeuInternalName.fromItemName(itemName)
                             addItemStack(internalName.getItemStack())
                         } catch (_: Error) {
-                            ChatUtils.debug("itemName '$itemName' is invalid for visitor '$name'")
+                            ChatUtils.debug(TESTING, "itemName '$itemName' is invalid for visitor '$name'")
                             errors++
                         }
                     }
@@ -270,9 +256,9 @@ object SkyHanniDebugsAndTests {
         }
 
         if (errors == 0) {
-            ChatUtils.debug("Test garden visitor renderer: no errors")
+            ChatUtils.debug(TESTING, "Test garden visitor renderer: no errors")
         } else {
-            ChatUtils.debug("Test garden visitor renderer: $errors errors")
+            ChatUtils.debug(TESTING, "Test garden visitor renderer: $errors errors")
         }
     }
 
@@ -340,30 +326,6 @@ object SkyHanniDebugsAndTests {
         }
     }
 
-    private fun registerDebugScreenEntry(
-        name: String,
-        condition: () -> Boolean = { true },
-        lineBuilder: MutableList<String>.() -> Unit,
-    ) {
-        val id = Identifier.fromNamespaceAndPath("skyhanni", name)
-        DebugScreenEntries.register(
-            id,
-            object : DebugScreenEntry {
-                override fun display(
-                    displayer: DebugScreenDisplayer,
-                    level: Level?,
-                    clientChunk: LevelChunk?,
-                    serverChunk: LevelChunk?,
-                ) {
-                    if (level == null || !condition()) return
-                    displayer.addToGroup(id, buildList(lineBuilder))
-                }
-
-                override fun isAllowed(reducedDebugInfo: Boolean) = true
-            },
-        )
-    }
-
     private var skinId: String? = null
     private var skinIdTime: SimpleTimeMark = SimpleTimeMark.farPast()
 
@@ -387,106 +349,10 @@ object SkyHanniDebugsAndTests {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowInternalName(event: ToolTipTextEvent) {
-        if (!debugConfig.showInternalName) return
-        val itemStack = event.itemStack
-        val internalName = itemStack.getInternalName()
-        if ((internalName == NeuInternalName.NONE) && !debugConfig.showEmptyNames) return
-        event.toolTip.add("Internal Name: '${internalName.asString()}'")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun showItemRarity(event: ToolTipTextEvent) {
-        if (!debugConfig.showItemRarity) return
-        val itemStack = event.itemStack
-
-        val rarity = itemStack.getItemRarityOrNull()
-        event.toolTip.add("Item rarity: $rarity")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun showItemCategory(event: ToolTipTextEvent) {
-        if (!debugConfig.showItemCategory) return
-        val itemStack = event.itemStack
-
-        val category = itemStack.getItemCategoryOrNull()?.name ?: "UNCLASSIFIED"
-        event.toolTip.add("Item category: $category")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowNpcPrice(event: ToolTipTextEvent) {
-        if (!debugConfig.showNpcPrice) return
-        val internalName = event.itemStack.getInternalNameOrNull() ?: return
-
-        val npcPrice = internalName.getNpcPriceOrNull() ?: return
-        event.toolTip.add("§7NPC price: ${npcPrice.addSeparators()}")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowBaseStats(event: ToolTipTextEvent) {
-        if (!debugConfig.showBaseValues) return
-        val internalName = event.itemStack.getInternalNameOrNull() ?: return
-
-        val stats = internalName.getRawBaseStats()
-        if (stats.isEmpty()) return
-
-        event.toolTip.add("§7Base stats:")
-        for ((name, value) in stats) {
-
-            event.toolTip.add("§7$name: $value")
-        }
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowCraftPrice(event: ToolTipTextEvent) {
-        if (!debugConfig.showCraftPrice) return
-        val price = event.itemStack.getInternalNameOrNull()?.getRawCraftCostOrNull() ?: return
-
-        event.toolTip.add("§7Craft price: ${price.addSeparators()}")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowBzPrice(event: ToolTipTextEvent) {
-        if (!debugConfig.showBZPrice) return
-        val internalName = event.itemStack.getInternalNameOrNull() ?: return
-
-        val data = internalName.getBazaarData() ?: return
-        val instantSellPrice = data.instantSellPrice
-        val instantBuyPrice = data.instantBuyPrice
-
-        event.toolTip.add("§7BZ instantSellPrice: ${instantSellPrice.addSeparators()}")
-        event.toolTip.add("§7BZ instantBuyPrice: ${instantBuyPrice.addSeparators()}")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowBinPrice(event: ToolTipTextEvent) {
-        if (!debugConfig.showBinPrice) return
-        val internalName = event.itemStack.getInternalNameOrNull() ?: return
-        if (!internalName.isAuctionHouseItem()) return
-
-        val binPrice = internalName.getPrice()
-
-        event.toolTip.add("§7Bin Price: ${binPrice.addSeparators()}")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onShowItemName(event: ToolTipTextEvent) {
-        if (!debugConfig.showItemName) return
-        val itemStack = event.itemStack
-        val internalName = itemStack.getInternalName()
-        if (internalName == NeuInternalName.NONE) {
-            event.toolTip.add("Item name: no item.")
-            return
-        }
-        val name = itemStack.repoItemName
-        event.toolTip.add("Item name: '$name§7'")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRenderOverlay() {
         // TODO: make this not tied to debug HUD
         if (!debugConfig.enabled || !MinecraftCompat.showDebugHud) return
-        config.debugPos.renderRenderables(displayList, posLabel = "Test Display")
+        DevConfigAccess.tools.debugPos.renderRenderables(displayList, posLabel = "Test Display")
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -494,7 +360,7 @@ object SkyHanniDebugsAndTests {
         if (!debugConfig.oreEventMessages) return
         val originalOre = event.originalOre?.let { "$it " }.orEmpty()
         val extraBlocks = event.extraBlocks.map { "${it.key.name}: ${it.value}" }
-        ChatUtils.debug("Mined: $originalOre(${extraBlocks.joinToString()})")
+        ChatUtils.debug(TESTING, "Mined: $originalOre(${extraBlocks.joinToString()})")
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -521,17 +387,6 @@ object SkyHanniDebugsAndTests {
 
         OSUtils.copyToClipboard(formatted)
         ChatUtils.chat("§eCopied cosmetic data to the clipboard!")
-    }
-
-    @HandleEvent
-    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(3, "dev.debugEnabled", "dev.debug.enabled")
-        event.move(3, "dev.showInternalName", "dev.debug.showInternalName")
-        event.move(3, "dev.showEmptyNames", "dev.debug.showEmptyNames")
-        event.move(3, "dev.showItemRarity", "dev.debug.showItemRarity")
-        event.move(3, "dev.copyInternalName", "dev.debug.copyInternalName")
-        event.move(3, "dev.showNpcPrice", "dev.debug.showNpcPrice")
-        event.move(103, "dev.debug.raytracedOreblock", "dev.debug.rayTracedOreBlock")
     }
 
     @Suppress("LongMethod")

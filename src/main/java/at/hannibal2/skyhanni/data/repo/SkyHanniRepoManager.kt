@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.data.repo
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.ProfileStorageData
@@ -13,7 +13,7 @@ import java.io.File
 object SkyHanniRepoManager : AbstractRepoManager<RepositoryReloadEvent>() {
     override val commonName = "SkyHanni"
     override val commonShortNameCased = "SH"
-    override val config get() = SkyHanniMod.feature.dev.repo
+    override val config get() = DevConfigAccess.simulation.repo
     override val backupRepoResourcePath: String = "assets/skyhanni/shrepo.tar.gz"
     override val repoFolderName: String = "shrepo"
     // Intentionally hardcoded: the legacy path must not follow changes to the config directory.

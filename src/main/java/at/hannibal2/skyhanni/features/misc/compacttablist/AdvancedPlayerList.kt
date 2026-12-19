@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.misc.compacttablist
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.config.features.misc.compacttablist.AdvancedPlayerListConfig.PlayerSortEntry
 import at.hannibal2.skyhanni.data.FriendApi
 import at.hannibal2.skyhanni.data.GlobalRender
@@ -164,7 +165,7 @@ object AdvancedPlayerList {
     }
 
     fun ignoreCustomTabList(): Boolean {
-        val denyKeyPressed = SkyHanniMod.feature.dev.debug.bypassAdvancedPlayerTabList.isKeyHeld()
+        val denyKeyPressed = DevConfigAccess.debug.bypassAdvancedPlayerTabList.isKeyHeld()
         return GlobalRender.renderDisabled || denyKeyPressed
     }
 
@@ -209,7 +210,7 @@ object AdvancedPlayerList {
             add(getSocialIcon(name).icon())
         }
 
-        if (SkyHanniMod.feature.dev.fancyContributors) {
+        if (DevConfigAccess.tools.contributor.fancyContributors) {
             Minecraft.getInstance().connection?.getPlayerInfo(name)?.let { playerInfo ->
                 ContributorManager.getSuffix(playerInfo.profile.id)?.let {
                     add(it)

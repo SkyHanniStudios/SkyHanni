@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.SackApi
@@ -14,7 +15,7 @@ object TestCopySackItems {
 
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!DevApi.config.debug.copySacksItems) return
+        if (!DevConfigAccess.debug.copySacksItems) return
         if (!SackApi.inventory.isInside()) return
 
         val sackItems = mutableSetOf<String>()
@@ -25,6 +26,6 @@ object TestCopySackItems {
         if (sackItems.isEmpty()) return
 
         OSUtils.copyToClipboard(ConfigManager.gson.toJson(sackItems))
-        ChatUtils.debug("${sackItems.size} items saved to clipboard.")
+        ChatUtils.debug(TESTING, "${sackItems.size} items saved to clipboard.")
     }
 }

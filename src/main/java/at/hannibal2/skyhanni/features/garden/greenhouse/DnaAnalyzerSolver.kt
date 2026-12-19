@@ -72,13 +72,13 @@ object DnaAnalyzerSolver {
 
         if (initialBoard.any { column -> column.toSet().size != column.size }) {
             if (errorCount == 0) {
-                ChatUtils.debug("DNA analyzer did not find every color in every column")
+                ChatUtils.debug(GARDEN, "DNA analyzer did not find every color in every column")
             }
             errorCount++
             return
         }
         if (errorCount > 0) {
-            ChatUtils.debug("DNA analyzer is finally valid after $errorCount inventory updates.")
+            ChatUtils.debug(GARDEN, "DNA analyzer is finally valid after $errorCount inventory updates.")
             errorCount = 0
         }
         currentBoard = DnaBoard(initialBoard)

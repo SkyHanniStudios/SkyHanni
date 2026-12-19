@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.foraging
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.IslandTypeTag
@@ -57,7 +58,7 @@ import kotlin.time.times
 object ForagingBeaconSolver {
 
     private val config get() = SkyHanniMod.feature.foraging.foragingBeacon
-    private val debugConfig get() = SkyHanniMod.feature.dev.debug
+    private val debugConfig get() = DevConfigAccess.debug
 
     private val patternGroup = RepoPattern.group("foraging.beacon")
 

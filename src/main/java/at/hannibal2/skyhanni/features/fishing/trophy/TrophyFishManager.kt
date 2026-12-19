@@ -175,7 +175,7 @@ object TrophyFishManager {
             if (newValue > current) {
                 saved[rarity] = newValue
                 val message = "Updated trophy fishing data from SkyBlock Profile Viewer:  $name $rarity: $current -> $newValue"
-                ChatUtils.debug(message)
+                ChatUtils.debug(FISHING, message)
             }
         }
         TrophyFishDisplay.update()

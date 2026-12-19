@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.features.slayer
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.data.ElectionApi
@@ -42,7 +42,7 @@ import kotlin.time.Duration.Companion.minutes
 @SkyHanniModule
 object RemainingSlayerKills {
     private val config get() = SlayerApi.config.slayerRemainingKills
-    private val debugToggle get() = SkyHanniMod.feature.dev.debug.remainingKillsDebug
+    private val debugToggle get() = DevConfigAccess.debug.remainingKillsDebug
 
     private val patternGroup = RepoPattern.group("slayer.remaining-kills")
 
@@ -338,7 +338,7 @@ object RemainingSlayerKills {
     }
 
     private fun debugMessage(message: String) {
-        if (debugToggle) ChatUtils.debug(message)
+        if (debugToggle) ChatUtils.debug(SLAYER, message)
     }
 
     private fun remindToUpdateCombatWisdom() {

@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.hypixelapi.HypixelLocationApi
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
@@ -16,7 +16,7 @@ object SkyBlockUtils {
 
     @JvmStatic
     @get:JvmName("isInSkyBlock")
-    val inSkyBlock get() = onHypixel && HypixelLocationApi.inSkyblock
+    val inSkyBlock get() = SkyBlockIslandTest.testIsland != null || (onHypixel && HypixelLocationApi.inSkyblock)
 
     val inHypixelLobby get() = onHypixel && HypixelData.inLobby
 
@@ -41,7 +41,7 @@ object SkyBlockUtils {
 
     val lastWorldSwitch get() = HypixelData.joinedWorld
 
-    val debug: Boolean get() = onHypixel && SkyHanniMod.feature.dev.debug.enabled
+    val debug: Boolean get() = onHypixel && DevConfigAccess.debug.enabled
 
     fun inAnyIsland(vararg islandTypes: IslandType) = inSkyBlock && currentIsland in islandTypes
 

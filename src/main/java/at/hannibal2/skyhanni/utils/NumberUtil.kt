@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.formatCoin
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import java.text.DecimalFormat
@@ -11,8 +11,6 @@ import kotlin.math.absoluteValue
 import kotlin.math.pow
 
 object NumberUtil {
-
-    private val config get() = SkyHanniMod.feature
 
     private val suffixes = TreeMap<Long, String>().apply {
         this[1000L] = "k"
@@ -111,7 +109,7 @@ object NumberUtil {
     }
 
     fun Number.addSeparators(): String {
-        return if (!config.dev.numberFormatOverride) NumberFormat.getNumberInstance().format(this)
+        return if (!DevConfigAccess.simulation.numberFormatOverride) NumberFormat.getNumberInstance().format(this)
         else NumberFormat.getNumberInstance(Locale.US).format(this)
     }
 

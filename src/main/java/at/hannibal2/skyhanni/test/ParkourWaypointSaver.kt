@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -24,7 +25,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @SkyHanniModule
 object ParkourWaypointSaver {
 
-    private val config get() = DevApi.config.waypoint
+    private val config get() = DevConfigAccess.tools.waypoint
     private var timeLastSaved = SimpleTimeMark.farPast()
     private val locations = mutableListOf<LorenzVec>()
     private var parkourHelper: ParkourHelper? = null

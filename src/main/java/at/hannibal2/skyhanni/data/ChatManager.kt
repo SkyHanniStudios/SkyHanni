@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -39,7 +40,7 @@ import kotlin.math.floor
 @SkyHanniModule
 object ChatManager {
 
-    private val config get() = SkyHanniMod.feature.dev
+    private val config get() = DevConfigAccess.tools
 
     private val loggerAll = SkyHanniLogger("chat/all")
     private val loggerFiltered = SkyHanniLogger("chat/blocked")

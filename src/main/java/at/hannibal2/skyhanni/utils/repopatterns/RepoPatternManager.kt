@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils.repopatterns
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.features.dev.RepoPatternConfig
@@ -63,7 +63,7 @@ object RepoPatternManager {
 
     private val config
         get() = if (!insideTest) {
-            SkyHanniMod.feature.dev.repoPattern
+            DevConfigAccess.simulation.repoPattern
         } else {
             RepoPatternConfig().apply {
                 tolerateDuplicateUsage = inTestDuplicateUsage

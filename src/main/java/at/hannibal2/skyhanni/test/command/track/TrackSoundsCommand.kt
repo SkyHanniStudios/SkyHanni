@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.test.command.track
 
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierUtils
@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.events.minecraft.ClientDisconnectEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
@@ -23,7 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 @SkyHanniModule
 object TrackSoundsCommand : TrackWorldCommand<PlaySoundEvent, String>(commonName = "sound") {
 
-    override val config get() = DevApi.config.debug.trackSound
+    override val config get() = DevConfigAccess.debug.trackSound
 
     override val registerIgnoreBlock: LiteralCommandBuilder.() -> Unit = {
         argCallback(
@@ -93,8 +92,4 @@ object TrackSoundsCommand : TrackWorldCommand<PlaySoundEvent, String>(commonName
     @HandleEvent
     override fun onDisconnect(event: ClientDisconnectEvent) = super.onDisconnect(event)
 
-    @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(94, "dev.debug.trackSoundPosition", "dev.debug.trackSound.position")
-    }
 }

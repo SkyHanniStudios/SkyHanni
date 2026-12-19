@@ -173,7 +173,7 @@ object EliteDevApi {
         val profile = if (spoofProfile) playerProfile else localProfile
         val uuid = if (spoofProfile) playerUuid else PlayerUtils.getUuid()
         weightUrl = "$FARMING_WEIGHT_URL/$uuid?collections=true"
-        ChatUtils.debug("Fetching weight profile from $weightUrl")
+        ChatUtils.debug(ELITE_API, "Fetching weight profile from $weightUrl")
         weightProfileApiResponse = ApiUtils.getTypedJsonResponse<JsonObject>(weightUrl, apiName = FARMING_WEIGHT_API_NAME)
         val (_, apiData) = weightProfileApiResponse?.assertSuccessWithData()
             ?: throw IllegalStateException("Response was not successful, or data was null")
@@ -239,7 +239,7 @@ object EliteDevApi {
         }
         val lbSuffix = lbType.lbName
         val lbUrl = "$LEADERBOARD_URL$lbSuffix/$uuid/$profileId$paramString"
-        ChatUtils.debug("Fetching leaderboard information from $lbUrl")
+        ChatUtils.debug(ELITE_API, "Fetching leaderboard information from $lbUrl")
 
         val lbApiResponse = ApiUtils.getTypedJsonResponse<JsonObject>(lbUrl, apiName = LEADERBOARD_API_NAME)
         val (_, apiData) = lbApiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(

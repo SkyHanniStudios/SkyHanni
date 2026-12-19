@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.data.repo
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -223,7 +223,7 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
         private var display: Renderable? = null
         private var dirty = false
         private var showCategoryList = false
-        private val config get() = SkyHanniMod.feature.dev.devTool
+        private val config get() = DevConfigAccess.tools.devTool
         private val categories = mutableListOf<ChatProgressCategory>()
         private val updates = mutableListOf<ChatProgressUpdates>()
 

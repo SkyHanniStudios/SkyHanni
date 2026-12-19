@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.data.mob
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.dev.DebugMobConfig.HowToShow
 import at.hannibal2.skyhanni.events.MobEvent
@@ -22,7 +22,7 @@ import net.minecraft.client.player.LocalPlayer
 @SkyHanniModule
 object MobDebug {
 
-    private val config get() = SkyHanniMod.feature.dev.mobDebug.mobDetection
+    private val config get() = DevConfigAccess.tools.mobDebug.mobDetection
 
     private var lastRayHit: Mob? = null
 
@@ -101,6 +101,6 @@ object MobDebug {
         }"
         MobData.logger.log(text)
         LorenzDebug.log(text)
-        ChatUtils.debug(text)
+        ChatUtils.debug(MOB_DETECTION, text)
     }
 }

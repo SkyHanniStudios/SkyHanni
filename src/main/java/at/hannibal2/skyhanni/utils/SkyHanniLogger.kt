@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.utils.TimeUtils.formatCurrentTime
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import java.nio.file.Path
@@ -47,7 +48,7 @@ open class SkyHanniLogger(private val filePath: String) {
 
             if (!deletedExpired && SkyBlockUtils.onHypixel) {
                 deletedExpired = true
-                OSUtils.deleteExpiredFiles(SkyHanniMod.logsDir, SkyHanniMod.feature.dev.logExpiryTime.days)
+                OSUtils.deleteExpiredFiles(SkyHanniMod.logsDir, DevConfigAccess.tools.logExpiryTime.days)
             }
         }
     }

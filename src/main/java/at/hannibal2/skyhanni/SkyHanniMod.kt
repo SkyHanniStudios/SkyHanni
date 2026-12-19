@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.config.StorageData
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
+import at.hannibal2.skyhanni.config.features.dev.DevConfig
 import at.hannibal2.skyhanni.config.storage.AchievementStorage
 import at.hannibal2.skyhanni.config.storage.CustomTodosStorage
 import at.hannibal2.skyhanni.config.storage.OrderedWaypointsRoutes
@@ -135,6 +136,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     // TODO rename to config. whoever does this, have fun with 644 lines changed
     @JvmField
     var feature: SkyHanniConfig = SkyHanniConfig()
+    lateinit var devConfig: DevConfig
     lateinit var sackData: SackData
     lateinit var storageData: StorageData
     lateinit var friendsData: FriendsJson

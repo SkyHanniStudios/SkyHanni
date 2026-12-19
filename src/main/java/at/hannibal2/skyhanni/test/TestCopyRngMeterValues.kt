@@ -1,8 +1,8 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
-import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -33,7 +33,7 @@ object TestCopyRngMeterValues {
 
     @HandleEvent
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!DevApi.config.debug.copyRngMeter) return
+        if (!DevConfigAccess.debug.copyRngMeter) return
 
         val map = mutableMapOf<NeuInternalName, Long>()
         for (item in event.inventoryItems.values) {
@@ -46,11 +46,7 @@ object TestCopyRngMeterValues {
         if (map.isEmpty()) return
 
         OSUtils.copyToClipboard(ConfigManager.gson.toJson(map))
-        ChatUtils.debug("${map.size} items saved to clipboard.")
+        ChatUtils.debug(TESTING, "${map.size} items saved to clipboard.")
     }
 
-    @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(3, "dev.copyRngMeter", "dev.debug.copyRngMeter")
-    }
 }

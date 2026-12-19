@@ -10,7 +10,7 @@ object LorenzDebug {
     }
 
     fun chatAndLog(text: String) {
-        ChatUtils.debug(text)
+        ChatUtils.debug(DEBUG_UTILS, text)
         log(text)
     }
 }

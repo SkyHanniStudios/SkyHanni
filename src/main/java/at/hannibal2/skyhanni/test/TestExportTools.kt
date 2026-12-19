@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.CopyItemCommand.copyItemToClipboard
@@ -34,7 +34,7 @@ import kotlin.jvm.optionals.getOrNull
 @SkyHanniModule
 object TestExportTools {
 
-    private val config get() = DevApi.config.debug
+    private val config get() = DevConfigAccess.debug
 
     @PublishedApi
     internal val gson: Gson = GsonBuilder()
@@ -111,12 +111,5 @@ object TestExportTools {
     inline fun <reified T> getTestData(category: Key<T>, name: String): T {
         val reader = InputStreamReader(javaClass.getResourceAsStream("/testdata/${category.name}/$name.json")!!)
         return fromJson(category, reader)
-    }
-
-    @HandleEvent
-    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(3, "dev.copyNBTDataCompressed", "dev.debug.copyNBTDataCompressed")
-        event.move(4, "dev.debug.copyNBTData", "dev.debug.copyItemData")
-        event.move(4, "dev.debug.copyNBTDataCompressed", "dev.debug.copyItemDataCompressed")
     }
 }

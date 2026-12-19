@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.data.bazaar
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launch
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -31,7 +31,7 @@ object HypixelBazaarFetcher {
         "https://api.hypixel.net/v2/skyblock/bazaar",
         "Hypixel Bazaar",
     )
-    private val debugConfig get() = SkyHanniMod.feature.dev.debug
+    private val debugConfig get() = DevConfigAccess.debug
 
     private const val HIDDEN_FAILED_ATTEMPTS = 3
 
@@ -140,7 +140,7 @@ object HypixelBazaarFetcher {
         failedAttempts++
         if (failedAttempts <= HIDDEN_FAILED_ATTEMPTS) {
             nextFetchTime = SimpleTimeMark.now() + 15.seconds
-            ChatUtils.debug("$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
+            ChatUtils.debug(BAZAAR, "$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
             e.printStackTrace()
         } else {
             nextFetchTime = SimpleTimeMark.now() + 15.minutes

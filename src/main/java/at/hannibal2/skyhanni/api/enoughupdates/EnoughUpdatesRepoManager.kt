@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.api.enoughupdates
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.features.dev.NeuRepositoryConfig
@@ -14,7 +14,7 @@ import java.io.File
 object EnoughUpdatesRepoManager : AbstractRepoManager<NeuRepositoryReloadEvent>() {
     override val commonName = "NotEnoughUpdates"
     override val commonShortNameCased = "NEU"
-    override val config get(): NeuRepositoryConfig = SkyHanniMod.feature.dev.neuRepo
+    override val config get(): NeuRepositoryConfig = DevConfigAccess.simulation.neuRepo
     override val backupRepoResourcePath: String = "assets/skyhanni/neurepo.tar.gz"
     override val repoFolderName: String = "neurepo"
     override val legacyConfigDirectory = File("config/notenoughupdates")

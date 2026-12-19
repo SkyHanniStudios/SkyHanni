@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.data.repo
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launch
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -111,7 +112,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     private val successfulConstants = mutableSetOf<String>()
     private val unsuccessfulConstants = mutableSetOf<String>()
     private val gitRepo: GitRepo by lazy {
-        GitRepo(config.location) { SkyHanniMod.feature.dev.debug.logRepoErrors }
+        GitRepo(config.location) { DevConfigAccess.debug.logRepoErrors }
     }
     private val repoMutex = Mutex()
     private val repoIOCoroutineConfig = repoCoroutineConfig("IO")

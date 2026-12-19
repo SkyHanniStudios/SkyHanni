@@ -223,7 +223,7 @@ object BitsApi {
     }
 
     private fun updateBits(amount: Int, modifyAvailable: Boolean = true, cause: String) {
-        ChatUtils.debug("Updating bits to ${amount.addSeparators()}, cause: $cause")
+        ChatUtils.debug(PROFILE, "Updating bits to ${amount.addSeparators()}, cause: $cause")
         lastBitUpdates[cause] = bits
         val diff = amount - bits
         if (diff == 0) return

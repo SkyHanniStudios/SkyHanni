@@ -1,8 +1,10 @@
 package at.hannibal2.skyhanni.config
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.core.config.PositionList
+import at.hannibal2.skyhanni.config.features.dev.DevConfig
 import at.hannibal2.skyhanni.config.storage.AchievementStorage
 import at.hannibal2.skyhanni.config.storage.CustomTodosStorage
 import at.hannibal2.skyhanni.config.storage.OrderedWaypointsRoutes
@@ -83,7 +85,8 @@ class ConfigManager {
         recreateConfig()
 
         try {
-            findPositionLinks()
+            findPositionLinks(SkyHanniMod.feature)
+            findPositionLinks(DevConfigAccess.config)
         } catch (e: Exception) {
             ErrorManager.crashInDevEnv("Couldn't load config links") { e }
         }
@@ -93,13 +96,13 @@ class ConfigManager {
 
     private fun deleteOldBackups() {
         val file = SkyHanniMod.configDir.resolve("backup")
-        OSUtils.deleteExpiredFiles(file, SkyHanniMod.feature.dev.configBackupExpiryTime.days)
+        OSUtils.deleteExpiredFiles(file, DevConfigAccess.tools.configBackupExpiryTime.days)
     }
 
-    private fun findPositionLinks() {
+    private fun findPositionLinks(config: Any) {
         var missingConfigLink = false
 
-        ConfigUtils.traverseConfig(SkyHanniMod.feature) { owner, field, _ ->
+        ConfigUtils.traverseConfig(config) { owner, field, _ ->
             if (field.type != Position::class.java &&
                 field.type != PositionList::class.java
             ) {
@@ -267,9 +270,9 @@ class ConfigManager {
     }
 
     /**
-     * Rebuilds the MoulConfig editor and processor only. Config objects (SkyHanniMod.feature and
-     * all nested objects) are not recreated here; they are created once in firstLoad() and remain
-     * the same instances for the entire session.
+     * Rebuilds the MoulConfig editor and processor only. The config objects
+     * (SkyHanniMod.feature, SkyHanniMod.devConfig, and their nested objects) are not recreated
+     * here; they are created once in firstLoad() and remain the same instances for the entire session.
      */
     fun recreateConfig() {
         ConfigGuiManager.editor = null
@@ -301,6 +304,7 @@ private fun getBackupFile(file: File): File {
 
 enum class ConfigFileType(val fileName: String, val clazz: Class<*>, val property: KMutableProperty0<*>) {
     FEATURES("config", SkyHanniConfig::class.java, SkyHanniMod::feature),
+    DEV("dev", DevConfig::class.java, SkyHanniMod::devConfig),
     SACKS("sacks", SackData::class.java, SkyHanniMod::sackData),
     FRIENDS("friends", FriendsJson::class.java, SkyHanniMod::friendsData),
     KNOWN_FEATURES("known_features", KnownFeaturesJson::class.java, SkyHanniMod::knownFeaturesData),

@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.ElectionCandidate.Companion.getMayorFromPerk
@@ -44,7 +45,7 @@ import kotlin.time.Duration.Companion.minutes
 
 @SkyHanniModule
 object ElectionApi {
-    private val config get() = SkyHanniMod.feature.dev.debug
+    private val config get() = DevConfigAccess.simulation
     private val assumeMayorConfig get() = config.assumeMayor
 
     private val patternGroup = RepoPattern.group("mayorapi")
@@ -190,7 +191,7 @@ object ElectionApi {
             .firstOrNull { it.isInFuture() }
             ?.coerceAtMost(nextMayorTimestamp) ?: return
 
-        ChatUtils.debug("Jerry Mayor found: ${jerryMayor.name} expiring at: ${expireTime.timeUntil()}")
+        ChatUtils.debug(ELECTION, "Jerry Mayor found: ${jerryMayor.name} expiring at: ${expireTime.timeUntil()}")
 
         jerryExtraMayor = jerryMayor to expireTime
     }

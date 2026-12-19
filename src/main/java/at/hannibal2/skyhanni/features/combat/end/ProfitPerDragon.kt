@@ -40,12 +40,12 @@ object ProfitPerDragon {
 
             if (internalNameFromEntityName in DragonProfitTracker.allowedItems.keys) {
                 if (internalNameFromEntityName == null) {
-                    ChatUtils.debug("Could not find internal name for entity name: $entityName")
+                    ChatUtils.debug(DRAGON_PROFIT, "Could not find internal name for entity name: $entityName")
                     continue
                 }
                 if (entity.uuid in scannedLootUUIDs) continue
 
-                ChatUtils.debug("Adding $internalNameFromEntityName x$amount to dragon loot")
+                ChatUtils.debug(DRAGON_PROFIT, "Adding $internalNameFromEntityName x$amount to dragon loot")
 
                 dragonLoot.addOrPut(internalNameFromEntityName, amount)
 
@@ -55,14 +55,14 @@ object ProfitPerDragon {
 
         if (dragonLoot.isNotEmpty() && DragonFeatures.weight >= 290) {
             var weight = DragonFeatures.weight
-            ChatUtils.debug("Weight: $weight")
+            ChatUtils.debug(DRAGON_PROFIT, "Weight: $weight")
 
             weight -= DragonProfitTracker.allowedItems[dragonLoot.keys.first()]?.weight ?: 0
-            ChatUtils.debug("Weight: $weight after main drop (${dragonLoot.keys.first()})")
+            ChatUtils.debug(DRAGON_PROFIT, "Weight: $weight after main drop (${dragonLoot.keys.first()})")
 
             calculateNonUniqueLoot(weight)
         } else if (DragonFeatures.weight < 290) {
-            ChatUtils.debug("Weight: ${DragonFeatures.weight} < 290")
+            ChatUtils.debug(DRAGON_PROFIT, "Weight: ${DragonFeatures.weight} < 290")
             calculateNonUniqueLoot(DragonFeatures.weight)
         }
     }
@@ -74,7 +74,7 @@ object ProfitPerDragon {
         val fragmentWeight = 22
         val fragAmount = floor(weight / fragmentWeight)
         weight -= fragAmount * fragmentWeight
-        ChatUtils.debug("Weight: $weight after frags(${fragAmount.toInt()} frags)")
+        ChatUtils.debug(DRAGON_PROFIT, "Weight: $weight after frags(${fragAmount.toInt()} frags)")
 
         if (type != DragonType.UNKNOWN) dragonLoot.addOrPut(type.fragment, fragAmount.toInt())
 
@@ -84,6 +84,7 @@ object ProfitPerDragon {
         enchantedEnderPearlAmount += getStandardEnchantedEnderPearlAmount(DragonProfitTracker.lastDragonPlacement ?: 0)
 
         ChatUtils.debug(
+            DRAGON_PROFIT,
             "Weight: $weight after enchanted ender pearls (${enchantedEnderPearlAmount.toInt()} ender pearls)",
         )
 
@@ -94,7 +95,7 @@ object ProfitPerDragon {
         weight -= enderPearlAmount * enderPearlWeight
         enderPearlAmount += getStandardEnderPearlAmount(DragonProfitTracker.lastDragonPlacement ?: 0)
 
-        ChatUtils.debug("Weight: $weight after ender pearls (${enderPearlAmount.toInt()} pearls)")
+        ChatUtils.debug(DRAGON_PROFIT, "Weight: $weight after ender pearls (${enderPearlAmount.toInt()} pearls)")
 
         dragonLoot.addOrPut(ENDER_PEARL, enderPearlAmount.toInt())
 

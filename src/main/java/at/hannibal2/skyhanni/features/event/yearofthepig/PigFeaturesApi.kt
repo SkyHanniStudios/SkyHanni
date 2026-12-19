@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.features.event.yearofthepig
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -110,7 +110,7 @@ object PigFeaturesApi {
     fun isYearOfThePig(): Boolean {
         val sbYear = SkyBlockTime.now().year
         val yearOffset = sbYear % 12
-        return yearOffset == YEAR_OF_THE_PIG_OFFSET || SkyHanniMod.feature.dev.debug.alwaysYearOfThePig
+        return yearOffset == YEAR_OF_THE_PIG_OFFSET || DevConfigAccess.simulation.alwaysYearOfThePig
     }
 
     @HandleEvent

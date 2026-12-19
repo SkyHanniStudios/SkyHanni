@@ -65,12 +65,12 @@ object MineshaftDetection {
 
         val areaName = matchingLine.split(" ").last()
 
-        ChatUtils.debug("In area: $areaName")
+        ChatUtils.debug(MINING, "In area: $areaName")
 
         val type = MineshaftType.entries.firstOrNull { areaName.contains(it.name) } ?: return
         found = true
 
-        ChatUtils.debug("Found a ${type.name} mineshaft! [$areaName]")
+        ChatUtils.debug(MINING, "Found a ${type.name} mineshaft! [$areaName]")
         GlaciteMineshaftDetectEvent(type).post()
     }
 

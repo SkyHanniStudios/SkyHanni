@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.DevConfigAccess
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
@@ -15,7 +16,6 @@ import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.INFINITE
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -26,7 +26,7 @@ import kotlinx.coroutines.delay
 @SkyHanniModule
 object ComputerTimeOffset {
 
-    private val devConfig get() = SkyHanniMod.feature.dev
+    private val devConfig get() = DevConfigAccess.simulation
     private val config get() = SkyHanniMod.feature.misc
     private val timeoutMap: MutableMap<String, Int> = mutableMapOf()
     private val offsetFixLink by lazy {

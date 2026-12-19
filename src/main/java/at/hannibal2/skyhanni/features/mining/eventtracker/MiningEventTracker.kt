@@ -175,7 +175,7 @@ object MiningEventTracker {
         val miningEventJson = ConfigManager.gson.toJson(miningEventData)
 
         if (apiError) {
-            ChatUtils.debug("blocked sending mining event data: api error")
+            ChatUtils.debug(MINING, "blocked sending mining event data: api error")
             return
         }
         SkyHanniMod.launchIOCoroutine("mining event tracker send data") {
