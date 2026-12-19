@@ -12,11 +12,21 @@ object SignUtils {
     fun setTextIntoSign(text: String, line: Int = 0) {
         val gui = MinecraftCompat.screen
         if (gui !is AbstractSignEditScreen) return
-        val oldRow = gui.line
-        gui.line = line
-        gui.setMessage(text)
-        gui.line = oldRow
+        gui.setLine(line, text)
     }
+
+    //? if < 26.4 {
+    /*private fun AbstractSignEditScreen.setLine(index: Int, newText: String) {
+        val oldRow = line
+        line = index
+        setMessage(newText)
+        line = oldRow
+    }*/
+    //? } else {
+    private fun AbstractSignEditScreen.setLine(index: Int, newText: String) {
+        signLines[index].value = newText
+    }
+    //? }
 
     private fun SignEditScreen.getSignLines(): List<String> {
         return (this as AbstractSignEditScreen).signText.map { it.unformattedTextCompat().removeColor() }

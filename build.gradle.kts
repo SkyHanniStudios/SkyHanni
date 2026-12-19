@@ -36,7 +36,7 @@ plugins {
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
-val primaryTarget = ProjectTarget.MODERN_26300
+val primaryTarget = ProjectTarget.MODERN_26400
 
 // Toolchains:
 java {
@@ -189,13 +189,15 @@ dependencies {
     runtimeOnly(libs.devauth)
     "productionRuntimeMods"(libs.devauth)
 
-    val moulconfigVersion = target.minecraftVersion.moulconfigMinecraftVersionOverride ?: target.minecraftVersion.versionName
-    shadowImpl("org.notenoughupdates.moulconfig:modern-$moulconfigVersion:${libs.versions.moulconfig.get()}") {
+    val moulconfigMcVersion = target.minecraftVersion.moulconfigMinecraftVersionOverride ?: target.minecraftVersion.versionName
+    val moulConfigVersion = libs.versions.moulconfig.get()
+
+    shadowImpl("org.notenoughupdates.moulconfig:modern-$moulconfigMcVersion:$moulConfigVersion") {
         exclude("org.jetbrains.kotlin")
         exclude("org.jetbrains.kotlinx")
     }
     "minecraftTestClientRuntimeLibraries"(
-        "org.notenoughupdates.moulconfig:modern-$moulconfigVersion:${libs.versions.moulconfig.get()}"
+        "org.notenoughupdates.moulconfig:modern-$moulconfigMcVersion:$moulConfigVersion"
     )
 
     shadowImpl(libs.libautoupdate) {
@@ -442,6 +444,8 @@ tasks.shadowJar {
     relocate("io.github.notenoughupdates.moulconfig", "at.hannibal2.skyhanni.deps.moulconfig")
     relocate("moe.nea.libautoupdate", "at.hannibal2.skyhanni.deps.libautoupdate")
     relocate("com.notkamui.keval", "at.hannibal2.skyhanni.deps.keval")
+    // httpclient 4.5.14 bundles commons-codec 1.11, which fucked up `net.minecraft.util.crypto.SessionKeys` ???? 😭 -Dae
+    relocate("org.apache.commons.codec", "at.hannibal2.skyhanni.deps.commonscodec")
 }
 // Loom only nests `include`d jars into the default jar task; wire them into the final jar too
 @Suppress("UnstableApiUsage")
@@ -457,6 +461,7 @@ val sourcesJar = tasks.register<Jar>("sourcesJar") {
     description = "Assemble main source set into a jar, for Maven publication"
     destinationDirectory.set(layout.buildDirectory.dir("badjars"))
     archiveClassifier.set("src")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(sourceSets.main.get().allSource)
 }
 

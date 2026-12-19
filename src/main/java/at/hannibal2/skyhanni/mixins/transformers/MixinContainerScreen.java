@@ -21,7 +21,11 @@ public abstract class MixinContainerScreen {
         method = "extractBackground",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"
+            //? if >= 26.4 {
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"
+            //? } else {
+            /*target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"*/
+            //? }
         ),
         index = 1
     )
@@ -30,7 +34,8 @@ public abstract class MixinContainerScreen {
     }
 
     @Inject(method = "extractBackground", at = @At(value = "HEAD"), cancellable = true)
-    private void cancelWardrobeBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    //~ if <26.4 'graphics, ' -> 'guiGraphics, int mouseX, int mouseY, float a, '
+    private void cancelWardrobeBackground(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (GuiData.getPreDrawEventCancelled()) {
             ci.cancel();
         }

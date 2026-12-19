@@ -52,7 +52,8 @@ object ModifyVisualWords {
 
     private fun visitAndReplace(visitable: FormattedText): Component {
         val rawCharacters = mutableListOf<StyledCharacter>()
-        visitable.visit(
+        //~ if < 26.4 'visitUnbounded(' -> 'visit('
+        visitable.visitUnbounded(
             { style, string ->
                 rawCharacters.addAll(string.toStyledCharacterList(style, false))
                 Optional.empty<Boolean>()
