@@ -181,16 +181,16 @@ object RemainingSlayerKills {
         val mobs = getMobs() ?: return emptyList()
 
         val combatWisdomMultiplier = getCombatWisdomMultiplier()
-        ChatUtils.debug(SLAYER_REMAINING_KILLS, "$combatWisdomMultiplier multiplier for Combat Wisdom .")
+        ChatUtils.debug(REMAINING_KILLS, "$combatWisdomMultiplier multiplier for Combat Wisdom .")
         val multiplicativeMultiplier = getMultiplicativeMultiplier()
-        ChatUtils.debug(SLAYER_REMAINING_KILLS, "$multiplicativeMultiplier multiplier for multiplicatives.")
+        ChatUtils.debug(REMAINING_KILLS, "$multiplicativeMultiplier multiplier for multiplicatives.")
         return mobs.map { mob ->
             var expectedXP = (mob.xp * combatWisdomMultiplier * multiplicativeMultiplier)
             val maxObtainableAtATime = (totalQuestXP * 0.75)
             // The maximum amount of progress that a kill can contribute towards your Slayer Quest has been raised from 50% to 75%.
             // https://hypixel.net/threads/hypixel-skyblock-0-20-9-crimson-isle-qol.5809290/
             expectedXP = expectedXP.coerceAtMost(maxObtainableAtATime)
-            ChatUtils.debug(SLAYER_REMAINING_KILLS, "Base Mob XP: ${mob.xp}, Post Multiplier XP = $expectedXP")
+            ChatUtils.debug(REMAINING_KILLS, "Base Mob XP: ${mob.xp}, Post Multiplier XP = $expectedXP")
             val timesNeeded = missing / expectedXP
             val kills = "§e${ceil(timesNeeded).addSeparators()}x"
             " §7- $kills ${mob.names(expectedXP, totalQuestXP)}" to timesNeeded
@@ -217,11 +217,11 @@ object RemainingSlayerKills {
             remindToUpdateCombatWisdom()
         } else {
             combatWisdom += (baseCombatWisdom)
-            ChatUtils.debug(SLAYER_REMAINING_KILLS, "Combat Wisdom in /eq is $baseCombatWisdom")
+            ChatUtils.debug(REMAINING_KILLS, "Combat Wisdom in /eq is $baseCombatWisdom")
         }
 
         combatWisdom += killComboWisdom
-        ChatUtils.debug(SLAYER_REMAINING_KILLS, "kill combo wisdom is $killComboWisdom")
+        ChatUtils.debug(REMAINING_KILLS, "kill combo wisdom is $killComboWisdom")
 
         data?.let { data ->
             data.weapons[SlayerApi.activeType]?.get(InventoryUtils.itemInHandId)?.let { wisdom ->
@@ -278,10 +278,10 @@ object RemainingSlayerKills {
 
         val currentPet = CurrentPetApi.currentPet
         val fauxInternalName = currentPet?.fauxInternalName ?: return additiveWithMultMultipliers
-        ChatUtils.debug(SLAYER_REMAINING_KILLS, "$fauxInternalName")
+        ChatUtils.debug(REMAINING_KILLS, "$fauxInternalName")
         val petProperName = PetUtils.getPetProperName(fauxInternalName).orEmpty()
         val petRarity = PetUtils.getPetRarity(fauxInternalName) ?: return additiveWithMultMultipliers
-        ChatUtils.debug(SLAYER_REMAINING_KILLS, "Split Internal Name, ID = $petProperName, rarity = $petRarity")
+        ChatUtils.debug(REMAINING_KILLS, "Split Internal Name, ID = $petProperName, rarity = $petRarity")
         if (petProperName.isEmpty()) return additiveWithMultMultipliers
         data?.let { data ->
             val slayerPetData = data.pets[SlayerApi.activeType]
@@ -291,7 +291,7 @@ object RemainingSlayerKills {
 
             additiveWithMultMultipliers += (levellingData.perLevelMultiplier[petRarity.ordinal] * currentPet.level)
             ChatUtils.debug(
-                SLAYER_REMAINING_KILLS,
+                REMAINING_KILLS,
                 "$additiveWithMultMultipliers Pet & Champion Multiplier, ${currentPet.level} is Pet Level.",
             )
         }

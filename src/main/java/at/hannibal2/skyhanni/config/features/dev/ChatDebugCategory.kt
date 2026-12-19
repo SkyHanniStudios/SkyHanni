@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.config.features.dev
 
 enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     PARTY_COMMANDS,
-    SLAYER_REMAINING_KILLS,
+    REMAINING_KILLS,
     SLAYER,
     VAMPIRE_SLAYER,
     COMBAT,
