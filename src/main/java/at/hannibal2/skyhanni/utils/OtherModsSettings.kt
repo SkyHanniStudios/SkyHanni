@@ -36,12 +36,12 @@ open class OtherModsSettings protected constructor(protected val modConfigPath: 
     private val chainCache = ConcurrentHashMap<Pair<String, String>, List<Field>>()
 
     fun isEnabled(path: String): Boolean = getBoolean(path) ?: false
-    fun getBoolean(path: String): Boolean? = getNestedValue<Boolean>(path)
+    fun getBoolean(path: String): Boolean? = getNestedValue(path) as? Boolean
     fun setBoolean(path: String, value: Boolean) = setNestedValue(path, value)
-    fun getConfigValue(path: String): Any? = getNestedValue<Any>(path)
+    fun getConfigValue(path: String): Any? = getNestedValue(path)
     fun setConfigValue(path: String, value: Any) = setNestedValue(path, value)
 
-    private inline fun <reified T> getNestedValue(path: String): T? {
+    protected open fun getNestedValue(path: String): Any? {
         loadClass(modConfigPath) ?: return null
         val chain = getChain(path)
         if (chain.isEmpty()) return null
@@ -52,7 +52,7 @@ open class OtherModsSettings protected constructor(protected val modConfigPath: 
         for (field in chain.drop(1)) {
             current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return null
         }
-        return current as? T
+        return current
     }
 
     protected open fun setNestedValue(path: String, value: Any) {
@@ -105,6 +105,19 @@ open class OtherModsSettings protected constructor(protected val modConfigPath: 
 }
 
 private class AaronModSettings : OtherModsSettings("net.azureaaron.mod.config.AaronModConfigManager") {
+
+    override fun getNestedValue(path: String): Any? {
+        val managerClass = loadClass(modConfigPath) ?: return null
+        val config = runCatching { managerClass.getMethod("get").invoke(null) }.getOrNull() ?: return null
+        val chain = getChain(path)
+        if (chain.isEmpty()) return null
+
+        var current: Any? = config
+        for (field in chain) {
+            current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return null
+        }
+        return current
+    }
 
     override fun setNestedValue(path: String, value: Any) {
         val managerClass = loadClass(modConfigPath) ?: return
