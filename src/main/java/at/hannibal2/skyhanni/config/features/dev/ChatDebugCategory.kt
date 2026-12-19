@@ -1,5 +1,7 @@
 package at.hannibal2.skyhanni.config.features.dev
 
+import at.hannibal2.skyhanni.utils.StringUtils.allLettersFirstUppercase
+
 enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     PARTY_COMMANDS,
     REMAINING_KILLS,
@@ -51,7 +53,7 @@ enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     ;
 
     val displayName: String
-        get() = customDisplayName ?: name.lowercase().split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+        get() = customDisplayName ?: name.allLettersFirstUppercase()
 
     override fun toString(): String = displayName
 }
