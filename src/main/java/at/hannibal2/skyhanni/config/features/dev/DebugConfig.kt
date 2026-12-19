@@ -8,6 +8,7 @@ import com.google.gson.annotations.Expose
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -20,21 +21,9 @@ class DebugConfig {
     var enabled: Boolean = false
 
     @Expose
-    @ConfigOption(
-        name = "Command Logging",
-        desc = "Logs stack trace information into the console when a command gets sent to Hypixel. (by any mod or the player)",
-    )
-    @ConfigEditorBoolean
-    var commandLogs: Boolean = false
-
-    @Expose
-    @ConfigOption(
-        name = "Mod Menu Log",
-        desc = "Enable debug messages when the currently opened GUI changes, with the path to the gui class. " +
-            "Useful for adding more mods to quick mod menu switch.",
-    )
-    @ConfigEditorBoolean
-    var modMenuLog: Boolean = false
+    @ConfigOption(name = "Debug Chat Categories", desc = "Enable debug messages for these categories.")
+    @ConfigEditorDraggableList
+    val chatDebugCategories: MutableList<ChatDebugCategory> = mutableListOf()
 
     @Expose
     @ConfigOption(
@@ -196,16 +185,6 @@ class DebugConfig {
     )
     @ConfigEditorKeyMapping
     var bypassAdvancedPlayerTabList = InputConstants.UNKNOWN
-
-    @Expose
-    @ConfigOption(name = "Ore Event Messages", desc = "Shows debug messages every time the Ore Event happens.")
-    @ConfigEditorBoolean
-    var oreEventMessages: Boolean = false
-
-    @Expose
-    @ConfigOption(name = "Powder Messages", desc = "Shows debug messages every time Hotm Powder changes.")
-    @ConfigEditorBoolean
-    var powderMessages: Boolean = false
 
     @Expose
     @ConfigOption(name = "Assume Mayor", desc = "Select a mayor to assume.")

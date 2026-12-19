@@ -78,10 +78,10 @@ object HotmApi {
             current = value
             if (!postEvent) return
             if (diff > 0) {
-                if (shouldSendDebug) ChatUtils.debug(HOTM, "Gained §a${diff.addSeparators()} $color$displayName Powder")
+                ChatUtils.debug(HOTM, "Gained §a${diff.addSeparators()} $color$displayName Powder")
                 PowderEvent.Gain(this, diff).post()
             } else {
-                if (shouldSendDebug) ChatUtils.debug(HOTM, "Spent §a${diff.addSeparators()} $color$displayName Powder")
+                ChatUtils.debug(HOTM, "Spent §a${diff.addSeparators()} $color$displayName Powder")
                 PowderEvent.Spent(this, diff).post()
             }
         }
@@ -95,10 +95,6 @@ object HotmApi {
             current = 0L
             total = 0L
             PowderEvent.Reset(this).post()
-        }
-
-        companion object {
-            private val shouldSendDebug: Boolean get() = SkyHanniMod.feature.dev.debug.powderMessages
         }
     }
 

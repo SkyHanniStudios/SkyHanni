@@ -10,7 +10,6 @@ import at.hannibal2.skyhanni.test.command.CopyNearbyEntitiesCommand.getMobInfo
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.getTopCenter
 import at.hannibal2.skyhanni.utils.LorenzColor
-import at.hannibal2.skyhanni.utils.LorenzDebug
 import at.hannibal2.skyhanni.utils.MobUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
@@ -100,7 +99,6 @@ object MobDebug {
             getMobInfo(event.mob).joinToString(", ")
         }"
         MobData.logger.log(text)
-        LorenzDebug.log(text)
         ChatUtils.debug(MOB_DETECTION, text)
     }
 }

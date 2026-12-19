@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.config.features.dev
 
 enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     PARTY_COMMANDS,
+    SLAYER_REMAINING_KILLS,
     SLAYER,
     VAMPIRE_SLAYER,
     COMBAT,
@@ -18,7 +19,8 @@ enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     INVENTORY,
     MINING,
     CAKE_COUNTER,
-    MISC,
+    LAST_SERVERS,
+    QUICK_MOD_MENU_SWITCH,
     DISCORD_RPC,
     VANQUISHER,
     REPUTATION,
@@ -28,8 +30,6 @@ enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     RENDERING,
     NAVIGATION,
     TRACKERS,
-    CONFIG,
-    TESTING,
     GRAPH_EDITOR,
     BAZAAR,
     EFFECTS,
@@ -46,7 +46,7 @@ enum class ChatDebugCategory(private val customDisplayName: String? = null) {
     TAB_WIDGETS,
     RESETTABLE,
     COMMANDS,
-    DEBUG_UTILS,
+    ORE_MINE_EVENT,
 
     ;
 

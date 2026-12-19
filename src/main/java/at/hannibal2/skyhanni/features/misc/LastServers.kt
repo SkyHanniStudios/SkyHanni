@@ -46,7 +46,7 @@ object LastServers {
                 }
             )
         }
-        ChatUtils.debug(MISC, "Adding $id to last servers.")
+        ChatUtils.debug(LAST_SERVERS, "Adding $id to last servers.")
         lastServerId = id
         lastServers[id] = SimpleTimeMark.now()
     }

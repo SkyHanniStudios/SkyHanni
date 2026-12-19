@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.features.dev.ChatDebugCategory
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.ConfigUtils.jumpToEditor
 import at.hannibal2.skyhanni.utils.LorenzColor.Companion.toLorenzColor
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -70,7 +71,7 @@ object ChatUtils {
         message: String,
         replaceSameMessage: Boolean = false,
     ) {
-        if (SkyBlockUtils.debug && DevConfigAccess.isChatDebugEnabled(category) &&
+        if (SkyBlockUtils.debug && DevApi.isChatDebugEnabled(category) &&
             internalChat(DEBUG_PREFIX + message, replaceSameMessage)
         ) {
             consoleLog("[Debug] $message")

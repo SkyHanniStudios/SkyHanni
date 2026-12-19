@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.test
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.config.features.dev.ChatDebugCategory
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 
 /**
@@ -30,8 +31,10 @@ object DevApi {
 
     val mainToggles get() = config.mainToggles
 
+    fun isChatDebugEnabled(entry: ChatDebugCategory): Boolean = config.debug.chatDebugCategories.contains(entry)
+
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(127, "dev.damageIndicatorBackend", "dev.mainToggles.damageIndicator")
         event.move(127, "dev.mobDebug.enable", "dev.mainToggles.mobDetection")
         event.move(127, "dev.pingApi", "dev.mainToggles.pingApi")
