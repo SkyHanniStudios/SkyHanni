@@ -58,6 +58,8 @@ object ChatUtils {
         component.siblings.forEach { addHoverTextLines(it) }
     }
 
+    fun isChatDebugEnabled(entry: ChatDebugCategory): Boolean = SkyHanniMod.feature.dev.debug.chatDebugCategories.contains(entry)
+
     /**
      * Sends a debug message to the chat and the console.
      * This is only sent if the debug feature is enabled.
@@ -71,7 +73,7 @@ object ChatUtils {
         message: String,
         replaceSameMessage: Boolean = false,
     ) {
-        if (SkyBlockUtils.debug && DevApi.isChatDebugEnabled(category) &&
+        if (SkyBlockUtils.debug && isChatDebugEnabled(category) &&
             internalChat(DEBUG_PREFIX + message, replaceSameMessage)
         ) {
             consoleLog("[Debug] $message")

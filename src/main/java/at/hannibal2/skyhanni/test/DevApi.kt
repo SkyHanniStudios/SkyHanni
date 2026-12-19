@@ -31,8 +31,6 @@ object DevApi {
 
     val mainToggles get() = config.mainToggles
 
-    fun isChatDebugEnabled(entry: ChatDebugCategory): Boolean = config.debug.chatDebugCategories.contains(entry)
-
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(127, "dev.damageIndicatorBackend", "dev.mainToggles.damageIndicator")

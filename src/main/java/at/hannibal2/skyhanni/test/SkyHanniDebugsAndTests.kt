@@ -476,7 +476,7 @@ object SkyHanniDebugsAndTests {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onOreMined(event: OreMinedEvent) {
-        if (!DevApi.isChatDebugEnabled(ORE_MINE_EVENT)) return
+        if (!ChatUtils.isChatDebugEnabled(ORE_MINE_EVENT)) return
         val originalOre = event.originalOre?.let { "$it " }.orEmpty()
         val extraBlocks = event.extraBlocks.map { "${it.key.name}: ${it.value}" }
         ChatUtils.debug(ORE_MINE_EVENT, "Mined: $originalOre(${extraBlocks.joinToString()})")
