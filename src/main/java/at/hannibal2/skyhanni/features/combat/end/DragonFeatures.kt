@@ -263,7 +263,7 @@ object DragonFeatures {
             }
         } ?: return false
 
-        ChatUtils.debug("Dragon Type: $currentDragonType")
+        ChatUtils.debug(DRAGON_PROFIT, "Dragon Type: $currentDragonType")
 
         if (config.superiorNotify && currentDragonType == DragonType.SUPERIOR) {
             TitleManager.sendTitle("§6Superior Dragon Spawned!", duration = 1.5.seconds)
@@ -340,7 +340,7 @@ object DragonFeatures {
                 }
 
                 DragonProfitTracker.lastDragonPlacement = endPlace
-                ChatUtils.debug("Dragon type: $currentDragonType, placement: ${DragonProfitTracker.lastDragonPlacement}")
+                ChatUtils.debug(DRAGON_PROFIT, "Dragon type: $currentDragonType, placement: ${DragonProfitTracker.lastDragonPlacement}")
 
                 printWeight(weight)
                 ProfitPerDragon.finishedLoot = false

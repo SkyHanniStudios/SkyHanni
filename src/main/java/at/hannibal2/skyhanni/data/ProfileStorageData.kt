@@ -129,7 +129,7 @@ object ProfileStorageData {
         val foundSkyBlockTabList = TabWidget.AREA.isActive
         if (foundSkyBlockTabList) {
             if (HypixelData.profileName.isNotEmpty()) {
-                ChatUtils.debug("Profile widget missing but we already got profile name, skipping warning")
+                ChatUtils.debug(PROFILE, "Profile widget missing but we already got profile name, skipping warning")
                 noTabListTime = SimpleTimeMark.farPast()
                 return
             }

@@ -184,7 +184,7 @@ object CropMoneyDisplay {
         if (moneyPerHour.isEmpty()) {
             if (!isSpeedDataEmpty()) {
                 val message = "money/hr empty but speed data not empty, retry"
-                ChatUtils.debug(message)
+                ChatUtils.debug(GARDEN, message)
                 ready = false
                 loaded = false
                 return Renderable.text("§eStill Loading...")

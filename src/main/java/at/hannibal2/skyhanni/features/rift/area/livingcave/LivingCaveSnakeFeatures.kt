@@ -114,7 +114,7 @@ object LivingCaveSnakeFeatures {
 
         if (SkyBlockUtils.debug && PlayerUtils.isSneaking() && snakes.isNotEmpty()) {
             snakes.clear()
-            ChatUtils.debug("Snakes reset.", replaceSameMessage = true)
+            ChatUtils.debug(RIFT, "Snakes reset.", replaceSameMessage = true)
             return
         }
 
@@ -133,8 +133,8 @@ object LivingCaveSnakeFeatures {
         snakes.removeIf {
             val invalidShape = it.invalidShape()
             val invalidHead = it.invalidHead()
-            if (invalidShape) ChatUtils.debug("LivingCaveSnake removed because of invalid shape")
-            if (invalidHead) ChatUtils.debug("LivingCaveSnake removed because of invalid head")
+            if (invalidShape) ChatUtils.debug(RIFT, "LivingCaveSnake removed because of invalid shape")
+            if (invalidHead) ChatUtils.debug(RIFT, "LivingCaveSnake removed because of invalid head")
             invalidShape || invalidHead
         }
         snakes.forEach { it.tick() }

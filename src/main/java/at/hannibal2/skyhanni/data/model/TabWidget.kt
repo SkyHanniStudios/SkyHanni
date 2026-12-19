@@ -467,7 +467,7 @@ enum class TabWidget(
             if (SkyBlockUtils.lastWorldSwitch.passedSince() < FORCE_UPDATE_DELAY) return
             sentSinceWorldChange = true
             update(lastTabComponents)
-            ChatUtils.debug("Forcefully Updated Widgets")
+            ChatUtils.debug(TAB_WIDGETS, "Forcefully Updated Widgets")
         }
 
         @HandleEvent(priority = HandleEvent.HIGH)

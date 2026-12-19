@@ -46,12 +46,12 @@ object AcceptLastPartyInvite {
         if (!config.acceptLastInvite) return
         inviteReceivedPattern.findMatcher(event.message) {
             lastInviter = group("player")
-            ChatUtils.debug("Party invite received from $lastInviter")
+            ChatUtils.debug(PARTY_COMMANDS, "Party invite received from $lastInviter")
             return
         }
         inviteExpiredPattern.matchMatcher(event.message) {
             if (lastInviter == group("player")) {
-                ChatUtils.debug("Party invite from $lastInviter expired")
+                ChatUtils.debug(PARTY_COMMANDS, "Party invite from $lastInviter expired")
                 lastInviter = ""
                 return
             }

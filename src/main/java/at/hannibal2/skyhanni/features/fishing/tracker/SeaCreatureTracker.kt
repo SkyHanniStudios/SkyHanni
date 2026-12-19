@@ -114,23 +114,23 @@ object SeaCreatureTracker {
      */
     private fun tryToMigrate() {
         if (!isMigrating.compareAndSet(expectedValue = false, newValue = true)) {
-            ChatUtils.debug("Sea Creature Tracker: Already migrating")
+            ChatUtils.debug(FISHING, "Sea Creature Tracker: Already migrating")
             return
         }
         try {
-            ChatUtils.debug("Sea Creature Tracker: Attempting migration")
+            ChatUtils.debug(FISHING, "Sea Creature Tracker: Attempting migration")
             tracker.modify { data ->
                 SeaCreatureManager.allFishingMobs.forEach { (newName, seaCreature) ->
                     seaCreature.oldNames.forEach { oldName ->
                         data.amount[oldName]?.let { amount ->
                             data.amount.remove(oldName)
                             data.amount[newName] = (data.amount[newName] ?: 0) + amount
-                            ChatUtils.debug("Sea Creature Tracker: Migrated $amount $oldName to $newName")
+                            ChatUtils.debug(FISHING, "Sea Creature Tracker: Migrated $amount $oldName to $newName")
                         }
                     }
                 }
             }
-            ChatUtils.debug("Sea Creature Tracker: Finished migration")
+            ChatUtils.debug(FISHING, "Sea Creature Tracker: Finished migration")
         } finally {
             isMigrating.store(false)
         }
