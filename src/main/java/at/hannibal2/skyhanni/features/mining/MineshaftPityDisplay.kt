@@ -129,9 +129,6 @@ object MineshaftPityDisplay {
             val counterUntilPity = MAX_COUNTER - pityCounter
             val totalBlocks = PityBlock.entries.sumOf { it.blocksBroken + it.spreadBlocksBroken }
 
-            if (counterUntilPity < 100 && everFoundPityWidget) {
-            }
-
             mineshaftTotalBlocks += totalBlocks
             mineshaftTotalCount++
             sessionMineshafts++
