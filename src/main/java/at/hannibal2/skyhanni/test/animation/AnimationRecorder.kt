@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.test.animation.AnimationState.getFrameTexture
 import at.hannibal2.skyhanni.test.animation.AnimationState.isPetTextureStand
+import at.hannibal2.skyhanni.test.animation.AnimationState.isPreviewNpc
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
@@ -35,6 +36,7 @@ import com.mojang.authlib.GameProfile
 import com.mojang.authlib.properties.Property
 import com.mojang.authlib.properties.PropertyMap
 import net.minecraft.client.Minecraft
+import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -119,15 +121,29 @@ object AnimationRecorder {
                 }
             }
 
+            AnimationState.RecordingMode.PREVIEW -> {
+                val skinName = currentState.skinName ?: return
+                val localPlayer = Minecraft.getInstance().player ?: return
+                val frame = EntityUtils.getEntitiesNearby<RemotePlayer>(32.0) { it.isPreviewNpc(localPlayer) }
+                    .firstOrNull()?.getItemBySlot(EquipmentSlot.HEAD)?.getFrameTexture()
+                if (frame != null && skinName !in currentState.petRecordings) {
+                    currentState.petRecordings[skinName] = AnimationState.ArmorStandRecording(skinName, skinName)
+                }
+                for ((key, recording) in currentState.petRecordings) {
+                    val keyFrame = frame.takeIf { key == skinName }
+                    if (recording.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, keyFrame)) {
+                        rebuildRenderable(key, key, AnimationState.RecordingMode.PREVIEW, recording.tracker)
+                    }
+                }
+            }
+
             AnimationState.RecordingMode.PLAYER -> {
-                val frame = getPlayerEntities().firstOrNull {
-                    it.name.string.equals(currentState.trackedPlayer, ignoreCase = true)
-                }?.getItemBySlot(EquipmentSlot.HEAD)?.getFrameTexture()
+                val name = currentState.trackedPlayer
+                val player = Minecraft.getInstance().player?.takeIf { it.name.string.equals(name, ignoreCase = true) }
+                    ?: getPlayerEntities().firstOrNull { it.name.string.equals(name, ignoreCase = true) }
+                val frame = player?.getItemBySlot(EquipmentSlot.HEAD)?.getFrameTexture()
                 if (currentState.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, frame)) {
-                    rebuildRenderable(
-                        currentState.trackedPlayer, currentState.trackedPlayer,
-                        AnimationState.RecordingMode.PLAYER, currentState.tracker,
-                    )
+                    rebuildRenderable(name, name, AnimationState.RecordingMode.PLAYER, currentState.tracker)
                 }
             }
         }
@@ -144,8 +160,14 @@ object AnimationRecorder {
         val internalName = item.getInternalNameOrNull()?.asString()
         if (internalName == "UPCOMING_SALE") return
 
+        val isFire = displayName == "FIRE SALE!"
+        val isNoColor = isFire || displayName.equals("UPCOMING SALE", ignoreCase = true)
+        val clickedSkinId = if (isFire) internalName else internalName ?: AnimationState.state.skinId
+        val clickMode = if (clickedSkinId?.startsWith("PET_SKIN_") == false) AnimationState.RecordingMode.PREVIEW
+        else AnimationState.RecordingMode.PET
+
         if (!AnimationState.isRecording) {
-            AnimationState.startRecording(AnimationState.RecordingMode.PET)
+            AnimationState.startRecording(clickMode)
             clearDebugRenderables()
             // Snapshot stands that currently exist so they can be excluded from recording.
             // The preview stand appears AFTER this click, so it will not be in this set.
@@ -156,10 +178,9 @@ object AnimationRecorder {
                 .mapTo(preExistingStandIds) { it.id }
         }
 
-        val isFire = displayName == "FIRE SALE!"
-        val isNoColor = isFire || displayName.equals("UPCOMING SALE", ignoreCase = true)
         val skinName = AnimationState.state.apply {
-            skinId = if (isFire) internalName else internalName ?: skinId
+            if (mode.perEntity) mode = clickMode
+            skinId = clickedSkinId
             skinColor = if (isNoColor) null else displayName
         }.skinName ?: return
         ChatUtils.chat("Skin identified: §e$skinName§a.")

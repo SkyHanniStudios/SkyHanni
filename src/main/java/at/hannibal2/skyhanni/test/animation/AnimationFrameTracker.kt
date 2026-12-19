@@ -93,6 +93,7 @@ class AnimationFrameTracker : Resettable {
     private var frameStartServerTick: Int = 0
     private var frameStartClientTick: Int = 0
     private var seeking = false
+    private var currentFramePartial = false
 
     private val rawSequence = mutableListOf<RawEntry>()
     private val accumulators = mutableListOf<FrameAccumulator>()
@@ -205,6 +206,7 @@ class AnimationFrameTracker : Resettable {
             currentFrame = frame
             frameStartServerTick = serverTick
             frameStartClientTick = clientTick
+            currentFramePartial = true
             return false
         }
 
@@ -217,11 +219,12 @@ class AnimationFrameTracker : Resettable {
         currentFrame = frame
         frameStartServerTick = serverTick
         frameStartClientTick = clientTick
+        currentFramePartial = false
         return loopCompleted
     }
 
     private fun onFrameEnd(frame: FrameRecord, serverTicks: Int, clientTicks: Int): Boolean = when (phase) {
-        Phase.LEARNING -> {
+        Phase.LEARNING -> if (currentFramePartial) false else {
             rawSequence.add(RawEntry(frame, serverTicks, clientTicks))
             val period = detectPeriod()
             if (period != null) {
@@ -238,11 +241,7 @@ class AnimationFrameTracker : Resettable {
             if (seeking) {
                 seeking = false
                 val alignedIdx = accumulators.indexOfFirst { it.prototype.textureKey == frame.textureKey }
-                if (alignedIdx >= 0) {
-                    accumulators[alignedIdx].serverSamples.add(serverTicks)
-                    accumulators[alignedIdx].clientSamples.add(clientTicks)
-                    verifyIndex = (alignedIdx + 1) % accumulators.size
-                }
+                if (alignedIdx >= 0) verifyIndex = (alignedIdx + 1) % accumulators.size
                 // Don't count loop completion on a re-alignment tick
                 false
             } else {

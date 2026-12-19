@@ -95,13 +95,14 @@ object AnimationRecorderCommand {
     private fun buildStatusMessage(): String {
         if (!AnimationState.isRecording) return "§cNot recording."
         val state = AnimationState.state
-        return if (state.mode == AnimationState.RecordingMode.PET) buildPetStatus(state)
+        return if (state.mode.perEntity) buildPetStatus(state)
         else buildTrackerStatus(state.tracker)
     }
 
     private fun buildPetStatus(state: AnimationState.RecordingState): String {
+        val modeName = state.mode.name.lowercase()
         val entityCount = state.petRecordings.size
-        if (entityCount == 0) return "§aCurrently recording pets - no entities captured yet."
+        if (entityCount == 0) return "§aCurrently recording $modeName - no entities captured yet."
 
         val frameCount = state.petRecordings.values.sumOf { it.tracker.frames.size }
         val loopCount = state.petRecordings.values.sumOf { it.tracker.loopCount }
@@ -112,7 +113,7 @@ object AnimationRecorderCommand {
         val entityFormat = "§b$entityCount§a ${"entity".pluralize(entityCount, "entities")}"
         val frameFormat = "§b$frameCount§a total ${"frame".pluralize(frameCount)}"
         val loopFormat = "§b$loopCount§a ${"loop".pluralize(loopCount)}"
-        return "§aCurrently recording pets - $entityFormat, $frameFormat captured, " +
+        return "§aCurrently recording $modeName - $entityFormat, $frameFormat captured, " +
             "$loopFormat completed, §b$minSamples§a sample(s)/frame min."
     }
 
