@@ -401,7 +401,10 @@ tasks.withType<KotlinCompile> {
             "kotlin.time.ExperimentalTime"
         )
         freeCompilerArgs.addAll(
-            "-Xbackend-threads=0",
+            // TODO: When Kotlin 2.5.10+ releases, update and set this back to 0
+            //  https://youtrack.jetbrains.com/issue/KT-83578 was meant to be fixed in 2.5.0,
+            //  but the fix didn't get merged in time (sound familiar? 🥺)
+            "-Xbackend-threads=1",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
             "-Xcontext-sensitive-resolution"
