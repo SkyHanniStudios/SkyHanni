@@ -96,11 +96,7 @@ object TrophyFishMessages {
             edited.append((" §7(${total.addSeparators()}${total.ordinal()} total)"))
         }
 
-        if (config.tooltip) {
-            getTooltip(internalName)?.let {
-                edited.toFlatList(it)
-            }
-        }
+        if (config.tooltip) getTooltip(internalName)?.let { edited.withStyle(it::applyTo) }
 
         event.replaceComponent(edited, "TROPHY_FISH")
     }
