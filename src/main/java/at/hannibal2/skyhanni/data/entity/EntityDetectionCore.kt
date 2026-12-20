@@ -1,113 +1,104 @@
 package at.hannibal2.skyhanni.data.entity
 
+import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.refreshReference
 import java.util.TreeMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * The backend shared by mob detection and entity group detection: per-tick entity diff, retry queue, reference refresh.
+ * What a detection reset clears. [retriesToDrop] queued retries are removed on the next pass without a spawn try.
  */
-class EntityDetectionCore<E : Any, C : Any>(private val handler: Handler<E, C>, private val maxRetries: Int) {
+interface EntityDetectionState<E : Any, C : Any> : Resettable {
+    val retries: MutableMap<Int, EntityDetectionCore.Retry<E, C>>
+    val current: MutableSet<E>
+    val previous: MutableSet<E>
+    val pendingUpdates: MutableSet<Int>
+    var retriesToDrop: Int
+}
 
-    /**
-     * What a detector supplies. [trySpawn] returns false to try again later, [despawn] returns false for an undetected entity.
-     */
-    interface Handler<E : Any, C : Any> {
-        fun idOf(entity: E): Int
-        fun categorize(entity: E): C?
-        fun outsideRange(entity: E, category: C): Boolean
-        fun trySpawn(entity: E, category: C): Boolean
-        fun despawn(entity: E): Boolean
-        fun missed(retry: Retry<E, C>)
-        fun refreshed(entity: E)
-    }
+private class DefaultEntityDetectionState<E : Any, C : Any> : EntityDetectionState<E, C> {
+    override val retries = TreeMap<Int, EntityDetectionCore.Retry<E, C>>()
+    override val current = mutableSetOf<E>()
+    override val previous = mutableSetOf<E>()
+    override val pendingUpdates = mutableSetOf<Int>()
+    override var retriesToDrop = 0
+}
 
-    class Retry<E : Any, C : Any>(var entity: E, var times: Int, val category: C)
+/**
+ * The base of mob detection and entity group detection: per-tick entity diff, retry queue, reference refresh.
+ * [trySpawn] returns false to try again later, [despawn] returns false for an undetected entity.
+ */
+abstract class EntityDetectionCore<E : Any, C : Any>(
+    private val maxRetries: Int,
+) : EntityDetectionState<E, C> by DefaultEntityDetectionState<E, C>() {
 
-    val retries = TreeMap<Int, Retry<E, C>>()
-    val current = mutableSetOf<E>()
-    val previous = mutableSetOf<E>()
-    var externRemoveOfRetryAmount = 0
+    class Retry<E : Any, C : Any>(var entity: E, val category: C, var times: Int = 0)
 
     private val seenPacketIds: MutableSet<Int> = ConcurrentHashMap.newKeySet()
     private val updatePackets = ConcurrentLinkedQueue<Int>()
-    private val pendingUpdates = mutableSetOf<Int>()
+
+    protected abstract val E.entityId: Int
+    protected abstract fun E.categorize(): C?
+    protected abstract fun E.despawn(): Boolean
+    protected abstract fun E.refreshed(): Unit?
+    protected abstract fun Retry<E, C>.outsideRange(): Boolean
+    protected abstract fun Retry<E, C>.trySpawn(): Boolean
+    protected abstract fun Retry<E, C>.missed()
 
     fun addRetry(entity: E) {
-        val category = handler.categorize(entity) ?: return
-        retries[handler.idOf(entity)] = Retry(entity, 0, category)
+        val category = entity.categorize() ?: return
+        retries[entity.entityId] = Retry(entity, category)
     }
 
     fun removeRetry(entity: E) {
-        retries.remove(handler.idOf(entity))
+        retries -= entity.entityId
     }
 
-    fun getRetry(entity: E): Retry<E, C>? = retries[handler.idOf(entity)]
+    fun getRetry(entity: E): Retry<E, C>? = retries[entity.entityId]
 
     fun update(entities: Sequence<E>) {
         previous.clear()
-        previous.addAll(current)
+        previous += current
         current.clear()
-        current.addAll(entities)
-        (current - previous).forEach { addRetry(it) }
-        (previous - current).forEach { despawn(it) }
+        current += entities
+        (current - previous).forEach(::addRetry)
+        (previous - current).forEach { it.handleGone() }
     }
 
-    fun handleRetries() {
-        val iterator = retries.iterator()
-        while (iterator.hasNext()) {
-            val retry = iterator.next().value
-            if (externRemoveOfRetryAmount > 0) {
-                iterator.remove()
-                externRemoveOfRetryAmount--
-                continue
-            }
-            if (handler.outsideRange(retry.entity, retry.category)) continue
-            if (retry.times == maxRetries) handler.missed(retry)
-            if (!handler.trySpawn(retry.entity, retry.category)) {
-                retry.times++
-                continue
-            }
-            iterator.remove()
-        }
-    }
+    fun handleRetries() = retries.values.removeIf { it.isResolved() }
 
     fun onSpawnPacket(id: Int) {
-        if (!seenPacketIds.add(id)) updatePackets.add(id)
+        if (!seenPacketIds.add(id)) updatePackets += id
     }
 
-    fun forgetPackets() {
-        seenPacketIds.clear()
-    }
-
-    fun clear() {
-        retries.clear()
-        current.clear()
-        previous.clear()
-        pendingUpdates.clear()
-        externRemoveOfRetryAmount = 0
-    }
+    fun forgetPackets() = seenPacketIds.clear()
 
     fun refreshReferences(lookup: (Int) -> E?) {
-        val iterator = pendingUpdates.iterator()
-        while (iterator.hasNext()) {
-            val entity = lookup(iterator.next()) ?: continue
-            getRetry(entity)?.entity = entity
-            current.refresh(entity)
-            previous.refresh(entity)
-            handler.refreshed(entity)
-            iterator.remove()
-        }
+        pendingUpdates.removeIf { id -> lookup(id)?.also { it.refresh() } != null }
         updatePackets.drainTo(pendingUpdates)
     }
 
-    private fun despawn(entity: E) {
-        if (!handler.despawn(entity)) removeRetry(entity)
-        seenPacketIds.remove(handler.idOf(entity))
+    private fun Retry<E, C>.isResolved(): Boolean {
+        if (retriesToDrop > 0) {
+            retriesToDrop--
+            return true
+        }
+        if (outsideRange()) return false
+        if (times == maxRetries) missed()
+        return trySpawn().also { spawned -> if (!spawned) times++ }
     }
 
-    private fun MutableSet<E>.refresh(entity: E) {
-        if (remove(entity)) add(entity)
+    private fun E.refresh() {
+        getRetry(this)?.entity = this
+        current.refreshReference(this)
+        previous.refreshReference(this)
+        refreshed()
+    }
+
+    private fun E.handleGone() {
+        if (!despawn()) removeRetry(this)
+        seenPacketIds -= entityId
     }
 }

@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.data.mob
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.entity.EntityDetectionCore
+import at.hannibal2.skyhanni.data.entity.EntityDetectionCore.Retry
 import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.mob.MobFilter.isSkyBlockMob
@@ -136,30 +137,30 @@ object MobDetection {
         else -> null
     }
 
-    private object CoreHandler : EntityDetectionCore.Handler<LivingEntity, MobCategory> {
-        override fun idOf(entity: LivingEntity): Int = entity.id
-
-        override fun categorize(entity: LivingEntity): MobCategory? = entity.getRoughType()
-
-        override fun outsideRange(entity: LivingEntity, category: MobCategory): Boolean =
-            entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation()) > when (category) {
-                MobCategory.DISPLAY_NPC -> MobData.DISPLAY_NPC_DETECTION_RANGE
-                MobCategory.PLAYER -> Double.POSITIVE_INFINITY
-                else -> MobData.DETECTION_RANGE
-            }
-
-        override fun trySpawn(entity: LivingEntity, category: MobCategory): Boolean = entitySpawn(entity, category)
-
-        override fun despawn(entity: LivingEntity): Boolean = MobData.entityToMob[entity]?.createDeSpawnEvent()?.post() != null
-
-        override fun missed(retry: EntityDetectionCore.Retry<LivingEntity, MobCategory>) = logMissed(retry.entity)
-
-        override fun refreshed(entity: LivingEntity) {
-            MobData.entityToMob[entity]?.internalUpdateOfEntity(entity)
+    private fun Retry<LivingEntity, MobCategory>.isOutsideRange(): Boolean =
+        entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation()) > when (category) {
+            MobCategory.DISPLAY_NPC -> MobData.DISPLAY_NPC_DETECTION_RANGE
+            MobCategory.PLAYER -> Double.POSITIVE_INFINITY
+            else -> MobData.DETECTION_RANGE
         }
-    }
 
-    internal val core = EntityDetectionCore(CoreHandler, MAX_RETRIES)
+    internal val core = object : EntityDetectionCore<LivingEntity, MobCategory>(MAX_RETRIES) {
+        override val LivingEntity.entityId: Int get() = id
+
+        override fun LivingEntity.categorize(): MobCategory? = getRoughType()
+
+        override fun LivingEntity.despawn(): Boolean = MobData.entityToMob[this]?.createDeSpawnEvent()?.post() != null
+
+        override fun LivingEntity.refreshed() {
+            MobData.entityToMob[this]?.internalUpdateOfEntity(this)
+        }
+
+        override fun Retry<LivingEntity, MobCategory>.outsideRange(): Boolean = isOutsideRange()
+
+        override fun Retry<LivingEntity, MobCategory>.trySpawn(): Boolean = entitySpawn(entity, category)
+
+        override fun Retry<LivingEntity, MobCategory>.missed() = logMissed(entity)
+    }
 
     /** @return always true */
     private fun mobDetectionError(string: String) = MobData.logger.log(string).let { true }
@@ -338,7 +339,7 @@ object MobDetection {
             event.addIrrelevant {
                 add("normal enabled")
                 add("Active Mobs: ${MobData.currentMobs.size}")
-                val inDistanceMobs = MobData.retries.count { CoreHandler.outsideRange(it.value.entity, it.value.category) }
+                val inDistanceMobs = MobData.retries.values.count { it.isOutsideRange() }
                 add("Searching for Mobs: ${MobData.retries.size - inDistanceMobs}")
                 add("Mobs over Max Search Count: ${MobData.retries.count { it.value.times > MAX_RETRIES }}")
                 add("Mobs outside of Range: $inDistanceMobs")

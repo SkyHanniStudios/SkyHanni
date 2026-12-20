@@ -14,7 +14,7 @@ class EntityDetectionCoreTest {
         override fun hashCode(): Int = id
     }
 
-    private class FakeHandler : EntityDetectionCore.Handler<Fake, String> {
+    private class FakeDetector : EntityDetectionCore<Fake, String>(MAX_RETRIES) {
         val findable = mutableSetOf<Int>()
         val far = mutableSetOf<Int>()
         val spawned = mutableListOf<Int>()
@@ -22,33 +22,33 @@ class EntityDetectionCoreTest {
         val missed = mutableListOf<Int>()
         val refreshed = mutableListOf<Fake>()
 
-        override fun idOf(entity: Fake): Int = entity.id
-        override fun categorize(entity: Fake): String? = if (entity.tracked) CATEGORY else null
-        override fun outsideRange(entity: Fake, category: String): Boolean = entity.id in far
+        override val Fake.entityId: Int get() = id
+        override fun Fake.categorize(): String? = if (tracked) CATEGORY else null
+        override fun Retry<Fake, String>.outsideRange(): Boolean = entity.id in far
 
-        override fun trySpawn(entity: Fake, category: String): Boolean {
-            if (entity.id !in findable) return false
-            spawned += entity.id
+        override fun Fake.despawn(): Boolean {
+            if (id !in spawned) return false
+            despawned += id
             return true
         }
 
-        override fun despawn(entity: Fake): Boolean {
-            if (entity.id !in spawned) return false
-            despawned += entity.id
+        override fun Fake.refreshed() {
+            refreshed += this
+        }
+
+        override fun Retry<Fake, String>.trySpawn(): Boolean {
+            val id = entity.id
+            if (id !in findable) return false
+            spawned += id
             return true
         }
 
-        override fun missed(retry: EntityDetectionCore.Retry<Fake, String>) {
-            missed += retry.entity.id
-        }
-
-        override fun refreshed(entity: Fake) {
-            refreshed += entity
+        override fun Retry<Fake, String>.missed() {
+            missed += entity.id
         }
     }
 
-    private val handler = FakeHandler()
-    private val core = EntityDetectionCore(handler, MAX_RETRIES)
+    private val core = FakeDetector()
 
     private fun tick(vararg entities: Fake) {
         core.handleRetries()
@@ -57,11 +57,11 @@ class EntityDetectionCoreTest {
 
     @Test
     fun `a new entity is queued and spawned on the next tick`() {
-        handler.findable += 1
+        core.findable += 1
         tick(Fake(1))
         assertEquals(setOf(1), core.retries.keys)
         tick(Fake(1))
-        assertEquals(listOf(1), handler.spawned)
+        assertEquals(listOf(1), core.spawned)
         assertTrue(core.retries.isEmpty())
     }
 
@@ -76,39 +76,39 @@ class EntityDetectionCoreTest {
         tick(Fake(1))
         repeat(3) { tick(Fake(1)) }
         assertEquals(3, core.retries[1]?.times)
-        assertTrue(handler.spawned.isEmpty())
-        handler.findable += 1
+        assertTrue(core.spawned.isEmpty())
+        core.findable += 1
         tick(Fake(1))
-        assertEquals(listOf(1), handler.spawned)
+        assertEquals(listOf(1), core.spawned)
     }
 
     @Test
     fun `an entity out of range waits without using up tries`() {
-        handler.findable += 1
-        handler.far += 1
+        core.findable += 1
+        core.far += 1
         tick(Fake(1))
         repeat(5) { tick(Fake(1)) }
         assertEquals(0, core.retries[1]?.times)
-        handler.far -= 1
+        core.far -= 1
         tick(Fake(1))
-        assertEquals(listOf(1), handler.spawned)
+        assertEquals(listOf(1), core.spawned)
     }
 
     @Test
     fun `the try limit reports the entity once and keeps it queued`() {
         tick(Fake(1))
         repeat(MAX_RETRIES + 3) { tick(Fake(1)) }
-        assertEquals(listOf(1), handler.missed)
+        assertEquals(listOf(1), core.missed)
         assertEquals(setOf(1), core.retries.keys)
     }
 
     @Test
     fun `a spawned entity that is gone is despawned`() {
-        handler.findable += 1
+        core.findable += 1
         tick(Fake(1))
         tick(Fake(1))
         tick()
-        assertEquals(listOf(1), handler.despawned)
+        assertEquals(listOf(1), core.despawned)
     }
 
     @Test
@@ -116,17 +116,17 @@ class EntityDetectionCoreTest {
         tick(Fake(1))
         tick()
         assertTrue(core.retries.isEmpty())
-        assertTrue(handler.despawned.isEmpty())
+        assertTrue(core.despawned.isEmpty())
     }
 
     @Test
     fun `an extern remove drops the next queued entity without a spawn try`() {
-        handler.findable += listOf(1, 2)
+        core.findable += listOf(1, 2)
         tick(Fake(1), Fake(2))
-        core.externRemoveOfRetryAmount = 1
+        core.retriesToDrop = 1
         tick(Fake(1), Fake(2))
-        assertEquals(listOf(2), handler.spawned)
-        assertEquals(0, core.externRemoveOfRetryAmount)
+        assertEquals(listOf(2), core.spawned)
+        assertEquals(0, core.retriesToDrop)
     }
 
     @Test
@@ -140,7 +140,7 @@ class EntityDetectionCoreTest {
         core.refreshReferences { new }
         assertSame(new, core.retries[1]?.entity)
         assertSame(new, core.current.single())
-        assertEquals(1, handler.refreshed.size)
+        assertEquals(1, core.refreshed.size)
     }
 
     @Test
@@ -149,14 +149,14 @@ class EntityDetectionCoreTest {
         core.onSpawnPacket(1)
         core.refreshReferences { Fake(1) }
         core.refreshReferences { Fake(1) }
-        assertTrue(handler.refreshed.isEmpty())
+        assertTrue(core.refreshed.isEmpty())
     }
 
     @Test
-    fun `clear drops the queue and both entity sets`() {
+    fun `a reset drops the queue and both entity sets`() {
         tick(Fake(1))
         tick(Fake(1))
-        core.clear()
+        core.reset()
         assertTrue(core.retries.isEmpty())
         assertTrue(core.current.isEmpty())
         assertTrue(core.previous.isEmpty())

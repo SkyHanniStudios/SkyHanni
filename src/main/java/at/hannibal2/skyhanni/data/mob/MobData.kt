@@ -33,9 +33,9 @@ object MobData {
     const val DISPLAY_NPC_DETECTION_RANGE = 24.0 // 24.0
 
     var externRemoveOfRetryAmount: Int
-        get() = MobDetection.core.externRemoveOfRetryAmount
+        get() = MobDetection.core.retriesToDrop
         set(value) {
-            MobDetection.core.externRemoveOfRetryAmount = value
+            MobDetection.core.retriesToDrop = value
         }
 
     val logger = SkyHanniLogger("mob/detection")
