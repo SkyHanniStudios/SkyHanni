@@ -3,6 +3,8 @@ package at.hannibal2.skyhanni.test.animation
 import at.hannibal2.skyhanni.config.storage.NoReset
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -45,19 +47,35 @@ class AnimationFrameTracker : Resettable {
         val prototype: FrameRecord,
         val clientSamples: MutableList<Int> = mutableListOf(),
         val serverSamples: MutableList<Int> = mutableListOf(),
+        val millisSamples: MutableList<Long> = mutableListOf(),
     ) {
+        fun addSample(serverTicks: Int, clientTicks: Int, millis: Long) {
+            serverSamples.add(serverTicks)
+            clientSamples.add(clientTicks)
+            millisSamples.add(millis)
+        }
+
         fun toFrameRecord() = prototype.copy(
             clientTicks = clientSamples.average().roundToInt(),
-            serverTicks = serverSamples.average().roundToInt(),
+            serverTicks = serverTicks,
         )
 
         val serverMean: Double get() = serverSamples.average()
 
-        val serverStddev: Double get() {
-            val n = serverSamples.size
-            if (n < 2) return 0.0
+        val tickCounts: Map<Int, Int> get() = serverSamples.groupingBy { it }.eachCount().toSortedMap()
+
+        val serverTicks: Int get() {
             val mean = serverMean
-            return sqrt(serverSamples.sumOf { s -> (s - mean) * (s - mean) } / n)
+            return tickCounts.entries.maxWithOrNull(compareBy<Map.Entry<Int, Int>>({ it.value }, { -abs(it.key - mean) }))?.key ?: 0
+        }
+
+        val millisMean: Double get() = millisSamples.average()
+
+        val millisStddev: Double get() {
+            val n = millisSamples.size
+            if (n < 2) return 0.0
+            val average = millisMean
+            return sqrt(millisSamples.sumOf { s -> (s - average) * (s - average) } / n)
         }
 
         /**
@@ -70,13 +88,9 @@ class AnimationFrameTracker : Resettable {
         val confidenceScore: Double get() {
             val n = serverSamples.size
             if (n == 0) return 0.0
-            val sampleFactor = minOf(1.0, n / 3.0)
-            if (n < 2) return sampleFactor
-            val mean = serverMean
-            if (mean == 0.0) return sampleFactor
-            val cv = serverStddev / mean
-            val consistency = 1.0 / (1.0 + 4.0 * cv)
-            return sampleFactor * consistency
+            val counts = tickCounts.values.sortedDescending()
+            val lead = counts.first() - (counts.getOrNull(1) ?: 0)
+            return minOf(1.0, n / 3.0, lead / 2.0)
         }
     }
 
@@ -84,6 +98,7 @@ class AnimationFrameTracker : Resettable {
         val prototype: FrameRecord,
         val serverTicks: Int,
         val clientTicks: Int,
+        val millis: Long,
     )
 
     private enum class Phase { LEARNING, VERIFYING }
@@ -94,6 +109,9 @@ class AnimationFrameTracker : Resettable {
     private var frameStartClientTick: Int = 0
     private var seeking = false
     private var currentFramePartial = false
+
+    @NoReset
+    private var frameStartTime = SimpleTimeMark.farPast()
 
     private val rawSequence = mutableListOf<RawEntry>()
     private val accumulators = mutableListOf<FrameAccumulator>()
@@ -114,6 +132,7 @@ class AnimationFrameTracker : Resettable {
     var verifyIndex = 0
         private set
 
+    val isActive get() = currentFrame != null
     val isLearning get() = phase == Phase.LEARNING
     val hasData get() = accumulators.isNotEmpty()
 
@@ -175,10 +194,11 @@ class AnimationFrameTracker : Resettable {
         val idx = accumulators.indexOf(worst) + 1
         val n = worst.serverSamples.size
         if (n == 0) return "§7Worst frame: #$idx (no samples)"
-        val mean = worst.serverMean.roundTo(1)
-        val stdDev = worst.serverStddev.roundTo(1)
+        val samples = worst.tickCounts.entries.joinToString(" ") { "${it.key}t x${it.value}" }
+        val millis = worst.millisMean.roundToInt()
+        val stdDev = worst.millisStddev.roundToInt()
         val conf = (worst.confidenceScore * 100).roundTo(1)
-        return "§7Worst: #$idx (mean=${mean}t, \u00b1${stdDev}t, $n samples, conf §c$conf%§7)"
+        return "§7Worst: #$idx (${worst.serverTicks}t from $samples, ${millis}ms\u00b1${stdDev}ms, conf §c$conf%§7)"
     }
 
     /**
@@ -195,7 +215,7 @@ class AnimationFrameTracker : Resettable {
      * @param frame The current animation frame, or null to break the sequence.
      * @return true if a loop was just completed.
      */
-    fun record(serverTick: Int, clientTick: Int, frame: FrameRecord?): Boolean {
+    fun record(serverTick: Int, clientTick: Int, frame: FrameRecord?, time: SimpleTimeMark = SimpleTimeMark.now()): Boolean {
         if (frame == null) {
             currentFrame = null
             if (phase == Phase.VERIFYING) seeking = true
@@ -206,6 +226,7 @@ class AnimationFrameTracker : Resettable {
             currentFrame = frame
             frameStartServerTick = serverTick
             frameStartClientTick = clientTick
+            frameStartTime = time
             currentFramePartial = true
             return false
         }
@@ -215,17 +236,19 @@ class AnimationFrameTracker : Resettable {
 
         val elapsedServer = (serverTick - frameStartServerTick).coerceAtLeast(1)
         val elapsedClient = (clientTick - frameStartClientTick).coerceAtLeast(1)
-        val loopCompleted = onFrameEnd(knownFrame, elapsedServer, elapsedClient)
+        val elapsedMillis = (time - frameStartTime).inWholeMilliseconds.coerceAtLeast(1)
+        val loopCompleted = onFrameEnd(knownFrame, elapsedServer, elapsedClient, elapsedMillis)
         currentFrame = frame
         frameStartServerTick = serverTick
         frameStartClientTick = clientTick
+        frameStartTime = time
         currentFramePartial = false
         return loopCompleted
     }
 
-    private fun onFrameEnd(frame: FrameRecord, serverTicks: Int, clientTicks: Int): Boolean = when (phase) {
+    private fun onFrameEnd(frame: FrameRecord, serverTicks: Int, clientTicks: Int, millis: Long): Boolean = when (phase) {
         Phase.LEARNING -> if (currentFramePartial) false else {
-            rawSequence.add(RawEntry(frame, serverTicks, clientTicks))
+            rawSequence.add(RawEntry(frame, serverTicks, clientTicks, millis))
             val period = detectPeriod()
             if (period != null) {
                 buildAccumulatorsFromRaw(period)
@@ -248,10 +271,7 @@ class AnimationFrameTracker : Resettable {
                 val accumulator = accumulators.getOrNull(verifyIndex)
                 if (accumulator == null || accumulator.prototype.textureKey != frame.textureKey) {
                     verificationErrors++
-                } else {
-                    accumulator.serverSamples.add(serverTicks)
-                    accumulator.clientSamples.add(clientTicks)
-                }
+                } else accumulator.addSample(serverTicks, clientTicks, millis)
                 verifyIndex = (verifyIndex + 1) % accumulators.size
                 if (verifyIndex == 0) {
                     loopCount++
@@ -314,8 +334,8 @@ class AnimationFrameTracker : Resettable {
             }
             if (aligned) {
                 for (i in 0 until period) {
-                    accumulators[i].serverSamples.add(rawSequence[occStart + i].serverTicks)
-                    accumulators[i].clientSamples.add(rawSequence[occStart + i].clientTicks)
+                    val entry = rawSequence[occStart + i]
+                    accumulators[i].addSample(entry.serverTicks, entry.clientTicks, entry.millis)
                 }
             }
             occStart -= period

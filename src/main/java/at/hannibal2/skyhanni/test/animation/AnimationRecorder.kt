@@ -3,9 +3,11 @@ package at.hannibal2.skyhanni.test.animation
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.minecraftevents.ClientEvents
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
+import at.hannibal2.skyhanni.data.MinecraftData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
+import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.test.animation.AnimationState.getFrameTexture
@@ -22,6 +24,7 @@ import at.hannibal2.skyhanni.utils.MobUtils
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.animated.AnimatedItemStackRenderable.Companion.animatedItemStack
@@ -38,7 +41,13 @@ import com.mojang.authlib.properties.PropertyMap
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.component.DataComponents
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
+import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket
 import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ResolvableProfile
@@ -47,6 +56,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 @SkyHanniModule
 object AnimationRecorder {
+
+    private const val HELMET_MENU_SLOT = 5
 
     private val config get() = DevApi.config.devTool.recordAnimations
     private val debugRenderables = mutableMapOf<String, Renderable>()
@@ -65,11 +76,82 @@ object AnimationRecorder {
     // Only newly appeared stands (the actual preview) should be tracked.
     private val preExistingStandIds = mutableSetOf<Int>()
 
+    private val packetEquipment = ConcurrentHashMap<Int, ConcurrentHashMap<EquipmentSlot, Pair<SafeItemStack, SimpleTimeMark>>>()
+    private val removedEntityIds = ConcurrentHashMap.newKeySet<Int>()
+
+    private val slotTrackers = ConcurrentHashMap<Pair<Int, EquipmentSlot>, AnimationFrameTracker>()
+    private val dirtyTrackers = ConcurrentHashMap.newKeySet<AnimationFrameTracker>()
+
+    @Volatile
+    private var ignoredStands: String? = null
+
+    @Volatile
+    private var ownHelmetSource: String? = null
+
     fun clearDebugRenderables() {
+        ignoredStands = null
+        ownHelmetSource = null
+        slotTrackers.clear()
+        dirtyTrackers.clear()
         pendingRebuilds.clear()
         debugRenderables.clear()
         rotationStorages.clear()
         preExistingStandIds.clear()
+        packetEquipment.clear()
+        removedEntityIds.clear()
+    }
+
+    @HandleEvent
+    private fun onPacket(event: PacketReceivedEvent) {
+        if (!AnimationState.isRecording) return
+        when (val packet = event.packet) {
+            is ClientboundSetEquipmentPacket -> for (slot in packet.slots) {
+                val isOwnHelmet = slot.first == EquipmentSlot.HEAD && packet.entity == Minecraft.getInstance().player?.id
+                if (isOwnHelmet) ownHelmetSource = "equipment packet"
+                recordPacketItem(packet.entity, slot.first, slot.second)
+            }
+
+            is ClientboundContainerSetSlotPacket -> if (packet.containerId == 0 && packet.slot == HELMET_MENU_SLOT) {
+                recordOwnHelmet(packet.item, "slot packet")
+            }
+
+            is ClientboundContainerSetContentPacket -> if (packet.containerId == 0) {
+                val helmet = packet.items.getOrNull(HELMET_MENU_SLOT)
+                if (helmet != null) recordOwnHelmet(helmet, "content packet")
+            }
+
+            is ClientboundRemoveEntitiesPacket -> for (id in packet.entityIds) {
+                removedEntityIds += id
+                packetEquipment -= id
+            }
+
+            is ClientboundAddEntityPacket -> removedEntityIds -= packet.id
+        }
+    }
+
+    private fun recordOwnHelmet(item: SafeItemStack, source: String) {
+        val playerId = Minecraft.getInstance().player?.id ?: return
+        ownHelmetSource = source
+        recordPacketItem(playerId, EquipmentSlot.HEAD, item)
+    }
+
+    private fun recordPacketItem(entityId: Int, slot: EquipmentSlot, item: SafeItemStack) {
+        val now = SimpleTimeMark.now()
+        packetEquipment.getOrPut(entityId) { ConcurrentHashMap() }[slot] = item to now
+        val tracker = slotTrackers[entityId to slot] ?: return
+        val nextTick = MinecraftData.totalServerTicks + 1
+        if (tracker.recordAndDidChange(nextTick, ClientEvents.totalTicks, item.getFrameTexture(), now)) dirtyTrackers += tracker
+    }
+
+    private fun LivingEntity.latestItem(slot: EquipmentSlot): Pair<SafeItemStack, SimpleTimeMark>? =
+        if (id in removedEntityIds) null else packetEquipment[id]?.get(slot) ?: (getItemBySlot(slot) to SimpleTimeMark.now())
+
+    private fun AnimationFrameTracker.recordFrom(serverTick: Int, entity: LivingEntity?, slot: EquipmentSlot): Boolean {
+        if (entity != null) slotTrackers[entity.id to slot] = this
+        val seen = entity?.latestItem(slot)
+        val time = seen?.second ?: SimpleTimeMark.now()
+        val changed = recordAndDidChange(serverTick, ClientEvents.totalTicks, seen?.first?.getFrameTexture(), time)
+        return dirtyTrackers.remove(this) || changed
     }
 
     @HandleEvent
@@ -87,62 +169,69 @@ object AnimationRecorder {
             AnimationState.RecordingMode.NONE -> return
 
             AnimationState.RecordingMode.HEAD -> {
-                val frame = Minecraft.getInstance().player?.getItemBySlot(EquipmentSlot.HEAD)?.getFrameTexture()
-                if (currentState.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, frame)) {
-                    rebuildRenderable("head", "head", AnimationState.RecordingMode.HEAD, currentState.tracker)
+                val label = ownHelmetSource?.let { "head §7via $it" } ?: "head"
+                if (currentState.tracker.recordFrom(tick, Minecraft.getInstance().player, EquipmentSlot.HEAD)) {
+                    rebuildRenderable("head", label, AnimationState.RecordingMode.HEAD, currentState.tracker)
                 }
             }
 
-            AnimationState.RecordingMode.PET -> {
+            AnimationState.RecordingMode.PET, AnimationState.RecordingMode.PREVIEW -> {
                 val skinName = currentState.skinName ?: return
                 val seenKeys = mutableSetOf<String>()
+                var preExisting = 0
+                var unlabeled = 0
                 EntityUtils.getEntitiesNearby<ArmorStand>(32.0) {
                     it.isPetTextureStand()
                 }.forEach { stand ->
                     // Skip stands that existed before the preview click, those are world pets.
-                    if (stand.id in preExistingStandIds) return@forEach
+                    if (stand.id in preExistingStandIds) {
+                        preExisting++
+                        return@forEach
+                    }
                     val displayName = stand.getPetDisplayName()
-                    if (displayName == "Armor Stand") return@forEach
+                    if (displayName == "Armor Stand") {
+                        unlabeled++
+                        return@forEach
+                    }
 
                     val recordingKey = "$skinName:$displayName"
                     seenKeys.add(recordingKey)
                     val recording = currentState.petRecordings.getOrPut(recordingKey) {
                         AnimationState.ArmorStandRecording(displayName, skinName)
                     }
-                    val frame = stand.getItemBySlot(EquipmentSlot.MAINHAND).getFrameTexture()
-                    if (recording.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, frame)) {
-                        rebuildRenderable(recordingKey, skinName, AnimationState.RecordingMode.PET, recording.tracker)
+                    if (recording.tracker.recordFrom(tick, stand, EquipmentSlot.MAINHAND)) {
+                        rebuildRenderable(recordingKey, skinName, currentState.mode, recording.tracker)
+                    }
+                }
+                val npc = Minecraft.getInstance().player?.let { localPlayer ->
+                    EntityUtils.getEntitiesNearby<RemotePlayer>(32.0) { it.isPreviewNpc(localPlayer) }.firstOrNull()
+                }
+                if (npc != null) {
+                    seenKeys.add(skinName)
+                    val tracker = currentState.petRecordings.getOrPut(skinName) {
+                        AnimationState.ArmorStandRecording(skinName, skinName)
+                    }.tracker
+                    if (tracker.recordFrom(tick, npc, EquipmentSlot.HEAD)) {
+                        rebuildRenderable(skinName, skinName, currentState.mode, tracker)
                     }
                 }
                 // Signal a sequence break for any tracked stand not seen this tick.
                 // This prevents a spurious frame transition when the entity reappears after a reset.
                 for ((key, recording) in currentState.petRecordings) {
-                    if (key !in seenKeys) recording.tracker.record(tick, ClientEvents.totalTicks, null)
-                }
-            }
-
-            AnimationState.RecordingMode.PREVIEW -> {
-                val skinName = currentState.skinName ?: return
-                val localPlayer = Minecraft.getInstance().player ?: return
-                val frame = EntityUtils.getEntitiesNearby<RemotePlayer>(32.0) { it.isPreviewNpc(localPlayer) }
-                    .firstOrNull()?.getItemBySlot(EquipmentSlot.HEAD)?.getFrameTexture()
-                if (frame != null && skinName !in currentState.petRecordings) {
-                    currentState.petRecordings[skinName] = AnimationState.ArmorStandRecording(skinName, skinName)
-                }
-                for ((key, recording) in currentState.petRecordings) {
-                    val keyFrame = frame.takeIf { key == skinName }
-                    if (recording.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, keyFrame)) {
-                        rebuildRenderable(key, key, AnimationState.RecordingMode.PREVIEW, recording.tracker)
+                    if (key in seenKeys) continue
+                    if (recording.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, null)) {
+                        rebuildRenderable(key, "${recording.outputName} §c(preview ended)", currentState.mode, recording.tracker)
                     }
                 }
+                ignoredStands = "§7No preview entity. Ignored pet stands: §e$preExisting§7 pre-existing, §e$unlabeled§7 unlabeled"
+                    .takeIf { seenKeys.isEmpty() && preExisting + unlabeled > 0 }
             }
 
             AnimationState.RecordingMode.PLAYER -> {
                 val name = currentState.trackedPlayer
                 val player = Minecraft.getInstance().player?.takeIf { it.name.string.equals(name, ignoreCase = true) }
                     ?: getPlayerEntities().firstOrNull { it.name.string.equals(name, ignoreCase = true) }
-                val frame = player?.getItemBySlot(EquipmentSlot.HEAD)?.getFrameTexture()
-                if (currentState.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, frame)) {
+                if (currentState.tracker.recordFrom(tick, player, EquipmentSlot.HEAD)) {
                     rebuildRenderable(name, name, AnimationState.RecordingMode.PLAYER, currentState.tracker)
                 }
             }
@@ -163,11 +252,9 @@ object AnimationRecorder {
         val isFire = displayName == "FIRE SALE!"
         val isNoColor = isFire || displayName.equals("UPCOMING SALE", ignoreCase = true)
         val clickedSkinId = if (isFire) internalName else internalName ?: AnimationState.state.skinId
-        val clickMode = if (clickedSkinId?.startsWith("PET_SKIN_") == false) AnimationState.RecordingMode.PREVIEW
-        else AnimationState.RecordingMode.PET
 
         if (!AnimationState.isRecording) {
-            AnimationState.startRecording(clickMode)
+            AnimationState.startRecording(AnimationState.RecordingMode.PREVIEW)
             clearDebugRenderables()
             // Snapshot stands that currently exist so they can be excluded from recording.
             // The preview stand appears AFTER this click, so it will not be in this set.
@@ -179,7 +266,6 @@ object AnimationRecorder {
         }
 
         val skinName = AnimationState.state.apply {
-            if (mode.perEntity) mode = clickMode
             skinId = clickedSkinId
             skinColor = if (isNoColor) null else displayName
         }.skinName ?: return
@@ -208,9 +294,11 @@ object AnimationRecorder {
     private fun onGuiRender() {
         if (!config.enabled.get() || !config.debugOverlay.get()) return
         drainPendingRebuilds()
-        if (debugRenderables.isEmpty()) return
+        val ignored = ignoredStands
+        if (debugRenderables.isEmpty() && ignored == null) return
         val combined = Renderable.vertical(spacing = 4) {
             addAll(debugRenderables.values)
+            if (ignored != null) addString(ignored)
         }
         config.debugPosition.renderRenderable(combined, "Record Animations Debug")
     }
@@ -224,7 +312,6 @@ object AnimationRecorder {
         tracker: AnimationFrameTracker,
     ) {
         if (!config.debugOverlay.get()) return
-        if (tracker.orderedFrames.isEmpty() && tracker.previewFrames.isEmpty()) return
         pendingRebuilds[key] = RebuildRequest(displayName, mode, tracker)
     }
 
@@ -252,24 +339,25 @@ object AnimationRecorder {
         mode: AnimationState.RecordingMode,
         tracker: AnimationFrameTracker,
     ) {
-        val frames = tracker.orderedFrames.takeIf { it.isNotEmpty() }
-            ?: tracker.previewFrames.takeIf { it.isNotEmpty() }
-            ?: return
-        val rotStorage = rotationStorages.getOrPut(key) { AnimatedRotationLocalStorage() }
-        val animFrames = frames.map { record ->
-            ItemStackAnimatedFrame(record.toItemStack(), record.serverTicks)
-        }
-        val animatedItem = Renderable.animatedItemStack {
-            frameStorage = AnimatedFrameLocalStorage(animFrames, FrameTickRateProvider.perFrame())
-            rotationStorage = rotStorage
-            scale = NeuItems.ITEM_FONT_SIZE * config.previewScale.get()
+        val frames = tracker.orderedFrames.ifEmpty { tracker.previewFrames }
+        val preview = frames.takeIf { it.isNotEmpty() }?.let {
+            val rotStorage = rotationStorages.getOrPut(key) { AnimatedRotationLocalStorage() }
+            val animFrames = it.map { record ->
+                ItemStackAnimatedFrame(record.toItemStack(), record.serverTicks)
+            }
+            val animatedItem = Renderable.animatedItemStack {
+                frameStorage = AnimatedFrameLocalStorage(animFrames, FrameTickRateProvider.perFrame())
+                rotationStorage = rotStorage
+                scale = NeuItems.ITEM_FONT_SIZE * config.previewScale.get()
+            }
+            Renderable.rotatableDrag(animatedItem, rotStorage)
         }
         debugRenderables[key] = Renderable.vertical(spacing = 2) {
             addString("§a$displayName §7(${mode.name})")
             addString(tracker.captureStatsString)
             val detail = tracker.captureDetailString
             if (detail.isNotEmpty()) addString(detail)
-            add(Renderable.rotatableDrag(animatedItem, rotStorage))
+            if (preview != null) add(preview)
             addString(
                 if (tracker.verificationErrors == 0) "§aNo errors"
                 else "§c${tracker.verificationErrors} verification errors",
@@ -286,18 +374,20 @@ object AnimationRecorder {
         serverTick: Int,
         clientTick: Int,
         frame: AnimationFrameTracker.FrameRecord?,
+        time: SimpleTimeMark = SimpleTimeMark.now(),
     ): Boolean {
         val framesBefore = frames.size
         val loopsBefore = loopCount
         val rawBefore = rawFrameCount
-        record(serverTick, clientTick, frame)
-        return frames.size != framesBefore || loopCount != loopsBefore || rawFrameCount != rawBefore
+        val activeBefore = isActive
+        record(serverTick, clientTick, frame, time)
+        return frames.size != framesBefore || loopCount != loopsBefore || rawFrameCount != rawBefore || isActive != activeBefore
     }
 
     /** Resolves the level-name display name of a pet armor stand by looking for a nearby [Lv N] label stand. */
-    private fun ArmorStand.getPetDisplayName(): String = MobUtils.getArmorStandByRangeAll(this, 2.0).firstOrNull {
+    private fun ArmorStand.getPetDisplayName(): String = MobUtils.getArmorStandByRangeAll(this, 4.0).filter {
         it.cleanName.startsWith("[Lv")
-    }?.name?.string ?: name.string
+    }.minByOrNull { it.distanceTo(this) }?.name?.string ?: name.string
 
     private fun AnimationFrameTracker.FrameRecord.toItemStack(): SafeItemStack {
         val item = SafeItemStack(Items.PLAYER_HEAD)
