@@ -63,6 +63,7 @@ object CustomTodosGui {
                 if (matchString(todo, line.formattedTextCompat()) == MatchType.MATCH) todo.setDoneNow()
             }
         }
+        CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -73,6 +74,7 @@ object CustomTodosGui {
                 if (matchString(todo, line) == MatchType.MATCH) todo.setDoneNow()
             }
         }
+        CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -83,6 +85,7 @@ object CustomTodosGui {
             if (matchType == MatchType.MATCH) todo.setDoneNow()
             if (matchType == MatchType.ANTI_MATCH) todo.antiTriggered()
         }
+        CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -93,6 +96,7 @@ object CustomTodosGui {
             if (matchType == MatchType.MATCH) todo.setDoneNow()
             if (matchType == MatchType.ANTI_MATCH) todo.antiTriggered()
         }
+        CustomTodos.save()
     }
 
     @HandleEvent

@@ -79,8 +79,6 @@ data class CustomTodo(
                     else now + timer.seconds
                 }
         }
-
-        CustomTodos.save()
     }
 
     fun antiTriggered() {
@@ -102,8 +100,6 @@ data class CustomTodo(
 
             else -> return
         }
-
-        CustomTodos.save()
     }
 
     var readyAtOnCurrentProfile: SimpleTimeMark?

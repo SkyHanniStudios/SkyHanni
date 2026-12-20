@@ -193,6 +193,7 @@ class CustomTodoEditor(
     fun markAsCompleted() {
         from.triggersLeftOnCurrentProfile = 0
         from.setDoneNow()
+        CustomTodos.save()
     }
 
     @Bind
