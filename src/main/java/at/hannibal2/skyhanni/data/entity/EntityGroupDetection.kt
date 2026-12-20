@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.data.entity
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.entity.EntityDetectionCore.Retry
 import at.hannibal2.skyhanni.events.entity.EntityGroupEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
@@ -21,7 +20,6 @@ import at.hannibal2.skyhanni.utils.SkullTextureUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.getLorenzVec
-import com.mojang.realmsclient.client.RealmsError.CustomError.retry
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
@@ -119,10 +117,7 @@ object EntityGroupDetection {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) = retryUngrouped(event.entity)
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<RemotePlayer>) = retryUngrouped(event.entity)
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<LivingEntity>) = retryUngrouped(event.entity)
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
