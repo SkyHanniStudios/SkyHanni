@@ -3,13 +3,10 @@ package at.hannibal2.skyhanni.data.mob
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfAllNotNull
-import at.hannibal2.skyhanni.utils.getLorenzVec
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
-import java.util.TreeMap
 
 @SkyHanniModule
 object MobData {
@@ -29,16 +26,17 @@ object MobData {
 
     internal val notSeenMobs = MobSet()
 
-    internal val currentEntityLiving = mutableSetOf<LivingEntity>()
-    internal val previousEntityLiving = mutableSetOf<LivingEntity>()
-
-    internal val retries = TreeMap<Int, RetryEntityInstancing>()
+    internal val retries get() = MobDetection.core.retries
 
     const val ENTITY_RENDER_RANGE_IN_BLOCKS = 80.0 // Entity DeRender after ~5 Chunks
     const val DETECTION_RANGE = 22.0
     const val DISPLAY_NPC_DETECTION_RANGE = 24.0 // 24.0
 
-    var externRemoveOfRetryAmount = 0
+    var externRemoveOfRetryAmount: Int
+        get() = MobDetection.core.externRemoveOfRetryAmount
+        set(value) {
+            MobDetection.core.externRemoveOfRetryAmount = value
+        }
 
     val logger = SkyHanniLogger("mob/detection")
 
@@ -69,23 +67,6 @@ object MobData {
                     mob.invoke(armor)?.let { found(it) } ?: somethingWentWrong
                 } ?: notYetFound
         }
-    }
-
-    internal class RetryEntityInstancing(
-        var entity: LivingEntity,
-        var times: Int,
-        val roughCategory: MobCategory,
-    ) {
-        override fun hashCode() = entity.id
-        override fun equals(other: Any?) = (other as? RetryEntityInstancing).hashCode() == this.hashCode()
-        fun toKeyValuePair() = entity.id to this
-
-        fun outsideRange() =
-            entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation()) > when (roughCategory) {
-                MobCategory.DISPLAY_NPC -> DISPLAY_NPC_DETECTION_RANGE
-                MobCategory.PLAYER -> Double.POSITIVE_INFINITY
-                else -> DETECTION_RANGE
-            }
     }
 
     @HandleEvent

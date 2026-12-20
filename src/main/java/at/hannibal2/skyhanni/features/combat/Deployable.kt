@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.combat
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -38,6 +39,10 @@ enum class Deployable(
         "combat.deployable.${name.lowercase().replace("_", "-")}",
         "$deployableName (?<time>\\d+)s",
     )
+
+    fun matchesItem(internalName: String): Boolean = internalName.startsWith(name)
+
+    fun matchesItemName(cleanName: String): Boolean = cleanName.startsWith(displayName.removeColor())
 
     fun isInRange(entity: LivingEntity): Boolean {
         return hasShaftBuff() || range > entity.getLorenzVec().distanceToPlayer()
