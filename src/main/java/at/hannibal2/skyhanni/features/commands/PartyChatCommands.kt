@@ -47,7 +47,7 @@ object PartyChatCommands {
             },
         ),
         PartyChatCommand(
-            listOf("pw", "warp", "warpus"),
+            listOf("pw", "warp", "w"),
             { config.warpCommand && lastWarp.passedSince() > 5.seconds },
             executable = {
                 lastWarp = SimpleTimeMark.now()
