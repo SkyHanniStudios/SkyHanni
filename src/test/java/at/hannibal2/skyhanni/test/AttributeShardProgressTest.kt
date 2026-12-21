@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.st
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.syphonedAtTier
 import at.hannibal2.skyhanni.features.inventory.attribute.HuntingBoxPages
 import at.hannibal2.skyhanni.features.inventory.attribute.ShardInventory
-import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -63,8 +63,8 @@ class AttributeShardProgressTest {
 
     @Test
     fun `display and Bazaar names resolve to the same Packrat item`() = withMenuShards {
-        assertEquals(packrat, ItemResolutionQuery.attributeNameToInternalName("Packrat".toShardName()))
-        assertEquals(packrat, ItemResolutionQuery.attributeNameToInternalName("Packrat Skull".toShardName()))
+        assertEquals(packrat, ItemResolutionQuery.attributeNameToInternalName(ShardName.fromName("Packrat")))
+        assertEquals(packrat, ItemResolutionQuery.attributeNameToInternalName(ShardName.fromName("Packrat Skull")))
     }
 
     @Test

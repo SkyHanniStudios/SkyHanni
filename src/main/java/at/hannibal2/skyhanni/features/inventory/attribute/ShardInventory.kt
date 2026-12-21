@@ -1,16 +1,18 @@
 package at.hannibal2.skyhanni.features.inventory.attribute
 
 import at.hannibal2.skyhanni.utils.NeuInternalName
-import java.util.concurrent.atomic.AtomicReference
 
 internal class ShardInventory {
-    private val pending = AtomicReference<Set<NeuInternalName>?>()
+    private var pending: Set<NeuInternalName>? = null
     private var current = emptySet<NeuInternalName>()
 
-    fun submit(shards: Set<NeuInternalName>) = pending.set(shards)
+    fun submit(shards: Set<NeuInternalName>) {
+        pending = shards
+    }
 
     fun poll(): Boolean {
-        current = pending.getAndSet(null) ?: return false
+        current = pending ?: return false
+        pending = null
         return true
     }
 

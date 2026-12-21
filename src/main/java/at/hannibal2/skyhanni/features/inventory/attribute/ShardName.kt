@@ -10,7 +10,7 @@ value class ShardName private constructor(private val value: String) {
     fun toBazaarName(): NeuInternalName = bazaarKey.toInternalName()
 
     companion object {
-        fun String.toShardName() = ShardName(uppercase().replace(" ", "_"))
+        fun fromName(name: String) = ShardName(name.uppercase().replace(" ", "_"))
 
         fun fromBazaarName(name: NeuInternalName): ShardName? =
             if (name.startsWith("SHARD_")) ShardName(name.asString().removePrefix("SHARD_")) else null

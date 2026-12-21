@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.hunting.safari
 
 import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
-import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
+import at.hannibal2.skyhanni.features.inventory.attribute.ShardName
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemRarityOrNull
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -57,7 +57,7 @@ enum class SafariShard(val displayName: String, val biome: SafariBiome) {
     WUMPA("Wumpa", SafariBiome.ICY),
     ;
 
-    private val internalNameCache = ResettableValue { ItemResolutionQuery.attributeNameToInternalName(displayName.toShardName()) }
+    private val internalNameCache = ResettableValue { ItemResolutionQuery.attributeNameToInternalName(ShardName.fromName(displayName)) }
     private val itemStackCache = ResettableValue { internalName?.getItemStackOrNull() }
     private val rarityCache = ResettableValue { itemStack?.getItemRarityOrNull() }
 

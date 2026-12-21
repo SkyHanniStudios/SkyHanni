@@ -17,7 +17,6 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.item.ShardEvent
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.events.item.ShardSource
-import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -408,7 +407,7 @@ object AttributeShardsData {
             byInternalName[shard.internalName] = key
             byAbility[shard.abilityName] = key
             byId[shard.shardId] = key
-            byName[shard.displayName.toShardName()] = key
+            byName[ShardName.fromName(shard.displayName)] = key
             ShardName.fromBazaarName(shard.bazaarName)?.let { byName.putIfAbsent(it, key) }
         }
         internalNameToShard = byInternalName
@@ -418,7 +417,7 @@ object AttributeShardsData {
     }
 
     internal val NeuAttributeShardData.storageKey: NeuInternalName
-        get() = bazaarName.takeUnless { it.asString().isEmpty() } ?: displayName.toShardName().toBazaarName()
+        get() = bazaarName.takeUnless { it.asString().isEmpty() } ?: ShardName.fromName(displayName).toBazaarName()
 
     fun findInternalNameByShardName(name: ShardName): NeuInternalName? =
         shardNameToShard[name]?.let { attributeInfo[it]?.internalName }
@@ -477,7 +476,7 @@ object AttributeShardsData {
                 val shardName = group("shardName")
                 val amount = groupOrNull("amount")?.formatInt() ?: 1
 
-                val shardInternalName = ItemResolutionQuery.attributeNameToInternalName(shardName.toShardName())
+                val shardInternalName = ItemResolutionQuery.attributeNameToInternalName(ShardName.fromName(shardName))
                 if (shardInternalName == null) {
                     ItemUtils.addMissingRepoItem(shardName, "Could not find internal name for attribute shard: $shardName")
                     return
@@ -536,7 +535,7 @@ object AttributeShardsData {
         val key = source?.let { shardIdToShard[it.second] }
             ?: attributeAbilityNameToShard[abilityName]
             ?: attributeAbilityNameToShard[cleanName]
-            ?: source?.let { shardNameToShard[it.first.toShardName()] }
+            ?: source?.let { shardNameToShard[ShardName.fromName(it.first)] }
             ?: return null
         return MenuShard(key, tier)
     }
@@ -600,7 +599,7 @@ object AttributeShardsData {
     private fun migrateLegacyStorage(element: JsonElement): JsonElement {
         val obj = element as? JsonObject ?: return element
         val legacy = obj.remove("") ?: return obj
-        val target = "Rainbug".toShardName().toBazaarName().asString()
+        val target = ShardName.fromName("Rainbug").toBazaarName().asString()
         if (!obj.has(target)) {
             obj.add(target, legacy)
         }
@@ -641,6 +640,15 @@ object AttributeShardsData {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+        val inventory = listOf(attributeMenuInventory, bazaarShardsInventory, huntingBoxInventory)
+            .firstOrNull { it.isInside() } ?: return
+        DelayedRun.runOrNextTick {
+            // Shard item names resolve per open menu, so skip an update whose menu was left before this tick.
+            if (inventory.isInside()) processInventory(event)
+        }
+    }
+
+    private fun processInventory(event: InventoryUpdatedEvent) {
         if (attributeMenuInventory.isInside()) {
             processAttributeMenuItems(event.inventoryItems)
             return

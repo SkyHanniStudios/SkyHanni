@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
 import at.hannibal2.skyhanni.features.inventory.attribute.ShardName
-import at.hannibal2.skyhanni.features.inventory.attribute.ShardName.Companion.toShardName
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -95,7 +94,7 @@ class ItemResolutionQuery {
             val data = event.getConstant<ItemsJson>("Items")
             renamedEnchantments = data.renamedEnchantments
             shardNameOverrides = data.shardNameOverrides.entries.associate { (name, overrideName) ->
-                name.toShardName() to overrideName.toShardName()
+                ShardName.fromName(name) to ShardName.fromName(overrideName)
             }
         }
 
@@ -345,13 +344,13 @@ class ItemResolutionQuery {
             return it
         }
         UtilsPatterns.attributeSourcePattern.firstMatcher(lore) {
-            return attributeNameToInternalName(group("source").toShardName())
+            return attributeNameToInternalName(ShardName.fromName(group("source")))
         }
         return null
     }
 
     private fun resolveItemInHuntingBoxMenu(displayName: String): NeuInternalName? {
-        return attributeNameToInternalName(displayName.removeColor().toShardName())
+        return attributeNameToInternalName(ShardName.fromName(displayName.removeColor()))
     }
 
     private fun resolveContextualName(): NeuInternalName? {
