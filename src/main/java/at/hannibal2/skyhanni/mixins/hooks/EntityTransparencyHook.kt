@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
+import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef
 import com.llamalad7.mixinextras.sugar.ref.LocalRef
@@ -17,9 +18,6 @@ import net.minecraft.util.ARGB
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemDisplayContext
-
-//? if 26.3
-import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
 
 object EntityTransparencyHook {
 
@@ -121,9 +119,7 @@ object EntityTransparencyHook {
     }
 
     fun onSubmitItem(
-        // Required for Java interop with Operation<Void>
-        @Suppress("ForbiddenVoid")
-        original: Operation<Void>,
+        original: Operation<Unit>,
         quads: ItemQuads,
         tintLayers: IntArray,
         poseStack: PoseStack,
