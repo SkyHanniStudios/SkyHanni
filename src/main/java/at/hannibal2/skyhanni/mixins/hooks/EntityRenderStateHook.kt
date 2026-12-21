@@ -15,7 +15,7 @@ object EntityRenderStateHook {
 
     @JvmStatic
     fun extractLiving(entity: LivingEntity, state: EntityRenderState) {
-        EntityTransparencyHook.extract(entity, state)
+        EntityTransparencyHook.extractAlpha(entity, state)
         HideArmorHook.extract(entity, state)
     }
 }
