@@ -42,7 +42,6 @@ object EntityTransparencyHook {
         val tint: Int = applyAlpha(tint)
     }
 
-    @JvmStatic
     fun extractAlpha(entity: Entity, state: EntityRenderState) {
         val alpha = (entity as? LivingEntity)?.let(EntityTransparencyManager::getAlpha)
         if (alpha != null || state.getData(alphaKey) != null) state.setData(alphaKey, alpha)
@@ -68,7 +67,6 @@ object EntityTransparencyHook {
         return IntArray(tints.size + 1) { (tints.getOrNull(it) ?: -1).withMaxAlpha(alpha) }
     }
 
-    @JvmStatic
     private fun itemQuads(quads: ItemQuads, tintCount: Int): ItemQuads {
         if (!isTranslucent()) return quads
         //~if 26.2 'quads.all.map {' -> 'quads.map {'
