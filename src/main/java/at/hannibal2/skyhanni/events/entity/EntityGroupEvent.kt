@@ -9,12 +9,12 @@ import at.hannibal2.skyhanni.data.entity.EntityGroup
 sealed class EntityGroupEvent(val group: EntityGroup) : SkyHanniEvent() {
 
     /**
-     * Fired when a pet, deployable or preview NPC group has been detected with all its parts.
+     * Fired when a pet, deployable or preview NPC group is detected, and again when a late part or name regroups it.
      */
     class Spawn(group: EntityGroup) : EntityGroupEvent(group)
 
     /**
-     * Fired when the lead entity of a detected group is gone, and on a detection reset.
+     * Fired when the lead entity of a detected group is gone, before a regroup and on a detection reset.
      */
     class DeSpawn(group: EntityGroup) : EntityGroupEvent(group)
 }

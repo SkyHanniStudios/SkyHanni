@@ -1,36 +1,32 @@
 package at.hannibal2.skyhanni.data.entity
 
-import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addNotNull
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
 
-enum class EntityGroupKind {
-    PET,
-    DEPLOYABLE,
-    PREVIEW_NPC,
-}
+enum class EntityGroupKind { PET, DEPLOYABLE, PREVIEW_NPC }
+
+enum class EntityGroupCandidate { STAND, NPC }
 
 /**
  * One or more textured entities with consecutive ids and an optional name stand.
  */
 class EntityGroup(
     val kind: EntityGroupKind,
-    parts: List<LivingEntity>,
+    private var parts: List<LivingEntity>,
     val slot: EquipmentSlot,
-    nameStand: ArmorStand?,
+    private var nameStand: ArmorStand?,
 ) {
-    var parts: List<LivingEntity> = parts
-        private set
+    fun getNameStand(): ArmorStand? = nameStand
 
-    var nameStand: ArmorStand? = nameStand
-        private set
-
-    val lead: LivingEntity get() = parts.first()
-    val id: Int get() = lead.id
-    val entities: List<LivingEntity> get() = parts + listOfNotNull(nameStand)
-
-    fun item(part: Int): SafeItemStack? = parts.getOrNull(part)?.getItemBySlot(slot)
+    val lead get() = parts.first()
+    val id get() = lead.id
+    val entities: List<LivingEntity>
+        get() = buildList {
+            addAll(parts)
+            addNotNull(nameStand)
+        }
 
     internal fun refresh(entity: LivingEntity) {
         parts = parts.map { if (it.id == entity.id) entity else it }

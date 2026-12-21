@@ -13,13 +13,11 @@ import at.hannibal2.skyhanni.utils.EntityUtils.getSkinTexture
 import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
-import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.MobUtils
+import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
-import at.hannibal2.skyhanni.utils.SkullTextureUtils
+import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.getLorenzVec
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
@@ -33,53 +31,36 @@ import net.minecraft.world.entity.decoration.ArmorStand
  * Detects pets, deployables and preview NPCs as entity groups.
  */
 @SkyHanniModule
-object EntityGroupDetection {
+object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandidate>() {
 
-    private enum class Candidate { STAND, NPC }
-
-    private const val MAX_RETRIES = 20 * 5
-    private const val SETTLE_TICKS = 3
-    private const val MAX_PARTS = 4
-    private const val DETECTION_RANGE = 32.0
     private const val PET_LABEL_START = "[Lv"
 
     private val texturedSlots = listOf(EquipmentSlot.HEAD, EquipmentSlot.MAINHAND)
     private val conditions = mutableListOf<() -> Boolean>()
     private val groups = mutableMapOf<Int, EntityGroup>()
     private val memberToGroup = mutableMapOf<Int, EntityGroup>()
-    private val givenUp = mutableSetOf<Int>()
 
     @Volatile
     private var active = false
 
-    private val core = object : EntityDetectionCore<LivingEntity, Candidate>(MAX_RETRIES) {
-        override val LivingEntity.entityId: Int get() = id
+    override val LivingEntity.entityId: Int get() = id
 
-        override fun LivingEntity.categorize(): Candidate? = when (this) {
-            is ArmorStand -> Candidate.STAND
-            is RemotePlayer if this.isNpc() -> Candidate.NPC
-            else -> null
-        }
+    override fun LivingEntity.categorize(): EntityGroupCandidate? = when (this) {
+        is ArmorStand -> EntityGroupCandidate.STAND
+        is RemotePlayer if this.isNpc() -> EntityGroupCandidate.NPC
+        else -> null
+    }
 
-        override fun LivingEntity.despawn(): Boolean = groups.remove(id)?.also { forget(it) } != null
+    override fun LivingEntity.despawn(): Boolean = memberToGroup.remove(id)?.also { if (it.id == id) forget(it) } != null
 
-        override fun LivingEntity.refreshed() = memberToGroup[id]?.refresh(this)
+    override fun LivingEntity.refreshed() = memberToGroup[id]?.refresh(this)
 
-        override fun Retry<LivingEntity, Candidate>.outsideRange(): Boolean =
-            entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation()) > DETECTION_RANGE
-
-        override fun Retry<LivingEntity, Candidate>.trySpawn(): Boolean = entity.let { entity ->
-            if (givenUp.remove(entity.id)) return true
-            return when (entity) {
-                is ArmorStand -> trySpawnStand(entity, times)
-                is RemotePlayer -> trySpawnNpc(entity)
-                else -> true
-            }
-        }
-
-        override fun Retry<LivingEntity, Candidate>.missed() {
-            givenUp += entity.id
-        }
+    override fun Retry<LivingEntity, EntityGroupCandidate>.trySpawn(): Boolean {
+        if (times >= MAX_RETRIES) return true
+        return when (category) {
+            EntityGroupCandidate.STAND -> (entity as? ArmorStand)?.let(::trySpawnStand)
+            EntityGroupCandidate.NPC -> (entity as? RemotePlayer)?.let(::trySpawnNpc)
+        } ?: true
     }
 
     fun groupOf(entity: Entity): EntityGroup? = memberToGroup[entity.id]
@@ -93,26 +74,26 @@ object EntityGroupDetection {
     private fun onTick() {
         active = conditions.any { it() }
         if (!active) {
-            if (groups.isNotEmpty() || core.current.isNotEmpty()) reset()
+            if (groups.isNotEmpty() || current.isNotEmpty()) clearGroups()
             return
         }
-        core.refreshReferences { EntityUtils.getEntityByID(it) as? LivingEntity }
-        core.handleRetries()
-        core.update(EntityUtils.getEntities<LivingEntity>().filter { it is ArmorStand || it is RemotePlayer })
+        refreshReferences { EntityUtils.getEntityByID(it) as? LivingEntity }
+        handleRetries()
+        update(EntityUtils.getEntities<LivingEntity>().filter { it is ArmorStand || it is RemotePlayer })
     }
 
     @HandleEvent
-    private fun onWorldChange() = reset()
+    private fun onWorldChange() = clearGroups()
 
     @HandleEvent
-    private fun onDisconnect() = reset()
+    private fun onDisconnect() = clearGroups()
 
     @HandleEvent
     private fun onPacketReceived(event: PacketReceivedEvent) {
         if (!active) return
         when (val packet = event.packet) {
-            is ClientboundAddEntityPacket -> core.onSpawnPacket(packet.id)
-            is ClientboundLoginPacket -> core.forgetPackets()
+            is ClientboundAddEntityPacket -> onSpawnPacket(packet.id)
+            is ClientboundLoginPacket -> forgetPackets()
         }
     }
 
@@ -122,27 +103,27 @@ object EntityGroupDetection {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
         if (!active) return
-        for (offset in 1..MAX_PARTS) {
-            val stand = MobUtils.getArmorStand(event.entity, -offset)?.takeIf { it.texturedSlot() != null } ?: return
-            retryUngrouped(stand)
+        val before = event.entity.texturedStandBefore() ?: return
+        val group = memberToGroup[before.id]
+        when {
+            group == null -> generateSequence(before) { it.texturedStandBefore() }.forEach(::retryUngrouped)
+            group.getNameStand() == null && event.entity.kindByName() != null -> regroup(group)
         }
     }
 
     private fun retryUngrouped(entity: LivingEntity) {
-        if (!active || entity.id in memberToGroup || core.getRetry(entity) != null) return
-        givenUp -= entity.id
-        core.addRetry(entity)
+        if (!active || entity.id in memberToGroup || getRetry(entity) != null) return
+        addRetry(entity)
     }
 
-    private fun reset() {
-        groups.values.toList().also { groups.clear() }.forEach(::forget)
-        memberToGroup.clear()
-        givenUp.clear()
-        core.reset()
-        core.forgetPackets()
+    private fun clearGroups() {
+        groups.values.toList().forEach(::forget)
+        reset()
+        forgetPackets()
     }
 
     private fun forget(group: EntityGroup) {
+        groups -= group.id
         group.entities.forEach { memberToGroup -= it.id }
         EntityGroupEvent.DeSpawn(group).post()
     }
@@ -154,6 +135,8 @@ object EntityGroupDetection {
     }
 
     private fun ArmorStand.texturedSlot(): EquipmentSlot? = texturedSlots.firstOrNull { getItemBySlot(it).getSkullTexture() != null }
+
+    private fun ArmorStand.texturedStandBefore(): ArmorStand? = MobUtils.getArmorStand(this, -1)?.takeIf { it.texturedSlot() != null }
 
     private fun ArmorStand.isPartOf(lead: ArmorStand): Boolean =
         texturedSlot() != null && blockPosition() == lead.blockPosition() && yRot == lead.yRot
@@ -168,29 +151,41 @@ object EntityGroupDetection {
     }
 
     private fun ArmorStand.kindByItem(slot: EquipmentSlot): EntityGroupKind? {
-        val internalName = getItemBySlot(slot).getInternalNameOrNull()?.asString() ?: return null
+        val internalName = getItemBySlot(slot).getInternalNameOrNull() ?: return null
         return if (Deployable.entries.any { it.matchesItem(internalName) }) EntityGroupKind.DEPLOYABLE else null
     }
 
-    private fun trySpawnStand(stand: ArmorStand, tries: Int): Boolean {
-        val slot = stand.texturedSlot() ?: return false
-        val previous = MobUtils.getArmorStand(stand, -1)
-        if (previous?.texturedSlot() != null && stand.isPartOf(previous)) return true
-        if (tries < SETTLE_TICKS) return false
-        val parts = generateSequence(stand) { last ->
-            MobUtils.getArmorStand(last, 1)?.takeIf { it.isPartOf(stand) }
-        }.take(MAX_PARTS).toList()
+    private fun ArmorStand.groupLead(): ArmorStand =
+        generateSequence(this) { stand -> stand.texturedStandBefore()?.takeIf { stand.isPartOf(it) } }.last()
+
+    private fun trySpawnStand(stand: ArmorStand): Boolean {
+        if (stand.texturedSlot() == null) return false
+        val lead = stand.groupLead()
+        if (lead.id == stand.id) return spawnStandGroup(stand)
+        if (stand.id !in memberToGroup) groups[lead.id]?.let(::regroup)
+        return true
+    }
+
+    private fun spawnStandGroup(lead: ArmorStand): Boolean {
+        val slot = lead.texturedSlot() ?: return false
+        val parts = generateSequence(lead) { last ->
+            MobUtils.getArmorStand(last, 1)?.takeIf { it.isPartOf(lead) }
+        }.toList()
         val nameStand = MobUtils.getArmorStand(parts.last(), 1)
         val nameKind = nameStand?.kindByName()
-        val kind = nameKind ?: stand.kindByItem(slot) ?: return false
+        val kind = nameKind ?: lead.kindByItem(slot) ?: return false
         spawn(EntityGroup(kind, parts, slot, if (nameKind != null) nameStand else null))
         return true
     }
 
+    private fun regroup(group: EntityGroup) {
+        forget(group)
+        (group.lead as? ArmorStand)?.let(::spawnStandGroup)
+    }
+
     private fun trySpawnNpc(npc: RemotePlayer): Boolean {
-        val viewer = MinecraftCompat.localPlayerOrNull ?: return false
-        val profileId = npc.getSkinTexture()?.let(SkullTextureUtils::profileId)
-        if (profileId != viewer.uuid.toString().replace("-", "")) return true
+        val skin = npc.getSkinTexture() ?: return false
+        if (PlayerUtils.getUuid() !in StringUtils.decodeBase64(skin)) return true
         val head = npc.getItemBySlot(EquipmentSlot.HEAD)
         if (head.getSkullTexture() == null && head.get(DataComponents.DYED_COLOR) == null) return false
         val nameStand = MobUtils.getArmorStand(npc, 1)?.takeIf { it.hasCustomName() }

@@ -211,8 +211,8 @@ class Mob(
     }
 
     private fun removeExtraEntitiesFromChecking() =
-        extraEntities.count { MobData.retries[it.id] != null }.also {
-            MobData.externRemoveOfRetryAmount += it
+        extraEntities.count { MobDetection.retries[it.id] != null }.also {
+            MobDetection.retriesToDrop += it
         }
 
     private fun updateBoundingBox() {

@@ -34,9 +34,8 @@ object DeployableDisplay {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityGroupSpawn(event: EntityGroupEvent.Spawn) {
-        val group = event.group.takeIf { it.kind == EntityGroupKind.DEPLOYABLE } ?: return
-        val nameStand = group.nameStand ?: return
-        Deployable.entries.firstOrNull { it.entity?.id == nameStand.id }?.entity = group.lead
+        val nameStand = event.group.takeIf { it.kind == EntityGroupKind.DEPLOYABLE }?.getNameStand() ?: return
+        Deployable.entries.firstOrNull { it.entity?.id == nameStand.id }?.entity = event.group.lead
     }
 
     // todo should this be a set?

@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.data.mob
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.entity.EntityDetectionCore
-import at.hannibal2.skyhanni.data.entity.EntityDetectionCore.Retry
 import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.mob.MobFilter.isSkyBlockMob
@@ -40,7 +39,7 @@ import at.hannibal2.skyhanni.events.MobEvent.Hurt as HurtEvent
 import at.hannibal2.skyhanni.events.MobEvent.Spawn as SpawnEvent
 
 @SkyHanniModule
-object MobDetection {
+object MobDetection : EntityDetectionCore<LivingEntity, MobCategory>() {
 
     /* Unsupported Entities
         Nicked Players
@@ -56,8 +55,6 @@ object MobDetection {
         Zee
      */
 
-    private const val MAX_RETRIES = 20 * 5
-
     private val mainToggle get() = DevApi.mainToggles.mobDetection
 
     private val shouldClear: AtomicBoolean = AtomicBoolean(false)
@@ -66,13 +63,13 @@ object MobDetection {
         MobData.currentMobs.map {
             it.createDeSpawnEvent()
         }.forEach { it.post() }
-        MobData.retries.clear()
+        retries.clear()
     }
 
     // TODO this is a unused debug function. maybe connect with a debug command or remove
     private fun watchdog() {
         val world = MinecraftCompat.localWorldOrNull ?: return
-        if (MobData.retries.any { it.value.entity.level() != world }) {
+        if (retries.values.any { it.entity.level() != world }) {
             ChatUtils.chat("Watchdog: Retires")
         }
         if (MobData.currentMobs.any { it.watchdogCheck(world) }) {
@@ -113,14 +110,14 @@ object MobDetection {
         @Suppress("InSkyBlockEarlyReturn")
         if (!SkyBlockUtils.inSkyBlock) return
 
-        core.refreshReferences { EntityUtils.getEntityByID(it) as? LivingEntity }
+        refreshReferences { EntityUtils.getEntityByID(it) as? LivingEntity }
 
         handleMobsFromPacket()
 
-        core.handleRetries()
+        handleRetries()
 
         val entities = EntityUtils.getEntities<LivingEntity>().filter { it !is ArmorStand && it !is LocalPlayer }
-        core.update(if (mainToggle) entities else emptySequence())
+        update(if (mainToggle) entities else emptySequence())
 
         MobData.notSeenMobs.removeIf(::canBeSeen)
 
@@ -130,37 +127,38 @@ object MobDetection {
     }
 
     /** Splits the entity into player, displayNPC and other */
-    private fun LivingEntity.getRoughType() = when {
+    override fun LivingEntity.categorize(): MobCategory? = when {
         this is Player && this.isRealPlayer() -> MobCategory.PLAYER
         this.isDisplayNpc() -> MobCategory.DISPLAY_NPC
         this.isSkyBlockMob() && !islandException() -> MobCategory.BASIC
         else -> null
     }
 
-    private fun Retry<LivingEntity, MobCategory>.isOutsideRange(): Boolean =
+    override val LivingEntity.entityId: Int get() = id
+
+    override fun LivingEntity.despawn(): Boolean = MobData.entityToMob[this]?.createDeSpawnEvent()?.post() != null
+
+    override fun LivingEntity.refreshed() = MobData.entityToMob[this]?.internalUpdateOfEntity(this)
+
+    override fun Retry<LivingEntity, MobCategory>.trySpawn(): Boolean = entitySpawn(entity, category)
+
+    override fun Retry<LivingEntity, MobCategory>.missed() = MobData.logger.log(
+        "`${entity.name.formattedTextCompatLessResets()}`${entity.id} missed {\n " +
+            "is already Found: ${MobData.entityToMob[entity] != null})." +
+            "\n Position: ${entity.getLorenzVec()}\n " +
+            "DistanceC: ${
+                entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation())
+            }\n" +
+            "Relative Position: ${entity.getLorenzVec() - LocationUtils.playerLocation()}\n " +
+            "}",
+    )
+
+    override fun Retry<LivingEntity, MobCategory>.outsideRange(): Boolean =
         entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation()) > when (category) {
             MobCategory.DISPLAY_NPC -> MobData.DISPLAY_NPC_DETECTION_RANGE
             MobCategory.PLAYER -> Double.POSITIVE_INFINITY
             else -> MobData.DETECTION_RANGE
         }
-
-    internal val core = object : EntityDetectionCore<LivingEntity, MobCategory>(MAX_RETRIES) {
-        override val LivingEntity.entityId: Int get() = id
-
-        override fun LivingEntity.categorize(): MobCategory? = getRoughType()
-
-        override fun LivingEntity.despawn(): Boolean = MobData.entityToMob[this]?.createDeSpawnEvent()?.post() != null
-
-        override fun LivingEntity.refreshed() {
-            MobData.entityToMob[this]?.internalUpdateOfEntity(this)
-        }
-
-        override fun Retry<LivingEntity, MobCategory>.outsideRange(): Boolean = isOutsideRange()
-
-        override fun Retry<LivingEntity, MobCategory>.trySpawn(): Boolean = entitySpawn(entity, category)
-
-        override fun Retry<LivingEntity, MobCategory>.missed() = logMissed(entity)
-    }
 
     /** @return always true */
     private fun mobDetectionError(string: String) = MobData.logger.log(string).let { true }
@@ -227,7 +225,7 @@ object MobDetection {
             EntityPacketType.SPIRIT_BAT -> {
                 val entity = EntityUtils.getEntityByID(id) as? Bat ?: return@drainForEach
                 if (MobData.entityToMob[entity] != null) return@drainForEach
-                core.removeRetry(entity)
+                removeRetry(entity)
                 SpawnEvent.Projectile(MobFactories.projectile(entity, "Spirit Scepter Bat")).post()
             }
 
@@ -235,14 +233,14 @@ object MobDetection {
                 val entity = EntityUtils.getEntityByID(id) as? Villager ?: return@drainForEach
                 val mob = MobData.entityToMob[entity]
                 if (mob != null && mob.category == MobCategory.DISPLAY_NPC) {
-                    DeSpawnEvent.DisplayNpc(mob)
-                    core.addRetry(entity)
+                    DeSpawnEvent.DisplayNpc(mob).post()
+                    addRetry(entity)
                     return@drainForEach
                 }
-                core.getRetry(entity)?.let {
+                getRetry(entity)?.let {
                     if (it.category == MobCategory.DISPLAY_NPC) {
-                        core.removeRetry(entity)
-                        core.addRetry(entity)
+                        removeRetry(entity)
+                        addRetry(entity)
                     }
                 }
             }
@@ -251,7 +249,7 @@ object MobDetection {
                 val entity = EntityUtils.getEntityByID(id) as? Creeper ?: return@drainForEach
                 if (MobData.entityToMob[entity] != null) return@drainForEach
                 if (!entity.isPowered) return@drainForEach
-                core.removeRetry(entity)
+                removeRetry(entity)
                 SpawnEvent.Special(MobFactories.special(entity, "Creeper Veil")).post()
             }
         }
@@ -299,28 +297,15 @@ object MobDetection {
         MobCategory.BASIC, MobCategory.DUNGEON, MobCategory.BOSS, MobCategory.SLAYER -> HurtEvent.SkyblockMob(mob, source, amount)
     }.post()
 
-    private fun logMissed(entity: LivingEntity) {
-        MobData.logger.log(
-            "`${entity.name.formattedTextCompatLessResets()}`${entity.id} missed {\n " +
-                "is already Found: ${MobData.entityToMob[entity] != null})." +
-                "\n Position: ${entity.getLorenzVec()}\n " +
-                "DistanceC: ${
-                    entity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation())
-                }\n" +
-                "Relative Position: ${entity.getLorenzVec() - LocationUtils.playerLocation()}\n " +
-                "}",
-        )
-    }
-
     @HandleEvent
     fun onEntitySpawnPacket(event: PacketReceivedEvent) {
         when (val packet = event.packet) {
-            is ClientboundAddEntityPacket -> core.onSpawnPacket(packet.id)
+            is ClientboundAddEntityPacket -> onSpawnPacket(packet.id)
             is ClientboundLoginPacket -> {
                 // one of the first packets that is sent when switching servers inside the BungeeCord Network
                 // (please some prove this, I just found it out via Testing)
                 shouldClear.set(true)
-                core.forgetPackets()
+                forgetPackets()
             }
         }
     }
@@ -339,9 +324,9 @@ object MobDetection {
             event.addIrrelevant {
                 add("normal enabled")
                 add("Active Mobs: ${MobData.currentMobs.size}")
-                val inDistanceMobs = MobData.retries.values.count { it.isOutsideRange() }
-                add("Searching for Mobs: ${MobData.retries.size - inDistanceMobs}")
-                add("Mobs over Max Search Count: ${MobData.retries.count { it.value.times > MAX_RETRIES }}")
+                val inDistanceMobs = retries.values.count { it.outsideRange() }
+                add("Searching for Mobs: ${retries.size - inDistanceMobs}")
+                add("Mobs over Max Search Count: ${retries.values.count { it.times > MAX_RETRIES }}")
                 add("Mobs outside of Range: $inDistanceMobs")
             }
         }

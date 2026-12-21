@@ -26,17 +26,9 @@ object MobData {
 
     internal val notSeenMobs = MobSet()
 
-    internal val retries get() = MobDetection.core.retries
-
     const val ENTITY_RENDER_RANGE_IN_BLOCKS = 80.0 // Entity DeRender after ~5 Chunks
     const val DETECTION_RANGE = 22.0
     const val DISPLAY_NPC_DETECTION_RANGE = 24.0 // 24.0
-
-    var externRemoveOfRetryAmount: Int
-        get() = MobDetection.core.retriesToDrop
-        set(value) {
-            MobDetection.core.retriesToDrop = value
-        }
 
     val logger = SkyHanniLogger("mob/detection")
 

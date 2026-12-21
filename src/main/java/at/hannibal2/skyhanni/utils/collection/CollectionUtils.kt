@@ -317,11 +317,7 @@ object CollectionUtils {
     }
 
     /** Updates a value if it is present in the set (equals), useful if the newValue is not reference equal with the value in the set */
-    fun <T> MutableSet<T>.refreshReference(newValue: T) = if (this.contains(newValue)) {
-        this.remove(newValue)
-        this.add(newValue)
-        true
-    } else false
+    fun <T> MutableSet<T>.refreshReference(newValue: T): Boolean = remove(newValue) && add(newValue)
 
     fun <T> List<T?>.takeIfAllNotNull(): List<T>? {
         val list = mutableListOf<T>()
