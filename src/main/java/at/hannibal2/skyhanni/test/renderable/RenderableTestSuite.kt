@@ -25,7 +25,7 @@ object RenderableTestSuite {
     private val storage get() = SkyHanniMod.feature.storage
     private val active = mutableSetOf<TestRenderableBase<*>>()
 
-    @HandleEvent(GuiRenderEvent.GuiOnTopRenderEvent::class)
+    @HandleEvent
     private fun onGuiRenderTop() {
         for (test in active.filter { it.eventClass == GuiRenderEvent.GuiOnTopRenderEvent::class }) {
             test.finalRenderable?.let {

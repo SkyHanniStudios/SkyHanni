@@ -19,12 +19,7 @@ import org.apache.http.impl.client.HttpClients
 import org.apache.http.message.BasicHeader
 import java.io.File
 import java.nio.charset.StandardCharsets
-import java.security.KeyStore
 import java.util.zip.GZIPInputStream
-import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.KeyManagerFactory
-import javax.net.ssl.SSLContext
-import javax.net.ssl.TrustManagerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -33,28 +28,6 @@ object ApiInternalUtils {
 
     private val debugConfig get() = SkyHanniMod.feature.dev.debug
     val neverSilent get() = debugConfig.apiUtilsNeverSilent
-
-    private val ctx: SSLContext? = runCatching {
-        val ks = KeyStore.getInstance("JKS")
-        ks.load(
-            ApiUtils.javaClass.getResourceAsStream("/skyhanni-keystore.jks"),
-            "changeit".toCharArray()
-        )
-        val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
-        kmf.init(ks, null)
-        val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
-        tmf.init(ks)
-        SSLContext.getInstance("TLS").apply {
-            init(kmf.keyManagers, tmf.trustManagers, null)
-        }
-    }.onFailure {
-        println("Failed to load keystore. A lot of API requests won't work")
-        it.printStackTrace()
-    }.getOrNull()
-
-    fun patchHttpsRequest(connection: HttpsURLConnection) = ctx?.let {
-        connection.sslSocketFactory = it.socketFactory
-    }
 
     private val defaultHeaders = listOf(
         BasicHeader("Pragma", "no-cache"),

@@ -82,7 +82,7 @@ object CFBlockOpen {
         if (!openCfItemPattern.matches(slotDisplayName)) return
         if (EnchantedClockHelper.enchantedClockPattern.matches(InventoryUtils.openInventoryName())) return
 
-        tryBlock().takeIf { it != TryBlockResult.SUCCESS } ?: return
+        if (tryBlock() == TryBlockResult.SUCCESS) return
         event.cancel()
     }
 
@@ -92,7 +92,7 @@ object CFBlockOpen {
         if (commandSentTimer.passedSince() < 5.seconds) return
         if (SkyBlockUtils.isBingoProfile) return
 
-        tryBlock().takeIf { it != TryBlockResult.SUCCESS } ?: return
+        if (tryBlock() == TryBlockResult.SUCCESS) return
         commandSentTimer = SimpleTimeMark.now()
         event.cancel()
     }

@@ -9,10 +9,11 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniPipCoordinatorRenderer
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
+import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniShapeData
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
-import com.mojang.blaze3d.buffers.GpuBufferSlice
-import com.mojang.blaze3d.pipeline.RenderPipeline
-import com.mojang.blaze3d.systems.RenderPass
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice
+import com.mojang.renderpearl.api.commands.RenderPass
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph.GlyphInstance
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer
@@ -26,6 +27,11 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
 object GuiRendererHook {
     private val chromaUniform = SkyHanniChromaUniform()
     var chromaBufferSlice: GpuBufferSlice? = null
+
+    fun prepareUniforms() {
+        computeChromaBufferSlice()
+        uploadShapeData()
+    }
 
     fun computeChromaBufferSlice() {
         if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return
@@ -46,10 +52,19 @@ object GuiRendererHook {
         chromaBufferSlice = chromaUniform.writeWith(chromaSize, timeOffset, saturation, forwardDirection)
     }
 
+    fun uploadShapeData() = SkyHanniShapeData.upload()
+    fun bindShapeData(renderPass: RenderPass) = SkyHanniShapeData.bind(renderPass)
+
     @JvmStatic
-    fun clearChromaUniforms() {
+    fun endFrame() {
+        SkyHanniShapeData.endFrame()
         chromaUniform.clear()
         chromaBufferSlice = null
+    }
+
+    fun bindUniforms(renderPass: RenderPass) {
+        insertChromaSetUniform(renderPass)
+        bindShapeData(renderPass)
     }
 
     // This 'should' be fine being injected into GuiRenderer's render pass since if the bound pipeline's shader doesn't
@@ -62,6 +77,7 @@ object GuiRendererHook {
         chromaBufferSlice?.let { renderPass.setUniform("SkyHanniChromaUniforms", it) } ?: return
     }
 
+    @JvmStatic
     fun insertChromaSetUniform(renderPass: RenderPass, pipeline: RenderPipeline) {
         if (pipeline != SkyHanniRenderPipeline.CHROMA_TEXT.invoke() &&
             pipeline != SkyHanniRenderPipeline.CHROMA_STANDARD.invoke()
@@ -105,7 +121,7 @@ object GuiRendererHook {
         SkyHanniItemRenderCoordinator.preRenderAtlas(
             states,
             featureRenderDispatcher,
-            frameNumber
+            frameNumber,
         )
         renderer.clearPendingStates()
     }
@@ -117,5 +133,4 @@ object GuiRendererHook {
     ) {
         SkyHanniItemRenderCoordinator.submitBlit(state, guiRenderState, frameNumber)
     }
-
 }

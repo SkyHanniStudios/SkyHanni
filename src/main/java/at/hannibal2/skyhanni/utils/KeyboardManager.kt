@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.utils
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.core.elements.GuiOptionEditorInputConstantsKey
+import at.hannibal2.skyhanni.data.model.TextInput
 import at.hannibal2.skyhanni.events.inventory.AttemptedInventoryCloseEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
@@ -14,11 +15,12 @@ import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.InputQuirks
-import org.apache.commons.lang3.SystemUtils
 
 @SkyHanniModule
 object KeyboardManager {
+    private val options get() = Minecraft.getInstance().options
 
     // When a screen closes (e.g. chat closed via Enter), lock Enter so it does not
     // immediately fire as a key click in features that use isKeyClicked().
@@ -34,7 +36,8 @@ object KeyboardManager {
      * On macOS, this is the Command key.
      */
     private fun isSuperKeyDown() =
-        InputKeys.KEY_LSUPER.isKeyHeld() || InputKeys.KEY_RSUPER.isKeyHeld()
+        //~ if 26.2 'GUI' -> 'SUPER'
+        InputKeys.KEY_LGUI.isKeyHeld() || InputKeys.KEY_RGUI.isKeyHeld()
 
     /**
      * Represents whether either the left or right Alt key is down.
@@ -58,20 +61,6 @@ object KeyboardManager {
         if (InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY) isSuperKeyDown() else isControlKeyDown()
 
     /**
-     * Represents whether the user is trying to use the operating system's "delete word" shortcut.
-     * On macOS, this is Option+Backspace, while on other platforms it is Ctrl+Backspace.
-     */
-    fun isDeleteWordDown() =
-        InputKeys.KEY_BACKSPACE.isKeyHeld() && if (SystemUtils.IS_OS_MAC) isMenuKeyDown() else isControlKeyDown()
-
-    /**
-     * Represents whether the user is trying to use the operating system's "delete line" shortcut.
-     * On macOS, this is Cmd+Shift+Backspace, while on other platforms it is Ctrl+Shift+Backspace.
-     */
-    fun isDeleteLineDown() =
-        InputKeys.KEY_BACKSPACE.isKeyHeld() && isModifierKeyDown() && isShiftKeyDown()
-
-    /**
      * Represents whether either the left or right Shift key is down.
      */
     fun isShiftKeyDown() =
@@ -92,7 +81,7 @@ object KeyboardManager {
         isModifierKeyDown() && InputKeys.KEY_V.isKeyHeld()
 
     private fun InputConstants.Key.matchesClosureKey() =
-        Minecraft.getInstance().options.keyInventory.key == this
+        options.keyInventory.key == this
 
     @JvmStatic
     fun checkIsInventoryClosure(key: InputConstants.Key): Boolean {
@@ -136,9 +125,14 @@ object KeyboardManager {
             value < InputKeys.KEY_UNKNOWN -> ErrorManager.skyHanniError(
                 "Error while checking if a key is pressed. Key code is invalid: $this",
             )
+
             value == InputKeys.KEY_UNKNOWN -> false
             type == MOUSE -> MouseCompat.isButtonDown(value)
-            else -> InputConstants.isKeyDown(Minecraft.getInstance().window, value)
+            else -> InputConstants.isKeyDown(
+                //? if 26.2
+                //Minecraft.getInstance().window,
+                value,
+            )
         }
     }
 
@@ -181,16 +175,29 @@ object KeyboardManager {
     }
 
     object WasdInputMatrix {
-        val w get() = Minecraft.getInstance().options.keyUp
-        val a get() = Minecraft.getInstance().options.keyLeft
-        val s get() = Minecraft.getInstance().options.keyDown
-        val d get() = Minecraft.getInstance().options.keyRight
+        val w get() = options.keyUp
+        val a get() = options.keyLeft
+        val s get() = options.keyDown
+        val d get() = options.keyRight
 
-        val up get() = Minecraft.getInstance().options.keyJump
-        val down get() = Minecraft.getInstance().options.keyShift
+        val up get() = options.keyJump
+        val down get() = options.keyShift
 
         private val all get() = listOf(w, a, s, d, up, down)
 
         operator fun contains(keyBinding: KeyMapping) = keyBinding in all
+    }
+
+    fun onChar(input: CharacterEvent) {
+        if (Minecraft.getInstance().player == null) return
+        try {
+            TextInput.charTyped(input.codepoint())
+        } catch (e: Exception) {
+            ErrorManager.logErrorWithData(
+                e,
+                "Error while typing in a SkyHanni text field",
+                "codepoint" to input.codepoint(),
+            )
+        }
     }
 }

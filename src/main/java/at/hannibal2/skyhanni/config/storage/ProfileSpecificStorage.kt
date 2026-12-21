@@ -81,7 +81,6 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import com.google.gson.annotations.Expose
 import net.minecraft.network.chat.Component
 import java.time.LocalDate
-import java.util.EnumMap
 import java.util.UUID
 import kotlin.time.Duration
 
@@ -91,11 +90,11 @@ class ProfileSpecificStorage(
 ) {
     // api
     @Expose
-    var skills: SkillStorage = SkillStorage()
+    val skills: SkillStorage = SkillStorage()
 
     class SkillStorage {
         @Expose
-        var skillData: MutableMap<SkillType, SkillApi.SkillInfo> = enumMapOf()
+        val skillData: MutableMap<SkillType, SkillApi.SkillInfo> = enumMapOf()
 
         @Expose
         var giftTalismanSkillXpBonus: Double = 0.0
@@ -109,20 +108,20 @@ class ProfileSpecificStorage(
 
     /** Written and read by [at.hannibal2.skyhanni.data.CurrencyApi]. */
     @Expose
-    var currencies: MutableMap<SkyblockCurrency, Long> = enumMapOf()
+    val currencies: MutableMap<SkyblockCurrency, Long> = enumMapOf()
 
     /** Written and read by [at.hannibal2.skyhanni.data.CurrencyApi]. */
     @Expose
-    var essences: MutableMap<NeuInternalName, Long> = mutableMapOf()
+    val essences: MutableMap<NeuInternalName, Long> = mutableMapOf()
 
     // features
     // - combat
     @Expose
-    var ghostStorage: GhostStorage = GhostStorage()
+    val ghostStorage: GhostStorage = GhostStorage()
 
     class GhostStorage {
         @Expose
-        var ghostTracker: GhostTracker.Data = GhostTracker.Data()
+        val ghostTracker: GhostTracker.Data = GhostTracker.Data()
 
         @Expose
         var bestiaryKills: Long = 0L
@@ -132,11 +131,11 @@ class ProfileSpecificStorage(
     }
 
     @Expose
-    var instanceChestFavoriteItems: MutableList<NeuInternalName> = mutableListOf()
+    val instanceChestFavoriteItems: MutableList<NeuInternalName> = mutableListOf()
 
     // - commands
     @Expose
-    var lastStorage: LastStorage = LastStorage()
+    val lastStorage: LastStorage = LastStorage()
 
     class LastStorage {
         @Expose
@@ -148,14 +147,14 @@ class ProfileSpecificStorage(
 
     // - dungeon
     @Expose
-    var dungeons: DungeonStorage = DungeonStorage()
+    val dungeons: DungeonStorage = DungeonStorage()
 
     class DungeonStorage {
         @Expose
-        var bosses: MutableMap<DungeonFloor, Int> = enumMapOf()
+        val bosses: MutableMap<DungeonFloor, Int> = enumMapOf()
 
         @Expose
-        var runs: MutableList<DungeonRunInfo> = generateMaxChestAsList()
+        val runs: MutableList<DungeonRunInfo> = generateMaxChestAsList()
 
         class DungeonRunInfo {
             constructor()
@@ -178,15 +177,15 @@ class ProfileSpecificStorage(
     }
 
     @Expose
-    var enderNodeTracker: EnderNodeTracker.Data = EnderNodeTracker.Data()
+    val enderNodeTracker: EnderNodeTracker.Data = EnderNodeTracker.Data()
 
     @Expose
-    var dragonProfitTracker: DragonProfitTracker.BucketData = DragonProfitTracker.BucketData()
+    val dragonProfitTracker: DragonProfitTracker.BucketData = DragonProfitTracker.BucketData()
 
     // - event
     // -- carnival
     @Expose
-    var carnival: CarnivalStorage = CarnivalStorage()
+    val carnival: CarnivalStorage = CarnivalStorage()
 
     class CarnivalStorage {
         @Expose
@@ -196,34 +195,34 @@ class ProfileSpecificStorage(
         var carnivalYear: Int = 0
 
         @Expose
-        var goals: MutableMap<CarnivalGoal, Boolean> = enumMapOf()
+        val goals: MutableMap<CarnivalGoal, Boolean> = enumMapOf()
 
         // - shop name -> (item name, tier)
         @Expose
-        var carnivalShopProgress: MutableMap<String, Map<String, Int>> = mutableMapOf()
+        val carnivalShopProgress: MutableMap<String, Map<String, Int>> = mutableMapOf()
     }
 
     // -- diana
     @Expose
-    var diana: DianaStorage = DianaStorage()
+    val diana: DianaStorage = DianaStorage()
 
     class DianaStorage {
         @Expose
-        var profitTracker: DianaProfitTracker.Data = DianaProfitTracker.Data()
+        val profitTracker: DianaProfitTracker.Data = DianaProfitTracker.Data()
 
         @Expose
-        var profitTrackerPerElection: MutableMap<Int, DianaProfitTracker.Data> = mutableMapOf()
+        val profitTrackerPerElection: MutableMap<Int, DianaProfitTracker.Data> = mutableMapOf()
 
         @Expose
-        var mythologicalMobTracker: MythologicalCreatureTracker.Data = MythologicalCreatureTracker.Data()
+        val mythologicalMobTracker: MythologicalCreatureTracker.Data = MythologicalCreatureTracker.Data()
 
         @Expose
-        var mythologicalMobTrackerPerElection: MutableMap<Int, MythologicalCreatureTracker.Data> = mutableMapOf()
+        val mythologicalMobTrackerPerElection: MutableMap<Int, MythologicalCreatureTracker.Data> = mutableMapOf()
     }
 
     // -- stock exchange
     @Expose
-    var stonksAuction: StonksAuctionStorage = StonksAuctionStorage()
+    val stonksAuction: StonksAuctionStorage = StonksAuctionStorage()
 
     class StonksAuctionStorage {
         @Expose
@@ -238,21 +237,21 @@ class ProfileSpecificStorage(
 
     // -- winter
     @Expose
-    var frozenTreasureTracker: FrozenTreasureTracker.Data = FrozenTreasureTracker.Data()
+    val frozenTreasureTracker: FrozenTreasureTracker.Data = FrozenTreasureTracker.Data()
 
     @Expose
-    var giftProfitTracker: GiftProfitTracker.Data = GiftProfitTracker.Data()
+    val giftProfitTracker: GiftProfitTracker.Data = GiftProfitTracker.Data()
 
     // -- year of the [___]
     @Expose
-    var shinyOrbTracker: ShinyOrbTracker.ShinyOrbData = ShinyOrbTracker.ShinyOrbData()
+    val shinyOrbTracker: ShinyOrbTracker.ShinyOrbData = ShinyOrbTracker.ShinyOrbData()
 
     @Expose
-    var beachBallTracker: BeachBallTracker.Data = BeachBallTracker.Data()
+    val beachBallTracker: BeachBallTracker.Data = BeachBallTracker.Data()
 
     // -- hoppity
     @Expose
-    var chocolateFactory: CFStorage = CFStorage()
+    val chocolateFactory: CFStorage = CFStorage()
 
     class CFStorage {
         @Expose
@@ -310,7 +309,7 @@ class ProfileSpecificStorage(
         var lastDataSave: SimpleTimeMark = farPast()
 
         @Expose
-        var positionChange: PositionChange = PositionChange()
+        val positionChange: PositionChange = PositionChange()
 
         class PositionChange {
             @Expose
@@ -330,20 +329,20 @@ class ProfileSpecificStorage(
         var targetName: String? = null
 
         @Expose
-        var rabbitCounts: MutableMap<String, Int> = mutableMapOf()
+        val rabbitCounts: MutableMap<String, Int> = mutableMapOf()
 
         @Expose
-        var locationRabbitRequirements: MutableMap<String, LocationRabbit> = mutableMapOf()
+        val locationRabbitRequirements: MutableMap<String, LocationRabbit> = mutableMapOf()
 
         @Expose
-        var collectedEggLocations: MutableMap<IslandType, MutableSet<LorenzVec>> = enumMapOf()
+        val collectedEggLocations: MutableMap<IslandType, MutableSet<LorenzVec>> = enumMapOf()
 
         @Expose
-        var residentRabbits: MutableMap<IslandType, MutableMap<String, Boolean?>> = enumMapOf()
+        val residentRabbits: MutableMap<IslandType, MutableMap<String, Boolean?>> = enumMapOf()
 
         class HotspotRabbitStorage(@Expose var skyblockYear: Int?) {
             @Expose
-            var hotspotRabbits: MutableMap<IslandType, MutableMap<String, Boolean?>> = enumMapOf()
+            val hotspotRabbits: MutableMap<IslandType, MutableMap<String, Boolean?>> = enumMapOf()
         }
 
         @Expose
@@ -353,13 +352,13 @@ class ProfileSpecificStorage(
         var hoppityShopYearOpened: Int? = null
 
         @Expose
-        var strayTracker: CFStrayTracker.Data = CFStrayTracker.Data()
+        val strayTracker: CFStrayTracker.Data = CFStrayTracker.Data()
 
         @Expose
-        var mealLastFound: MutableMap<HoppityEggType, SimpleTimeMark> = enumMapOf()
+        val mealLastFound: MutableMap<HoppityEggType, SimpleTimeMark> = enumMapOf()
 
         @Expose
-        var mealNextSpawn: MutableMap<HoppityEggType, SimpleTimeMark> = enumMapOf()
+        val mealNextSpawn: MutableMap<HoppityEggType, SimpleTimeMark> = enumMapOf()
 
         @Expose
         var hotChocolateMixinExpiry = farPast()
@@ -372,18 +371,18 @@ class ProfileSpecificStorage(
         ) : Resettable
 
         @Expose
-        var hitmanStats: HitmanStatsStorage = HitmanStatsStorage()
+        val hitmanStats: HitmanStatsStorage = HitmanStatsStorage()
     }
 
     @Expose
-    var hoppityEventStats: MutableMap<Int, HoppityEventStats> = mutableMapOf()
+    val hoppityEventStats: MutableMap<Int, HoppityEventStats> = mutableMapOf()
 
     @Expose
     var hoppityStatLiveDisplayToggledOff: Boolean = false
 
     data class HoppityEventStats(
-        @Expose var mealsFound: MutableMap<HoppityEggType, Int> = enumMapOf(),
-        @Expose var rabbitsFound: MutableMap<LorenzRarity, RabbitData> = enumMapOf(),
+        @Expose val mealsFound: MutableMap<HoppityEggType, Int> = enumMapOf(),
+        @Expose val rabbitsFound: MutableMap<LorenzRarity, RabbitData> = enumMapOf(),
         @Expose var dupeChocolateGained: Long = 0,
         @Expose var strayChocolateGained: Long = 0,
         @Expose var rabbitTheFishFinds: Int = 0,
@@ -398,14 +397,14 @@ class ProfileSpecificStorage(
         @Expose var typeCountsSince: RabbitData? = RabbitData(),
     ) {
         @Transient
-        var containingYears: MutableSet<Int> = mutableSetOf()
+        val containingYears: MutableSet<Int> = mutableSetOf()
 
         constructor(year: Int) : this() {
             containingYears.add(year)
         }
 
         constructor(years: Set<Int>) : this() {
-            containingYears = years.toMutableSet()
+            containingYears.addAll(years)
         }
 
         operator fun plusAssign(it: HoppityEventStats) {
@@ -455,19 +454,19 @@ class ProfileSpecificStorage(
 
     // - fishing
     @Expose
-    var fishing: FishingStorage = FishingStorage()
+    val fishing: FishingStorage = FishingStorage()
 
     class FishingStorage {
         @Expose
-        var fishingProfitTracker: FishingProfitTracker.Data = FishingProfitTracker.Data()
+        val fishingProfitTracker: FishingProfitTracker.Data = FishingProfitTracker.Data()
 
         @Expose
-        var seaCreatureTracker: SeaCreatureTracker.Data = SeaCreatureTracker.Data()
+        val seaCreatureTracker: SeaCreatureTracker.Data = SeaCreatureTracker.Data()
     }
 
     // - garden
     @Expose
-    var garden: GardenStorage = GardenStorage()
+    val garden: GardenStorage = GardenStorage()
 
     class GardenStorage {
         @Expose
@@ -483,28 +482,28 @@ class ProfileSpecificStorage(
         var lastGainedCropCollectionTime: SimpleTimeMark = farPast()
 
         @Expose
-        var cropCollectionCounter: MutableMap<CropType, CropCollectionApi.CropCollection> = enumMapOf()
+        val cropCollectionCounter: MutableMap<CropType, CropCollectionApi.CropCollection> = enumMapOf()
 
         @Expose
-        var cropMilestoneCounter: MutableMap<CropType, Long> = EnumMap(CropType::class.java)
+        val cropMilestoneCounter: MutableMap<CropType, Long> = enumMapOf()
 
         @Expose
-        var toolCounterData: MutableMap<String, Long> = HashMap()
+        val toolCounterData: MutableMap<String, Long> = HashMap()
 
         @Expose
-        var cropUpgrades: MutableMap<CropType, Int> = enumMapOf()
+        val cropUpgrades: MutableMap<CropType, Int> = enumMapOf()
 
         @Expose
-        var cropsPerSecond: MutableMap<CropType, Int> = enumMapOf()
+        val cropsPerSecond: MutableMap<CropType, Int> = enumMapOf()
 
         @Expose
-        var latestBlocksPerSecond: MutableMap<CropType, Double> = enumMapOf()
+        val latestBlocksPerSecond: MutableMap<CropType, Double> = enumMapOf()
 
         @Expose
-        var latestTrueFarmingFortune: MutableMap<CropType, Double> = enumMapOf()
+        val latestTrueFarmingFortune: MutableMap<CropType, Double> = enumMapOf()
 
         @Expose
-        var personalBestFF: MutableMap<CropType, Double> = enumMapOf()
+        val personalBestFF: MutableMap<CropType, Double> = enumMapOf()
 
         @Expose
         var savedCropAccessory: CropAccessory? = CropAccessory.NONE
@@ -522,13 +521,13 @@ class ProfileSpecificStorage(
         var nextSixthVisitorArrival: SimpleTimeMark = farPast()
 
         @Expose
-        var rareCropTracker: RareCropTracker.Data = RareCropTracker.Data()
+        val rareCropTracker: RareCropTracker.Data = RareCropTracker.Data()
 
         @Expose
-        var composterUpgrades: MutableMap<ComposterUpgrade, Int> = enumMapOf()
+        val composterUpgrades: MutableMap<ComposterUpgrade, Int> = enumMapOf()
 
         @Expose
-        var toolWithBountiful: MutableMap<CropType, Boolean> = enumMapOf()
+        val toolWithBountiful: MutableMap<CropType, Boolean> = enumMapOf()
 
         @Expose
         var composterCurrentOrganicMatterItem: NeuInternalName? = NONE
@@ -540,13 +539,13 @@ class ProfileSpecificStorage(
         var uniqueVisitors: Int = 0
 
         @Expose
-        var charmedVisitors: MutableSet<String> = mutableSetOf()
+        val charmedVisitors: MutableSet<String> = mutableSetOf()
 
         @Expose
-        var ignoredVisitors: MutableSet<String> = mutableSetOf()
+        val ignoredVisitors: MutableSet<String> = mutableSetOf()
 
         @Expose
-        var visitorDrops: VisitorDrops = VisitorDrops()
+        val visitorDrops: VisitorDrops = VisitorDrops()
 
         // Todo: Move to a SkyhanniTracker (preferably bucketed by rarity)
         class VisitorDrops : Resettable {
@@ -559,8 +558,9 @@ class ProfileSpecificStorage(
             fun getTotalVisitors() = acceptedVisitors + deniedVisitors
 
             @Expose
-            var acceptedRarities: MutableMap<LorenzRarity, Long> = enumMapOf()
+            val acceptedRarities: MutableMap<LorenzRarity, Long> = enumMapOf()
 
+            // TODO Change to brass
             @Expose
             var copper: Int = 0
 
@@ -583,7 +583,7 @@ class ProfileSpecificStorage(
             var gemstonePowder: Long = 0
 
             @Expose
-            var rewardsCount: MutableMap<VisitorReward, Int> = enumMapOf()
+            val rewardsCount: MutableMap<VisitorReward, Int> = enumMapOf()
         }
 
         @Expose
@@ -591,26 +591,26 @@ class ProfileSpecificStorage(
 
         class PlotIcon {
             @Expose
-            var plotList: MutableMap<Int, NeuInternalName> = mutableMapOf()
+            val plotList: MutableMap<Int, NeuInternalName> = mutableMapOf()
         }
 
         @Expose
-        var plotData: MutableMap<Int, PlotData> = mutableMapOf()
+        val plotData: MutableMap<Int, PlotData> = mutableMapOf()
 
         @Expose
         var scoreboardPests: Int = 0
 
         @Expose
-        var cropStartLocations: MutableMap<CropType, LorenzVec> = enumMapOf()
+        val cropStartLocations: MutableMap<CropType, LorenzVec> = enumMapOf()
 
         @Expose
-        var cropLastFarmedLocations: MutableMap<CropType, LorenzVec> = enumMapOf()
+        val cropLastFarmedLocations: MutableMap<CropType, LorenzVec> = enumMapOf()
 
         @Expose
-        var farmingLanes: MutableMap<CropType, FarmingLane> = enumMapOf()
+        val farmingLanes: MutableMap<CropType, FarmingLane> = enumMapOf()
 
         @Expose
-        var fortune: Fortune = Fortune()
+        val fortune: Fortune = Fortune()
 
         class Fortune {
             @Expose
@@ -638,7 +638,7 @@ class ProfileSpecificStorage(
             var cakeExpiring: SimpleTimeMark? = null
 
             @Expose
-            var carrolyn: MutableMap<CropType, Boolean> = enumMapOf()
+            val carrolyn: MutableMap<CropType, Boolean> = enumMapOf()
         }
 
         @Expose
@@ -648,53 +648,53 @@ class ProfileSpecificStorage(
         var lastComposterEmptyWarningTime: SimpleTimeMark = farPast()
 
         @Expose
-        var farmingWeight: FarmingWeightConfig = FarmingWeightConfig()
+        val farmingWeight: FarmingWeightConfig = FarmingWeightConfig()
 
         class FarmingWeightConfig {
             @Expose
-            var lastLeaderboardPosMap: MutableMap<EliteLeaderboardType, Int> = mutableMapOf()
+            val lastLeaderboardPosMap: MutableMap<EliteLeaderboardType, Int> = mutableMapOf()
 
             @Expose
-            var leaderboardAmountMap: MutableMap<EliteLeaderboardType, Double> = mutableMapOf()
+            val leaderboardAmountMap: MutableMap<EliteLeaderboardType, Double> = mutableMapOf()
 
             @Expose
-            var cropDisplayType: CropLeaderboardStorage = CropLeaderboardStorage(null, EliteLeaderboardMode.ALL_TIME)
+            val cropDisplayType: CropLeaderboardStorage = CropLeaderboardStorage(null, EliteLeaderboardMode.ALL_TIME)
 
             @Expose
-            var pestDisplayType: PestLeaderboardStorage = PestLeaderboardStorage(null, EliteLeaderboardMode.ALL_TIME)
+            val pestDisplayType: PestLeaderboardStorage = PestLeaderboardStorage(null, EliteLeaderboardMode.ALL_TIME)
 
             @Expose
-            var weightDisplayType: WeightLeaderboardStorage =
+            val weightDisplayType: WeightLeaderboardStorage =
                 WeightLeaderboardStorage(FarmingWeight.FARMING_WEIGHT, EliteLeaderboardMode.ALL_TIME)
 
             @Expose
-            var minAmountMap: MutableMap<EliteLeaderboardType, Double> = mutableMapOf()
+            val minAmountMap: MutableMap<EliteLeaderboardType, Double> = mutableMapOf()
 
         }
 
         @Expose
-        var npcVisitorLocations: MutableMap<String, LorenzVec> = mutableMapOf()
+        val npcVisitorLocations: MutableMap<String, LorenzVec> = mutableMapOf()
 
         @Expose
-        var customGoalMilestone: MutableMap<CropType, Int> = enumMapOf()
+        val customGoalMilestone: MutableMap<CropType, Int> = enumMapOf()
 
         @Expose
-        var pestProfitTracker: PestProfitTracker.BucketData = PestProfitTracker.BucketData()
+        val pestProfitTracker: PestProfitTracker.BucketData = PestProfitTracker.BucketData()
 
         @Expose
         var activeVinyl: VinylType? = null
 
         @Expose
-        var gardenBpsTracker: GardenBpsTracker.TimedData = GardenBpsTracker.TimedData()
+        val gardenBpsTracker: GardenBpsTracker.TimedData = GardenBpsTracker.TimedData()
 
         @Expose
-        var overflowHoeLevels: MutableMap<String, Int> = mutableMapOf()
+        val overflowHoeLevels: MutableMap<String, Int> = mutableMapOf()
 
         @Expose
-        var cropFeverTracker: CropFeverTracker.BucketData = CropFeverTracker.BucketData()
+        val cropFeverTracker: CropFeverTracker.BucketData = CropFeverTracker.BucketData()
 
         @Expose
-        var greenhouse: GreenHouseStorage = GreenHouseStorage()
+        val greenhouse: GreenHouseStorage = GreenHouseStorage()
 
         class GreenHouseStorage(
             @Expose var nextCycle: SimpleTimeMark = farPast(),
@@ -715,14 +715,14 @@ class ProfileSpecificStorage(
 
     // - inventory
     @Expose
-    var experimentation: ExperimentationStorage = ExperimentationStorage()
+    val experimentation: ExperimentationStorage = ExperimentationStorage()
 
     class ExperimentationStorage {
         @Expose
         var tablePos: LorenzVec = LorenzVec()
 
         @Expose
-        var dryStreak: ExperimentsDryStreakStorage = ExperimentsDryStreakStorage()
+        val dryStreak: ExperimentsDryStreakStorage = ExperimentsDryStreakStorage()
 
         class ExperimentsDryStreakStorage {
             @Expose
@@ -733,62 +733,62 @@ class ProfileSpecificStorage(
         }
 
         @Expose
-        var experimentsProfitTracker: ExperimentsProfitTracker.Data = ExperimentsProfitTracker.Data()
+        val experimentsProfitTracker: ExperimentsProfitTracker.Data = ExperimentsProfitTracker.Data()
     }
 
     @Expose
-    var cakeData: CakeData = CakeData()
+    val cakeData: CakeData = CakeData()
 
     data class CakeData(
-        @Expose var ownedCakes: MutableSet<Int> = mutableSetOf(),
-        @Expose var missingCakes: MutableSet<Int> = mutableSetOf(),
+        @Expose val ownedCakes: MutableSet<Int> = mutableSetOf(),
+        @Expose val missingCakes: MutableSet<Int> = mutableSetOf(),
     )
 
     @Expose
-    var wardrobe: WardrobeStorage = WardrobeStorage()
+    val wardrobe: WardrobeStorage = WardrobeStorage()
 
     @Expose
-    var equipmentWardrobe: WardrobeStorage = WardrobeStorage()
+    val equipmentWardrobe: WardrobeStorage = WardrobeStorage()
 
     class WardrobeStorage {
         @Expose
-        var data: MutableMap<Int, WardrobeData> = mutableMapOf()
+        val data: MutableMap<Int, WardrobeData> = mutableMapOf()
 
         @Expose
         var currentSlot: Int? = null
     }
 
     @Expose
-    var loadout: LoadoutStorage = LoadoutStorage()
+    val loadout: LoadoutStorage = LoadoutStorage()
 
     class LoadoutStorage {
         @Expose
-        var data: MutableMap<Int, LoadoutData> = mutableMapOf()
+        val data: MutableMap<Int, LoadoutData> = mutableMapOf()
 
         @Expose
         var currentSlot: Int? = null
     }
 
     @Expose
-    var equipment: EquipmentStorage = EquipmentStorage()
+    val equipment: EquipmentStorage = EquipmentStorage()
 
     class EquipmentStorage {
         @Expose
-        var slots: MutableList<SafeItemStack?> = CurrentEquipmentApi.getEmptyEquipment()
+        val slots: MutableList<SafeItemStack?> = CurrentEquipmentApi.getEmptyEquipment()
 
         @Expose
-        var riftSlots: MutableList<SafeItemStack?> = CurrentEquipmentApi.getEmptyEquipment()
+        val riftSlots: MutableList<SafeItemStack?> = CurrentEquipmentApi.getEmptyEquipment()
     }
 
     @Expose
-    var bazaarOrders: BazaarOrdersStorage = BazaarOrdersStorage()
+    val bazaarOrders: BazaarOrdersStorage = BazaarOrdersStorage()
 
     class BazaarOrdersStorage {
         @Expose
-        var buyOrders: MutableMap<NeuInternalName, Int> = mutableMapOf()
+        val buyOrders: MutableMap<NeuInternalName, Int> = mutableMapOf()
 
         @Expose
-        var sellOffers: MutableMap<NeuInternalName, Int> = mutableMapOf()
+        val sellOffers: MutableMap<NeuInternalName, Int> = mutableMapOf()
     }
 
     @Expose
@@ -800,7 +800,7 @@ class ProfileSpecificStorage(
 
     class ForagingStorage {
         @Expose
-        var hotFTree: HotxTree = HotxTree()
+        val hotFTree: HotxTree = HotxTree()
 
         @Expose
         var tokens: Int = 0
@@ -809,11 +809,11 @@ class ProfileSpecificStorage(
         var availableTokens: Int = 0
 
         @Expose
-        var whispers: PowderStorage = PowderStorage()
+        val whispers: PowderStorage = PowderStorage()
 
         // todo when we're fully 1.21, change ForagingTrackerLegacy to ForagingTracker
         @Expose
-        var trackerData: ForagingTrackerLegacy.BucketData = ForagingTrackerLegacy.BucketData()
+        val trackerData: ForagingTrackerLegacy.BucketData = ForagingTrackerLegacy.BucketData()
 
         @Expose
         var honeyhiveRemindTime: SimpleTimeMark = farPast()
@@ -821,7 +821,7 @@ class ProfileSpecificStorage(
 
     // - mining
     @Expose
-    var mining: MiningStorage = MiningStorage()
+    val mining: MiningStorage = MiningStorage()
 
     class PowderStorage {
         @Expose
@@ -833,16 +833,16 @@ class ProfileSpecificStorage(
 
     class MiningStorage {
         @Expose
-        var kingsTalkedTo: MutableList<String> = mutableListOf()
+        val kingsTalkedTo: MutableList<String> = mutableListOf()
 
         @Expose
-        var fossilExcavatorProfitTracker: ExcavatorProfitTracker.Data = ExcavatorProfitTracker.Data()
+        val fossilExcavatorProfitTracker: ExcavatorProfitTracker.Data = ExcavatorProfitTracker.Data()
 
         @Expose
-        var hotmTree: HotxTree = HotxTree()
+        val hotmTree: HotxTree = HotxTree()
 
         @Expose
-        var powder: MutableMap<PowderType, PowderStorage> = enumMapOf()
+        val powder: MutableMap<PowderType, PowderStorage> = enumMapOf()
 
         @Expose
         var tokens: Int = 0
@@ -851,7 +851,7 @@ class ProfileSpecificStorage(
         var availableTokens: Int = 0
 
         @Expose
-        var mineshaft: MineshaftStorage = MineshaftStorage()
+        val mineshaft: MineshaftStorage = MineshaftStorage()
 
         class MineshaftStorage {
             @Expose
@@ -861,34 +861,34 @@ class ProfileSpecificStorage(
             var mineshaftTotalCount: Int = 0
 
             @Expose
-            var blocksBroken: MutableList<PityData> = mutableListOf()
+            val blocksBroken: MutableList<PityData> = mutableListOf()
 
             @Expose
-            var corpseProfitTracker: CorpseTracker.BucketData = CorpseTracker.BucketData()
+            val corpseProfitTracker: CorpseTracker.BucketData = CorpseTracker.BucketData()
 
             @Expose
-            var mineshaftsEnteredSinceNew: MutableMap<MineshaftDetection.MineshaftType, Int> = mutableMapOf()
+            val mineshaftsEnteredSinceNew: MutableMap<MineshaftDetection.MineshaftType, Int> = enumMapOf()
 
             @Expose
-            var lastMineshaftTimeNew: MutableMap<MineshaftDetection.MineshaftType, SimpleTimeMark> = mutableMapOf()
+            val lastMineshaftTimeNew: MutableMap<MineshaftDetection.MineshaftType, SimpleTimeMark> = enumMapOf()
         }
 
         @Expose
-        var crystalNucleusTracker: CrystalNucleusTracker.Data = CrystalNucleusTracker.Data()
+        val crystalNucleusTracker: CrystalNucleusTracker.Data = CrystalNucleusTracker.Data()
 
         @Expose
         var flowstatePersonalBest = 0
 
         @Expose
-        var darkMonolithTracker: DarkMonolithFeatures.Data = DarkMonolithFeatures.Data()
+        val darkMonolithTracker: DarkMonolithFeatures.Data = DarkMonolithFeatures.Data()
     }
 
     @Expose
-    var powderTracker: PowderTracker.Data = PowderTracker.Data()
+    val powderTracker: PowderTracker.Data = PowderTracker.Data()
 
     // - minion
     @Expose
-    var minions: MutableMap<LorenzVec, MinionConfig>? = mutableMapOf()
+    val minions: MutableMap<LorenzVec, MinionConfig>? = mutableMapOf()
 
     class MinionConfig {
         @Expose
@@ -906,11 +906,11 @@ class ProfileSpecificStorage(
     }
 
     @Expose
-    var infernoMinionProfitTracker: InfernoMinionProfitTracker.Data = InfernoMinionProfitTracker.Data()
+    val infernoMinionProfitTracker: InfernoMinionProfitTracker.Data = InfernoMinionProfitTracker.Data()
 
     // - misc
     @Expose
-    var trapperData: TrapperData = TrapperData()
+    val trapperData: TrapperData = TrapperData()
 
     class TrapperData {
         @Expose
@@ -931,16 +931,16 @@ class ProfileSpecificStorage(
     }
 
     @Expose
-    var draconicSacrificeTracker: DraconicSacrificeTracker.Data = DraconicSacrificeTracker.Data()
+    val draconicSacrificeTracker: DraconicSacrificeTracker.Data = DraconicSacrificeTracker.Data()
 
     @Expose
     var abiphoneContactAmount: Int? = null
 
     @Expose
-    var enchantedClockBoosts: MutableMap<EnchantedClockHelper.SimpleBoostType, EnchantedClockHelper.Status> = enumMapOf()
+    val enchantedClockBoosts: MutableMap<EnchantedClockHelper.SimpleBoostType, EnchantedClockHelper.Status> = enumMapOf()
 
     @Expose
-    var npcDayLimit: NpcDayLimitStorage = NpcDayLimitStorage()
+    val npcDayLimit: NpcDayLimitStorage = NpcDayLimitStorage()
 
     class NpcDayLimitStorage {
         @Expose
@@ -952,38 +952,38 @@ class ProfileSpecificStorage(
 
     // - nether
     @Expose
-    var crimsonIsle: CrimsonIsleStorage = CrimsonIsleStorage()
+    val crimsonIsle: CrimsonIsleStorage = CrimsonIsleStorage()
 
     class CrimsonIsleStorage {
         @Expose
-        var quests: MutableList<String> = mutableListOf()
+        val quests: MutableList<String> = mutableListOf()
 
         @Expose
-        var miniBossesDoneToday: MutableList<String> = mutableListOf()
+        val miniBossesDoneToday: MutableList<String> = mutableListOf()
 
         @Expose
-        var kuudraTiersDone: MutableList<String> = mutableListOf()
+        val kuudraTiersDone: MutableList<String> = mutableListOf()
 
         @Expose
-        var trophyFishes: MutableMap<String, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+        val trophyFishes: MutableMap<String, MutableMap<TrophyRarity, Int>> = mutableMapOf()
 
         @Expose
-        var reputation: MutableMap<FactionType, Int> = mutableMapOf()
+        val reputation: MutableMap<FactionType, Int> = enumMapOf()
     }
 
     // - rift
     @Expose
-    var rift: RiftStorage = RiftStorage()
+    val rift: RiftStorage = RiftStorage()
 
     class RiftStorage {
         @Expose
-        var completedKloonTerminals: MutableList<KloonTerminal> = mutableListOf()
+        val completedKloonTerminals: MutableList<KloonTerminal> = mutableListOf()
 
         @Expose
-        var verminTracker: VerminTracker.Data = VerminTracker.Data()
+        val verminTracker: VerminTracker.Data = VerminTracker.Data()
 
         @Expose
-        var timiteTracker: TimiteTracker.Data = TimiteTracker.Data()
+        val timiteTracker: TimiteTracker.Data = TimiteTracker.Data()
 
         @Expose
         var ubikRemindTime: SimpleTimeMark = farFuture()
@@ -991,10 +991,10 @@ class ProfileSpecificStorage(
 
     // - slayer
     @Expose
-    var slayerProfitData: MutableMap<String, SlayerProfitTracker.Data> = mutableMapOf()
+    val slayerProfitData: MutableMap<String, SlayerProfitTracker.Data> = mutableMapOf()
 
     @Expose
-    var slayerRngMeter: MutableMap<String, SlayerRngMeterStorage> = mutableMapOf()
+    val slayerRngMeter: MutableMap<String, SlayerRngMeterStorage> = mutableMapOf()
 
     data class SlayerRngMeterStorage(
         @Expose var currentMeter: Long = -1,
@@ -1008,7 +1008,7 @@ class ProfileSpecificStorage(
     var currentPetUuid: UUID? = null
 
     @Expose
-    var stats: MutableMap<SkyblockStat, Double?> = enumMapOf()
+    val stats: MutableMap<SkyblockStat, Double?> = enumMapOf()
 
     @Expose
     var maxwell: MaxwellPowerStorage = MaxwellPowerStorage()
@@ -1021,10 +1021,10 @@ class ProfileSpecificStorage(
         var magicalPower: Int = -1
 
         @Expose
-        var tunings: List<ThaumaturgyPowerTuning> = listOf()
+        var tunings: List<ThaumaturgyPowerTuning> = emptyList()
 
         @Expose
-        var favoritePowers: List<String> = listOf()
+        var favoritePowers: List<String> = emptyList()
     }
 
     @Expose
@@ -1035,7 +1035,7 @@ class ProfileSpecificStorage(
         var currentArrow: String? = null
 
         @Expose
-        var arrowAmount: MutableMap<NeuInternalName, Int> = mutableMapOf()
+        val arrowAmount: MutableMap<NeuInternalName, Int> = mutableMapOf()
     }
 
     @Expose
@@ -1063,14 +1063,14 @@ class ProfileSpecificStorage(
 
     class FairySoulsStorage {
         @Expose
-        var totalFound: MutableMap<IslandType, Int> = mutableMapOf()
+        val totalFound: MutableMap<IslandType, Int> = enumMapOf()
 
         @Expose
-        var found: MutableMap<IslandType, MutableSet<LorenzVec>> = mutableMapOf()
+        val found: MutableMap<IslandType, MutableSet<LorenzVec>> = enumMapOf()
     }
 
     @Expose
-    var spider: SpiderStorage = SpiderStorage()
+    val spider: SpiderStorage = SpiderStorage()
 
     class SpiderStorage {
         @Expose
@@ -1078,12 +1078,12 @@ class ProfileSpecificStorage(
 
         class SpiderRelicsStorage {
             @Expose
-            var found: MutableSet<LorenzVec> = mutableSetOf()
+            val found: MutableSet<LorenzVec> = mutableSetOf()
         }
     }
 
     @Expose
-    var cakeCounterData: CakeCounterData = CakeCounterData()
+    val cakeCounterData: CakeCounterData = CakeCounterData()
 
     class CakeCounterData(
         @Expose var cakesEaten: Int? = -1,
@@ -1091,7 +1091,7 @@ class ProfileSpecificStorage(
     )
 
     @Expose
-    var attributeShards: MutableMap<String, AttributeShardData> = mutableMapOf()
+    val attributeShards: MutableMap<String, AttributeShardData> = mutableMapOf()
 
     data class AttributeShardData(
         @Expose var amountSyphoned: Int = 0,
@@ -1101,16 +1101,16 @@ class ProfileSpecificStorage(
 
     // - hunting
     @Expose
-    var hunting: HuntingStorage = HuntingStorage()
+    val hunting: HuntingStorage = HuntingStorage()
 
     class HuntingStorage {
         @Expose
-        var trackedAttributeShards: MutableMap<String, Int> = mutableMapOf()
+        val trackedAttributeShards: MutableMap<String, Int> = mutableMapOf()
 
         @Expose
-        var huntingProfitTracker: HuntingProfitTracker.Data = HuntingProfitTracker.Data()
+        val huntingProfitTracker: HuntingProfitTracker.Data = HuntingProfitTracker.Data()
     }
 
     @Expose
-    var hiddenCoopMembers: MutableSet<String> = mutableSetOf()
+    val hiddenCoopMembers: MutableSet<String> = mutableSetOf()
 }
