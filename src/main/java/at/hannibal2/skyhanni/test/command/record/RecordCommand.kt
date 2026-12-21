@@ -88,18 +88,12 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
         else cutOffTime = SimpleTimeMark.now()
     }
 
-    private fun alreadyRecordingCheck(): Boolean {
-        return if (isRecording) {
-            ChatUtils.userError(
-                "§cStill recording §e$commonNamePlural§c, wait for the other recording to complete before starting a new one, " +
-                    "or type §e/$commandName end §cto end it prematurely",
-            )
-            false
-        } else true
-    }
-
     private fun tryStartRecording(durSec: Int? = null) {
-        if (!skyBlockCheck() || !alreadyRecordingCheck()) return
+        if (!skyBlockCheck()) return
+        if (isRecording) return ChatUtils.userError(
+            "§cStill recording §e$commonNamePlural§c, wait for the other recording to complete before starting a new one, " +
+                "or type §e/$commandName end §cto end it prematurely",
+        )
 
         isRecording = true
         recordedEvent.clear()
