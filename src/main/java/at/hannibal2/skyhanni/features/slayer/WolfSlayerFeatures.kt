@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SlayerApi
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -156,7 +156,7 @@ object WolfSlayerFeatures {
 
     private fun claimPending() {
         pending.removeIf { mob ->
-            mob.findOwner()
+            mob.findSlayerOwner()
             if (mob.owner == null) return@removeIf false
             if (mob.belongsToPlayer()) {
                 if (bossNamePattern.matches(mob.name)) boss = mob else minions += mob
