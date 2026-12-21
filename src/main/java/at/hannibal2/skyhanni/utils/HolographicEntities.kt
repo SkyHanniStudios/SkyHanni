@@ -4,9 +4,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
-import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.mixins.hooks.activeHolographicEntities
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.TimeUtils.inWholeTicks
@@ -17,6 +16,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
@@ -27,12 +27,6 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSuperclassOf
-
-//? if >= 26.2 {
-import net.minecraft.util.LightCoordsUtil
-//?} else {
-/*import net.minecraft.client.renderer.LevelRenderer
-*///?}
 
 /**
  * Utility for creating fake entities without an associated world to avoid contaminating the world state.
@@ -234,25 +228,23 @@ object HolographicEntities {
         fun instance(position: LorenzVec, yaw: Float, pitch: Float): HolographicEntity<T>? {
             val level = Minecraft.getInstance().level ?: return null
             val entity = entityType.create(level, EntitySpawnReason.COMMAND) ?: return null
-            //? if >= 26.2
             entity.id = FakeEntityIdProvider.getNextId()
             return HolographicEntity(entity, position, yaw, pitch)
         }
     }
 
-    private var _internalEntityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>>? = null
-    val entityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>> get() = _internalEntityHoloBases ?: run {
+    private var _entityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>>? = null
+    val entityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>> get() = _entityHoloBases ?: run {
         val level = Minecraft.getInstance().level ?: return@run emptyMap()
         BuiltInRegistries.ENTITY_TYPE.associateNotNull type@{ entityType ->
             val testEntity: LivingEntity = runCatching {
                 entityType.create(level, EntitySpawnReason.COMMAND)?.apply {
-                    //? if >= 26.2
                     id = FakeEntityIdProvider.getNextId()
                 }
             }.getOrNull() as? LivingEntity ?: return@type null
             @Suppress("UNCHECKED_CAST")
             testEntity::class to HolographicBase(entityType as EntityType<LivingEntity>)
-        }.also { _internalEntityHoloBases = it }
+        }.also { _entityHoloBases = it }
     }
 
     fun <T : LivingEntity> getFilteredEntityHoloBases(
@@ -296,32 +288,24 @@ object HolographicEntities {
         val gameRenderer = client.gameRenderer
         val entityRenderState = holographicEntity.cachedRenderState
             ?: renderer.createRenderState().also { holographicEntity.cachedRenderState = it }
-        //~ if < 26.2 'gameRenderState()' -> 'gameRenderState'
         val cameraRenderState = gameRenderer.gameRenderState().levelRenderState.cameraRenderState
         val cameraPos = cameraRenderState.pos
         renderer.extractRenderState(entity, entityRenderState, partialTicks)
         entityRenderState.`skyhanni$setEntity`(entity)
+        EntityTransparencyHook.setAlpha(entityRenderState, (opacity * 255).toInt().coerceIn(0, 255))
         (entityRenderState as? LivingEntityRenderState)?.isBaby = holographicEntity.isChild
         client.level?.let { level ->
-            //~ if < 26.2 'LightCoordsUtil' -> 'LevelRenderer'
             entityRenderState.lightCoords = LightCoordsUtil.getLightCoords(level, mobPosition.toBlockPos())
         }
 
-        activeHolographicEntities.add(entity)
-        try {
-            EntityTransparencyManager.withHolographicTransparency(entity, opacity) {
-                client.entityRenderDispatcher.submit(
-                    entityRenderState,
-                    cameraRenderState,
-                    mobPosition.x - cameraPos.x,
-                    mobPosition.y - cameraPos.y,
-                    mobPosition.z - cameraPos.z,
-                    matrices,
-                    submitNodeCollector,
-                )
-            }
-        } finally {
-            activeHolographicEntities.remove(entity)
-        }
+        client.entityRenderDispatcher.submit(
+            entityRenderState,
+            cameraRenderState,
+            mobPosition.x - cameraPos.x,
+            mobPosition.y - cameraPos.y,
+            mobPosition.z - cameraPos.z,
+            matrices,
+            submitNodeCollector,
+        )
     }
 }
