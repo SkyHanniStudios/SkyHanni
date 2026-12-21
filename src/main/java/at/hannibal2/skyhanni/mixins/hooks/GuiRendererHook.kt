@@ -28,6 +28,11 @@ object GuiRendererHook {
     private val chromaUniform = SkyHanniChromaUniform()
     var chromaBufferSlice: GpuBufferSlice? = null
 
+    fun prepareUniforms() {
+        computeChromaBufferSlice()
+        uploadShapeData()
+    }
+
     fun computeChromaBufferSlice() {
         if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return
 
@@ -55,6 +60,11 @@ object GuiRendererHook {
         SkyHanniShapeData.endFrame()
         chromaUniform.clear()
         chromaBufferSlice = null
+    }
+
+    fun bindUniforms(renderPass: RenderPass) {
+        insertChromaSetUniform(renderPass)
+        bindShapeData(renderPass)
     }
 
     // This 'should' be fine being injected into GuiRenderer's render pass since if the bound pipeline's shader doesn't
@@ -111,7 +121,7 @@ object GuiRendererHook {
         SkyHanniItemRenderCoordinator.preRenderAtlas(
             states,
             featureRenderDispatcher,
-            frameNumber
+            frameNumber,
         )
         renderer.clearPendingStates()
     }

@@ -26,17 +26,15 @@ import java.util.Map;
 @Mixin(GuiRenderer.class)
 public abstract class MixinGuiRenderer {
     @Inject(method = "executeDrawRange", at = @At("HEAD"))
-    public void computeChromaBufferSlice(CallbackInfo ci) {
-        GuiRendererHook.INSTANCE.computeChromaBufferSlice();
-        GuiRendererHook.INSTANCE.uploadShapeData();
+    public void skyhanni$prepareUniforms(CallbackInfo ci) {
+        GuiRendererHook.INSTANCE.prepareUniforms();
     }
 
     @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
-    public void insertChromaSetUniform(
+    public void skyhanni$bindUniforms(
         CallbackInfo ci,
         @Local RenderPass renderPass) {
-        GuiRendererHook.INSTANCE.insertChromaSetUniform(renderPass);
-        GuiRendererHook.INSTANCE.bindShapeData(renderPass);
+        GuiRendererHook.INSTANCE.bindUniforms(renderPass);
     }
 
     @WrapOperation(
