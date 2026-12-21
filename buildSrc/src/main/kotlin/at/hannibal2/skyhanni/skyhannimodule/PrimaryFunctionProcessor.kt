@@ -29,7 +29,7 @@ class PrimaryFunctionProcessor(environment: SymbolProcessorEnvironment) : BasePr
 
     private fun generate(symbols: List<KSClassDeclaration>) {
         val entries = symbols.mapNotNull { symbol ->
-            val annotation = symbol.annotations.firstOrNull { it.shortName.asString() == PRIMARY_FUNCTION.substringAfterLast('.') }
+            val annotation = symbol.annotations.firstOrNull { it.getQualifiedName() == PRIMARY_FUNCTION }
             val value = annotation?.arguments?.firstOrNull()?.value as? String ?: return@mapNotNull null
             val fqName = symbol.qualifiedName?.asString() ?: return@mapNotNull null
             "\"$value\" to $fqName::class.java"

@@ -188,9 +188,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         logger.error(message, function)
     }
 
-    private fun KSAnnotation.getQualifiedName(): String? =
-        annotationType.resolve().declaration.qualifiedName?.asString()
-
     private fun KSAnnotation.hasExplicitEventSpec(): Boolean {
         val annotationFilePath = (location as? FileLocation)?.filePath ?: return false
         return arguments.any { argument ->
