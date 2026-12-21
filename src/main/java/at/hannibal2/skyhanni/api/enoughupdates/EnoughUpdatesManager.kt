@@ -157,6 +157,8 @@ object EnoughUpdatesManager {
         val worldDataVersion = SharedConstants.WORLD_VERSION
         repoItemFileCount = list.size
         progress.innerProgressStart(list.size)
+        // Todo, instead of mapping this in a massive function, stream them to File objects (relatively cheap),
+        //  and use `.readAsJson()`, `readRaw()`, or `readBytes()`
         val parsedItems = list.mapNotNullAsync { name ->
             try {
                 val internalName = name.removeSuffix(".json")
@@ -202,7 +204,7 @@ object EnoughUpdatesManager {
         path = "itemsOverlay/$version/$this"
     )
 
-    internal fun RepoFileSystem.findNeuItemOverlayCandidates() = listFiles("itemsOverlay", ".snbt").mapNotNull {
+    internal fun RepoFileSystem.findNeuItemOverlayCandidates() = listDirectories("itemsOverlay").mapNotNull {
         it.formatIntOrNull()
     }.flatMap { version ->
         listFiles("itemsOverlay/$version", "snbt").map {
@@ -254,7 +256,7 @@ object EnoughUpdatesManager {
     ) {
         (val version, val path) = selectNeuItemOverlayCandidate(candidates, worldDataVersion) ?: return
         runCatching {
-            val snbt = fileSystem.readRaw<String>(path)
+            val snbt = fileSystem.readText(path)
             val overlay = parseNeuItemOverlay(snbt, path)
             itemId = overlay.itemId
             itemOverlay = overlay

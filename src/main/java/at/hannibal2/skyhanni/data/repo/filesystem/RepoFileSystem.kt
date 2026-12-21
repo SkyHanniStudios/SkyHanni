@@ -6,15 +6,11 @@ import at.hannibal2.skyhanni.data.repo.RepoLogger
 import at.hannibal2.skyhanni.utils.StringUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineUtils
 import com.google.gson.JsonElement
-import com.mojang.math.Quadrant.parseJson
-import net.minecraft.client.gui.ComponentPath.path
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
-import sun.security.krb5.Confounder.bytes
 import java.io.File
 import java.io.FileNotFoundException
 import java.nio.charset.Charset
-import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.resolve
 import kotlin.text.endsWith
@@ -32,11 +28,26 @@ class RepoFileSystem(private val logger: RepoLogger) {
     fun exists(path: String) = storage.containsKey(path)
     fun dispose() = storage.clear()
 
+    internal fun write(path: String, bytes: ByteArray) {
+        storage[path] = bytes
+    }
+
     private fun pathDiagnostics(path: String) =
         "path='$path', inMemory=${storage.containsKey(path)}, totalEntries=${storage.size}"
 
+    private fun String.asDirectoryPrefix() = if (isEmpty() || endsWith("/")) this else "$this/"
+
+    fun listDirectories(path: String): List<String> {
+        val prefix = path.asDirectoryPrefix()
+        return storage.keys.filter { it.startsWith(prefix) }
+            .map { it.substring(prefix.length) }
+            .filter { it.contains("/") }
+            .map { it.substringBefore("/") }
+            .distinct()
+    }
+
     fun listFiles(path: String, extension: String): List<String> = buildList {
-        val prefix = if (path.isEmpty() || path.endsWith("/")) path else "$path/"
+        val prefix = path.asDirectoryPrefix()
         val fileType = ".$extension"
         storage.keys.filter {
             it.startsWith(prefix) && it.endsWith(fileType)
@@ -45,18 +56,21 @@ class RepoFileSystem(private val logger: RepoLogger) {
         }.filterNot { it.contains("/") }.let(::addAll)
     }
 
-    fun File.readAsJson(path: String): JsonElement = parseJson(path, storage[path] ?: throw FileNotFoundException(path))
+    fun File.readAsJson(): JsonElement = parseJson(path, storage[path] ?: throw FileNotFoundException(path))
 
     fun readJson(path: String): JsonElement = parseJson(path, storage[path] ?: throw FileNotFoundException(path))
 
-    internal inline fun <reified T> readRaw(path: String, charset: Charset = Charsets.UTF_8): T =
-        ConfigManager.gson.fromJson(File(path).readText(charset), T::class.java)
+    fun readText(path: String, charset: Charset = Charsets.UTF_8): String =
+        storage[path]?.toString(charset) ?: throw FileNotFoundException(path)
 
-    private fun File.getRepoFileBytes() =
+    internal inline fun <reified T> readRaw(path: String, charset: Charset = Charsets.UTF_8): T =
+        ConfigManager.gson.fromJson(readText(path, charset), T::class.java)
+
+    private fun File.readFileBytes() =
         if (isFile) readTgzEntry(path)
         else resolve(path).takeIf { it.isFile }?.readBytes()
 
-    internal fun File.readJsonFromSource(path: String): JsonElement? = getRepoFileBytes()?.let { parseJson(path, it) }
+    internal fun File.readJsonFromSource(path: String): JsonElement? = readFileBytes()?.let { parseJson(path, it) }
     private fun parseJson(path: String, bytes: ByteArray): JsonElement {
         check(bytes.isNotEmpty()) {
             "Repo file '$path' is empty (0 bytes)\n${pathDiagnostics(path)}"
@@ -126,11 +140,11 @@ class RepoFileSystem(private val logger: RepoLogger) {
 
     private fun TarArchiveInputStream.writeToStorage(): Int {
         val fileEntries = generateSequence { nextEntry }.filterNot { it.isDirectory }
-        val (empty, filled) = fileEntries.mapNotNull { entry ->
+        val [empty, filled] = fileEntries.mapNotNull { entry ->
             entry.name.substringAfter('/').takeIfNotEmpty()?.let { it to readBytes() }
-        }.partition { (_, data) -> data.isEmpty() }
+        }.partition { [_, data] -> data.isEmpty() }
 
-        empty.forEach { (relativePath, _) -> logger.error("Empty tar.gz entry: $relativePath") }
+        empty.forEach { [relativePath, _] -> logger.error("Empty tar.gz entry: $relativePath") }
         storage.putAll(filled)
         return empty.size
     }

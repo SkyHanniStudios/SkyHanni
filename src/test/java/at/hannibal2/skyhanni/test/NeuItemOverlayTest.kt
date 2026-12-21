@@ -5,13 +5,14 @@ import at.hannibal2.skyhanni.api.enoughupdates.NeuItemOverlay
 import at.hannibal2.skyhanni.api.enoughupdates.NeuItemOverlayCandidate
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.repo.RepoLogger
-import at.hannibal2.skyhanni.data.repo.filesystem.MemoryRepoFileSystem
+import at.hannibal2.skyhanni.data.repo.filesystem.RepoFileSystem
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import net.minecraft.core.component.DataComponentMap
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
@@ -27,7 +28,8 @@ class NeuItemOverlayTest {
 
     companion object {
         // Stands in for the registries the client receives from the server.
-        private val registryOps by lazy { RegistryOps.create(NbtOps.INSTANCE, VanillaRegistries.createLookup()) }
+        //~ if 26.2 'createWorldLookup' -> 'createLookup'
+        private val registryOps by lazy { RegistryOps.create(NbtOps.INSTANCE, VanillaRegistries.createWorldLookup()) }
     }
 
     @Test
@@ -225,9 +227,8 @@ class NeuItemOverlayTest {
         EnoughUpdatesManager.parseNeuItemOverlay(snbt, path)
 
     // Patch values are stored under their own component type, so the value always matches the requested type.
-    @Suppress("UNCHECKED_CAST")
     private fun <T : Any> DataComponentPatch?.component(type: DataComponentType<T>): T? =
-        this?.entrySet()?.firstOrNull { it.key == type }?.value?.orElse(null) as? T
+        this?.get(DataComponentMap.EMPTY, type)
 
     private fun overlay(internalName: String, version: Int) = NeuItemOverlayCandidate(
         internalName = internalName,
@@ -244,7 +245,7 @@ class NeuItemOverlayTest {
         }
     """.trimIndent()
 
-    private fun repoFileSystem(vararg entries: Pair<String, String>) = MemoryRepoFileSystem(
+    private fun repoFileSystem(vararg entries: Pair<String, String>) = RepoFileSystem(
         logger = mockk<RepoLogger>(relaxed = true),
     ).also { fileSystem ->
         entries.forEach { (path, value) ->
