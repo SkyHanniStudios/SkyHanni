@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
@@ -37,7 +36,7 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessRes
 @SkyHanniModule
 object CFDataLoader {
     private val config get() = CFApi.config
-    private val profileStorage get() = CFApi.profileStorage
+    private val storage get() = CFApi.profileStorage
 
     // <editor-fold desc="Patterns">
     /**
@@ -292,7 +291,7 @@ object CFDataLoader {
     fun updateInventoryItems(inventory: Map<Int, SafeItemStack>) {
         if (!CFApi.inChocolateFactory) return
 
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         val chocolateItem = InventoryUtils.getItemAtSlotIndex(CFApi.infoIndex) ?: return
         val prestigeItem = InventoryUtils.getItemAtSlotIndex(CFApi.prestigeIndex) ?: return
@@ -325,7 +324,7 @@ object CFDataLoader {
     }
 
     private fun processChocolateItem(item: SafeItemStack) {
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         SkyblockCurrency.CHOCOLATE.readAmountOrNull(item.cleanName)?.let {
             profileStorage.currentChocolate = it
@@ -341,7 +340,7 @@ object CFDataLoader {
     }
 
     private fun processPrestigeItem(list: MutableList<CFUpgrade>, item: SafeItemStack) {
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         prestigeLevelPattern.matchMatcher(item.hoverName.formattedTextCompatLeadingWhiteLessResets()) {
             CFApi.currentPrestige = group("prestige").romanToDecimal()
@@ -369,7 +368,7 @@ object CFDataLoader {
     }
 
     private fun processProductionItem(item: SafeItemStack) {
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         chocolateMultiplierPattern.firstMatcher(item.getLore()) {
             val currentMultiplier = group("amount").formatDouble()
@@ -398,7 +397,7 @@ object CFDataLoader {
     }
 
     private fun processBarnItem(item: SafeItemStack) {
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         barnAmountPattern.firstMatcher(item.getLore()) {
             profileStorage.currentRabbits = group("rabbits").formatInt()
@@ -408,7 +407,7 @@ object CFDataLoader {
     }
 
     private fun processTimeTowerItem(item: SafeItemStack) {
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         for (line in item.getLore()) {
             timeTowerAmountPattern.matchMatcher(line) {
@@ -438,29 +437,25 @@ object CFDataLoader {
         }
     }
 
-    private fun processHitmanItem(item: SafeItemStack) {
-        val profileStorage = profileStorage ?: return
-
-        val newStats = ProfileSpecificStorage.CFStorage.HitmanStatsStorage()
+    private fun processHitmanItem(item: SafeItemStack) = storage?.hitmanStats?.let {
         for (line in item.getLore()) {
             hitmanAvailableEggsPattern.matchMatcher(line) {
-                newStats.availableHitmanEggs = group("amount").formatInt()
+                it.availableHitmanEggs = group("amount").formatInt()
             }
             hitmanSingleSlotCooldownPattern.matchMatcher(line) {
                 val timeUntilSlot = TimeUtils.getDuration(group("duration"))
                 val nextSlot = (SimpleTimeMark.now() + timeUntilSlot)
-                newStats.singleSlotCooldownMark = nextSlot
+                it.singleSlotCooldownMark = nextSlot
             }
             hitmanAllSlotsCooldownPattern.matchMatcher(line) {
                 val timeUntilAllSlots = TimeUtils.getDuration(group("duration"))
                 val nextAllSlots = (SimpleTimeMark.now() + timeUntilAllSlots)
-                newStats.allSlotsCooldownMark = nextAllSlots
+                it.allSlotsCooldownMark = nextAllSlots
             }
             hitmanPurchasedSlotsPattern.matchMatcher(line) {
-                newStats.purchasedHitmanSlots = group("amount").formatInt()
+                it.purchasedHitmanSlots = group("amount").formatInt()
             }
         }
-        profileStorage.hitmanStats = newStats
     }
 
     private fun processInventory(list: MutableList<CFUpgrade>, inventory: Map<Int, SafeItemStack>) {
@@ -529,7 +524,7 @@ object CFDataLoader {
         } ?: return
 
         if (slotIndex == CFApi.timeTowerIndex) {
-            profileStorage?.timeTowerLevel = level
+            storage?.timeTowerLevel = level
         }
 
         if (isMaxed) {
@@ -568,7 +563,7 @@ object CFDataLoader {
     }
 
     private fun findBestUpgrades(list: List<CFUpgrade>) {
-        val profileStorage = profileStorage ?: return
+        val profileStorage = storage ?: return
 
         val ttFiltered = list.filter {
             config.chocolateUpgradeWarnings.upgradeWarningTimeTower.get() || it.slotIndex != CFApi.timeTowerIndex

@@ -148,6 +148,11 @@ CI. Do not manually edit `docs/CHANGELOG.md` or `docs/FEATURES.md`. These files 
   names that read like ordinary words, such as Hunting Box or Instance Chest Profit.
 - The builder removes double quotes from the main line of an entry, while extra info lines keep them. Write
   feature names in the main line without quotes, and put a quoted chat message into an extra info line.
+- When a pull request has several entries in the same category that belong to the same topic, combine them
+  into a single top-level entry. A topic is one feature or one area, and the top-level entry names it. Each
+  change goes into its own extra info line below that entry. That line is worded like a top-level entry and
+  starts with "Fixed", "Improved" or the verb its category uses. Entries on unrelated topics stay separate
+  top-level entries, even within the same category.
 
 Here is an explanation of which changes belong to each category:
 
@@ -382,8 +387,6 @@ debugging in IntelliJ. This is very useful for coding live on Hypixel without th
     - Click on the link in the console and verify with a Microsoft account.
     - The verification process will reappear every few days (after the session token expires).
 
-### [Live Plugin](https://plugins.jetbrains.com/plugin/7282-liveplugin)
-
 Allows project specific plugins to run. Eg: Regex Intention
 
 ### [Live Templates Sharing](https://plugins.jetbrains.com/plugin/25007-live-templates-sharing)
@@ -458,7 +461,8 @@ The mixin method itself should ideally contain only a single call to a Kotlin fu
 
 ### KSP (Kotlin Symbol Processing)
 
-SkyHanni uses KSP via the `annotation-processors` module to generate code at compile time.
+SkyHanni uses KSP to generate code at compile time. The processors live in `buildSrc`, under the
+`at.hannibal2.skyhanni.skyhannimodule` package.
 
 - `@SkyHanniModule`: Generates `LoadedModules.kt`, which registers all event handlers and repo patterns automatically.
 - Mixin registration: Scans for `@Mixin`-annotated classes and generates the mixin configuration. There is no manual mixin list to update.

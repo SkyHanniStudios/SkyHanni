@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.MinionDropsJson
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
-import at.hannibal2.skyhanni.events.MinionCloseEvent
 import at.hannibal2.skyhanni.events.MinionOpenEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -45,8 +44,8 @@ object InfernoMinionProfitTracker {
     private val eyedropsItem = "CAPSAICIN_EYEDROPS_NO_CHARGES".toInternalName()
 
     private val infernoMinionInventory = InventoryDetector { InfernoMinionFeatures.infernoMinionTitlePattern }
-    private var fuelDropMap = mapOf<NeuInternalName, Set<NeuInternalName>>()
-    private var minionDropMap = mapOf<String, Set<NeuInternalName>>()
+    private var fuelDropMap = emptyMap<NeuInternalName, Set<NeuInternalName>>()
+    private var minionDropMap = emptyMap<String, Set<NeuInternalName>>()
 
     private var isInfernoMinion = false
     private var lastFuelItem: NeuInternalName? = null
@@ -158,8 +157,8 @@ object InfernoMinionProfitTracker {
         tracker.addItem(event.internalName, event.amount, command = false)
     }
 
-    @HandleEvent(MinionCloseEvent::class)
-    fun onMinionClose() {
+    @HandleEvent
+    private fun onMinionClose() {
         if (!isInfernoMinion) return
         if (!config.enabled) return
         lastCollectionTime = SimpleTimeMark.now()
