@@ -103,7 +103,7 @@ object TestExportTools {
             return
         }
         val json = toJson(Item, stack)
-        ClipboardUtils.copyToClipboardAsyncWithResponse(json, info = "Compressed item info")
+        ClipboardUtils.copyToClipboardWithResponse(json, info = "Compressed item info")
     }
 
     inline fun <reified T> getTestData(category: Key<T>, name: String): T {

@@ -271,7 +271,7 @@ object TestCopyBestiaryValues {
 
         val gson = GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create()
         val text = gson.toJson(obj)
-        ClipboardUtils.copyToClipboardAsyncWithResponse(text, info = "Bestiary data")
+        ClipboardUtils.copyToClipboardWithResponse(text, info = "Bestiary data")
 
         SkyHanniDebugsAndTests.displayLine = "Bestiary for $titleName"
     }

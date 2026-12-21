@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.mojang.blaze3d.platform.ClipboardManager
 import java.nio.charset.StandardCharsets
-import kotlinx.coroutines.Deferred
 
 //? if >= 26.3 {
 import org.lwjgl.sdl.SDLClipboard
@@ -26,7 +25,7 @@ object ClipboardUtils {
         withIOContext = true,
     )
 
-    fun copyToClipboardAsyncWithResponse(text: String, step: Int = 0, info: String? = null) {
+    fun copyToClipboardWithResponse(text: String, step: Int = 0, info: String? = null) {
         val name = info ?: "Information"
 
         CoroutineSettings("copyToClipboard $name").launchCoroutine {

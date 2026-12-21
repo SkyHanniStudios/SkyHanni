@@ -17,7 +17,7 @@ object CopyActionBarCommand {
         var actionBar = ActionBarData.getActionBar()
         if (noFormattingCodes) actionBar = actionBar.removeColor()
 
-        ClipboardUtils.copyToClipboardAsyncWithResponse(actionBar, info = "Action bar name $status formatting codes")
+        ClipboardUtils.copyToClipboardWithResponse(actionBar, info = "Action bar name $status formatting codes")
     }
 
     @HandleEvent

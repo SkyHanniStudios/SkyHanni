@@ -18,7 +18,7 @@ object CopyBossbarCommand {
         if (bossbarName.isBlank()) {
             ChatUtils.chat("Boss bar appears to be blank.")
         } else {
-            ClipboardUtils.copyToClipboardAsyncWithResponse(bossbarName, info = "Boss bar name $status formatting codes")
+            ClipboardUtils.copyToClipboardWithResponse(bossbarName, info = "Boss bar name $status formatting codes")
         }
     }
 

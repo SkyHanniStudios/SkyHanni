@@ -365,7 +365,7 @@ object OrderedWaypoints {
             else WaypointFormats.export(orderedWaypointsList, format.lowercase(Locale.getDefault()))
 
             route?.let {
-                ClipboardUtils.copyToClipboardAsyncWithResponse(it, info = "Route")
+                ClipboardUtils.copyToClipboardWithResponse(it, info = "Route")
             } ?: run {
                 ChatUtils.userError(
                     "Invalid waypoint format specified.\n" +

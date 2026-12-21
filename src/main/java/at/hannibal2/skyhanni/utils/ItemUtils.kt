@@ -901,7 +901,7 @@ object ItemUtils {
         val priceFormat = "$priceColor${price.shortFormat()}"
         val componentText = " §8- §r$name $priceFormat".asComponent()
         componentText.onClick {
-            ClipboardUtils.copyToClipboardAsyncWithResponse(internalName.asString(), info = "InternalName")
+            ClipboardUtils.copyToClipboardWithResponse(internalName.asString(), info = "InternalName")
         }
         componentText.onHover(
             listOf(

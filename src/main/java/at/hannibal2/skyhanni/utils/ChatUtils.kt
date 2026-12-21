@@ -238,7 +238,7 @@ object ChatUtils {
             "$message §7(hover for info)",
             hover = "$text\n \n§eClick to copy to clipboard!",
             onClick = {
-                ClipboardUtils.copyToClipboardAsyncWithResponse(text.removeColor(), info = "Message")
+                ClipboardUtils.copyToClipboardWithResponse(text.removeColor(), info = "Message")
             },
         )
     }

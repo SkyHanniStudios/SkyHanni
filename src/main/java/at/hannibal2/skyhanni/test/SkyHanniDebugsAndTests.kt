@@ -326,7 +326,7 @@ object SkyHanniDebugsAndTests {
     private fun copyLocation(parameter: String? = null) {
         val location = LocationUtils.playerLocation().add(0.001, 0.001, 0.001).roundTo(1)
         val (clipboard, format) = formatLocation(location, parameter)
-        ClipboardUtils.copyToClipboardAsyncWithResponse(clipboard, info = "Current location ($format format)")
+        ClipboardUtils.copyToClipboardWithResponse(clipboard, info = "Current location ($format format)")
         ChatUtils.chat("Copied the current location to clipboard ($format format)!", replaceSameMessage = true)
     }
 
@@ -382,7 +382,7 @@ object SkyHanniDebugsAndTests {
     private fun copyInternalName(stack: SafeItemStack) {
         val internalName = stack.getInternalNameOrNull() ?: return
         val rawInternalName = internalName.asString()
-        ClipboardUtils.copyToClipboardAsyncWithResponse(rawInternalName, info = "§7$rawInternalName §e")
+        ClipboardUtils.copyToClipboardWithResponse(rawInternalName, info = "§7$rawInternalName §e")
         ChatUtils.chat("§eCopied internal name §7$rawInternalName §eto the clipboard!")
     }
 
@@ -519,7 +519,7 @@ object SkyHanniDebugsAndTests {
         val skinColor = stack.cleanName.uppercase(Locale.getDefault()).replace(" ", "_")
         val formatted = "\"${skinId}_${skinColor}\": {\"ticks\": 1, \"textures\": [$skull]},"
 
-        ClipboardUtils.copyToClipboardAsyncWithResponse(formatted, info = "Cosmetic data")
+        ClipboardUtils.copyToClipboardWithResponse(formatted, info = "Cosmetic data")
     }
 
     @HandleEvent
@@ -557,7 +557,7 @@ object SkyHanniDebugsAndTests {
             callback {
                 val name = "SkyHanni ${SkyHanniMod.VERSION} on Minecraft ${PlatformUtils.MC_VERSION}"
                 ChatUtils.chat("§eYou are using $name")
-                ClipboardUtils.copyToClipboardAsyncWithResponse(name, info = "SkyHanni version")
+                ClipboardUtils.copyToClipboardWithResponse(name, info = "SkyHanni version")
             }
         }
         event.registerBrigadier("shtestgardenvisitors") {
@@ -574,7 +574,7 @@ object SkyHanniDebugsAndTests {
                     ChatUtils.userError("No item in hand!")
                 } else {
                     val internalName = hand.getInternalName().asString()
-                    ClipboardUtils.copyToClipboardAsyncWithResponse(internalName, info = "§7$internalName §e")
+                    ClipboardUtils.copyToClipboardWithResponse(internalName, info = "§7$internalName §e")
                 }
             }
         }

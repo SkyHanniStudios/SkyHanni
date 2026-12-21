@@ -63,7 +63,7 @@ object AuctionHouseCopyUnderbidPrice {
 
         val price = internalName.getPrice().toLong()
         if (price <= 0) {
-            ClipboardUtils.copyToClipboardAsyncWithResponse("", info = "Underbid price")
+            ClipboardUtils.copyToClipboardWithResponse("", info = "Underbid price")
             return
         }
         copyPrice(price * item.count)
@@ -82,7 +82,7 @@ object AuctionHouseCopyUnderbidPrice {
 
     private fun copyPrice(price: Long) {
         val underbidPrice = price - 1
-        ClipboardUtils.copyToClipboardAsyncWithResponse("$underbidPrice", info = "${underbidPrice.addSeparators()} (Copy underbid Price)")
+        ClipboardUtils.copyToClipboardWithResponse("$underbidPrice", info = "${underbidPrice.addSeparators()} (Copy underbid Price)")
         ChatUtils.chat(
             "Copied ${underbidPrice.addSeparators()} to clipboard. (Copy Underbid Price)",
         )

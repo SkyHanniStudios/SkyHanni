@@ -381,7 +381,7 @@ object CopyNearbyEntitiesCommand {
 
         if (entityCounter != 0) {
             val string = resultList.joinToString("\n")
-            ClipboardUtils.copyToClipboardAsyncWithResponse(string, info = "$entityCounter entities")
+            ClipboardUtils.copyToClipboardWithResponse(string, info = "$entityCounter entities")
         } else {
             ChatUtils.chat("No entities found in a search radius of $searchRadius!")
         }

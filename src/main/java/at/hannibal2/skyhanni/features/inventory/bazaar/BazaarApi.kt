@@ -157,7 +157,7 @@ object BazaarApi {
         if (DungeonApi.inDungeon() || KuudraApi.inKuudra) return
         HypixelCommands.bazaar(displayName.removeColor())
         if (ClipboardUtils.shouldCopyAutomatically())
-            amount?.let { ClipboardUtils.copyToClipboardAsyncWithResponse(it.toString(), info = "Amount") }
+            amount?.let { ClipboardUtils.copyToClipboardWithResponse(it.toString(), info = "Amount") }
         currentSearchedItem = displayName.removeColor()
     }
 

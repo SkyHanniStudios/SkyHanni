@@ -144,7 +144,7 @@ object GraphEditorInput {
     private fun handleClear(): Boolean {
         if (!config.clearKey.isKeyClicked()) return false
         val json = GraphEditorIO.compileGraph().toJson()
-        ClipboardUtils.copyToClipboardAsyncWithResponse(json, info = "Graph cleared and")
+        ClipboardUtils.copyToClipboardWithResponse(json, info = "Graph cleared and")
         GraphEditor.clear()
         return true
     }

@@ -73,7 +73,7 @@ object CommunityFix {
         }
 
         if (data.isNotEmpty()) {
-            ClipboardUtils.copyToClipboardAsyncWithResponse(
+            ClipboardUtils.copyToClipboardWithResponse(
                 "```${data.joinToString("\n")}```",
                 info = "Found §c${data.size} §ewrong crop milestone steps in the menu! " +
                     "Please share it on the §bSkyHanni Discord §ein the channel §b#share-data§e." +
@@ -144,7 +144,7 @@ object CommunityFix {
         totalFixedValues += fixed
         ChatUtils.chat("Fixed: $fixed/$alreadyCorrect, total fixes: $totalFixedValues")
         val s = ConfigManager.gson.toJsonTree(cropMilestoneRepoData).toString()
-        ClipboardUtils.copyToClipboardAsyncWithResponse("\"crop_milestones\":$s,", info = "Crop Milestones")
+        ClipboardUtils.copyToClipboardWithResponse("\"crop_milestones\":$s,", info = "Crop Milestones")
     }
 
     private fun tryFix(crop: CropType, tier: Int, amount: Int): Boolean {

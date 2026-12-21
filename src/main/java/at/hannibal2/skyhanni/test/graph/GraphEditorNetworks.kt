@@ -68,7 +68,7 @@ object GraphEditorNetworks {
 
         val nodeCount = clusterNodes.size.addSeparators()
         val edgeCount = state.edges.count { it.node1 in cluster && it.node2 in cluster }.addSeparators()
-        ClipboardUtils.copyToClipboardAsyncWithResponse(json, info = "Network with $nodeCount nodes and $edgeCount edges")
+        ClipboardUtils.copyToClipboardWithResponse(json, info = "Network with $nodeCount nodes and $edgeCount edges")
     }
 
     fun findNetworks() {

@@ -393,7 +393,7 @@ object HarvestFeastManager {
             description = "Copies the current harvest feast data"
             category = CommandCategory.DEVELOPER_DEBUG
             simpleCallback {
-                ClipboardUtils.copyToClipboardAsyncWithResponse(
+                ClipboardUtils.copyToClipboardWithResponse(
                     currentFeastData?.getBody().toString(),
                     info = "Harvest feast debug data",
                 )

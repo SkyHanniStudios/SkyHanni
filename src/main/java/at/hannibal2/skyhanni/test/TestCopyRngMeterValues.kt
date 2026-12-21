@@ -44,7 +44,7 @@ object TestCopyRngMeterValues {
         }
         if (map.isEmpty()) return
 
-        ClipboardUtils.copyToClipboardAsyncWithResponse(ConfigManager.gson.toJson(map), info = "${map.size} items")
+        ClipboardUtils.copyToClipboardWithResponse(ConfigManager.gson.toJson(map), info = "${map.size} items")
     }
 
     @HandleEvent

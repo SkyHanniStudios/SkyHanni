@@ -49,7 +49,7 @@ object GraphParkour {
             "\"$x:$y:$z\"".replace(".0", "")
         }
 
-        ClipboardUtils.copyToClipboardAsyncWithResponse(resultList.joinToString(",\n"), info = "Graph as parkour")
+        ClipboardUtils.copyToClipboardWithResponse(resultList.joinToString(",\n"), info = "Graph as parkour")
     }
 
     private fun graphToList(graph: Graph): List<LorenzVec>? {

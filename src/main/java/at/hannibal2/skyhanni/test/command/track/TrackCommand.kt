@@ -116,7 +116,7 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
             val cancelFormat = if (isCancelled) "❌" else "✅"
             "Time: ${it.time.passedSince().inWholeMilliseconds} $cancelFormat ${it.event}"
         }
-        ClipboardUtils.copyToClipboardAsyncWithResponse(string, info = "§b${tracked.size} §a$commonNamePlural §e")
+        ClipboardUtils.copyToClipboardWithResponse(string, info = "§b${tracked.size} §a$commonNamePlural §e")
         tracked.clear()
         isRecording = false
     }

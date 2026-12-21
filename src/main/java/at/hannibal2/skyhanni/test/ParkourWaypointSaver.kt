@@ -98,7 +98,7 @@ object ParkourWaypointSaver {
             val z = z.toString().replace(",", ".")
             resultList.add("\"$x:$y:$z\"")
         }
-        ClipboardUtils.copyToClipboardAsyncWithResponse(resultList.joinToString((",\n")), info = "Locations")
+        ClipboardUtils.copyToClipboardWithResponse(resultList.joinToString((",\n")), info = "Locations")
     }
 
     @HandleEvent

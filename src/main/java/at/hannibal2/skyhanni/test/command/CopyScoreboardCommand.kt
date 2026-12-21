@@ -27,7 +27,7 @@ object CopyScoreboardCommand {
         }
 
         val string = resultList.joinToString("\n")
-        ClipboardUtils.copyToClipboardAsyncWithResponse(string, info = "Scoreboard")
+        ClipboardUtils.copyToClipboardWithResponse(string, info = "Scoreboard")
     }
 
     @HandleEvent

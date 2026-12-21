@@ -65,7 +65,7 @@ object DebugCommand {
         }
 
         list.add("```")
-        ClipboardUtils.copyToClipboardAsyncWithResponse(list.joinToString("\n"), info = "SkyHanni debug data")
+        ClipboardUtils.copyToClipboardWithResponse(list.joinToString("\n"), info = "SkyHanni debug data")
     }
 
     private fun profileType(event: DebugDataCollectEvent) {

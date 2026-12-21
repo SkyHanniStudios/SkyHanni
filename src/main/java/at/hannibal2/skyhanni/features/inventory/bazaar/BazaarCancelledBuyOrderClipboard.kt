@@ -87,7 +87,7 @@ object BazaarCancelledBuyOrderClipboard {
                 BazaarApi.searchForBazaarItem(lastClicked, latestAmount)
             },
         )
-        ClipboardUtils.copyToClipboardAsyncWithResponse(latestAmount.toString(), info = "Amount")
+        ClipboardUtils.copyToClipboardWithResponse(latestAmount.toString(), info = "Amount")
         this.latestAmount = null
     }
 

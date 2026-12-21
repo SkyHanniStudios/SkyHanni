@@ -53,7 +53,7 @@ object CopyChat {
             else -> chatLine.content.string.removeColor() to "message"
         }
 
-        ClipboardUtils.copyToClipboardAsyncWithResponse(clipboard, info = infoMessage)
+        ClipboardUtils.copyToClipboardWithResponse(clipboard, info = infoMessage)
     }
 
     private fun getChatLine(mouseX: Int, mouseY: Int): GuiMessage? {

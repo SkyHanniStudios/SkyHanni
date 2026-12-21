@@ -68,7 +68,7 @@ object PlatformUtils {
                 loadedMods.forEach { (_, name, version, origin) ->
                     loadedModsMd.append(name, "$origin ($version)")
                 }
-                ClipboardUtils.copyToClipboardAsyncWithResponse(loadedModsMd.toString(), info = "${loadedMods.size} mods")
+                ClipboardUtils.copyToClipboardWithResponse(loadedModsMd.toString(), info = "${loadedMods.size} mods")
             }
         }
     }

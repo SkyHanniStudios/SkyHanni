@@ -62,7 +62,7 @@ object TabListData {
 
         val outputString = "Header:\n\n$tabHeader\n\nBody:\n\n$joinedResults\n\nFooter:\n\n$tabFooter\n\nWidgets:$widgets"
         val copyFormat = if (asComponents) "components" else "formatted text"
-        ClipboardUtils.copyToClipboardAsyncWithResponse(outputString, info = "Tab list data ($copyFormat)")
+        ClipboardUtils.copyToClipboardWithResponse(outputString, info = "Tab list data ($copyFormat)")
     }
 
     private fun readTabList(): List<Component>? {

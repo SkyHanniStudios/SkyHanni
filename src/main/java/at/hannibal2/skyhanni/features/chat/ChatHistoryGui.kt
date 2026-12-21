@@ -79,11 +79,11 @@ class ChatHistoryGui(private val history: List<ChatManager.MessageFilteringResul
                 if (isHovered && KeyboardManager.isShiftKeyDown() && msg.hoverExtraInfo.isNotEmpty()) queuedTooltip = msg.hoverExtraInfo
                 if (isHovered && (isMouseButtonDown && !wasMouseButtonDown)) {
                     if (KeyboardManager.isShiftKeyDown()) {
-                        ClipboardUtils.copyToClipboardAsyncWithResponse(msg.message.convertToJsonString(), info = "Structured chat line")
+                        ClipboardUtils.copyToClipboardWithResponse(msg.message.convertToJsonString(), info = "Structured chat line")
                         ChatUtils.chat("Copied structured chat line to clipboard", false)
                     } else {
                         val message = msg.message.formattedTextCompat().stripHypixelMessage()
-                        ClipboardUtils.copyToClipboardAsyncWithResponse(message, info = "Chat line")
+                        ClipboardUtils.copyToClipboardWithResponse(message, info = "Chat line")
                     }
                 }
                 offsetMouseY -= size * 10

@@ -340,7 +340,7 @@ object CropMilestonesApi {
         clickableChat(
             messages.joinToString("\n"),
             {
-                ClipboardUtils.copyToClipboardAsyncWithResponse(levelUpLine.removeColor(), info = "Message")
+                ClipboardUtils.copyToClipboardWithResponse(levelUpLine.removeColor(), info = "Message")
             },
             "Click to copy!",
             prefix = false,

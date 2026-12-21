@@ -54,7 +54,7 @@ object GoogleTranslator {
                 "Found translation: §f$translatedMessage",
                 onClick = {
                     CoroutineSettings("translator toNativeLanguage clickableChat", 10.seconds).launchCoroutine {
-                        ClipboardUtils.copyToClipboardAsyncWithResponse(translatedMessage, info = "Translated message")
+                        ClipboardUtils.copyToClipboardWithResponse(translatedMessage, info = "Translated message")
                     }
                 },
                 "§eClick to copy!\n§eOriginal message: §f$message §7(Language: $detectedLanguage)",

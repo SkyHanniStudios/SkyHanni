@@ -46,7 +46,7 @@ object CopyItemCommand {
         }
 
         val string = resultList.joinToString("\n")
-        ClipboardUtils.copyToClipboardAsyncWithResponse(string, info = "Item info")
+        ClipboardUtils.copyToClipboardWithResponse(string, info = "Item info")
     }
 
     @HandleEvent

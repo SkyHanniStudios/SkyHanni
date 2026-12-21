@@ -162,7 +162,7 @@ object GetFromSackApi {
     private fun bazaarMessage(item: String, amount: Int, isRemaining: Boolean = false) = ChatUtils.clickableChat(
         "§lCLICK §r§eto get the ${if (isRemaining) "remaining " else ""}§ax$amount §9$item §efrom bazaar",
         onClick = {
-            if (ClipboardUtils.shouldCopyAutomatically()) ClipboardUtils.copyToClipboardAsyncWithResponse(
+            if (ClipboardUtils.shouldCopyAutomatically()) ClipboardUtils.copyToClipboardWithResponse(
                 amount.toString(),
                 info = "amount",
             )

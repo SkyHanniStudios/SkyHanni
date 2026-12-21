@@ -180,7 +180,7 @@ class CustomTodoEditor(
 
     @Bind
     fun copyTemplate() {
-        ClipboardUtils.copyToClipboardAsyncWithResponse(into().toTemplate(), info = "Template")
+        ClipboardUtils.copyToClipboardWithResponse(into().toTemplate(), info = "Template")
     }
 
     @Bind

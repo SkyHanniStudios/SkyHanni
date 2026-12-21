@@ -130,7 +130,7 @@ open class TextInput {
 
         private fun handleTextInput(codepoint: Int?) {
             if (KeyboardManager.isCopyingKeysDown()) {
-                ClipboardUtils.copyToClipboardAsyncWithResponse(textBox, info = "Text")
+                ClipboardUtils.copyToClipboardWithResponse(textBox, info = "Text")
                 return
             }
             if (KeyboardManager.isPastingKeysDown()) {
