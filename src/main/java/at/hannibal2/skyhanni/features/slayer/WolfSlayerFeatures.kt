@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MobEvent
@@ -208,10 +208,12 @@ object WolfSlayerFeatures {
                 rangerSpits += SimpleTimeMark.now()
                 if (rangerSpits.size >= 3) wolf(WolfType.RANGER)?.let(::markActed)
             }
+
             "entity.enderman.teleport" -> wolf(WolfType.EXPLOSIVE)?.let {
                 explosiveTeleported = true
                 markActed(it)
             }
+
             "entity.generic.explode" -> wolf(WolfType.EXPLOSIVE)?.takeIf {
                 !explosiveTeleported && it.baseEntity.getLorenzVec().distance(location) < 4
             }?.let(::ruleOut)
