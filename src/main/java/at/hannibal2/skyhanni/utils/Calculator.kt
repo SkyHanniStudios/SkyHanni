@@ -12,8 +12,11 @@ import com.notkamui.keval.keval
 object Calculator {
 
     fun calculateOrNull(input: String): Double? {
+        val normalizedInput = input
+            .lowercase()
+            .replace('x', '*')
         return runCatching {
-            input.keval {
+            normalizedInput.keval {
                 // taken so kindly from skyocean
                 includeDefault()
 
@@ -46,16 +49,16 @@ object Calculator {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shcalc") {
             category = CommandCategory.USERS_ACTIVE
             description = "Calculates a math expression"
 
             argCallback("expr", BrigadierArguments.greedyString()) { expr ->
-                ChatUtils.chat(calculateOrNull(expr)?.let { result ->
+                val calculation = calculateOrNull(expr)?.let { result ->
                     "$expr = §a${result.addSeparators()}"
-                } ?: "§cFailed to calculate $expr")
-
+                } ?: "§cFailed to calculate $expr"
+                ChatUtils.chat(calculation)
             }
         }
     }

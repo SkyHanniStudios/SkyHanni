@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -22,7 +21,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
 object DebugEntitySkinCommand {
 
     private var skinToFind: String? = null
-    private var foundEntities = setOf<ArmorStand>()
+    private var foundEntities = emptySet<ArmorStand>()
 
     @HandleEvent
     fun onCommandRegistration(event: CommandRegistrationEvent) {
@@ -48,7 +47,7 @@ object DebugEntitySkinCommand {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         skinToFind?.let { updateSkinEntities(it) }
     }
