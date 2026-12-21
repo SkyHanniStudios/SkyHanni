@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -69,7 +68,7 @@ object SlayerSpiderFeatures {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     private fun onWorldChange() {
         allTier.clear()
         lastClicked = null
