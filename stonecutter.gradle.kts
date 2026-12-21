@@ -164,7 +164,6 @@ stonecutter parameters {
             }
 
             replace(": ItemQuads", ": List<BakedQuad>")
-            replace("RenderTypes.wolfArmorCracks(", "RenderTypes.armorTranslucent(")
         }
 
         string(current.parsed < "26.2") {

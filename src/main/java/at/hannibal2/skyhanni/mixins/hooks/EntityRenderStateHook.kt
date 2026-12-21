@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Entity
 object EntityRenderStateHook {
 
     @JvmStatic
-    fun extract(entity: Entity, state: EntityRenderState) {
+    fun onExtractRenderState(entity: Entity, state: EntityRenderState) {
         state.`skyhanni$setEntity`(entity)
-        EntityTransparencyHook.extract(entity, state)
+        EntityTransparencyHook.extractAlpha(entity, state)
         if (SkyBlockUtils.inSkyBlock) state.scoreText = state.scoreText?.let { EntityData.getHealthDisplay(entity, it) }
     }
 }
