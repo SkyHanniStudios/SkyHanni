@@ -393,8 +393,12 @@ object SkyHanniDebugsAndTests {
         if (event.key != debugConfig.copySubLocation || MinecraftCompat.screen != null) return
 
         CoroutineSettings("copy sub-location to clipboard").launchCoroutine {
-            OSUtils.copyToClipboardAsync(area)
-            ChatUtils.chat("§eCopied sub-location §7$area §eto the clipboard!")
+            val copied = OSUtils.copyToClipboardAsync(area) ?: false
+            if (copied) {
+                ChatUtils.chat("§eCopied sub-location §7$area §eto the clipboard!")
+            } else {
+                ChatUtils.chat("§cFailed to copy sub-location to the clipboard.")
+            }
         }
     }
 
