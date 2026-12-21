@@ -1,0 +1,32 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "BLOOD_MOON_FISH_ORB",
+    "displayName": "§dBlood Moon Fishing Deployable Skin",
+    "lore": [
+      "§8Combinable in Anvil",
+      "",
+      "§7Item skins give your gear a fresh",
+      "§7new look! Apply them just like an",
+      "§7enchant book using the anvil.",
+      "",
+      "§7This skin can be applied to §9Umberella§7.",
+      "",
+      "§aThis skin is animated, and adapts to",
+      "§athe day-night cycle!",
+      "",
+      "§d§lMYTHIC COSMETIC"
+    ],
+    "cleanLore": "Combinable in Anvil Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil. This skin can be applied to Umberella. This skin is animated, and adapts to the day-night cycle! MYTHIC COSMETIC",
+    "count": 1,
+    "extraAttributes": {
+      "id": "BLOOD_MOON_FISH_ORB",
+      "uuid": "3cf26dde-6c41-471d-9bb8-2742ff395fec",
+      "timestamp": "1793618100936L"
+    },
+    "clickHints": [],
+    "filler": false
+  }
+}

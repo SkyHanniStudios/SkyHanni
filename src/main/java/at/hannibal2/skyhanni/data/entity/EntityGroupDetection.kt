@@ -63,6 +63,8 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
         } ?: true
     }
 
+    val currentGroups: Collection<EntityGroup> get() = groups.values
+
     fun groupOf(entity: Entity): EntityGroup? = memberToGroup[entity.id]
 
     fun enableWhile(condition: () -> Boolean) {
@@ -166,21 +168,26 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
         return true
     }
 
+    private fun ArmorStand.groupParts(): List<ArmorStand> =
+        generateSequence(this) { last -> MobUtils.getArmorStand(last, 1)?.takeIf { it.isPartOf(this) } }.toList()
+
+    private fun List<ArmorStand>.nameStand(): ArmorStand? = MobUtils.getArmorStand(last(), 1)?.takeIf { it.kindByName() != null }
+
     private fun spawnStandGroup(lead: ArmorStand): Boolean {
         val slot = lead.texturedSlot() ?: return false
-        val parts = generateSequence(lead) { last ->
-            MobUtils.getArmorStand(last, 1)?.takeIf { it.isPartOf(lead) }
-        }.toList()
-        val nameStand = MobUtils.getArmorStand(parts.last(), 1)
-        val nameKind = nameStand?.kindByName()
-        val kind = nameKind ?: lead.kindByItem(slot) ?: return false
-        spawn(EntityGroup(kind, parts, slot, if (nameKind != null) nameStand else null))
+        val parts = lead.groupParts()
+        val nameStand = parts.nameStand()
+        val kind = nameStand?.kindByName() ?: lead.kindByItem(slot) ?: return false
+        spawn(EntityGroup(kind, parts, slot, nameStand))
         return true
     }
 
     private fun regroup(group: EntityGroup) {
-        forget(group)
-        (group.lead as? ArmorStand)?.let(::spawnStandGroup)
+        val parts = (group.lead as? ArmorStand)?.groupParts() ?: return
+        group.entities.forEach { memberToGroup -= it.id }
+        group.update(parts, parts.nameStand())
+        memberToGroup += group.entities.associate { it.id to group }
+        EntityGroupEvent.Update(group).post()
     }
 
     private fun trySpawnNpc(npc: RemotePlayer): Boolean {

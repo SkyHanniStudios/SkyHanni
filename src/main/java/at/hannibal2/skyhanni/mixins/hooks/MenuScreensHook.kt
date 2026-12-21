@@ -7,6 +7,8 @@ import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeEditScree
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeScreen
 import at.hannibal2.skyhanni.features.mining.BlockStrengthGuide
 import at.hannibal2.skyhanni.features.mining.BlockStrengthGuideScreen
+import at.hannibal2.skyhanni.test.recorder.RecorderContainerScreen
+import at.hannibal2.skyhanni.test.recorder.RecorderSessions
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
@@ -32,6 +34,10 @@ object MenuScreensHook {
         val inventory = player.inventory
         val inventoryName = name.unformattedTextCompat()
 
+        if (openRecorder(name, type, client, id, inventory)) {
+            return true
+        }
+
         if (openCustomWardrobe(inventoryName, name, type, client, id, inventory)) {
             return true
         }
@@ -41,6 +47,23 @@ object MenuScreensHook {
         }
 
         return openSpiritLeap(inventoryName, name, type, client, id, inventory)
+    }
+
+    private fun <T : AbstractContainerMenu> openRecorder(
+        name: Component,
+        type: MenuType<T>,
+        client: Minecraft,
+        id: Int,
+        inventory: Inventory,
+    ): Boolean {
+        if (!RecorderSessions.isEnabled) return false
+
+        val menu = type.create(id, inventory) as? ChestMenu ?: return false
+
+        client.player?.containerMenu = menu
+        MinecraftCompat.screen = RecorderContainerScreen(menu, inventory, name)
+
+        return true
     }
 
     private fun <T : AbstractContainerMenu> openSpiritLeap(

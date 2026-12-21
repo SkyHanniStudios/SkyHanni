@@ -23,7 +23,7 @@ class DevToolConfig {
     val canSeeFace: TestCanSeeFaceConfig = TestCanSeeFaceConfig()
 
     @Expose
-    @ConfigOption(name = "Record Animations", desc = "")
+    @ConfigOption(name = "Recorder", desc = "")
     @Accordion
-    val recordAnimations: RecordAnimationsConfig = RecordAnimationsConfig()
+    val recorder: RecorderConfig = RecorderConfig()
 }

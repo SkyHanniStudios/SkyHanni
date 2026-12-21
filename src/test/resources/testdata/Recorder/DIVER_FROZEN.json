@@ -1,0 +1,39 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "DIVER_FROZEN",
+    "displayName": "§5Frozen Diver Skin",
+    "lore": [
+      "§8Combinable in Anvil",
+      "",
+      "§7Item skins give your gear a fresh",
+      "§7new look! Apply them just like an",
+      "§7enchant book using the anvil.",
+      "",
+      "§7This skin can be applied to §5Diver's",
+      "§5Mask§7 and §6Abyssal Helmet§7.",
+      "",
+      "§5§lEPIC COSMETIC",
+      "",
+      "§7Cost",
+      "§a650 Gems",
+      "",
+      "§eClick to trade!",
+      "§eRight-click to preview!"
+    ],
+    "cleanLore": "Combinable in Anvil Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil. This skin can be applied to Diver's Mask and Abyssal Helmet. EPIC COSMETIC Cost 650 Gems Click to trade! Right-click to preview!",
+    "count": 1,
+    "extraAttributes": {
+      "id": "DIVER_FROZEN",
+      "uuid": "64e5c7e1-4c18-4669-9660-eb8285af2583",
+      "timestamp": "1797728805539L"
+    },
+    "clickHints": [
+      "Click to trade!",
+      "Right-click to preview!"
+    ],
+    "filler": false
+  }
+}

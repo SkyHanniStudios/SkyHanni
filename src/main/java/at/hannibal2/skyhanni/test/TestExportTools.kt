@@ -2,9 +2,11 @@ package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.data.menu.RecordedItem
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.CopyItemCommand.copyItemToClipboard
+import at.hannibal2.skyhanni.test.recorder.MenuStream
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
@@ -78,6 +80,8 @@ object TestExportTools {
     class Key<T> internal constructor(val name: String)
 
     val Item = Key<SafeItemStack>("Item")
+    val Recorder = Key<RecordedItem>("Recorder")
+    val MenuStreams = Key<MenuStream>("MenuStream")
 
     @KSerializable
     data class TestValue(
@@ -85,7 +89,7 @@ object TestExportTools {
         val data: JsonElement,
     )
 
-    private fun <T> toJson(key: Key<T>, value: T): String {
+    fun <T> toJson(key: Key<T>, value: T): String {
         return gson.toJson(TestValue(key.name, gson.toJsonTree(value)))
     }
 

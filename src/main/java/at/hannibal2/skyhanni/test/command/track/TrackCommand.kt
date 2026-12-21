@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import java.util.concurrent.ConcurrentLinkedDeque
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -57,12 +58,21 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
 
     private val ignoredTypes: MutableList<K> = mutableListOf()
     private val tracked = ConcurrentLinkedDeque<Tracked<T>>()
+    private val listeners = CopyOnWriteArrayList<(T) -> Unit>()
     private val commandName = "shtrack$commonNamePlural"
 
     private val recencyWindow get() = config.recencyWindow
     private val maxListLength get() = config.maxListLength
 
     protected val isActive get() = !cutOffTime.isInPast()
+
+    fun addListener(listener: (T) -> Unit) {
+        listeners += listener
+    }
+
+    fun removeListener(listener: (T) -> Unit) {
+        listeners -= listener
+    }
 
     protected fun handleIgnorable(ignorable: K) = if (ignorable in ignoredTypes) {
         ignoredTypes.remove(ignorable)
@@ -126,11 +136,10 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
     // extending objects that are SkyHanniModules
     // <editor-fold desc="Event Handlers">
     open fun onTrackableEvent(event: T) {
-        if (cutOffTime.isInPast()) return
-        if (event.getTypeIdentifier() in ignoredTypes) return
-        if (event.shouldAcceptTrackableEvent()) {
-            tracked.addFirst(Tracked(event))
-        }
+        if (!isActive && listeners.isEmpty()) return
+        if (event.getTypeIdentifier() in ignoredTypes || !event.shouldAcceptTrackableEvent()) return
+        listeners.forEach { it(event) }
+        if (isActive) tracked.addFirst(Tracked(event))
     }
 
     open fun onDisconnect(event: ClientDisconnectEvent) {

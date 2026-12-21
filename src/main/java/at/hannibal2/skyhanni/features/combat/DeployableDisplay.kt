@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.combat
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.entity.EntityGroup
 import at.hannibal2.skyhanni.data.entity.EntityGroupDetection
 import at.hannibal2.skyhanni.data.entity.EntityGroupKind
 import at.hannibal2.skyhanni.events.entity.EntityGroupEvent
@@ -33,9 +34,14 @@ object DeployableDisplay {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityGroupSpawn(event: EntityGroupEvent.Spawn) {
-        val nameStand = event.group.takeIf { it.kind == EntityGroupKind.DEPLOYABLE }?.getNameStand() ?: return
-        Deployable.entries.firstOrNull { it.entity?.id == nameStand.id }?.entity = event.group.lead
+    private fun onEntityGroupSpawn(event: EntityGroupEvent.Spawn) = useTexturedStand(event.group)
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityGroupUpdate(event: EntityGroupEvent.Update) = useTexturedStand(event.group)
+
+    private fun useTexturedStand(group: EntityGroup) {
+        val nameStand = group.takeIf { it.kind == EntityGroupKind.DEPLOYABLE }?.getNameStand() ?: return
+        Deployable.entries.firstOrNull { it.entity?.id == nameStand.id }?.entity = group.lead
     }
 
     // todo should this be a set?

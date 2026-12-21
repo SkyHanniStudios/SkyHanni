@@ -29,7 +29,6 @@ open class AnimatedRotationLocalStorage(
         vec.applyAxisValue(axis, staticRotation)
     }
 
-    // Drag interaction state. Stored here so it persists across renderable rebuilds.
     var isDragging = false
     var dragStartX = 0
     var dragStartY = 0

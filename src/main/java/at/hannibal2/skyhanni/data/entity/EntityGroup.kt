@@ -18,6 +18,7 @@ class EntityGroup(
     val slot: EquipmentSlot,
     private var nameStand: ArmorStand?,
 ) {
+    fun getParts(): List<LivingEntity> = parts
     fun getNameStand(): ArmorStand? = nameStand
 
     val lead get() = parts.first()
@@ -27,6 +28,11 @@ class EntityGroup(
             addAll(parts)
             addNotNull(nameStand)
         }
+
+    internal fun update(parts: List<LivingEntity>, nameStand: ArmorStand?) {
+        this.parts = parts
+        this.nameStand = nameStand
+    }
 
     internal fun refresh(entity: LivingEntity) {
         parts = parts.map { if (it.id == entity.id) entity else it }
