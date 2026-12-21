@@ -56,7 +56,7 @@ object OtherInventoryData {
         }
     }
 
-    private val slotCountMap = mapOf(
+    val slotCountMap = mapOf(
         MenuType.ANVIL to 3,
         MenuType.BEACON to 1,
         MenuType.BLAST_FURNACE to 3,
