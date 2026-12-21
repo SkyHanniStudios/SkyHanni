@@ -4,7 +4,9 @@ import at.hannibal2.skyhanni.data.ChatManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.StringUtils.stripHypixelMessage
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
@@ -49,7 +51,7 @@ class ChatHistoryGui(private val history: List<ChatManager.MessageFilteringResul
             DrawContextUtils.translate(l + 0.0, t + 0.0)
             DrawContextUtils.translate(5.0, 5.0 - scroll)
             val offsetMouseX = mouseX - l
-            val isMouseButtonDown = offsetMouseX in 0..w && mouseY in t..(t + h) && MouseCompat.isButtonDown(0)
+            val isMouseButtonDown = offsetMouseX in 0..w && mouseY in t..(t + h) && InputKeys.MOUSE_BUTTON_LEFT.isKeyHeld()
             var offsetMouseY = mouseY - (t - scroll).toInt() - 5
 
             for (msg in history) {

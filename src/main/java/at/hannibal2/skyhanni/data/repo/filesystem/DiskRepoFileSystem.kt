@@ -25,14 +25,6 @@ class DiskRepoFileSystem(
         file.exists() && file.extension == "json"
     }?.mapNotNull { it.name }?.toList().orEmpty()
 
-    override fun validatePath(relativePath: String) {
-        val outPath = root.toPath().resolve(relativePath).normalize()
-        if (!outPath.startsWith(root.toPath())) throw RuntimeException(
-            "SkyHanni detected an invalid tar.gz file. This is a potential security risk, " +
-                "please report this on the SkyHanni discord.",
-        )
-    }
-
     /**
      * Returns OS-level diagnostics for [path]: absolute path, existence, file vs directory,
      * size, read permission, and parent directory state. Used to surface actionable context
