@@ -79,5 +79,3 @@ class PartyCommandsConfig {
         desc = "Show a reminder when an unauthorized player tries to run a command.")
     var showIgnoredReminder: Boolean = true
 }
-
-
