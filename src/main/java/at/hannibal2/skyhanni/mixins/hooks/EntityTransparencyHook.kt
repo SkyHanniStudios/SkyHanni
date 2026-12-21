@@ -57,6 +57,7 @@ object EntityTransparencyHook {
     private fun modelRenderType(renderType: RenderType): RenderType {
         if (!isTranslucent() || renderType.hasBlending() || renderType.isOutline) return renderType
         val texture = renderType.state.textures[MAIN_SAMPLER]?.location() ?: return renderType
+        //~ if 26.2 'wolfArmorCracks' -> 'armorTranslucent'
         if (renderType.state.layeringTransform == LayeringTransform.VIEW_OFFSET_Z_LAYERING) return RenderTypes.wolfArmorCracks(texture)
         //~ if 26.2 'entityTranslucentCull' -> 'entityTranslucentCullItemTarget'
         return RenderTypes.entityTranslucentCull(texture)
