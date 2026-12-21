@@ -207,7 +207,7 @@ object ExperimentsAddonsHelper {
 
     private fun ReplaceItemEvent.replaceChronomatronItem() {
         val nextClickColor = hypixelChronomatronData.getOrNull(userChronomatronProgress.size) ?: return
-        originalItem.getLorenzColorOrNull()?.takeIf { it == nextClickColor } ?: return
+        if (originalItem.getLorenzColorOrNull() != nextClickColor) return
         val newItem = originalItem.copy()
         newItem.addEnchantGlint()
         replace(newItem)

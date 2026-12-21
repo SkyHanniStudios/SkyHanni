@@ -31,7 +31,6 @@ import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -156,7 +155,7 @@ object CurrentPetDisplay {
                 anchorHeight = height,
             )
         } else {
-            val expShareContainer = when (organization.groupOrientation.get()) {
+            val expShareContainer = when (val _: EXPShareGO = organization.groupOrientation.get()) {
                 EXPShareGO.VERTICAL -> Renderable.vertical(
                     expShareRenderables,
                     spacing = expShareConfig.icon.iconSpacing.get().roundToInt(),
