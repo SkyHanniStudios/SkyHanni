@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import java.util.concurrent.ConcurrentLinkedDeque
 import java.util.concurrent.CopyOnWriteArrayList
@@ -30,15 +31,12 @@ import kotlin.time.Duration.Companion.seconds
 abstract class RecordCommand<T : SkyHanniEvent, K>(
     private val onlyOnSkyblock: Boolean = true,
     protected val commonName: String,
-    protected val commonNamePlural: String = commonName + "s",
+    protected val commonNamePlural: String = StringUtils.pluralize(2, commonName)
 ) {
-
     private data class RecordedEvent<T>(
         val event: T,
-        private val manualTime: SimpleTimeMark? = null,
-    ) {
-        val time: SimpleTimeMark = manualTime ?: SimpleTimeMark.now()
-    }
+        val time: SimpleTimeMark = SimpleTimeMark.now(),
+    )
 
     protected abstract val config: RecordCommandConfig
     protected abstract val registerIgnoreBlock: LiteralCommandBuilder.() -> Unit
