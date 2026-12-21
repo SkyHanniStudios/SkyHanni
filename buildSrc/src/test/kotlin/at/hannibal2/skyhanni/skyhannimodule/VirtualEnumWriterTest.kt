@@ -88,6 +88,63 @@ class VirtualEnumWriterTest {
     }
 
     @Test
+    fun `folds of other members are kept`() {
+        val fold = "// <editor-fold desc=\"Weights\">\n    fun heavy() = weight > 2\n    // </editor-fold>"
+        val source = file(
+            "package at.example",
+            "",
+            annotationImport,
+            "",
+            "@VirtualEnum",
+            "enum class Fish(val weight: Int) {",
+            "    GOLDEN_FISH(5),",
+            "    BLOBFISH(1),",
+            "    ;",
+            "",
+            "    $fold",
+            "}",
+        )
+        val expected = generated(listOf("GOLDEN_FISH(5)", "BLOBFISH(1)"), listOf("GoldenFish", "Blobfish"), listOf(fold))
+
+        assertEquals(expected, generate(source))
+        assertNull(generate(expected))
+    }
+
+    @Test
+    fun `nested annotated enum is written too`() {
+        val source = plain.replace("    ;\n}", "    ;\n\n    @VirtualEnum\n    enum class Size {\n        SMALL,\n        ;\n    }\n}")
+        val size = file(
+            "@VirtualEnum",
+            "    enum class Size {",
+            "        SMALL,",
+            "        ;",
+            "",
+            "        $markerStart",
+            "        sealed class Type : VirtualEnumEntry<Size>() {",
+            "            companion object : VirtualEnumCompanion<Size, Type>()",
+            "        }",
+            "        data object Small : Type()",
+            "        $markerEnd",
+            "    }",
+        )
+        val expected = written.replace("    ;\n", "    ;\n\n    $size\n")
+
+        assertEquals(expected, generate(source))
+        assertNull(generate(expected))
+    }
+
+    @Test
+    fun `version conditional entries are reported and nothing is written`() {
+        val problems = mutableListOf<String>()
+
+        assertNull(generate(plain.replace("    BLOBFISH,", "    //? if >= 26.3\n    BLOBFISH,"), problems))
+        assertEquals(
+            listOf("@VirtualEnum on at.example.Fish has version-conditional entries, but its generated members are shared by all versions"),
+            problems,
+        )
+    }
+
+    @Test
     fun `objects follow changed entries`() {
         val source = generated(listOf("BLOBFISH", "SQUID"), listOf("GoldenFish", "Blobfish"))
 
