@@ -350,10 +350,12 @@ object ItemUtils {
         this.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
     }
 
-    fun SafeItemStack.getSkullTexture(): String? {
-        if (!this.`is`(Items.PLAYER_HEAD)) return null
-        return this.get(DataComponents.PROFILE)?.partialProfile()?.properties?.get("textures")?.firstOrNull()?.value
-    }
+    private fun SafeItemStack.getSkullTextures() = takeIf { it.`is`(Items.PLAYER_HEAD) }
+        ?.get(DataComponents.PROFILE)?.partialProfile()?.properties?.get("textures")?.firstOrNull()
+
+    fun SafeItemStack.getSkullTexture(): String? = getSkullTextures()?.value
+
+    fun SafeItemStack.getSkullSignature(): String? = getSkullTextures()?.signature
 
     fun SafeItemStack.getSkullOwner(): String? {
         if (!this.`is`(Items.PLAYER_HEAD)) return null
