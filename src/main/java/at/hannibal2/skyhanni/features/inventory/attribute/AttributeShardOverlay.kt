@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.AttributeShard
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
+import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.getOpenBuyOrderAmount
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemPriceSource
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
@@ -106,10 +107,10 @@ object AttributeShardOverlay {
 
         val lines = mutableListOf<AttributeShardDisplayLine>()
 
-        for ((shard, shardData) in data.shards) {
+        for ([shard, shardData] in data.shards) {
             if (data.visibleShards != null && shard.internalName !in data.visibleShards) continue
             val amountSyphoned = shardData.amountSyphoned
-            val (tier, toNextTier, toMax) = AttributeShardsData.findTierAndAmountUntilNext(shard.storageKey, amountSyphoned)
+            val [tier, toNextTier, toMax] = AttributeShardsData.findTierAndAmountUntilNext(shard.storageKey, amountSyphoned)
             if (tier == 10) {
                 maxedShards++
             }
@@ -366,19 +367,6 @@ object AttributeShardOverlay {
         return AttributeShardDisplayLine(
             shardItemName.removeColor(), currentTier, priceUntilNextTier, priceUntilMaxed, searchable,
         )
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onInventoryUpdated() {
-        if (!AttributeShardsData.attributeMenuInventory.isInside()) return
-        if (!config.onlyCurrentInventory) return
-
-        DelayedRun.runNextTick {
-            val newItemIds = shardIdsInOpenInventory()
-            if (lastItemIdsInInventory != newItemIds) {
-                reconstructDisplay()
-            }
-        }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
