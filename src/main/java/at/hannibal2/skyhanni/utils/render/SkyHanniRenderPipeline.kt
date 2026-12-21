@@ -2,9 +2,6 @@ package at.hannibal2.skyhanni.utils.render
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.compat.IrisCompat.IrisProgram
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.PosColorNormal
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.commonChromaUniforms
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniShapeData
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
@@ -46,7 +43,7 @@ enum class SkyHanniRenderPipeline(
         snippet = RenderPipelines.LINES_SNIPPET,
         //? if >= 26.3
         oitSnippet = RenderPipelines.OIT_LINES_SNIPPET,
-        vFormat = PosColorNormal,
+        vFormat = SkyHanniRenderPipelineUtils.PosColorNormal,
         vDrawMode = PrimitiveTopology.LINES,
         //? if >= 26.3
         blend = BlendFunction.TRANSLUCENT,
@@ -56,7 +53,7 @@ enum class SkyHanniRenderPipeline(
         snippet = RenderPipelines.LINES_SNIPPET,
         //? if >= 26.3
         oitSnippet = RenderPipelines.OIT_LINES_SNIPPET,
-        vFormat = PosColorNormal,
+        vFormat = SkyHanniRenderPipelineUtils.PosColorNormal,
         vDrawMode = PrimitiveTopology.LINES,
         //? if >= 26.3
         blend = BlendFunction.TRANSLUCENT,
@@ -133,44 +130,44 @@ enum class SkyHanniRenderPipeline(
         opaque = true,
     ),
     CHROMA_STANDARD(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         vFormat = DefaultVertexFormat.POSITION_COLOR,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "standard_chroma",
-        uniforms = commonChromaUniforms,
+        uniforms = SkyHanniRenderPipelineUtils.commonChromaUniforms,
     ),
     CHROMA_TEXT(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         vFormat = DefaultVertexFormat.POSITION_TEX_COLOR,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "textured_chroma",
         sampler = "Sampler0",
-        uniforms = commonChromaUniforms,
+        uniforms = SkyHanniRenderPipelineUtils.commonChromaUniforms,
         irisProgram = IrisProgram.TEXTURED,
     ),
     ROUNDED_RECT_DEFERRED(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_deferred",
         depthWrite = false,
         usesShapeData = true,
     ),
     ROUNDED_RECT_OUTLINE_DEFERRED(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_outline_deferred",
         depthWrite = false,
         usesShapeData = true,
     ),
     CIRCLE_DEFERRED(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "circle_deferred",
         depthWrite = false,
         usesShapeData = true,
     ),
     ROUNDED_TEXTURED_RECT_DEFERRED(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         vFormat = DefaultVertexFormat.POSITION_TEX,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_texture_deferred",
@@ -180,7 +177,7 @@ enum class SkyHanniRenderPipeline(
         usesShapeData = true,
     ),
     RADIAL_GRADIENT_CIRCLE_DEFERRED(
-        snippet = MATRICES_PROJECTION_SNIPPET,
+        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         vFormat = DefaultVertexFormat.POSITION,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "radial_gradient_circle_deferred",
