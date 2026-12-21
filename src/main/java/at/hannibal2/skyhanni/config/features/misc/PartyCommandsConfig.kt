@@ -5,6 +5,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
+// TODO: The Whole party command system needs to be made more user Friendly.
 class PartyCommandsConfig {
     @Expose
     @ConfigEditorDropdown
@@ -64,5 +65,3 @@ class PartyCommandsConfig {
     @ConfigOption(name = "Show reminder", desc = "Show a reminder when an unauthorized player tries to run a command.")
     var showIgnoredReminder: Boolean = true
 }
-
-// TODO The Whole party command system needs to be made more user Friendly.
