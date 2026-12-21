@@ -24,7 +24,7 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party Warp", desc = "Automatically warp the party if someone types §b!warp§r, §b!pw§r or §b!w§r.")
+    @ConfigOption(name = "Party Warp", desc = "Automatically warp the party if someone types §b!warp§r, §b!pw§r or §b!w§r .")
     var warpCommand: Boolean = false
 
     @Expose
@@ -61,3 +61,5 @@ class PartyCommandsConfig {
     @ConfigOption(name = "Show reminder", desc = "Show a reminder when an unauthorized player tries to run a command.")
     var showIgnoredReminder: Boolean = true
 }
+
+//The Whole party command system needs to be made more user Friendly.
