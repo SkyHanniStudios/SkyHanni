@@ -9,7 +9,8 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class PartyCommandsConfig {
     @Expose
     @ConfigEditorDropdown
-    @ConfigOption(name = "Trust Level",
+    @ConfigOption(
+        name = "Trust Level",
         desc = "Choose who can run party chat commands.",
     )
     var requiredTrustLevel: TrustedUser = TrustedUser.FRIENDS
