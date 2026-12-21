@@ -11,9 +11,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
 @SkyHanniModule
 object MobData {
 
-    class MobSet : HashSet<Mob>() {
-        val entityList get() = this.flatMap { listOf(it.baseEntity) + (it.extraEntities) }
-    }
+    class MobSet : HashSet<Mob>()
 
     val players = MobSet()
     val displayNpcs = MobSet()
@@ -39,89 +37,40 @@ object MobData {
         SomethingWentWrong,
     }
 
-    internal class MobResult(val result: Result, val mob: Mob?) {
-        operator fun component1() = result
-        operator fun component2() = mob
-
+    internal data class MobResult(val result: Result, val mob: Mob?) {
         companion object {
             val illegal = MobResult(Result.Illegal, null)
             val notYetFound = MobResult(Result.NotYetFound, null)
             val somethingWentWrong = MobResult(Result.SomethingWentWrong, null)
             fun found(mob: Mob) = MobResult(Result.Found, mob)
 
-            fun ArmorStand?.makeMobResult(mob: (ArmorStand) -> Mob?) =
-                this?.let { armor ->
-                    mob.invoke(armor)?.let { found(it) } ?: somethingWentWrong
-                } ?: notYetFound
-
             fun List<ArmorStand?>.makeMobResult(mob: (List<ArmorStand>) -> Mob?) =
-                this.takeIfAllNotNull()?.let { armor ->
-                    mob.invoke(armor)?.let { found(it) } ?: somethingWentWrong
-                } ?: notYetFound
+                takeIfAllNotNull()?.let { mob(it)?.let(::found) ?: somethingWentWrong } ?: notYetFound
         }
     }
 
-    @HandleEvent
-    fun onMobEventSpawn(event: MobEvent.Spawn) {
-        entityToMob.putAll(event.mob.makeEntityToMobAssociation())
-        currentMobs.add(event.mob)
-        notSeenMobs.add(event.mob)
+    private fun MobEvent.typedSet(): MobSet? = when (this) {
+        is MobEvent.Spawn.SkyblockMob, is MobEvent.DeSpawn.SkyblockMob -> skyblockMobs
+        is MobEvent.Spawn.Summon, is MobEvent.DeSpawn.Summon -> summoningMobs
+        is MobEvent.Spawn.Special, is MobEvent.DeSpawn.Special -> special
+        is MobEvent.Spawn.DisplayNpc, is MobEvent.DeSpawn.DisplayNpc -> displayNpcs
+        is MobEvent.Spawn.Player, is MobEvent.DeSpawn.Player -> players
+        else -> null
     }
 
     @HandleEvent
-    fun onMobEventDeSpawn(event: MobEvent.DeSpawn) {
-        event.mob.fullEntityList().forEach { entityToMob.remove(it) }
-        currentMobs.remove(event.mob)
-        notSeenMobs.remove(event.mob)
+    private fun onMobSpawn(event: MobEvent.Spawn) {
+        entityToMob += event.mob.makeEntityToMobAssociation()
+        currentMobs += event.mob
+        notSeenMobs += event.mob
+        event.typedSet()?.add(event.mob)
     }
 
     @HandleEvent
-    fun onSkyblockMobSpawnEvent(event: MobEvent.Spawn.SkyblockMob) {
-        skyblockMobs.add(event.mob)
-    }
-
-    @HandleEvent
-    fun onSkyblockMobDeSpawnEvent(event: MobEvent.DeSpawn.SkyblockMob) {
-        skyblockMobs.remove(event.mob)
-    }
-
-    @HandleEvent
-    fun onSummonSpawnEvent(event: MobEvent.Spawn.Summon) {
-        summoningMobs.add(event.mob)
-    }
-
-    @HandleEvent
-    fun onSummonDeSpawnEvent(event: MobEvent.DeSpawn.Summon) {
-        summoningMobs.remove(event.mob)
-    }
-
-    @HandleEvent
-    fun onSpecialSpawnEvent(event: MobEvent.Spawn.Special) {
-        special.add(event.mob)
-    }
-
-    @HandleEvent
-    fun onSpecialDeSpawnEvent(event: MobEvent.DeSpawn.Special) {
-        special.remove(event.mob)
-    }
-
-    @HandleEvent
-    fun onDisplayNpcSpawnEvent(event: MobEvent.Spawn.DisplayNpc) {
-        displayNpcs.add(event.mob)
-    }
-
-    @HandleEvent
-    fun onDisplayNpcDeSpawnEvent(event: MobEvent.DeSpawn.DisplayNpc) {
-        displayNpcs.remove(event.mob)
-    }
-
-    @HandleEvent
-    fun onRealPlayerSpawnEvent(event: MobEvent.Spawn.Player) {
-        players.add(event.mob)
-    }
-
-    @HandleEvent
-    fun onRealPlayerDeSpawnEvent(event: MobEvent.DeSpawn.Player) {
-        players.remove(event.mob)
+    private fun onMobDeSpawn(event: MobEvent.DeSpawn) {
+        entityToMob -= event.mob.fullEntityList().toSet()
+        currentMobs -= event.mob
+        notSeenMobs -= event.mob
+        event.typedSet()?.remove(event.mob)
     }
 }

@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.entity.EntityGroupEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
-import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.features.combat.Deployable
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.getSkinTexture
@@ -18,7 +17,6 @@ import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.component.DataComponents
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -28,7 +26,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
  * Detects pets, deployables and preview NPCs as entity groups.
  */
 @SkyHanniModule
-object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandidate>(LivingEntity::class) {
+object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandidate>() {
 
     private const val PET_LABEL_START = "[Lv"
 
@@ -37,10 +35,11 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
     private val groups = mutableMapOf<Int, EntityGroup>()
     private val memberToGroup = mutableMapOf<Int, EntityGroup>()
 
-    @Volatile
-    private var active = false
+    override val enabled get() = conditions.any { it() }
+    override val detectedCount get() = groups.size
+    override val acceptsPackets get() = active
 
-    override val LivingEntity.entityId: Int get() = id
+    override fun LivingEntity.isTracked(): Boolean = this is ArmorStand || this is RemotePlayer
 
     override fun LivingEntity.categorize(): EntityGroupCandidate? = when (this) {
         is ArmorStand -> EntityGroupCandidate.STAND
@@ -53,7 +52,7 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
     override fun LivingEntity.refreshed() = memberToGroup[id]?.refresh(this)
 
     override fun Retry<LivingEntity, EntityGroupCandidate>.trySpawn(): Boolean {
-        if (times >= MAX_RETRIES) return true
+        if (!active || times >= MAX_RETRIES) return true
         return when (category) {
             EntityGroupCandidate.STAND -> (entity as? ArmorStand)?.let(::trySpawnStand)
             EntityGroupCandidate.NPC -> (entity as? RemotePlayer)?.let(::trySpawnNpc)
@@ -66,28 +65,9 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
         conditions += condition
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick() {
-        active = conditions.any { it() }
-        if (!active) {
-            if (groups.isNotEmpty() || current.isNotEmpty()) clearGroups()
-            return
-        }
-        refreshReferences()
-        handleRetries()
-        update { it is ArmorStand || it is RemotePlayer }
-    }
-
-    @HandleEvent
-    private fun onWorldChange() = clearGroups()
-
-    @HandleEvent
-    private fun onDisconnect() = clearGroups()
-
-    @HandleEvent
-    private fun onPacketReceived(event: PacketReceivedEvent) {
-        val packet = event.packet as? ClientboundAddEntityPacket ?: return
-        if (active) onSpawnPacket(packet.id)
+    override fun clear() {
+        groups.values.toList().forEach(::forget)
+        if (current.isNotEmpty() || retries.isNotEmpty()) reset()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -107,12 +87,6 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
     private fun retryUngrouped(entity: LivingEntity) {
         if (!active || entity.id in memberToGroup || getRetry(entity) != null) return
         addRetry(entity)
-    }
-
-    private fun clearGroups() {
-        groups.values.toList().forEach(::forget)
-        reset()
-        forgetPackets()
     }
 
     private fun forget(group: EntityGroup) {
