@@ -1,162 +1,121 @@
 package at.hannibal2.skyhanni.features.itemabilities.abilitycooldown
 
+import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemAbilityActivationJson
+import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemAbilityJson
+import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemAbilityTriggerJson
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuInternalName
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.oneDecimal
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
-import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.ServerTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
-import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getAbilityScrolls
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.inPartialSeconds
+import at.hannibal2.skyhanni.utils.roundedUpSeconds
 import kotlin.math.floor
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-enum class ItemAbility(
-    val abilityName: String,
-    private val cooldownInSeconds: Int,
-    vararg val itemNames: String,
-    val alternativePosition: Boolean = false,
-    var lastActivation: SimpleTimeMark = SimpleTimeMark.farPast(),
-    var specialColor: LorenzColor? = null,
-    var lastItemClick: SimpleTimeMark = SimpleTimeMark.farPast(),
-    val actionBarDetection: Boolean = true,
-    private val ignoreMageCooldownReduction: Boolean = false,
-) {
-    // TODO add into repo
-    WITHER_IMPACT(5, ignoreMageCooldownReduction = true),
-    WITHER_SHIELD_SCROLL(10, ignoreMageCooldownReduction = true, alternativePosition = true),
-    SHADOW_WARP_SCROLL(10),
-    IMPLOSION_SCROLL(10),
-    GYROKINETIC_WAND_LEFT(30, "GYROKINETIC_WAND", alternativePosition = true),
-    GYROKINETIC_WAND_RIGHT(10, "GYROKINETIC_WAND"),
-    GIANTS_SWORD(30),
-    ICE_SPRAY_WAND(5, "STARRED_ICE_SPRAY_WAND"),
-    RAGNAROCK_AXE(20),
-    WAND_OF_ATONEMENT(7, "WAND_OF_HEALING", "WAND_OF_MENDING", "WAND_OF_RESTORATION"),
-    SOS_FLARE(10),
-    ALERT_FLARE(20, "WARNING_FLARE"),
+class ItemAbility(val id: String, private val data: ItemAbilityJson, previous: ItemAbility? = null) {
 
-    GOLEM_SWORD(3),
-    END_STONE_SWORD(5),
-    SOUL_ESOWARD(20),
-    PIGMAN_SWORD(5),
-    EMBER_ROD(30),
-    STAFF_OF_THE_VOLCANO(30),
-    STARLIGHT_WAND(2),
-    VOODOO_DOLL(5),
-    WEIRD_TUBA(20),
-    WEIRDER_TUBA(30),
-    FIRE_FREEZE_STAFF(10),
-    SWORD_OF_BAD_HEALTH(5),
-    WITHER_CLOAK(10),
-    HOLY_ICE(4),
-    VOODOO_DOLL_WILTED(3),
-    FIRE_FURY_STAFF(20),
-    SHADOW_FURY(15, "STARRED_SHADOW_FURY"),
-    ROYAL_PIGEON(5),
-    WAND_OF_STRENGTH(10),
-    TACTICAL_INSERTION(20),
-    TOTEM_OF_CORRUPTION(20),
-    ENRAGER(20),
+    val internalNames: List<NeuInternalName> = requireNotNull(data.internalNames)
+    val alternativePosition: Boolean get() = data.alternativePosition
+    val soundTriggers = data.triggers.filter { it.sound != null }
+    val textTriggers = data.triggers.filter { it.text != null }
 
-    // doesn't have a sound
-    ENDER_BOW("Ender Warp", 5, "Ender Bow"),
-    LIVID_DAGGER("Throw", 5, "Livid Dagger"),
-    FIRE_VEIL("Fire Veil", 5, "Fire Veil Wand"),
-    INK_WAND("Ink Bomb", 30, "Ink Wand"),
-    ROGUE_SWORD("Speed Boost", 30, "Rogue Sword", ignoreMageCooldownReduction = true),
-    TALBOTS_THEODOLITE("Track", 10, "Talbot's Theodolite"),
-    ATOMSPLIT_KATANA("Soulcry", 4, "Atomsplit Katana", "Vorpal Katana", "Voidedge Katana", ignoreMageCooldownReduction = true),
+    private var cooldownEnd: ServerTimeMark = previous?.cooldownEnd ?: ServerTimeMark.farPast()
+    private var castEnd: ServerTimeMark = previous?.castEnd ?: ServerTimeMark.farPast()
+    private var uptimeEnd: ServerTimeMark = previous?.uptimeEnd ?: ServerTimeMark.farPast()
+    private var uptimeColorValue: LorenzColor? = previous?.uptimeColorValue
+    private var lastItemClick: SimpleTimeMark = previous?.lastItemClick ?: SimpleTimeMark.farPast()
 
-    // doesn't have a consistent sound
-    ECHO("Echo", 3, "Ancestral Spade"),
-    ;
+    var lastActionBarTrigger: ItemAbilityTriggerJson? = textTriggers.firstOrNull { it == previous?.lastActionBarTrigger }
 
-    var newVariant = false
-    val internalNames = mutableListOf<NeuInternalName>()
-
-    constructor(
-        cooldownInSeconds: Int,
-        vararg alternateInternalNames: String,
-        alternativePosition: Boolean = false,
-        ignoreMageCooldownReduction: Boolean = false,
-    ) : this(
-        "no name",
-        cooldownInSeconds,
-        actionBarDetection = false,
-        alternativePosition = alternativePosition,
-        ignoreMageCooldownReduction = ignoreMageCooldownReduction,
-    ) {
-        newVariant = true
-        alternateInternalNames.forEach {
-            internalNames.add(it.toInternalName())
+    val timerColor: LorenzColor?
+        get() = when {
+            isCasting() -> LorenzColor.WHITE
+            isInUptime() -> uptimeColorValue
+            else -> null
         }
-        internalNames.add(name.toInternalName())
-    }
 
-    // TODO: change customCooldown to use Duration instead
-    fun activate(color: LorenzColor? = null, customCooldown: Int = (cooldownInSeconds * 1000)) {
-        specialColor = color
-        lastActivation = SimpleTimeMark.now() - ((cooldownInSeconds.seconds) - customCooldown.milliseconds)
-    }
-
-    fun isOnCooldown(): Boolean = lastActivation.passedSince() < getCooldown()
-
-    fun getCooldown(): Duration {
-        // Some items aren't really a cooldown but an effect over time, so don't apply cooldown multipliers
-        if (this == WAND_OF_ATONEMENT || this == RAGNAROCK_AXE) return cooldownInSeconds.seconds
-
-        return cooldownInSeconds.seconds * getMultiplier()
-    }
-
-    fun getDurationText(): String {
-        val duration = (lastActivation + getCooldown()).timeUntil()
-        return if (duration < 1.6.seconds) {
-            val d = (duration.inPartialSeconds)
-            d.roundTo(1).oneDecimal()
-        } else {
-            "" + (duration.inWholeSeconds + 1)
+    fun activate(activation: ItemAbilityActivationJson?) {
+        val now = ServerTimeMark.now()
+        val fixedCooldown = activation?.cooldown
+        val castTime = data.castTime ?: Duration.ZERO
+        if (castTime.isPositive()) {
+            // A fixed cooldown on a cast ability is the penalty for interrupting the cast.
+            if (fixedCooldown != null) {
+                if (!isCasting()) return
+                castEnd = ServerTimeMark.farPast()
+                uptimeEnd = ServerTimeMark.farPast()
+                cooldownEnd = now + fixedCooldown
+                return
+            }
+            if (isCasting() || isOnCooldown()) return
         }
+
+        castEnd = now + castTime
+        uptimeEnd = castEnd + (activation?.uptime ?: data.uptime ?: Duration.ZERO)
+        uptimeColorValue = activation?.color ?: data.uptimeColor
+        cooldownEnd = now + (fixedCooldown ?: (data.cooldown * getMageMultiplier()))
+    }
+
+    fun reset() {
+        castEnd = ServerTimeMark.farPast()
+        cooldownEnd = ServerTimeMark.farPast()
+        uptimeEnd = ServerTimeMark.farPast()
+        uptimeColorValue = null
+        lastItemClick = SimpleTimeMark.farPast()
+        lastActionBarTrigger = null
     }
 
     fun setItemClick() {
         lastItemClick = SimpleTimeMark.now()
     }
 
+    fun wasRecentlyClicked(): Boolean = lastItemClick.passedSince() < 400.milliseconds
+
+    fun isCasting(): Boolean = castEnd.isInFuture()
+
+    fun isInUptime(): Boolean = !isCasting() && uptimeEnd.isInFuture()
+
+    fun isOnCooldown(): Boolean = cooldownEnd.isInFuture()
+
+    fun isActive(): Boolean = uptimeEnd.isInFuture() || isOnCooldown()
+
+    fun remaining(): Duration = when {
+        isCasting() -> castEnd.timeUntil()
+        isInUptime() -> uptimeEnd.timeUntil()
+        else -> cooldownEnd.timeUntil()
+    }
+
+    fun getDurationText(): String {
+        val duration = remaining()
+        return if (duration < 1.6.seconds) {
+            duration.inPartialSeconds.roundTo(1).oneDecimal()
+        } else {
+            duration.roundedUpSeconds.toString()
+        }
+    }
+
     companion object {
 
-        private val WITHER_SCROLLS = setOf(WITHER_SHIELD_SCROLL, SHADOW_WARP_SCROLL, IMPLOSION_SCROLL)
-
-        fun getByInternalName(internalName: NeuInternalName): ItemAbility? {
-            return entries.firstOrNull { it.newVariant && internalName in it.internalNames }
-        }
-
-        fun getAllAbilityScrolls(itemStack: SafeItemStack?): Set<ItemAbility> =
-            itemStack?.getAbilityScrolls()?.takeIfNotEmpty()?.getAllAbilityScrolls().orEmpty()
-
-        private fun List<NeuInternalName>.getAllAbilityScrolls(): Set<ItemAbility> = WITHER_SCROLLS
-            .filter { ability -> ability.internalNames.any { it in this } }
-            .toMutableSet()
-            .apply {
-                if (size == 3) {
-                    clear()
-                    add(WITHER_IMPACT)
+        internal fun fromRepo(data: Map<String, ItemAbilityJson>, current: List<ItemAbility>): List<ItemAbility> {
+            val previous = current.associateBy { it.id }
+            return data.mapNotNull { [id, json] ->
+                if (json.internalNames == null) {
+                    SkyHanniMod.logger.warn("Skipping item ability '$id' with missing internal_names")
+                    return@mapNotNull null
                 }
+                ItemAbility(id, json, previous[id])
             }
-
-        fun ItemAbility.getMultiplier(): Double {
-            return getMageCooldownReduction() ?: 1.0
         }
 
-        private fun ItemAbility.getMageCooldownReduction(): Double? {
-            if (ignoreMageCooldownReduction) return null
-            if (!DungeonApi.inDungeon()) return null
-            if (DungeonApi.playerClass != DungeonApi.DungeonClass.MAGE) return null
+        private fun getMageMultiplier(): Double {
+            if (!DungeonApi.inDungeon()) return 1.0
+            if (DungeonApi.playerClass != DungeonApi.DungeonClass.MAGE) return 1.0
 
             var abilityCooldownMultiplier = 1.0
             abilityCooldownMultiplier -= if (DungeonApi.isUniqueClass) {

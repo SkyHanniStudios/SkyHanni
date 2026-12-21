@@ -46,6 +46,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.serialization.JsonOps
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.ComponentSerialization
+import net.minecraft.resources.Identifier
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.time.Duration
@@ -64,6 +65,10 @@ enum class SkyHanniTypeAdapters(
     UUID(
         J_UUID::class.java,
         SimpleStringTypeAdapter({ this.toString() }, { StringUtils.parseUUID(this) }),
+    ),
+    IDENTIFIER(
+        Identifier::class.java,
+        SimpleStringTypeAdapter(Identifier::toString, Identifier::parse),
     ),
     NBT_BOOLEAN(
         NbtBoolean::class.java,
