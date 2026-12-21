@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import net.minecraft.world.entity.monster.spider.Spider
@@ -59,7 +58,7 @@ object SlayerSpiderFeatures {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         allTier.clear()
         lastClicked = null
