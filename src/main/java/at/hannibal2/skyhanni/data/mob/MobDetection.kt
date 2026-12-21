@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
-import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.LocationUtils
@@ -39,7 +38,7 @@ import at.hannibal2.skyhanni.events.MobEvent.Hurt as HurtEvent
 import at.hannibal2.skyhanni.events.MobEvent.Spawn as SpawnEvent
 
 @SkyHanniModule
-object MobDetection : EntityDetectionCore<LivingEntity, MobCategory>() {
+object MobDetection : EntityDetectionCore<LivingEntity, MobCategory>(LivingEntity::class) {
 
     /* Unsupported Entities
         Nicked Players
@@ -100,7 +99,6 @@ object MobDetection : EntityDetectionCore<LivingEntity, MobCategory>() {
             this.armorStand?.let { it.level() != world } ?: false
             ) || this.extraEntities.any { it.level() != world }
 
-    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
     fun onTick() {
         if (shouldClear.get()) { // Needs to work outside skyblock since it needs clearing when leaving skyblock and joining limbo
@@ -110,14 +108,13 @@ object MobDetection : EntityDetectionCore<LivingEntity, MobCategory>() {
         @Suppress("InSkyBlockEarlyReturn")
         if (!SkyBlockUtils.inSkyBlock) return
 
-        refreshReferences { EntityUtils.getEntityByID(it) as? LivingEntity }
+        refreshReferences()
 
         handleMobsFromPacket()
 
         handleRetries()
 
-        val entities = EntityUtils.getEntities<LivingEntity>().filter { it !is ArmorStand && it !is LocalPlayer }
-        update(if (mainToggle) entities else emptySequence())
+        if (mainToggle) update { it !is ArmorStand && it !is LocalPlayer } else update(emptySequence())
 
         MobData.notSeenMobs.removeIf(::canBeSeen)
 

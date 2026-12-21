@@ -10,7 +10,7 @@ class EntityDetectionCoreTest {
 
     private data class Fake(val id: Int)
 
-    private class Detector : EntityDetectionCore<Fake, Unit>(TRY_LIMIT) {
+    private class Detector : EntityDetectionCore<Fake, Unit>(Fake::class, TRY_LIMIT) {
         val findable = mutableSetOf<Int>()
         val far = mutableSetOf<Int>()
         val spawned = mutableListOf<Int>()

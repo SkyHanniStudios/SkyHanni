@@ -1,12 +1,16 @@
 package at.hannibal2.skyhanni.data.entity
 
 import at.hannibal2.skyhanni.config.storage.Resettable
+import at.hannibal2.skyhanni.utils.AllEntitiesGetter
+import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.refreshReference
 import java.util.SortedMap
 import java.util.TreeMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.reflect.KClass
+import kotlin.reflect.full.safeCast
 
 /**
  * What a detector shows of its state. The next [retriesToDrop] retries in id order are removed without a spawn try.
@@ -29,11 +33,15 @@ private class DefaultEntityDetectionState<E : Any, C : Any> : EntityDetectionSta
  * [trySpawn] returns false to try again later, [despawn] returns false for an undetected entity.
  */
 abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
+    private val type: KClass<E>,
     private val maxRetries: Int,
     private val state: DefaultEntityDetectionState<E, C>,
 ) : EntityDetectionState<E, C> by state {
 
-    constructor(maxRetries: Int = MAX_RETRIES) : this(maxRetries, DefaultEntityDetectionState())
+    constructor(
+        type: KClass<E>,
+        maxRetries: Int = MAX_RETRIES,
+    ) : this(type, maxRetries, DefaultEntityDetectionState())
 
     class Retry<E : Any, C : Any>(var entity: E, val category: C) {
         var times = 0
@@ -61,6 +69,9 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
 
     fun getRetry(entity: E): Retry<E, C>? = retries[entity.entityId]
 
+    @OptIn(AllEntitiesGetter::class)
+    fun update(filter: (E) -> Boolean) = update(EntityUtils.getAllEntities().filterIsInstance(type.java).filter(filter))
+
     fun update(entities: Sequence<E>) {
         val previous = current.toSet()
         state.current.clear()
@@ -77,7 +88,7 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
 
     fun forgetPackets() = seenPacketIds.clear()
 
-    fun refreshReferences(lookup: (Int) -> E?) {
+    fun refreshReferences(lookup: (Int) -> E? = { type.safeCast(EntityUtils.getEntityByID(it)) }) {
         state.pendingRefreshes.removeIf { id -> lookup(id)?.also { it.refresh() } != null }
         refreshPackets.drainTo(state.pendingRefreshes)
     }

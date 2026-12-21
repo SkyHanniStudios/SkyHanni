@@ -7,8 +7,6 @@ import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.features.combat.Deployable
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.AllEntitiesGetter
-import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.getSkinTexture
 import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -21,7 +19,6 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
-import net.minecraft.network.protocol.game.ClientboundLoginPacket
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -31,7 +28,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
  * Detects pets, deployables and preview NPCs as entity groups.
  */
 @SkyHanniModule
-object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandidate>() {
+object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandidate>(LivingEntity::class) {
 
     private const val PET_LABEL_START = "[Lv"
 
@@ -69,7 +66,6 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
         conditions += condition
     }
 
-    @OptIn(AllEntitiesGetter::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         active = conditions.any { it() }
@@ -77,9 +73,9 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
             if (groups.isNotEmpty() || current.isNotEmpty()) clearGroups()
             return
         }
-        refreshReferences { EntityUtils.getEntityByID(it) as? LivingEntity }
+        refreshReferences()
         handleRetries()
-        update(EntityUtils.getEntities<LivingEntity>().filter { it is ArmorStand || it is RemotePlayer })
+        update { it is ArmorStand || it is RemotePlayer }
     }
 
     @HandleEvent
@@ -90,11 +86,8 @@ object EntityGroupDetection : EntityDetectionCore<LivingEntity, EntityGroupCandi
 
     @HandleEvent
     private fun onPacketReceived(event: PacketReceivedEvent) {
-        if (!active) return
-        when (val packet = event.packet) {
-            is ClientboundAddEntityPacket -> onSpawnPacket(packet.id)
-            is ClientboundLoginPacket -> forgetPackets()
-        }
+        val packet = event.packet as? ClientboundAddEntityPacket ?: return
+        if (active) onSpawnPacket(packet.id)
     }
 
     @HandleEvent(onlyOnSkyblock = true)
