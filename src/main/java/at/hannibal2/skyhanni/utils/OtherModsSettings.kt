@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import java.lang.reflect.Field
+import java.lang.reflect.Modifier
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
 
@@ -9,6 +10,7 @@ abstract class OtherModsSettings protected constructor(protected val modConfigPa
 
     companion object {
         val aaron: OtherModsSettings = AaronModSettings()
+        val skycubed: OtherModsSettings = SkyCubedSettings()
     }
 
     fun isEnabled(path: String): Boolean = getBoolean(path) ?: false
@@ -174,5 +176,113 @@ private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.Aaro
         }
 
         return true
+    }
+}
+
+private class SkyCubedSettings : OtherModsSettings("tech.thatgravyboat.skycubed.config.Config") {
+
+    override fun getConfigValue(path: String): Any? =
+        invoke(findDelegateForPath(path), "get")
+
+    override fun setConfigValue(path: String, value: Any): Boolean =
+        invokeSuccessfully(findDelegateForPath(path), "set", value)
+
+    private fun resolveDelegate(path: String): Any? {
+        val segments = path.split('.')
+        if (segments.any(String::isBlank)) return null
+
+        var owner = loadClass(modConfigPath)?.let {
+            runCatching {
+                it.getField("INSTANCE").get(null)
+            }.getOrNull()
+        } ?: return null
+
+        for (id in segments.dropLast(1)) {
+            owner = resolveObject(owner, id) ?: return null
+        }
+
+        val element = findElement(owner, segments.last()) ?: return null
+        return findDelegate(owner, element)
+    }
+
+    private fun resolveObject(owner: Any, id: String): Any? =
+        (readField(owner, "categories") as? Map<*, *>)?.get(id)
+            ?: findElement(owner, id)?.let { element ->
+                val entry = invoke(element, "entry") ?: return@let null
+                invoke(entry, "instance") ?: readField(entry, "instance")
+            }
+
+    private fun findElement(owner: Any, id: String): Any? =
+        (readField(owner, "elements") as? Iterable<*>)
+            ?.firstOrNull { id == invoke(it, "id") }
+
+    private fun findDelegate(owner: Any, element: Any): Any? {
+        val entry = invoke(element, "entry") ?: return null
+
+        val captures = fields(entry.javaClass)
+            .mapNotNull { fieldValue(entry, it) }
+            .filterIsInstance<Function<*>>()
+            .flatMap { callback ->
+                fields(callback.javaClass)
+                    .mapNotNull { fieldValue(callback, it) }
+            }
+
+        return fields(owner.javaClass)
+            .firstNotNullOfOrNull { field ->
+                if (!field.name.endsWith($$"$delegate")) {
+                    return@firstNotNullOfOrNull null
+                }
+
+                val delegate = fieldValue(owner, field) ?: return@firstNotNullOfOrNull null
+                val parent = invoke(delegate, "getParent")
+
+                delegate.takeIf { _ ->
+                    parent != null && captures.any { it === parent }
+                }
+            }
+    }
+
+    private fun rawInvoke(target: Any?, name: String, vararg args: Any?): Result<Any?>? {
+        if (target == null) return null
+        val method = target.javaClass.methods.firstOrNull {
+            it.name == name && it.parameterCount == args.size
+        } ?: return null
+
+        return runCatching { method.invoke(target, *args) }
+    }
+
+    private fun invoke(target: Any?, name: String, vararg args: Any?): Any? =
+        rawInvoke(target, name, *args)?.getOrNull()
+
+    private fun invokeSuccessfully(target: Any?, name: String, vararg args: Any?): Boolean =
+        rawInvoke(target, name, *args)?.isSuccess ?: false
+
+    private fun readField(owner: Any, name: String): Any? =
+        fields(owner.javaClass)
+            .firstOrNull { it.name == name }
+            ?.let { fieldValue(owner, it) }
+
+    private fun fieldValue(owner: Any, field: Field): Any? =
+        runCatching {
+            field.trySetAccessible()
+            field.get(owner.takeUnless { Modifier.isStatic(field.modifiers) })
+        }.getOrNull()
+
+    private fun fields(clazz: Class<*>) =
+        generateSequence(clazz) { it.superclass }
+            .flatMap { it.declaredFields.asSequence() }
+
+    private val delegateCache = ConcurrentHashMap<String, Any>()
+
+    private fun findDelegateForPath(path: String): Any? {
+        delegateCache[path]?.let { return it }
+
+        val delegate = resolveDelegate(path) ?: return null
+        return delegateCache.putIfAbsent(path, delegate) ?: delegate
+    }
+
+    override fun clearCaches() {
+        super.clearCaches()
+        delegateCache.clear()
     }
 }
