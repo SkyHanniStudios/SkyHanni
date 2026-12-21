@@ -245,7 +245,7 @@ object OrderedWaypoints {
 
     private fun getRouteNames() = ProfileStorageData.orderedWaypointsRoutes?.routes?.keys.orEmpty()
 
-    // Todo we should not be calling `join()` in a suspend fun.
+    // TODO run setupLoadJob directly instead of launching a nested coroutine and joining it right away
     private suspend fun load(name: String) {
         if (loadJob?.isActive == true) {
             return ChatUtils.userError("A route is already being loaded. Please wait until it finishes.")
