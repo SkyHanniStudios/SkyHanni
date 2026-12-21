@@ -18,7 +18,11 @@ class EntityDetectionCoreTest {
         val missed = mutableListOf<Int>()
         val refreshed = mutableListOf<Fake>()
 
+        override val enabled = true
+        override val detectedCount get() = spawned.size
         override val Fake.entityId get() = id
+        override fun Fake.isTracked() = true
+        override fun clear() = reset()
         override fun Fake.categorize() = Unit
         override fun Fake.despawn() = (id in spawned).also { if (it) despawned += id }
         override fun Retry<Fake, Unit>.trySpawn() = (entity.id in findable).also { if (it) spawned += entity.id }

@@ -80,7 +80,7 @@ object ScoreboardData {
     }
 
     @HandleEvent(receiveCancelled = true)
-    fun onPacketReceive(event: PacketReceivedEvent) {
+    fun onPacketReceived(event: PacketReceivedEvent) {
         when (val packet = event.packet) {
             is ClientboundSetScorePacket -> {
                 if (packet.objectiveName == "update") {
