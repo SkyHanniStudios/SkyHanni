@@ -6,8 +6,9 @@ import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.mob.MobFilter.isSkyBlockMob
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityHurtEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
-import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
@@ -16,15 +17,12 @@ import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainForEach
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.put
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.refreshReference
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import net.minecraft.client.player.LocalPlayer
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
-import net.minecraft.network.protocol.game.ClientboundLoginPacket
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ambient.Bat
@@ -113,8 +111,6 @@ object MobDetection {
         }
         @Suppress("InSkyBlockEarlyReturn")
         if (!SkyBlockUtils.inSkyBlock) return
-
-        makeEntityReferenceUpdate()
 
         handleMobsFromPacket()
 
@@ -278,9 +274,13 @@ object MobDetection {
         else -> false
     }
 
+    @HandleEvent
+    private fun onEntityHurt(event: EntityHurtEvent<LivingEntity>) {
+        MobData.entityToMob[event.entity]?.let { postMobHurtEvent(it, event.source, event.amount) }
+    }
+
     private fun entityDeSpawn(entity: LivingEntity) {
         MobData.entityToMob[entity]?.createDeSpawnEvent()?.post() ?: removeRetry(entity)
-        allEntitiesViaPacketId.remove(entity.id)
     }
 
     private fun Mob.createDeSpawnEvent() = when (this.category) {
@@ -292,7 +292,7 @@ object MobDetection {
         MobCategory.BASIC, MobCategory.DUNGEON, MobCategory.BOSS, MobCategory.SLAYER -> DeSpawnEvent.SkyblockMob(this)
     }
 
-    fun postMobHurtEvent(mob: Mob, source: DamageSource, amount: Float) = when (mob.category) {
+    private fun postMobHurtEvent(mob: Mob, source: DamageSource, amount: Float) = when (mob.category) {
         MobCategory.PLAYER -> HurtEvent.Player(mob, source, amount)
         MobCategory.SUMMON -> HurtEvent.Summon(mob, source, amount)
         MobCategory.SPECIAL -> HurtEvent.Special(mob, source, amount)
@@ -338,48 +338,19 @@ object MobDetection {
         }
     }
 
-    private val entityUpdatePackets = ConcurrentLinkedQueue<Int>()
-    private val entitiesThatRequireUpdate = mutableSetOf<Int>() // needs to be distinct, therefore not using a queue
+    @HandleEvent
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<LivingEntity>) = event.entity.refreshReferences()
 
-    /** Refreshes the references of the entities in entitiesThatRequireUpdate */
-    private fun makeEntityReferenceUpdate() {
-        entitiesThatRequireUpdate.iterator().let { iterator ->
-            while (iterator.hasNext()) {
-                if (handleEntityUpdate(iterator.next())) iterator.remove()
-            }
-        }
-        entityUpdatePackets.drainTo(entitiesThatRequireUpdate)
-    }
-
-    private fun handleEntityUpdate(entityID: Int): Boolean {
-        val entity = EntityUtils.getEntityByID(entityID) as? LivingEntity ?: return false
-        getRetry(entity)?.entity = entity
-        MobData.currentEntityLiving.refreshReference(entity)
-        MobData.previousEntityLiving.refreshReference(entity)
-        // update map
-        MobData.entityToMob[entity]?.internalUpdateOfEntity(entity)
-        return true
+    private fun LivingEntity.refreshReferences() {
+        getRetry(this)?.entity = this
+        MobData.currentEntityLiving.refreshReference(this)
+        MobData.previousEntityLiving.refreshReference(this)
+        MobData.entityToMob[this]?.internalUpdateOfEntity(this)
     }
 
     @HandleEvent
-    fun onEntitySpawnPacket(event: PacketReceivedEvent) {
-        when (val packet = event.packet) {
-            is ClientboundAddEntityPacket -> addEntityUpdate(packet.id)
-            is ClientboundLoginPacket -> {
-                // one of the first packets that is sent when switching servers inside the BungeeCord Network
-                // (please some prove this, I just found it out via Testing)
-                shouldClear.set(true)
-                allEntitiesViaPacketId.clear()
-            }
-        }
-    }
-
-    private val allEntitiesViaPacketId = mutableSetOf<Int>()
-
-    private fun addEntityUpdate(id: Int) = if (allEntitiesViaPacketId.contains(id)) {
-        entityUpdatePackets.add(id)
-    } else {
-        allEntitiesViaPacketId.add(id)
+    private fun onWorldChange() {
+        shouldClear.set(true)
     }
 
     @HandleEvent

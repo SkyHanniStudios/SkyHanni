@@ -11,6 +11,7 @@ class EntityEquipmentUpdateEvent<T : LivingEntity>(
     entity: T,
     val equipmentSlot: EquipmentSlot,
     val newItemStack: SafeItemStack?,
+    val oldItemStack: SafeItemStack?,
 ) : SkyHanniLivingEntityEvent<T>(entity) {
 
     val isHead get() = equipmentSlot == HEAD

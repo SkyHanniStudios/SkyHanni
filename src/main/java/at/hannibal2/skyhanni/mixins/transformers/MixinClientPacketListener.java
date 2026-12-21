@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
+import at.hannibal2.skyhanni.data.entity.EntityDataDriver;
 import at.hannibal2.skyhanni.features.misc.CurrentPing;
 import at.hannibal2.skyhanni.utils.ParticleUtils;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -9,6 +10,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,6 +36,17 @@ public abstract class MixinClientPacketListener {
     )
     public void postParticleEvent(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         ParticleUtils.postParticleEvent(packet);
+    }
+
+    @WrapOperation(
+        method = "handleBundlePacket",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V"
+        )
+    )
+    public void handleBundledPacket(Packet<?> packet, PacketListener listener, Operation<Void> original) {
+        EntityDataDriver.handle(packet, () -> original.call(packet, listener));
     }
 
     @WrapOperation(
