@@ -13,8 +13,6 @@ import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.OreMinedEvent
 import at.hannibal2.skyhanni.events.player.PlayerDeathEvent
-import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
-import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.mining.OreBlock
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -449,14 +447,14 @@ object MiningApi {
         }
     }
 
-    @HandleEvent(ScoreboardAreaChangeEvent::class)
+    @HandleEvent
     private fun onScoreboardAreaChange() {
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
         updateLocation()
     }
 
     // Resets cold the moment the player leaves a cold area, without waiting for the scoreboard to catch up.
-    @HandleEvent(GraphAreaChangeEvent::class)
+    @HandleEvent
     private fun onAreaChange() {
         if (!inColdArea()) resetCold()
     }

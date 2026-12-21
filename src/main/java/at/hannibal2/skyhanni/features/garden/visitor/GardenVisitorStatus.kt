@@ -4,11 +4,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacks
-import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
-import at.hannibal2.skyhanni.events.SackDataUpdateEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
-import at.hannibal2.skyhanni.events.garden.visitor.VisitorRefusedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -43,20 +40,18 @@ object GardenVisitorStatus {
         }
     }
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class)
-    fun onOwnInventoryItemUpdate() {
+    @HandleEvent
+    private fun onOwnInventoryItemUpdate() {
         if (GardenApi.onBarnPlot) {
             update()
         }
     }
 
-    @HandleEvent(SackDataUpdateEvent::class)
-    fun onSackUpdate() {
-        update()
-    }
+    @HandleEvent
+    private fun onSackDataUpdate() = update()
 
-    @HandleEvent(VisitorRefusedEvent::class)
-    fun onVisitorRefused() {
+    @HandleEvent
+    private fun onVisitorRefused() {
         update()
         GardenApi.storage?.visitorDrops?.let { it.deniedVisitors += 1 }
         GardenVisitorDropStatistics.saveAndUpdate()
