@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.SkyHanniInventoryContainer
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -129,8 +128,8 @@ object StorageApi {
     private var shouldReCheck = false
     private var shouldSave = false
 
-    @HandleEvent(GuiContainerEvent.SlotClickEvent::class, onlyOnSkyblock = true)
-    private fun onGuiContainerSlotClick() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onSlotClick() {
         if (currentStorage == null) return
         shouldReCheck = true
     }

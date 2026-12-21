@@ -76,6 +76,7 @@ abstract class GuiContainerEvent(
         val partialTicks: Float,
     ) : GuiContainerEvent(gui, container), Rendering
 
+    @PrimaryFunction("onSlotClick")
     class SlotClickEvent private constructor(
         override val gui: SkyHanniGuiContainer,
         override val container: AbstractContainerMenu,
