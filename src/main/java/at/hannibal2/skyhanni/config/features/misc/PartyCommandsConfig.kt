@@ -19,17 +19,17 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party Transfer", desc = "Automatically transfer the party to people who type §b!ptme§r.")
+    @ConfigOption(name = "Party Transfer", desc = "Automatically transfer the party to people who type §b!ptme§r, §b!pt§r or §b!transfer.")
     var transferCommand: Boolean = false
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party Warp", desc = "Automatically warp the party if someone types §b!warp§r.")
+    @ConfigOption(name = "Party Warp", desc = "Automatically warp the party if someone types §b!warp§r, §b!pw§r or §b!w§r.")
     var warpCommand: Boolean = false
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party All Invite", desc = "Automatically turn on allinvite if someone types §b!allinv§r.")
+    @ConfigOption(name = "Party All Invite", desc = "Automatically turn on or off allinvite if someone types §b!allinv§r or §b!allinvite§r.")
     var allInviteCommand: Boolean = false
 
     @Expose
