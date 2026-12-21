@@ -77,7 +77,7 @@ object MobHighlight {
 
     // Mob detection isn't used here to allow for highlighting Zealots from further away.
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
-    private fun onEntityMaxHealthUpdate(event: EntityMaxHealthUpdateEvent<EnderMan>) {
+    private fun onEntityMaxHealthUpdate(event: EntityMaxHealthUpdateEvent<Enderman>) {
         val entity = event.entity
 
         val heldBlock = entity.getBlockInHand()?.block
