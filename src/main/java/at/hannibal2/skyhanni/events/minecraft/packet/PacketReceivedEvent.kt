@@ -14,5 +14,5 @@ import net.minecraft.network.protocol.Packet
  *
  * @param packet the received packet
  */
-@PrimaryFunction("onPacketReceive")
+@PrimaryFunction("onPacketReceived")
 class PacketReceivedEvent(val packet: Packet<*>) : SkyHanniEvent()

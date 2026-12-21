@@ -98,7 +98,10 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
         state.current.clear()
         state.current += entities
         (current - previous).forEach(::addRetry)
-        (previous - current).forEach { it.handleGone() }
+        (previous - current).forEach { gone ->
+            if (!gone.despawn()) removeRetry(gone)
+            seenPacketIds -= gone.entityId
+        }
     }
 
     fun handleRetries() = retries.values.removeIf { it.isResolved() }
@@ -108,13 +111,17 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
     }
 
     fun refreshReferences(lookup: (Int) -> E? = { type.safeCast(EntityUtils.getEntityByID(it)) }) {
-        state.pendingRefreshes.removeIf { id -> lookup(id)?.also { it.refresh() } != null }
+        state.pendingRefreshes.removeIf { id ->
+            lookup(id)?.also { fresh ->
+                getRetry(fresh)?.entity = fresh
+                state.current.refreshReference(fresh)
+                fresh.refreshed()
+            } != null
+        }
         refreshPackets.drainTo(state.pendingRefreshes)
     }
 
     @OptIn(AllEntitiesGetter::class)
-    private fun worldEntities() = EntityUtils.getAllEntities().filterIsInstance(type.java).filter { it.isTracked() }
-
     private fun tick() {
         if (shouldClear.getAndSet(false)) clear()
         if (!SkyBlockUtils.inSkyBlock) return
@@ -122,14 +129,9 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
         refreshReferences()
         beforeRetries()
         handleRetries()
-        update(if (active) worldEntities() else emptySequence())
+        update(if (active) EntityUtils.getAllEntities().filterIsInstance(type.java).filter { it.isTracked() } else emptySequence())
         afterUpdate()
         if (!active) clear()
-    }
-
-    private fun onLogin() {
-        shouldClear.set(true)
-        seenPacketIds.clear()
     }
 
     private fun collectDebug(event: DebugDataCollectEvent) {
@@ -158,17 +160,6 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
         return trySpawn().also { spawned -> if (!spawned) times++ }
     }
 
-    private fun E.refresh() {
-        getRetry(this)?.entity = this
-        state.current.refreshReference(this)
-        refreshed()
-    }
-
-    private fun E.handleGone() {
-        if (!despawn()) removeRetry(this)
-        seenPacketIds -= entityId
-    }
-
     @SkyHanniModule
     companion object {
         const val MAX_RETRIES = 20 * 5
@@ -191,7 +182,10 @@ abstract class EntityDetectionCore<E : Any, C : Any> private constructor(
         private fun onPacketReceived(event: PacketReceivedEvent) {
             when (val packet = event.packet) {
                 is ClientboundAddEntityPacket -> cores.filter { it.acceptsPackets }.forEach { it.onSpawnPacket(packet.id) }
-                is ClientboundLoginPacket -> cores.forEach { it.onLogin() }
+                is ClientboundLoginPacket -> cores.forEach {
+                    it.shouldClear.set(true)
+                    it.seenPacketIds.clear()
+                }
             }
         }
     }
