@@ -256,7 +256,8 @@ object WorldRenderUtils {
             return
         }
 
-        val layer = SkyHanniRenderLayers.getFilled(throughWalls = seeThroughBlocks)
+        val opaque = c.alpha == 255 && alphaMultiplier >= 1f
+        val layer = SkyHanniRenderLayers.getFilled(throughWalls = seeThroughBlocks, opaque = opaque)
         submitCustomGeometry(layer) { pose, buf ->
             addChainedFilledBoxVertices(
                 pose,
@@ -377,7 +378,7 @@ object WorldRenderUtils {
         depth: Boolean = true,
         segments: Int = 32,
     ) {
-        val layer = SkyHanniRenderLayers.getTriangleFan(throughWalls = !depth)
+        val layer = SkyHanniRenderLayers.getTriangleFan(throughWalls = !depth, opaque = color.alpha == 255)
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
