@@ -15,11 +15,11 @@ import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.WorldClickEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.experiments.TableRareUncoverEvent
 import at.hannibal2.skyhanni.events.experiments.TableTaskCompletedEvent
 import at.hannibal2.skyhanni.events.experiments.TableTaskStartedEvent
 import at.hannibal2.skyhanni.events.experiments.TableXPBottleUsedEvent
+import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -241,7 +241,7 @@ object ExperimentationTableApi {
     private var currentExpOverHash: Int = 0
     private var queuedCompleteEvent: TableTaskCompletedEvent? = null
     private var handleBottlesOnInvClose: Boolean = false
-    private var currentBottlesInInventory: Map<NeuInternalName, Int> = mapOf()
+    private var currentBottlesInInventory: Map<NeuInternalName, Int> = emptyMap()
     var miscRepoRewards: List<NeuInternalName> = emptyList()
         private set
 
@@ -436,9 +436,8 @@ object ExperimentationTableApi {
         if (!inDistanceToTable(15.0)) return
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
-        event.itemInHand?.getInternalNameOrNull()?.takeIf {
-            experienceBottlePattern.matches(it.asString())
-        } ?: return
+        val internalName = event.itemInHand?.getInternalNameOrNull() ?: return
+        if (!experienceBottlePattern.matches(internalName.asString())) return
 
         DelayedRun.runDelayed(200.milliseconds) {
             handleXpBottlesUsed()

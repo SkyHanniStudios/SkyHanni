@@ -20,7 +20,7 @@ import at.hannibal2.skyhanni.events.MinionOpenEvent
 import at.hannibal2.skyhanni.events.MinionStorageOpenEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.player.ClickAction
 import at.hannibal2.skyhanni.events.player.PlayerInteractionEvent
@@ -171,7 +171,7 @@ object MinionFeatures {
     private fun onEntityClick(event: EntityClickEvent) {
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
-        lastClickedEntity = event.clickedEntity.getLorenzVec()
+        lastClickedEntity = event.entity.getLorenzVec()
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
