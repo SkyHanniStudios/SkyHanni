@@ -39,6 +39,13 @@ dependencies {
     compileOnly(libs.detekt.api) {
         exclude(group = "org.jetbrains.kotlin")
     }
+    testImplementation(libs.kotlin.compiler.embeddable)
+    testImplementation(libs.junit)
+    testRuntimeOnly(libs.junit.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.jar {
@@ -50,6 +57,9 @@ tasks.withType<KotlinCompile> {
         jvmTarget.set(JvmTarget.fromTarget("25"))
         languageVersion.set(KotlinVersion.KOTLIN_2_5)
         apiVersion.set(KotlinVersion.KOTLIN_2_4)
-        freeCompilerArgs.add("-Xbackend-threads=0")
+        // TODO: When Kotlin 2.5.10+ releases, update and set this back to 0
+        //  https://youtrack.jetbrains.com/issue/KT-83578 was meant to be fixed in 2.5.0,
+        //  but the fix didn't get merged in time (sound familiar? 🥺)
+        freeCompilerArgs.add("-Xbackend-threads=1")
     }
 }

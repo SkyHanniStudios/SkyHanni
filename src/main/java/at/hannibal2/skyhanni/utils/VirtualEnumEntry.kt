@@ -9,7 +9,9 @@ abstract class VirtualEnumEntry<E : Enum<E>> {
     @Suppress("UNCHECKED_CAST")
     val entry: E by lazy {
         val name = javaClass.simpleName
-        (javaClass.enclosingClass.enumConstants as Array<E>).first { it.name.replace("_", "").equals(name, ignoreCase = true) }
+        val enum = javaClass.enclosingClass
+        (enum?.enumConstants as? Array<E>)?.firstOrNull { it.name.replace("_", "").equals(name, ignoreCase = true) }
+            ?: ErrorManager.skyHanniError("Virtual enum type has no matching enum entry", "enum" to enum?.name, "type" to name)
     }
 
     companion object {

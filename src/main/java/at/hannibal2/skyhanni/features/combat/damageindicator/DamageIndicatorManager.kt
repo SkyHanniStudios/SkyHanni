@@ -5,8 +5,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.combat.damageindicator.DamageIndicatorConfig.NameVisibility
 import at.hannibal2.skyhanni.data.ScoreboardData
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.BossHealthChangeEvent
 import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorDeathEvent
@@ -23,6 +23,7 @@ import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.rift.area.colosseum.BacteApi
 import at.hannibal2.skyhanni.features.rift.area.colosseum.BacteApi.currentPhase
+import at.hannibal2.skyhanni.features.slayer.WolfSlayerFeatures
 import at.hannibal2.skyhanni.features.slayer.blaze.HellionShield
 import at.hannibal2.skyhanni.features.slayer.blaze.HellionShieldHelper.setHellionShield
 import at.hannibal2.skyhanni.features.slayer.spider.SlayerSpiderFeatures
@@ -110,6 +111,7 @@ object DamageIndicatorManager {
     private var mobFinder: MobFinder? = null
     private val data = ConcurrentHashMap<UUID, EntityData>()
     private val maxHealth = mutableMapOf<UUID, Long>()
+
     // EntityData is owned by the field 'data', so we can use weak keys
     private val iconCache = TimeLimitedCache<EntityData, List<String>>(1.seconds, useWeakKeys = true)
 
@@ -338,7 +340,8 @@ object DamageIndicatorManager {
         }
     }
 
-    private fun EntityData.shouldShowNameAndHealth() = config.enabled && bossType.bossTypeToggle in config.bossesToShow
+    private fun EntityData.shouldShowNameAndHealth() =
+        config.enabled && bossType.bossTypeToggle in config.bossesToShow && !WolfSlayerFeatures.isPossessing(entity)
 
     @Suppress("Indentation")
     private fun noDeathDisplay(bossType: BossType): Boolean = when (bossType) {
@@ -1076,7 +1079,6 @@ object DamageIndicatorManager {
                 }
 
                 else -> if (bossType.isSlayer) {
-                    ChatUtils.debug("Setting tarantulaFoundTime to farPast (found other boss)")
                     tarantulaFoundTime = SimpleTimeMark.farPast()
                 }
             }

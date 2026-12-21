@@ -133,7 +133,7 @@ tasks.register<JavaExec>(VirtualEnumWriter.TASK) {
     inputs.files(fileTree(sources) { include("**/*.kt") })
     outputs.file(marker)
     mainClass.set(VirtualEnumWriter::class.java.name)
-    classpath(layout.projectDirectory.file("buildSrc/build/libs/buildSrc.jar"), virtualEnumWriter)
+    classpath(files(VirtualEnumWriter::class.java.protectionDomain.codeSource.location.toURI()), virtualEnumWriter)
     args(sources.asFile.absolutePath, marker.get().asFile.absolutePath)
     if (System.getenv("CI") != null) args(VirtualEnumWriter.CHECK)
 }
