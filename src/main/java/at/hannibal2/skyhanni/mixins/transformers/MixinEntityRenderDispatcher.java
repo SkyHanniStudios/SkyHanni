@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.mixins.transformers;
 import at.hannibal2.skyhanni.data.EntityData;
 import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHookKt;
 import at.hannibal2.skyhanni.mixins.hooks.EntityRenderStateHook;
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -30,7 +31,7 @@ public abstract class MixinEntityRenderDispatcher<E extends Entity, S extends En
 
     @Inject(method = "extractEntity", at = @At("RETURN"))
     private void onExtractEntity(Entity entity, float partialTicks, CallbackInfoReturnable<EntityRenderState> cir) {
-        EntityRenderStateHook.extract(entity, cir.getReturnValue());
+        EntityRenderStateHook.onExtractRenderState(entity, cir.getReturnValue());
     }
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)

@@ -52,7 +52,7 @@ object VisitorListener {
 
     // TODO make event
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onPacketSent(event: PacketSentEvent) {
+    private fun onPacketSent(event: PacketSentEvent) {
         val packetEntityId = when (val packet = event.packet) {
             is ServerboundInteractPacket -> packet.entityId
             is ServerboundAttackPacket -> packet.entityId

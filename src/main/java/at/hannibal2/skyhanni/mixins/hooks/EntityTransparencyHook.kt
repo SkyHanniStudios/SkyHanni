@@ -1,18 +1,25 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
+//? if 26.3
+import at.hannibal2.skyhanni.data.EntityData
 import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef
+import com.llamalad7.mixinextras.sugar.ref.LocalRef
+import com.mojang.blaze3d.vertex.PoseStack
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
 import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.entity.state.EntityRenderState
+import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.rendertype.LayeringTransform
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.resources.model.geometry.BakedQuad
-//? if 26.3
 import net.minecraft.client.resources.model.geometry.ItemQuads
 import net.minecraft.util.ARGB
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.ItemDisplayContext
 
 object EntityTransparencyHook {
 
@@ -21,7 +28,7 @@ object EntityTransparencyHook {
     private val alphaKey = RenderStateDataKey.create<Int> { "skyhanni:entity_alpha" }
     private val currentAlpha get() = getEntityRenderState()?.getData(alphaKey)
 
-    class SkyHanniBakedItem {
+    private class SkyHanniBakedItem {
         val tints: IntArray
         val quads: ItemQuads
 
@@ -31,13 +38,13 @@ object EntityTransparencyHook {
         }
     }
 
-    class SkyHanniBakedModel(renderType: RenderType, tint: Int) {
+    private class SkyHanniBakedModel(renderType: RenderType, tint: Int) {
         val renderType: RenderType = modelRenderType(renderType)
         val tint: Int = applyAlpha(tint)
     }
 
     @JvmStatic
-    fun extract(entity: Entity, state: EntityRenderState) {
+    fun extractAlpha(entity: Entity, state: EntityRenderState) {
         val alpha = (entity as? LivingEntity)?.let(EntityTransparencyManager::getAlpha)
         if (alpha != null || state.getData(alphaKey) != null) state.setData(alphaKey, alpha)
     }
@@ -56,7 +63,6 @@ object EntityTransparencyHook {
         return RenderTypes.entityTranslucentCull(texture)
     }
 
-    @JvmStatic
     private fun itemTints(tints: IntArray): IntArray {
         val alpha = currentAlpha ?: return tints
         return IntArray(tints.size + 1) { (tints.getOrNull(it) ?: -1).withMaxAlpha(alpha) }
@@ -107,4 +113,25 @@ object EntityTransparencyHook {
     }
 
     private fun Int.withMaxAlpha(alpha: Int) = ARGB.color(minOf(ARGB.alpha(this), alpha), this)
+
+    fun onSubmitModel(renderType: LocalRef<RenderType>, tintedColor: LocalIntRef) {
+        val baked = SkyHanniBakedModel(renderType.get(), tintedColor.get())
+        renderType.set(baked.renderType)
+        tintedColor.set(baked.tint)
+    }
+
+    fun onSubmitItem(
+        original: Operation<Void>,
+        quads: ItemQuads,
+        tintLayers: IntArray,
+        poseStack: PoseStack,
+        displayContext: ItemDisplayContext,
+        lightCoords: Int,
+        overlayCoords: Int,
+        outlineColor: Int,
+        foilType: ItemStackRenderState.FoilType
+    ) {
+        val baked = SkyHanniBakedItem(tintLayers, quads)
+        original.call(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, baked.tints, baked.quads, foilType)
+    }
 }
