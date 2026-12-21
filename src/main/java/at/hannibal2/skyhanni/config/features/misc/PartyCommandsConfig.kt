@@ -62,4 +62,4 @@ class PartyCommandsConfig {
     var showIgnoredReminder: Boolean = true
 }
 
-//The Whole party command system needs to be made more user Friendly.
+// TODO The Whole party command system needs to be made more user Friendly.
