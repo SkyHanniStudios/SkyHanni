@@ -114,11 +114,11 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         GitRepo(config.location) { SkyHanniMod.feature.dev.debug.logRepoErrors }
     }
     private val repoMutex = Mutex()
-    private val repoIOCoroutine = repoCoroutineConfig("IO")
-    private val repoInitCoroutine = repoCoroutineConfig("Init", repoMutex)
-    private val repoReloadCoroutine = repoCoroutineConfig("Reload", repoMutex)
-    private val repoUpdateCoroutine = repoCoroutineConfig("Update", repoMutex)
-    private val repoStatusCoroutine = repoCoroutineConfig("Status")
+    private val ioCoroutine = repoCoroutineConfig("IO")
+    private val initCoroutine = repoCoroutineConfig("Init", repoMutex)
+    private val reloadCoroutine = repoCoroutineConfig("Reload", repoMutex)
+    private val updateCoroutine = repoCoroutineConfig("Update", repoMutex)
+    private val statusCoroutine = repoCoroutineConfig("Status")
 
     abstract val updateCommand: String
     abstract val statusCommand: String
@@ -168,7 +168,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         event.registerBrigadier(statusCommand) {
             description = "Shows the status of the $commonName repo"
             category = CommandCategory.USERS_BUG_FIX
-            repoStatusCoroutine.coroutineSimpleCallback {
+            statusCoroutine.coroutineSimpleCallback {
                 val progress = progressCategory.start("showing status via /$statusCommand")
                 displayRepoStatus(progress, joinEvent = false, command = true)
                 progress.end("done showing status")
@@ -181,7 +181,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
                 val progress = progressCategory.start("reloading local repo via /$reloadCommand")
                 progress.update("reloadLocalRepo")
                 shouldManuallyReload = true
-                repoReloadCoroutine.launch {
+                reloadCoroutine.launch {
                     reloadRepository(progress, "$commonName repo loaded from local files successfully.")
                 }
             }
@@ -233,7 +233,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             resetRepositoryLocation()
         }
 
-        repoUpdateCoroutine.launch {
+        updateCoroutine.launch {
             if (!fetchAndUnpackRepo(progress, command = true, forceReset = forceReset).canContinue) {
                 logger.warn("Failed to fetch & unpack repo - aborting repository reload.")
                 dumpDiagnosticsToLog("operation" to "fetchAndUnpack", "forceReset" to forceReset)
@@ -270,7 +270,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
 
     fun initRepo() = progressCategory.startBlock("auto loading on init") { progress ->
         shouldManuallyReload = true
-        repoInitCoroutine.launch {
+        initCoroutine.launch {
             // TODO: Remove in 10.0.0
             updateLegacyFiles()
             if (config.repoAutoUpdate) {
@@ -525,7 +525,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
 
         progress.update("createAndClean")
         repoFileSystem = repoDirectory.let { root ->
-            if (config.unzipToMemory) MemoryRepoFileSystem(root, logger, repoIOCoroutine)
+            if (config.unzipToMemory) MemoryRepoFileSystem(root, logger, ioCoroutine)
             else DiskRepoFileSystem(root, logger)
         }.apply { deleteRecursively("") }
 

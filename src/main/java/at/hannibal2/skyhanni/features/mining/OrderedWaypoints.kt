@@ -41,8 +41,8 @@ object OrderedWaypoints {
     private val config get() = SkyHanniMod.feature.mining.orderedWaypoints
     private val storage get() = ProfileStorageData.orderedWaypointsRoutes
 
-    private val waypointsExportCoroutine = CoroutineSettings("ordered waypoints export").withIOContext()
-    private val waypointsLoadCoroutine = CoroutineSettings("ordered waypoints load").withIOContext()
+    private val exportCoroutine = CoroutineSettings("ordered waypoints export").withIOContext()
+    private val loadCoroutine = CoroutineSettings("ordered waypoints load").withIOContext()
     private var orderedWaypointsList = Waypoints<SkyHanniWaypoint>()
     private val renderWaypoints: MutableList<Int> = mutableListOf()
     private var currentOrderedWaypointIndex = 0
@@ -152,9 +152,9 @@ object OrderedWaypoints {
                 arg(
                     "name", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { getRouteNames() },
                 ) { name ->
-                    waypointsLoadCoroutine.coroutineSimpleCallback { load(getArg(name)) }
+                    loadCoroutine.coroutineSimpleCallback { load(getArg(name)) }
                 }
-                waypointsLoadCoroutine.coroutineSimpleCallback { load("") }
+                loadCoroutine.coroutineSimpleCallback { load("") }
             }
             literal("unload", "clear") {
                 description = "Unloads the current ordered waypoints."
@@ -196,9 +196,9 @@ object OrderedWaypoints {
             literal("export") {
                 description = "Exports the loaded ordered waypoints to clipboard."
                 arg("format", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { WaypointFormats.names() }) { format ->
-                    waypointsExportCoroutine.coroutineSimpleCallback { export(getArg(format)) }
+                    exportCoroutine.coroutineSimpleCallback { export(getArg(format)) }
                 }
-                waypointsExportCoroutine.coroutineSimpleCallback { export("coleweight") }
+                exportCoroutine.coroutineSimpleCallback { export("coleweight") }
             }
             literal("save") {
                 description = "Saves the loaded ordered waypoints to your config."
