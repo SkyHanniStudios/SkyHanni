@@ -8,12 +8,12 @@ import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PurseApi
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getCurrentMilestoneTier
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMaxTier
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMilestoneCounter
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.isMaxMilestone
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.percentToNextMilestone
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.GardenApi.getCropType
@@ -180,7 +180,7 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
                         SkyBlockUtils.isBingoProfile -> "Ⓑ"
                         SkyBlockUtils.isStrandedProfile -> "☀"
                         else -> ""
-                    }
+                    },
                 )
 
                 // the profileName could be an empty string if the profile fruit hasn't loaded in yet, which is ok
