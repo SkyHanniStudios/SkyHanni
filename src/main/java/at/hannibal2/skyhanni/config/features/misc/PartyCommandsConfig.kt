@@ -81,5 +81,3 @@ class PartyCommandsConfig {
     )
     var showIgnoredReminder: Boolean = true
 }
-
-
