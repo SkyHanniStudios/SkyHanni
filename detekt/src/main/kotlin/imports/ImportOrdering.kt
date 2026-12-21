@@ -7,6 +7,8 @@ object ImportOrdering {
 
     private val packageImportOrdering = listOf("java.", "javax.", "kotlin.", "kotlinx.")
 
+    private val stonecutterCommentPrefixes = listOf("//?", "//~", "//$")
+
     data class ImportLine(
         val text: String,
         val lineIndex: Int,
@@ -19,61 +21,75 @@ object ImportOrdering {
 
     fun getOrdering(): Comparator<String> = importOrder
 
+    private fun String.toImportText(afterSingleLineCondition: Boolean): String? = when {
+        startsWith("import ") -> this
+        startsWith("/*import ") -> removePrefix("/*")
+        afterSingleLineCondition && startsWith("//import ") -> removePrefix("//")
+        else -> null
+    }
+
+    private fun String.isStonecutterComment(): Boolean = stonecutterCommentPrefixes.any(this::startsWith)
+
     fun createImportBlocks(lines: List<String>): List<ImportBlock> {
         val blocks = mutableListOf<ImportBlock>()
         val currentImports = mutableListOf<ImportLine>()
-        var inPreprocessingBlock = false
+        var blockDepth = 0
+        var inSingleLineBranch = false
+        var afterSingleLineCondition = false
         var inImportSection = false
 
         fun flush() {
-            if (currentImports.isNotEmpty()) {
-                blocks += ImportBlock(inPreprocessingBlock, currentImports)
-                currentImports.clear()
-            }
+            if (currentImports.isEmpty()) return
+            blocks += ImportBlock(blockDepth > 0 || inSingleLineBranch, currentImports.toList())
+            currentImports.clear()
         }
 
-        fun isImportLine(line: String): Boolean =
-            line.startsWith("import ") ||
-                line.startsWith("/*import ")
-
         for ([index, rawLine] in lines.withIndex()) {
-            val line = rawLine.trim()
+            val line = rawLine.trim().removePrefix("*/")
+            if (line.isBlank() || line.startsWith("package ")) continue
+
+            val importText = line.toImportText(afterSingleLineCondition)
+            val opensBlock = line.endsWith("{")
+            afterSingleLineCondition = false
 
             when {
-                line.startsWith("package ") -> continue
-
-                line.isBlank() -> continue
+                importText != null -> {
+                    inImportSection = true
+                    currentImports += ImportLine(importText, index)
+                    if (inSingleLineBranch) {
+                        flush()
+                        inSingleLineBranch = false
+                    }
+                }
 
                 PreprocessingPattern.IF.matches(line) -> {
                     inImportSection = true
-                    flush()
-                    inPreprocessingBlock = true
+                    if (opensBlock) {
+                        flush()
+                        blockDepth++
+                    } else {
+                        afterSingleLineCondition = true
+                    }
                 }
 
                 PreprocessingPattern.ELSEIF.matches(line) ||
                     PreprocessingPattern.ELSE.matches(line) -> {
                     flush()
-                    inPreprocessingBlock = true
+                    if (!opensBlock) {
+                        blockDepth = (blockDepth - 1).coerceAtLeast(0)
+                        inSingleLineBranch = true
+                        afterSingleLineCondition = true
+                    }
                 }
 
                 PreprocessingPattern.ENDIF.matches(line) -> {
                     flush()
-                    inPreprocessingBlock = false
+                    blockDepth = (blockDepth - 1).coerceAtLeast(0)
                 }
 
-                isImportLine(line) -> {
-                    inImportSection = true
+                line.isStonecutterComment() -> flush()
 
-                    currentImports += ImportLine(
-                        line.removePrefix("/*"),
-                        index,
-                    )
-                }
-
-                inImportSection -> {
-                    flush()
-                    break
-                }
+                inImportSection -> break
             }
         }
 

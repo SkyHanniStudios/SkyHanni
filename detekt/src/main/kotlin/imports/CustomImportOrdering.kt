@@ -18,18 +18,14 @@ class CustomImportOrdering(config: Config) : SkyHanniRule(
     // Preprocessed blocks must be at the end of the import list.
     private fun findPreprocessingBlockOrderViolation(
         blocks: List<ImportBlock>,
-    ): ImportLine? {
-        var preprocessingStarted = false
+    ): List<ImportLine> {
+        val firstPreprocessed = blocks.indexOfFirst { it.inPreprocessingBlock }
+        if (firstPreprocessed == -1) return emptyList()
 
-        for ((inPreprocessingBlock, importLines) in blocks) {
-            if (inPreprocessingBlock) {
-                preprocessingStarted = true
-            } else if (preprocessingStarted) {
-                return importLines.first()
-            }
-        }
-
-        return null
+        return blocks.drop(firstPreprocessed)
+            .firstOrNull { !it.inPreprocessingBlock }
+            ?.let { listOf(it.importLines.first()) }
+            .orEmpty()
     }
 
     // Must have empty lines between preprocessed and non-preprocessed blocks.
@@ -54,18 +50,7 @@ class CustomImportOrdering(config: Config) : SkyHanniRule(
     ): List<ImportLine> =
         blocks.flatMap { block ->
             block.importLines.zipWithNext().mapNotNull { (current, next) ->
-                if (
-                    fileLines
-                        .subList(
-                            current.lineIndex + 1,
-                            next.lineIndex,
-                        )
-                        .any(String::isBlank)
-                ) {
-                    next
-                } else {
-                    null
-                }
+                next.takeIf { fileLines.subList(current.lineIndex + 1, next.lineIndex).any(String::isBlank) }
             }
         }
 
@@ -75,21 +60,19 @@ class CustomImportOrdering(config: Config) : SkyHanniRule(
         blocks: List<ImportBlock>,
     ): List<ImportLine> =
         blocks.mapNotNull { block ->
-            val imports = block.importLines.map { it.text }
-            val sortedImports = imports.sortedWith(ImportOrdering.getOrdering())
+            val sortedImports = block.importLines.map { it.text }.sortedWith(ImportOrdering.getOrdering())
 
             block.importLines.zip(sortedImports)
-                .firstOrNull { (actual, expected) ->
-                    actual.text != expected
-                }
+                .firstOrNull { (actual, expected) -> actual.text != expected }
                 ?.first
         }
 
     private fun correctBlock(file: KtFile, fileLines: List<String>, starts: IntArray, block: ImportBlock) {
         val first = block.importLines.first()
         val last = block.importLines.last()
-        if (block.importLines.any { "*/" in it.text }) return
-        val prefix = if (fileLines[first.lineIndex].trim().startsWith("/*")) "/*" else ""
+        val rawLines = block.importLines.map { fileLines[it.lineIndex].trim() }
+        if (rawLines.any { "*/" in it || it.startsWith("//") }) return
+        val prefix = if (rawLines.first().startsWith("/*")) "/*" else ""
         val sorted = block.importLines.map { it.text }.distinct().sortedWith(ImportOrdering.getOrdering())
         val replacement = prefix + sorted.joinToString("\n")
         val start = starts[first.lineIndex]
@@ -105,56 +88,34 @@ class CustomImportOrdering(config: Config) : SkyHanniRule(
     override fun visitKtFile(file: KtFile) {
         val fileLines = file.text.lines()
         val blocks = ImportOrdering.createImportBlocks(fileLines)
-        if (blocks.isEmpty()) {
-            return
-        }
-
         val sourceFileLinesMapping by lazy { KtPsiSourceFileLinesMapping(file) }
         val starts by lazy { lineStartOffsets(fileLines) }
 
-        findPreprocessingBlockOrderViolation(blocks)?.let {
-            reportIssue(
-                "Preprocessed import blocks must be at the end of the import list.",
-                it.lineIndex,
-                fileLines[it.lineIndex],
-                file,
-                sourceFileLinesMapping,
-            )
+        fun reportImports(message: String, importLines: List<ImportLine>) = importLines.forEach {
+            reportIssue(message, it.lineIndex, fileLines[it.lineIndex], file, sourceFileLinesMapping)
         }
+
+        reportImports(
+            "Preprocessed import blocks must be at the end of the import list.",
+            findPreprocessingBlockOrderViolation(blocks),
+        )
 
         val insideSpacing = findSpacingInsideBlockViolations(fileLines, blocks)
-        insideSpacing.forEach {
-            reportIssue(
-                "Import blocks must not contain empty lines between imports.",
-                it.lineIndex,
-                fileLines[it.lineIndex],
-                file,
-                sourceFileLinesMapping,
-            )
-        }
+        reportImports("Import blocks must not contain empty lines between imports.", insideSpacing)
 
         findSpacingBetweenBlocksViolations(fileLines, blocks).forEach { (current, next) ->
-            val line = next.importLines.first()
-            reportIssue(
+            reportImports(
                 "Preprocessed and non-preprocessed import blocks must be separated by an empty line.",
-                line.lineIndex,
-                fileLines[line.lineIndex],
-                file,
-                sourceFileLinesMapping,
+                listOf(next.importLines.first()),
             )
             if (canCorrect(file)) correctSpacingBetween(file, starts, current, next)
         }
 
         val ordering = findOrderingViolations(blocks)
-        ordering.forEach {
-            reportIssue(
-                "Imports must be ordered in lexicographic order with \"java\", \"javax\", \"kotlin\", \"kotlinx\" and aliases in the end.",
-                it.lineIndex,
-                fileLines[it.lineIndex],
-                file,
-                sourceFileLinesMapping,
-            )
-        }
+        reportImports(
+            "Imports must be ordered in lexicographic order with \"java\", \"javax\", \"kotlin\", \"kotlinx\" and aliases in the end.",
+            ordering,
+        )
 
         if ((insideSpacing.isNotEmpty() || ordering.isNotEmpty()) && canCorrect(file)) {
             blocks.forEach { correctBlock(file, fileLines, starts, it) }
