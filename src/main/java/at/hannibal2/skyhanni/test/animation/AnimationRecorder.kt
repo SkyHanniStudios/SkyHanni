@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.minecraftevents.ClientEvents
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.MinecraftData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -217,7 +216,7 @@ object AnimationRecorder {
                 }
                 // Signal a sequence break for any tracked stand not seen this tick.
                 // This prevents a spurious frame transition when the entity reappears after a reset.
-                for ((key, recording) in currentState.petRecordings) {
+                for ([key, recording] in currentState.petRecordings) {
                     if (key in seenKeys) continue
                     if (recording.tracker.recordAndDidChange(tick, ClientEvents.totalTicks, null)) {
                         rebuildRenderable(key, "${recording.outputName} §c(preview ended)", currentState.mode, recording.tracker)
@@ -290,7 +289,7 @@ object AnimationRecorder {
         clearDebugRenderables()
     }
 
-    @HandleEvent(GuiRenderEvent::class)
+    @HandleEvent
     private fun onGuiRender() {
         if (!config.enabled.get() || !config.debugOverlay.get()) return
         drainPendingRebuilds()
@@ -320,7 +319,7 @@ object AnimationRecorder {
         if (pendingRebuilds.isEmpty()) return
         val snapshot = pendingRebuilds.entries.toList()
         pendingRebuilds.clear()
-        for ((key, request) in snapshot) {
+        for ([key, request] in snapshot) {
             buildRenderable(key, request.displayName, request.mode, request.tracker)
         }
     }
