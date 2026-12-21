@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
+import kotlin.Unit;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -37,7 +38,7 @@ public abstract class MixinSubmitNodeCollection {
         //~ if 26.2 'ItemQuads' -> 'List<BakedQuad>'
         ItemQuads quads,
         ItemStackRenderState.FoilType foilType,
-        Operation<Void> original
+        Operation<Unit> original
     ) {
         EntityTransparencyHook.INSTANCE.onSubmitItem(original, quads,
             tintLayers, poseStack, displayContext, lightCoords, overlayCoords, outlineColor, foilType);
