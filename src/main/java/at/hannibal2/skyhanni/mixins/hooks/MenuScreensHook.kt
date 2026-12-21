@@ -7,8 +7,8 @@ import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeEditScree
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeScreen
 import at.hannibal2.skyhanni.features.mining.BlockStrengthGuide
 import at.hannibal2.skyhanni.features.mining.BlockStrengthGuideScreen
+import at.hannibal2.skyhanni.test.recorder.RecordAnimationsCommand
 import at.hannibal2.skyhanni.test.recorder.RecorderContainerScreen
-import at.hannibal2.skyhanni.test.recorder.RecorderSessions
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
@@ -56,7 +56,7 @@ object MenuScreensHook {
         id: Int,
         inventory: Inventory,
     ): Boolean {
-        if (!RecorderSessions.isEnabled) return false
+        if (!RecordAnimationsCommand.isRecording) return false
 
         val menu = type.create(id, inventory) as? ChestMenu ?: return false
 

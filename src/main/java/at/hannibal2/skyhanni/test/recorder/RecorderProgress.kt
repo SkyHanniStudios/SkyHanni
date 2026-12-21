@@ -5,13 +5,10 @@ import at.hannibal2.skyhanni.data.menu.MenuReader
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
-import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.renderables.Renderable
-import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 
 @SkyHanniModule
@@ -20,21 +17,21 @@ object RecorderProgress {
     private const val BAR_WIDTH = 160
     private const val BAR_HEIGHT = 7
     private const val IDLE_BAR_HEIGHT = 4
-    private const val LINE_SPACING = 2
 
-    private val config get() = DevApi.config.devTool.recorder
     private val idleColor = LorenzColor.GRAY.toColor()
 
-    private var display: Renderable? = null
     private var trackedId: String? = null
     private var currentVariant: String? = null
     private var doneVariants: Set<String> = emptySet()
+
+    var lines: List<Renderable> = emptyList()
+        private set
 
     @HandleEvent
     private fun onSecondPassed() {
         val recording = SubjectRecorder.recording
         if (recording == null) {
-            display = null
+            lines = emptyList()
             trackedId = null
             return
         }
@@ -43,17 +40,12 @@ object RecorderProgress {
         trackedId = recording.item.internalName
         currentVariant = recording.subject.variant
         doneVariants = done
-        display = build(recording)
-    }
-
-    @HandleEvent
-    private fun onGuiRenderOverlay() {
-        display?.let { config.progressPosition.renderRenderable(it, posLabel = "Recorder Progress") }
+        lines = build(recording)
     }
 
     @HandleEvent
     private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
-        if (display == null) return
+        if (lines.isEmpty()) return
         val items = MenuReader.current?.items ?: return
         for (slot in event.container.slots) {
             val entry = items[slot.index]?.recorded ?: continue
@@ -77,22 +69,19 @@ object RecorderProgress {
         ChatUtils.chat(text)
     }
 
-    private fun build(recording: SubjectRecorder.Recording): Renderable {
+    private fun build(recording: SubjectRecorder.Recording): List<Renderable> = buildList {
         val subject = recording.subject
         val total = recording.classification.variantCount
         val sure = if (subject.variant in doneVariants) 1.0 else subject.sure
-        val lines = buildList {
-            add(Renderable.text("§e§lRecording §f${recording.item.cleanName}"))
-            add(Renderable.text("${variantLabel(subject.variant)} ${variantState(subject, sure)}"))
-            add(Renderable.progressBar(sure, width = BAR_WIDTH, height = BAR_HEIGHT))
-            if (total > 1) {
-                add(Renderable.text("§7Variants §f${doneVariants.size}§7/§f$total"))
-                add(Renderable.progressBar(doneVariants.size.toDouble() / total, width = BAR_WIDTH, height = BAR_HEIGHT))
-            }
-            if (doneVariants.size >= total) add(Renderable.text("§a§lFULLY RECORDED"))
-            for (idle in SubjectRecorder.idleSubjects()) addAll(idleLines(SubjectRecorder.nameOf(idle), idle))
+        add(Renderable.text("§e§lRecording §f${recording.item.cleanName}"))
+        add(Renderable.text("${variantLabel(subject.variant)} ${variantState(subject, sure)}"))
+        add(Renderable.progressBar(sure, width = BAR_WIDTH, height = BAR_HEIGHT))
+        if (total > 1) {
+            add(Renderable.text("§7Variants §f${doneVariants.size}§7/§f$total"))
+            add(Renderable.progressBar(doneVariants.size.toDouble() / total, width = BAR_WIDTH, height = BAR_HEIGHT))
         }
-        return Renderable.vertical(lines, spacing = LINE_SPACING)
+        if (doneVariants.size >= total) add(Renderable.text("§a§lFULLY RECORDED"))
+        for (idle in SubjectRecorder.idleSubjects()) addAll(idleLines(SubjectRecorder.nameOf(idle), idle))
     }
 
     private fun idleLines(name: String, subject: RecordSubject): List<Renderable> {

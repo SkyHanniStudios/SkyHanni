@@ -16,7 +16,6 @@ import at.hannibal2.skyhanni.events.menu.MenuChangedEvent
 import at.hannibal2.skyhanni.events.menu.MenuOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
-import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
@@ -105,10 +104,8 @@ object RecorderSessions {
     var session: RecorderSession? = null
         private set
 
-    val isEnabled: Boolean get() = config.enabled.get()
-
     init {
-        MenuReader.enableWhile { isEnabled }
+        MenuReader.enableWhile { RecordAnimationsCommand.isRecording }
     }
 
     fun onStart(listener: () -> Unit) {
@@ -121,12 +118,11 @@ object RecorderSessions {
         startListeners.forEach { it() }
     }
 
-    fun stop(): Boolean {
-        val current = session ?: return false
-        store(current)
+    fun stop() {
+        session?.let(::store)
         session = null
+        openChanges.clear()
         save()
-        return true
     }
 
     fun clearStored() {
@@ -181,20 +177,6 @@ object RecorderSessions {
         full,
         changes.map { MenuSlotChange(it.slot, it.old?.recorded, it.new?.recorded) },
     )
-
-    @HandleEvent
-    private fun onConfigLoad() {
-        config.enabled.afterChange(init = true) { applyEnabled(this) }
-    }
-
-    private fun applyEnabled(enabled: Boolean) {
-        if (enabled) {
-            if (session == null) start()
-            return
-        }
-        session = null
-        openChanges.clear()
-    }
 
     @HandleEvent
     private fun onMenuOpened(event: MenuOpenedEvent) {

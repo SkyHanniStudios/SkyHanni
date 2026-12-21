@@ -23,7 +23,6 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.test.command.record.RecordParticlesCommand
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.ItemUtils
@@ -143,7 +142,7 @@ object SubjectRecorder {
     private var recordPets = false
 
     init {
-        EntityGroupDetection.enableWhile { RecorderSessions.isEnabled }
+        EntityGroupDetection.enableWhile { RecordAnimationsCommand.isRecording }
         RecorderSessions.onStart(::clear)
     }
 
@@ -174,14 +173,14 @@ object SubjectRecorder {
             .size
     }
 
-    fun stop(): Int {
+    fun export(): String {
         recordPets = false
         endManual()
         endPreview()
         worldBindings.values.toList().forEach(::finish)
         worldBindings.clear()
         armed = null
-        return allSessionSubjects().also { if (it.isNotEmpty()) ClipboardUtils.copyToClipboardAsync(exportJson(it)) }.size
+        return exportJson(allSessionSubjects())
     }
 
     fun clearStored(): Int {
@@ -467,7 +466,7 @@ object SubjectRecorder {
 
     @HandleEvent
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
-        if (!RecorderSessions.isEnabled) return
+        if (!RecordAnimationsCommand.isRecording) return
         val item = MenuReader.current?.items?.get(event.slotId)?.recorded ?: return
         if (SkinRecordType.isVariantEntry(item)) {
             if (!SkinRecordType.isSelectedEntry(item)) switchVariant(item.cleanName)
@@ -497,7 +496,7 @@ object SubjectRecorder {
 
     @HandleEvent
     private fun onEntityGroupSpawn(event: EntityGroupEvent.Spawn) {
-        if (!RecorderSessions.isEnabled) return
+        if (!RecordAnimationsCommand.isRecording) return
         val group = event.group
         val waiting = armed?.takeIf { it.kind == group.kind && !group.deployed && group.isPreviewOf(it.item) }
         if (waiting != null) {

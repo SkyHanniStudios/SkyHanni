@@ -5,17 +5,19 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.recorder.RecordAnimationsCommand
 
 @SkyHanniModule
 object RecordCommandManager {
 
-    private val recorders: List<RecordWorldCommand<*, *>> = listOf(RecordSoundsCommand, RecordParticlesCommand)
+    private val recorders: List<RecordCommand> = listOf(RecordSoundsCommand, RecordParticlesCommand, RecordAnimationsCommand)
+    private val worldRecorders = recorders.filterIsInstance<RecordWorldCommand<*, *>>()
 
     @HandleEvent
     private fun onKeyPress(event: KeyPressEvent) = recorders.forEach { it.onKeyPress(event) }
 
     @HandleEvent
-    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) = recorders.forEach { it.onRenderWorld(event) }
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) = worldRecorders.forEach { it.onRenderWorld(event) }
 
     @HandleEvent
     private fun onGuiRenderOverlay() = recorders.forEach { it.onGuiRenderOverlay() }
