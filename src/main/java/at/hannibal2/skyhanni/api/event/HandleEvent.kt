@@ -8,6 +8,13 @@ import at.hannibal2.skyhanni.data.IslandTypeTag
 @Target(AnnotationTarget.FUNCTION)
 annotation class HandleEvent(
     /**
+     * Never pass this. It exists so that every argument of this annotation has to be named.
+     * A positional argument lands here, and since [UseNamedArguments] has no entries, it can never match.
+     */
+    @Suppress("unused")
+    vararg val useNamedArguments: UseNamedArguments = [],
+
+    /**
      * If the event should only be received while on SkyBlock.
      */
     val onlyOnSkyblock: Boolean = false,
@@ -34,7 +41,7 @@ annotation class HandleEvent(
      * If the event should only be received while being on specific skyblock islands.
      * To specify only one island, use [onlyOnIsland] instead.
      */
-    vararg val onlyOnIslands: IslandType = [],
+    val onlyOnIslands: Array<IslandType> = [],
 
     /**
      * The order the event handler will be called in relative to the other handlers of the same event.
@@ -53,4 +60,9 @@ annotation class HandleEvent(
         const val LOW = 1
         const val LOWEST = 2 // Last to execute
     }
+
+    /**
+     * Has no entries on purpose, see [useNamedArguments].
+     */
+    enum class UseNamedArguments
 }
