@@ -21,7 +21,7 @@ import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.features.combat.Deployable
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
-import at.hannibal2.skyhanni.test.command.track.TrackParticlesCommand
+import at.hannibal2.skyhanni.test.command.record.RecordParticlesCommand
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.ColorUtils
@@ -217,7 +217,7 @@ object SubjectRecorder {
         manual = null
         activePreview = null
         recordPets = false
-        TrackParticlesCommand.removeListener(particleListener)
+        RecordParticlesCommand.removeListener(particleListener)
     }
 
     private fun isPlaceholder(variant: String) = variant.startsWith(VARIANT_PLACEHOLDER) || variant.startsWith(STATE_PLACEHOLDER)
@@ -317,14 +317,14 @@ object SubjectRecorder {
         endPreview()
         activePreview = Preview(group, next, subject)
         bindGroup(group, subject)
-        if (next.classification.particles) TrackParticlesCommand.addListener(particleListener)
+        if (next.classification.particles) RecordParticlesCommand.addListener(particleListener)
         ChatUtils.chat("Recording §e${next.item.cleanName}§e from its preview.")
     }
 
     private fun endPreview() {
         activePreview?.let { finish(it.subject) }
         activePreview = null
-        TrackParticlesCommand.removeListener(particleListener)
+        RecordParticlesCommand.removeListener(particleListener)
     }
 
     private fun onParticle(event: ParticleEvent) {
@@ -513,7 +513,7 @@ object SubjectRecorder {
         live -= preview.subject
         activePreview = null
         armed = preview.armed
-        TrackParticlesCommand.removeListener(particleListener)
+        RecordParticlesCommand.removeListener(particleListener)
     }
 
     @HandleEvent

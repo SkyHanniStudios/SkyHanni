@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.test.recorder
 
 import at.hannibal2.skyhanni.events.ParticleEvent
-import at.hannibal2.skyhanni.test.command.track.TrackParticlesCommand
+import at.hannibal2.skyhanni.test.command.record.RecordParticlesCommand
 import at.hannibal2.skyhanni.utils.LorenzVec
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -14,7 +14,7 @@ class ParticleTally {
     private val ticksByShape = ConcurrentHashMap<RecordedParticle, MutableList<Int>>()
 
     fun add(event: ParticleEvent, origin: LorenzVec, tick: Int) {
-        val type = with(TrackParticlesCommand) { event.getTypeIdentifier() }.toString()
+        val type = with(RecordParticlesCommand) { event.getTypeIdentifier() }.toString()
         val position = (event.location - origin).roundTo(2)
         val shape = RecordedParticle(
             type,
