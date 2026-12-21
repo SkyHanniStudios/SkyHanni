@@ -40,7 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     /**
      * Should be user-friendly, e.g. "SkyHanni" or "NotEnoughUpdates".

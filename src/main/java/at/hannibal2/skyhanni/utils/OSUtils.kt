@@ -8,8 +8,8 @@ import java.io.IOException
 import java.nio.file.DirectoryIteratorException
 import java.nio.file.Files
 import java.nio.file.LinkOption
-import java.nio.file.Path
 import java.nio.file.NoSuchFileException
+import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
 import kotlin.time.Duration
 
@@ -211,8 +211,8 @@ object OSUtils {
                 if (failures.size > failuresBefore) return
             }
             Files.delete(this)
-        } catch (_: java.nio.file.NoSuchFileException) {
-            // Already gone. Qualified, kotlin.io has its own NoSuchFileException.
+        } catch (_: NoSuchFileException) {
+            // Already gone.
         } catch (e: DirectoryIteratorException) {
             failures.add(e.cause ?: IOException(e))
         } catch (e: IOException) {
