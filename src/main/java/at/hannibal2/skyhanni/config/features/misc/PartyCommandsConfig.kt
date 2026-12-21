@@ -29,7 +29,10 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party All Invite", desc = "Automatically turn on or off allinvite if someone types §b!allinv§r or §b!allinvite§r.")
+    @ConfigOption(
+        name = "Party All Invite",
+        desc = "Automatically turn on or off allinvite if someone types §b!allinv§r or §b!allinvite§r.",
+    )
     var allInviteCommand: Boolean = false
 
     @Expose
