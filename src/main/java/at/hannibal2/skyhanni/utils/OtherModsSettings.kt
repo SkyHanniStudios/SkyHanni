@@ -4,44 +4,35 @@ import java.lang.reflect.Field
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
 
-open class OtherModsSettings protected constructor(protected val modConfigPath: String) {
+abstract class OtherModsSettings protected constructor(protected val modConfigPath: String) {
 
     companion object {
-        private val classCache = ConcurrentHashMap<String, Class<*>>()
-        private val fieldCache = ConcurrentHashMap<Triple<String, Class<*>, String>, Field>()
-
         fun aaron(): OtherModsSettings = AaronModSettings()
-
-        internal fun loadClass(path: String): Class<*>? =
-            runCatching { classCache.getOrPut(path) { Class.forName(path) } }
-                .getOrNull()
-
-        internal fun getField(modPath: String, clazz: Class<*>, name: String): Field =
-            fieldCache.getOrPut(Triple(modPath, clazz, name)) {
-                runCatching {
-                    clazz.getField(name).apply { isAccessible = true }
-                }.getOrElse {
-                    clazz.getDeclaredField(name).apply { isAccessible = true }
-                }
-            }
-
-        fun clearCaches() {
-            classCache.clear()
-            fieldCache.clear()
-        }
     }
 
-    fun isLoaded(): Boolean = loadClass(modConfigPath) != null
-
-    private val chainCache = ConcurrentHashMap<Pair<String, String>, List<Field>>()
-
     fun isEnabled(path: String): Boolean = getBoolean(path) ?: false
-    fun getBoolean(path: String): Boolean? = getNestedValue(path) as? Boolean
-    fun setBoolean(path: String, value: Boolean) = setNestedValue(path, value)
-    fun getConfigValue(path: String): Any? = getNestedValue(path)
-    fun setConfigValue(path: String, value: Any) = setNestedValue(path, value)
+    fun getBoolean(path: String): Boolean? = getConfigValue(path) as? Boolean
+    fun setBoolean(path: String, value: Boolean): Boolean = setConfigValue(path, value)
+    abstract fun getConfigValue(path: String): Any?
+    abstract fun setConfigValue(path: String, value: Any): Boolean
 
-    protected open fun getNestedValue(path: String): Any? {
+    protected val classCache = ConcurrentHashMap<String, Class<*>>()
+
+    protected fun loadClass(path: String = modConfigPath): Class<*>? =
+        runCatching {
+            classCache.getOrPut(path) {
+                Class.forName(path)
+            }
+        }.getOrNull()
+
+    open fun clearCaches() {
+        classCache.clear()
+    }
+}
+
+open class ChainedSettings(modConfigPath: String) : OtherModsSettings(modConfigPath) {
+
+    override fun getConfigValue(path: String): Any? {
         loadClass(modConfigPath) ?: return null
         val chain = getChain(path)
         if (chain.isEmpty()) return null
@@ -52,21 +43,25 @@ open class OtherModsSettings protected constructor(protected val modConfigPath: 
         for (field in chain.drop(1)) {
             current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return null
         }
+
         return current
     }
 
-    protected open fun setNestedValue(path: String, value: Any) {
-        loadClass(modConfigPath) ?: return
+    override fun setConfigValue(path: String, value: Any): Boolean {
+        loadClass(modConfigPath) ?: return false
         val chain = getChain(path)
-        if (chain.size < 2) return
+        if (chain.size < 2) return false
 
-        val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return
+        val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return false
         var current: Any? = runCatching { firstField.get(rootInstance) }.getOrNull()
 
         for (field in chain.drop(1).dropLast(1)) {
-            current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return
+            current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return false
         }
-        val _ = runCatching { chain.last().set(current, value) }
+
+        return runCatching {
+            chain.last().set(current, value)
+        }.isSuccess
     }
 
     protected fun getChain(path: String): List<Field> =
@@ -85,7 +80,7 @@ open class OtherModsSettings protected constructor(protected val modConfigPath: 
         return fields
     }
 
-    private fun getOptionPair(rootName: String): Pair<Any?, Field>? {
+    protected fun getOptionPair(rootName: String): Pair<Any?, Field>? {
         val cfgClass = loadClass(modConfigPath) ?: return null
         val _ = runCatching {
             val field = getField(modConfigPath, cfgClass, rootName)
@@ -98,15 +93,28 @@ open class OtherModsSettings protected constructor(protected val modConfigPath: 
         }.getOrNull()
     }
 
-    fun clearCaches() {
-        Companion.clearCaches()
+    protected val chainCache = ConcurrentHashMap<Pair<String, String>, List<Field>>()
+    protected val fieldCache = ConcurrentHashMap<Triple<String, Class<*>, String>, Field>()
+
+    protected fun getField(modPath: String, clazz: Class<*>, name: String): Field =
+        fieldCache.getOrPut(Triple(modPath, clazz, name)) {
+            runCatching {
+                clazz.getField(name).apply { isAccessible = true }
+            }.getOrElse {
+                clazz.getDeclaredField(name).apply { isAccessible = true }
+            }
+        }
+
+    override fun clearCaches() {
+        super.clearCaches()
         chainCache.clear()
+        fieldCache.clear()
     }
 }
 
-private class AaronModSettings : OtherModsSettings("net.azureaaron.mod.config.AaronModConfigManager") {
+private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.AaronModConfigManager") {
 
-    override fun getNestedValue(path: String): Any? {
+    override fun getConfigValue(path: String): Any? {
         val managerClass = loadClass(modConfigPath) ?: return null
         val config = runCatching { managerClass.getMethod("get").invoke(null) }.getOrNull() ?: return null
         val chain = getChain(path)
@@ -119,26 +127,34 @@ private class AaronModSettings : OtherModsSettings("net.azureaaron.mod.config.Aa
         return current
     }
 
-    override fun setNestedValue(path: String, value: Any) {
-        val managerClass = loadClass(modConfigPath) ?: return
+    override fun setConfigValue(path: String, value: Any): Boolean {
+        val managerClass = loadClass(modConfigPath) ?: return false
         val chain = getChain(path)
-        if (chain.size < 2) return
+        if (chain.size < 2) return false
+
         val updateMethod = managerClass.methods.firstOrNull {
             it.name == "update" && it.parameterCount == 1 &&
                 Consumer::class.java.isAssignableFrom(it.parameterTypes[0])
-        } ?: return
+        } ?: return false
 
-        val _ = runCatching {
+        var updated = false
+
+        val success = runCatching {
             updateMethod.invoke(
                 null,
                 Consumer<Any> { config ->
                     var current: Any? = config
+
                     for (field in chain.dropLast(1)) {
                         current = current?.let { field.get(it) } ?: return@Consumer
                     }
+
                     chain.last().set(current, value)
+                    updated = true
                 }
             )
-        }
+        }.isSuccess
+
+        return success && updated
     }
 }
