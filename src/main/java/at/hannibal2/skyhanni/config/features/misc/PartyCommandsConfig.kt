@@ -24,12 +24,14 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party Warp", desc = "Automatically warp the party if someone types §b!warp§r, §b!pw§r or §b!w§r .")
+    @ConfigOption(name = "Party Warp",
+        desc = "Automatically warp the party if someone types §b!warp§r, §b!pw§r, §b!warpus§r or §b!w§r .")
     var warpCommand: Boolean = false
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Party All Invite", desc = "Automatically turn on or off allinvite if someone types §b!allinv§r or §b!allinvite§r.")
+    @ConfigOption(name = "Party All Invite",
+        desc = "Automatically turn on or off allinvite if someone types §b!allinv§r or §b!allinvite§r.")
     var allInviteCommand: Boolean = false
 
     @Expose
