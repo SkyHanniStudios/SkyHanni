@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import kotlin.time.Duration.Companion.seconds
 
+// TODO: add tab completion
 @SkyHanniModule
 object PartyChatCommands {
     private val config get() = SkyHanniMod.feature.misc.partyCommands
