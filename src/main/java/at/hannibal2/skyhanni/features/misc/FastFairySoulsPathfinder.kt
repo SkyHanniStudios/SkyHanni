@@ -13,10 +13,7 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.IslandGraphReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -181,7 +178,7 @@ object FastFairySoulsPathfinder {
         private fun isDataEnabled() = data?.let { !it.disabled } ?: false
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         data = null
     }
@@ -197,7 +194,7 @@ object FastFairySoulsPathfinder {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!isEnabled()) return
 
@@ -303,8 +300,8 @@ object FastFairySoulsPathfinder {
         }
     }
 
-    @HandleEvent(IslandGraphReloadEvent::class)
-    fun onIslandGraphReload() {
+    @HandleEvent
+    private fun onIslandGraphReload() {
         if (isEnabled()) reload()
         else data = null
     }

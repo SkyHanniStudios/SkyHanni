@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.associateNotNull
@@ -20,7 +19,7 @@ object EntityTransparencyManager {
         EntityTransparencyFeatureActiveEvent().apply { post() }.isActive
     }
 
-    @HandleEvent(SkyHanniTickEvent::class, onlyOnSkyblock = true)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         if (active.get() != true) {
             alphas = emptyMap()
