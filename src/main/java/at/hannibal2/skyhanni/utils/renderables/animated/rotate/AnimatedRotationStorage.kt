@@ -29,6 +29,12 @@ open class AnimatedRotationLocalStorage(
         vec.applyAxisValue(axis, staticRotation)
     }
 
+    var isDragging = false
+    var dragStartX = 0
+    var dragStartY = 0
+    var dragStartRotX = 0.0
+    var dragStartRotY = 0.0
+
     constructor(rotationSpeed: Double) : this(
         AnimatedRotationDefinition(
             Axis.X to AxisRotationDefinition(rotationSpeed),

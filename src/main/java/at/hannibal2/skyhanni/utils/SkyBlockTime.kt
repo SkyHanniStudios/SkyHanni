@@ -141,7 +141,7 @@ data class SkyBlockTime(
             }
         }
 
-        fun isDay(): Boolean = MinecraftCompat.serverTime % 24000 in 1..12000
+        fun isDay(): Boolean = MinecraftCompat.serverTime % 24000 in 0 until 13000
 
         fun getSBMonthByName(month: String): Int {
             var monthNr = 0

@@ -1,8 +1,14 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
+import at.hannibal2.skyhanni.features.dungeon.DungeonSpiritLeapOverlay
+import at.hannibal2.skyhanni.features.dungeon.DungeonSpiritLeapScreen
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobe
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeEditScreen
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeScreen
+import at.hannibal2.skyhanni.features.mining.BlockStrengthGuide
+import at.hannibal2.skyhanni.features.mining.BlockStrengthGuideScreen
+import at.hannibal2.skyhanni.test.recorder.RecordAnimationsCommand
+import at.hannibal2.skyhanni.test.recorder.RecorderContainerScreen
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
@@ -28,11 +34,72 @@ object MenuScreensHook {
         val inventory = player.inventory
         val inventoryName = name.unformattedTextCompat()
 
+        if (openRecorder(name, type, client, id, inventory)) {
+            return true
+        }
+
         if (openCustomWardrobe(inventoryName, name, type, client, id, inventory)) {
             return true
         }
 
-        return false
+        if (openBlockStrengthGuide(inventoryName, name, type, client, id, inventory)) {
+            return true
+        }
+
+        return openSpiritLeap(inventoryName, name, type, client, id, inventory)
+    }
+
+    private fun <T : AbstractContainerMenu> openRecorder(
+        name: Component,
+        type: MenuType<T>,
+        client: Minecraft,
+        id: Int,
+        inventory: Inventory,
+    ): Boolean {
+        if (!RecordAnimationsCommand.isRecording) return false
+
+        val menu = type.create(id, inventory) as? ChestMenu ?: return false
+
+        client.player?.containerMenu = menu
+        MinecraftCompat.screen = RecorderContainerScreen(menu, inventory, name)
+
+        return true
+    }
+
+    private fun <T : AbstractContainerMenu> openSpiritLeap(
+        inventoryName: String,
+        name: Component,
+        type: MenuType<T>,
+        client: Minecraft,
+        id: Int,
+        inventory: Inventory,
+    ): Boolean {
+        if (!DungeonSpiritLeapOverlay.shouldReplace(inventoryName)) return false
+
+        val menu = type.create(id, inventory) as? ChestMenu ?: return false
+
+        client.player?.containerMenu = menu
+        MinecraftCompat.screen = DungeonSpiritLeapScreen(menu, name)
+
+        return true
+    }
+
+    private fun <T : AbstractContainerMenu> openBlockStrengthGuide(
+        inventoryName: String,
+        name: Component,
+        type: MenuType<T>,
+        client: Minecraft,
+        id: Int,
+        inventory: Inventory,
+    ): Boolean {
+        if (!BlockStrengthGuide.shouldReplace(inventoryName)) return false
+
+        val menu = type.create(id, inventory) as? ChestMenu ?: return false
+
+        client.player?.containerMenu = menu
+        MinecraftCompat.screen = BlockStrengthGuideScreen(menu, name)
+
+        return true
     }
 
     private fun <T : AbstractContainerMenu> openCustomWardrobe(

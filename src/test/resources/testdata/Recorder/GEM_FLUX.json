@@ -1,0 +1,35 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "GEM_FLUX",
+    "displayName": "§dGem Power Orb Skin",
+    "lore": [
+      "§8Combinable in Anvil",
+      "",
+      "§7Item skins give your gear a fresh",
+      "§7new look! Apply them just like an",
+      "§7enchant book using the anvil.",
+      "",
+      "§7This skin can be applied to §aRadiant",
+      "§aPower Orb§7, §9Mana Flux Power Orb§7,",
+      "§5Overflux Power Orb§7, and §6Plasmaflux",
+      "§6Power Orb§7.",
+      "",
+      "§aThis skin is animated, and frequently",
+      "§athrows items all over the place!",
+      "",
+      "§d§lMYTHIC COSMETIC"
+    ],
+    "cleanLore": "Combinable in Anvil Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil. This skin can be applied to Radiant Power Orb, Mana Flux Power Orb, Overflux Power Orb, and Plasmaflux Power Orb. This skin is animated, and frequently throws items all over the place! MYTHIC COSMETIC",
+    "count": 1,
+    "extraAttributes": {
+      "id": "GEM_FLUX",
+      "uuid": "e9215df2-8dec-43d2-9599-579d51ea4f15",
+      "timestamp": "1732305593260L"
+    },
+    "clickHints": [],
+    "filler": false
+  }
+}

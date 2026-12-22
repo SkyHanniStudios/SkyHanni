@@ -84,7 +84,7 @@ object ReflectionUtils {
         when (type) {
             is ParameterizedType -> {
                 val rawType = type.rawType as? Class<*> ?: return
-                rawType.typeParameters.zip(type.actualTypeArguments).associateTo(universe) { (k, v) -> k.key to v }
+                rawType.typeParameters.zip(type.actualTypeArguments).associateTo(universe) { [k, v] -> k.key to v }
                 findSuperClassTypeParameters(rawType.genericSuperclass, universe)
             }
 
@@ -159,7 +159,7 @@ object ReflectionUtils {
         MethodType.methodType(Nothing::class.javaPrimitiveType),
     )
 
-    inline fun <reified Stop : Any, reified T> Any.findGenericSuperclassTypeArgument(index: Int = 0): Class<T> {
+    inline fun <reified Stop : Any, T> Any.findGenericSuperclassTypeArgument(index: Int = 0): Class<T> {
         var type = javaClass.genericSuperclass
         while (type !is ParameterizedType || (type.rawType as Class<*>) != Stop::class.java) {
             type = (type as? Class<*>)?.genericSuperclass

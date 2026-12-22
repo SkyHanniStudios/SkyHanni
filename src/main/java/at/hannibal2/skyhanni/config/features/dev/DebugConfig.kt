@@ -270,4 +270,9 @@ class DebugConfig {
     @ConfigOption(name = "Record Particles", desc = "")
     @Accordion
     val recordParticles: RecordCommandConfig = RecordCommandConfig()
+
+    @Expose
+    @ConfigOption(name = "Record Animations", desc = "")
+    @Accordion
+    val recordAnimations: RecordCommandConfig = RecordCommandConfig()
 }

@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test.command.record
 
-import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.LiteralCommandBuilder
@@ -12,63 +11,39 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
-import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Abstract class for commands that record specific events in the game.
- *
- * @param T The type of event to record, which must extend [SkyHanniEvent].
- * @param K The type of identifier used to categorize the recorded events. Ideally, if possible, this should be an enum.
- * @param onlyOnSkyblock If true, the command will only work in SkyBlock.
- * @param commonName The singular name of the recorded event, used for command naming and display. (e.g., "sound", "particle").
- * @param commonNamePlural The plural name of the recorded event, used for command naming and display.
- *  Defaults to `commonName + "s"` (e.g., "sounds", "particles").
+ * Base of every record command: the recording window, its command, keybind, overlay and clipboard export.
  */
-abstract class RecordCommand<T : SkyHanniEvent, K>(
+abstract class RecordCommand(
     private val onlyOnSkyblock: Boolean = true,
     protected val commonName: String,
-    protected val commonNamePlural: String = commonName + "s",
+    protected val commonNamePlural: String = StringUtils.pluralize(2, commonName),
 ) {
-
-    private data class RecordedEvent<T>(
-        val event: T,
-        private val manualTime: SimpleTimeMark? = null,
-    ) {
-        val time: SimpleTimeMark = manualTime ?: SimpleTimeMark.now()
-    }
-
     protected abstract val config: RecordCommandConfig
-    protected abstract val registerIgnoreBlock: LiteralCommandBuilder.() -> Unit
+    protected abstract val recordedCount: Int
 
-    internal abstract fun T.formatForDisplay(): Renderable
-    internal abstract fun T.shouldAcceptRecordableEvent(): Boolean
-    internal abstract fun T.getTypeIdentifier(): K
+    protected abstract fun buildDisplay(): List<Renderable>
+    protected abstract fun export(): String
+
+    protected open val aliases: List<String> get() = emptyList()
+    protected open fun onRecordingStart() {}
+    protected open fun onRecordingEnd() {}
+    protected open fun LiteralCommandBuilder.registerExtras() {}
 
     private var lastKeyToggle: SimpleTimeMark = SimpleTimeMark.farPast()
-    private var isRecording = false
     private var display: List<Renderable> = emptyList()
     private var cutOffTime = SimpleTimeMark.farPast()
-    private var startTime = SimpleTimeMark.farPast()
 
-    private val ignoredTypes: MutableList<K> = mutableListOf()
-    private val recordedEvent = ConcurrentLinkedDeque<RecordedEvent<T>>()
     private val commandName = "shrecord$commonNamePlural"
-    private val oldCommandAlias = "shtrack$commonNamePlural"
 
-    private val recencyWindow get() = config.recencyWindow
-    private val maxListLength get() = config.maxListLength
+    var isRecording = false
+        private set
 
     protected val isActive get() = !cutOffTime.isInPast()
-
-    protected fun handleIgnorable(ignorable: K) = if (ignorable in ignoredTypes) {
-        ignoredTypes.remove(ignorable)
-        ChatUtils.chat("§cRemoved $commonName §e$ignorable §cfrom the ignore list")
-    } else {
-        ignoredTypes.add(ignorable)
-        ChatUtils.chat("§aAdded $commonName §e$ignorable §ato the ignore list")
-    }
 
     private fun skyBlockCheck(): Boolean = if (onlyOnSkyblock && !SkyBlockUtils.inSkyBlock) {
         ChatUtils.userError("This command only works in SkyBlock!")
@@ -80,22 +55,15 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
         else cutOffTime = SimpleTimeMark.now()
     }
 
-    private fun alreadyRecordingCheck(): Boolean {
-        return if (isRecording) {
-            ChatUtils.userError(
-                "§cStill recording §e$commonNamePlural§c, wait for the other recording to complete before starting a new one, " +
-                    "or type §e/$commandName end §cto end it prematurely",
-            )
-            false
-        } else true
-    }
-
     private fun tryStartRecording(durSec: Int? = null) {
-        if (!skyBlockCheck() || !alreadyRecordingCheck()) return
+        if (!skyBlockCheck()) return
+        if (isRecording) return ChatUtils.userError(
+            "§cStill recording §e$commonNamePlural§c, wait for the other recording to complete before starting a new one, " +
+                "or type §e/$commandName end §cto end it prematurely",
+        )
 
         isRecording = true
-        recordedEvent.clear()
-        startTime = SimpleTimeMark.now()
+        onRecordingStart()
         cutOffTime = if (durSec != null) {
             ChatUtils.chat("§eNow started recording §a$commonNamePlural §efor §b${durSec}s")
             durSec.seconds.fromNow()
@@ -109,26 +77,13 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
         // The function must run after cutOffTime has passed to ensure thread safety
         if (cutOffTime.passedSince() <= 0.1.seconds) return
 
-        val string = recordedEvent.reversed().joinToString("\n") {
-            val isCancelled = it.event.isCancelled
-            val cancelFormat = if (isCancelled) "❌" else "✅"
-            "Time: ${it.time.passedSince().inWholeMilliseconds} $cancelFormat ${it.event}"
-        }
-        OSUtils.copyToClipboard(string)
-        ChatUtils.chat("§b${recordedEvent.size} §a$commonNamePlural §ecopied into the clipboard!")
-        recordedEvent.clear()
+        OSUtils.copyToClipboard(export())
+        ChatUtils.chat("§b$recordedCount §a$commonNamePlural §ecopied into the clipboard!")
+        onRecordingEnd()
         isRecording = false
     }
 
     // <editor-fold desc="Event Handlers - handled/overriden by SkyHanniModule implementers">
-    protected fun onRecordableEvent(event: T) {
-        if (cutOffTime.isInPast()) return
-        if (event.getTypeIdentifier() in ignoredTypes) return
-        if (event.shouldAcceptRecordableEvent()) {
-            recordedEvent.addFirst(RecordedEvent(event))
-        }
-    }
-
     internal fun onDisconnect() {
         isRecording = false
     }
@@ -147,24 +102,10 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
         config.position.renderRenderables(display, posLabel = "Record $commonName log")
     }
 
-    /**
-     * Called during the tick update with events within the recency window.
-     * Override to perform extension-specific tick processing.
-     *
-     * @param recent The list of recent events within the recency window.
-     */
-    protected open fun onTickExtensions(recent: List<T>) {}
-
     internal fun onTick() {
         if (!isRecording) return
 
-        val cutoff = SimpleTimeMark.now() - recencyWindow.seconds
-        val recordedToDisplay = recordedEvent.takeWhile { it.time > cutoff }
-        display = recordedToDisplay.take(maxListLength).reversed().map { (event) ->
-            event.formatForDisplay()
-        }
-        onTickExtensions(recordedToDisplay.map { it.event })
-
+        display = buildDisplay()
         tryPutRecordedInClipboard()
     }
 
@@ -172,23 +113,9 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
         event.registerBrigadier(commandName) {
             description = "§eRecords the §a$commonNamePlural §efor the specified duration (in seconds) and copies it to the clipboard"
             category = DEVELOPER_TEST
-            aliases = listOf(oldCommandAlias)
+            aliases = this@RecordCommand.aliases
             literalCallback("end") { endRecording() }
-            literal("ignore") {
-                registerIgnoreBlock()
-                literalCallback("list") {
-                    val message = if (ignoredTypes.isEmpty()) "§cNo §eignored $commonName types"
-                    else "§aIgnored $commonName §etypes:\n§e${ignoredTypes.joinToString(", ")}"
-                    ChatUtils.chat(message, replaceSameMessage = true)
-                }
-                literalCallback("clear") {
-                    ignoredTypes.clear()
-                    ChatUtils.chat("§aCleared all ignored $commonName types", replaceSameMessage = true)
-                }
-                callback {
-                    ChatUtils.chat("§cSpecify a $commonName type to ignore", replaceSameMessage = true)
-                }
-            }
+            registerExtras()
             argCallback("seconds", BrigadierArguments.integer()) { seconds ->
                 tryStartRecording(seconds)
             }
