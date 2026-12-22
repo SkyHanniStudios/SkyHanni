@@ -36,7 +36,8 @@ public abstract class MixinClientPacketListener {
     }
 
     @WrapOperation(
-        method = "handleParticleEvent",
+        //~ if 26.2 'tryAddParticle' -> 'handleParticleEvent'
+        method = "tryAddParticle",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V"

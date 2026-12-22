@@ -21,8 +21,10 @@ class DiscordIPC(
     clientId: Long,
     private val onDebugInfo: (Map<String, String>) -> Unit = {},
 ) : Closeable {
+    /** Whether this client is currently connected and ready for Discord IPC. */
     @Volatile
-    private var _connected = false
+    var connected = false
+        private set
     private var pipe: DiscordIPCPipe? = null
 
     // Because IPC is separate from the mod, we need our own registered hook
@@ -32,8 +34,6 @@ class DiscordIPC(
     // as we need NON-null serialization, as discord does not play nice with nulls.
     private val gson = com.google.gson.GsonBuilder().create()
 
-    /** Whether this client is currently connected and ready for Discord IPC. */
-    val isConnected: Boolean get() = _connected
     private val clientPayload = """{"v":1,"client_id":"$clientId"}"""
 
     /**
@@ -50,7 +50,7 @@ class DiscordIPC(
         ChatUtils.debug("Discord RPC: handshake response opcode=$opcode")
         if (opcode != Opcode.FRAME) throw DiscordIPCException("Expected FRAME after handshake, got $opcode. Body: $body")
         validateReadyBody(body)
-        _connected = true
+        connected = true
         shutdownHook = Thread(::close, "discord-rpc-shutdown").also(Runtime.getRuntime()::addShutdownHook)
     }
 
@@ -95,7 +95,7 @@ class DiscordIPC(
      * @throws DiscordIPCException If the client is not connected or writing to the pipe fails.
      */
     fun setActivity(presence: DiscordRichPresence) {
-        if (!_connected) throw DiscordIPCException("setActivity called while not connected")
+        if (!connected) throw DiscordIPCException("setActivity called while not connected")
         val json = gson.toJson(buildActivityPayload(presence))
         lastActivityJson = json
         ChatUtils.debug("Discord RPC: sending SET_ACTIVITY (${json.length} bytes)")
@@ -107,16 +107,16 @@ class DiscordIPC(
     /**
      * Reads frames from Discord until a non-PING frame is received or the connection closes.
      *
-     * PING frames are answered with PONG inline. A CLOSE frame sets [isConnected] to false.
+     * PING frames are answered with PONG inline. A CLOSE frame sets [connected] to false.
      * Any other frame (e.g. the SET_ACTIVITY response) is stored in [lastDiscordResponse].
      */
     private fun readUntilFrame() {
-        while (_connected) {
+        while (connected) {
             val (opcode, body) = readFrame()
             when (opcode) {
                 Opcode.PING -> sendFrame(Opcode.PONG, body)
                 Opcode.CLOSE -> {
-                    _connected = false
+                    connected = false
                     ChatUtils.debug("Discord RPC: CLOSE frame received: $body")
                     return
                 }
@@ -142,13 +142,13 @@ class DiscordIPC(
      * The CLOSE frame itself is optional. Discord handles disconnects gracefully without it.
      */
     override fun close() {
-        ChatUtils.debug("Discord RPC: close() called, was connected=$_connected")
-        shutdownHook?.let { runCatching { Runtime.getRuntime().removeShutdownHook(it) } }
+        ChatUtils.debug("Discord RPC: close() called, was connected=$connected")
+        val _ = runCatching { shutdownHook?.let(Runtime.getRuntime()::removeShutdownHook) }
         shutdownHook = null
-        _connected = false
+        connected = false
         val oldPipe = pipe
         pipe = null
-        runCatching { oldPipe?.close() }
+        val _ = runCatching { oldPipe?.close() }
     }
 
     private enum class Opcode(val id: Int) {
@@ -185,7 +185,7 @@ class DiscordIPC(
             out.write(frame.array())
             out.flush()
         } catch (e: IOException) {
-            _connected = false
+            connected = false
             throw DiscordIPCException("IPC write failed: ${e.message}", e)
         }
     }
@@ -193,7 +193,7 @@ class DiscordIPC(
     /**
      * Reads one framed IPC message from the pipe. Blocks until a full frame is available.
      *
-     * Sets [isConnected] to false and throws if Discord closes the pipe mid-read.
+     * Sets [connected] to false and throws if Discord closes the pipe mid-read.
      *
      * @return A pair of the received [Opcode] and its decoded JSON payload.
      * @throws DiscordIPCException If the connection is closed or an unrecognized opcode is received.
@@ -204,7 +204,7 @@ class DiscordIPC(
         try {
             val header = inp.readNBytes(8)
             if (header.size < 8) {
-                _connected = false
+                connected = false
                 throw DiscordIPCException("Discord closed the IPC pipe unexpectedly (EOF in frame header)")
             }
             val buffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN)
@@ -213,7 +213,7 @@ class DiscordIPC(
             val length = buffer.int
             return opcode to String(inp.readNBytes(length), Charsets.UTF_8)
         } catch (e: IOException) {
-            _connected = false
+            connected = false
             throw DiscordIPCException("IPC read failed: ${e.message}", e)
         }
     }

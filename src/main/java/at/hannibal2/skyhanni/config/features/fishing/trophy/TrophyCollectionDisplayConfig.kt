@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.config.features.fishing.trophy
 
 import at.hannibal2.skyhanni.config.core.config.Position
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.observer.Property
 
 // TODO: make this a base class once the config tooling also reads inherited @Expose fields
@@ -8,7 +9,7 @@ import io.github.notenoughupdates.moulconfig.observer.Property
 interface TrophyCollectionDisplayConfig {
     val enabled: Property<Boolean>
     val whenToShow: Property<WhenToShow>
-    var keybind: Int
+    val keybind: InputConstants.Key
     val requireArmor: Property<Boolean>
     val highlightNew: Property<Boolean>
     val extraSpace: Property<Int>

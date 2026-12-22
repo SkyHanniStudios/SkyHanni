@@ -3,18 +3,15 @@ package at.hannibal2.skyhanni.features.inventory.sacks
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SackApi
-import at.hannibal2.skyhanni.events.InventoryOpenEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.isBazaarItem
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.ItemPriceSource
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.getNumberedName
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
-import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.MinMaxNumber
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -39,7 +36,7 @@ object OutsideSackValue {
     private val textInput = SearchTextInput()
     private val scrollValue = ScrollValue()
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
     private var advanced = false
 
     init {
@@ -60,13 +57,13 @@ object OutsideSackValue {
         }
     }
 
-    @HandleEvent(SackChangeEvent::class)
-    fun onSackChange() {
+    @HandleEvent
+    private fun onSackChange() {
         update()
     }
 
-    @HandleEvent(InventoryOpenEvent::class)
-    fun onInventoryOpen() {
+    @HandleEvent
+    private fun onInventoryOpen() {
         if (advanced) {
             advanced = false
             reset()
@@ -78,8 +75,8 @@ object OutsideSackValue {
         update()
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
-    fun onProfileJoin() {
+    @HandleEvent
+    private fun onProfileJoin() {
         advanced = false
         reset()
     }
@@ -162,10 +159,10 @@ object OutsideSackValue {
     }
 
     private fun onAnyClick() = mapOf(
-        KeyboardManager.RIGHT_MOUSE to {
+        InputKeys.MOUSE_BUTTON_RIGHT to {
             HypixelCommands.sacks()
         },
-        KeyboardManager.LEFT_MOUSE to {
+        InputKeys.MOUSE_BUTTON_LEFT to {
             advanced = !advanced
             reset()
         },
