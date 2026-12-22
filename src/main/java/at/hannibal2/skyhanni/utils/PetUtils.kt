@@ -144,8 +144,8 @@ object PetUtils {
      *  -1 if otherPet is a lesser rarity than referencePet.
      */
     fun comparePets(referencePetInternalName: NeuInternalName, otherPetInternalName: NeuInternalName): Int? {
-        val (referenceProperName, referenceRarity) = splitInternalName(referencePetInternalName) ?: return null
-        val (otherProperName, otherRarity) = splitInternalName(otherPetInternalName) ?: return null
+        val [referenceProperName, referenceRarity] = splitInternalName(referencePetInternalName) ?: return null
+        val [otherProperName, otherRarity] = splitInternalName(otherPetInternalName) ?: return null
         if (referenceProperName != otherProperName) return null
 
         // Comparable.compareTo returns <0, 0 or >0, compareTo(0) maps that to exactly -1,0 or +1
@@ -153,7 +153,7 @@ object PetUtils {
     }
 
     fun getCleanPetName(petInternalName: NeuInternalName, colored: Boolean = true): String {
-        val (properPetName, rarity) = splitInternalName(petInternalName) ?: return ""
+        val [properPetName, rarity] = splitInternalName(petInternalName) ?: return ""
         return buildString {
             if (colored) {
                 append(rarity.chatColorCode)
@@ -184,7 +184,7 @@ object PetUtils {
         "${petName.toPetInternalNameBase()};${rarity.neuPetIndex}".toInternalName()
 
     private fun String.toPetInternalNameBase(): String =
-        displayNameMap.entries.firstOrNull { (_, displayName) ->
+        displayNameMap.entries.firstOrNull { [_, displayName] ->
             displayName.equals(this, ignoreCase = true)
         }?.key
             ?: uppercase().replace(" ", "_")
@@ -247,7 +247,7 @@ object PetUtils {
     }
 
     private fun getRarityOffset(petInternalName: NeuInternalName): Int? {
-        val (properPetName, rarity) = splitInternalName(petInternalName) ?: return null
+        val [properPetName, rarity] = splitInternalName(petInternalName) ?: return null
         return customPetLeveling[properPetName]?.rarityOffset?.get(rarity) ?: when (rarity) {
             COMMON -> 0
             UNCOMMON -> 6
@@ -262,7 +262,7 @@ object PetUtils {
     private val nextTierCache: MutableMap<NeuInternalName, Boolean> = mutableMapOf()
     fun NeuInternalName.hasValidHigherTier() = nextTierCache.getOrPut(this) {
         if (!this.isPet) return@getOrPut false
-        val (properPetName, rarity) = splitInternalName(this)
+        val [properPetName, rarity] = splitInternalName(this)
             ?: return@getOrPut false
         val rarityAbove = rarity.oneAbove() ?: return@getOrPut false
         val tierAboveInternalName = petWithRarityToInternalName(properPetName, rarityAbove)
@@ -271,28 +271,30 @@ object PetUtils {
     // </editor-fold>
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val petSkinData = event.getConstant<PetsJson>("Pets")
-        gameVariants = SkinVariantAxis.entries.associateWith { petSkinData.skins.gameVariants[it.name.lowercase()].orEmpty() }
+        gameVariants = SkinVariantAxis.entries.associateWith {
+            petSkinData.skins.gameVariants[it.name.lowercase()].orEmpty()
+        }
     }
 
     @HandleEvent
-    fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
-        val petData = event.getConstant<NeuPetsJson>("pets")
-        basePetLeveling = petData.basePetLeveling
-        customPetLeveling = petData.customPetLeveling
-        petTypes = petData.petTypes
-        petItemResolution = petData.petItemResolution
-        displayNameMap = petData.displayNameMap
+    private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+        val [_, basePetLeveling, customPetLeveling, petTypes, displayNameMap, petItemResolution] = event.getConstant<NeuPetsJson>("pets")
+        this.basePetLeveling = basePetLeveling
+        this.customPetLeveling = customPetLeveling
+        this.petTypes = petTypes
+        this.petItemResolution = petItemResolution
+        this.displayNameMap = displayNameMap
 
-        val skinData = event.getConstant<NeuAnimatedSkullsJson>("animatedskulls")
-        animatedPetSkins = skinData.skins
-        petSkinVariants = skinData.petSkinVariants
-        petSkinNbtNames = skinData.petSkinNbtNames
+        val [skins, petSkinVariants, petSkinNbtNames] = event.getConstant<NeuAnimatedSkullsJson>("animatedskulls")
+        this.animatedPetSkins = skins
+        this.petSkinVariants = petSkinVariants
+        this.petSkinNbtNames = petSkinNbtNames
 
         val rawPetInternalNames = mutableSetOf<NeuInternalName>()
         petSkins.clear()
-        NeuItems.allNeuRepoItems().forEach { (internalName, itemData) ->
+        NeuItems.allNeuRepoItems().forEach { [internalName, itemData] ->
             petSkinNamePattern.matchMatcher(internalName.asString()) {
                 val properPetName = group("pet") ?: return@matchMatcher
                 petSkins.getOrPut(properPetName, ::mutableListOf).add(itemData)
@@ -305,7 +307,7 @@ object PetUtils {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shtesthashigher") {
             description = "Test has higher tier"
             category = CommandCategory.DEVELOPER_DEBUG

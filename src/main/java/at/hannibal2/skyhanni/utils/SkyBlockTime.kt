@@ -130,17 +130,17 @@ data class SkyBlockTime(
             return prefix + name
         }
 
-        fun daySuffix(n: Int): String {
-            return if (n in 11..13) {
-                "th"
-            } else when (n % 10) {
-                1 -> "st"
-                2 -> "nd"
-                3 -> "rd"
-                else -> "th"
-            }
+        fun daySuffix(n: Int): String = if (n in 11..13) "th" else when (n % 10) {
+            1 -> "st"
+            2 -> "nd"
+            3 -> "rd"
+            else -> "th"
         }
 
+        // See: https://hypixelskyblock.minecraft.wiki/w/Time_Systems#Occurrences_based_on_SkyBlock_Time
+        // TLDR is that, Daytime is from 6 AM -> 7 PM, and Nighttime is 7 PM -> 6 PM
+        //  The 13,000 here 'was,' 12,000, under the assumption that day and night were the same length.
+        //  Since day lasts for "13 hours of daytime," we look for the modulus range being in "the first 13 hours".
         fun isDay(): Boolean = MinecraftCompat.serverTime % 24000 in 0 until 13000
 
         fun getSBMonthByName(month: String): Int {
