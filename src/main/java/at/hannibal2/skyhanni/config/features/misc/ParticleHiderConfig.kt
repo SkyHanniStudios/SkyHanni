@@ -56,6 +56,15 @@ class ParticleHiderConfig {
 
     @Expose
     @ConfigOption(
+        name = "Close Particles",
+        desc = "Hide particles within 1 block of you while in first person.",
+    )
+    @ConfigEditorBoolean
+    @FeatureToggle
+    var hideCloseParticles: Boolean = false
+
+    @Expose
+    @ConfigOption(
         name = "Close Redstone Particles",
         desc = "Hide Redstone particles around the player (appear for some potion effects)."
     )
