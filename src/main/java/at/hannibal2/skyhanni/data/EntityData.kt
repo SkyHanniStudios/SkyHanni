@@ -21,8 +21,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @SkyHanniModule
 object EntityData {
 
-    private val maxHealthMap = mutableMapOf<Int, Int>()
     private val nametagCache = TimeLimitedCache<Entity, Component>(50.milliseconds, useWeakKeys = true)
+    private val healthDisplayCache = TimeLimitedCache<Entity, Pair<Component, Component>>(50.milliseconds, useWeakKeys = true)
     private val lastVisibilityCheck = TimeLimitedCache<Entity, Boolean>(200.milliseconds, useWeakKeys = true)
 
     @HandleEvent
