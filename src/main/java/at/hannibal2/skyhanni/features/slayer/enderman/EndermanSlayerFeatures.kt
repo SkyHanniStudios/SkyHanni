@@ -3,11 +3,11 @@ package at.hannibal2.skyhanni.features.slayer.enderman
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.SlayerApi
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -34,32 +34,31 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactLocation
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.level.block.Blocks
 import kotlin.time.Duration.Companion.seconds
 
 // TODO replace all drawLineToEye with LineToMobHandler
 @SkyHanniModule
 object EndermanSlayerFeatures {
-
     private val config get() = SlayerApi.config.endermen
     private val beaconConfig get() = config.beacon
-    private val endermenWithBeacons = mutableListOf<EnderMan>()
+    private val endermenWithBeacons = mutableListOf<Enderman>()
     private val flyingBeacons = mutableSetOf<ArmorStand>()
     private val nukekubiSkulls = mutableSetOf<ArmorStand>()
-    private var sittingBeacon = mapOf<LorenzVec, SimpleTimeMark>()
+    private var sittingBeacon = emptyMap<LorenzVec, SimpleTimeMark>()
     private val logger = SkyHanniLogger("slayer/enderman")
 
     private val NUKEKUBI_SKULL_TEXTURE by SkullTextureHolder.texture("MOB_NUKEKUBI")
 
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
-    fun onCheckRender(event: CheckRenderEntityEvent<Entity>) {
+    fun onCheckRender(event: EntityRenderCheckEvent<Entity>) {
         val entity = event.entity
         if (entity in endermenWithBeacons || entity in flyingBeacons) return
 
-        if (entity is EnderMan && showBeacon() && hasBeaconInHand(entity) && entity.canBeSeen(
+        if (entity is Enderman && showBeacon() && hasBeaconInHand(entity) && entity.canBeSeen(
                 viewDistance = 15.0,
-                ignoreFrustum = true
+                ignoreFrustum = true,
             )
         ) {
             endermenWithBeacons.add(entity)
@@ -95,7 +94,7 @@ object EndermanSlayerFeatures {
         }
     }
 
-    private fun hasBeaconInHand(enderman: EnderMan) = enderman.getBlockInHand()?.block == Blocks.BEACON
+    private fun hasBeaconInHand(enderman: Enderman) = enderman.getBlockInHand()?.block == Blocks.BEACON
 
     private fun showBeacon() = beaconConfig.highlightBeacon || beaconConfig.showWarning || beaconConfig.showLine
 
