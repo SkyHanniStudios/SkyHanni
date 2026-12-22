@@ -6,8 +6,8 @@ import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSe
 import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings.ItemTrackerConfig.TextPart
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.ItemAddManager
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.TrackerManager
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.utils.ChatUtils
