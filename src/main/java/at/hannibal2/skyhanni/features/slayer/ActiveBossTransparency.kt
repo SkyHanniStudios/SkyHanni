@@ -1,15 +1,15 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.data.mob.MobCategory
 import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyActiveEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyTickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.features.misc.CarryTracker
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
@@ -25,7 +25,7 @@ object ActiveBossTransparency {
     private var lastHitCarrierBoss = false
 
     @HandleEvent
-    fun onEntityTransparencyActive(event: EntityTransparencyActiveEvent) {
+    private fun onEntityTransparencyFeatureActive(event: EntityTransparencyFeatureActiveEvent) {
         event.setActive(isActive())
     }
 
@@ -38,16 +38,16 @@ object ActiveBossTransparency {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onClickEntity(event: EntityClickEvent) {
-        if (event.action != EntityClickEvent.ActionType.ATTACK) return
-        val mob = event.clickedEntity.mob ?: return
+    private fun onEntityClick(event: EntityClickEvent) {
+        if (event.action != ATTACK) return
+        val mob = event.entity.mob ?: return
 
         lastClickedMob = mob
         lastHitCarrierBoss = CarryTracker.isCustomer(mob.ownerNameOrEmpty)
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
         if (!isActive()) return
         val entity = event.entity
 
@@ -79,7 +79,6 @@ object ActiveBossTransparency {
 
                 if (!config.applyToPlayers) return
             }
-            if (category == MobCategory.PLAYER && !config.applyToPlayers) return
         }
 
         event.newTransparency = config.transparencyLevel.coerceIn(15, 70)

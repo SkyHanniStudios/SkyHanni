@@ -1,26 +1,21 @@
-#version 150
+#version 330
 
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:projection.glsl>
+
+#ifdef NO_LAYOUT
 in vec3 Position;
-in vec4 RoundedParams0;
-in vec4 RoundedParams1;
-in vec4 GradientParams0;
-in vec4 GradientParams1;
-in vec4 GradientParams2;
 
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+flat out int shapeIndex;
+#else
+#extension GL_ARB_separate_shader_objects : require
 
-out vec4 roundedParams0;
-out vec4 roundedParams1;
-out vec4 gradientParams0;
-out vec4 gradientParams1;
-out vec4 gradientParams2;
+layout(location = 0) in vec3 Position;
+
+layout(location = 0) flat out int shapeIndex;
+#endif
 
 void main() {
-    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-    roundedParams0 = RoundedParams0;
-    roundedParams1 = RoundedParams1;
-    gradientParams0 = GradientParams0;
-    gradientParams1 = GradientParams1;
-    gradientParams2 = GradientParams2;
+    gl_Position = ProjMat * ModelViewMat * vec4(Position.xy, 0.0, 1.0);
+    shapeIndex = int(Position.z);
 }

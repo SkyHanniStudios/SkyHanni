@@ -1,11 +1,9 @@
 package at.hannibal2.skyhanni.features.event.hoppity
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.config.features.event.hoppity.HoppityUnclaimedEggsConfig.UnclaimedEggsOrder.SOONEST_FIRST
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
-import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyActiveEvent
-import at.hannibal2.skyhanni.events.entity.EntityTransparencyTickEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
+import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -27,7 +25,7 @@ object HoppityEggDisplayManager {
     private val config get() = HoppityEggsManager.config
     private val unclaimedEggsConfig get() = config.unclaimedEggs
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     private fun canChangeTransparency(entity: Player): Boolean {
         if (entity.isLocalPlayer) return false
@@ -40,18 +38,18 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onEntityTransparencyActive(event: EntityTransparencyActiveEvent) {
+    private fun onEntityTransparencyFeatureActive(event: EntityTransparencyFeatureActiveEvent) {
         event.setActive(HoppityEggLocator.isEnabled() && config.playerTransparency < 100)
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
         if (canChangeTransparency(event.entity)) {
             event.newTransparency = config.playerTransparency
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         display = updateDisplay()
     }
