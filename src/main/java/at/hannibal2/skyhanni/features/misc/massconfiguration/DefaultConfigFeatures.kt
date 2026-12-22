@@ -88,7 +88,7 @@ object DefaultConfigFeatures {
                         (oldPaths == null || it.path !in oldPaths)
                 }
             }
-            .filter { [_, filteredOptions] -> filteredOptions.isNotEmpty() }
+            .filterValues { filteredOptions -> filteredOptions.isNotEmpty() }
     }
 
     private fun onCommand(old: String, new: String) {

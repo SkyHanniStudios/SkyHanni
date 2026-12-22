@@ -408,13 +408,13 @@ object SkillApi {
         val cap = skill.maxLevel
         val maxXP = xpRequiredForLevel(cap)
         val currentXP = totalXP - maxXP
-        val (level, xpCurrent, xpForNext, overflowXP) = calculateSkillLevel(totalXP, cap)
+        val [overflowLevel, overflowCurrent, overflowNeeded, overflowTotal] = calculateSkillLevel(totalXP, cap)
 
         skillInfo.apply {
-            this.overflowLevel = level
-            this.overflowCurrentXp = xpCurrent
-            this.overflowCurrentXpMax = xpForNext
-            this.overflowTotalXp = overflowXP
+            this.overflowLevel = overflowLevel
+            this.overflowCurrentXp = overflowCurrent
+            this.overflowCurrentXpMax = overflowNeeded
+            this.overflowTotalXp = overflowTotal
 
             this.totalXp = totalXP
             this.level = skillLevel
