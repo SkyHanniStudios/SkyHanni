@@ -31,14 +31,14 @@ object InventoryCompat {
      * [at.hannibal2.skyhanni.events.GuiKeyPressEvent].
      */
     fun stackUnderCursor(): SafeItemStack? {
-        val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
+        val screen = MinecraftCompat.screen as? AbstractContainerScreen<*> ?: return null
         val stack = screen.hoveredSlot?.item
         if (stack != null) return stack
         return ReiCompat.getHoveredStackFromRei()
     }
 
     fun slotUnderCursor(): Slot? {
-        val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
+        val screen = MinecraftCompat.screen as? AbstractContainerScreen<*> ?: return null
         return screen.hoveredSlot
     }
 
@@ -63,7 +63,7 @@ object InventoryCompat {
         }
     }
 
-    fun containerSlots(container: SkyHanniGuiContainer): List<Slot> =
+    fun containerSlots(container: AbstractContainerScreen<*>): List<Slot> =
         container.menu.slots
 
     fun getWindowIdOrNull(): Int? =
@@ -84,7 +84,7 @@ object InventoryCompat {
             if (!stack.isNotEmpty()) new.add(null)
             else new.add(stack)
         }
-        return new.normalizeAsArray()
+        return new.toTypedArray()
     }
 
     @OptIn(ExperimentalContracts::class)

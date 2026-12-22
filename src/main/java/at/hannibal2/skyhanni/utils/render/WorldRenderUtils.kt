@@ -16,9 +16,6 @@ import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
-import at.hannibal2.skyhanni.utils.compat.deceased
-import at.hannibal2.skyhanni.utils.compat.position
-import at.hannibal2.skyhanni.utils.compat.rotation
 import at.hannibal2.skyhanni.utils.expand
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.toLorenzVec
@@ -327,7 +324,7 @@ object WorldRenderUtils {
             (location.z - cameraPos.z()).toFloat(),
         )
         //~ if 26.2 'rotate' -> 'mulPose'
-        matrices.rotate(camera.rotation())
+        matrices.rotate(camera.orientation)
         matrices.translate(0f, -yOffset * adjustedScale, 0f)
         matrices.scale(adjustedScale, -adjustedScale, adjustedScale)
         submitOrderedText(
@@ -926,12 +923,12 @@ object WorldRenderUtils {
     }
 
     private fun SkyHanniRenderWorldEvent.exactPlayerCrosshairLocation(): LorenzVec {
-        val look = Vector3f(0f, 0f, -1f).rotate(camera.rotation())
+        val look = Vector3f(0f, 0f, -1f).rotate(camera.orientation)
         return camera.pos.toLorenzVec() + LorenzVec(look.x.toDouble(), look.y.toDouble(), look.z.toDouble()).times(2)
     }
 
     fun SkyHanniRenderWorldEvent.exactBoundingBox(entity: Entity): AABB {
-        if (entity.deceased) return entity.boundingBox
+        if (entity.isRemoved) return entity.boundingBox
         val [x, y, z] = exactLocation(entity) - entity.getLorenzVec()
         return entity.boundingBox.move(x, y, z)
     }

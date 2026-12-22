@@ -4,13 +4,13 @@ import at.hannibal2.skyhanni.utils.ItemBlink.checkBlinkItem
 import at.hannibal2.skyhanni.utils.ItemUtils.isSkull
 import at.hannibal2.skyhanni.utils.ItemUtils.withLoadedItemModel
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import at.hannibal2.skyhanni.utils.renderables.animated.AnimatedItemRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemRenderableConfig
 import com.mojang.blaze3d.platform.Lighting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
 import net.minecraft.network.chat.Component
@@ -159,7 +159,7 @@ object GuiRenderUtils {
         alpha: Float = 1f,
     ) {
         DrawContextUtils.drawContext.blit(
-            RenderCompat.getMinecraftGuiTextured(),
+            RenderPipelines.GUI_TEXTURED,
             texture,
             x.toInt(),
             y.toInt(),

@@ -8,9 +8,9 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent.CloseWindowEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent.SlotClickEvent
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
 class GuiContainerHook(guiAny: Any) {
-    private val gui: SkyHanniGuiContainer = guiAny as SkyHanniGuiContainer
+    private val gui: AbstractContainerScreen<*> = guiAny as AbstractContainerScreen<*>
     private val container: AbstractContainerMenu get() = gui.menu
 
     fun closeWindowPressed(ci: CallbackInfoReturnable<Boolean>) {

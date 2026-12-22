@@ -18,7 +18,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
-import at.hannibal2.skyhanni.utils.compat.getStandHelmet
+import at.hannibal2.skyhanni.utils.compat.EntityCompat.getStandHelmet
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawCylinderInWorld
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactLocation
@@ -107,7 +107,7 @@ object VoltHighlighter {
 
     private fun getVoltState(entity: Entity): VoltState {
         if (entity !is ArmorStand) return VoltState.NO_VOLT
-        val helmet = entity.getStandHelmet() ?: return VoltState.NO_VOLT
+        val helmet = entity.getStandHelmet()
         return getVoltState(helmet)
     }
 

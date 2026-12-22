@@ -4,21 +4,21 @@ import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
 
 abstract class GuiContainerEvent(
-    open val gui: SkyHanniGuiContainer,
+    open val gui: AbstractContainerScreen<*>,
     open val container: AbstractContainerMenu,
 ) : SkyHanniEvent() {
 
     @PrimaryFunction("onBackgroundDrawn")
     class BackgroundDrawnEvent(
         override val context: GuiGraphicsExtractor,
-        override val gui: SkyHanniGuiContainer,
+        override val gui: AbstractContainerScreen<*>,
         override val container: AbstractContainerMenu,
         val mouseX: Int,
         val mouseY: Int,
@@ -27,7 +27,7 @@ abstract class GuiContainerEvent(
 
     class PreDraw(
         override val context: GuiGraphicsExtractor,
-        override val gui: SkyHanniGuiContainer,
+        override val gui: AbstractContainerScreen<*>,
         override val container: AbstractContainerMenu,
         val mouseX: Int,
         val mouseY: Int,
@@ -36,7 +36,7 @@ abstract class GuiContainerEvent(
 
     class PostDraw(
         override val context: GuiGraphicsExtractor,
-        override val gui: SkyHanniGuiContainer,
+        override val gui: AbstractContainerScreen<*>,
         override val container: AbstractContainerMenu,
         val mouseX: Int,
         val mouseY: Int,
@@ -44,24 +44,24 @@ abstract class GuiContainerEvent(
     ) : GuiContainerEvent(gui, container), Rendering
 
     class CloseWindowEvent(
-        override val gui: SkyHanniGuiContainer,
+        override val gui: AbstractContainerScreen<*>,
         override val container: AbstractContainerMenu,
     ) : GuiContainerEvent(gui, container), Cancellable
 
     abstract class DrawSlotEvent(
-        gui: SkyHanniGuiContainer,
+        gui: AbstractContainerScreen<*>,
         container: AbstractContainerMenu,
         open val slot: Slot,
     ) : GuiContainerEvent(gui, container) {
 
         class GuiContainerDrawSlotPre(
-            override val gui: SkyHanniGuiContainer,
+            override val gui: AbstractContainerScreen<*>,
             override val container: AbstractContainerMenu,
             override val slot: Slot,
         ) : DrawSlotEvent(gui, container, slot), Cancellable
 
         class GuiContainerDrawSlotPost(
-            override val gui: SkyHanniGuiContainer,
+            override val gui: AbstractContainerScreen<*>,
             override val container: AbstractContainerMenu,
             override val slot: Slot,
         ) : DrawSlotEvent(gui, container, slot)
@@ -69,7 +69,7 @@ abstract class GuiContainerEvent(
 
     class ForegroundDrawnEvent(
         override val context: GuiGraphicsExtractor,
-        override val gui: SkyHanniGuiContainer,
+        override val gui: AbstractContainerScreen<*>,
         override val container: AbstractContainerMenu,
         val mouseX: Int,
         val mouseY: Int,
@@ -77,7 +77,7 @@ abstract class GuiContainerEvent(
     ) : GuiContainerEvent(gui, container), Rendering
 
     class SlotClickEvent private constructor(
-        override val gui: SkyHanniGuiContainer,
+        override val gui: AbstractContainerScreen<*>,
         override val container: AbstractContainerMenu,
         var slotId: Int,
         private var clickedContainerButton: Int,
@@ -118,7 +118,7 @@ abstract class GuiContainerEvent(
             private val posting = ThreadLocal.withInitial { false }
 
             fun postEvent(
-                gui: SkyHanniGuiContainer,
+                gui: AbstractContainerScreen<*>,
                 container: AbstractContainerMenu,
                 slotId: Int,
                 containerButton: Int,

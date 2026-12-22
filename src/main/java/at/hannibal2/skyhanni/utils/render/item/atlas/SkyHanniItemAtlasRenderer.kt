@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils.render.item.atlas
 
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.systems.RenderSystem
@@ -25,6 +24,10 @@ internal class SkyHanniItemAtlasRenderer(
     private val colorTexture: GpuTexture,
     private val depthTexture: GpuTexture,
 ) {
+    companion object {
+        const val CLEAR_DEPTH = 0.0
+    }
+
     fun render(
         projectionBuffer: ProjectionMatrixBuffer,
         block: () -> Unit,
@@ -94,7 +97,7 @@ internal class SkyHanniItemAtlasRenderer(
             colorTexture,
             GuiRenderer.CLEAR_COLOR,
             depthTexture,
-            RenderCompat.CLEAR_DEPTH,
+            CLEAR_DEPTH,
             x,
             sizePixels - y - size,
             size,

@@ -11,8 +11,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.StringUtils.pluralize
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIfKey
 import at.hannibal2.skyhanni.utils.compat.DamageSourceCompat
-import at.hannibal2.skyhanni.utils.compat.deceased
-import at.hannibal2.skyhanni.utils.compat.findHealthReal
+import at.hannibal2.skyhanni.utils.compat.EntityCompat.findHealthReal
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
@@ -57,7 +56,7 @@ object TentacleWaypoint {
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onRender(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
-        tentacleHits.removeIfKey { it.deceased || it.findHealthReal() == 0f }
+        tentacleHits.removeIfKey { it.isRemoved || it.findHealthReal() == 0f }
 
         for ((tentacle, hits) in tentacleHits) {
             val location = tentacle.getLorenzVec()

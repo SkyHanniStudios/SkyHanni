@@ -40,7 +40,6 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.chat.TextHelper.onClick
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sorted
 import at.hannibal2.skyhanni.utils.compat.hover
-import at.hannibal2.skyhanni.utils.compat.normalizeAsArray
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.player.LocalPlayer
@@ -673,7 +672,7 @@ object IslandGraphs {
             reasonForReport,
             "",
             noStackTrace = true,
-            extraData = data.map { it.key to it.value }.normalizeAsArray(),
+            extraData = data.map { it.key to it.value }.toTypedArray(),
         )
     }
 }

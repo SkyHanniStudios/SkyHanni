@@ -11,11 +11,11 @@ import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addStrin
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -127,7 +127,7 @@ open class TitleContext(
     }
 
     fun tryRenderInventoryTitle() {
-        val gui = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return
+        val gui = MinecraftCompat.screen as? AbstractContainerScreen<*> ?: return
 
         val stringRenderable = with(Renderable) {
             vertical(horizontalAlign = RenderUtils.HorizontalAlignment.CENTER) {
