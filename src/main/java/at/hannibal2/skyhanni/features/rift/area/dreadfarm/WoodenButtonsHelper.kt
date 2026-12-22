@@ -56,7 +56,7 @@ object WoodenButtonsHelper {
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<RiftWoodenButtonsJson>("rift/RiftWoodenButtons")
         buttonLocations = mutableMapOf<String, List<LorenzVec>>().apply {
-            data.houses.forEach { (houseName, spots) ->
+            data.houses.forEach { [houseName, spots] ->
                 spots.forEach { spot ->
                     this["$houseName House:${spot.position}"] = spot.buttons
                 }

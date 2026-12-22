@@ -83,7 +83,7 @@ object CoralFishHelper {
         val overviewItem = items[OVERVIEW_FISH_SLOT]
         val overviewItemLore = overviewItem.getCleanLore()
 
-        val (amountFound, totalAmount) = coralFishFoundPattern.firstMatcher(overviewItemLore) {
+        val [amountFound, totalAmount] = coralFishFoundPattern.firstMatcher(overviewItemLore) {
             group("found").toInt() to group("total").toInt()
         } ?: return
 

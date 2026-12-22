@@ -39,7 +39,7 @@ object HuntingBoxValue {
 
         val table = mutableListOf<DisplayTableEntry>()
 
-        for ((slotNumber, stack) in items) {
+        for ([slotNumber, stack] in items) {
             if (!AttributeShardsData.isValidSlotNumber(slotNumber)) continue
             processAttributeShardSlot(slotNumber, stack, table)
         }

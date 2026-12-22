@@ -166,8 +166,8 @@ object PetUtils {
      *  -1 if otherPet is a lesser rarity than referencePet.
      */
     fun comparePets(referencePetInternalName: NeuInternalName, otherPetInternalName: NeuInternalName): Int? {
-        val (referenceProperName, referenceRarity) = splitInternalName(referencePetInternalName) ?: return null
-        val (otherProperName, otherRarity) = splitInternalName(otherPetInternalName) ?: return null
+        val [referenceProperName, referenceRarity] = splitInternalName(referencePetInternalName) ?: return null
+        val [otherProperName, otherRarity] = splitInternalName(otherPetInternalName) ?: return null
         if (referenceProperName != otherProperName) return null
 
         // Comparable.compareTo returns <0, 0 or >0, compareTo(0) maps that to exactly -1,0 or +1
@@ -175,7 +175,7 @@ object PetUtils {
     }
 
     fun getCleanPetName(petInternalName: NeuInternalName, colored: Boolean = true): String {
-        val (properPetName, rarity) = splitInternalName(petInternalName) ?: return ""
+        val [properPetName, rarity] = splitInternalName(petInternalName) ?: return ""
         return buildString {
             if (colored) {
                 append(rarity.chatColorCode)
@@ -206,7 +206,7 @@ object PetUtils {
         "${petName.toPetInternalNameBase()};${rarity.neuPetIndex}".toInternalName()
 
     private fun String.toPetInternalNameBase(): String =
-        displayNameMap.entries.firstOrNull { (_, displayName) ->
+        displayNameMap.entries.firstOrNull { [_, displayName] ->
             displayName.equals(this, ignoreCase = true)
         }?.key
             ?: uppercase().replace(" ", "_")
@@ -269,7 +269,7 @@ object PetUtils {
     }
 
     private fun getRarityOffset(petInternalName: NeuInternalName): Int? {
-        val (properPetName, rarity) = splitInternalName(petInternalName) ?: return null
+        val [properPetName, rarity] = splitInternalName(petInternalName) ?: return null
         return customPetLeveling[properPetName]?.rarityOffset?.get(rarity) ?: when (rarity) {
             COMMON -> 0
             UNCOMMON -> 6
@@ -284,7 +284,7 @@ object PetUtils {
     private val nextTierCache: MutableMap<NeuInternalName, Boolean> = mutableMapOf()
     fun NeuInternalName.hasValidHigherTier() = nextTierCache.getOrPut(this) {
         if (!this.isPet) return@getOrPut false
-        val (properPetName, rarity) = splitInternalName(this)
+        val [properPetName, rarity] = splitInternalName(this)
             ?: return@getOrPut false
         val rarityAbove = rarity.oneAbove() ?: return@getOrPut false
         val tierAboveInternalName = petWithRarityToInternalName(properPetName, rarityAbove)
@@ -317,7 +317,7 @@ object PetUtils {
 
         val rawPetInternalNames = mutableSetOf<NeuInternalName>()
         petSkins.clear()
-        NeuItems.allNeuRepoItems().forEach { (internalName, itemData) ->
+        NeuItems.allNeuRepoItems().forEach { [internalName, itemData] ->
             petSkinNamePattern.matchMatcher(internalName.asString()) {
                 val properPetName = group("pet") ?: return@matchMatcher
                 petSkins.getOrPut(properPetName, ::mutableListOf).add(itemData)

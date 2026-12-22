@@ -673,7 +673,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         }
         if (extraData.isNotEmpty()) {
             debug("  extra:")
-            for ((key, value) in extraData) debug("    $key: $value")
+            for ([key, value] in extraData) debug("    $key: $value")
         }
     }
 }

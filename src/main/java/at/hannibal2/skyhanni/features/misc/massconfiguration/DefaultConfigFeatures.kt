@@ -82,13 +82,13 @@ object DefaultConfigFeatures {
         val oldPaths = togglesInOldVersion?.toSet()
         val newPaths = togglesInNewVersion?.toSet()
         return options
-            .mapValues { (_, categoryOptions) ->
+            .mapValues { [_, categoryOptions] ->
                 categoryOptions.filter {
                     (newPaths == null || it.path in newPaths) &&
                         (oldPaths == null || it.path !in oldPaths)
                 }
             }
-            .filter { (_, filteredOptions) -> filteredOptions.isNotEmpty() }
+            .filter { [_, filteredOptions] -> filteredOptions.isNotEmpty() }
     }
 
     private fun onCommand(old: String, new: String) {
@@ -115,7 +115,7 @@ object DefaultConfigFeatures {
         resetSuggestionState: MutableMap<Category, ResetSuggestionState>,
         orderedOptions: Map<Category, List<FeatureToggleableOption>>,
     ) {
-        for ((cat, options) in orderedOptions) {
+        for ([cat, options] in orderedOptions) {
             for (option in options) {
                 val resetState = option.toggleOverride ?: resetSuggestionState[cat]!!
                 if (resetState == ResetSuggestionState.LEAVE_DEFAULTS) continue
