@@ -88,6 +88,12 @@ object DungeonsRaceGuide {
     private fun updateRaceState(nowInRace: Boolean) {
         if (inRace == nowInRace) return
         if (!nowInRace) reset()
+    private fun onOwnInventoryItemUpdate() {
+        val menuStack = InventoryUtils.getItemsInOwnInventoryWithNull()?.get(8)
+        val nowInRace = menuStack?.getInternalNameOrNull() == CANCEL_RACE_ITEM
+        if (inRace && !nowInRace) {
+            reset()
+        }
         inRace = nowInRace
     }
 
