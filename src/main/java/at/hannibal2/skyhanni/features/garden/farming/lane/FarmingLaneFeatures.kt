@@ -38,7 +38,7 @@ object FarmingLaneFeatures {
     private var currentPosition: Double? = null
     private var currentDistance = 0.0
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
     private var titleContext: TitleContext? = null
     private var timeRemaining: Duration? = null
     private var lastSpeed = 0.0

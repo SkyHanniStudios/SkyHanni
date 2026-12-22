@@ -98,7 +98,7 @@ object HideExCoopMembers {
         }
 
     @HandleEvent
-    fun onInventoryOpen(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.hideExCoopMembers || !historicMembersInventory.isInside()) return
 
         event.inventoryItems.values
@@ -108,8 +108,8 @@ object HideExCoopMembers {
             }
     }
 
-    private const val usage = "§c/shedithiddencoopmembers <add|remove> <name>"
-    private fun sendUsage() = ChatUtils.userError(usage)
+    private const val USAGE = "§c/shedithiddencoopmembers <add|remove> <name>"
+    private fun sendUsage() = ChatUtils.userError(USAGE)
 
     private fun addHiddenMember(name: String): List<String>? {
         val exMembers = storage?.hiddenCoopMembers ?: return null

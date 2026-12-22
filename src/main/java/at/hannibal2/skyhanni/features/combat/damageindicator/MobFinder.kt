@@ -425,21 +425,25 @@ class MobFinder {
     private fun checkArachne(mob: Mob): EntityResult? {
         if (mob.name != "Arachne") return null
         return when (mob.levelOrTier) {
-            300 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
-            500 -> EntityResult(bossType = BossType.ARACHNE_BIG)
+            87 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
+            143 -> EntityResult(bossType = BossType.ARACHNE_BIG)
             else -> null
         }
     }
 
-    private fun tryAddEntityWolf(mob: Mob) = if (mob.name == "Sven Packmaster") {
-        when (mob.levelOrTier) {
-            1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
-            2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
-            3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
-            4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+    // TODO clean it up somehow (idk)
+    private fun tryAddEntityWolf(mob: Mob) =
+        when (mob.name) {
+            "Packmaster Soul" -> EntityResult(bossType = BossType.SLAYER_WOLF_5)
+            "Sven Packmaster" -> when (mob.levelOrTier) {
+                1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
+                2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
+                3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
+                4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+                else -> null
+            }
             else -> null
         }
-    } else null
 
     private fun tryAddEntityGuardian(mob: Mob) = if (mob.baseEntity.hasMaxHealth(35_000_000)) {
         EntityResult(bossType = BossType.THUNDER)

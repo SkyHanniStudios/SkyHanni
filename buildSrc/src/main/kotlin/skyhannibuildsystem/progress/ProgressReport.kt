@@ -33,7 +33,8 @@ class ProgressReport(private val reportFile: File) {
         val previous = written.get()
         if (status.regresses(previous) || !written.compareAndSet(previous, status)) return
         if (status.isTerminal) lastWriteNanos.set(System.nanoTime())
-        runCatching {
+        // Ignore any IO Errors. This stream is notoriously unstable during IDE load. -Dae
+        val _ = runCatching {
             reportFile.parentFile?.mkdirs()
             reportFile.writeText(status.render())
         }
