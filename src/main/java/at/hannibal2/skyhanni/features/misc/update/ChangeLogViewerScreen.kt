@@ -126,7 +126,7 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
         if (this@checkChangelogFormatting.isNotEmpty()) return this@checkChangelogFormatting
         else if (!ChangelogViewer.shouldShowBeta) {
             Renderable.text(
-                "§aNo changes found",
+                "§aNo Full Releases in specified interval, modify the search or turn on \"Include Betas\"",
                 horizontalAlign = RenderUtils.HorizontalAlignment.CENTER
             ).let(::add)
         } else ErrorManager.skyHanniError(

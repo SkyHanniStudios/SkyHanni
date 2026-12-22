@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.hoppity
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
@@ -44,13 +43,13 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
         if (canChangeTransparency(event.entity)) {
             event.newTransparency = config.playerTransparency
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         display = updateDisplay()
     }
