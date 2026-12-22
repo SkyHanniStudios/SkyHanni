@@ -177,6 +177,8 @@ object ChatManager {
         loggerAll.log("[allowed] $message")
 
         // TODO: Handle this with ChatManager.retractMessage or some other way for logging and /shchathistory purposes?
+        //  The original message is cancelled and re-sent straight into the chat window, so other mods'
+        //  chat modifications never run on messages that use chatLineId.
         if (chatEvent.chatLineId != 0) {
             cancelled = true
             // the original is cancelled, so apply modifications here before re-sending it
