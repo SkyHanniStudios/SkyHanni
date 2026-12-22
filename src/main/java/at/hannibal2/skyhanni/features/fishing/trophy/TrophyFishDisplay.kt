@@ -16,7 +16,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 
 @SkyHanniModule
-object TrophyFishDisplay : TrophyCollectionDisplay() {
+object TrophyFishDisplay : TrophyCollectionDisplay<String>() {
     override val config get() = SkyHanniMod.feature.fishing.trophyFishing.display
     override val data get() = TrophyFishManager.fish
     override val header = "§e§lTrophy Fish Display"
@@ -26,24 +26,24 @@ object TrophyFishDisplay : TrophyCollectionDisplay() {
 
     private val itemNameCache = mutableMapOf<String, NeuInternalName>()
 
-    override fun getDisplayName(rawName: String): String {
-        val name = getInternalName(rawName).repoItemName
+    override fun getDisplayName(key: String): String {
+        val name = getInternalName(key).repoItemName
         return name.split(" ").dropLast(1).joinToString(" ")
     }
 
-    override fun getInternalName(rawName: String): NeuInternalName {
-        itemNameCache[rawName]?.let {
+    override fun getInternalName(key: String): NeuInternalName {
+        itemNameCache[key]?.let {
             return it
         }
         // getOrPut does not support our null check
-        readInternalName(rawName)?.let {
-            itemNameCache[rawName] = it
+        readInternalName(key)?.let {
+            itemNameCache[key] = it
             return it
         }
 
         ErrorManager.skyHanniError(
             "No Trophy Fishing name found",
-            "name" to rawName,
+            "name" to key,
         )
     }
 
@@ -61,7 +61,7 @@ object TrophyFishDisplay : TrophyCollectionDisplay() {
         return null
     }
 
-    override fun hoverInfo(rawName: String) = TrophyFishApi.hoverInfo(rawName)
+    override fun hoverInfo(key: String) = TrophyFishApi.hoverInfo(key)
     override fun isOnIsland() = IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.isStrandedProfile
     override fun holdingRod() = FishingApi.holdingLavaRod
     override fun passesGearCheck() = FishingApi.isTrophyFishing()

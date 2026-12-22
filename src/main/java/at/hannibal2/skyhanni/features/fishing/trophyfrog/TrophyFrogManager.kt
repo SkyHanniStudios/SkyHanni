@@ -59,20 +59,19 @@ object TrophyFrogManager {
         "How to Catch",
     )
 
-    // keyed by the clean frog name, e.g. "Common Frog"
-    val frog: MutableMap<String, MutableMap<TrophyRarity, Int>>?
+    val frog: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>>?
         get() = ProfileStorageData.profileSpecific?.lotusAtoll?.trophyFrogs
 
-    val frogDescriptions: MutableMap<String, String>?
+    val frogDescriptions: MutableMap<NeuInternalName, String>?
         get() = ProfileStorageData.profileSpecific?.lotusAtoll?.trophyFrogDescriptions
 
     // Frogs are real NEU items (e.g. COMMON_FROG_BRONZE), so icon/name/rarity come from the repo.
     // Bronze always exists and shares the frog's item rarity across all trophy tiers.
-    fun getInternalName(rawName: String): NeuInternalName =
-        "${rawName.uppercase().replace(" ", "_")}_BRONZE".toInternalName()
+    fun getInternalName(cleanName: String): NeuInternalName =
+        "${cleanName.uppercase().replace(" ", "_")}_BRONZE".toInternalName()
 
-    fun getDisplayName(rawName: String): String =
-        getInternalName(rawName).repoItemName.split(" ").dropLast(1).joinToString(" ")
+    fun getDisplayName(internalName: NeuInternalName): String =
+        internalName.repoItemName.split(" ").dropLast(1).joinToString(" ")
 
     // Fetch when talking with Researcher Ribery
     @HandleEvent(onlyOnSkyblock = true)
@@ -107,9 +106,10 @@ object TrophyFrogManager {
             // not a frog item (empty slot, filler, decoration)
             if (parsed.isEmpty()) continue
 
-            readDescription(lore)?.let { savedDescriptions[cleanName] = it }
+            val internalName = getInternalName(cleanName)
+            readDescription(lore)?.let { savedDescriptions[internalName] = it }
 
-            val counts = savedFrogs.getOrPut(cleanName) { mutableMapOf() }
+            val counts = savedFrogs.getOrPut(internalName) { mutableMapOf() }
             var updated = false
             for ((rarity, amount) in parsed) {
                 if (counts[rarity] != amount) {

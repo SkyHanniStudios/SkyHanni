@@ -3,8 +3,6 @@ package at.hannibal2.skyhanni.features.fishing.trophy
 import at.hannibal2.skyhanni.config.features.fishing.trophy.TrophyCollectionDisplayConfig
 import at.hannibal2.skyhanni.config.features.fishing.trophy.TrophyCollectionDisplayConfig.HideCaught
 import at.hannibal2.skyhanni.config.features.fishing.trophy.TrophyCollectionDisplayConfig.TextPart
-import at.hannibal2.skyhanni.config.features.fishing.trophy.TrophyCollectionDisplayConfig.TrophySorting
-import at.hannibal2.skyhanni.config.features.fishing.trophy.TrophyCollectionDisplayConfig.WhenToShow
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -34,23 +32,25 @@ import kotlin.time.Duration.Companion.seconds
  * Generic on-screen collection display shared by Trophy Fish and Trophy Frogs. Subclasses are the
  * [at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule] objects that hold the event handlers and
  * provide the collection-specific details below.
+ *
+ * @param K the key the saved counts are stored under.
  */
 @Suppress("TooManyFunctions")
-abstract class TrophyCollectionDisplay {
+abstract class TrophyCollectionDisplay<K : Any> {
 
     protected abstract val config: TrophyCollectionDisplayConfig
 
-    /** The saved counts, keyed by the same raw name used by [getInternalName]/[getDisplayName]. */
-    protected abstract val data: Map<String, MutableMap<TrophyRarity, Int>>?
+    /** The saved counts, keyed by the same key used by [getInternalName]/[getDisplayName]. */
+    protected abstract val data: Map<K, MutableMap<TrophyRarity, Int>>?
 
     protected abstract val header: String
     protected abstract val posLabel: String
     protected abstract val collectionName: String
     protected abstract val dataSourceName: String
 
-    protected abstract fun getInternalName(rawName: String): NeuInternalName
-    protected abstract fun getDisplayName(rawName: String): String
-    protected abstract fun hoverInfo(rawName: String): String?
+    protected abstract fun getInternalName(key: K): NeuInternalName
+    protected abstract fun getDisplayName(key: K): String
+    protected abstract fun hoverInfo(key: K): String?
     protected abstract fun isOnIsland(): Boolean
     protected abstract fun holdingRod(): Boolean
 
@@ -60,12 +60,8 @@ abstract class TrophyCollectionDisplay {
     /** Extra always-on render guard (e.g. hide while a treasure hook is active). */
     protected open fun canRenderExtra(): Boolean = true
 
-    private val recentlyDropped = TimeLimitedCache<String, TrophyRarity>(5.seconds)
+    private val recentlyDropped = TimeLimitedCache<K, TrophyRarity>(5.seconds)
     private var display = emptyList<Renderable>()
-
-    private fun markRecentlyDropped(rawName: String, rarity: TrophyRarity) {
-        recentlyDropped[rawName] = rarity
-    }
 
     /** Call from the island-join handler: rebuilds shortly after joining, once data has loaded. */
     protected fun delayedIslandJoinUpdate() {
@@ -75,8 +71,8 @@ abstract class TrophyCollectionDisplay {
     }
 
     /** Call from the trophy-caught handler: highlights the catch and rebuilds now and after the highlight expires. */
-    protected fun onCaught(rawName: String, rarity: TrophyRarity) {
-        markRecentlyDropped(rawName, rarity)
+    protected fun onCaught(key: K, rarity: TrophyRarity) {
+        recentlyDropped[key] = rarity
         update()
         DelayedRun.runDelayed(5.1.seconds) {
             update()
@@ -111,15 +107,15 @@ abstract class TrophyCollectionDisplay {
             return table
         }
 
-        for ((rawName, counts) in getOrder(entries)) {
-            addRow(rawName, counts, table)
+        for ((key, counts) in getOrder(entries)) {
+            addRow(key, counts, table)
         }
         if (table.isNotEmpty()) return table
 
-        get(config.onlyShowMissing.get())?.let { rarity ->
+        config.onlyShowMissing.get().toRarity()?.let { rarity ->
             val name = rarity.formattedString
             table.addSingleString("§eYou caught all $name $collectionName")
-            if (rarity != TrophyRarity.DIAMOND) {
+            if (rarity != DIAMOND) {
                 table.addSingleString("§cChange §eOnly Show Missing §cin the config to show more.")
             }
         }
@@ -127,18 +123,18 @@ abstract class TrophyCollectionDisplay {
     }
 
     private fun addRow(
-        rawName: String,
+        key: K,
         data: MutableMap<TrophyRarity, Int>,
         table: MutableList<List<Renderable>>,
     ) {
-        get(config.onlyShowMissing.get())?.let { atLeast ->
+        config.onlyShowMissing.get().toRarity()?.let { atLeast ->
             val list = TrophyRarity.entries.filter { it == atLeast || (!config.showCaughtHigher.get() && it > atLeast) }
             if (list.any { (data[it] ?: 0) > 0 }) {
                 return
             }
         }
 
-        val hover = hoverInfo(rawName)
+        val hover = hoverInfo(key)
         fun string(string: String): Renderable = hover?.let {
             Renderable.hoverTips(
                 Renderable.text(string),
@@ -147,10 +143,10 @@ abstract class TrophyCollectionDisplay {
         } ?: Renderable.text(string)
 
         val row = mutableMapOf<TextPart, Renderable>()
-        row[TextPart.NAME] = string(getDisplayName(rawName))
-        row[TextPart.ICON] = Renderable.item(getInternalName(rawName))
+        row[TextPart.NAME] = string(getDisplayName(key))
+        row[TextPart.ICON] = Renderable.item(getInternalName(key))
 
-        val recentlyDroppedRarity = recentlyDropped[rawName]?.takeIf { config.highlightNew.get() }
+        val recentlyDroppedRarity = recentlyDropped[key]?.takeIf { config.highlightNew.get() }
 
         for (rarity in TrophyRarity.entries) {
             val amount = data[rarity] ?: 0
@@ -160,7 +156,7 @@ abstract class TrophyCollectionDisplay {
                 val numberFormat = if (config.showCheckmark.get() && amount >= 1) "§l✔" else amount.addSeparators()
                 "$color$numberFormat"
             }
-            row[get(rarity)] = string(format)
+            row[rarity.toTextPart()] = string(format)
         }
         val total = data.sumAllValues()
         val color = if (recentlyDroppedRarity != null) "§a" else "§5"
@@ -169,41 +165,41 @@ abstract class TrophyCollectionDisplay {
         table.add(config.textOrder.get().mapNotNull { row[it] })
     }
 
-    private fun get(value: TrophyRarity) = when (value) {
-        TrophyRarity.BRONZE -> TextPart.BRONZE
-        TrophyRarity.SILVER -> TextPart.SILVER
-        TrophyRarity.GOLD -> TextPart.GOLD
-        TrophyRarity.DIAMOND -> TextPart.DIAMOND
+    private fun TrophyRarity.toTextPart() = when (this) {
+        BRONZE -> TextPart.BRONZE
+        SILVER -> TextPart.SILVER
+        GOLD -> TextPart.GOLD
+        DIAMOND -> TextPart.DIAMOND
     }
 
-    private fun get(value: HideCaught) = when (value) {
-        HideCaught.NONE -> null
-        HideCaught.BRONZE -> TrophyRarity.BRONZE
-        HideCaught.SILVER -> TrophyRarity.SILVER
-        HideCaught.GOLD -> TrophyRarity.GOLD
-        HideCaught.DIAMOND -> TrophyRarity.DIAMOND
+    private fun HideCaught.toRarity() = when (this) {
+        NONE -> null
+        BRONZE -> TrophyRarity.BRONZE
+        SILVER -> TrophyRarity.SILVER
+        GOLD -> TrophyRarity.GOLD
+        DIAMOND -> TrophyRarity.DIAMOND
     }
 
-    private fun getOrder(entries: Map<String, MutableMap<TrophyRarity, Int>>) = sort(entries).let {
+    private fun getOrder(entries: Map<K, MutableMap<TrophyRarity, Int>>) = sort(entries).let {
         if (config.reverseOrder.get()) it.reversed() else it
     }
 
-    private fun sort(entries: Map<String, MutableMap<TrophyRarity, Int>>): List<Map.Entry<String, MutableMap<TrophyRarity, Int>>> =
+    private fun sort(entries: Map<K, MutableMap<TrophyRarity, Int>>): List<Map.Entry<K, MutableMap<TrophyRarity, Int>>> =
         when (config.sortingType.get()!!) {
-            TrophySorting.TOTAL_AMOUNT -> entries.entries.sortedBy { it.value.sumAllValues() }
+            TOTAL_AMOUNT -> entries.entries.sortedBy { it.value.sumAllValues() }
 
-            TrophySorting.BRONZE_AMOUNT -> count(entries, TrophyRarity.BRONZE)
-            TrophySorting.SILVER_AMOUNT -> count(entries, TrophyRarity.SILVER)
-            TrophySorting.GOLD_AMOUNT -> count(entries, TrophyRarity.GOLD)
-            TrophySorting.DIAMOND_AMOUNT -> count(entries, TrophyRarity.DIAMOND)
+            BRONZE_AMOUNT -> count(entries, BRONZE)
+            SILVER_AMOUNT -> count(entries, SILVER)
+            GOLD_AMOUNT -> count(entries, GOLD)
+            DIAMOND_AMOUNT -> count(entries, DIAMOND)
 
-            TrophySorting.ITEM_RARITY -> {
+            ITEM_RARITY -> {
                 entries.entries.sortedBy { data ->
                     getInternalName(data.key).getItemStack().getItemRarityOrNull()
                 }
             }
 
-            TrophySorting.HIGHEST_RARITY -> {
+            HIGHEST_RARITY -> {
                 entries.entries.sortedBy { data ->
                     TrophyRarity.entries.filter {
                         data.value.contains(it)
@@ -211,7 +207,7 @@ abstract class TrophyCollectionDisplay {
                 }
             }
 
-            TrophySorting.NAME -> {
+            NAME -> {
                 entries.entries.sortedBy { data ->
                     getDisplayName(data.key).removeColor()
                 }
@@ -219,7 +215,7 @@ abstract class TrophyCollectionDisplay {
         }
 
     private fun count(
-        entries: Map<String, MutableMap<TrophyRarity, Int>>, rarity: TrophyRarity,
+        entries: Map<K, MutableMap<TrophyRarity, Int>>, rarity: TrophyRarity,
     ) = entries.entries.sortedBy { it.value[rarity] ?: 0 }
 
     protected fun render() {
@@ -246,10 +242,10 @@ abstract class TrophyCollectionDisplay {
     }
 
     private fun canRender(): Boolean = when (config.whenToShow.get()!!) {
-        WhenToShow.ALWAYS -> true
-        WhenToShow.ONLY_IN_INVENTORY -> MinecraftCompat.screen is InventoryScreen
-        WhenToShow.ONLY_WITH_ROD_IN_HAND -> holdingRod()
-        WhenToShow.ONLY_WITH_KEYBIND -> config.keybind.isKeyHeld()
+        ALWAYS -> true
+        ONLY_IN_INVENTORY -> MinecraftCompat.screen is InventoryScreen
+        ONLY_WITH_ROD_IN_HAND -> holdingRod()
+        ONLY_WITH_KEYBIND -> config.keybind.isKeyHeld()
     }
 
     /** Registers config listeners; call from the subclass's onConfigLoad handler. */

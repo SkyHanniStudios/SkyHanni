@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import java.util.regex.Pattern
 
 /**
- * Adds a "Total: X" line (coloured by highest rarity obtained) to a trophy item's tooltip inside its
+ * Adds a "Total: X" line (colored by highest rarity obtained) to a trophy item's tooltip inside its
  * NPC menu, which Hypixel omits. Shared by Trophy Fish (Odger) and Trophy Frogs (Researcher Ribery).
  */
 abstract class TrophyTotalCaught {

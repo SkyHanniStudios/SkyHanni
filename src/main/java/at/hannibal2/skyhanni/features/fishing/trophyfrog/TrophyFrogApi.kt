@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.fishing.trophyfrog
 
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
+import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.StringUtils.splitLines
 import at.hannibal2.skyhanni.utils.compat.defaultStyleConstructor
@@ -9,13 +10,13 @@ import net.minecraft.network.chat.Style
 
 object TrophyFrogApi {
 
-    fun hoverInfo(rawName: String): String? {
-        val counts = TrophyFrogManager.frog?.get(rawName) ?: return null
-        val coloredName = TrophyFrogManager.getDisplayName(rawName)
+    fun hoverInfo(internalName: NeuInternalName): String? {
+        val counts = TrophyFrogManager.frog?.get(internalName) ?: return null
+        val coloredName = TrophyFrogManager.getDisplayName(internalName)
         val bestObtained = counts.filter { it.value > 0 }.keys.maxOrNull() ?: TrophyRarity.BRONZE
 
         val lines = mutableListOf(coloredName)
-        TrophyFrogManager.frogDescriptions?.get(rawName)?.let { lines.add("§7${it.splitLines(150)}") }
+        TrophyFrogManager.frogDescriptions?.get(internalName)?.let { lines.add("§7${it.splitLines(150)}") }
         lines.add("")
         lines.add("${TrophyRarity.DIAMOND.formattedString}: ${formatCount(counts, TrophyRarity.DIAMOND)}")
         lines.add("${TrophyRarity.GOLD.formattedString}: ${formatCount(counts, TrophyRarity.GOLD)}")
@@ -26,8 +27,8 @@ object TrophyFrogApi {
         return lines.joinToString("\n")
     }
 
-    fun getTooltip(rawName: String): Style? {
-        val display = hoverInfo(rawName) ?: return null
+    fun getTooltip(internalName: NeuInternalName): Style? {
+        val display = hoverInfo(internalName) ?: return null
         return defaultStyleConstructor.setHoverShowText(display)
     }
 

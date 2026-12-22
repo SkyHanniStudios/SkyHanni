@@ -3,14 +3,7 @@ package at.hannibal2.skyhanni.config.features.fishing.trophy
 import at.hannibal2.skyhanni.config.core.config.Position
 import io.github.notenoughupdates.moulconfig.observer.Property
 
-/**
- * Shared config surface for the trophy collection displays (Trophy Fish, Trophy Frogs).
- * Implemented by the concrete display configs so [TrophyCollectionDisplay] can read them generically.
- *
- * This is an interface rather than a base class on purpose: the config tooling iterates
- * `javaClass.declaredFields` (non-inherited), so the `@Expose` fields must be declared on each
- * concrete config. Sharing them via a base class would hide them from those passes.
- */
+// TODO: make this a base class once the config tooling also reads inherited @Expose fields
 @Suppress("StorageNeedsExpose")
 interface TrophyCollectionDisplayConfig {
     val enabled: Property<Boolean>
@@ -67,10 +60,10 @@ interface TrophyCollectionDisplayConfig {
 
     enum class HideCaught(private val displayName: String) {
         NONE("Show All"),
-        BRONZE("Bronze"),
-        SILVER("Silver"),
-        GOLD("Gold"),
-        DIAMOND("Diamond"),
+        BRONZE("§8Bronze"),
+        SILVER("§7Silver"),
+        GOLD("§6Gold"),
+        DIAMOND("§bDiamond"),
         ;
 
         override fun toString() = displayName

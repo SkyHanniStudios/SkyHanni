@@ -976,14 +976,13 @@ class ProfileSpecificStorage(
     var lotusAtoll: LotusAtollStorage = LotusAtollStorage()
 
     class LotusAtollStorage {
-        // keyed by the clean (colourless) frog name, e.g. "Common Frog". Icon/name/rarity come from
-        // the NEU item (e.g. COMMON_FROG_BRONZE); only the cumulative counts live here.
+        // keyed by the frog's bronze NEU item, e.g. COMMON_FROG_BRONZE
         @Expose
-        var trophyFrogs: MutableMap<String, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+        var trophyFrogs: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>> = mutableMapOf()
 
-        // clean frog name -> "How to Catch" description, populated from Researcher Ribery's menu
+        // "How to Catch" description, populated from Researcher Ribery's menu
         @Expose
-        var trophyFrogDescriptions: MutableMap<String, String> = mutableMapOf()
+        var trophyFrogDescriptions: MutableMap<NeuInternalName, String> = mutableMapOf()
     }
 
     // - rift
