@@ -31,7 +31,6 @@ import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalNames
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
-import at.hannibal2.skyhanni.utils.RecalculatingValue
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
@@ -65,10 +64,10 @@ object FishingApi {
         val tagName get() = name.lowercase()
     }
 
-    data class BaitType(val displayName: String, val internalName: NeuInternalName) {
-        override fun toString(): String {
-            return internalName.asString()
-        }
+    data class BaitType(val stack: SafeItemStack) {
+        val internalName: NeuInternalName = stack.getInternalName()
+        override fun toString() = internalName.asString()
+        val displayName: String = stack.hoverName.formattedTextCompatLessResets()
     }
 
     /**
@@ -145,19 +144,20 @@ object FishingApi {
     private var currentBait: BaitType? = null
     private var currentBaitAmount = 0
 
-    val wearingTrophyArmor by RecalculatingValue(1.seconds) {
-        InventoryUtils.getArmor()
-            .mapNotNull { stack ->
-                val internalName = stack?.getInternalName()?.asString() ?: return@mapNotNull null
-                trophyArmorNames.matchMatcher(internalName) { group("tier") }
-            }
+    var wearingTrophyArmor = false
+        private set
+    private var wearingEmberArmor = false
+
+    @HandleEvent
+    private fun onOwnInventoryArmorUpdate() = updateArmor()
+
+    private fun updateArmor() {
+        val armor = InventoryUtils.getArmorInternalNames().map { it.asString() }
+        wearingTrophyArmor = armor.mapNotNull { trophyArmorNames.matchMatcher(it) { group("tier") } }
             .groupingBy { it }
             .eachCount()
             .any { [_, count] -> count >= 2 }
-    }
-
-    private val wearingEmberArmor by RecalculatingValue(1.seconds) {
-        InventoryUtils.getArmor().all { emberArmorNames.matches(it?.getInternalName()?.asString()) }
+        wearingEmberArmor = armor.count { emberArmorNames.matches(it) } == 4
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -187,11 +187,10 @@ object FishingApi {
         // If we've had an experience pickup preceded by note block pling,
         // the most recent non-sc catch was > 0.5 seconds ago, and the most recent sc catch was
         // > 0.5 seconds ago, we have a catch!
-        val fishingCatch =
-            lastReelTime.passedSince() < 0.5.seconds &&
-                lastCatchSound.passedSince() < 0.5.seconds &&
-                lastFishingCatchEvent.passedSince() > 0.5.seconds &&
-                SeaCreatureDetectionApi.lastSeaCreatureFished.passedSince() > 0.5.seconds
+        val fishingCatch = lastReelTime.passedSince() < 0.5.seconds &&
+            lastCatchSound.passedSince() < 0.5.seconds &&
+            lastFishingCatchEvent.passedSince() > 0.5.seconds &&
+            SeaCreatureDetectionApi.lastSeaCreatureFished.passedSince() > 0.5.seconds
         if (!fishingCatch) return
 
         lastReelTime = SimpleTimeMark.farPast()
@@ -222,7 +221,10 @@ object FishingApi {
     }
 
     @HandleEvent
-    private fun onProfileJoin() = updateBaitFromInventory()
+    private fun onProfileJoin() {
+        updateBaitFromInventory()
+        updateArmor()
+    }
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) = updateBait(event.itemStack)
@@ -238,7 +240,7 @@ object FishingApi {
             baitRemainingPattern.matchMatcher(line.formattedTextCompatLessResets().removeColor()) { group("amount").formatInt() }
         } ?: return
 
-        postBaitUpdate(BaitType(bait.hoverName.formattedTextCompatLessResets(), bait.getInternalName()), amount, bait)
+        postBaitUpdate(BaitType(bait), amount, bait)
     }
 
     private fun postBaitUpdate(baitType: BaitType?, amount: Int, itemStack: SafeItemStack) {
