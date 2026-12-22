@@ -60,8 +60,8 @@ class OrbitSystemRenderable private constructor(
 
         if (subBodies.isEmpty()) return
 
-        val centerX = mouseOffsetX + width / 2f
-        val centerY = mouseOffsetY + height / 2f
+        val centerX = width / 2f
+        val centerY = height / 2f
         val orbitRadius = (mainBody.width / 2f) + subBodySpacing + (subBodyW / 2f)
 
         val step = 360f / subBodies.size
