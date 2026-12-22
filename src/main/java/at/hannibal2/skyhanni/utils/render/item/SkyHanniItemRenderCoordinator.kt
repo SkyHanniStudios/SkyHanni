@@ -19,7 +19,7 @@ internal object SkyHanniItemRenderCoordinator {
     private fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Item Atlas")
         event.addIrrelevant {
-            atlas.atlasDebugInfo().onEach(::add)
+            atlas.atlasDebugInfo().forEach(::add)
             add("Realtime slot pools: ${slotPools.size} sizes, ${slotPools.values.sumOf { it.slots.size }} slots")
             add("Settle tracker entries: ${settleTracker.size}")
         }

@@ -6,11 +6,8 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
-import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
-import at.hannibal2.skyhanni.events.kuudra.KuudraEnterEvent
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.CroesusChestType
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInCroesusMenu
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInstanceChestGUI
@@ -199,20 +196,20 @@ object InstanceChestProfit {
     @HandleEvent
     private fun onGuiKeyPress(event: GuiKeyPressEvent) {
         if (!config.keybind.isKeyHeld()) return
-        val favoriteItems = profileStorage?.instanceChestFavoriteItems ?: mutableListOf()
-        event.stackUnderCursor?.getInternalNameOrNull()?.let {
-            if (favoriteItems.contains(it)) {
-                favoriteItems.remove(it)
-                ChatUtils.chat("Removed ${it.repoItemName}§e from Favorites List.")
-            } else {
-                favoriteItems.add(it)
-                ChatUtils.chat("Added ${it.repoItemName}§e to Favorites List.")
+        profileStorage?.instanceChestFavoriteItems?.let { favoriteItems ->
+            event.stackUnderCursor?.getInternalNameOrNull()?.let {
+                if (favoriteItems.contains(it)) {
+                    favoriteItems.remove(it)
+                    ChatUtils.chat("Removed ${it.repoItemName}§e from Favorites List.")
+                } else {
+                    favoriteItems.add(it)
+                    ChatUtils.chat("Added ${it.repoItemName}§e to Favorites List.")
+                }
             }
         }
-        profileStorage?.instanceChestFavoriteItems = favoriteItems
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     private fun onInventoryClose() {
         alreadyProcessedChests.clear()
         croesusDisplayList.clear()
@@ -442,12 +439,12 @@ object InstanceChestProfit {
             }
     }
 
-    @HandleEvent(DungeonEnterEvent::class)
+    @HandleEvent
     private fun onDungeonEnter() {
         chestProfits.clear()
     }
 
-    @HandleEvent(KuudraEnterEvent::class)
+    @HandleEvent
     private fun onKuudraEnter() {
         chestProfits.clear()
     }

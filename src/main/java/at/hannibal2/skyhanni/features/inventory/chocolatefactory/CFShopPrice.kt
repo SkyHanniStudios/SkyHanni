@@ -128,7 +128,7 @@ object CFShopPrice {
         if (callUpdate) updateProducts()
 
         val multiplier = 1.million
-        // TODO merge core with SkyMartCopperPrice into a utils
+        // TODO merge core with SkyMartBrassPrice into a utils
         val table = mutableListOf<DisplayTableEntry>()
 
         for (product in products) {
