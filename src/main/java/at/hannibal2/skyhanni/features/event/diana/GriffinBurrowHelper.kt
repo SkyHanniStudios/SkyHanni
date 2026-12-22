@@ -37,11 +37,6 @@ import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedSet
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.addDoublePlant
-import at.hannibal2.skyhanni.utils.compat.addLeaves
-import at.hannibal2.skyhanni.utils.compat.addLeaves2
-import at.hannibal2.skyhanni.utils.compat.addRedFlower
-import at.hannibal2.skyhanni.utils.compat.addTallGrass
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawColor
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawColorOrOutline
@@ -65,16 +60,34 @@ object GriffinBurrowHelper {
 
     private val config get() = SkyHanniMod.feature.event.diana
 
-    val allowedBlocksAboveGround = buildList {
-        add(Blocks.AIR)
-        add(Blocks.DANDELION)
-        add(Blocks.SPRUCE_FENCE)
-        addLeaves()
-        addLeaves2()
-        addTallGrass()
-        addDoublePlant()
-        addRedFlower()
-    }
+    val allowedBlocksAboveGround = setOf(
+        Blocks.AIR,
+        Blocks.DANDELION,
+        Blocks.SPRUCE_FENCE,
+        Blocks.OAK_LEAVES,
+        Blocks.SPRUCE_LEAVES,
+        Blocks.BIRCH_LEAVES,
+        Blocks.JUNGLE_LEAVES,
+        Blocks.ACACIA_LEAVES,
+        Blocks.DARK_OAK_LEAVES,
+        Blocks.SHORT_GRASS,
+        Blocks.FERN,
+        Blocks.SUNFLOWER,
+        Blocks.LILAC,
+        Blocks.TALL_GRASS,
+        Blocks.LARGE_FERN,
+        Blocks.ROSE_BUSH,
+        Blocks.PEONY,
+        Blocks.POPPY,
+        Blocks.BLUE_ORCHID,
+        Blocks.ALLIUM,
+        Blocks.AZURE_BLUET,
+        Blocks.RED_TULIP,
+        Blocks.ORANGE_TULIP,
+        Blocks.WHITE_TULIP,
+        Blocks.PINK_TULIP,
+        Blocks.OXEYE_DAISY,
+    )
 
     private val patternGroup = RepoPattern.group("event.diana.mythological.burrows")
 

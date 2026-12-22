@@ -36,6 +36,8 @@ data class LorenzVec(
 
     constructor(x: Float, y: Float, z: Float) : this(x.toDouble(), y.toDouble(), z.toDouble())
 
+    constructor(vec: Vec3) : this(vec.x, vec.y, vec.z)
+
     fun toBlockPos(): BlockPos = BlockPos(floor(x).toInt(), floor(y).toInt(), floor(z).toInt())
 
     fun toVec3(): Vec3 = Vec3(x, y, z)

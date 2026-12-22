@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactPlayerEyeLocation
 import at.hannibal2.skyhanni.utils.toLorenzVec
+import net.minecraft.world.level.block.Blocks
 import java.awt.Color
 
 /**
@@ -52,7 +53,7 @@ private const val FAR_LINE_WIDTH = 4
 // distance in blocks above/below a water surface crossing where depth testing is disabled
 private const val PEEK_DISTANCE = 4.0
 
-private val waterBlocks = buildList { addWaters() }
+private val waterBlocks = setOf(Blocks.WATER)
 
 private fun LorenzVec.isWater(): Boolean = getBlockAt() in waterBlocks
 

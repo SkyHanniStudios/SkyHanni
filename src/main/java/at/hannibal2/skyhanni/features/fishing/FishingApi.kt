@@ -53,6 +53,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.projectile.FishingHook
+import net.minecraft.world.level.block.Blocks
 import kotlin.time.Duration.Companion.seconds
 
 @Suppress("MemberVisibilityCanBePrivate")
@@ -117,8 +118,8 @@ object FishingApi {
 
     const val BABY_SLUG_NAME = "Baby Magma Slug"
 
-    val lavaBlocks = buildList { addLavas() }
-    private val waterBlocks = buildList { addWaters() }
+    val lavaBlocks = setOf(Blocks.LAVA)
+    private val waterBlocks = setOf(Blocks.WATER)
 
     var lastCastTime = SimpleTimeMark.farPast()
         private set

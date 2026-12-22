@@ -90,6 +90,4 @@ object BlockUtils {
         filter: Block,
     ): Map<LorenzVec, BlockState> =
         nearbyBlocks(center, distance, radius, condition = { it.block == filter })
-
-    val redstoneOreBlocks = buildList { addRedstoneOres() }
 }

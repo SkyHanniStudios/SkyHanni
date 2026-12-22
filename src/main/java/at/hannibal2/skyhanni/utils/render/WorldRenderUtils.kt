@@ -133,7 +133,7 @@ object WorldRenderUtils {
         rgb: Int,
     ) {
         matrices.pushPose()
-        matrices.translate(x - camera.position.x, y - camera.position.y, z - camera.position.z)
+        matrices.translate(x - camera.pos.x, y - camera.pos.y, z - camera.pos.z)
         BeaconRenderer.submitBeaconBeam(
             matrices,
             submitNodeCollector,
@@ -315,7 +315,7 @@ object WorldRenderUtils {
             return
         }
 
-        val cameraPos = camera.position
+        val cameraPos = camera.pos
         val fr = Minecraft.getInstance().font
         val adjustedScale = (scale * 0.05).toFloat()
         val x = -fr.width(text) / 2f
@@ -895,7 +895,9 @@ object WorldRenderUtils {
         )
     }
 
-    fun getViewerPos() = exactLocation(Minecraft.getInstance().gameRenderer.mainCamera())
+    fun getViewerPos() = Minecraft.getInstance().gameRenderer.mainCamera().let { camera ->
+        LorenzVec(camera.position)
+    }
 
     fun AABB.expandBlock(n: Int = 1) = expand(LorenzVec.expandVector * n)
     fun AABB.inflateBlock(n: Int = 1) = expand(LorenzVec.expandVector * -n)
@@ -923,21 +925,20 @@ object WorldRenderUtils {
         return exactLocation(player).add(y = eyeHeight)
     }
 
-    internal fun SkyHanniRenderWorldEvent.exactPlayerCrosshairLocation(): LorenzVec {
+    private fun SkyHanniRenderWorldEvent.exactPlayerCrosshairLocation(): LorenzVec {
         val look = Vector3f(0f, 0f, -1f).rotate(camera.rotation())
-        return camera.position.toLorenzVec() + LorenzVec(look.x.toDouble(), look.y.toDouble(), look.z.toDouble()).times(2)
+        return camera.pos.toLorenzVec() + LorenzVec(look.x.toDouble(), look.y.toDouble(), look.z.toDouble()).times(2)
     }
 
     fun SkyHanniRenderWorldEvent.exactBoundingBox(entity: Entity): AABB {
         if (entity.deceased) return entity.boundingBox
-        val offset = exactLocation(entity) - entity.getLorenzVec()
-        return entity.boundingBox.move(offset.x, offset.y, offset.z)
+        val [x, y, z] = exactLocation(entity) - entity.getLorenzVec()
+        return entity.boundingBox.move(x, y, z)
     }
 
-    fun SkyHanniRenderWorldEvent.exactBoundingBoxExtraEntities(mob: Mob): AABB {
-        val aabb = exactBoundingBox(mob.baseEntity)
-        return aabb.union(
-            mob.extraEntities.map { exactBoundingBox(it) },
+    fun SkyHanniRenderWorldEvent.exactBoundingBoxExtraEntities(mob: Mob): AABB = exactBoundingBox(mob.baseEntity).let { aabb ->
+        aabb.union(
+            mob.extraEntities.map { exactBoundingBox(it) }
         ) ?: aabb
     }
 

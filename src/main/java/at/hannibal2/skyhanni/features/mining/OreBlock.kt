@@ -50,11 +50,7 @@ enum class OreBlock(
     IRON_ORE(Blocks.IRON_ORE, { inDwarvenMines || inCrystalHollows }, OreCategory.ORE),
     GOLD_ORE(Blocks.GOLD_ORE, { inDwarvenMines || inCrystalHollows }, OreCategory.ORE),
     LAPIS_ORE(Blocks.LAPIS_ORE, { inDwarvenMines || inCrystalHollows }, OreCategory.ORE),
-    REDSTONE_ORE(
-        { it.block.equalsOneOf(BlockUtils.redstoneOreBlocks) },
-        { inDwarvenMines || inCrystalHollows },
-        OreCategory.ORE,
-    ),
+    REDSTONE_ORE(Blocks.REDSTONE_ORE, { inDwarvenMines || inCrystalHollows }, OreCategory.ORE),
     EMERALD_ORE(Blocks.EMERALD_ORE, { inDwarvenMines || inCrystalHollows }, OreCategory.ORE),
     DIAMOND_ORE(Blocks.DIAMOND_ORE, { inDwarvenMines || inCrystalHollows }, OreCategory.ORE),
 
