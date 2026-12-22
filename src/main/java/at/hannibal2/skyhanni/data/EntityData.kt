@@ -68,13 +68,19 @@ object EntityData {
     }
 
     @JvmStatic
-    fun getHealthDisplay(entity: Entity, text: Component): Component =
-        healthDisplayCache[entity]?.takeIf { it.first == text }?.second
-            ?: EntityHealthRenderEvent(entity, text).apply { post() }.text.also { healthDisplayCache[entity] = text to it }
+    fun getHealthDisplay(entity: Entity, text: Component): Component = healthDisplayCache[entity]?.takeIf {
+        it.first == text
+    }?.second ?: EntityHealthRenderEvent(entity, text).apply { post() }.text.also {
+        healthDisplayCache[entity] = text to it
+    }
 
+    @PublishedApi
+    internal data class EntityCamState(val entity: Entity, val camX: Double, val camY: Double, val camZ: Double)
+
+    @PublishedApi
     @JvmStatic
-    fun shouldRender(entity: Entity, camX: Double, camY: Double, camZ: Double): Boolean =
-        GlobalRender.renderDisabled || lastVisibilityCheck.getOrPut(entity) {
+    internal fun EntityCamState.shouldRender(): Boolean = GlobalRender.renderDisabled ||
+        lastVisibilityCheck.getOrPut(entity) {
             !EntityRenderCheckEvent(entity, camX, camY, camZ).post().isCancelled
         }
 
