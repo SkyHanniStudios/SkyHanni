@@ -11,23 +11,23 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class TerminalWaypointsConfig {
 
     @Expose
-    @ConfigOption(name = "Enabled", desc = "Displays Waypoints in the F7/M7 Goldor Phase For Terminals/Devices/Arrows.")
+    @ConfigOption(name = "Enabled", desc = "Displays Waypoints in the F7/M7 Goldor Phase for Terminals/Devices/Levers.")
     @ConfigEditorBoolean
     @FeatureToggle
     var enabled: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Inactive Color", desc = "Color to use for inactive Terminals/Devices/Arrows.")
+    @ConfigOption(name = "Inactive Color", desc = "Color to use for inactive Terminals/Devices/Levers.")
     @ConfigEditorColour
     var inactiveColor: ChromaColour = LorenzColor.RED.toChromaColor()
 
     @Expose
-    @ConfigOption(name = "Hide Active Terminals", desc = "whether to remove the Terminals/Devices/Arrows when activated.")
+    @ConfigOption(name = "Hide Active Terminals", desc = "Whether to remove the Waypoints when activated.")
     @ConfigEditorBoolean
     var removeActive: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Active Color", desc = "Color to use for active Terminals/Devices/Arrows.")
+    @ConfigOption(name = "Active Color", desc = "Color to use for active Terminals/Devices/Levers.")
     @ConfigEditorColour
     var activeColor: ChromaColour = LorenzColor.GREEN.toChromaColor()
 }

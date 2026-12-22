@@ -5,10 +5,13 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossPhaseChangeEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi.dungeonFloor
+import at.hannibal2.skyhanni.features.dungeon.floor7.TerminalInfo
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.EntityUtils.getAllRealPlayerEntities
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
 @SkyHanniModule
@@ -88,9 +91,9 @@ object DungeonBossApi {
      * REGEX-TEST: Fazfoxy activated a lever! (6/7)
      * REGEX-TEST: Fazfoxy completed a device! (7/7)
      */
-    val goldorTerminalPattern by patternGroup.pattern(
+    private val goldorTerminalPattern by patternGroup.pattern(
         "f7.goldor.terminalcomplete.colorless",
-        "(?<playerName>\\w+) (?:activated|completed) a (?<type>lever|terminal|device)! \\((?<currentTerminal>\\d)/(?<total>\\d)\\)",
+        "(?<playername>\\w+) (?:activated|completed) a (?<type>lever|terminal|device)! \\((?<currentterminal>\\d)/(?<total>\\d)\\)",
     )
 
     /**
@@ -126,8 +129,14 @@ object DungeonBossApi {
 
         if (dungeonFloor == "F7" || dungeonFloor == "M7") { // TODO: move to enum
             goldorTerminalPattern.matchMatcher(message.removeColor()) {
-                val currentTerminal = group("currentTerminal").toIntOrNull() ?: return
+                val currentTerminal = group("currentterminal").toIntOrNull() ?: return
+                val playerName = group("playername")
                 val totalTerminals = group("total").toIntOrNull() ?: return
+
+                val playerEntity = getAllRealPlayerEntities().find { it.name.string == playerName } ?: return
+                val terminal = TerminalInfo.getClosestTerminal(playerEntity.getLorenzVec())
+                terminal?.unsolved = false
+
                 if (currentTerminal != totalTerminals) return
                 changePhase(
                     when (bossPhase) {
@@ -157,6 +166,7 @@ object DungeonBossApi {
     @HandleEvent
     private fun onWorldChange() {
         bossPhase = null
+        TerminalInfo.resetTerminals()
     }
 
     @HandleEvent

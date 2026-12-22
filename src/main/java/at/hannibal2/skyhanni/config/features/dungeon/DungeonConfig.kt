@@ -231,7 +231,7 @@ class DungeonConfig {
 
         @HandleEvent
         private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-            event.move(150, "dungeon.terminalWaypoints", "dungeon.terminalWaypoints.enabled")
+            event.move(152, "dungeon.terminalWaypoints", "dungeon.terminalWaypoints.enabled")
         }
     }
 }
