@@ -24,6 +24,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.formatIntOrNull
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.ReflectionUtils.getPrivateFieldValue
 import at.hannibal2.skyhanni.utils.ReflectionUtils.makeAccessible
+import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.json.Shimmy
 import com.google.gson.JsonElement
@@ -131,7 +132,8 @@ object ConfigCommand {
 
         val element = ConfigManager.gson.fromJson(rawJson, JsonElement::class.java)
         return try {
-            shimmy.setJson(element)
+            // features read the config on the main thread, so it is changed there as well
+            RenderUtils.scheduleOnRenderThread { shimmy.setJson(element) }.join()
             "§7Changed §b$term §7to §f${shortValue(rawJson)}§7."
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
@@ -203,11 +205,11 @@ object ConfigCommand {
 
     /**
      * The value argument of set and raw: every argument after the config path joined with spaces, or the clipboard
-     * text when that argument is "clipboard". Null when the clipboard has no text.
+     * text when that argument is "clipboard". Null when the clipboard is blank or cannot be read.
      */
     private fun readValue(args: Array<String>): String? {
         val value = args.drop(2).joinToString(" ")
-        return if (value == "clipboard") OSUtils.readFromClipboard() else value
+        return if (value == "clipboard") OSUtils.readFromClipboard()?.takeIf { it.isNotBlank() } else value
     }
 
     /** Shortens a value for a chat message, a value from the clipboard can be very long. */
@@ -224,7 +226,14 @@ object ConfigCommand {
         val path = term.split(".").drop(1)
         if (path.any { it.isEmpty() }) return "§cThe path §b$term §chas an empty part."
         val json = SkyHanniMod.configManager.readFileJson(fileType)
-        return if (args.size == 2) readRaw(term, fileType, path, json) else writeRaw(args, term, fileType, path, json)
+        return when {
+            args.size == 2 -> readRaw(term, fileType, path, json)
+            SkyHanniMod.configManager.autoSave ->
+                "§cTurn auto save off first with §e/shconfig autosave§c, otherwise the next save overwrites §b$fileName.json§c."
+
+            path.isEmpty() -> "§e/shconfig raw §cneeds a path inside the file to write to."
+            else -> writeRaw(args, term, fileType, path, json)
+        }
     }
 
     private fun readRaw(term: String, fileType: ConfigFileType, path: List<String>, json: JsonObject): String {
@@ -235,12 +244,10 @@ object ConfigCommand {
 
     private fun writeRaw(args: Array<String>, term: String, fileType: ConfigFileType, path: List<String>, json: JsonObject): String {
         val file = "${fileType.fileName}.json"
-        if (SkyHanniMod.configManager.autoSave) {
-            return "§cTurn auto save off first with §e/shconfig autosave§c, otherwise the next save overwrites §b$file§c."
-        }
-        if (path.isEmpty()) return "§e/shconfig raw §cneeds a path inside the file to write to."
         val rawJson = readValue(args) ?: return "§cThe clipboard has no text!"
         val element = ConfigManager.gson.fromJson(rawJson, JsonElement::class.java)
+        // gson leaves out null values when it writes the file
+        if (element.isJsonNull) return "§cCannot write §fnull§c, that would remove §b$term §cfrom §b$file§c."
         val parent = json.at(path.dropLast(1), init = true) as? JsonObject
             ?: return "§cCannot write into §b$term§c, a part of the path is not an object."
         parent.add(path.last(), element)
@@ -261,7 +268,7 @@ object ConfigCommand {
 
     /**
      * Runs the config migrations on a copy of config.json read from disk and puts the part before and after into the
-     * clipboard. Neither the loaded config nor the file changes.
+     * clipboard. Neither the loaded config nor config.json changes, but a migration that writes a file of its own does so.
      */
     private fun migrateCommand(args: Array<String>): String {
         val fromVersion = args.getOrNull(1)?.formatIntOrNull()?.takeIf { args.size <= 3 }
@@ -292,7 +299,7 @@ object ConfigCommand {
             else -> "§7did not change"
         }
         return "§7Migrated a copy of §bconfig.json §7from §f$fromVersion §7to §f$codeVersion§7: $target $result. " +
-            "Before and after are in the clipboard, nothing was saved."
+            "Before and after are in the clipboard, the file itself did not change."
     }
 
     private fun migrationReport(from: Int, to: Int, path: List<String>, before: JsonElement?, after: JsonElement?): String {
@@ -341,29 +348,10 @@ object ConfigCommand {
     private fun findConfigElements(
         configFilter: (String) -> Boolean,
         classFilter: (String) -> Boolean,
-        onlyValue: Boolean = false,
     ): MutableList<String> {
         val list = mutableListOf<String>()
 
-        val map = buildMap {
-            putAll(loadAllFields("config", SkyHanniMod.feature))
-
-            val playerSpecific = ProfileStorageData.playerSpecific
-            if (playerSpecific != null) {
-                putAll(loadAllFields("playerSpecific", playerSpecific))
-            } else {
-                this["playerSpecific"] = null
-            }
-
-            val profileSpecific = ProfileStorageData.profileSpecific
-            if (profileSpecific != null) {
-                putAll(loadAllFields("profileSpecific", profileSpecific))
-            } else {
-                this["profileSpecific"] = null
-            }
-        }
-
-        for ((name, obj) in map) {
+        for ((name, obj) in loadAllRootFields()) {
             if (name == "config.DISCORD") continue
             if (name == "config.GITHUB") continue
 
@@ -376,31 +364,41 @@ object ConfigCommand {
             val description = if (obj != null) {
                 val className = obj.getClassName()
                 if (!classFilter(className)) continue
-                val objectName = obj.getObjectName()
-                if (obj !is Runnable &&
-                    objectName.startsWith(className) &&
-                    (
-                        objectName.startsWith("at.hannibal2.skyhanni.config.features.") ||
-                            objectName.startsWith("at.hannibal2.skyhanni.config.storage.Storage")
-                        )
-                ) {
-                    "<category>"
-                } else if (onlyValue) {
-                    objectName
-                } else {
-                    "$className = $objectName"
-                }
+                describeElement(obj, obj.getObjectName(), className)
             } else "null"
 
             if (configFilter(name)) {
-                if (onlyValue) {
-                    list.add(description)
-                } else {
-                    list.add("$name $description")
-                }
+                list.add("$name $description")
             }
         }
         return list
+    }
+
+    private fun describeElement(obj: Any, objectName: String, className: String): String {
+        val hasDefaultToString = objectName.startsWith(className)
+        val isFeatureConfig = objectName.startsWith("at.hannibal2.skyhanni.config.features.")
+        val isStorage = objectName.startsWith("at.hannibal2.skyhanni.config.storage.Storage")
+        return if (obj !is Runnable && hasDefaultToString && (isFeatureConfig || isStorage)) {
+            "<category>"
+        } else "$className = $objectName"
+    }
+
+    private fun loadAllRootFields(): Map<String, Any?> = buildMap {
+        putAll(loadAllFields("config", SkyHanniMod.feature))
+
+        val playerSpecific = ProfileStorageData.playerSpecific
+        if (playerSpecific != null) {
+            putAll(loadAllFields("playerSpecific", playerSpecific))
+        } else {
+            this["playerSpecific"] = null
+        }
+
+        val profileSpecific = ProfileStorageData.profileSpecific
+        if (profileSpecific != null) {
+            putAll(loadAllFields("profileSpecific", profileSpecific))
+        } else {
+            this["profileSpecific"] = null
+        }
     }
 
     private fun getComplexField(term: String, startObject: Any): Triple<Field, Any, Any> {
