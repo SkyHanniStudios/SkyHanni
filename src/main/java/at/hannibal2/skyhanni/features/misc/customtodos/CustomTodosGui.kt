@@ -57,46 +57,50 @@ object CustomTodosGui {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onTabListUpdate(event: TabListUpdateEvent) {
+        var changed = false
         todos.forEach { todo ->
             if (todo.triggerTarget != CustomTodo.TriggerTarget.TAB_LIST) return@forEach
             event.tabList.forEach { line ->
-                if (matchString(todo, line.formattedTextCompat()) == MatchType.MATCH) todo.setDoneNow()
+                if (matchString(todo, line.formattedTextCompat()) == MatchType.MATCH) changed = todo.setDoneNow() || changed
             }
         }
-        CustomTodos.save()
+        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
+        var changed = false
         todos.forEach { todo ->
             if (todo.triggerTarget != CustomTodo.TriggerTarget.SIDEBAR) return@forEach
             event.new.forEach { line ->
-                if (matchString(todo, line) == MatchType.MATCH) todo.setDoneNow()
+                if (matchString(todo, line) == MatchType.MATCH) changed = todo.setDoneNow() || changed
             }
         }
-        CustomTodos.save()
+        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onActionBarUpdate(event: ActionBarUpdateEvent) {
+        var changed = false
         todos.forEach { todo ->
             if (todo.triggerTarget != CustomTodo.TriggerTarget.ACTION_BAR) return@forEach
             val matchType = matchString(todo, event.actionBar)
-            if (matchType == MatchType.MATCH) todo.setDoneNow()
-            if (matchType == MatchType.ANTI_MATCH) todo.antiTriggered()
+            if (matchType == MatchType.MATCH) changed = todo.setDoneNow() || changed
+            if (matchType == MatchType.ANTI_MATCH) changed = todo.antiTriggered() || changed
         }
-        CustomTodos.save()
+        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
+        var changed = false
         todos.forEach { todo ->
             if (todo.triggerTarget != CustomTodo.TriggerTarget.CHAT) return@forEach
             val matchType = matchString(todo, event.message)
-            if (matchType == MatchType.MATCH) todo.setDoneNow()
-            if (matchType == MatchType.ANTI_MATCH) todo.antiTriggered()
+            if (matchType == MatchType.MATCH) changed = todo.setDoneNow() || changed
+            if (matchType == MatchType.ANTI_MATCH) changed = todo.antiTriggered() || changed
         }
-        CustomTodos.save()
+        if (changed) CustomTodos.save()
     }
 
     @HandleEvent

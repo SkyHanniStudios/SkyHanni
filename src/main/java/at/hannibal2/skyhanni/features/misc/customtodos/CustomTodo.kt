@@ -62,8 +62,8 @@ data class CustomTodo(
         return isEnabled && timer >= 0 && ((trigger.isNotBlank() && !cronEnabled) || (cronEnabled && cronExpression.isNotBlank()))
     }
 
-    fun setDoneNow() {
-        if (!SkyBlockUtils.inSkyBlock) return
+    fun setDoneNow(): Boolean {
+        if (!SkyBlockUtils.inSkyBlock) return false
         val triggersLeft = this.triggersLeftOnCurrentProfile ?: 1
         if (triggersLeft > 1 && !this.cronEnabled) {
             this.triggersLeftOnCurrentProfile = triggersLeft - 1
@@ -79,11 +79,13 @@ data class CustomTodo(
                     else now + timer.seconds
                 }
         }
+
+        return true
     }
 
-    fun antiTriggered() {
-        if (!SkyBlockUtils.inSkyBlock) return
-        if (this.cronEnabled) return
+    fun antiTriggered(): Boolean {
+        if (!SkyBlockUtils.inSkyBlock) return false
+        if (this.cronEnabled) return false
 
         val profile = HypixelData.profileName
         val triggersLeft = this.triggersLeftOnCurrentProfile ?: this.totalTriggers
@@ -98,8 +100,10 @@ data class CustomTodo(
                 this.triggersLeftOnCurrentProfile = triggersLeft + 1
             }
 
-            else -> return
+            else -> return false
         }
+
+        return true
     }
 
     var readyAtOnCurrentProfile: SimpleTimeMark?
