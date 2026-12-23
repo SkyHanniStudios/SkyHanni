@@ -1,13 +1,10 @@
-package at.hannibal2.skyhanni.test.command.track
+package at.hannibal2.skyhanni.test.command.record
 
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
-import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.LiteralCommandBuilder
-import at.hannibal2.skyhanni.config.features.dev.TrackCommandConfig
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.minecraft.ClientDisconnectEvent
+import at.hannibal2.skyhanni.config.features.dev.RecordCommandConfig
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils
@@ -20,33 +17,33 @@ import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Abstract class for commands that track specific events in the game.
+ * Abstract class for commands that record specific events in the game.
  *
- * @param T The type of event to track, which must extend [SkyHanniEvent].
- * @param K The type of identifier used to categorize the tracked events. Ideally, if possible, this should be an enum.
+ * @param T The type of event to record, which must extend [SkyHanniEvent].
+ * @param K The type of identifier used to categorize the recorded events. Ideally, if possible, this should be an enum.
  * @param onlyOnSkyblock If true, the command will only work in SkyBlock.
- * @param commonName The singular name of the tracked event, used for command naming and display. (e.g., "sound", "particle").
- * @param commonNamePlural The plural name of the tracked event, used for command naming and display.
+ * @param commonName The singular name of the recorded event, used for command naming and display. (e.g., "sound", "particle").
+ * @param commonNamePlural The plural name of the recorded event, used for command naming and display.
  *  Defaults to `commonName + "s"` (e.g., "sounds", "particles").
  */
-abstract class TrackCommand<T : SkyHanniEvent, K>(
+abstract class RecordCommand<T : SkyHanniEvent, K>(
     private val onlyOnSkyblock: Boolean = true,
     protected val commonName: String,
     protected val commonNamePlural: String = commonName + "s",
 ) {
 
-    private data class Tracked<T>(
+    private data class RecordedEvent<T>(
         val event: T,
         private val manualTime: SimpleTimeMark? = null,
     ) {
         val time: SimpleTimeMark = manualTime ?: SimpleTimeMark.now()
     }
 
-    protected abstract val config: TrackCommandConfig
+    protected abstract val config: RecordCommandConfig
     protected abstract val registerIgnoreBlock: LiteralCommandBuilder.() -> Unit
 
     internal abstract fun T.formatForDisplay(): Renderable
-    internal abstract fun T.shouldAcceptTrackableEvent(): Boolean
+    internal abstract fun T.shouldAcceptRecordableEvent(): Boolean
     internal abstract fun T.getTypeIdentifier(): K
 
     private var lastKeyToggle: SimpleTimeMark = SimpleTimeMark.farPast()
@@ -56,8 +53,9 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
     private var startTime = SimpleTimeMark.farPast()
 
     private val ignoredTypes: MutableList<K> = mutableListOf()
-    private val tracked = ConcurrentLinkedDeque<Tracked<T>>()
-    private val commandName = "shtrack$commonNamePlural"
+    private val recordedEvent = ConcurrentLinkedDeque<RecordedEvent<T>>()
+    private val commandName = "shrecord$commonNamePlural"
+    private val oldCommandAlias = "shtrack$commonNamePlural"
 
     private val recencyWindow get() = config.recencyWindow
     private val maxListLength get() = config.maxListLength
@@ -85,7 +83,7 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
     private fun alreadyRecordingCheck(): Boolean {
         return if (isRecording) {
             ChatUtils.userError(
-                "§cStill tracking §e$commonNamePlural§c, wait for the other tracking to complete before starting a new one, " +
+                "§cStill recording §e$commonNamePlural§c, wait for the other recording to complete before starting a new one, " +
                     "or type §e/$commandName end §cto end it prematurely",
             )
             false
@@ -96,48 +94,46 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
         if (!skyBlockCheck() || !alreadyRecordingCheck()) return
 
         isRecording = true
-        tracked.clear()
+        recordedEvent.clear()
         startTime = SimpleTimeMark.now()
         cutOffTime = if (durSec != null) {
-            ChatUtils.chat("§eNow started tracking §a$commonNamePlural §efor §b${durSec}s")
+            ChatUtils.chat("§eNow started recording §a$commonNamePlural §efor §b${durSec}s")
             durSec.seconds.fromNow()
         } else {
-            ChatUtils.chat("§eNow started tracking $commonNamePlural §euntil manually ended")
+            ChatUtils.chat("§eNow started recording $commonNamePlural §euntil manually ended")
             SimpleTimeMark.farFuture()
         }
     }
 
-    private fun tryPutTrackedInClipboard() {
+    private fun tryPutRecordedInClipboard() {
         // The function must run after cutOffTime has passed to ensure thread safety
         if (cutOffTime.passedSince() <= 0.1.seconds) return
 
-        val string = tracked.reversed().joinToString("\n") {
+        val string = recordedEvent.reversed().joinToString("\n") {
             val isCancelled = it.event.isCancelled
             val cancelFormat = if (isCancelled) "❌" else "✅"
             "Time: ${it.time.passedSince().inWholeMilliseconds} $cancelFormat ${it.event}"
         }
         OSUtils.copyToClipboard(string)
-        ChatUtils.chat("§b${tracked.size} §a$commonNamePlural §ecopied into the clipboard!")
-        tracked.clear()
+        ChatUtils.chat("§b${recordedEvent.size} §a$commonNamePlural §ecopied into the clipboard!")
+        recordedEvent.clear()
         isRecording = false
     }
 
-    // Functions below are event handlers that will be called by
-    // extending objects that are SkyHanniModules
-    // <editor-fold desc="Event Handlers">
-    open fun onTrackableEvent(event: T) {
+    // <editor-fold desc="Event Handlers - handled/overriden by SkyHanniModule implementers">
+    protected fun onRecordableEvent(event: T) {
         if (cutOffTime.isInPast()) return
         if (event.getTypeIdentifier() in ignoredTypes) return
-        if (event.shouldAcceptTrackableEvent()) {
-            tracked.addFirst(Tracked(event))
+        if (event.shouldAcceptRecordableEvent()) {
+            recordedEvent.addFirst(RecordedEvent(event))
         }
     }
 
-    open fun onDisconnect(event: ClientDisconnectEvent) {
+    internal fun onDisconnect() {
         isRecording = false
     }
 
-    open fun onKeyPress(event: KeyPressEvent) {
+    internal fun onKeyPress(event: KeyPressEvent) {
         if (event.key != config.toggleKeybind) return
         if (lastKeyToggle.passedSince() < 1.seconds) return
 
@@ -146,9 +142,9 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
         lastKeyToggle = SimpleTimeMark.now()
     }
 
-    open fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    internal fun onGuiRenderOverlay() {
         if (cutOffTime.isInPast()) return
-        config.position.renderRenderables(display, posLabel = "Track $commonName log")
+        config.position.renderRenderables(display, posLabel = "Record $commonName log")
     }
 
     /**
@@ -159,23 +155,24 @@ abstract class TrackCommand<T : SkyHanniEvent, K>(
      */
     protected open fun onTickExtensions(recent: List<T>) {}
 
-    open fun onTick() {
+    internal fun onTick() {
         if (!isRecording) return
 
         val cutoff = SimpleTimeMark.now() - recencyWindow.seconds
-        val trackedToDisplay = tracked.takeWhile { it.time > cutoff }
-        display = trackedToDisplay.take(maxListLength).reversed().map { (event) ->
+        val recordedToDisplay = recordedEvent.takeWhile { it.time > cutoff }
+        display = recordedToDisplay.take(maxListLength).reversed().map { (event) ->
             event.formatForDisplay()
         }
-        onTickExtensions(trackedToDisplay.map { it.event })
+        onTickExtensions(recordedToDisplay.map { it.event })
 
-        tryPutTrackedInClipboard()
+        tryPutRecordedInClipboard()
     }
 
-    open fun onCommandRegistration(event: CommandRegistrationEvent) {
+    internal fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier(commandName) {
-            description = "§eTracks the §a$commonNamePlural §efor the specified duration (in seconds) and copies it to the clipboard"
-            category = CommandCategory.DEVELOPER_TEST
+            description = "§eRecords the §a$commonNamePlural §efor the specified duration (in seconds) and copies it to the clipboard"
+            category = DEVELOPER_TEST
+            aliases = listOf(oldCommandAlias)
             literalCallback("end") { endRecording() }
             literal("ignore") {
                 registerIgnoreBlock()
