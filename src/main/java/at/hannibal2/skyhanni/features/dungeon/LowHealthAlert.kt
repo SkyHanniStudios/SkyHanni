@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchAll
 import at.hannibal2.skyhanni.utils.SoundUtils
@@ -19,15 +20,14 @@ object LowHealthAlert {
     private val soundConfig get() = config.lowHealthAlertSound
     private var lastAlert: TitleContext? = null
 
-    /**
-     * REGEX-TEST: §a[H] §6Eisengolem §7[Lv48]
-     * REGEX-TEST: §e[M] §b04032006 §a7,361§c❤
-     * REGEX-TEST: §e[H] §bPhilipul §c§l769§c❤
-     * REGEX-TEST: §e[A] §bProfessional §a19,504
-     * REGEX-TEST: §e[B] §aAmoHaviju §a13,746§c❤
-     * REGEX-TEST: §e[T] §bShadow_Sphin §a22,595
-     */
-    @Suppress("MaxLineLength")
+    @RegexTest(
+        "§a[H] §6Eisengolem §7[Lv48]",
+        "§e[M] §b04032006 §a7,361§c❤",
+        "§e[H] §bPhilipul §c§l769§c❤",
+        "§e[A] §bProfessional §a19,504",
+        "§e[B] §aAmoHaviju §a13,746§c❤",
+        "§e[T] §bShadow_Sphin §a22,595",
+    )
     val teammatesPattern by RepoPattern.pattern(
         "dungeon.low-health-alert.teammates",
         "(?:§.)*(?<classAbbv>\\[\\w]) (?:§.)*(?<username>\\w{2,16}) (?:(?:§.)*(?<classLevel>\\[Lvl?(?<level>[\\w,.]+)?]?)|§(?<color>.)(?:§.)*(?<health>[\\w,.]+)(?:§.)*.?)",

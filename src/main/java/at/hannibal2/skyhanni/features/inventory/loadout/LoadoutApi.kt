@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.inventory.EquipmentSlot
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -35,52 +36,44 @@ object LoadoutApi {
 
     private val patternGroup = RepoPattern.group("inventory.loadout")
 
-    /**
-     * REGEX-TEST: (1/3) Loadouts
-     * REGEX-TEST: (2/3) Loadouts
-     */
+    @RegexTest(
+        "(1/3) Loadouts",
+        "(2/3) Loadouts",
+    )
     private val inventoryPattern by patternGroup.pattern(
         "inventory.name",
         "\\((?<currentPage>\\d+)/\\d+\\) Loadouts",
     )
 
-    /**
-     * REGEX-TEST: Left-click to equip!
-     */
+    @RegexTest("Left-click to equip!")
     private val unequippedSlotPattern by patternGroup.pattern(
         "unequippedslot",
         "Left-click to equip!",
     )
 
-    /**
-     * REGEX-TEST: You must customize this loadout
-     */
+    @RegexTest("You must customize this loadout")
     private val unusedSlotPattern by patternGroup.pattern(
         "unusedslot",
         "You must customize this loadout",
     )
 
-    /**
-     * REGEX-TEST: Loadout 19 Locked
-     */
+    @RegexTest("Loadout 19 Locked")
     private val lockedSlotPattern by patternGroup.pattern(
         "lockedslot",
         "Loadout \\d+ Locked",
     )
 
-    /**
-     * REGEX-TEST: §7Current: §aHeart of the Forest 1
-     * REGEX-TEST: §7Current: §aHeart of the Mountain 1
-     * REGEX-TEST: §7Current: §aHurtful
-     */
+    @RegexTest(
+        "§7Current: §aHeart of the Forest 1",
+        "§7Current: §aHeart of the Mountain 1",
+        "§7Current: §aHurtful",
+    )
     private val currentSelectionPattern by patternGroup.pattern(
         "currentselection",
         "Current: (?:§.)*(?<selection>.+)",
     )
 
-    /**
-     * REGEX-TEST: Your tuning:
-     */
+    @RegexTest("Your tuning:")
     private val tuningHeaderPattern by patternGroup.pattern(
         "tuningheader",
         "Your tuning:",

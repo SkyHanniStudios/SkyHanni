@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.MinionCloseEvent
 import at.hannibal2.skyhanni.events.MinionOpenEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -36,10 +37,10 @@ object MinionUpgradeHelper {
     private var internalName: NeuInternalName? = null
     private var itemsInSacks: Int = 0
 
-    /**
-     * REGEX-TEST: You need 512 more Nether Quartz.
-     * WRAPPED-REGEX-TEST: " You need 8 more Condensed Lily Pad."
-     */
+    @RegexTest(
+        "You need 512 more Nether Quartz.",
+        " You need 8 more Condensed Lily Pad.",
+    )
     private val requiredItemsPattern by RepoPattern.pattern(
         "minion.items.upgrade.colorless",
         "(?: +)?You need (?<amount>\\d+) more (?<itemName>.+)\\.",

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.NpcApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.MobUtils.mob
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -20,9 +21,10 @@ object CarnivalQuickStart {
 
     private val patternGroup = RepoPattern.group("carnival")
 
-    /**
-     * WRAPPED-REGEX-TEST: "Select an option: \n  ➜ [Sure thing, partner!] \n  ➜ [Could ya tell me the rules again?] \n  ➜ [I'd like to do somthin' else fer now.] "
-     */
+    @RegexTest(
+        "Select an option: \\n  ➜ [Sure thing, partner!] \\n  ➜ [Could ya tell me the rules again?] \\n  ➜ [I'd like to do somthin' else" +
+            " fer now.] ",
+    )
     private val chatPattern by patternGroup.pattern(
         "select.option.chat-nocolor",
         // NOTE: Do not use .* here, it doesn't match newlines.

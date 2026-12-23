@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
 import at.hannibal2.skyhanni.events.RenderObject
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -35,10 +36,10 @@ object PersonalCompactorOverlay {
 
     private val patternGroup = RepoPattern.group("inventory.personalcompactor")
 
-    /**
-     * REGEX-TEST: PERSONAL_COMPACTOR_4000
-     * REGEX-TEST: PERSONAL_DELETOR_7000
-     */
+    @RegexTest(
+        "PERSONAL_COMPACTOR_4000",
+        "PERSONAL_DELETOR_7000",
+    )
     private val internalNamePattern by patternGroup.pattern(
         "internalname",
         "PERSONAL_(?<type>[^_]+)_(?<tier>\\d+)",

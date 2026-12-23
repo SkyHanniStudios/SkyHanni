@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -37,13 +38,13 @@ object MagicalPowerDisplay {
     private val hegemonyArtifact = "HEGEMONY_ARTIFACT".toInternalName()
     private val riftPrism = "RIFT_PRISM".toInternalName()
 
-    /**
-     * REGEX-TEST: Accessory Bag
-     * REGEX-TEST: (1/6) Accessory Bag
-     * REGEX-TEST: Auctions Browser
-     * REGEX-TEST: Auctions: "ligma"
-     * REGEX-TEST: Auctions: ""sugoma""
-     */
+    @RegexTest(
+        "Accessory Bag",
+        "(1/6) Accessory Bag",
+        "Auctions Browser",
+        "Auctions: \"ligma\"",
+        "Auctions: \"\"sugoma\"\"",
+    )
     private val acceptedInvPattern by RepoPattern.pattern(
         "inv.acceptable",
         "^(?:(?:\\(\\d+\\/\\d+\\) )?Accessory Bag|Auctions Browser|Manage Auctions|Auctions: \".*\"?)$",
@@ -51,25 +52,25 @@ object MagicalPowerDisplay {
 
     private val patternGroup = RepoPattern.group("data.abiphone")
 
-    /**
-     * REGEX-TEST: Abiphone X Plus
-     * REGEX-TEST: Abiphone X Plus Special Edition
-     * REGEX-TEST: Abiphone XI Ultra Style
-     * REGEX-TEST: Abiphone XII Mega Color
-     * REGEX-TEST: Abiphone XIII Pro
-     * REGEX-TEST: Abiphone XIV Enormous Purple
-     * REGEX-TEST: Abiphone Flip
-     */
+    @RegexTest(
+        "Abiphone X Plus",
+        "Abiphone X Plus Special Edition",
+        "Abiphone XI Ultra Style",
+        "Abiphone XII Mega Color",
+        "Abiphone XIII Pro",
+        "Abiphone XIV Enormous Purple",
+        "Abiphone Flip",
+    )
     private val abiphoneNamePattern by patternGroup.pattern(
         "name",
         "Abiphone .*",
     )
 
-    /**
-     * REGEX-TEST: Your contacts: 0/0
-     * REGEX-TEST: Your contacts: 1/75
-     * REGEX-TEST: Your contacts: 52/60
-     */
+    @RegexTest(
+        "Your contacts: 0/0",
+        "Your contacts: 1/75",
+        "Your contacts: 52/60",
+    )
     private val yourContactPattern by patternGroup.pattern(
         "contacts",
         "Your contacts: (?<contacts>\\d+)\\/\\d+",

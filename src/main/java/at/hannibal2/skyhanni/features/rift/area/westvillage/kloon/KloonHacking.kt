@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -30,9 +31,7 @@ object KloonHacking {
 
     private val config get() = RiftApi.config.area.westVillage.hacking
 
-    /**
-     * REGEX-TEST: You've set the color of this terminal to RED!
-     */
+    @RegexTest("You've set the color of this terminal to RED!")
     private val colorPattern by RepoPattern.pattern(
         "rift.area.westvillage.kloon.color",
         "You've set the color of this terminal to (?<color>.*)!",

@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.bazaar.BazaarTransactionEvent.TransactionTyp
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -62,26 +63,26 @@ object BazaarApi {
 
     private val patternGroup = RepoPattern.group("inventory.bazaar")
 
-    /**
-     * REGEX-TEST: [Bazaar] Bought 1x Small Storage for 3,999.5 coins!
-     * REGEX-TEST: [Bazaar] Sold 1x Coal for 4.2 coins!
-     * REGEX-TEST: [Bazaar] Buy Order Setup! 1x Coal for 4.4 coins.
-     * REGEX-TEST: [Bazaar] Order Flipped! 5x Coal for 13.0 coins of total expected profit.
-     * REGEX-TEST: [Bazaar] Sell Offer Setup! 447,199x Spider Essence for 486,999,711 coins.
-     */
+    @RegexTest(
+        "[Bazaar] Bought 1x Small Storage for 3,999.5 coins!",
+        "[Bazaar] Sold 1x Coal for 4.2 coins!",
+        "[Bazaar] Buy Order Setup! 1x Coal for 4.4 coins.",
+        "[Bazaar] Order Flipped! 5x Coal for 13.0 coins of total expected profit.",
+        "[Bazaar] Sell Offer Setup! 447,199x Spider Essence for 486,999,711 coins.",
+    )
     @Suppress("MaxLineLength")
     private val transactionPattern by patternGroup.pattern(
         "transaction",
         "\\[Bazaar] (?<type>Bought|Buy Order Setup!|Sold|Sell Offer Setup!|Order Flipped!) [\\d,]+x (?<item>.*) for (?<coins>[\\d,.]+) coins.*",
     )
 
-    /**
-     * REGEX-TEST: Bazaar ➜ Coal
-     * REGEX-TEST: How many do you want?
-     * REGEX-TEST: Confirm Buy Order
-     * REGEX-TEST: Confirm Buy Order
-     * REGEX-TEST: Order options
-     */
+    @RegexTest(
+        "Bazaar ➜ Coal",
+        "How many do you want?",
+        "Confirm Buy Order",
+        "Confirm Buy Order",
+        "Order options",
+    )
     private val inventoryNamePattern by patternGroup.list(
         "inventory-name",
         "Bazaar ➜ .*",
@@ -94,19 +95,17 @@ object BazaarApi {
         "Order options",
     )
 
-    /**
-     * REGEX-TEST: Your Bazaar Orders
-     * REGEX-TEST: Co-op Bazaar Orders
-     */
+    @RegexTest(
+        "Your Bazaar Orders",
+        "Co-op Bazaar Orders",
+    )
     private val inventoryBazaarOrdersPattern by patternGroup.list(
         "inventory-bazaar-orders",
         "Your Bazaar Orders",
         "Co-op Bazaar Orders",
     )
 
-    /**
-     * REGEX-TEST: §8Current tax: 1%
-     */
+    @RegexTest("§8Current tax: 1%")
     private val taxPattern by patternGroup.pattern(
         "instantsell.tax",
         "§8Current tax: (?<tax>[\\d.]+)%",

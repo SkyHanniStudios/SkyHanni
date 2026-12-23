@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.SeaCreatureFishEvent
 import at.hannibal2.skyhanni.features.fishing.seaCreatureXMLGui.SpecificSeaCreatures
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -26,10 +27,10 @@ object SeaCreatureManager {
 
     private val patternGroup = RepoPattern.group("fishing.seacreature")
 
-    /**
-     * REGEX-TEST: It's a Double Hook! Woot woot!
-     * REGEX-TEST: It's a Double Hook!
-     */
+    @RegexTest(
+        "It's a Double Hook! Woot woot!",
+        "It's a Double Hook!",
+    )
     private val doubleHookPattern by patternGroup.pattern(
         "doublehook.colorless",
         "It's a Double Hook!(?: Woot woot!)?",

@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.misc
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -17,10 +18,10 @@ object ColorHexInLore {
 
     private val patternGroup = RepoPattern.group("color.item.hex.lore")
 
-    /**
-     * REGEX-TEST: #702963
-     * REGEX-TEST: Hex #002FA7
-     */
+    @RegexTest(
+        "#702963",
+        "Hex #002FA7",
+    )
     private val hexPattern by patternGroup.pattern(
         "code",
         "(?:Hex )?(?<hex>#[0-9a-fA-F]{1,6})",

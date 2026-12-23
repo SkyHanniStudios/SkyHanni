@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getCur
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMaxTier
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -23,9 +24,7 @@ object GardenInventoryNumbers {
 
     private val config get() = GardenApi.config.number
 
-    /**
-     * REGEX-TEST: §7Current Tier: §e6§7/§a9
-     */
+    @RegexTest("§7Current Tier: §e6§7/§a9")
     private val upgradeTierPattern by RepoPattern.pattern(
         "garden.inventory.numbers.upgradetier",
         "§7Current Tier: §[ea](?<tier>.*)§7/§a.*",

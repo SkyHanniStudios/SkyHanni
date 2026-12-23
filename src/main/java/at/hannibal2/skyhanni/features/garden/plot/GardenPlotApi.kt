@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
 import at.hannibal2.skyhanni.features.garden.pests.SprayType
 import at.hannibal2.skyhanni.features.garden.pests.SprayonatorType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -51,79 +52,65 @@ object GardenPlotApi {
     private val patternGroup = RepoPattern.group("garden.plot")
     private val config get() = PestApi.config.spray
 
-    /**
-     * REGEX-TEST: §aPlot §7- §b4
-     */
+    @RegexTest("§aPlot §7- §b4")
     private val plotNamePattern by patternGroup.pattern(
         "name",
         "§.Plot §7- §b(?<name>.*)",
     )
 
-    /**
-     * REGEX-TEST: §aThe Barn
-     */
+    @RegexTest("§aThe Barn")
     private val barnNamePattern by patternGroup.pattern(
         "barnname",
         "§.(?<name>The Barn)",
     )
 
-    /**
-     * REGEX-TEST: §7Greenhouse Plot
-     */
+    @RegexTest("§7Greenhouse Plot")
     private val greenhousePlotPattern by patternGroup.pattern(
         "greenhouse",
         "§7Greenhouse Plot",
     )
 
-    /**
-     * REGEX-TEST: §7Cleanup: §b0% Completed
-     */
+    @RegexTest("§7Cleanup: §b0% Completed")
     private val uncleanedPlotPattern by patternGroup.pattern(
         "uncleaned",
         "§7Cleanup: .* (?:§.)*Completed",
     )
 
-    /**
-     * REGEX-TEST: §aUnlocked Garden §r§aPlot §r§7- §r§b10§r§a!
-     */
+    @RegexTest("§aUnlocked Garden §r§aPlot §r§7- §r§b10§r§a!")
     private val unlockPlotChatPattern by patternGroup.pattern(
         "chat.unlock",
         "§aUnlocked Garden §r§aPlot §r§7- §r§b(?<plot>.*)§r§a!",
     )
 
-    /**
-     * REGEX-TEST: §aPlot §r§7- §r§b10 §r§ais now clean!
-     */
+    @RegexTest("§aPlot §r§7- §r§b10 §r§ais now clean!")
     private val cleanPlotChatPattern by patternGroup.pattern(
         "chat.clean",
         "§aPlot §r§7- §r§b(?<plot>.*) §r§ais now clean!",
     )
 
-    /**
-     * REGEX-TEST: SPRAYONATOR! You sprayed Plot - 6 with Compost!
-     * REGEX-TEST: SPRAYONATOR! You sprayed Plot - 7 with 3 Plant Matter!
-     * REGEX-TEST: SPRAYONATOR! You sprayed Plot - 8 with 5 Jelly!
-     */
+    @RegexTest(
+        "SPRAYONATOR! You sprayed Plot - 6 with Compost!",
+        "SPRAYONATOR! You sprayed Plot - 7 with 3 Plant Matter!",
+        "SPRAYONATOR! You sprayed Plot - 8 with 5 Jelly!",
+    )
     val plotSprayedPattern by patternGroup.pattern(
         "spray.target.colorless",
         "SPRAYONATOR! You sprayed Plot - (?<plot>.+) with (?:(?<amount>\\d+) )?(?<spray>.+)!",
     )
 
-    /**
-     * REGEX-TEST: SPLASH! Your Garden was cleared of all active Sprayonator effects!
-     */
+    @RegexTest("SPLASH! Your Garden was cleared of all active Sprayonator effects!")
     private val portableWasherPattern by patternGroup.pattern(
         "spray.cleared.portablewasher-nocolor",
         "SPLASH! Your Garden was cleared of all active Sprayonator effects!",
     )
 
-    /**
-     * REGEX-TEST: Spray: None
-     * REGEX-TEST: Spray: Compost (12m)
-     * REGEX-TEST: Spray: Compost (1m 3s)
-     * REGEX-TEST: Spray: Compost (53s)
-     * REGEX-TEST: Spray: Honey Jar (53s)
-     */
+    @RegexTest(
+        "Spray: None",
+        "Spray: Compost (12m)",
+        "Spray: Compost (1m 3s)",
+        "Spray: Compost (53s)",
+        "Spray: Honey Jar (53s)",
+    )
     private val plotSprayedTablistPattern by patternGroup.pattern(
         "tablist.spraytime-nocolor",
         "Spray: (?<spray>[\\w\\s]+)(?:\\((?<time>.*)\\))?",

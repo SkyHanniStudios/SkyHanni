@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
@@ -12,17 +13,13 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 @SkyHanniModule
 object SowdustAchievement {
 
-    /**
-     * WRAPPED-REGEX-TEST: " - 250,000,000 Sowdust"
-     */
+    @RegexTest(" - 250,000,000 Sowdust")
     private val maxSowdustPattern by AchievementManager.patternGroup.pattern(
         "sowdust",
         " - 250,000,000 Sowdust",
     )
 
-    /**
-     * REGEX-TEST: Manage Chips
-     */
+    @RegexTest("Manage Chips")
     private val manageChipsInventoryPattern by AchievementManager.patternGroup.pattern(
         "manage-chips-inventory",
         "Manage Chips",

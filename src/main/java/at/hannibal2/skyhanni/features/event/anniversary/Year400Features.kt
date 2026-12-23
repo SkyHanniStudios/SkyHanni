@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.mob.MobData
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -38,19 +39,17 @@ object Year400Features {
 
     private val chatGroup = RepoPattern.group("event.anniversary-celebration.400.team-finder")
 
-    /**
-     * REGEX-TEST: §r§8[§2172§8] §b_EliteNefarious §9⛃§r
-     * REGEX-TEST: §r§8[§f72§8] §bBee181204 §a⛃§r
-     * REGEX-TEST: §r§8[§729§8] §ajeeerzy §e⛃§7♲§r
-     */
+    @RegexTest(
+        "§r§8[§2172§8] §b_EliteNefarious §9⛃§r",
+        "§r§8[§f72§8] §bBee181204 §a⛃§r",
+        "§r§8[§729§8] §ajeeerzy §e⛃§7♲§r",
+    )
     private val playerColorNametagPattern by chatGroup.pattern(
         "player-color-nametag",
         ".* §(?<color>.)⛃.*",
     )
 
-    /**
-     * REGEX-TEST: This person has had too much cake today!
-     */
+    @RegexTest("This person has had too much cake today!")
     private val fatPlayerMessagePattern by chatGroup.pattern(
         "player-full-message",
         "This person has had too much cake today!",

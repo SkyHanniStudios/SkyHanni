@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SkillOverflowLevelUpEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -23,26 +24,22 @@ object SkillAchievements {
     private const val DOLPHIN_ACHIEVEMENT = "Mythic Dolphin"
     val petSkillDetector = InventoryDetector { petSkillMenuPattern }
 
-    /**
-     * REGEX-TEST: Ores mined: 2,449,790
-     */
+    @RegexTest("Ores mined: 2,449,790")
     private val oresPattern by AchievementManager.patternGroup.pattern(
         "ores",
         "Ores mined: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: Sea Creatures killed: 63,641
-     */
+    @RegexTest("Sea Creatures killed: 63,641")
     private val seaCreaturesPattern by AchievementManager.patternGroup.pattern(
         "sea-creatures",
         "Sea Creatures killed: (?<amount>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: Fishing Skill
-     * REGEX-TEST: Mining Skill
-     */
+    @RegexTest(
+        "Fishing Skill",
+        "Mining Skill",
+    )
     private val petSkillMenuPattern by AchievementManager.patternGroup.pattern(
         "pet-skill-menu",
         "(?:Fishing|Mining) Skill",

@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.ChatManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.chat.TabCompletionEvent
 import at.hannibal2.skyhanni.features.chat.StashCompact.StashType.Companion.fromGroup
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ChatUtils.chatMessage
@@ -29,44 +30,44 @@ object StashCompact {
     // <editor-fold desc="Patterns">
     private val patternGroup = RepoPattern.group("stash.compact")
 
-    /**
-     * REGEX-TEST: §f                 §7You have §3226 §7materials stashed away!
-     * REGEX-TEST: §f                 §7You have §322 §7materials stashed away!
-     * REGEX-TEST: §f                 §7You have §a1,000 §7items stashed away!
-     * REGEX-TEST: §f                     §7You have §a2 §7items stashed away!
-     * REGEX-TEST: §f                   §7You have §a109 §7items stashed away!
-     */
+    @RegexTest(
+        "§f                 §7You have §3226 §7materials stashed away!",
+        "§f                 §7You have §322 §7materials stashed away!",
+        "§f                 §7You have §a1,000 §7items stashed away!",
+        "§f                     §7You have §a2 §7items stashed away!",
+        "§f                   §7You have §a109 §7items stashed away!",
+    )
     private val materialCountPattern by patternGroup.pattern(
         "material.count",
         "§f *§7You have §.(?<count>[\\d,]+) (?:§.)+(?<type>item|material)s? stashed away!.*",
     )
 
-    /**
-     * REGEX-TEST: §f               §8(This totals 1 type of material stashed!)
-     * REGEX-TEST: §f               §8(This totals 2 types of items stashed!)
-     * REGEX-TEST: §f               §8(This totals 3 types of materials stashed!)
-     * REGEX-TEST: §f               §8(This totals 4 types of items stashed!)
-     * REGEX-TEST: §f              §8(This totals 8 types of materials stashed!)
-     */
+    @RegexTest(
+        "§f               §8(This totals 1 type of material stashed!)",
+        "§f               §8(This totals 2 types of items stashed!)",
+        "§f               §8(This totals 3 types of materials stashed!)",
+        "§f               §8(This totals 4 types of items stashed!)",
+        "§f              §8(This totals 8 types of materials stashed!)",
+    )
     private val differingMaterialsCountPattern by patternGroup.pattern(
         "differing.materials.count",
         "§f *§8\\(This totals (?<count>[\\d,]+) types? of (?<type>item|material)s? stashed!\\).*",
     )
 
-    /**
-     * REGEX-TEST: §f                §3§l>>> §3§lCLICK HERE§b to pick them up! §3§l<<<
-     * REGEX-TEST: §f                §6§l>>> §6§lCLICK HERE§e to pick them up! §6§l<<<
-     * REGEX-TEST: §f                §3§l>>> §3§lCLICK HERE§b to pick them up! §3§l<<<
-     */
+    @RegexTest(
+        "§f                §3§l>>> §3§lCLICK HERE§b to pick them up! §3§l<<<",
+        "§f                §6§l>>> §6§lCLICK HERE§e to pick them up! §6§l<<<",
+        "§f                §3§l>>> §3§lCLICK HERE§b to pick them up! §3§l<<<",
+    )
     private val pickupStashPattern by patternGroup.pattern(
         "pickup.stash",
         "§f *§.§l>>> §.§lCLICK HERE§. to pick (?:them|it) up! §.§l<<<.*",
     )
 
-    /**
-     * REGEX-TEST: §eOne or more items didn't fit in your inventory and were added to your item stash! §6Click here §eto pick them up!
-     * REGEX-TEST: §eOne or more materials didn't fit in your inventory and were added to your material stash! §6Click here §eto pick them up!
-     */
+    @RegexTest(
+        "§eOne or more items didn't fit in your inventory and were added to your item stash! §6Click here §eto pick them up!",
+        "§eOne or more materials didn't fit in your inventory and were added to your material stash! §6Click here §eto pick them up!",
+    )
     @Suppress("MaxLineLength")
     private val genericAddedToStashPattern by patternGroup.pattern(
         "generic",

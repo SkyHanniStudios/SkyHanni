@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -32,41 +33,31 @@ object CakeCounterFeatures {
 
     private val patternGroup = RepoPattern.group("misc.cakecounter")
 
-    /**
-     * REGEX-TEST: You placed a Cake Counter. (9/15)
-     */
+    @RegexTest("You placed a Cake Counter. (9/15)")
     private val cakeCounterPlacedPattern by patternGroup.pattern(
         "placed.colorless",
         "You placed a Cake Counter\\. \\([\\d\\/]+\\)",
     )
 
-    /**
-     * REGEX-TEST: You removed a Cake Counter. (4/15)
-     */
+    @RegexTest("You removed a Cake Counter. (4/15)")
     private val cakeCounterRemovedPattern by patternGroup.pattern(
         "removed.colorless",
         "You removed a Cake Counter\\. \\([\\d\\/]+\\)",
     )
 
-    /**
-     * REGEX-TEST: Cakes Eaten: 9,453,416
-     */
+    @RegexTest("Cakes Eaten: 9,453,416")
     private val cakesEatenPattern by patternGroup.pattern(
         "cakeseaten.colorless",
         "Cakes Eaten: (?<cakes>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: Souls Found: 9,341
-     */
+    @RegexTest("Souls Found: 9,341")
     private val soulsFoundPattern by patternGroup.pattern(
         "soulsfound.colorless",
         "Souls Found: (?<souls>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: You found a Cake Soul!
-     */
+    @RegexTest("You found a Cake Soul!")
     private val cakeSoulFoundPattern by RepoPattern.pattern(
         "misc.cakesoul.found.colorless",
         "You found a Cake Soul!",

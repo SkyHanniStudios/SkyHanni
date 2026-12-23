@@ -12,18 +12,17 @@ class RepoPatternRegexTestFailed(config: Config, private val ctx: RepoPatternCon
 
         val repoPatternElement = ctx.getRepoPatternElement(delegate) ?: return
         val variableName = repoPatternElement.variableName
-        val rawPattern = repoPatternElement.rawPattern
+        val rawPattern = repoPatternElement.displayPattern
 
-        repoPatternElement.kDocErrors.forEach { error ->
+        repoPatternElement.testErrors.forEach { error ->
             delegate.reportIssue("Repo pattern `$variableName`: $error")
         }
 
-        if (!rawPattern.needsRegexTest()) return
-
-        if (repoPatternElement.regexTests.isEmpty()) return
+        if (repoPatternElement.hasTemplate) return
+        val patterns = repoPatternElement.patterns
 
         repoPatternElement.regexTests.forEach { test ->
-            if (!repoPatternElement.pattern.matcher(test).find()) {
+            if (patterns.none { it.matcher(test).find() }) {
                 delegate.reportIssue(
                     "Repo pattern `$variableName` failed regex test: `$test` pattern: `$rawPattern`. " +
                         "[View on Regex101](${repoPatternElement.regex101Url})",
@@ -32,20 +31,12 @@ class RepoPatternRegexTestFailed(config: Config, private val ctx: RepoPatternCon
         }
 
         repoPatternElement.failingRegexTests.forEach { test ->
-            if (repoPatternElement.pattern.matcher(test).find()) {
+            if (patterns.any { it.matcher(test).find() }) {
                 delegate.reportIssue(
                     "Repo pattern `$variableName` passed regex test: `$test` pattern: `$rawPattern` " +
                         "even though it was set to fail. [View on Regex101](${repoPatternElement.regex101Url})"
                 )
             }
         }
-    }
-
-    private fun String.needsRegexTest(): Boolean {
-        return regexConstructs.containsMatchIn(this)
-    }
-
-    companion object {
-        val regexConstructs = Regex("""(?<!\\)[.*+(){}\[|?]""")
     }
 }

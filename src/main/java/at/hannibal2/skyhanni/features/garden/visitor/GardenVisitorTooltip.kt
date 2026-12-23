@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorOpenEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi.blockReason
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -46,18 +47,16 @@ object GardenVisitorTooltip {
 
     private val patternGroup = RepoPattern.group("garden.visitor.tooltip")
 
-    /**
-     * WRAPPED-REGEX-TEST: " §8+§c20 Brass"
-     * WRAPPED-REGEX-TEST: " §8+§c150 Brass §d❤"
-     */
+    @RegexTest(
+        " §8+§c20 Brass",
+        " §8+§c150 Brass §d❤",
+    )
     private val brassPattern by patternGroup.pattern(
         "copper",
         " §8\\+§c(?<amount>.*) Brass(?: .*)?",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: " §8+§215 §7Garden Experience"
-     */
+    @RegexTest(" §8+§215 §7Garden Experience")
     private val gardenExperiencePattern by patternGroup.pattern(
         "gardenexperience",
         " §8\\+§2(?<amount>.*) §7Garden Experience",

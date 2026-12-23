@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobData
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -44,52 +45,44 @@ object FruitBowlFeatures {
 
     private val chatGroup = RepoPattern.group("misc.fruit-bowl")
 
-    /**
-     * REGEX-TEST: FRUIT BOWL! [MVP+] L1nker01's profile name is Grapes!
-     */
+    @RegexTest("FRUIT BOWL! [MVP+] L1nker01's profile name is Grapes!")
     private val chatClickedPlayerPattern by chatGroup.pattern(
         "chat-message.clicked-player",
         "FRUIT BOWL! (?<player>.*) profile name is (?<profile>[a-zA-Z]*)!",
     )
 
-    /**
-     * REGEX-TEST: You already found this profile name in your bowl!
-     */
+    @RegexTest("You already found this profile name in your bowl!")
     private val chatDuplicatePattern by chatGroup.pattern(
         "chat-message.duplicate",
         "You already found this profile name in your bowl!",
     )
 
-    /**
-     * REGEX-TEST: Grapes has been added to the fruit bowl!
-     */
+    @RegexTest("Grapes has been added to the fruit bowl!")
     private val chatFoundMissingPattern by chatGroup.pattern(
         "chat-message.found-missing",
         "(?<profile>[a-zA-Z]*) has been added to the fruit bowl!",
     )
 
-    /**
-     * REGEX-TEST: §2§lFRUITALICIOUS! §r§aYou completed your fruit bowl!
-     */
+    @RegexTest("§2§lFRUITALICIOUS! §r§aYou completed your fruit bowl!")
     private val chatFoundAllPattern by chatGroup.pattern(
         "chat-message.found-all",
         "§2§lFRUITALICIOUS! §r§aYou completed your fruit bowl!",
     )
 
-    /**
-     * REGEX-TEST: §7Names missing:
-     * REGEX-TEST: §7Name missing:
-     */
+    @RegexTest(
+        "§7Names missing:",
+        "§7Name missing:",
+    )
     private val itemMissingLineSeparatorPattern by chatGroup.pattern(
         "item-lore.missing-names-separator",
         "§7Names? missing:",
     )
 
-    /**
-     * REGEX-TEST: §7§bPapaya§7
-     * REGEX-TEST: §bLime§7, §bMango§7
-     * REGEX-TEST: §7§bBlueberry§7, §bCucumber§7, §bGrapes§7, §bKiwi§7, §bLime§7, §bMango§7,
-     */
+    @RegexTest(
+        "§7§bPapaya§7",
+        "§bLime§7, §bMango§7",
+        "§7§bBlueberry§7, §bCucumber§7, §bGrapes§7, §bKiwi§7, §bLime§7, §bMango§7,",
+    )
     private val itemMissingNameLinePattern by chatGroup.pattern(
         "item-lore.missing-name-line",
         "§b(?<name>[a-zA-Z]*)",

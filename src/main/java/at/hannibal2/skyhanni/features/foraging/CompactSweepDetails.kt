@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -23,41 +24,41 @@ object CompactSweepDetails {
     private val config get() = SkyHanniMod.feature.foraging.trees
     private val patternGroup = RepoPattern.group("foraging.sweep-details")
 
-    /**
-     * REGEX-TEST: §6Sweep Details: §r§2442∮ Sweep
-     * REGEX-TEST: §6Sweep Details: §r§2442.76∮ Sweep
-     * REGEX-TEST: §6Sweep Details: §r§2451.65∮ Sweep
-     * REGEX-TEST: §6Sweep Details: §r§2430.65∮ Sweep
-     * REGEX-TEST: §6Sweep Details: §r§234,442.2∮ Sweep
-     */
+    @RegexTest(
+        "§6Sweep Details: §r§2442∮ Sweep",
+        "§6Sweep Details: §r§2442.76∮ Sweep",
+        "§6Sweep Details: §r§2451.65∮ Sweep",
+        "§6Sweep Details: §r§2430.65∮ Sweep",
+        "§6Sweep Details: §r§234,442.2∮ Sweep",
+    )
     @Suppress("MaxLineLength")
     private val sweepDetailsPattern by patternGroup.pattern(
         "header",
         "(?:§.)+Sweep Details: (?<sweep>(?:§.)+(?<sweepAmt>[\\d,.]+)).? Sweep",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  §r§7Fig Tree Toughness: §r§63.5 §r§a18.13 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Fig Tree Toughness: §r§63.5 §r§a18.19 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Fig Tree Toughness: §r§63.5 §r§818.19 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Fig Tree Toughness: §r§63.5 §r§818.04 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Fig Tree Toughness: §r§63.5 §r§818 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Dark Oak Tree Toughness: §r§60 §r§a35 Logs"
-     */
+    @RegexTest(
+        "  §r§7Fig Tree Toughness: §r§63.5 §r§a18.13 Logs",
+        "  §r§7Fig Tree Toughness: §r§63.5 §r§a18.19 Logs",
+        "  §r§7Fig Tree Toughness: §r§63.5 §r§818.19 Logs",
+        "  §r§7Fig Tree Toughness: §r§63.5 §r§818.04 Logs",
+        "  §r§7Fig Tree Toughness: §r§63.5 §r§818 Logs",
+        "  §r§7Dark Oak Tree Toughness: §r§60 §r§a35 Logs",
+    )
     @Suppress("MaxLineLength")
     private val sweepToughnessLogsPattern by patternGroup.pattern(
         "toughness-and-logs",
         "\\s+(?:§.)+(?<treeType>[\\S ]+) Tree Toughness: (?<toughnessDisplay>§r§6(?<toughnessAmount>[\\d,.]+)) (?<logsDisplay>(?:§.)+(?<isItGreen>§.)(?<logsAmount>[\\d,.]+)) Logs",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "  §r§7Axe throw: §r§c-50% Sweep §r§a9.02 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Axe throw: §r§c-50% Sweep §r§89.02 Logs"
-     * WRAPPED-REGEX-TEST: "  §r§7Wrong Style: §r§c-50% Sweep §r§a9.1 Logs §r§cCut the trunk first!!"
-     * WRAPPED-REGEX-TEST: "  §r§7Wrong Style: §r§c-50% Sweep §r§a4.51 Logs §r§cCut the trunk first!!"
-     * WRAPPED-REGEX-TEST: "  §r§7Wrong Style: §c-50% Sweep §a2.38 Logs §cCut branches and trunk first!!"
-     * WRAPPED-REGEX-TEST: "  §r§7Wrong Style: §r§c-50% Sweep §r§a2.38 Logs §r§cCut branches and trunk first!!"
-     */
+    @RegexTest(
+        "  §r§7Axe throw: §r§c-50% Sweep §r§a9.02 Logs",
+        "  §r§7Axe throw: §r§c-50% Sweep §r§89.02 Logs",
+        "  §r§7Wrong Style: §r§c-50% Sweep §r§a9.1 Logs §r§cCut the trunk first!!",
+        "  §r§7Wrong Style: §r§c-50% Sweep §r§a4.51 Logs §r§cCut the trunk first!!",
+        "  §r§7Wrong Style: §c-50% Sweep §a2.38 Logs §cCut branches and trunk first!!",
+        "  §r§7Wrong Style: §r§c-50% Sweep §r§a2.38 Logs §r§cCut branches and trunk first!!",
+    )
     @Suppress("MaxLineLength")
     private val penaltyPattern by patternGroup.pattern(
         "penalty",

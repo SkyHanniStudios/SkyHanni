@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.GetFromSackApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -21,9 +22,10 @@ object PabloHelper {
 
     private val config get() = SkyHanniMod.feature.crimsonIsle
 
-    /**
-     * REGEX-TEST: §e[NPC] §5Pablo§f: §b✆ §f§rBring me that §aEnchanted Dandelion §fas soon as you can!
-     */
+    @RegexTest(
+        "[NPC] Pablo: ✆ Bring me that Enchanted Dandelion as soon as you can!",
+        "[NPC] Pablo: Bring me that End Stone Rose as soon as you can!"
+    )
     private val patterns by RepoPattern.list(
         "crimson.pablo.helper",
         "\\[NPC] Pablo: (?:✆ )?Are you available\\? I desperately need an? (?<flower>[\\w ]+) today\\.",

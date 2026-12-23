@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -18,21 +19,21 @@ object AcceptLastPartyInvite {
 
     private val patternGroup = RepoPattern.group("party.invite")
 
-    /**
-     * REGEX-TEST: §r§b[MVP§r§c+§r§b] STPREAPER §r§ehas invited you to join their party!
-     * REGEX-TEST: §r§a[VIP] VrxyOwnsYou_ §r§ehas invited you to join their party!
-     * REGEX-TEST: §r§7SkyLime1213 §r§ehas invited you to join their party!
-     */
+    @RegexTest(
+        "§r§b[MVP§r§c+§r§b] STPREAPER §r§ehas invited you to join their party!",
+        "§r§a[VIP] VrxyOwnsYou_ §r§ehas invited you to join their party!",
+        "§r§7SkyLime1213 §r§ehas invited you to join their party!",
+    )
     private val inviteReceivedPattern by patternGroup.pattern(
         "received",
         "§r§.(?:\\[.*].)?(?<player>\\S+) §r§ehas invited you to join their party!",
     )
 
-    /**
-     * REGEX-TEST: §eThe party invite from §r§b[MVP§r§f+§r§b] OE07 §r§ehas expired.
-     * REGEX-TEST: §eThe party invite from §r§a[VIP] VrxyOwnsYou_ §r§ehas expired.
-     * REGEX-TEST: §eThe party invite from §r§7TMOffline96 §r§ehas expired.
-     */
+    @RegexTest(
+        "§eThe party invite from §r§b[MVP§r§f+§r§b] OE07 §r§ehas expired.",
+        "§eThe party invite from §r§a[VIP] VrxyOwnsYou_ §r§ehas expired.",
+        "§eThe party invite from §r§7TMOffline96 §r§ehas expired.",
+    )
     private val inviteExpiredPattern by patternGroup.pattern(
         "expired",
         "§eThe party invite from §r§.(?:\\[.*].)?(?<player>\\S+) §r§ehas expired\\.",

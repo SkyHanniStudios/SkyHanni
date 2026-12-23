@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -68,95 +69,95 @@ object FannCost {
 
     private var lastStartTrainingLoreHash: Int = 0
 
-    /**
-     * REGEX-TEST: Training Slot 1
-     * REGEX-TEST: Training Slot 2
-     * REGEX-TEST: Training Slot 3
-     */
+    @RegexTest(
+        "Training Slot 1",
+        "Training Slot 2",
+        "Training Slot 3",
+    )
     private val trainingSlotInventoryPattern by patternGroup.pattern(
         "training.slot.inventory",
         "Training Slot \\d+",
     )
 
-    /**
-     * REGEX-TEST: §7§8Will earn a total of 55,000 EXP
-     * REGEX-TEST: §7§8Will earn a total of 550,000 EXP
-     */
+    @RegexTest(
+        "§7§8Will earn a total of 55,000 EXP",
+        "§7§8Will earn a total of 550,000 EXP",
+    )
     private val expEarnedPattern by patternGroup.pattern(
         "exp.total",
         "(?:§.)+Will earn a total of (?<expEarned>.*) EXP\\.?",
     )
 
-    /**
-     * REGEX-TEST: §7EXP Per Day: §b1,000
-     * REGEX-TEST: §7EXP Per Day: §b1,230,000 §8(+3.4%)
-     * REGEX-TEST: §7EXP Per Day: §b1,623,000 §8(+9.1%)
-     * REGEX-TEST: §7EXP Per Day: §b55,000 §8(+10%)
-     */
+    @RegexTest(
+        "§7EXP Per Day: §b1,000",
+        "§7EXP Per Day: §b1,230,000 §8(+3.4%)",
+        "§7EXP Per Day: §b1,623,000 §8(+9.1%)",
+        "§7EXP Per Day: §b55,000 §8(+10%)",
+    )
     private val expDailyPattern by patternGroup.pattern(
         "exp.daily",
         "(?:§.)+EXP Per Day: (?:§.)+(?<expDaily>\\d[\\d,]*)(?: (?:§.)+\\(\\+(?<extraPercent>[\\d.]+)%\\))?",
     )
 
-    /**
-     * REGEX-TEST: §7Will take: §e0d 0h 10m 29s
-     * REGEX-TEST: §7Will take: §e44d 6h 14m 40s
-     * REGEX-TEST: §7Will take: §e442d 14h 26m 31s
-     */
+    @RegexTest(
+        "§7Will take: §e0d 0h 10m 29s",
+        "§7Will take: §e44d 6h 14m 40s",
+        "§7Will take: §e442d 14h 26m 31s",
+    )
     private val durationPattern by patternGroup.pattern(
         "training.duration.pattern",
         "(?:§.)+Will take: (?:§.)+(?<time>.*)",
     )
 
-    /**
-     * REGEX-TEST: §622,795.5 Coins §8(5% off)
-     * REGEX-TEST: §613,492,398.8 Coins
-     * REGEX-TEST: §61,000,000.3 Coins §8(1% off)
-     * REGEX-TEST: §612,345,678 Coins §8(5% off)
-     */
+    @RegexTest(
+        "§622,795.5 Coins §8(5% off)",
+        "§613,492,398.8 Coins",
+        "§61,000,000.3 Coins §8(1% off)",
+        "§612,345,678 Coins §8(5% off)",
+    )
     private val coinsPattern by patternGroup.pattern(
         "coin",
         "(?:§.)+(?<coins>[^ ]+) Coins(?: (?:§.)+\\((?<percentOff>[\\d.]+)% off\\))?",
     )
 
-    /**
-     * REGEX-TEST: §b5,024.3 Bits
-     * REGEX-TEST: §b1,000 Bits
-     * REGEX-TEST: §b139 Bits
-     */
+    @RegexTest(
+        "§b5,024.3 Bits",
+        "§b1,000 Bits",
+        "§b139 Bits",
+    )
     private val bitsPattern by patternGroup.pattern(
         "bits",
         "(?:§.)+(?<bits>[^ ]+) Bits",
     )
 
 
-    /**
-     * REGEX-TEST: §b▶ Amount of Days
-     * REGEX-TEST: §b▶ Until Specific Level
-     */
+    @RegexTest(
+        "§b▶ Amount of Days",
+        "§b▶ Until Specific Level",
+    )
     private val trainingModeLorePattern by patternGroup.pattern(
         "lore.training-mode",
         "(?:§.)+▶ (?<selection>.*)"
     )
 
-    /**
-     * REGEX-TEST: §f▶ Free
-     * REGEX-TEST: §a▶ Light
-     * REGEX-TEST: §9▶ Moderate
-     * REGEX-TEST: §5▶ Expert
-     * REGEX-TEST: §6▶ Ultra
-     * REGEX-TEST: §d▶ Turbo!
-     */
+    @RegexTest(
+        "§f▶ Free",
+        "§a▶ Light",
+        "§9▶ Moderate",
+        "§5▶ Expert",
+        "§6▶ Ultra",
+        "§d▶ Turbo!",
+    )
     private val trainingTypeLorePattern by patternGroup.pattern(
         "lore.training-type",
         "(?:§.)+▶ (?<type>.*)",
     )
 
-    /**
-     * REGEX-TEST: §b▶ 1 Day
-     * REGEX-TEST: §b▶ 5 Days
-     * REGEX-TEST: §b▶ 20 Days
-     */
+    @RegexTest(
+        "§b▶ 1 Day",
+        "§b▶ 5 Days",
+        "§b▶ 20 Days",
+    )
     private val dayUserInputLorePattern by patternGroup.pattern(
         "lore.day-user-input",
         "(?:§.)+▶ (?<days>\\d+) Days?"

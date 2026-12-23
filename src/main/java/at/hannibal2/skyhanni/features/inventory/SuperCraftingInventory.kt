@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.features.chat.ShortenCoins.formatChatCoins
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -39,27 +40,23 @@ object SuperCraftingInventory {
 
     private val patternGroup = RepoPattern.group("supercrafting-inventory")
 
-    /**
-     * REGEX-TEST: Crafting 1,111 items into your sacks!
-     */
+    @RegexTest("Crafting 1,111 items into your sacks!")
     private val craftingCount by patternGroup.pattern(
         "crafting.count",
         ".*Crafting (?<count>[0-9,]+) item.*",
     )
 
-    /**
-     * REGEX-TEST: ✔ 177,889/32 (5,559x) Enchanted Glowstone Dust
-     * REGEX-TEST: ✔ 2,067/320 Enchanted Cocoa Beans
-     * REGEX-TEST: ✔ 1,747/1,600 Enchanted Cocoa Beans
-     */
+    @RegexTest(
+        "✔ 177,889/32 (5,559x) Enchanted Glowstone Dust",
+        "✔ 2,067/320 Enchanted Cocoa Beans",
+        "✔ 1,747/1,600 Enchanted Cocoa Beans",
+    )
     private val craftingResourcePattern by patternGroup.pattern(
         "crafting.resource",
         " *✔ (?<owned>[0-9,]+)/(?<used>[0-9,]+) (?:\\([0-9,]+x\\) )?(?<resource>.+)",
     )
 
-    /**
-     * REGEX-TEST: Enchanted Redstone Recipe
-     */
+    @RegexTest("Enchanted Redstone Recipe")
     private val inventoryPattern by patternGroup.pattern(
         "inventory.name",
         "(?<itemname>.*) Recipe",

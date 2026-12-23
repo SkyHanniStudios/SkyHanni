@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.config.features.chat.ChatConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import java.util.regex.Pattern
@@ -149,10 +150,10 @@ object DungeonChatFilter {
         "§fYou found a §r§dWither Essence§r§f! Everyone gains an extra essence!",
     )
 
-    /**
-     * REGEX-TEST: §a[Berserk] §r§fMelee Damage §r§c48%§r§f -> §r§a88%
-     * REGEX-TEST: §a[Berserk] §r§fWalk Speed §r§c38§r§f -> §r§a68
-     */
+    @RegexTest(
+        "§a[Berserk] §r§fMelee Damage §r§c48%§r§f -> §r§a88%",
+        "§a[Berserk] §r§fWalk Speed §r§c38§r§f -> §r§a68",
+    )
     private val startPatterns = listOf(
         "§a(.*) §r§f(.*) §r§c(.*)§r§f -> §r§a(.*)".toPattern(),
     )

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.transformIf
@@ -271,22 +272,22 @@ enum class TabWidget(
         // language=RegExp
         "Pest Traps: (?<count>\\d+)\\/(?<max>\\d+)",
     ),
-    /**
-     * REGEX-TEST: Full Traps: #1, #2, #3
-     * REGEX-TEST: Full Traps: #2, #3
-     * REGEX-TEST: Full Traps: #3
-     * REGEX-TEST: Full Traps: None
-     */
+    @RegexTest(
+        "Full Traps: #1, #2, #3",
+        "Full Traps: #2, #3",
+        "Full Traps: #3",
+        "Full Traps: None",
+    )
     FULL_TRAPS(
         // language=RegExp
         "Full Traps: (?:None|(?<traps>#\\d(?:, #\\d(?:, #\\d)?)?))",
     ),
-    /**
-     * REGEX-TEST: No Bait: #1, #2, #3
-     * REGEX-TEST: No Bait: #2, #3
-     * REGEX-TEST: No Bait: #3
-     * REGEX-TEST: No Bait: None
-     */
+    @RegexTest(
+        "No Bait: #1, #2, #3",
+        "No Bait: #2, #3",
+        "No Bait: #3",
+        "No Bait: None",
+    )
     NO_BAIT(
         // language=RegExp
         "No Bait: (?:None|(?<traps>#\\d(?:, #\\d(?:, #\\d)?)?))"

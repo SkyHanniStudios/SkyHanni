@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -19,17 +20,13 @@ object ServerRestartTitle {
     private val patternGroup = RepoPattern.group("features.misc.serverrestart")
     private var timerTitleContext: TitleContext? = null
 
-    /**
-     * REGEX-TEST: §cServer closing: 03:11 §8m77A
-     */
+    @RegexTest("§cServer closing: 03:11 §8m77A")
     private val restartingPattern by patternGroup.pattern(
         "time",
         "§cServer closing: (?<minutes>\\d+):(?<seconds>\\d+) ?§8.*",
     )
 
-    /**
-     * REGEX-TEST: §cServer closing: 03:11 §8m77A
-     */
+    @RegexTest("§cServer closing: 03:11 §8m77A")
     val restartingGreedyPattern by patternGroup.pattern(
         "greedy",
         "§cServer closing.*",

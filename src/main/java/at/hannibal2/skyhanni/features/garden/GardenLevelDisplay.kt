@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
@@ -50,49 +51,37 @@ object GardenLevelDisplay {
     private val patternGroup = RepoPattern.group("garden.level")
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: §2§l§m                §f§l§m    §r §e7,891§6/§e10k
-     */
+    @RegexTest("§2§l§m                §f§l§m    §r §e7,891§6/§e10k")
     private val expToNextLevelPattern by patternGroup.pattern(
         "inventory.nextxp",
         ".* §e(?<nextLevelExp>.*)§6/.*",
     )
 
-    /**
-     * REGEX-TEST: §aGarden Level 17
-     */
+    @RegexTest("§aGarden Level 17")
     private val gardenItemNamePattern by patternGroup.pattern(
         "inventory.name",
         "Garden (?:Desk|Level (?<currentLevel>.*))",
     )
 
-    /**
-     * REGEX-TEST: §e§l§m                     §6325,396
-     */
+    @RegexTest("§e§l§m                     §6325,396")
     private val overflowPattern by patternGroup.pattern(
         "inventory.overflow",
         "§e§l§m\\s+ §6(?<overflow>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: §7Progress to Level 15: §e78.9%
-     */
+    @RegexTest("§7Progress to Level 15: §e78.9%")
     private val gardenLevelPattern by patternGroup.pattern(
         "inventory.levelprogress",
         "§7Progress to Level (?<currentLevel>[^:]*).*",
     )
 
-    /**
-     * REGEX-TEST: Max level reached!
-     */
+    @RegexTest("Max level reached!")
     private val gardenMaxLevelPattern by patternGroup.pattern(
         "inventory.max.new",
         "Max level reached!",
     )
 
-    /**
-     * WRAPPED-REGEX-TEST: "    §r§8+§r§215 §r§7Garden Experience"
-     */
+    @RegexTest("    §r§8+§r§215 §r§7Garden Experience")
     private val visitorRewardPattern by patternGroup.pattern(
         "chat.increase",
         " {4}§r§8\\+§r§2(?<exp>.*) §r§7Garden Experience",

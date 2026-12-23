@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.BlockClickEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -46,9 +47,7 @@ object FrogMaskFeatures {
 
     private val patternGroup = RepoPattern.group("misc.frogmask")
 
-    /**
-     * REGEX-TEST: §7Today's region: §aDark Thicket
-     */
+    @RegexTest("§7Today's region: §aDark Thicket")
     private val activeRegionPattern by patternGroup.pattern(
         "description.active",
         "§7Today's region: (?<region>.+)",

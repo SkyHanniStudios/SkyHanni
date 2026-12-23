@@ -20,6 +20,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.bingo.card.goals.BingoGoal
 import at.hannibal2.skyhanni.features.bingo.card.goals.GoalType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -75,9 +76,7 @@ object BingoApi {
     val communityGoals get() = bingoGoals.values.filter { it.type == GoalType.COMMUNITY }
     var lastBingoCardOpenTime = SimpleTimeMark.farPast()
 
-    /**
-     * WRAPPED-REGEX-TEST: " §9Ⓑ §9Bingo"
-     */
+    @RegexTest(" §9Ⓑ §9Bingo")
     private val detectionPattern by RepoPattern.pattern(
         "bingo.detection.scoreboard",
         " §.Ⓑ §.Bingo",

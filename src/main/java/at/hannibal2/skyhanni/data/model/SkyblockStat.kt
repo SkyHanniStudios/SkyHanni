@@ -178,11 +178,13 @@ enum class SkyblockStat(
 
     val displayValue get() = lastKnownValue?.let { icon + it.roundToInt() }
 
+    @Suppress("RepoPatternRegexTestMissing")
     val tablistPattern by patternGroup.pattern(
         "tablist.no-color.$keyName",
         if (generatePatterns) " *${this@SkyblockStat.displayName}: $hypixelIcon$VALUE_PATTERN" else "",
     )
 
+    @Suppress("RepoPatternRegexTestMissing")
     val menuPattern by patternGroup.pattern(
         "menu.no-color.$keyName",
         if (generatePatterns) "\\s*$hypixelIcon ${this@SkyblockStat.displayName} $VALUE_PATTERN" else "",

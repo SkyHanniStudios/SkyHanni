@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
 import at.hannibal2.skyhanni.features.achievements.ContributorAchievement
 import at.hannibal2.skyhanni.features.commands.tabcomplete.PlayerNameSource
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -64,24 +65,24 @@ object ContributorManager {
 
     private val patternGroup = RepoPattern.group("contributor")
 
-    /**
-     * REGEX-TEST: skyhanni dev
-     * REGEX-TEST: skyhani contributor
-     * REGEX-TEST: skyhanni devs are the best
-     * REGEX-TEST: sh dev in the house
-     * REGEX-TEST: who is the skyhannu contrubiter?
-     */
+    @RegexTest(
+        "skyhanni dev",
+        "skyhani contributor",
+        "skyhanni devs are the best",
+        "sh dev in the house",
+        "who is the skyhannu contrubiter?",
+    )
     private val contribMentionPattern by patternGroup.pattern(
         "mention",
         """\b(?:sh|skyhann?[iu])\b.*\b(?:dev\w*|contrib\w*|contrubit\w*)\b"""
     )
 
-    /**
-     * REGEX-TEST: [MVP+] hannibal2
-     * REGEX-TEST: [MVP+] hannibal2 [✪DK✪]
-     * REGEX-TEST: [450] hannibal2
-     * REGEX-FAIL: [450] hannibal2 ⛃
-     */
+    @RegexTest(
+        "[MVP+] hannibal2",
+        "[MVP+] hannibal2 [✪DK✪]",
+        "[450] hannibal2",
+        fails = ["[450] hannibal2 ⛃"],
+    )
     private val contribNametagAppendSpacePattern by patternGroup.pattern(
         "nametag.appendspace",
         """[0-9A-Za-z_\]]$"""

@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
@@ -39,15 +40,16 @@ object LoreCostUtils {
      * Menus that list their costs below the header write it in singular or plural, with a colon
      * or without one. The prefixes are listed one by one on purpose: a generic word in front of
      * "Cost" would also match ability lines such as "Mana Cost: 100".
-     *
-     * REGEX-TEST: §7Cost
-     * REGEX-TEST: §5§o§7Cost
-     * REGEX-TEST: §7Costs
-     * REGEX-TEST: §7Cost:
-     * REGEX-TEST: §7Cost: §b5,000 Bits
-     * REGEX-TEST: §7Cost to unlock: §550 Tokens
-     * REGEX-TEST: §7Donation Cost:
      */
+    @RegexTest(
+        "§7Cost",
+        "§5§o§7Cost",
+        "§7Costs",
+        "§7Cost:",
+        "§7Cost: §b5,000 Bits",
+        "§7Cost to unlock: §550 Tokens",
+        "§7Donation Cost:",
+    )
     private val costHeaderPattern by patternGroup.pattern(
         "cost.header",
         "(?:§.)*(?:Donation )?Costs?(?: to unlock)?(?::(?: (?<cost>.+))?)?",
@@ -56,35 +58,34 @@ object LoreCostUtils {
     /**
      * Shops word this line differently, and an entry the player cannot afford says so instead of
      * asking for a click. Kuudra's preview line uses the right button and is no trade.
-     *
-     * REGEX-TEST: Click to trade!
-     * REGEX-TEST: Click to unlock!
-     * REGEX-TEST: Click to level up!
-     * REGEX-TEST: Click to buy!
-     * REGEX-TEST: Click to donate!
-     * REGEX-TEST: Click to bake!
-     * REGEX-TEST: Left Click to unlock!
-     * REGEX-TEST: You can't afford this upgrade!
-     * REGEX-FAIL: Right Click to preview!
      */
+    @RegexTest(
+        "Click to trade!",
+        "Click to unlock!",
+        "Click to level up!",
+        "Click to buy!",
+        "Click to donate!",
+        "Click to bake!",
+        "Left Click to unlock!",
+        "You can't afford this upgrade!",
+        fails = ["Right Click to preview!"],
+    )
     private val tradeLinePattern by patternGroup.pattern(
         "trade.click",
         "(?:Left )?Click to (?:trade|unlock|level up|buy|donate|bake)!|You can't afford this upgrade!",
     )
 
-    /**
-     * REGEX-TEST: 50 Safari Essence
-     * REGEX-TEST: 50,000 Undead Essence
-     */
+    @RegexTest(
+        "50 Safari Essence",
+        "50,000 Undead Essence",
+    )
     private val amountFirstPattern by patternGroup.pattern(
         "cost.amount-first",
         "(?<amount>[\\d,]+) (?<name>[\\w' ]+)",
     )
 
     // Great Spook shop writes "???" for the cost of items
-    /**
-     * REGEX-TEST: ???
-     */
+    @RegexTest("???")
     private val invalidCurrencyNamesPattern by patternGroup.list(
         "cost.invalid-currency-names",
         "\\?\\?\\?"

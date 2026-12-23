@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -18,10 +19,10 @@ object GoldenGoblinHighlight {
 
     private val config get() = SkyHanniMod.feature.mining
 
-    /**
-     * REGEX-TEST: Golden Goblin
-     * REGEX-TEST: Diamond Goblin
-     */
+    @RegexTest(
+        "Golden Goblin",
+        "Diamond Goblin",
+    )
     private val goblinPattern by RepoPattern.pattern("mining.mob.golden.goblin", "Golden Goblin|Diamond Goblin")
 
     private fun isEnabled() = IslandTypeTag.MINING.isInIsland() && config.highlightYourGoldenGoblin

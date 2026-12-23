@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.hotx.HotxPatterns.asPatternId
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.MiningEventEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -142,6 +143,7 @@ object MiningEventsApi {
     }
 
     // Todo de-duplicate with MiningEventType in features.mining.eventtracker
+    @Suppress("RepoPatternRegexTestMissing")
     enum class MiningEventType(
         val duration: Duration,
         @param:Language("RegExp") val chatFallback: String,
@@ -203,16 +205,12 @@ object MiningEventsApi {
         val bossBarPattern by RepoPattern.pattern("$basePath.bossbar.${asPatternId()}", bossbarFallback)
 
         companion object {
-            /**
-             * REGEX-TEST: Ends in: 5m 30s
-             */
+            @RegexTest("Ends in: 5m 30s")
             val widgetDurationPattern by RepoPattern.pattern(
                 "mining.mining.event.widget.duration-no-color",
                 "Ends in: (?<duration>.*)"
             )
-            /**
-             * REGEX-TEST: Mining Event: Not announced
-             */
+            @RegexTest("Mining Event: Not announced")
             val widgetEventNotAnnouncedPattern by RepoPattern.pattern(
                 "mining.mining.event.widget.not.announced-no-color",
                 "Mining Event: Not announced"

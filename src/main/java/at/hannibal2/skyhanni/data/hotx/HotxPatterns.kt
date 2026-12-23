@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.data.hotx
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
@@ -8,23 +9,22 @@ object HotxPatterns {
 
     private val patternGroup = RepoPattern.group("misc.hotx")
 
-    /**
-     * REGEX-TEST: New buff: Gain +5% ∮ Sweep.
-     * REGEX-TEST: New buff: Gain +50 ☘ Mangrove Fortune.
-     * REGEX-TEST: New buff: Gain +50 ☘ Fig Fortune.
-     * REGEX-TEST: ■ Gain +5% ∮ Sweep.
-     * REGEX-TEST: ■ Gain +50 ☘ Mangrove Fortune.
-     * REGEX-TEST: ■ Gain +50 ☘ Fig Fortune.
-     *
-     * REGEX-TEST: New buff: Gain +50☘ Mining Fortune.
-     * REGEX-TEST: ■ Gain +100⸕ Mining Speed.
-     * REGEX-TEST: ■ Gain +50☘ Mining Fortune.
-     * REGEX-TEST: ■ Gain +15% more Powder while mining.
-     * REGEX-TEST: ■ -20% Pickaxe Ability cooldowns.
-     * REGEX-TEST: ■ 10x chance to find Golden and
-     * REGEX-TEST: ■ Gain 5x Titanium drops.
-     * WRAPPED-REGEX-TEST: " ■ -20% Pickaxe Ability cooldowns."
-     */
+    @RegexTest(
+        "New buff: Gain +5% ∮ Sweep.",
+        "New buff: Gain +50 ☘ Mangrove Fortune.",
+        "New buff: Gain +50 ☘ Fig Fortune.",
+        "■ Gain +5% ∮ Sweep.",
+        "■ Gain +50 ☘ Mangrove Fortune.",
+        "■ Gain +50 ☘ Fig Fortune.",
+        "New buff: Gain +50☘ Mining Fortune.",
+        "■ Gain +100⸕ Mining Speed.",
+        "■ Gain +50☘ Mining Fortune.",
+        "■ Gain +15% more Powder while mining.",
+        "■ -20% Pickaxe Ability cooldowns.",
+        "■ 10x chance to find Golden and",
+        "■ Gain 5x Titanium drops.",
+        " ■ -20% Pickaxe Ability cooldowns.",
+    )
     val rotatingPerkPattern by patternGroup.pattern(
         "perk.generic",
         """ ?(?:New buff: |■ )(?<perk>.*)"""

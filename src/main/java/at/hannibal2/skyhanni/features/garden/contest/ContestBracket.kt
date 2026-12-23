@@ -11,6 +11,8 @@ enum class ContestBracket(val color: String) {
     ;
 
     val displayName = "§$color§l$name"
+
+    @Suppress("RepoPatternRegexTestMissing")
     val bracketPattern by RepoPattern.pattern(
         "garden.farming.contest.bracket" + this.name.lowercase(),
         "$name \\(Top \\d{1,2}%\\): (?<amount>[\\d,]+)"

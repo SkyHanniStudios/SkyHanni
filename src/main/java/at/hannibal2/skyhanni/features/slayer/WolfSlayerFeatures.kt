@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -41,31 +42,29 @@ object WolfSlayerFeatures {
 
     private val patternGroup = RepoPattern.group("slayer.wolf")
 
-    /**
-     * REGEX-TEST: ☠ Packmaster Soul
-     */
+    @RegexTest("☠ Packmaster Soul")
     private val bossNamePattern by patternGroup.pattern(
         "boss-name",
         "(?:☠ )?Packmaster Soul",
     )
 
-    /**
-     * REGEX-TEST: ☠ Warrior Wolf
-     * REGEX-TEST: ☠ Ranger Wolf
-     * REGEX-TEST: ☠ Howling Wolf
-     * REGEX-TEST: ☠ Explosive Wolf
-     */
+    @RegexTest(
+        "☠ Warrior Wolf",
+        "☠ Ranger Wolf",
+        "☠ Howling Wolf",
+        "☠ Explosive Wolf"
+    )
     private val minionNamePattern by patternGroup.pattern(
         "minion-name",
         "(?:☠ )?(?:Warrior|Ranger|Howling|Explosive) Wolf",
     )
 
-    /**
-     * The number before the timer is the Bloodfrenzy count.
-     * REGEX-TEST: Vulnerable (2s) 1 03:18
-     * REGEX-TEST: Vulnerable (5s) Protected (80%) 03:49
-     * REGEX-TEST: 03:58
-     */
+    // The number before the timer is the Bloodfrenzy count.
+    @RegexTest(
+        "Vulnerable (2s) 1 03:18",
+        "Vulnerable (5s) Protected (80%) 03:49",
+        "03:58",
+    )
     private val timerStandPattern by patternGroup.pattern(
         "timer-stand",
         ".*?(?:(?<count>\\d+) )?\\d+:\\d+",

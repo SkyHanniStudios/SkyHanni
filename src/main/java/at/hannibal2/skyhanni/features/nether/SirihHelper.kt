@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.CrimsonIsleReputationApi
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.nether.reputationhelper.FactionType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -27,11 +28,11 @@ object SirihHelper {
 
     private var lastSentMessage = SimpleTimeMark.farPast()
 
-    /**
-     * REGEX-TEST: [NPC] Sirih: Oink.
-     * REGEX-TEST: [NPC] Sirih: ✆ Oink?
-     * REGEX-TEST: [NPC] Sirih: ✆ Oink.
-     */
+    @RegexTest(
+        "[NPC] Sirih: Oink.",
+        "[NPC] Sirih: ✆ Oink?",
+        "[NPC] Sirih: ✆ Oink.",
+    )
     private val sirihLine by RepoPattern.pattern(
         "crimson.sirih.helper.colorless",
         "\\[NPC] Sirih:(?: ✆)? Oink.",

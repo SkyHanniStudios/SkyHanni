@@ -30,6 +30,7 @@ import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.quest.R
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.quest.TrophyFishQuest
 import at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest.quest.UnknownQuest
 import at.hannibal2.skyhanni.features.nether.reputationhelper.miniboss.CrimsonMiniBoss
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -63,30 +64,28 @@ object DailyQuestHelper {
 
     val patternGroup = RepoPattern.group("crimson.reputationhelper.quest")
 
-    /**
-     * REGEX-TEST: §7Kill the §cAshfang §7miniboss §a2 §7times!
-     * REGEX-TEST: §7Kill the §cMage Outlaw §7miniboss §a1 §7time!
-     * REGEX-TEST: §7miniboss §a1 §7time!
-     * REGEX-TEST: §7Kill the §cBarbarian Duke X §7miniboss §a2
-     */
+    @RegexTest(
+        "§7Kill the §cAshfang §7miniboss §a2 §7times!",
+        "§7Kill the §cMage Outlaw §7miniboss §a1 §7time!",
+        "§7miniboss §a1 §7time!",
+        "§7Kill the §cBarbarian Duke X §7miniboss §a2",
+    )
     val minibossAmountPattern by patternGroup.pattern(
         "townboard.minibossamount",
         "(?:§7Kill the §c.+ §7|.*)miniboss §a(?<amount>\\d)(?: §7times?!)?",
     )
 
-    /**
-     * REGEX-TEST: §a§lCOMPLETE
-     */
+    @RegexTest("§a§lCOMPLETE")
     val townBoardCompletedPattern by patternGroup.pattern(
         "townboard.completed",
         "(?:§.)*COMPLETE",
     )
 
-    /**
-     * REGEX-TEST: §aYou completed your Dojo quest! Visit the Town Board to claim the rewards.
-     * REGEX-TEST: §aYou completed your rescue quest! Visit the Town Board to claim the rewards,
-     *   (yes, that is a comma at the end)
-     */
+    // (yes, that is a comma at the end)
+    @RegexTest(
+        "§aYou completed your Dojo quest! Visit the Town Board to claim the rewards.",
+        "§aYou completed your rescue quest! Visit the Town Board to claim the rewards,",
+    )
     val chatCompletedPattern by patternGroup.pattern(
         "chat.completed",
         "§aYou completed your (?<type>\\w+) quest! Visit the Town Board to claim the rewards.*",

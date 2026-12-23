@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AutoUpdatingItemStack
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -26,9 +27,7 @@ object JyrreTimer {
 
     private val config get() = SkyHanniMod.feature.event.winter.jyrreTimer
 
-    /**
-     * REGEX-TEST: §7You consumed a §r§6Refined Bottle of Jyrre §r§7and gained §r§b+300 Intelligence §r§7for §r§a60m§r§7!
-     */
+    @RegexTest("§7You consumed a §r§6Refined Bottle of Jyrre §r§7and gained §r§b+300 Intelligence §r§7for §r§a60m§r§7!")
     @Suppress("MaxLineLength")
     private val drankBottlePattern by RepoPattern.pattern(
         "event.winter.drank.jyrre",

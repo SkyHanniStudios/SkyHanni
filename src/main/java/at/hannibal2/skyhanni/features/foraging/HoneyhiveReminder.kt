@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigateAllApi
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationCondition
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -35,17 +36,13 @@ object HoneyhiveReminder {
 
     private val patternGroup = RepoPattern.group("foraging.honeyhive")
 
-    /**
-     * REGEX-TEST: You stick your hand into the honeyhive and feel around...
-     */
+    @RegexTest("You stick your hand into the honeyhive and feel around...")
     private val hiveLootedPattern by patternGroup.pattern(
         "hive-looted",
         "You stick your hand into the honeyhive and feel around\\.\\.\\.",
     )
 
-    /**
-     * REGEX-TEST: QUEEN BEE! The Honeyhive instantly refilled with loot!
-     */
+    @RegexTest("QUEEN BEE! The Honeyhive instantly refilled with loot!")
     private val queenBeePattern by patternGroup.pattern(
         "queen-bee",
         "QUEEN BEE! The Honeyhive instantly refilled with loot!",

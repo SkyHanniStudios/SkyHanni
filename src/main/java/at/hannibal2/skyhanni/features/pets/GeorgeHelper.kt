@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.features.commands.WikiManager
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -34,21 +35,19 @@ object GeorgeHelper {
 
     private val patternGroup = RepoPattern.group("george.taming-sixty")
 
-    /**
-     * WRAPPED-REGEX-TEST: "  §dMythic Enderman"
-     * WRAPPED-REGEX-TEST: "  §6Legendary Black Cat"
-     * WRAPPED-REGEX-TEST: "  §5Epic Rift Ferret"
-     * WRAPPED-REGEX-TEST: "  §5Epic Jellyfish"
-     * WRAPPED-REGEX-TEST: "  §9Rare Frost Wisp"
-     */
+    @RegexTest(
+        "  §dMythic Enderman",
+        "  §6Legendary Black Cat",
+        "  §5Epic Rift Ferret",
+        "  §5Epic Jellyfish",
+        "  §9Rare Frost Wisp",
+    )
     private val neededPetPattern by patternGroup.pattern(
         "needed-pet.loreline",
         "(?i) *(?<fullThing>(?<tierColorCodes>§.)*(?<tier>(?:un)?common|rare|epic|legendary|mythic) (?<pet>[\\S ]+))",
     )
 
-    /**
-     * REGEX-TEST: Offer Pets
-     */
+    @RegexTest("Offer Pets")
     private val offerPetsInventoryMenuPattern by patternGroup.pattern(
         "offer-pets.inventory-menu",
         "Offer Pets",

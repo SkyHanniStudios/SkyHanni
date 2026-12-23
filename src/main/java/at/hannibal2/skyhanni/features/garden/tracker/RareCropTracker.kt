@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.pests.PestType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -43,11 +44,11 @@ object RareCropTracker {
     private val patternGroup = RepoPattern.group("garden.rarecrops")
     private val repoReloadCoroutine = CoroutineSettings("rare crop tracker repo reload")
 
-    /**
-     * REGEX-TEST: FERMENTO_CHESTPLATE
-     * REGEX-TEST: CROPIE_BOOTS
-     * REGEX-TEST: SQUASH_HELMET
-     */
+    @RegexTest(
+        "FERMENTO_CHESTPLATE",
+        "CROPIE_BOOTS",
+        "SQUASH_HELMET",
+    )
     private val armorPattern by patternGroup.pattern(
         "armor",
         "(?:HELIANTHUS|FERMENTO|CROPIE|SQUASH|MELON)_(?:LEGGINGS|CHESTPLATE|BOOTS|HELMET)",
@@ -115,12 +116,12 @@ object RareCropTracker {
 
         val canDropFromPests: Boolean = pestType != null
 
-        /**
-         * REGEX-TEST: RARE CROP! Cropie (+97)
-         * REGEX-TEST: RARE CROP! Cane Knot (+137.6)
-         * REGEX-TEST: RARE CROP! Seasoning (+115) (automatically donated)
-         * REGEX-TEST: VERY RARE CROP! Burrowing Spores
-         */
+        @RegexTest(
+            "RARE CROP! Cropie (+97)",
+            "RARE CROP! Cane Knot (+137.6)",
+            "RARE CROP! Seasoning (+115) (automatically donated)",
+            "VERY RARE CROP! Burrowing Spores",
+        )
         val chatPattern by patternGroup.pattern(
             "${name.lowercase().replace('_', '-')}.colorless",
             "(?:VERY )?RARE CROP! $cleanName(?: .*)?",

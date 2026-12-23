@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -20,17 +21,13 @@ object ActiveBeaconEffect {
 
     private val patternGroup = RepoPattern.group("inventory.activebeaconeffect")
 
-    /**
-     * REGEX-TEST: Profile Stat Upgrades
-     */
+    @RegexTest("Profile Stat Upgrades")
     private val inventoryPattern by patternGroup.pattern(
         "inventory",
         "Profile Stat Upgrades",
     )
 
-    /**
-     * REGEX-TEST: §aActive stat boost!
-     */
+    @RegexTest("§aActive stat boost!")
     private val slotPattern by patternGroup.pattern(
         "slot.active",
         "§aActive stat boost!",

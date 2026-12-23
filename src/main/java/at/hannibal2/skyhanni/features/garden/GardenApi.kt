@@ -35,6 +35,7 @@ import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.inventory.EquipmentSlot
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFShopPrice
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.isBabyCrop
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -235,9 +236,7 @@ object GardenApi {
 
     private var lastLocation: LorenzVec? = null
 
-    /**
-     * REGEX-TEST: Farming Toolkit
-     */
+    @RegexTest("Farming Toolkit")
     private val toolkitInventoryPattern by patternGroup.pattern(
         "toolkit.inventory",
         "Farming Toolkit"

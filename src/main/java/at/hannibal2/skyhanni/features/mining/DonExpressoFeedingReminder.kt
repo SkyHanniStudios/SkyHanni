@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -19,9 +20,7 @@ object DonExpressoFeedingReminder {
 
     private val patternGroup = RepoPattern.group("mining.donexpresso")
 
-    /**
-     * REGEX-TEST: [NPC] Don Expresso: I DON'T FEEL SO GOOD...
-     */
+    @RegexTest("[NPC] Don Expresso: I DON'T FEEL SO GOOD...")
     private val fullPattern by patternGroup.pattern(
         "full",
         "\\[NPC] Don Expresso: I DON'T FEEL SO GOOD\\.\\.\\.",

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -19,26 +20,26 @@ object DungeonDeathCounter {
     private val config get() = SkyHanniMod.feature.dungeon
     private val patternGroup = RepoPattern.group("dungeon.deathcounter")
 
-    /**
-     * WRAPPED-REGEX-TEST: " ☠ Someone disconnected from the Dungeon and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You were killed by Someone and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You were crushed and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You suffocated and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You fell into a deep hole and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You died to a trap and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You died to a mob and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You died and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ You burnt to death and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone was killed by Someone and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone was crushed and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone suffocated and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone fell to their death with help from Someone and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone fell into a deep hole and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone died to a trap and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone died to a mob and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone died and became a ghost."
-     * WRAPPED-REGEX-TEST: " ☠ Someone burnt to death and became a ghost."
-     */
+    @RegexTest(
+        " ☠ Someone disconnected from the Dungeon and became a ghost.",
+        " ☠ You were killed by Someone and became a ghost.",
+        " ☠ You were crushed and became a ghost.",
+        " ☠ You suffocated and became a ghost.",
+        " ☠ You fell into a deep hole and became a ghost.",
+        " ☠ You died to a trap and became a ghost.",
+        " ☠ You died to a mob and became a ghost.",
+        " ☠ You died and became a ghost.",
+        " ☠ You burnt to death and became a ghost.",
+        " ☠ Someone was killed by Someone and became a ghost.",
+        " ☠ Someone was crushed and became a ghost.",
+        " ☠ Someone suffocated and became a ghost.",
+        " ☠ Someone fell to their death with help from Someone and became a ghost.",
+        " ☠ Someone fell into a deep hole and became a ghost.",
+        " ☠ Someone died to a trap and became a ghost.",
+        " ☠ Someone died to a mob and became a ghost.",
+        " ☠ Someone died and became a ghost.",
+        " ☠ Someone burnt to death and became a ghost.",
+    )
     private val deathPattern by patternGroup.pattern(
         "death.message",
         " ☠ .+(?:(?:crush|di(?:sconnect)?|kill|suffocat)ed|fell|burnt).+became a ghost\\."

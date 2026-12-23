@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -15,9 +16,7 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 @SkyHanniModule
 object HoppityAchievements {
 
-    /**
-     * REGEX-TEST: Rabbits Found: 95.7%
-     */
+    @RegexTest("Rabbits Found: 95.7%")
     private val rabbitsFoundPattern by AchievementManager.patternGroup.pattern(
         "rabbits-found",
         "Rabbits Found: (?<percent>[\\d.]+)%",

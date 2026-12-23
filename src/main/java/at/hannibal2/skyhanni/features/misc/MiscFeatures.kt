@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.entity.EndermanTeleportAnimationEvent
 import at.hannibal2.skyhanni.events.render.BlockOverlayRenderEvent
 import at.hannibal2.skyhanni.events.render.OverlayType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -20,9 +21,7 @@ import net.minecraft.core.particles.ParticleTypes
 @SkyHanniModule
 object MiscFeatures {
 
-    /**
-     * REGEX-TEST: §6§LCHICKEN RACING §e00:26.842     §b2/9   §a§lJUMP
-     */
+    @RegexTest("§6§LCHICKEN RACING §e00:26.842     §b2/9   §a§lJUMP")
     private val chickenRacePattern by RepoPattern.pattern(
         "misc.chickenrace.active",
         "(?:§.)*CHICKEN RACING.*",

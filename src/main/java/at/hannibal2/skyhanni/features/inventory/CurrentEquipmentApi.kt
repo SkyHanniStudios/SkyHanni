@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.skyblock.SkyblockEquipmentDataUpdateEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemCategory
@@ -40,9 +41,7 @@ object CurrentEquipmentApi {
 
     val patternGroup = RepoPattern.group("data.equipment")
 
-    /**
-     * REGEX-TEST: Stats & Equipment
-     */
+    @RegexTest("Stats & Equipment")
     val equipmentAndStatsMenuPattern by patternGroup.pattern(
         "equipment-and-stats-menu",
         "Stats & Equipment",
@@ -69,9 +68,7 @@ object CurrentEquipmentApi {
 
     private val repoGroup = RepoPattern.group("data.equipment")
 
-    /**
-     * REGEX-TEST: §aYou equipped a §r§dSnowy Gillsplash Cloak§r§a!
-     */
+    @RegexTest("§aYou equipped a §r§dSnowy Gillsplash Cloak§r§a!")
     private val chatEquipRegex by repoGroup.pattern(
         "chat.equip",
         "§aYou equipped a (?<item>.+)§r§a!",

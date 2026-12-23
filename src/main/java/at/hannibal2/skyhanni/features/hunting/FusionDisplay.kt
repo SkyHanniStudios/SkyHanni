@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.item.ShardEvent
 import at.hannibal2.skyhanni.events.item.ShardSource
 import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemNameCompact
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -27,9 +28,7 @@ object FusionDisplay {
     private var lastInternalName: NeuInternalName? = null
     private var pureReptiles = 0
 
-    /**
-     * REGEX-TEST: §b§lPURE REPTILE
-     */
+    @RegexTest("§b§lPURE REPTILE")
     private val pureReptilePattern by RepoPattern.group("attributeshards").pattern(
         "pure-reptile-chat",
         "^§b§lPURE REPTILE",

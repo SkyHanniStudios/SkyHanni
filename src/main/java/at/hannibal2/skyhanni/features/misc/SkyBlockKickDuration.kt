@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -31,20 +32,18 @@ object SkyBlockKickDuration {
 
     private val patternGroup = RepoPattern.group("misc.kickduration")
 
-    /**
-     * REGEX-TEST: §cYou were kicked while joining that server!
-     * REGEX-TEST: §cA kick occurred in your connection, so you were put in the SkyBlock lobby!
-     * REGEX-TEST: §cAn exception occurred in your connection, so you were put in the SkyBlock Lobby!
-     */
+    @RegexTest(
+        "§cYou were kicked while joining that server!",
+        "§cA kick occurred in your connection, so you were put in the SkyBlock lobby!",
+        "§cAn exception occurred in your connection, so you were put in the SkyBlock Lobby!",
+    )
     @Suppress("MaxLineLength")
     private val kickPattern by patternGroup.pattern(
         "kicked",
         "§c(?:You were kicked while joining that server!|An? (?:kick|exception) occurred in your connection, so you were put in the SkyBlock [lL]obby!)",
     )
 
-    /**
-     * REGEX-TEST: §cThere was a problem joining SkyBlock, try again in a moment!
-     */
+    @RegexTest("§cThere was a problem joining SkyBlock, try again in a moment!")
     private val problemJoiningPattern by patternGroup.pattern(
         "problemjoining",
         "§cThere was a problem joining SkyBlock, try again in a moment!",

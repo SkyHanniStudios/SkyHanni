@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.OwnInventoryData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.inventory.AnvilUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
@@ -19,9 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 object AnvilApi {
     private val patternGroup = RepoPattern.group("api.anvil")
 
-    /**
-     * REGEX-TEST: Anvil
-     */
+    @RegexTest("Anvil")
     private val inventoryNamePattern by patternGroup.pattern(
         "inventory",
         "Anvil",

@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.garden.visitor.VisitorArrivalEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorLeftEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorRefusedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -47,11 +48,11 @@ object VisitorApi {
 
     val patternGroup = RepoPattern.group("garden.visitor.api")
 
-    /**
-     * WRAPPED-REGEX-TEST: " §r§aEmissary Carlton"
-     * WRAPPED-REGEX-TEST: " §r§6Madame Eleanor Q. Goldsworth III"
-     * WRAPPED-REGEX-TEST: " §r§9Lazy Miner"
-     */
+    @RegexTest(
+        " §r§aEmissary Carlton",
+        " §r§6Madame Eleanor Q. Goldsworth III",
+        " §r§9Lazy Miner",
+    )
     private val visitorNamePattern by patternGroup.pattern(
         "visitor.name",
         " (?:§.)+(?<name>§.[^§]+).*",

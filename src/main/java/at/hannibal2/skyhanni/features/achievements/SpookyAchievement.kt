@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -14,9 +15,7 @@ import at.hannibal2.skyhanni.utils.compat.componentBuilder
 @SkyHanniModule
 object SpookyAchievement {
 
-    /**
-     * WRAPPED-REGEX-TEST: "                   Your Candy: 4,036 (Position #342)"
-     */
+    @RegexTest("                   Your Candy: 4,036 (Position #342)")
     private val candyPattern by AchievementManager.patternGroup.pattern(
         "spooky-candy",
         " +Your Candy: (?<candy>[\\d,]+) \\(Position #[\\d,]+\\)"

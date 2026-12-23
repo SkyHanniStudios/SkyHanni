@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.features.commands.tabcomplete.PlayerNameSource
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -36,13 +37,13 @@ object MarkedPlayerManager {
 
     private val patternGroup = RepoPattern.group("misc.markedplayer")
 
-    /**
-     * REGEX-TEST: [400] HiZe_ ▒
-     * REGEX-TEST: [318] wings_wacr ᛝ
-     * REGEX-TEST: [321] botbob21 ᛝ
-     * REGEX-TEST: [42] VoidW_
-     * REGEX-TEST: [151] Phoenix_325
-     */
+    @RegexTest(
+        "[400] HiZe_ ▒",
+        "[318] wings_wacr ᛝ",
+        "[321] botbob21 ᛝ",
+        "[42] VoidW_",
+        "[151] Phoenix_325",
+    )
     private val tabPlayerName by patternGroup.pattern(
         "tabplayername-no-color",
         "\\[(?<level>.*)] (?<name>[A-z0-9_]+)(?<symbol>.*)?",

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -18,54 +19,48 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object TabWidgetSettings {
     private val patternGroup = RepoPattern.group("tab.widget.setting")
 
-    /**
-     * REGEX-TEST: Widgets on Private Island
-     * REGEX-TEST: Widgets in Crystal Hollows
-     * REGEX-TEST: (1/2) Widgets on Galatea
-     * REGEX-TEST: (1/2) Widgets in Crystal Hollows
-     */
+    @RegexTest(
+        "Widgets on Private Island",
+        "Widgets in Crystal Hollows",
+        "(1/2) Widgets on Galatea",
+        "(1/2) Widgets in Crystal Hollows",
+    )
     private val mainPageSettingPattern by patternGroup.pattern(
         "gui",
         "^(?:\\(\\d+/\\d+\\) )?Widgets (?:in|on) .*$",
     )
 
-    /**
-     * REGEX-TEST: Currently: ALWAYS ENABLED
-     * REGEX-TEST: Currently: DISABLED
-     */
+    @RegexTest(
+        "Currently: ALWAYS ENABLED",
+        "Currently: DISABLED",
+    )
     private val mainPageWidgetPattern by patternGroup.pattern(
         "main.colorless",
         "Currently:.*",
     )
 
-    /**
-     * REGEX-TEST: Click to disable!
-     * REGEX-TEST: Click to edit!
-     */
+    @RegexTest(
+        "Click to disable!",
+        "Click to edit!",
+    )
     private val subPageWidgetPattern by patternGroup.pattern(
         "sub.colorless",
         "Click to .*",
     )
 
-    /**
-     * REGEX-TEST: Profile Widget Settings
-     */
+    @RegexTest("Profile Widget Settings")
     private val shownSettingPattern by patternGroup.pattern(
         "show",
         "Shown .* Setting.*|.*Widget Settings",
     )
 
-    /**
-     * REGEX-TEST: Click to disable!
-     */
+    @RegexTest("Click to disable!")
     private val clickToDisablePattern by patternGroup.pattern(
         "click.disable.colorless",
         ".*disable!",
     )
 
-    /**
-     * REGEX-TEST: Currently: ENABLED
-     */
+    @RegexTest("Currently: ENABLED")
     private val enabledPattern by patternGroup.pattern(
         "is.enabled.colorless",
         ".*ENABLED",

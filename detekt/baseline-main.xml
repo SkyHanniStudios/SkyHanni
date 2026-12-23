@@ -1570,7 +1570,7 @@
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onGlaciteMineshaftDetectEvent</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onIslandChange</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onRenderWorld</ID>
-    <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onWorldChange</ID>
+    <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent(WorldChangeEvent::class) fun onWorldChange</ID>
     <ID>PrivateEventListener:OtherPlayersSlayerApi.kt:OtherPlayersSlayerApi$@HandleEvent fun onMobDespawn</ID>
     <ID>PrivateEventListener:OutsideSBFeature.kt:OutsideSBFeature.Companion$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:OutsideSackValue.kt:OutsideSackValue$@HandleEvent fun onSecondPassed</ID>
@@ -2275,12 +2275,12 @@
     <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$by patternGroup.pattern( "crystal.found", " *§r§5§l✦ CRYSTAL FOUND §r§7\\(.§r§7/5§r§7\\)", )</ID>
     <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$by patternGroup.pattern( "crystal.obtain", "Obtain a (?&lt;name&gt;\\w+) Crystal in the Crystal Hollows\\.", )</ID>
     <ID>RepoPatternRegexTestMissing:BingoNextStepHelper.kt:BingoNextStepHelper$by patternGroup.pattern( "crystal.obtained", " *§r§e(?&lt;crystalName&gt;Topaz|Sapphire|Jade|Amethyst|Amber) Crystal", )</ID>
-    <ID>RepoPatternRegexTestMissing:CarryTracker.kt:CarryTracker$by patternGroup.pattern( "trade.coins.gained", " §r§a§l\\+ §r§6(?&lt;coins&gt;.*) coins", )</ID>
-    <ID>RepoPatternRegexTestMissing:CarryTracker.kt:CarryTracker$by patternGroup.pattern( "trade.completed", "§6Trade completed with (?&lt;name&gt;.*)§r§6!", )</ID>
     <ID>RepoPatternRegexTestMissing:ChatFilter.kt:ChatFilter$by RepoPattern.pattern( "chat.firesale", "§6§k§lA§r §c§lFIRE SALE §r§6§k§lA(?:\\n|.)*", )</ID>
     <ID>RepoPatternRegexTestMissing:CityProjectFeatures.kt:CityProjectFeatures$by patternGroup.pattern( "completed", "§aProject is (?:being built|released)!", )</ID>
     <ID>RepoPatternRegexTestMissing:CityProjectFeatures.kt:CityProjectFeatures$by patternGroup.pattern( "contribute", "§7Contribute again: §e(?&lt;time&gt;.*)", )</ID>
     <ID>RepoPatternRegexTestMissing:CompactBingoChat.kt:CompactBingoChat$by patternGroup.pattern( "border", "§[e3]§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬" )</ID>
+    <ID>RepoPatternRegexTestMissing:CompactBingoChat.kt:CompactBingoChat$by patternGroup.pattern( "health", " {3}§r§7§8\\+§a.* §c${SkyblockStat.HEALTH.hypixelIcon} Health" )</ID>
+    <ID>RepoPatternRegexTestMissing:CompactBingoChat.kt:CompactBingoChat$by patternGroup.pattern( "strength", " {3}§r§7§8\\+§a. §c${SkyblockStat.STRENGTH.hypixelIcon} Strength" )</ID>
     <ID>RepoPatternRegexTestMissing:DojoRankDisplay.kt:DojoRankDisplay$by patternGroup.pattern( "name", "(?&lt;color&gt;§\\w)Test of (?&lt;name&gt;.*)", )</ID>
     <ID>RepoPatternRegexTestMissing:DojoRankDisplay.kt:DojoRankDisplay$by patternGroup.pattern( "rank", "(?:§\\w)+Your Rank: (?&lt;rank&gt;§\\w.) §8\\((?&lt;score&gt;\\d+)\\)", )</ID>
     <ID>RepoPatternRegexTestMissing:DungeonArchitectFeatures.kt:DungeonArchitectFeatures$by patternGroup.pattern( "puzzle.fail.normal", "(?:§c§lPUZZLE FAIL!|§4) §.§.(?&lt;name&gt;\\S*) .*", )</ID>
@@ -2288,6 +2288,7 @@
     <ID>RepoPatternRegexTestMissing:DungeonCopilot.kt:DungeonCopilot$by patternGroup.pattern( "countdown", ".* has started the dungeon countdown. The dungeon will begin in 1 minute.", )</ID>
     <ID>RepoPatternRegexTestMissing:DungeonFinderFeatures.kt:DungeonFinderFeatures$by patternGroup.pattern( "nonpug", "(?i).*(?:PERM|VC|DISCORD).*", )</ID>
     <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$by patternGroup.pattern( "armorability", "Tiered Bonus: .* [(](?&lt;pieces&gt;.*)/4[)]", )</ID>
+    <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$by patternGroup.pattern( "tablist.cropspecific-no-color", " (?&lt;crop&gt;${enumJoinToPattern&lt;CropType&gt; { it.cropName }}) Fortune: ${FARMING_FORTUNE.hypixelIcon}(?&lt;fortune&gt;\\d+)", )</ID>
     <ID>RepoPatternRegexTestMissing:FarmingFortuneDisplay.kt:FarmingFortuneDisplay$by patternGroup.pattern( "tooltip.new", "^§7Farming Fortune: §6\\+(?&lt;display&gt;[\\d.]+)(?: §2\\(\\+\\d\\))?(?: §9\\(\\+(?&lt;reforge&gt;\\d+)\\))?(?: §d\\(\\+(?&lt;gemstone&gt;\\d+)\\))?\$", )</ID>
     <ID>RepoPatternRegexTestMissing:GlacitePowderFeatures.kt:GlacitePowderFeatures$by patternGroup.pattern( "glacitepowder", "Glacite Powder x(?&lt;amount&gt;.*)" )</ID>
     <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$by patternGroup.pattern( "basket", "^(?:(?:§.)+You found a Candy Basket! (?:(?:§.)+\\((?:§.)+(?&lt;current&gt;\\d+)(?:§.)+/(?:§.)+(?&lt;max&gt;\\d+)(?:§.)+\\))?|(?:§.)+You already found this Candy Basket!)\$", )</ID>
@@ -2295,6 +2296,8 @@
     <ID>RepoPatternRegexTestMissing:HalloweenBasketWaypoints.kt:HalloweenBasketWaypoints$by patternGroup.pattern( "main.scoreboard.halloween", "^§6Halloween \\d+$", )</ID>
     <ID>RepoPatternRegexTestMissing:HighlightPlaceableNpcs.kt:HighlightPlaceableNpcs$by patternGroup.pattern( "location", "§7Location: §f\\[§e\\d+§f, §e\\d+§f, §e\\d+§f]", )</ID>
     <ID>RepoPatternRegexTestMissing:ItemAbilityCooldown.kt:ItemAbilityCooldown$by patternGroup.pattern( "alignedother", "§eYou aligned §r§a.* §r§eother players?!", )</ID>
+    <ID>RepoPatternRegexTestMissing:ItemAbilityCooldown.kt:ItemAbilityCooldown$by patternGroup.pattern( "buffedyourself", "§aYou buffed yourself for §r§c\\+\\d+${SkyblockStat.STRENGTH.hypixelIcon} Strength", )</ID>
+    <ID>RepoPatternRegexTestMissing:ItemAddManager.kt:ItemAddManager$by RepoPattern.pattern( "data.itemmanager.diceroll", "§eYour §r§(?:5|6High Class )Archfiend Dice §r§erolled a §r§.(?&lt;number&gt;.)§r§e! Bonus: §r§.(?&lt;hearts&gt;.*)${SkyblockStat.HEALTH.hypixelIcon}", )</ID>
     <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$by patternGroup.pattern( "bestiarystack", "§7Progress to Tier (?&lt;tier&gt;[\\dIVXC]+): §b[\\d.]+%", )</ID>
     <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$by patternGroup.pattern( "bingogoalrank", "(?:§.)*You were the (?:§.)*(?&lt;rank&gt;\\w+)(?&lt;ordinal&gt;st|nd|rd|th) (?:§.)*to", )</ID>
     <ID>RepoPatternRegexTestMissing:ItemDisplayOverlayFeatures.kt:ItemDisplayOverlayFeatures$by patternGroup.pattern( "harvest", "§7§7You may harvest §6(?&lt;amount&gt;.).*", )</ID>
@@ -2304,8 +2307,10 @@
     <ID>RepoPatternRegexTestMissing:MaxwellApi.kt:MaxwellApi$by patternGroup.pattern( "gui.noselectedpower", "(?:§.)*Visit Maxwell in the Hub to learn", )</ID>
     <ID>RepoPatternRegexTestMissing:MaxwellApi.kt:MaxwellApi$by patternGroup.pattern( "gui.thaumaturgy.data", "§(?&lt;color&gt;.)\\+(?&lt;amount&gt;[^ ]+)(?&lt;icon&gt;.) (?&lt;name&gt;.+)", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.dojo", "^(?:(?&lt;points&gt;\\d+) pts|(?&lt;empty&gt;\\w+))$", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.dungeon", "^$level$mobType(?:(?&lt;star&gt;✯)\\s)?(?:(?&lt;attribute&gt;${DungeonAttribute.toRegexLine})\\s)?(?:\\[[\\w\\d]+\\]\\s)?(?&lt;name&gt;[^ᛤ]+)(?: ᛤ)?\\s[^\\s]+$", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "filter.summon", "^(?&lt;owner&gt;\\w+)'s (?&lt;name&gt;.*) \\d+.*", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.dungeon.woke.golem", "(?:§c§lWoke|§5§lSleeping) Golem§r", )</ID>
+    <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.jerry.magma.cube", "§c(?:Cubie|Maggie|Cubert|Cübe|Cubette|Magmalene|Lucky 7|8ball|Mega Cube|Super Cube)(?: ᛤ)? §a\\d+§8\\/§a\\d+§c${SkyblockStat.HEALTH.hypixelIcon}", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern( "pattern.petcare", "^\\[\\w+ (?&lt;level&gt;\\d+)\\] (?&lt;name&gt;.*)", )</ID>
     <ID>RepoPatternRegexTestMissing:MobFilter.kt:MobFilter$by patternGroup.pattern("displaynpc.name", "[a-z0-9]{10}")</ID>
     <ID>RepoPatternRegexTestMissing:NewYearCakeReminder.kt:NewYearCakeReminder$by RepoPattern.pattern( "event.winter.newyearcake.reminder.sidebar", "§dNew Year Event!§f (?&lt;time&gt;.*)", )</ID>

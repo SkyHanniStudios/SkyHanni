@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -16,11 +17,11 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 @SkyHanniModule
 object WarpMenuUniques {
 
-    /**
-     * REGEX-TEST: §bSkyBlock Hub
-     * REGEX-TEST: §aThe Barn§7 - §bSpawn
-     * REGEX-TEST: §aCrystal Hollows§7 - §bEntrance
-     */
+    @RegexTest(
+        "§bSkyBlock Hub",
+        "§aThe Barn§7 - §bSpawn",
+        "§aCrystal Hollows§7 - §bEntrance",
+    )
     private val islandNamePattern by RepoPattern.pattern(
         "inventory.warpmenu.island.name",
         "§[ab](?<name>[\\w ']+)(?:§7 - §b.*)?",

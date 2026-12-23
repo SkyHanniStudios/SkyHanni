@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.features.slayer
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.animal.wolf.Wolf
@@ -74,13 +75,10 @@ enum class SlayerMiniBossType(vararg names: String) {
     INFERNAL("Flare Demon", "Kindleheart Demon", "Burningsoul Demon"),
     ;
 
-    /**
-     * REGEX-TEST: Revenant Sycophant
-     * REGEX-TEST: ☠ Primal Soul
-     */
+    @RegexTest("Revenant Sycophant", "☠ Primal Soul")
     val pattern by RepoPattern.pattern(
         "slayer.miniboss.${name.lowercase()}",
-        "(?:☠ )?(?:${names.joinToString("|")})",
+        "(?:☠ )?${names.joinToString("|")}",
     )
 
     companion object {

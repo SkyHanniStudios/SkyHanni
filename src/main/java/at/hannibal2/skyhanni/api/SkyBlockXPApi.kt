@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -21,14 +22,10 @@ object SkyBlockXPApi {
 
     private val itemNamePattern by patternGroup.pattern("itemname", "§aSkyBlock Leveling")
 
-    /**
-     * REGEX-TEST: §7Your SkyBlock Level: §8[§9287§8]
-     */
+    @RegexTest("§7Your SkyBlock Level: §8[§9287§8]")
     private val levelPattern by patternGroup.pattern("level", "§7Your SkyBlock Level: §8\\[§.(?<level>\\d+)§8\\]")
 
-    /**
-     * REGEX-TEST: §3§l§m      §f§l§m                   §r §b24§3/§b100 §bXP
-     */
+    @RegexTest("§3§l§m      §f§l§m                   §r §b24§3/§b100 §bXP")
     private val xpPattern by patternGroup.pattern("xp", "[§\\w\\s]+§b(?<xp>\\d+)§3\\/§b100 §bXP")
 
     val levelXPPair get() = storage?.toLevelXPPair()

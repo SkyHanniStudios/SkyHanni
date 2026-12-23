@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.kuudra.KuudraCompleteEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi.DungeonChest
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi.inDungeon
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -51,60 +52,40 @@ object CroesusChestTracker {
 
     private val patternGroup = RepoPattern.group("dungeon.croesus")
 
-    /**
-     * REGEX-TEST: (1/3) Croesus
-     * REGEX-TEST: Croesus
-     */
+    @RegexTest(
+        "(1/3) Croesus",
+        "Croesus",
+    )
     private val croesusPattern by patternGroup.pattern("inventory", "(?:\\(\\d+/\\d+\\) )?Croesus")
 
-    /**
-     * REGEX-TEST: No treasures!
-     */
+    @RegexTest("No treasures!")
     private val croesusEmptyPattern by patternGroup.pattern("empty.colorless", "No treasures!")
 
-    /**
-     * REGEX-TEST: Reroll Chest
-     */
+    @RegexTest("Reroll Chest")
     private val kismetPattern by patternGroup.pattern("kismet.reroll.colorless", "Reroll Chest")
 
-    /**
-     * REGEX-TEST: You already rerolled a chest!
-     */
+    @RegexTest("You already rerolled a chest!")
     private val kismetUsedInChestPattern by patternGroup.pattern("kismet.used.colorless", "You already rerolled a chest!")
 
-    /**
-     * REGEX-TEST: Floor V
-     */
+    @RegexTest("Floor V")
     private val floorPattern by patternGroup.pattern("chest.floor.colorless", "Floor (?<floor>[IV]+)")
 
-    /**
-     * REGEX-TEST: Master Mode The Catacombs
-     */
+    @RegexTest("Master Mode The Catacombs")
     private val masterPattern by patternGroup.pattern("chest.master.colorless", ".*Master.*")
 
-    /**
-     * REGEX-TEST: Infernal Tier
-     */
+    @RegexTest("Infernal Tier")
     private val kuudraPattern by patternGroup.pattern("chest.kuudra.colorless", "(?<tier>Basic|Hot|Burning|Fiery|Infernal) Tier")
 
-    /**
-     * REGEX-TEST: No more chests to open!
-     */
+    @RegexTest("No more chests to open!")
     private val keyUsedPattern by patternGroup.pattern("chest.state.keyused.colorless", "No more chests to open!")
 
-    /**
-     * REGEX-TEST: Opened Chest: Wood
-     */
+    @RegexTest("Opened Chest: Wood")
     private val openedPattern by patternGroup.pattern("chest.state.opened.colorless", "Opened [cC]hest:.*")
 
-    /**
-     * REGEX-TEST: No chests opened yet!
-     */
+    @RegexTest("No chests opened yet!")
     private val unopenedPattern by patternGroup.pattern("chest.state.unopened.colorless", "No chests opened yet!")
 
-    /**
-     * WRAPPED-REGEX-TEST: " Kismet Feather"
-     */
+    @RegexTest(" §mKismet Feather")
     private val kismetUsedInCroesusPattern by patternGroup.pattern("chest.state.kismet.used.styled", " §mKismet Feather")
 
     private const val EMPTY_SLOT = 22

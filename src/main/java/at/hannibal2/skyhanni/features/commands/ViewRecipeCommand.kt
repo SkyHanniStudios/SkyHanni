@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.recipe.NeuRecipeType
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.ItemNameResolver
@@ -22,11 +23,11 @@ object ViewRecipeCommand {
 
     private val config get() = SkyHanniMod.feature.misc.commands
 
-    /**
-     * REGEX-TEST: /viewrecipe aspect of the end
-     * REGEX-TEST: /viewrecipe aspect_of_the_end
-     * REGEX-TEST: /viewrecipe ASPECT_OF_THE_END
-     */
+    @RegexTest(
+        "/viewrecipe aspect of the end",
+        "/viewrecipe aspect_of_the_end",
+        "/viewrecipe ASPECT_OF_THE_END",
+    )
     private val pattern by RepoPattern.pattern(
         "commands.viewrecipe",
         "/viewrecipe (?<item>.*)",
@@ -36,7 +37,7 @@ object ViewRecipeCommand {
         private set
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onMessageSendToServer(event: MessageSendToServerEvent) {
+    private fun onMessageSendToServer(event: MessageSendToServerEvent) {
         if (!config.viewRecipeLowerCase) return
         if (event.senderIsSkyhanni()) return
 
@@ -47,7 +48,7 @@ object ViewRecipeCommand {
         val args = input.split(" ")
         val endsWithPageNumber = args.last().isInt()
 
-        val (item, page) = if (endsWithPageNumber) {
+        val [item, page] = if (endsWithPageNumber) {
             val testItem = args.joinToString(" ").toInternalName().getItemStackOrNull()
             if (testItem == null) {
                 args.dropLast(1).joinToString("_") to args.last().toInt()
@@ -64,9 +65,9 @@ object ViewRecipeCommand {
 
     @HandleEvent
     private fun onNeuRepoReload() {
-        list = NeuItems.allNeuRepoItems().asSequence().filter { (_, json) ->
+        list = NeuItems.allNeuRepoItems().asSequence().filter { [_, json] ->
             json.recipe != null || json.recipes.any { it.type == NeuRecipeType.CRAFTING }
-        }.map { (key, json) -> key.asString().toSkyblockCommandId(json) }.toList()
+        }.map { [key, json] -> key.asString().toSkyblockCommandId(json) }.toList()
     }
 
     private fun String.toSkyblockCommandId(itemData: NeuItemJson): String = when {

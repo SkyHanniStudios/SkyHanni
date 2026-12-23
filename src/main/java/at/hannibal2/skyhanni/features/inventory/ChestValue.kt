@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.features.minion.MinionFeatures
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -52,32 +53,32 @@ object ChestValue {
 
     private val patternGroup = RepoPattern.group("inventory.chestvalue")
 
-    /**
-     * REGEX-TEST: Personal Vault
-     * REGEX-TEST: Chest Storage
-     * REGEX-TEST: Wood Chest+
-     */
+    @RegexTest(
+        "Personal Vault",
+        "Chest Storage",
+        "Wood Chest+",
+    )
     private val relevantChestValuePattern by patternGroup.pattern(
-        "relevant",
+        "inventory.chestvalue.relevant",
         "Personal Vault|Chest Storage|Wood Chest\\+"
     )
 
-    /**
-     * REGEX-TEST: Redstone Minion XII
-     * REGEX-FAIL: Inferno Minion Recipes
-     */
+    @RegexTest(
+        "Redstone Minion XII",
+        fails = ["Inferno Minion Recipes"],
+    )
     private val minionInventoryPattern by patternGroup.pattern(
         "minion",
         ".* Minion (?:[IVX]{1,4}|\\d+)$"
     )
 
-    /**
-     * REGEX-TEST: Ender Chest (1/4)
-     * REGEX-TEST: Small Backpack (Slot #1)
-     * REGEX-TEST: Small Backpack ✦ (Slot #9)
-     * REGEX-TEST: Rift Storage (1/2)
-     */
     // TODO: StorageApi
+    @RegexTest(
+        "Ender Chest (1/4)",
+        "Small Backpack (Slot #1)",
+        "Small Backpack ✦ (Slot #9)",
+        "Rift Storage (1/2)"
+    )
     private val storagesPattern by patternGroup.list(
         "storages",
         "Ender Chest \\((?<page>\\d+)/\\d+\\)",

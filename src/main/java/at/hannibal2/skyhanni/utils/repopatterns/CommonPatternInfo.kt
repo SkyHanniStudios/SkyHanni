@@ -25,6 +25,14 @@ sealed class CommonPatternInfo<R, C> : ReadOnlyProperty<Any?, C> {
      */
     internal var hasObtainedLock = false
 
+    var owner: RepoPatternOwner? = null
+        private set
+
+    operator fun provideDelegate(thisRef: Any?, property: KProperty<*>): CommonPatternInfo<R, C> {
+        owner = RepoPatternOwner.of(thisRef, property)
+        return this
+    }
+
     override fun getValue(thisRef: Any?, property: KProperty<*>): C {
         verifyLock(thisRef, property)
         return value

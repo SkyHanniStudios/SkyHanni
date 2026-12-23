@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.diana.RareDianaMobFoundEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -44,13 +45,13 @@ object RareMobWaypointShare {
 
     private val patternGroup = RepoPattern.group("diana.waypoints.inquisitor")
 
-    /**
-     * REGEX-TEST: §9Party §8> User Name§f: §rx: 2.3, y: 4.5, z: -6.7
-     * REGEX-TEST: §9Party §8> UserName§f: §rA MINOS INQUISITOR has spawned near [Foraging Island ] at Coords 1 2 -3
-     * REGEX-TEST: §9Party §8> §b[MVP§9+§b] _088§f: §rx: 86, y: 73, z: -29 I dug up an inquisitor come over here!
-     * REGEX-TEST: §9Party §8> §6[MVP§0++§6] scaryron§f: §rx: -67, y: 75, z: 116 | Minos Inquisitor spawned at [ ⏣ Mountain ]!
-     * REGEX-TEST: §9Party §8> §b[MVP§5+§b] Throwpo§f: §rx: -144, y: 59, z: -119 | Sphinx
-     */
+    @RegexTest(
+        "§9Party §8> User Name§f: §rx: 2.3, y: 4.5, z: -6.7",
+        "§9Party §8> UserName§f: §rA MINOS INQUISITOR has spawned near [Foraging Island ] at Coords 1 2 -3",
+        "§9Party §8> §b[MVP§9+§b] _088§f: §rx: 86, y: 73, z: -29 I dug up an inquisitor come over here!",
+        "§9Party §8> §6[MVP§0++§6] scaryron§f: §rx: -67, y: 75, z: 116 | Minos Inquisitor spawned at [ ⏣ Mountain ]!",
+        "§9Party §8> §b[MVP§5+§b] Throwpo§f: §rx: -144, y: 59, z: -119 | Sphinx",
+    )
     @Suppress("MaxLineLength")
     private val rareMobCoordsPattern by patternGroup.list(
         "coords",
@@ -58,18 +59,16 @@ object RareMobWaypointShare {
         "(?<party>§9Party §8> )?(?<playerName>.+)§f: §rA MINOS INQUISITOR has spawned near \\[(?<area>.*)] at Coords (?<x>[^ ]+) (?<y>[^ ]+) (?<z>[^ ]+)",
     )
 
-    /**
-     * REGEX-TEST: §9Party §8> User Name§f: §rInquisitor dead!
-     * REGEX-TEST: §9Party §8> User Name§f: §rRare Diana Mob dead!
-     */
+    @RegexTest(
+        "§9Party §8> User Name§f: §rInquisitor dead!",
+        "§9Party §8> User Name§f: §rRare Diana Mob dead!",
+    )
     private val diedPattern by patternGroup.pattern(
         "died",
         "(?<party>§9Party §8> )?(?<playerName>.*)§f: §r(?:Inquisitor|Rare Diana Mob) dead!",
     )
 
-    /**
-     * REGEX-TEST: §c§lUh oh! §r§eYou dug out a §r§2Minos Inquisitor§r§e!
-     */
+    @RegexTest("§c§lUh oh! §r§eYou dug out a §r§2Minos Inquisitor§r§e!")
     private val rareMobFoundChatPattern by patternGroup.pattern(
         "dug",
         ".* §r§eYou dug out a §.§.(?:${RareDianaMob.entries.joinToString("|") { it.mobName }})§.§.!",

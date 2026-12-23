@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.features.mining.fossilexcavator.FossilExcavatorApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.rift.RiftApi.motesNpcPrice
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemCategory
@@ -73,16 +74,16 @@ object HideNotClickableItemsFeature {
         "§eClick to sell!",
     )
 
-    /**
-     * REGEX-TEST: SEEDS
-     * REGEX-TEST: CARROT_ITEM
-     * REGEX-TEST: POTATO_ITEM
-     * REGEX-TEST: PUMPKIN_SEEDS
-     * REGEX-TEST: SUGAR_CANE
-     * REGEX-TEST: MELON_SEEDS
-     * REGEX-TEST: CACTUS
-     * REGEX-TEST: INK_SACK-3
-     */
+    @RegexTest(
+        "SEEDS",
+        "CARROT_ITEM",
+        "POTATO_ITEM",
+        "PUMPKIN_SEEDS",
+        "SUGAR_CANE",
+        "MELON_SEEDS",
+        "CACTUS",
+        "INK_SACK-3",
+    )
     private val seedsPattern by patternGroup.pattern(
         "inventory.hidenotclickable.seeds",
         "SEEDS|CARROT_ITEM|POTATO_ITEM|PUMPKIN_SEEDS|SUGAR_CANE|MELON_SEEDS|CACTUS|INK_SACK-3|DOUBLE_PLANT|MOONFLOWER|WILD_ROSE",

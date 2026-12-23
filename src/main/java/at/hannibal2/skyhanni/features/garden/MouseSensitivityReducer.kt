@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -49,12 +50,12 @@ object MouseSensitivityReducer {
             updateActiveState()
         }
 
-    /**
-     * REGEX-TEST: Teleported you to Plot - 1!
-     * REGEX-TEST: Teleported you to Plot - 20!
-     * REGEX-TEST: Teleported you to The Barn!
-     * REGEX-TEST: Warping...
-     */
+    @RegexTest(
+        "Teleported you to Plot - 1!",
+        "Teleported you to Plot - 20!",
+        "Teleported you to The Barn!",
+        "Warping...",
+    )
     private val teleportPattern by RepoPattern.list(
         "garden.mouse-sensitivity-reducer.chat.teleport.list",
         "Teleported you to Plot - (?<plot>.+)!",
@@ -63,9 +64,7 @@ object MouseSensitivityReducer {
         "(?<plot>Warping\\.\\.\\.)", // this is safe because plot names cannot have dots
     )
 
-    /**
-     * REGEX-TEST: Snapped to squeaky mousemat!
-     */
+    @RegexTest("Snapped to squeaky mousemat!")
     private val mousematPattern by RepoPattern.pattern(
         "garden.mouse-sensitivity-reducer.chat.mousemat",
         "Snapped to squeaky mousemat!",

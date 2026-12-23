@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuPetsJson
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.features.nether.reputationhelper.FactionType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
@@ -107,30 +108,30 @@ object PetUtils {
         neuPetLorePattern.firstMatcher(itemData.lore) { true } == true
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: PET_SKIN_ENDERMAN
-     * REGEX-TEST: PET_SKIN_PARROT_TOUCAN
-     * REGEX-TEST: PET_SKIN_PHEONIX_FLAMINGO
-     * REGEX-TEST: PET_SKIN_PHOENIX_ICE
-     * REGEX-TEST: PET_SKIN_PIGMAN_LUNAR_PIG
-     * REGEX-TEST: PET_SKIN_RABBIT
-     * REGEX-TEST: PET_SKIN_RABBIT_AQUAMARINE
-     * REGEX-TEST: PET_SKIN_RABBIT_LUNAR
-     * REGEX-TEST: PET_SKIN_RABBIT_LUNAR_BABY
-     * REGEX-TEST: PET_SKIN_RABBIT_PLUSHIE
-     * REGEX-TEST: PET_SKIN_RABBIT_ROSE
-     */
+    @RegexTest(
+        "PET_SKIN_ENDERMAN",
+        "PET_SKIN_PARROT_TOUCAN",
+        "PET_SKIN_PHEONIX_FLAMINGO",
+        "PET_SKIN_PHOENIX_ICE",
+        "PET_SKIN_PIGMAN_LUNAR_PIG",
+        "PET_SKIN_RABBIT",
+        "PET_SKIN_RABBIT_AQUAMARINE",
+        "PET_SKIN_RABBIT_LUNAR",
+        "PET_SKIN_RABBIT_LUNAR_BABY",
+        "PET_SKIN_RABBIT_PLUSHIE",
+        "PET_SKIN_RABBIT_ROSE",
+    )
     private val petSkinNamePattern by CurrentPetApi.patternGroup.pattern(
         "neu.pet.skin",
         "PET_SKIN_(?<pet>[A-Z])_?(?<skin>[A-Z_]+)?",
     )
 
-    /**
-     * REGEX-TEST: §7§eRight-click to add this pet to
-     * REGEX-TEST: §7§eRight-click to add this pet to your
-     * REGEX-TEST: §eRight-click to add this pet to your
-     * REGEX-TEST: §eRight-click to add this pet to your pet menu!
-     */
+    @RegexTest(
+        "§7§eRight-click to add this pet to",
+        "§7§eRight-click to add this pet to your",
+        "§eRight-click to add this pet to your",
+        "§eRight-click to add this pet to your pet menu!",
+    )
     private val neuPetLorePattern by CurrentPetApi.patternGroup.pattern(
         "neu.pet.lore",
         "(?:§7)?§eRight-click to add this pet to(?: your(?: pet menu!)?)?",

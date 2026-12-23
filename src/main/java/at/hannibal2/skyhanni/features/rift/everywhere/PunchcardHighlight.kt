@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AutoUpdatingItemStack
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -46,31 +47,27 @@ object PunchcardHighlight {
 
     private val patternGroup = RepoPattern.group("rift.punchcard")
 
-    /**
-     * REGEX-TEST: PUNCHCARD! You punched [VIP] JustFired and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched [VIP+] Fuchsboy_jgb and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched [MVP] TooManyHoppers and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched [MVP+] Gerrit_TEST_E and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched [MVP++] catgirlvape and both regained +25 Rift Time!
-     * REGEX-TEST: PUNCHCARD! You punched real_fake_Dream and both regained +25 Rift Time!
-     */
+    @RegexTest(
+        "PUNCHCARD! You punched [VIP] JustFired and both regained +25 Rift Time!",
+        "PUNCHCARD! You punched [VIP+] Fuchsboy_jgb and both regained +25 Rift Time!",
+        "PUNCHCARD! You punched [MVP] TooManyHoppers and both regained +25 Rift Time!",
+        "PUNCHCARD! You punched [MVP+] Gerrit_TEST_E and both regained +25 Rift Time!",
+        "PUNCHCARD! You punched [MVP++] catgirlvape and both regained +25 Rift Time!",
+        "PUNCHCARD! You punched real_fake_Dream and both regained +25 Rift Time!",
+    )
     @Suppress("MaxLineLength")
     private val punchedPattern by patternGroup.pattern(
         "new.colorless",
         "PUNCHCARD! You punched (?:\\[[^]]+\\] )?(?<name>\\w+) and both regained \\+25${SkyblockStat.RIFT_TIME.hypixelIcon} Rift Time!",
     )
 
-    /**
-     * REGEX-TEST: AWKWARD! This player has already been punched by you... somehow!
-     */
+    @RegexTest("AWKWARD! This player has already been punched by you... somehow!")
     private val repeatPattern by patternGroup.pattern(
         "repeat.colorless",
         "AWKWARD! This player has already been punched by you\\.\\.\\. somehow!",
     )
 
-    /**
-     * REGEX-TEST: UH OH! You reached the limit of 20 players you can punch in one session!
-     */
+    @RegexTest("UH OH! You reached the limit of 20 players you can punch in one session!")
     private val limitPattern by patternGroup.pattern(
         "limit.colorless",
         "UH OH! You reached the limit of 20 players you can punch in one session!",

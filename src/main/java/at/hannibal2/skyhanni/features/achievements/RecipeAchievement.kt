@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -14,9 +15,7 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 @SkyHanniModule
 object RecipeAchievement {
 
-    /**
-     * REGEX-TEST: Recipe Book Unlocked: 98.6%
-     */
+    @RegexTest("Recipe Book Unlocked: 98.6%")
     private val recipeBookPattern by AchievementManager.patternGroup.pattern(
         "recipe-book",
         "Recipe Book Unlocked: (?<percent>[\\d.]+)%"

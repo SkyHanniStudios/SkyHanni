@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.events.minecraft.addAll
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.Calculator
@@ -40,17 +41,13 @@ object GetFromSackApi {
 
     private val patternGroup = RepoPattern.group("gfs.chat")
 
-    /**
-     * REGEX-TEST: §aMoved §r§e10 Wheat§r§a from your Sacks to your inventory.
-     */
+    @RegexTest("§aMoved §r§e10 Wheat§r§a from your Sacks to your inventory.")
     private val fromSacksChatPattern by patternGroup.pattern(
         "from",
         "§aMoved §r§e(?<amount>\\d+) (?<item>.+)§r§a from your Sacks to your inventory.",
     )
 
-    /**
-     * REGEX-TEST: §cYou have no Compost in your Sacks!
-     */
+    @RegexTest("§cYou have no Compost in your Sacks!")
     private val missingChatPattern by patternGroup.pattern(
         "missing",
         "§cYou have no (?<item>.+) in your Sacks!",

@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.features.skillprogress.SkillType
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EnumUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -33,109 +34,113 @@ object ReplaceRomanNumerals {
     // SkillType only holds skills with XP progression, Runecrafting and Social are not part of it
     private val skillNames = "(?:" + EnumUtils.enumJoinToPattern<SkillType> { it.displayName } + "|Runecrafting|Social)"
 
-    /**
-     * REGEX-TEST: Catacombs Level XII
-     * REGEX-TEST: Reach Catacombs Level XII by
-     * REGEX-TEST: Progress to Level XXIV: 100%
-     * REGEX-TEST: Hunting Level XX
-     */
+    @RegexTest(
+        "Catacombs Level XII",
+        "Reach Catacombs Level XII by",
+        "Progress to Level XXIV: 100%",
+        "Hunting Level XX",
+    )
     private val levelPattern by inventoryGroup.pattern(
         "level",
         "\\bLevel (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Progress to Tier III: 0%
-     * REGEX-TEST: Progress to Tier X: 100%
-     * REGEX-TEST: Reach Tier IX in your Chili Pepper
-     */
+    @RegexTest(
+        "Progress to Tier III: 0%",
+        "Progress to Tier X: 100%",
+        "Reach Tier IX in your Chili Pepper",
+    )
     private val tierPattern by inventoryGroup.pattern(
         "tier",
         "\\bTier (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Backwater Bayou Chapter VII
-     * REGEX-TEST: Complete Chapter VII on the
-     * REGEX-TEST: Chapter IV Progress: 66.7%
-     */
+    @RegexTest(
+        "Backwater Bayou Chapter VII",
+        "Complete Chapter VII on the",
+        "Chapter IV Progress: 66.7%",
+    )
     private val chapterPattern by inventoryGroup.pattern(
         "chapter",
         "\\bChapter (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Fishing Skill XXIV
-     * WRAPPED-REGEX-TEST: " ✔ Farming Skill XXIV"
-     */
+    @RegexTest(
+        "Fishing Skill XXIV",
+        " ✔ Farming Skill XXIV",
+    )
     private val skillPattern by inventoryGroup.pattern(
         "skill",
         "\\bSkill (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Reach Frozen Corpse Milestone VII
-     * REGEX-TEST: Progress to Milestone VII: 0%
-     * REGEX-TEST: Bestiary Milestone CCC
-     */
+    @RegexTest(
+        "Reach Frozen Corpse Milestone VII",
+        "Progress to Milestone VII: 0%",
+        "Bestiary Milestone CCC",
+    )
     private val milestonePattern by inventoryGroup.pattern(
         "milestone",
         "\\bMilestone (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Master Catacombs Floor VII
-     * REGEX-TEST: Complete Master Catacombs Floor VII.
-     * REGEX-TEST: Progress to Floor VII: 100%
-     */
+    @RegexTest(
+        "Master Catacombs Floor VII",
+        "Complete Master Catacombs Floor VII.",
+        "Progress to Floor VII: 100%",
+    )
     private val floorPattern by inventoryGroup.pattern(
         "floor",
         "\\bFloor (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Chili Pepper Collection IX
-     * REGEX-FAIL: View all your Ender Pearl Collection
-     */
+    @RegexTest(
+        "Chili Pepper Collection IX",
+        fails = ["View all your Ender Pearl Collection"],
+    )
     private val collectionPattern by inventoryGroup.pattern(
         "collection",
         "\\bCollection (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * Anchored by the prefix and the colon, so the name in between may be any sequence of plain words.
-     * REGEX-TEST: Progress to Vinesap V:
-     * REGEX-TEST: Progress to Helix Log IX:
-     * REGEX-TEST: Progress to Milestone CCC:
-     * REGEX-FAIL: Progress: 81.9%
-     * REGEX-FAIL: Progress to Amount Consumed: 0%
-     */
+    // Anchored by the prefix and the colon, so the name in between may be any sequence of plain words.
+    @RegexTest(
+        "Progress to Vinesap V:",
+        "Progress to Helix Log IX:",
+        "Progress to Milestone CCC:",
+        fails = [
+            "Progress: 81.9%",
+            "Progress to Amount Consumed: 0%",
+        ],
+    )
     private val progressPattern by inventoryGroup.pattern(
         "progress",
         "\\bProgress to (?:\\w+ )+(?<roman>[IVXLCDM]+):",
     )
 
-    /**
-     * REGEX-TEST: Fishing L
-     * REGEX-TEST: Enchanting LX
-     * REGEX-TEST: Hunting XIX
-     * REGEX-TEST: Runecrafting XXV
-     * REGEX-TEST: Social XVII
-     * REGEX-FAIL: Farming Skill XXIV
-     * REGEX-FAIL: Hunting Level XX
-     * REGEX-FAIL: Combat Collections
-     */
+    @RegexTest(
+        "Fishing L",
+        "Enchanting LX",
+        "Hunting XIX",
+        "Runecrafting XXV",
+        "Social XVII",
+        fails = [
+            "Farming Skill XXIV",
+            "Hunting Level XX",
+            "Combat Collections",
+        ],
+    )
     private val skillNamePattern by inventoryGroup.pattern(
         "skill-name",
         "\\b$skillNames (?<roman>[IVXLCDM]+)\\b",
     )
 
-    /**
-     * REGEX-TEST: Heart of the Mountain X
-     * REGEX-TEST: Reach Heart of the Mountain X in the
-     * REGEX-TEST: Heart of the Forest III
-     * REGEX-TEST: Reach Heart of the Forest III in
-     */
+    @RegexTest(
+        "Heart of the Mountain X",
+        "Reach Heart of the Mountain X in the",
+        "Heart of the Forest III",
+        "Reach Heart of the Forest III in",
+    )
     private val heartOfThePattern by inventoryGroup.pattern(
         "heart-of-the",
         "\\bHeart of the \\w+ (?<roman>[IVXLCDM]+)\\b",
@@ -144,11 +149,13 @@ object ReplaceRomanNumerals {
     /**
      * Anchored by the suffix, the numeral belongs to whatever is named before it.
      * Singular and plural both occur, depending on how many rewards the level grants.
-     * REGEX-TEST: Helix Log IX Rewards:
-     * REGEX-TEST: Vinesap V Rewards:
-     * REGEX-TEST: Level XVIII Reward:
-     * REGEX-FAIL: Rewards:
      */
+    @RegexTest(
+        "Helix Log IX Rewards:",
+        "Vinesap V Rewards:",
+        "Level XVIII Reward:",
+        fails = ["Rewards:"],
+    )
     private val rewardsPattern by inventoryGroup.pattern(
         "rewards",
         "\\b(?<roman>[IVXLCDM]+) Rewards?:",
@@ -157,9 +164,11 @@ object ReplaceRomanNumerals {
     /**
      * The tier of an item is repeated in its reward lines, where nothing else anchors it.
      * Every hit is checked against the numeral already read from the display name.
-     * REGEX-TEST: Brewer XLIII
-     * REGEX-TEST: Charming XX
      */
+    @RegexTest(
+        "Brewer XLIII",
+        "Charming XX",
+    )
     private val standaloneNumeralPattern by inventoryGroup.pattern(
         "standalone-numeral",
         "\\b(?<roman>[IVXLCDM]+)\\b",
@@ -167,43 +176,43 @@ object ReplaceRomanNumerals {
 
     private val contextGroup = inventoryGroup.group("context")
 
-    /**
-     * REGEX-TEST: 4 tasks
-     * REGEX-TEST: 11 tasks
-     */
+    @RegexTest(
+        "4 tasks",
+        "11 tasks",
+    )
     private val taskListPattern by contextGroup.pattern(
         "task-list",
         "^\\d+ tasks?$",
     )
 
-    /**
-     * REGEX-TEST: Feast Perk Shop.
-     * REGEX-TEST: Purchase perks from the Safari
-     * REGEX-TEST: Purchase Boss Luck I from the
-     * REGEX-TEST: Purchase Extra Farming Fortune II
-     */
+    @RegexTest(
+        "Feast Perk Shop.",
+        "Purchase perks from the Safari",
+        "Purchase Boss Luck I from the",
+        "Purchase Extra Farming Fortune II",
+    )
     private val perkShopPattern by contextGroup.pattern(
         "perk-shop",
         "Perk Shop|^Purchase ",
     )
 
-    /**
-     * Matched against the inventory title, not against a lore line.
-     * REGEX-TEST: Plant Yield Upgrades
-     * REGEX-TEST: Growth Speed Upgrades
-     * REGEX-TEST: Plot Limit Upgrades
-     */
+    // Matched against the inventory title, not against a lore line.
+    @RegexTest(
+        "Plant Yield Upgrades",
+        "Growth Speed Upgrades",
+        "Plot Limit Upgrades",
+    )
     private val upgradeMenuPattern by contextGroup.pattern(
         "upgrade-menu",
         "^.+ Upgrades$",
     )
 
-    /**
-     * The name wraps into the next line on long collections, so the prefix carries the match.
-     * REGEX-TEST: Total Collected: 210,194
-     * REGEX-TEST: View all your Gunpowder Collection
-     * REGEX-TEST: View all your Ruby Veilshroom
-     */
+    // The name wraps into the next line on long collections, so the prefix carries the match.
+    @RegexTest(
+        "Total Collected: 210,194",
+        "View all your Gunpowder Collection",
+        "View all your Ruby Veilshroom",
+    )
     private val collectionItemPattern by contextGroup.pattern(
         "collection-item",
         "Total Collected:|View all your ",
@@ -212,34 +221,38 @@ object ReplaceRomanNumerals {
     /**
      * Matched against the inventory title. The singular is what separates the detail menu of a
      * single collection from the overview menus, which end in Collections.
-     * REGEX-TEST: Honeycomb Collection
-     * REGEX-FAIL: Foraging Collections
      */
+    @RegexTest(
+        "Honeycomb Collection",
+        fails = ["Foraging Collections"],
+    )
     private val collectionMenuPattern by contextGroup.pattern(
         "collection-menu",
         "^.+ Collection$",
     )
 
-    /**
-     * Only used inside a recognised context, where a bare name followed by a numeral is safe.
-     * REGEX-TEST: Leftovers II
-     * REGEX-TEST: Plant Yield V
-     * REGEX-TEST: Critter Catcher VII
-     * REGEX-TEST: Diana's Favor III
-     * WRAPPED-REGEX-TEST: "Leftovers II "
-     * REGEX-FAIL: 5 SkyBlock XP
-     * REGEX-FAIL: UNLOCKED
-     * REGEX-FAIL: You can't afford this upgrade!
-     */
+    // Only used inside a recognized context, where a bare name followed by a numeral is safe.
+    @RegexTest(
+        "Leftovers II",
+        "Plant Yield V",
+        "Critter Catcher VII",
+        "Diana's Favor III",
+        "Leftovers II ",
+        fails = [
+            "5 SkyBlock XP",
+            "UNLOCKED",
+            "You can't afford this upgrade!",
+        ],
+    )
     private val namedTierPattern by contextGroup.pattern(
         "named-tier",
         "^(?:[\\w']+ )+(?<roman>[IVXLCDM]+)\\s*$",
     )
 
-    /**
-     * REGEX-TEST: increase your Pumpkin tier!
-     * REGEX-TEST: to increase your Sunflower tier!
-     */
+    @RegexTest(
+        "increase your Pumpkin tier!",
+        "to increase your Sunflower tier!",
+    )
     private val cropMilestonePattern by contextGroup.pattern(
         "crop-milestone",
         "increase your .+ tier!",
