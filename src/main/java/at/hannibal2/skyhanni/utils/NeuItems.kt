@@ -15,7 +15,6 @@ import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getRepoItemNameFromJson
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems.allItemsCache
 import at.hannibal2.skyhanni.utils.NeuItems.ambiguousDisplayNames
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack.Companion.makePrimitiveStack
 import at.hannibal2.skyhanni.utils.RegexUtils.find
@@ -91,7 +90,7 @@ object NeuItems {
     var commonItemAliases: ItemAliases = ItemAliases()
         private set
 
-    var allItemsCache = mapOf<String, NeuInternalName>() // item name -> internal name
+    var allItemsCache = emptyMap<String, NeuInternalName>() // item name -> internal name
         private set
 
     private val fallbackItem by lazy {
@@ -153,7 +152,8 @@ object NeuItems {
             // NeuInternalName.fromItemNameOrNull strips it from every query before the lookup.
             // Stripping it from a non-pet would cache that item under a key no query can reach.
             val isKnownPet = PetUtils.isKnownPetInternalName(internalName)
-            val cleanName = internalName.getRepoItemNameFromJson(itemInfo)?.lowercase()?.removePrefix(neuPetLevelPattern)
+            val cleanName = internalName.getRepoItemNameFromJson(itemInfo, replaceRomanNumerals = false)?.lowercase()
+                ?.removePrefix(neuPetLevelPattern)
                 ?.let { if (isKnownPet) it.removeSuffix(" pet") else it }?.takeIf { it.isNotEmpty() } ?: run {
                 ChatUtils.debug("skipped `$internalName` from readAllNeuItems")
                 return@forEach
@@ -275,10 +275,6 @@ object NeuItems {
         }
         return isVanillaItem(vanillaName)
     }
-
-    private val generatorPattern = "GENERATOR_\\d+".toPattern()
-
-    fun NeuInternalName.isGenerator(): Boolean = generatorPattern.matches(this.asString())
 
     fun NeuInternalName.removePrefix(prefix: String): NeuInternalName {
         if (prefix.isEmpty()) return this

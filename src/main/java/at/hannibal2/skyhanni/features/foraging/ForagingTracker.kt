@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.foraging
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.CompactorCraftApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -12,7 +13,6 @@ import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.jsonobjects.repo.TreeGiftBonusDropsJson
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
-import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -127,7 +127,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     @HandleEvent
-    fun onSackChange(event: SackChangeEvent) {
+    private fun onSackChange(event: SackChangeEvent) {
         if (!isInIsland()) return
         event.addLogs()
     }
@@ -148,9 +148,12 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         }
     }.values.forEach { (treeType, delta, deltaEnchanted) ->
         val baseLog = treeType.getBaseLog()
-        if (delta > 0) addItem(treeType, baseLog, delta, command = false)
-
         val enchantedLog = treeType.getEnchantedLog()
+        val baseLogsPerCraft = CompactorCraftApi.getUpgradeOrNull(baseLog)
+            ?.takeIf { it.result == enchantedLog }
+            ?.baseAmount
+        val baseLogDelta = baseLogsPerCraft?.let { delta - deltaEnchanted * it } ?: delta
+        if (baseLogDelta > 0) addItem(treeType, baseLog, baseLogDelta, command = false)
         if (deltaEnchanted > 0) addItem(treeType, enchantedLog, deltaEnchanted, command = false)
     }
 
@@ -185,8 +188,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private val STRETCHING_STICKS = "STRETCHING_STICKS".toInternalName()
     private var currentStretchingSticks = 0
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class)
-    fun onOwnInventoryItemUpdate() {
+    @HandleEvent
+    private fun onOwnInventoryItemUpdate() {
         if (!isInIsland()) return
         val treeType = treeType ?: return
 
@@ -285,11 +288,9 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
             NeuInternalName.fromItemNameOrNull("$book $tier")
         } ?: NeuInternalName.fromItemNameOrNull(item) ?: return
 
-        /**
-         * this is a failsafe in the event of runes lacking sufficient NEU repo data to automagically
-         * fetch their correct internal names, and thus translating their in-game names into internal
-         * names literally
-         */
+        // this is a failsafe in the event of runes lacking sufficient NEU repo data to automagically
+        // fetch their correct internal names, and thus translating their in-game names into internal
+        // names literally
         if (itemInternalName.startsWith(("◆_")))
             itemInternalName = itemInternalName.replace("◆_", "AXE_")
 

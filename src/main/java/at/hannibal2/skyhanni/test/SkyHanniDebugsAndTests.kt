@@ -65,6 +65,8 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import com.mojang.blaze3d.platform.InputConstants
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
@@ -73,7 +75,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
-import org.lwjgl.glfw.GLFW
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
@@ -209,6 +210,27 @@ object SkyHanniDebugsAndTests {
             if (value == null) println("config null at $newName")
             else findNull(value, newName)
         }
+    }
+
+    private fun resetConfig() {
+        // saving old config state
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager")
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager")
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager")
+        Thread {
+            Thread.sleep(500)
+            SkyHanniMod.configManager.disableSaving()
+
+            // initializing a new config manager, calling firstLoad, and setting it as the config manager in use.
+            val configManager = ConfigManager()
+            configManager.firstLoad()
+            SkyHanniMod::class.java.enclosingClass.getDeclaredField("configManager").makeAccessible()
+                .set(SkyHanniMod, configManager)
+
+            // resetting the MoulConfigProcessor in use
+            ConfigGuiManager.editor = null
+            ChatUtils.chat("Reset the config manager!")
+        }.start()
     }
 
     private fun testGardenVisitors() {
@@ -474,7 +496,7 @@ object SkyHanniDebugsAndTests {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRender() {
-        if (debugConfig.copyCosmeticsSkullData == GLFW.GLFW_KEY_UNKNOWN) return
+        if (debugConfig.copyCosmeticsSkullData == InputConstants.UNKNOWN) return
         val stack = InventoryCompat.stackUnderCursor() ?: return
         if (!stack.getCleanLore().any { it.contains("Right-click to preview!") }) return
 

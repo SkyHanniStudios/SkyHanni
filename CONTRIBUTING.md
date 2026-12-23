@@ -148,6 +148,11 @@ CI. Do not manually edit `docs/CHANGELOG.md` or `docs/FEATURES.md`. These files 
   names that read like ordinary words, such as Hunting Box or Instance Chest Profit.
 - The builder removes double quotes from the main line of an entry, while extra info lines keep them. Write
   feature names in the main line without quotes, and put a quoted chat message into an extra info line.
+- When a pull request has several entries in the same category that belong to the same topic, combine them
+  into a single top-level entry. A topic is one feature or one area, and the top-level entry names it. Each
+  change goes into its own extra info line below that entry. That line is worded like a top-level entry and
+  starts with "Fixed", "Improved" or the verb its category uses. Entries on unrelated topics stay separate
+  top-level entries, even within the same category.
 
 Here is an explanation of which changes belong to each category:
 
@@ -333,49 +338,9 @@ Everyone is still welcome to leave comments and feedback on any PR.
   the main thread.
 - When a change renames, moves or replaces a config option, or changes the type of its value, migrate the stored value with
   `ConfigUpdaterMigrator.ConfigFixEvent`. Use `event.move()` when moving a value, optionally converting it with a lambda, and
-  `event.transform()` when converting a value in place.
-  [For Example](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/combat/BroodmotherFeatures.kt).
+  `event.transform()` when converting a value in place. For an example, see `onConfigFix` in
+  [BroodmotherFeatures.kt](https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/combat/BroodmotherFeatures.kt).
   See [Testing a Config Migration](#testing-a-config-migration) for how to test it in game.
-- Use American English spelling conventions (e.g., "color" not "colour").
-- When creating/updating a command, move it out of the `Commands.kt` class, if it isn't already, into the class that it belongs to.
-- Avoid direct function imports. Always access functions or members through their respective namespaces or parent classes to improve
-  readability and maintain encapsulation. Extension functions are an exception to this rule.
-- Enum entries may be written without their enum class name wherever the compiler resolves them from context. This is
-  preferred, not just tolerated, because the enum class name carries no information there. It covers `when` subjects and
-  branches, comparisons, assignments and arguments with a known parameter type. Stay consistent within a block: do not mix
-  `MyEnum.ENTRY` and `ENTRY` in the same place.
-    - This governs how code is written, not a cleanup task. Apply it in files you are already changing. Do not open a
-      pull request whose only purpose is stripping qualifiers across the codebase.
-    - Subclasses of a sealed class are a separate case. To use them unqualified, import the subclass
-      (`import some.pkg.Outer.Variant`). That is a normal class import, it costs one line per subclass instead of one
-      per enum entry, and it applies everywhere in the file rather than only where the expected type is known. See
-      `EliteWeightJson.kt` for an example.
-- Use named parameters for boolean and numeric arguments where the meaning is not immediately clear from context (e.g.,
-  `findMobHeight(height, above = true)` instead of `findMobHeight(height, true)`).
-- Follow Kotlin conventions for acronym naming:
-    - Use all-uppercase for two-letter acronyms (e.g., `XP`).
-    - Treat three or more letter acronyms as regular words with only the first letter capitalized (e.g., `Api`).
-- Always combine title messages with a chat message.
-    - This way users know what feature and what mod sends the title, if they want to disable it.
-    - Also, we can include more information on why the title just showed up, as the title should not be too long.
-
-## Errors and Crashes
-
-SkyHanni wraps the places where the game calls into our code in a try-catch: posting events, running commands, and the consumers for delayed
-responses. Every catch goes through our own `ErrorManager`, which turns a failure into a red chat message and keeps the client running.
-Leaving as little code as possible outside that protection is a deliberate goal, so new code paths need the same treatment.
-
-An exception in SkyHanni code therefore does not crash the game. Only unprotected code can, in practice a mixin hook. Treat any path that is
-not known to be protected as unprotected.
-
-Because of that, a "crash" means the client actually terminated, while a caught exception shown as a red chat message is an "error". Keep
-the two apart in pull request titles, changelog entries and issues, since calling an error a crash overstates how bad it is.
-
-## Additional Useful Development Tools
-
-### DevAuth
-
-[DevAuth](https://github.com/DJtheRedstoner/DevAuth) is a tool that allows logging in to a Minecraft account while
 debugging in IntelliJ. This is very useful for coding live on Hypixel without the need to compile a jar.
 
 - The library is already downloaded by Gradle.
@@ -383,8 +348,6 @@ debugging in IntelliJ. This is very useful for coding live on Hypixel without th
 - Start Minecraft inside IntelliJ normally.
     - Click on the link in the console and verify with a Microsoft account.
     - The verification process will reappear every few days (after the session token expires).
-
-### [Live Plugin](https://plugins.jetbrains.com/plugin/7282-liveplugin)
 
 Allows project specific plugins to run. Eg: Regex Intention
 
@@ -479,7 +442,8 @@ The mixin method itself should ideally contain only a single call to a Kotlin fu
 
 ### KSP (Kotlin Symbol Processing)
 
-SkyHanni uses KSP via the `annotation-processors` module to generate code at compile time.
+SkyHanni uses KSP to generate code at compile time. The processors live in `buildSrc`, under the
+`at.hannibal2.skyhanni.skyhannimodule` package.
 
 - `@SkyHanniModule`: Generates `LoadedModules.kt`, which registers all event handlers and repo patterns automatically.
 - Mixin registration: Scans for `@Mixin`-annotated classes and generates the mixin configuration. There is no manual mixin list to update.

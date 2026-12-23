@@ -8,7 +8,6 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -130,18 +129,21 @@ class MemoryRepoFileSystem(
         group: ChatProgressUpdates.ChatProgressCategory,
         root: File,
     ) = group.startSuspendBlock("saveToDisk") { progress ->
-        val base = root.toPath()
+        progress.update("resolve paths")
+        // Resolve every entry first, so one invalid path fails the flush before anything is written
+        val entries = storage.entries.map { (relativePath, bytes) ->
+            RepoFileSystem.resolveRepoPath(root, relativePath) to bytes
+        }
         progress.update("createDirectoriesFor")
-        base.createDirectoriesFor(storage.keys)
+        createDirectoriesFor(entries.map { it.first })
 
-        val entries = storage.entries.toList()
         progress.innerProgressStart(entries.size)
         progress.update("writing entries")
 
         coroutineScope {
-            for ((relativePath, bytes) in entries) {
+            for ((target, bytes) in entries) {
                 launch {
-                    Files.write(base.resolve(relativePath), bytes)
+                    Files.write(target, bytes)
                     progress.innerProgressStep()
                 }
             }
@@ -150,9 +152,7 @@ class MemoryRepoFileSystem(
         progress.end("saveToDisk end")
     }
 
-    private fun Path.createDirectoriesFor(relativePaths: Set<String>) = relativePaths.mapNotNull { p ->
-        Paths.get(p).parent
-    }.toSet().forEach { dir ->
-        Files.createDirectories(this.resolve(dir))
+    private fun createDirectoriesFor(targets: List<Path>) = targets.mapNotNull { it.parent }.toSet().forEach { dir ->
+        Files.createDirectories(dir)
     }
 }
