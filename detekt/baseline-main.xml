@@ -39,7 +39,7 @@
     <ID>LoopWithTooManyJumpStatements:ItemResolutionQuery.kt:ItemResolutionQuery.Companion$for</ID>
     <ID>LoopWithTooManyJumpStatements:RiftBloodEffigies.kt:RiftBloodEffigies$for</ID>
     <ID>LoopWithTooManyJumpStatements:SkyBlockItemModifierUtils.kt:SkyBlockItemModifierUtils$for</ID>
-    <ID>LoopWithTooManyJumpStatements:SkyHanniConfigSearchResetCommand.kt:SkyHanniConfigSearchResetCommand$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ConfigCommand.kt:ConfigCommand$for</ID>
     <ID>LoopWithTooManyJumpStatements:SuperpairsClicksAlert.kt:SuperpairsClicksAlert$for</ID>
     <ID>MapGetWithNotNullAssertionOperator:CommunityFix.kt:CommunityFix$map[crop]!!</ID>
     <ID>MapGetWithNotNullAssertionOperator:CropMoneyDisplay.kt:CropMoneyDisplay$cropNames[internalName]!!</ID>

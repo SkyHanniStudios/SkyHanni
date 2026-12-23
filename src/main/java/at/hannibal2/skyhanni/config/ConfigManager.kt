@@ -28,6 +28,10 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.gui.GuiOptionEditor
@@ -262,7 +266,6 @@ class ConfigManager {
             pendingSaves.putIfAbsent(fileType, reason)
             false
         }
-    }
     }
 
     private fun saveFile(file: File, fileName: String, data: Any, json: Lazy<String>, reason: String): Boolean {

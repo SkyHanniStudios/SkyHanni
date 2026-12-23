@@ -66,7 +66,6 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.mojang.blaze3d.platform.InputConstants
-import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
@@ -210,27 +209,6 @@ object SkyHanniDebugsAndTests {
             if (value == null) println("config null at $newName")
             else findNull(value, newName)
         }
-    }
-
-    private fun resetConfig() {
-        // saving old config state
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager")
-        Thread {
-            Thread.sleep(500)
-            SkyHanniMod.configManager.disableSaving()
-
-            // initializing a new config manager, calling firstLoad, and setting it as the config manager in use.
-            val configManager = ConfigManager()
-            configManager.firstLoad()
-            SkyHanniMod::class.java.enclosingClass.getDeclaredField("configManager").makeAccessible()
-                .set(SkyHanniMod, configManager)
-
-            // resetting the MoulConfigProcessor in use
-            ConfigGuiManager.editor = null
-            ChatUtils.chat("Reset the config manager!")
-        }.start()
     }
 
     private fun testGardenVisitors() {

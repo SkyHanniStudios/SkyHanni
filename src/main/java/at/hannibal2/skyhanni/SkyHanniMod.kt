@@ -186,5 +186,4 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
             }
         }
     }
-    }
 }
