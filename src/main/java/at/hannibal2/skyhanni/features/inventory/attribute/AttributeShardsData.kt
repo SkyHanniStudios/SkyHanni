@@ -266,10 +266,11 @@ object AttributeShardsData {
         " GOOD CATCH! You caught Water Snake Shard x3!",
         " GREAT CATCH! You caught Giant Water Bug Shard x3!",
         " GOOD CATCH! You caught a Water Snake Shard!",
+        " GOOD CATCH! You caught an a Shinyfish Shard!",
     )
     private val caughtMultipleShardsPattern by patternGroup.pattern(
         "caught-multiple.shards",
-        """\uE025 .+ CATCH! You caught(?: [an]+)? (?<shardName>.+) Shard(?: x(?<amount>\d+))?!"""
+        """\uE025 .+ CATCH! You caught (?:[an ]+ )?(?<shardName>.+) Shard(?: x(?<amount>\d+))?!""",
     )
 
     @RegexTest(

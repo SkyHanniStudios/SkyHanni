@@ -76,6 +76,8 @@ object MobFilter {
         "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤",
         "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
         "[Lv396] ☠ Conjoined Brood 12.4M/20M❤",
+        "[Lv487]  ☠ Packmaster Soul 28.4M/40M❤",
+        "[Lv356]  ☠ Warrior Wolf 2.3M/4M❤",
         fails = [
             "[Lv183] ☠ Voidling Fanatic 750k/750k❤",
             "[Lv305] ☠ Voidling Extremist 7.3M/8M❤",
@@ -84,8 +86,9 @@ object MobFilter {
         ],
     )
     val slayerNameFilter by patternGroup.pattern(
-        "filter.slayer",
-        "^(?:\\[Lv(?<level>\\d+)\\] )?(?<mobType>[^\\w\\s✯\\-]+ )?. (?<name>.*)(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood)) \\d+.*",
+        "filter.slayer.new",
+        "^(?:\\[Lv(?<level>\\d+)\\] +)?(?<mobType>[^\\w\\s✯\\-]+ )?. (?<name>.*)" +
+            "(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood|Packmaster Soul)) \\d+.*",
     )
 
     @RegexTest(

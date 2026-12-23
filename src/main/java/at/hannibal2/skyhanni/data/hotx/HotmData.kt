@@ -15,7 +15,6 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardPattern
 import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -533,9 +532,22 @@ enum class HotmData(
             " Mithril: 99,918",
             " Gemstone: 37,670",
         )
-        private val powderPattern by patternGroup.pattern(
+        private val widgetPowderPattern by patternGroup.pattern(
             "widget.powder-nocolor",
             "\\s*(?<type>\\w+): (?<amount>[\\d,.]+)",
+        )
+
+        @RegexTest(
+            "᠅ Mithril: 35,448",
+            "᠅ Gemstone: 36,758",
+            "᠅ Glacite: 29,537",
+            "᠅ Mithril Powder: 35,448",
+            "᠅ Gemstone Powder: 36,758",
+            "᠅ Glacite Powder: 29,537",
+        )
+        val scoreboardPowderPattern by patternGroup.pattern(
+            "scoreboard.powder",
+            "᠅ (?<type>Gemstone|Mithril|Glacite)(?: Powder)?: (?<amount>[\\d,.]*)",
         )
         // </editor-fold>
 
@@ -609,7 +621,7 @@ enum class HotmData(
 
         @HandleEvent(onlyOnSkyblock = true)
         private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
-            ScoreboardPattern.powderPattern.firstMatcher(event.added) {
+            scoreboardPowderPattern.firstMatcher(event.added.map { it.removeColor() }) {
                 val type = HotmApi.PowderType.entries.firstOrNull { it.displayName == group("type") } ?: return
                 val amount = group("amount").formatLong()
                 type.setAmount(amount, postEvent = true)
@@ -625,8 +637,8 @@ enum class HotmData(
         @HandleEvent
         private fun onWidgetUpdate(event: WidgetUpdateEvent) {
             if (!event.isWidget(TabWidget.POWDER)) return
-            event.lines.forEach { line ->
-                powderPattern.matchMatcher(line.string.removeColor()) {
+            event.cleanLines.forEach { line ->
+                widgetPowderPattern.matchMatcher(line) {
                     val type = HotmApi.PowderType.entries.firstOrNull { it.displayName == group("type") } ?: return
                     val amount = group("amount").formatLong()
                     type.setAmount(amount, postEvent = true)

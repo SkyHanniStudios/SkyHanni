@@ -279,9 +279,9 @@ object CakeTracker {
         }
     }
 
-    private fun recalculateMissingCakes() = storage?.let { storage ->
-        storage.missingCakes.clear()
-        storage.ownedCakes.addAll((1..currentYear).toSet() - storage.ownedCakes)
+    private fun recalculateMissingCakes() = storage?.let { (ownedCakes, missingCakes) ->
+        missingCakes.clear()
+        missingCakes.addAll((1..currentYear).toSet() - ownedCakes)
     }
 
     private fun getCakePrice(year: Int): Double {

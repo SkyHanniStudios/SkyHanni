@@ -7,8 +7,8 @@ import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.SkyHanniRenderEntityEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -111,16 +111,17 @@ object SummoningMobManager {
                     componentBuilder {
                         append("Your Summoning Mob just ")
                         appendWithColor("died!", ChatFormatting.RED)
-                    }
+                    },
                 )
             }
         }
     }
 
     @HandleEvent(priority = HandleEvent.HIGH, onlyOnSkyblock = true)
-    fun onRenderLiving(event: SkyHanniRenderEntityEvent.Specials.Pre<ArmorStand>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!config.summoningMobHideNametag) return
-        if (event.entity.mob !in mobs) return
+        val mob = event.entity.mob ?: return
+        if (mob !in mobs || mob.baseEntity == event.entity) return
         event.cancel()
     }
 

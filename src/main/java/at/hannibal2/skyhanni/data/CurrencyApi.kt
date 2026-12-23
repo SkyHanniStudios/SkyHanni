@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.NpcTradeEvent
-import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardPattern
 import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -25,7 +24,6 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyblockCurrency
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
-import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.trimWhiteSpace
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.util.regex.Pattern
@@ -141,6 +139,43 @@ object CurrencyApi {
         "\\s*(?<type>[\\w ]+): (?<amount>[\\d,]+)",
     )
 
+    // TODO once we decide supporting 9.7.0 in patterns is non worthwhile remove copper option
+    @RegexTest("Brass: §c3,416")
+    val brassScoreboardPattern by patternGroup.pattern(
+        "brass.scoreboard.amount",
+        "(?:§.)*(?:Copper|Brass): (?:§.)*(?<brass>[\\d,]+).*",
+    )
+
+    @RegexTest("Sowdust: 30,210,307", " Sowdust: 30,120,093")
+    val sowdustScoreboardPattern by patternGroup.pattern(
+        "sowdust.scoreboard.amount",
+        "\\s*Sowdust: (?<sowdust>[\\d,]+).*",
+    )
+
+    @RegexTest("Gems: 350")
+    val gemsScoreboardPattern by patternGroup.pattern(
+        "gems.scoreboard.amount",
+        "\\s*Gems: (?<gems>[\\d,]+).*",
+    )
+
+    @RegexTest("Motes: 137,242")
+    private val motesScoreboardPattern by patternGroup.pattern(
+        "motes.scoreboard.amount",
+        "\\s*Motes: (?<motes>[\\d,]+).*",
+    )
+
+    @RegexTest("Pelts: 160")
+    val peltsScoreboardPattern by patternGroup.pattern(
+        "pelts.scoreboard.amount",
+        "\\s*Pelts: (?<pelts>[\\d,]+).*",
+    )
+
+    @RegexTest("Tokens: 65")
+    val tokensScoreboardPattern by patternGroup.pattern(
+        "tokens.amount",
+        "\\s*Tokens: (?<tokens>[\\d,]+).*",
+    )
+
     private val profileStorage get() = ProfileStorageData.profileSpecific?.currencies
     private val accountStorage get() = ProfileStorageData.playerSpecific?.currencies
     private val essenceStorage get() = ProfileStorageData.profileSpecific?.essences
@@ -164,32 +199,31 @@ object CurrencyApi {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
         for (line in event.new) {
-            val message = line.trimWhiteSpace().removeResets()
+            val message = line.trimWhiteSpace().removeColor()
 
-            ScoreboardPattern.brassPattern.matchMatcher(message) {
-                // TODO once we decide supporting 9.7.0 in patterns is non worthwhile this can be simplified to just group("brass") and rename copper group to brass
-                SkyblockCurrency.COPPER.setAmount(groupOrNull("amount")?.formatLong() ?: group("brass").formatLong())
+            brassScoreboardPattern.matchMatcher(message) {
+                SkyblockCurrency.COPPER.setAmount(group("brass").formatLong())
             }
             // while sowdust is gained, hypixel shortens the number, those lines are skipped on purpose
-            ScoreboardPattern.sowdustPattern.matchMatcher(message) {
+            sowdustScoreboardPattern.matchMatcher(message) {
                 SkyblockCurrency.SOWDUST.setAmount(group("sowdust").formatLong())
             }
-            ScoreboardPattern.gemsPattern.matchMatcher(message) {
+            gemsScoreboardPattern.matchMatcher(message) {
                 SkyblockCurrency.GEMS.setAmount(group("gems").formatLong())
             }
-            ScoreboardPattern.motesPattern.matchMatcher(message) {
+            motesScoreboardPattern.matchMatcher(message) {
                 SkyblockCurrency.MOTES.setAmount(group("motes").formatLong())
             }
 
             // these patterns are shared with the custom scoreboard, a repo override may still lack the group
-            ScoreboardPattern.peltsPattern.matchMatcher(message) {
+            peltsScoreboardPattern.matchMatcher(message) {
                 groupOrNull("pelts")?.formatLongOrNull()?.let { SkyblockCurrency.PELTS.setAmount(it) }
             }
             // the group also matches shortened numbers, those are dropped by formatLongOrNull
-            ScoreboardPattern.tokensPattern.matchMatcher(message) {
+            tokensScoreboardPattern.matchMatcher(message) {
                 groupOrNull("tokens")?.formatLongOrNull()?.let { SkyblockCurrency.KUUDRA_TOKEN.setAmount(it) }
             }
-            readCleanLine(message.removeColor())
+            readCleanLine(message)
         }
     }
 
@@ -275,8 +309,8 @@ object CurrencyApi {
 
     @HandleEvent
     private fun onNpcTrade(event: NpcTradeEvent) {
-        for (cost in event.costs) {
-            subtractCost(cost.internalName, cost.amount * event.amount)
+        for ((internalName, amount) in event.costs) {
+            subtractCost(internalName, amount * event.amount)
         }
     }
 
