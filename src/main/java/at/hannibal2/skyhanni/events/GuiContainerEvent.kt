@@ -76,6 +76,19 @@ abstract class GuiContainerEvent(
         val partialTicks: Float,
     ) : GuiContainerEvent(gui, container), Rendering
 
+    /**
+     * A click on a slot of an open container screen, posted from `AbstractContainerScreen.slotClicked`
+     * before vanilla handles the click.
+     *
+     * Cancel it to drop the click. [makePickblock], [makeShiftClick] and [redirectClick] change what vanilla
+     * receives instead. A click that a listener triggers while the event runs is not posted again.
+     *
+     * @property gui the open container screen
+     * @property container the menu of that screen
+     * @property slotId the clicked slot index. Below 0 the click hit no slot and [slot] is null
+     * @property clickType the vanilla container input, such as a pickup or a quick move. [mouseType] combines it
+     *  with the button
+     */
     @PrimaryFunction("onSlotClick")
     class SlotClickEvent private constructor(
         override val gui: SkyHanniGuiContainer,

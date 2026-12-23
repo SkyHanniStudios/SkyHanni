@@ -414,15 +414,15 @@ object MinionFeatures {
     private fun onRenderLastEmptied(event: SkyHanniRenderWorldEvent) {
         val playerLocation = LocationUtils.playerLocation()
         val minions = minions ?: return
-        for ((key, value) in minions) {
-            val location = key.up()
+        for ([minionLocation, minionConfig] in minions) {
+            val location = minionLocation.up()
             if (location.distanceToPlayer() > 50) continue
 
-            val lastEmptied = value.lastClicked
+            val lastEmptied = minionConfig.lastClicked
             if (playerLocation.distance(location) >= config.emptiedTime.distance) continue
 
             if (config.nameDisplay) {
-                val displayName = value.displayName
+                val displayName = minionConfig.displayName
                 val name = "§6" + if (config.nameOnlyTier) {
                     displayName.split(" ").last()
                 } else displayName

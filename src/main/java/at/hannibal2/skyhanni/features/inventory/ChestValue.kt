@@ -153,7 +153,7 @@ object ChestValue {
 
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(152, "rift.motes.inventoryValue.enabled", "inventory.chestValueConfig.showMotesInRift")
+        event.move(153, "rift.motes.inventoryValue.enabled", "inventory.chestValueConfig.showMotesInRift")
     }
 
     private fun update() {
