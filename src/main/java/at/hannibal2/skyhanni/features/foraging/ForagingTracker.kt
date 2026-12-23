@@ -76,13 +76,10 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTracker.TreeType, F
         HELIX("Helix"),
         ;
 
-        private val baseLog by lazy { "${name}_LOG".toInternalName() }
-        private val enchantedLog by lazy { "ENCHANTED_${name}_LOG".toInternalName() }
+        val baseLog: NeuInternalName by lazy { "${name}_LOG".toInternalName() }
+        val enchantedLog: NeuInternalName by lazy { "ENCHANTED_${name}_LOG".toInternalName() }
 
         override fun toString() = displayName
-
-        fun getBaseLog(): NeuInternalName = baseLog
-        fun getEnchantedLog(): NeuInternalName = enchantedLog
 
         companion object {
             fun byNameOrNull(name: String): TreeType? = TreeType.entries.find {
@@ -307,8 +304,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTracker.TreeType, F
             )
         }
     }.values.forEach { (treeType, delta, deltaEnchanted) ->
-        val baseLog = treeType.getBaseLog()
-        val enchantedLog = treeType.getEnchantedLog()
+        val baseLog = treeType.baseLog
+        val enchantedLog = treeType.enchantedLog
         val baseLogsPerCraft = CompactorCraftApi.getUpgradeOrNull(baseLog)
             ?.takeIf { it.result == enchantedLog }
             ?.baseAmount
