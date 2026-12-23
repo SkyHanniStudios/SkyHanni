@@ -55,52 +55,59 @@ object CustomTodosGui {
         return MatchType.NO_MATCH
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTabListUpdate(event: TabListUpdateEvent) {
-        var changed = false
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.TAB_LIST) return@forEach
-            event.tabList.forEach { line ->
-                if (matchString(todo, line.formattedTextCompat()) == MatchType.MATCH) changed = todo.setDoneNow() || changed
-            }
+    private inline fun updateTodos(update: (CustomTodo) -> Boolean) {
+        val changed = todos.fold(false) { changed, todo ->
+            update(todo) || changed
         }
         if (changed) CustomTodos.save()
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    fun onTabListUpdate(event: TabListUpdateEvent) {
+        updateTodos { todo ->
+            if (todo.triggerTarget != CustomTodo.TriggerTarget.TAB_LIST) return@updateTodos false
+            event.tabList.fold(false) { changed, line ->
+                val matched = matchString(todo, line.formattedTextCompat()) == MatchType.MATCH
+                val updated = matched && todo.setDoneNow()
+                updated || changed
+            }
+        }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
-        var changed = false
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.SIDEBAR) return@forEach
-            event.new.forEach { line ->
-                if (matchString(todo, line) == MatchType.MATCH) changed = todo.setDoneNow() || changed
+        updateTodos { todo ->
+            if (todo.triggerTarget != CustomTodo.TriggerTarget.SIDEBAR) return@updateTodos false
+            event.new.fold(false) { changed, line ->
+                val matched = matchString(todo, line) == MatchType.MATCH
+                val updated = matched && todo.setDoneNow()
+                updated || changed
             }
         }
-        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onActionBarUpdate(event: ActionBarUpdateEvent) {
-        var changed = false
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.ACTION_BAR) return@forEach
-            val matchType = matchString(todo, event.actionBar)
-            if (matchType == MatchType.MATCH) changed = todo.setDoneNow() || changed
-            if (matchType == MatchType.ANTI_MATCH) changed = todo.antiTriggered() || changed
+        updateTodos { todo ->
+            if (todo.triggerTarget != CustomTodo.TriggerTarget.ACTION_BAR) return@updateTodos false
+            when (matchString(todo, event.actionBar)) {
+                MatchType.MATCH -> todo.setDoneNow()
+                MatchType.ANTI_MATCH -> todo.antiTriggered()
+                else -> false
+            }
         }
-        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        var changed = false
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.CHAT) return@forEach
-            val matchType = matchString(todo, event.message)
-            if (matchType == MatchType.MATCH) changed = todo.setDoneNow() || changed
-            if (matchType == MatchType.ANTI_MATCH) changed = todo.antiTriggered() || changed
+        updateTodos { todo ->
+            if (todo.triggerTarget != CustomTodo.TriggerTarget.CHAT) return@updateTodos false
+            when (matchString(todo, event.message)) {
+                MatchType.MATCH -> todo.setDoneNow()
+                MatchType.ANTI_MATCH -> todo.antiTriggered()
+                else -> false
+            }
         }
-        if (changed) CustomTodos.save()
     }
 
     @HandleEvent
