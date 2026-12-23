@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.test.config
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.EnforcedConfigValues
+import at.hannibal2.skyhanni.config.SkyHanniConfig
 import at.hannibal2.skyhanni.config.storage.EnforcedUserValuesStorage
 import at.hannibal2.skyhanni.data.ElectionCandidate
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedValue
@@ -10,6 +11,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedValueData
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
 import io.mockk.mockk
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -49,12 +51,21 @@ class EnforcedConfigValuesTest {
         }
     }
 
+    private lateinit var oldConfig: SkyHanniConfig
+
     @BeforeEach
-    fun cleanup() {
+    fun prepareConfig() {
+        oldConfig = SkyHanniMod.feature
+        SkyHanniMod.feature = SkyHanniConfig()
         enabled = true
         assumeMayor = DIANA
+    }
+
+    @AfterEach
+    fun restoreConfig() {
         userValues.clear()
         update()
+        SkyHanniMod.feature = oldConfig
     }
 
     @Test
