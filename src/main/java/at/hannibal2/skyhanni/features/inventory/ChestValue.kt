@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.SortingTypeEntry
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
@@ -139,7 +138,7 @@ object ChestValue {
         update()
     }
 
-    @HandleEvent(InventoryOpenEvent::class)
+    @HandleEvent
     private fun onInventoryOpen() {
         if (!isEnabled()) return
         if (inInventory) {
@@ -156,7 +155,7 @@ object ChestValue {
 
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.move(152, "rift.motes.inventoryValue.enabled", "inventory.chestValueConfig.showMotesInRift")
+        event.move(153, "rift.motes.inventoryValue.enabled", "inventory.chestValueConfig.showMotesInRift")
     }
 
     private fun update() {

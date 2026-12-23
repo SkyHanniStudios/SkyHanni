@@ -53,7 +53,7 @@ object InventoryUtils {
     var lastItemChangeTime = SimpleTimeMark.farPast()
 
     fun getItemInHandAtTime(time: SimpleTimeMark): NeuInternalName? {
-        return pastItemsInHand.lastOrNull { it.first <= time }?.second
+        return pastItemsInHand.lastOrNull { [changeTime, _] -> changeTime <= time }?.second
     }
 
     fun getItemInHandDuringTimeframe(start: SimpleTimeMark, end: SimpleTimeMark): NeuInternalName? {
@@ -64,8 +64,8 @@ object InventoryUtils {
             return null
         }
 
-        val changesBetween = pastItemsInHand.any { (first, second) ->
-            first > start && first <= end && second != itemAtStart
+        val changesBetween = pastItemsInHand.any { [changeTime, item] ->
+            changeTime > start && changeTime <= end && item != itemAtStart
         }
 
         return if (changesBetween) null else itemAtStart

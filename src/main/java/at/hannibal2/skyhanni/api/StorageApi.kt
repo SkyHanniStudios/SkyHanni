@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.SkyHanniInventoryContainer
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -129,8 +128,8 @@ object StorageApi {
     private var shouldReCheck = false
     private var shouldSave = false
 
-    @HandleEvent(GuiContainerEvent.SlotClickEvent::class, onlyOnSkyblock = true)
-    private fun onGuiContainerSlotClick() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onSlotClick() {
         if (currentStorage == null) return
         shouldReCheck = true
     }
@@ -143,12 +142,6 @@ object StorageApi {
         shouldSave = true
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        if (!shouldSave || saveJob?.isActive == true) return
-        setupSaveJob()
-    }
-
     private fun setupSaveJob() {
         saveJob = SkyHanniMod.launchIOCoroutineWithMutex("storage api save", saveMutex) {
             if (!shouldSave) return@launchIOCoroutineWithMutex
@@ -157,9 +150,15 @@ object StorageApi {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!event.repeatSeconds(60) || !isPrivateIslandStorageEnabled()) return
+        if (event.repeatSeconds(60) && isPrivateIslandStorageEnabled() && IslandType.PRIVATE_ISLAND.isInIsland()) {
+            removeMissingIslandChests()
+        }
+        if (shouldSave && saveJob?.isActive != true) setupSaveJob()
+    }
+
+    private fun removeMissingIslandChests() {
         mutableIslandChest.removeIf { [_, chest] ->
             if (chest.primaryCords == null) {
                 ErrorManager.logErrorStateWithData(
