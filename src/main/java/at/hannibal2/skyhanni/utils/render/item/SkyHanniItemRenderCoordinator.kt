@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.VectorUtils.isEqualTo
 import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniItemAtlas
+import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
@@ -29,7 +30,6 @@ internal object SkyHanniItemRenderCoordinator {
     private const val SETTLE_FRAMES = 4
     private const val IDLE_EVICT_FRAMES = 100
     private const val SCALE_EPSILON = 0.01f
-    private const val ITEM_PIXELS = 16
 
     private val submitNodeStorage = SubmitNodeStorage()
     private val projectionBuffer by lazy { ProjectionMatrixBuffer("SkyHanni items") }
@@ -40,8 +40,8 @@ internal object SkyHanniItemRenderCoordinator {
         var cursor = 0
     }
 
-    private val slotPools = HashMap<Int, RealtimeSlotPool>()
-    private val settleTracker = HashMap<Int, SettleEntry>()
+    private val slotPools = HashMap<Int, RealtimeSlotPool>() // slotSize -> pool
+    private val settleTracker = HashMap<Int, SettleEntry>() // keyed by stableId, NOT atlasKey
     private var frameNumber = 0
     private var preparedThisFrame = false
 
@@ -72,7 +72,7 @@ internal object SkyHanniItemRenderCoordinator {
             val hit = with(atlas) { context.renderAndBlit(state, guiRenderState, projectionBuffer) }
             if (hit) return
         }
-        val slotSize = (ITEM_PIXELS * guiScale * state.adjustedScale).toInt()
+        val slotSize = (GuiRenderer.DEFAULT_ITEM_SIZE * guiScale * state.adjustedScale).toInt()
         acquireRealtimeSlot(slotSize).render(context, state, guiRenderState, projectionBuffer)
     }
 
@@ -82,6 +82,7 @@ internal object SkyHanniItemRenderCoordinator {
             settleTracker.values.removeIf { frameNumber - it.lastSeenFrame > IDLE_EVICT_FRAMES }
         }
         slotPools.values.removeIf { pool ->
+            // Slots are acquired front-to-back, so the stalest slot is always last
             while (pool.slots.isNotEmpty() && frameNumber - pool.slots.last().lastUsedFrame > IDLE_EVICT_FRAMES) {
                 pool.slots.removeLast().close()
             }
