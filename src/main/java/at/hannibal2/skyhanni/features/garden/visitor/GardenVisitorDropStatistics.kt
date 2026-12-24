@@ -9,12 +9,9 @@ import at.hannibal2.skyhanni.config.features.garden.visitor.DropsStatisticsConfi
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptEvent
-import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -65,11 +62,11 @@ object GardenVisitorDropStatistics {
     )
 
     /**
-     * REGEX-TEST: +20 Copper
+     * REGEX-TEST: +20 Brass
      */
-    private val copperPattern by patternGroup.pattern(
+    private val brassPattern by patternGroup.pattern(
         "copper",
-        "[+](?<amount>.*) Copper",
+        "[+](?<amount>.*) Brass",
     )
 
     /**
@@ -114,7 +111,7 @@ object GardenVisitorDropStatistics {
     // </editor-fold>
 
     private val patternStorageAccessorMap: Map<Pattern, (VisitorDrops, Int) -> Unit> = mapOf(
-        copperPattern to { storage, amount -> storage.copper += amount },
+        brassPattern to { storage, amount -> storage.copper += amount },
         farmingExpPattern to { storage, amount -> storage.farmingExp += amount },
         gardenExpPattern to { storage, amount -> storage.gardenExp += amount },
         bitsPattern to { storage, amount -> storage.bits += amount },
@@ -122,13 +119,13 @@ object GardenVisitorDropStatistics {
         gemstonePowderPattern to { storage, amount -> storage.gemstonePowder += amount },
     )
 
-    @HandleEvent(VisitorAcceptedEvent::class, onlyOnIsland = IslandType.GARDEN)
-    fun onVisitorAccepted() {
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onVisitorAccepted() {
         lastAccept = SimpleTimeMark.now()
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
-    fun onProfileJoin() {
+    @HandleEvent
+    private fun onProfileJoin() {
         display = emptyList()
     }
 
@@ -174,20 +171,18 @@ object GardenVisitorDropStatistics {
             val textEntryOption = reward.toStatsTextEntryOrNull() ?: return@forEach
             val transformer: (VisitorDrops, MutableList<Renderable>) -> Unit = { storage, list ->
                 val count = storage.rewardsCount[reward] ?: 0
-                when (config.displayIcons.get()) {
-                    true -> {
-                        val stack = reward.itemStack
-                        val countFormat = "§b${count.addSeparators()}"
-                        if (config.displayNumbersFirst.get()) list.addLine {
-                            addString(countFormat)
-                            addItemStack(stack)
-                        } else list.addLine {
-                            addItemStack(stack)
-                            addString(countFormat)
-                        }
+                if (config.displayIcons.get()) {
+                    val stack = reward.itemStack
+                    val countFormat = "§b${count.addSeparators()}"
+                    if (config.displayNumbersFirst.get()) list.addLine {
+                        addString(countFormat)
+                        addItemStack(stack)
+                    } else list.addLine {
+                        addItemStack(stack)
+                        addString(countFormat)
                     }
-
-                    false -> list.addString(format(count, reward.displayName, "§b"))
+                } else {
+                    list.addString(format(count, reward.displayName, "§b"))
                 }
             }
             add(textEntryOption to transformer)
@@ -208,7 +203,7 @@ object GardenVisitorDropStatistics {
                 list.addString(format(storage.deniedVisitors, "Denied", "§c", ""))
             },
             DropsStatisticsTextEntry.COPPER to { storage, list ->
-                list.addString(format(storage.copper, "Copper", "§c", ""))
+                list.addString(format(storage.copper, "Brass", "§c", ""))
             },
             DropsStatisticsTextEntry.FARMING_EXP to { storage, list ->
                 list.addString(format(storage.farmingExp, "Farming EXP", "§3", "§7"))
@@ -276,7 +271,7 @@ object GardenVisitorDropStatistics {
         )
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         saveAndUpdate()
         ConditionalUtils.onToggle(

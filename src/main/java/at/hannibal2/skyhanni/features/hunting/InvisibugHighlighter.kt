@@ -5,7 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ParticleEvent
-import at.hannibal2.skyhanni.events.entity.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -29,7 +29,7 @@ object InvisibugHighlighter {
     private const val DISTANCE = 5.0
 
     private val invisibugEntities = mutableSetOf<LivingEntity>()
-    private var locationsToRender = listOf<LorenzVec>()
+    private var locationsToRender = emptyList<LorenzVec>()
 
     @HandleEvent(onlyOnIsland = IslandType.GALATEA, receiveCancelled = true)
     fun onParticle(event: ParticleEvent) {

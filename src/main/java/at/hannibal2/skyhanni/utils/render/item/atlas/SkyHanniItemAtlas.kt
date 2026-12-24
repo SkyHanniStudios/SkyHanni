@@ -9,19 +9,19 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.resources.Identifier
 
 internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHanniItemAtlasEntry>() {
-
     override val identifier: Identifier by lazy {
         Identifier.fromNamespaceAndPath("skyhanni", "item_atlas")
     }
 
-    override val colorLabel = "SkyHanni item atlas"
-    override val depthLabel = "SkyHanni item atlas depth"
+    override val label = "SkyHanni item atlas"
 
     private var renderer: SkyHanniItemAtlasRenderer? = null
 
     override fun onAllocated() {
         @Suppress("UnsafeCallOnNullableType")
-        renderer = SkyHanniItemAtlasRenderer(sizePixels, textureView!!, depthTextureView!!, texture!!, depthTexture!!)
+        renderer = SkyHanniItemAtlasRenderer(
+            sizePixels, textureView!!, depthTextureView!!, texture!!, depthTexture!!,
+        )
     }
 
     private fun pruneFrames(currentFrame: Int, olderThanLastRenderedFrames: Int = 2) {
@@ -87,12 +87,16 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
 
         renderer.render(projectionBuffer) {
             for ((key, representative, node, pixelSize) in renderJobs) {
-                //~ if < 26.2 'submitNodeStorage' -> 'bufferSource'
-                renderer.renderItemToAtlas(representative, node.x, node.y, pixelSize, submitNodeStorage, featureRenderDispatcher)
+                renderer.renderItemToAtlas(
+                    representative,
+                    node.x,
+                    node.y,
+                    pixelSize,
+                    submitNodeStorage,
+                    featureRenderDispatcher,
+                )
                 recordPosition(key, node.x, node.y, pixelSize)
             }
-            //? if < 26.2
-            //bufferSource.endBatch()
         }
     }
 
