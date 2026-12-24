@@ -104,7 +104,7 @@ object ExperimentsProfitTracker {
             }
             it.xpGained += event.enchantingXpGained ?: 0L
         }
-        event.loot.forEach { (item, count) ->
+        event.loot.forEach { [item, count] ->
             tracker.addItem(item, count, command = false)
         }
     }

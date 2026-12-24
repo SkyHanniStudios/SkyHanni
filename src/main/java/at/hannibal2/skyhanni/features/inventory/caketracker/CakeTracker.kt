@@ -199,7 +199,7 @@ object CakeTracker {
         if (!inAuctionHouse) return
 
         val containerChest = event.container as? ChestMenu ?: return
-        containerChest.getUpperItems().forEach { (slot, _) ->
+        containerChest.getUpperItems().forEach { [slot, _] ->
             slotHighlightCache[slot.containerSlot]?.let { color ->
                 slot.highlight(color)
             }
@@ -239,7 +239,7 @@ object CakeTracker {
         searchingForCakes = auctionCakeSearchPattern.matches(event.inventoryName)
         slotHighlightCache = event.inventoryItems.filter {
             cakeNamePattern.matches(it.value.hoverName.formattedTextCompatLeadingWhiteLessResets())
-        }.mapValues { (_, item) ->
+        }.mapValues { [_, item] ->
             val year = cakeNamePattern.matchGroup(item.hoverName.formattedTextCompatLeadingWhiteLessResets(), "year")?.toInt() ?: -1
             val owned = storage?.ownedCakes?.contains(year) ?: false
             if (owned) config.ownedColor else config.missingColor
@@ -284,9 +284,9 @@ object CakeTracker {
         }
     }
 
-    private fun recalculateMissingCakes() = storage?.let { storage ->
-        storage.missingCakes.clear()
-        storage.ownedCakes.addAll((1..currentYear).toSet() - storage.ownedCakes)
+    private fun recalculateMissingCakes() = storage?.let { (ownedCakes, missingCakes) ->
+        missingCakes.clear()
+        missingCakes.addAll((1..currentYear).toSet() - ownedCakes)
     }
 
     private fun getCakePrice(year: Int): Double {

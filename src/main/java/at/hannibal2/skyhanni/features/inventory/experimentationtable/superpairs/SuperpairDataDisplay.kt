@@ -87,7 +87,7 @@ object SuperpairDataDisplay {
         this.addString("")
         this.addString(header)
         val lastIndex = dataList.lastIndex
-        for ((index, entry) in dataList.withIndex()) {
+        for ([index, entry] in dataList.withIndex()) {
             val prefix = determinePrefix(index, lastIndex)
             this.addString(" $prefix $entry")
         }

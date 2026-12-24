@@ -152,7 +152,7 @@ object EliteDevApi {
     // <editor-fold desc="Upcoming Contests">
     suspend fun fetchUpcomingContests(): List<EliteFarmingContest> {
         val apiResponse = ApiUtils.getTypedJsonResponse<JsonObject>(contestStatic.toGet())
-        val (_, apiData) = apiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
+        val [_, apiData] = apiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
             "Failed to fetch upcoming contests. Please report this error if it continues to occur",
             "apiResponse" to apiResponse,
         )
@@ -175,20 +175,19 @@ object EliteDevApi {
         weightUrl = "$FARMING_WEIGHT_URL/$uuid?collections=true"
         ChatUtils.debug("Fetching weight profile from $weightUrl")
         weightProfileApiResponse = ApiUtils.getTypedJsonResponse<JsonObject>(weightUrl, apiName = FARMING_WEIGHT_API_NAME)
-        val (_, apiData) = weightProfileApiResponse?.assertSuccessWithData()
+        val [_, apiData] = weightProfileApiResponse?.assertSuccessWithData()
             ?: throw IllegalStateException("Response was not successful, or data was null")
 
-        val weightData = ConfigManager.gson.fromJson<ElitePlayerWeightJson>(apiData)
-        val selectedProfileId = weightData.selectedProfileId
+        val (selectedProfileId, profiles) = ConfigManager.gson.fromJson<ElitePlayerWeightJson>(apiData)
 
         // Try to find by name first if localProfile is provided
         val selectedProfileEntry = if (localProfile.isNotBlank()) {
-            weightData.profiles.firstOrNull {
+            profiles.firstOrNull {
                 it.profileName.equals(profile, ignoreCase = true)
             }
         } else {
             null
-        } ?: weightData.profiles.firstOrNull {
+        } ?: profiles.firstOrNull {
             it.profileId == selectedProfileId
         } ?: throw IllegalStateException(
             "No profile found matching the local profile: $profile",
@@ -210,7 +209,7 @@ object EliteDevApi {
 
     suspend fun fetchApiWeights(): EliteWeightsJson {
         val apiWeightsResponse = ApiUtils.getTypedJsonResponse<JsonObject>(apiWeightsStatic.toGet())
-        val (_, apiData) = apiWeightsResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
+        val [_, apiData] = apiWeightsResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
             "Error getting crop weights from $ELITE_DOMAIN",
             "apiWeightsResponse" to apiWeightsResponse,
         )
@@ -242,7 +241,7 @@ object EliteDevApi {
         ChatUtils.debug("Fetching leaderboard information from $lbUrl")
 
         val lbApiResponse = ApiUtils.getTypedJsonResponse<JsonObject>(lbUrl, apiName = LEADERBOARD_API_NAME)
-        val (_, apiData) = lbApiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
+        val [_, apiData] = lbApiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
             "Error getting weight leaderboard position",
             "url" to lbUrl,
             "apiResponse" to lbApiResponse,
@@ -255,7 +254,7 @@ object EliteDevApi {
     private suspend inline fun <reified T : Any> fetchResources(subUrl: String): T {
         val resourceUrl = "$RESOURCE_API_URL/$subUrl"
         val resourceApiResponse = ApiUtils.getTypedJsonResponse<JsonObject>(resourceUrl, apiName = RESOURCE_API_NAME)
-        val (_, apiData) = resourceApiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
+        val [_, apiData] = resourceApiResponse.assertSuccessWithData() ?: ErrorManager.skyHanniError(
             "Error getting resources from $ELITE_DOMAIN",
             "resourceUrl" to resourceUrl,
             "resourceApiResponse" to resourceApiResponse,
@@ -271,7 +270,7 @@ object EliteDevApi {
     // <editor-fold desc="Harvest Feast">
     suspend fun fetchHarvestFeastData(): EliteFeastData {
         val res = ApiUtils.getTypedJsonResponse<JsonObject>(feastStatic.toGet())
-        val (_, apiData) = res.assertSuccessWithData() ?: ErrorManager.skyHanniError(
+        val [_, apiData] = res.assertSuccessWithData() ?: ErrorManager.skyHanniError(
             "Failed to fetch the next Harvest Feast data. Please report this error if it continues to occur",
             "requestUrl" to feastStatic.toGet(),
             "feastApiResponse" to res,

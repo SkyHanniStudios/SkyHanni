@@ -41,7 +41,7 @@ object LineToMobHandler {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (lines.isEmpty()) return
 
-        for ((mob, settings) in lines) {
+        for ([mob, settings] in lines) {
             if (!settings.condition() || !mob.canBeSeen()) continue
             event.drawLineToCrosshair(
                 mob.centerCords,
