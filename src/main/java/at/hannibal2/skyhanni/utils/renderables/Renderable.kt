@@ -937,7 +937,7 @@ interface Renderable {
                     .toFloat()
                 val thumbRatio = height.toFloat() / virtualHeight
                 val thumbHeight = (thumbRatio * height).toInt().coerceAtLeast(8)
-                val localMouse = currentRenderPassMousePosition?.let { (x, y) -> x - mouseOffsetX to y - mouseOffsetY }
+                val localMouse = currentRenderPassMousePosition?.let { [x, y] -> x - mouseOffsetX to y - mouseOffsetY }
                 val overTrack = localMouse?.let { (x, y) -> x in (width - SCROLLBAR_WIDTH) until width && y in 0 until height } ?: false
                 scroll.updateThumbDrag(
                     localMouse?.second,
