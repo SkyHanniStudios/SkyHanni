@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent;
+import at.hannibal2.skyhanni.data.entity.EntityDataDriver;
 import at.hannibal2.skyhanni.features.misc.ParticleHider;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
 public abstract class MixinClientLevel {
-    @Inject(method = "addEntity", at = @At("HEAD"))
+    @Inject(method = "addEntity", at = @At("TAIL"))
     private void onAddEntity(Entity entity, CallbackInfo ci) {
-        new EntityEnterWorldEvent<>(entity).post();
+        EntityDataDriver.enterWorld(entity);
     }
 
     @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
