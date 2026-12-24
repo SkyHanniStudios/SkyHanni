@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.misc.customtodos
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -26,7 +25,7 @@ object CustomTodosGui {
 
     private val config get() = SkyHanniMod.feature.misc.customTodos
 
-    @Suppress("ReturnCount")
+    @Suppress("ReturnCount", "CyclomaticComplexMethod")
     private fun matchString(todo: CustomTodo, text: String): MatchType {
         if (!todo.isValid()) return MatchType.NO_MATCH
         val cleanedText = if (todo.ignoreColorCodes) text.removeColor() else text
@@ -63,11 +62,11 @@ object CustomTodosGui {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTabListUpdate(event: TabListUpdateEvent) {
+    private fun onTabListUpdate(event: TabListUpdateEvent) {
         updateTodos { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.TAB_LIST) return@updateTodos false
+            if (todo.triggerTarget != TAB_LIST) return@updateTodos false
             event.tabList.fold(false) { changed, line ->
-                val matched = matchString(todo, line.formattedTextCompat()) == MatchType.MATCH
+                val matched = matchString(todo, line.formattedTextCompat()) == MATCH
                 val updated = matched && todo.setDoneNow()
                 updated || changed
             }
@@ -75,11 +74,11 @@ object CustomTodosGui {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
+    private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
         updateTodos { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.SIDEBAR) return@updateTodos false
+            if (todo.triggerTarget != SIDEBAR) return@updateTodos false
             event.new.fold(false) { changed, line ->
-                val matched = matchString(todo, line) == MatchType.MATCH
+                val matched = matchString(todo, line) == MATCH
                 val updated = matched && todo.setDoneNow()
                 updated || changed
             }
@@ -87,31 +86,31 @@ object CustomTodosGui {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onActionBarUpdate(event: ActionBarUpdateEvent) {
+    private fun onActionBarUpdate(event: ActionBarUpdateEvent) {
         updateTodos { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.ACTION_BAR) return@updateTodos false
+            if (todo.triggerTarget != ACTION_BAR) return@updateTodos false
             when (matchString(todo, event.actionBar)) {
-                MatchType.MATCH -> todo.setDoneNow()
-                MatchType.ANTI_MATCH -> todo.antiTriggered()
+                MATCH -> todo.setDoneNow()
+                ANTI_MATCH -> todo.antiTriggered()
                 else -> false
             }
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         updateTodos { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.CHAT) return@updateTodos false
+            if (todo.triggerTarget != CHAT) return@updateTodos false
             when (matchString(todo, event.message)) {
-                MatchType.MATCH -> todo.setDoneNow()
-                MatchType.ANTI_MATCH -> todo.antiTriggered()
+                MATCH -> todo.setDoneNow()
+                ANTI_MATCH -> todo.antiTriggered()
                 else -> false
             }
         }
     }
 
     @HandleEvent
-    fun onRender(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    private fun onGuiRenderOverlay() {
         if (!config.enabled) return
         if (todos.isEmpty()) return
         val display = mutableListOf<Renderable>()
@@ -119,7 +118,7 @@ object CustomTodosGui {
             val renderable: Renderable
             try {
                 renderable = todo.getRenderable() ?: continue
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 continue
             }
             if (config.separateGuis) {
