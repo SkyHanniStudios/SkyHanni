@@ -100,7 +100,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
             val preambleFormat = "Whole $baseFormat"
             val wholeRenderable = Renderable.hoverTips(
                 Renderable.text("§e$preambleFormat ${wholeTreesFelled.addSeparators()}"),
-                tips = bucketData.wholeTreesCut.mapNotNull { (treeType, count) ->
+                tips = bucketData.wholeTreesCut.mapNotNull { [treeType, count] ->
                     if (count <= 0.0) return@mapNotNull null
                     "§7Whole $treeType Trees cut: §a${count.addSeparators()}"
                 },
@@ -110,7 +110,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
 
         val totalRenderable = Renderable.hoverTips(
             Renderable.text("§e$baseFormat ${treesContributedTo.addSeparators()}"),
-            tips = bucketData.treesCut.mapNotNull { (treeType, count) ->
+            tips = bucketData.treesCut.mapNotNull { [treeType, count] ->
                 if (count <= 0) return@mapNotNull null
                 "$treeType Tree contributions: §a${count.addSeparators()}"
             },
@@ -140,7 +140,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
         val deltaEnchanted: Int,
     )
 
-    private fun SackChangeEvent.addLogs() = extractLogs().groupBy { it.treeType }.mapValues { (_, changes) ->
+    private fun SackChangeEvent.addLogs() = extractLogs().groupBy { it.treeType }.mapValues { [_, changes] ->
         changes.fold(LogSackChange(changes.first().treeType, 0, 0)) { acc, change ->
             LogSackChange(
                 change.treeType,
@@ -261,7 +261,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
         } else {
             sendTreeGiftStats()
             val treeType = treeType ?: TreeType.FIG
-            loot.forEach { (item, count) ->
+            loot.forEach { [item, count] ->
                 addItem(treeType, item, count, command = false)
             }
             loot.clear()
@@ -285,7 +285,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
     private fun Matcher.readRewardsGained(component: Component) {
         group("count").formatIntOrNull()?.let { lastRewardCount = it }
         val dataSibling = component.siblings.firstOrNull() ?: return
-        dataSibling.getHoverLootPairs().forEach { (item, amount) ->
+        dataSibling.getHoverLootPairs().forEach { [item, amount] ->
             loot.addOrPut(item, amount)
         }
     }
@@ -339,7 +339,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
         val lootLines = hover?.formattedTextCompat()?.split("\n")?.takeIfNotEmpty() ?: return this
         ChatUtils.debug("found loot lines:\n${lootLines.joinToString("\n").replace("§", "&")}")
         lootLines.forEach { line ->
-            val (item, amountString) = ForagingTrackerLegacy.hoverRewardPattern.matchMatcher(line) {
+            val [item, amountString] = ForagingTrackerLegacy.hoverRewardPattern.matchMatcher(line) {
                 val amountString = if (groupOrNull("percentage") != null) "1" else group("amount")
                 group("item") to amountString
             } ?: return@forEach

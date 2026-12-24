@@ -43,7 +43,7 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
         if (canChangeTransparency(event.entity)) {
             event.newTransparency = config.playerTransparency
         }
@@ -68,7 +68,7 @@ object HoppityEggDisplayManager {
                 if (unclaimedEggsConfig.displayOrder == SOONEST_FIRST) entries.sortedBy { it.timeUntil }
                 else entries.sortedWith(compareBy<HoppityEggType> { it.altDay }.thenBy { it.resetsAt })
             }.forEach {
-                val (color, timeFormat) = if (it.hasRemainingSpawns()) {
+                val [color, timeFormat] = if (it.hasRemainingSpawns()) {
                     it.mealColor to it.timeUntil.format()
                 } else {
                     "§c" to (HoppityApi.getEventEndMark()?.timeUntil()?.format() ?: "???")

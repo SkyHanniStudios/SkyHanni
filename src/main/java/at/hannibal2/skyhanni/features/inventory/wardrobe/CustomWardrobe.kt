@@ -172,7 +172,7 @@ object CustomWardrobe {
     private fun updateRenderablePosition(gui: Pair<Int, Int>) {
         val renderable = displayRenderable ?: return
 
-        val (width, height) = renderable.width to renderable.height
+        val [width, height] = renderable.width to renderable.height
         renderableDimensions = width to height
 
         val left = (gui.first - width) / 2
@@ -295,7 +295,7 @@ object CustomWardrobe {
     }
 
     private fun createRenderables(): Renderable {
-        val (wardrobeWarning, list) = createWarning(ArmorWardrobeApi.slots)
+        val [wardrobeWarning, list] = createWarning(ArmorWardrobeApi.slots)
 
         val maxPlayersPerRow = config.spacing.maxPlayersPerRow.get().coerceAtLeast(1)
         val maxPlayersRows = ((MAX_SLOT_PER_PAGE * MAX_PAGES - 1) / maxPlayersPerRow) + 1
@@ -340,7 +340,7 @@ object CustomWardrobe {
         val rowsRenderables = chunkedList.map { row ->
             val slotsRenderables = row.map { slot ->
                 val armorTooltipRenderable = createArmorTooltipRenderable(slot, containerHeight, containerWidth)
-                val (topOutline, bottomOutline) = slot.getOutlineColor()
+                val [topOutline, bottomOutline] = slot.getOutlineColor()
 
                 val playerBackground = createHoverableRenderable(
                     armorTooltipRenderable,
@@ -408,7 +408,7 @@ object CustomWardrobe {
     }
 
     private fun addButtons(): Renderable {
-        val (horizontalSpacing, verticalSpacing) = with(config.spacing) {
+        val [horizontalSpacing, verticalSpacing] = with(config.spacing) {
             buttonHorizontalSpacing.get() * activeScale to buttonVerticalSpacing.get() * activeScale
         }
 
@@ -586,7 +586,7 @@ object CustomWardrobe {
         )
 
     private fun WardrobeSlot.getOutlineColor(): Pair<Color, Color> {
-        val (top, bottom) = config.color.topBorderColor.toColor() to config.color.bottomBorderColor.toColor()
+        val [top, bottom] = config.color.topBorderColor.toColor() to config.color.bottomBorderColor.toColor()
         return when {
             isEmpty() || locked -> ColorUtils.TRANSPARENT_COLOR to ColorUtils.TRANSPARENT_COLOR
             !isInCurrentPage() -> top.darker(0.5) to bottom.darker(0.5)
