@@ -158,12 +158,13 @@ object SkyBlockItemModifierUtils {
             val added = warnedAboutPetParseFailure.add(colorlessName)
             if (!added || lastWarnedParseFailure.passedSince() <= 1.minutes) return null
             lastWarnedParseFailure = SimpleTimeMark.now()
-            ErrorManager.skyHanniError(
+            ErrorManager.logErrorWithData(
+                e,
                 "Failed to parse pet info for item: $colorlessName",
-                "exception" to e.message,
                 "extraAttributes" to extraAttributes.toString(),
                 "petInfoJson" to petInfoJson,
             )
+            null
         }
     }
 

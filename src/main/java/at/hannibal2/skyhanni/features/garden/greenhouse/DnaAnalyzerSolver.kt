@@ -28,13 +28,13 @@ object DnaAnalyzerSolver {
     private var errorCount = 0
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryOpen(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         inInventory = event.inventoryName.endsWith(" DNA")
         errorCount = 0
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         inInventory = false
         fakeInventory = false
         currentBoard = null
@@ -84,8 +84,8 @@ object DnaAnalyzerSolver {
         currentBoard = DnaBoard(initialBoard)
     }
 
-    @HandleEvent(GuiContainerEvent.BackgroundDrawnEvent::class, onlyOnSkyblock = true)
-    fun onBackgroundDrawn() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onBackgroundDrawn() {
         if (!isEnabled()) return
         val board = currentBoard ?: return
 

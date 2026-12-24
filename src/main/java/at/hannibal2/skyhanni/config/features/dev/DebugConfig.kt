@@ -236,12 +236,12 @@ class DebugConfig {
     val addonsDebugPosition: Position = Position(300, 300)
 
     @Expose
-    @ConfigOption(name = "Track Sound", desc = "")
+    @ConfigOption(name = "Record Sounds", desc = "")
     @Accordion
-    val trackSound: TrackCommandConfig = TrackCommandConfig()
+    val recordSounds: RecordCommandConfig = RecordCommandConfig()
 
     @Expose
-    @ConfigOption(name = "Track Particle", desc = "")
+    @ConfigOption(name = "Record Particles", desc = "")
     @Accordion
-    val trackParticle: TrackCommandConfig = TrackCommandConfig()
+    val recordParticles: RecordCommandConfig = RecordCommandConfig()
 }
