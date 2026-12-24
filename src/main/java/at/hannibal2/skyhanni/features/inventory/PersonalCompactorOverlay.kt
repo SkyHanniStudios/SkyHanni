@@ -64,7 +64,7 @@ object PersonalCompactorOverlay {
         val itemStack = event.itemStack
         val internalName = itemStack.getInternalName()
         val name = event.toolTip.firstOrNull() ?: return
-        val (type, tier) = internalNamePattern.matchMatcher(internalName.asString()) {
+        val [type, tier] = internalNamePattern.matchMatcher(internalName.asString()) {
             group("type") to group("tier").formatInt()
         } ?: return
 

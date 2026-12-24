@@ -100,7 +100,7 @@ value class Graph(
 
                 // sort neighbors by id of the node
                 val sorted = node.neighbors.toList().sortedBy { it.first.id }
-                for ((neighbor, weight) in sorted) {
+                for ([neighbor, weight] in sorted) {
                     out.name(neighbor.id.toString()).value(weight.roundTo(2))
                 }
                 out.endObject()
@@ -111,7 +111,7 @@ value class Graph(
 
         private fun deserializeGraph(reader: JsonReader): Graph {
             reader.beginObject()
-            val (nodes, neighborMap) = parseNodes(reader)
+            val [nodes, neighborMap] = parseNodes(reader)
             reader.endObject()
             linkNeighbors(nodes, neighborMap)
             return Graph(nodes)
@@ -187,8 +187,8 @@ value class Graph(
 
         private fun linkNeighbors(nodes: List<GraphNode>, neighborMap: Map<GraphNode, List<Pair<Int, Double>>>) {
             val lookup = nodes.associateBy { it.id }
-            for ((node, edges) in neighborMap) {
-                node.neighbors = edges.associate { (id, distance) ->
+            for ([node, edges] in neighborMap) {
+                node.neighbors = edges.associate { [id, distance] ->
                     (lookup[id] ?: error("Node ${node.id} references non-existent neighbor $id")) to distance
                 }
             }

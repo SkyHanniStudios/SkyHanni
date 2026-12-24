@@ -40,7 +40,7 @@ object HideNotClickableItems {
         val chest = event.container as ChestMenu
         val chestName = InventoryUtils.openInventoryName()
 
-        for ((slot, stack) in chest.getLowerItems()) {
+        for ([slot, stack] in chest.getLowerItems()) {
             if (hide(chestName, stack)) {
                 slot.highlight(LorenzColor.DARK_GRAY.addOpacity(config.transparency))
             } else if (showGreenLine && config.itemsGreenLine) {

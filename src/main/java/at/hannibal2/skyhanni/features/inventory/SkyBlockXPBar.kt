@@ -24,7 +24,7 @@ object SkyBlockXPBar {
     fun onRenderOverlayPre(event: GameOverlayRenderPreEvent) {
         if (!isEnabled()) return
         if (event.type != RenderLayer.EXPERIENCE_BAR) return
-        val (level, xp) = SkyBlockXPApi.levelXPPair ?: return
+        val [level, xp] = SkyBlockXPApi.levelXPPair ?: return
 
         with(MinecraftCompat.localPlayerOrThrow) {
             cache = OriginalValues(experienceProgress, totalExperience, experienceLevel)

@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SlayerApi
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -29,7 +29,7 @@ object SlayerItemsOnGround {
             val itemStack = entityItem.item
             if (itemStack.getItem() is SpawnEggItem) continue
             if (itemStack.getInternalName() == NeuInternalName.NONE) continue
-            val (name, price) = SlayerApi.getItemNameAndPrice(itemStack.getInternalName(), itemStack.count)
+            val [name, price] = SlayerApi.getItemNameAndPrice(itemStack.getInternalName(), itemStack.count)
             if (config.minimumPrice > price) continue
             itemsOnGround[entityItem] = name
         }
@@ -39,7 +39,7 @@ object SlayerItemsOnGround {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((item, text) in itemsOnGround) {
+        for ([item, text] in itemsOnGround) {
             val location = event.exactLocation(item).up(0.8)
             event.drawString(location, text)
         }
