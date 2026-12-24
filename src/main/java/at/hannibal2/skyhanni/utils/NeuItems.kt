@@ -136,10 +136,7 @@ object NeuItems {
     }
 
     private fun readAllNeuItems() {
-        // The item map is incomplete during a load, and a successful load triggers its own rebuild.
         if (EnoughUpdatesManager.inLoadingState()) return
-
-        // Read before the rebuild, lists that arrive during it are not fully part of the result.
         val hadRepoLists = repoListsLoaded
 
         allInternalNames.clear()
