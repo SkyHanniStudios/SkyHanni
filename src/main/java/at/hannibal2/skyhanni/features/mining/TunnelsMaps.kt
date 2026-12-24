@@ -77,7 +77,7 @@ object TunnelsMaps {
     private var closestNode: GraphNode? = null
     private var path: Pair<Graph, Double>? = null
 
-    private var possibleLocations = mapOf<String, List<GraphNode>>()
+    private var possibleLocations = emptyMap<String, List<GraphNode>>()
     private val cooldowns = mutableMapOf<GraphNode, SimpleTimeMark>()
     private var active: String = ""
     private var lastBaseCampWarp: SimpleTimeMark = SimpleTimeMark.farPast()
@@ -160,17 +160,17 @@ object TunnelsMaps {
         possibleLocations.keys.firstOrNull { it.uppercase().removeColor().contains(input.uppercase()) }.orEmpty()
     }
 
-    private var clickTranslate = mapOf<Int, String>()
+    private var clickTranslate = emptyMap<Int, String>()
     private var isCommission = false
     private var lastDisplayHash: Int = 0
-    private var display: List<Renderable> = listOf()
+    private var display: List<Renderable> = emptyList()
 
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
-        clickTranslate = mapOf()
+        clickTranslate = emptyMap()
         if (!commissionInvPattern.matches(event.inventoryName)) return
-        clickTranslate = event.inventoryItems.mapNotNull { (slotId, item) ->
+        clickTranslate = event.inventoryItems.mapNotNull { [slotId, item] ->
             val lore = item.getCleanLore()
             if (!glacitePattern.anyMatches(lore)) return@mapNotNull null
             if (completedPattern.anyMatches(lore)) return@mapNotNull null
@@ -207,7 +207,7 @@ object TunnelsMaps {
 
     @HandleEvent
     private fun onInventoryClose() {
-        clickTranslate = mapOf()
+        clickTranslate = emptyMap()
     }
 
     @HandleEvent
@@ -232,7 +232,7 @@ object TunnelsMaps {
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
         graph = event.getConstant<Graph>("island_graphs/GLACITE_TUNNELS")
-        possibleLocations = graph.groupBy { it.name }.filterNotNullKeys().mapValues { (_, value) ->
+        possibleLocations = graph.groupBy { it.name }.filterNotNullKeys().mapValues { [_, value] ->
             value
         }
         val fairy = mutableMapOf<String, GraphNode>()
@@ -399,7 +399,7 @@ object TunnelsMaps {
         val closest = closestNode ?: return
         val goal = goal ?: return
         if (closest == prevClosest && goal == prevGoal) return
-        val (path, distance) = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 

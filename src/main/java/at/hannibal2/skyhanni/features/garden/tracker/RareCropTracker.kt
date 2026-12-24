@@ -149,7 +149,7 @@ object RareCropTracker {
         addSearchString("§7Rare Crop Tracker:")
         val sorted = data.drops.sortedDesc().entries
         val maxLines = config.maxDisplayLines
-        for ((drop, amount) in if (maxLines > 0) sorted.take(maxLines) else sorted) {
+        for ([drop, amount] in if (maxLines > 0) sorted.take(maxLines) else sorted) {
             val dropName = drop.dropName
             addSearchString(" §7- §e${amount.addSeparators()}x $dropName", dropName)
         }
@@ -174,7 +174,7 @@ object RareCropTracker {
         rareCropDropInfo = data.specialCrops
     }
 
-    private var rareCropDropInfo = mapOf<String, RareCropDropInfo>()
+    private var rareCropDropInfo = emptyMap<String, RareCropDropInfo>()
     private var currentRareCropDropChance = 0.0
     private var lastCalculationTime = SimpleTimeMark.farPast()
 

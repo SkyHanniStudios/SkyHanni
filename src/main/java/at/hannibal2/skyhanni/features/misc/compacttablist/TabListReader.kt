@@ -24,8 +24,7 @@ object TabListReader {
     private val patternGroup = RepoPattern.group("misc.compacttablist")
 
     var hypixelAdvertisingString = "HYPIXEL.NET"
-    var renderColumns = mutableListOf<RenderColumn>()
-        private set
+    val renderColumns = mutableListOf<RenderColumn>()
 
     private var lastTab: List<Component>? = null
     private var lastFooter: List<Component>? = null
@@ -151,7 +150,8 @@ object TabListReader {
         parseSections(columns)
 
         val renderColumn = RenderColumn()
-        renderColumns = mutableListOf(renderColumn)
+        renderColumns.clear()
+        renderColumns.add(renderColumn)
         combineColumnsToRender(columns, renderColumn)
     }
 
@@ -279,7 +279,7 @@ object TabListReader {
 
         val titleColumn = Component.literal("§2§lOther")
         return TabColumn(titleColumn).apply {
-            for ((index, lineComponent) in lines.withIndex()) {
+            for ([index, lineComponent] in lines.withIndex()) {
                 val previousComponent = lines.getOrNull(index - 1)
                 matchFooterTabComponent(lineComponent, previousComponent, godPotTimer, effectCount)
             }

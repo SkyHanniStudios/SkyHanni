@@ -118,7 +118,7 @@ object CrystalNucleusTracker {
         tracker.modify {
             it.runsCompleted++
         }
-        for ((internalName, amount) in event.loot) {
+        for ([internalName, amount] in event.loot) {
             tracker.addItem(internalName, amount, false)
         }
     }

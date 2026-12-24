@@ -57,7 +57,7 @@ class SpecificSeaCreatures(
 
         private fun resetConfig() {
             val existingSettings = ObservableList<SpecificSeaCreatureStorageXMLHelper>(mutableListOf())
-            SeaCreatureManager.allFishingMobs.forEach { (name, seaCreature) ->
+            SeaCreatureManager.allFishingMobs.forEach { [name, seaCreature] ->
                 SkyHanniMod.seaCreatureStorage.specificSeaCreatureConfigStorage.clear()
                 existingSettings.add(
                     SpecificSeaCreatureStorageXMLHelper(
@@ -83,7 +83,7 @@ class SpecificSeaCreatures(
 
         fun updateList(): ObservableList<SpecificSeaCreatureStorageXMLHelper> {
             val existingSettings = ObservableList<SpecificSeaCreatureStorageXMLHelper>(mutableListOf())
-            SeaCreatureManager.allFishingMobs.forEach { (name, seaCreature) ->
+            SeaCreatureManager.allFishingMobs.forEach { [name, seaCreature] ->
                 if (SkyHanniMod.seaCreatureStorage.specificSeaCreatureConfigStorage[name] == null) existingSettings.add(
                     SpecificSeaCreatureStorageXMLHelper(
                         SpecificSeaCreatureSettings(

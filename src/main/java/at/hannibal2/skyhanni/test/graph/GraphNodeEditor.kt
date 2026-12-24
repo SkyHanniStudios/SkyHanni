@@ -196,7 +196,7 @@ object GraphNodeEditor {
     )
 
     private fun drawNodeNames(): List<Searchable> = buildList {
-        for ((node, distance: Double) in state.nodes.map {
+        for ([node, distance] in state.nodes.map {
             it to it.distanceSqToPlayer()
         }.sortedBy { it.second }) {
             if (node.tags.isNotEmpty()) {
@@ -255,7 +255,7 @@ object GraphNodeEditor {
         },
     ).toSearchable(name)
 
-    private var disabledLocations = setOf<LorenzVec>()
+    private var disabledLocations = emptySet<LorenzVec>()
 
     fun handleDisabled(graph: Graph) {
         val newDisabled = mutableSetOf<LorenzVec>()

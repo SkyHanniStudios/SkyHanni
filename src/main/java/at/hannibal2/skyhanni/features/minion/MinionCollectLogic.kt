@@ -13,7 +13,7 @@ import at.hannibal2.skyhanni.utils.NeuItems
 @SkyHanniModule
 object MinionCollectLogic {
 
-    private var oldMap = mapOf<NeuInternalName, Int>()
+    private var oldMap = emptyMap<NeuInternalName, Int>()
 
     @HandleEvent
     fun onMinionOpen(event: MinionOpenEvent) {
@@ -25,7 +25,7 @@ object MinionCollectLogic {
         val map = mutableMapOf<NeuInternalName, Int>()
         for (stack in InventoryUtils.getItemsInOwnInventory()) {
             val internalName = stack.getInternalName()
-            val (newId, amount) = NeuItems.getPrimitiveMultiplier(internalName)
+            val [newId, amount] = NeuItems.getPrimitiveMultiplier(internalName)
             val old = map[newId] ?: 0
             map[newId] = old + amount * stack.count
         }
@@ -40,7 +40,7 @@ object MinionCollectLogic {
     private fun closeMinion() {
         if (oldMap.isEmpty()) return
 
-        for ((internalId, amount) in count()) {
+        for ([internalId, amount] in count()) {
             val old = oldMap[internalId] ?: 0
             val diff = amount - old
 

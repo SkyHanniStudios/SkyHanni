@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.combat.VanquisherEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
@@ -94,7 +93,7 @@ object VanquisherWaypointShare {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         sharedWaypoints.clear()
         ownVanquisherData = null
@@ -166,7 +165,7 @@ object VanquisherWaypointShare {
     }
 
     private fun handleShared(message: String, event: SkyHanniChatEvent.Allow) {
-        val (rawName, location) = sharedPattern.matchMatchers(message) {
+        val [rawName, location] = sharedPattern.matchMatchers(message) {
             val channel = group("channel")
             val isGlobalChat = channel.isNullOrEmpty()
 
@@ -187,7 +186,7 @@ object VanquisherWaypointShare {
         sharedWaypoints[name] = SharedVanquisher(playerDisplayName, location, SimpleTimeMark.now())
 
         if (!playerIsYou) {
-            val (x, y, z) = location.toDoubleArray().map { it.toInt() }
+            val [x, y, z] = location.toDoubleArray().map { it.toInt() }
             ChatUtils.notifyOrDisable(
                 "$playerDisplayName§r found a Vanquisher at §b$x $y $z§r!",
                 config::enabled,
