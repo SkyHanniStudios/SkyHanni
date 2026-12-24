@@ -14,7 +14,8 @@ class GraphingNode(
     var name: String? = null,
     var tags: MutableList<GraphNodeTag> = mutableListOf(),
     var extraWeight: Int = 0,
-    var routeOrders: MutableMap<String, Int> = mutableMapOf(),
+    var route: String? = null,
+    var routeIndex: Int? = null,
 ) : GraphUtils.GenericNode {
 
     constructor(graphNode: GraphNode, id: Int) : this(
@@ -23,7 +24,8 @@ class GraphingNode(
         graphNode.name,
         graphNode.tagNames.mapNotNull { tag -> GraphNodeTag.byId(tag) }.toMutableList(),
         graphNode.extraWeight,
-        graphNode.routeOrders.toMutableMap(),
+        graphNode.route,
+        graphNode.routeIndex,
     )
 
     var rendering = true

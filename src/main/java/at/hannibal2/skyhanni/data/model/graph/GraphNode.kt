@@ -15,7 +15,8 @@ class GraphNode(
     val name: String? = null,
     val tagNames: List<String> = emptyList(),
     val extraWeight: Int = 0,
-    val routeOrders: Map<String, Int> = emptyMap(),
+    val route: String? = null,
+    val routeIndex: Int? = null,
 ) : GraphUtils.GenericNode {
 
     val cleanName: String?

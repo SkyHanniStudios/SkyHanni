@@ -81,7 +81,8 @@ class GraphEditorState {
                 oldNode.name,
                 ArrayList(oldNode.tags),
                 oldNode.extraWeight,
-                oldNode.routeOrders.toMutableMap(),
+                oldNode.route,
+                oldNode.routeIndex,
             )
             newState.nodes.add(newNode)
             nodeMap[oldNode] = newNode
