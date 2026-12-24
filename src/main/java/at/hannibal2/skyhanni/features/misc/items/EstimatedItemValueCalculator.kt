@@ -106,7 +106,7 @@ object EstimatedItemValueCalculator {
         val costBreakdown: List<String>,
     )
 
-    // TODO: use a sized cache, and invalidate on any price source update
+    // TODO: use a sized cache, and invalidate on any price source update (maybe introduce a "price data update event with source enum ah/bz/npc)
     private val cache = WeakIdentityCache.timed<SafeItemStack, EstimatedItemValueResult>(5.seconds) { stack ->
         val list = mutableListOf<String>()
         val basePrice = addBaseItem(stack, list)
