@@ -3,8 +3,8 @@ package at.hannibal2.skyhanni.features.rift.area.mirrorverse
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ParkourJson
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -35,13 +35,13 @@ object RiftLavaMazeParkour {
             data.locations,
             data.shortCuts,
             platformSize = 1.0,
-            detectionRange = 1.0
+            detectionRange = 1.0,
         )
         updateConfig()
     }
 
     @HandleEvent
-    private fun onCheckRender(event: CheckRenderEntityEvent<Entity>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<Entity>) {
         if (!isEnabled()) return
         if (!config.hidePlayers) return
 
