@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedValue
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedValueData
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -23,13 +24,16 @@ object EnforcedConfigValues {
     private var enforcedConfigValuesData: List<EnforcedValueData> = emptyList()
     private var hasSentPSAsOnce = false
 
+    // Paths that could not be enforced, skipped until the next repo reload
+    private val failedPaths = mutableSetOf<String>()
+
     val userValues: MutableMap<String, JsonElement>
         get() = SkyHanniMod.enforcedUserValuesStorage.userValues
 
     private val config: Any
         get() = SkyHanniMod.feature
 
-    @HandleEvent(priority = HandleEvent.HIGHEST)
+    @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
         val json = event.getConstant<EnforcedConfigValuesJson>("misc/EnforcedConfigValues").enforcedConfigValues
         // The repo reloads from a coroutine, but property observers expect the client thread
@@ -55,6 +59,7 @@ object EnforcedConfigValues {
             }
 
         val enforcedValues = enforcedConfigValuesData.flatMap { it.enforcedValues }
+        failedPaths.clear()
 
         restoreExpiredEnforcedValues(enforcedValues.map { it.path }.toSet())
         enforceOntoConfig(enforcedValues)
@@ -62,7 +67,9 @@ object EnforcedConfigValues {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick() = trySendPSAs()
+    private fun onWorldChange() {
+        trySendPSAs()
+    }
 
     private fun trySendPSAs() {
         if (hasSentPSAsOnce || !SkyBlockUtils.onHypixel) return
@@ -90,34 +97,30 @@ object EnforcedConfigValues {
     private fun enforceOntoConfig(enforcedValues: List<EnforcedValue>) {
         var dirtyUserValues = false
         for ((path, value, persist) in enforcedValues) {
+            if (path in failedPaths) continue
             val shimmy = Shimmy(config, path.split(".")) ?: run {
                 SkyHanniMod.logger.warn("Could not create shimmy for path $path")
+                failedPaths.add(path)
                 continue
             }
 
-            val currentValue = shimmy.getJson()
+            val currentValue = shimmy.getJson().deepCopy()
 
-            if (currentValue != value) {
-                try {
-                    shimmy.setJson(value)
-                } catch (e: Exception) {
-                    SkyHanniMod.logger.warn("Could not set enforced value for path $path: ${e.message}")
-                    continue
-                }
+            if (currentValue != value && !trySet(shimmy, path, value)) {
+                failedPaths.add(path)
+                continue
             }
 
-            if (!persist && path !in userValues) {
-                userValues[path] = currentValue.deepCopy()
+            if (persist) {
+                // The enforced value is now permanent, so an older backup must not come back
+                if (userValues.remove(path) != null) dirtyUserValues = true
+            } else if (path !in userValues) {
+                userValues[path] = currentValue
                 dirtyUserValues = true
             }
         }
 
-        if (dirtyUserValues) {
-            SkyHanniMod.configManager.saveConfig(
-                ENFORCED_USER_VALUES,
-                "enforced values",
-            )
-        }
+        if (dirtyUserValues) saveUserValues("enforced values")
     }
 
     private fun restoreExpiredEnforcedValues(currentEnforcedPaths: Set<String>) {
@@ -125,20 +128,55 @@ object EnforcedConfigValues {
         val pathsToRestore = userValues.keys
             .filter { it !in currentEnforcedPaths }
 
-        if (pathsToRestore.isEmpty()) return
-
+        var dirtyUserValues = false
         for (path in pathsToRestore) {
             val previousValue = userValues[path] ?: continue
 
             val shimmy = Shimmy(config, path.split(".")) ?: continue
-            shimmy.setJson(previousValue)
+            // A failed restore keeps the backup, so it is tried again on the next reload
+            if (!trySet(shimmy, path, previousValue)) continue
             userValues.remove(path)
+            dirtyUserValues = true
         }
 
-        SkyHanniMod.configManager.saveConfig(
-            ENFORCED_USER_VALUES,
-            "restored enforced values",
-        )
+        if (dirtyUserValues) saveUserValues("restored enforced values")
+    }
+
+    /** Writes [value], putting the old value back if the write fails or leaves a null behind. */
+    private fun trySet(shimmy: Shimmy, path: String, value: JsonElement): Boolean {
+        val oldValue = shimmy.getJson().deepCopy()
+        try {
+            shimmy.setJson(value)
+            // Gson can turn an invalid value (e.g. an unknown enum name) into null without throwing
+            check(oldValue.containsNull() || !shimmy.getJson().containsNull()) { "Value was read back as null" }
+            return true
+        } catch (e: Exception) {
+            try {
+                shimmy.setJson(oldValue)
+            } catch (revertError: Exception) {
+                e.addSuppressed(revertError)
+                if (userValues.putIfAbsent(path, oldValue) == null) saveUserValues("backup after failed write")
+            }
+            ErrorManager.logErrorWithData(
+                e,
+                "Could not change the config option $path",
+                "path" to path,
+                "newValue" to value,
+                "oldValue" to oldValue,
+            )
+            return false
+        }
+    }
+
+    private fun JsonElement.containsNull(): Boolean = when {
+        isJsonNull -> true
+        isJsonArray -> asJsonArray.any { it.containsNull() }
+        isJsonObject -> asJsonObject.entrySet().any { it.value.containsNull() }
+        else -> false
+    }
+
+    private fun saveUserValues(reason: String) {
+        SkyHanniMod.configManager.saveConfig(ENFORCED_USER_VALUES, reason)
     }
 
     fun isBlockedFromEditing(optionPath: String): String? {
