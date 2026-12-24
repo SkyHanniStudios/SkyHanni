@@ -77,7 +77,7 @@ object PetUtils {
             skinInternalName in ciFactionVariants -> getCiFactionVariantOrNull(skinInternalName) ?: baseSkin
             skinVariantIndex == null || skinVariantIndex == -1 -> baseSkin
             else -> {
-                val variantIdentifier = petSkinVariants[skinInternalName]?.get(skinVariantIndex)
+                val variantIdentifier = petSkinVariants[skinInternalName]?.getOrNull(skinVariantIndex)
                 variantIdentifier?.let { animatedPetSkins[it] }
             }
         }
@@ -215,6 +215,7 @@ object PetUtils {
         val rarityOffset = getRarityOffset(petInternalName) ?: return null
         if (level < 0 || level > getMaxLevel(petInternalName)) return null
         if (level <= 1) return 0.0
+        if (basePetLeveling.isEmpty()) return null
         val levelTree = getFullLevelingTree(petInternalName)
         val levelsToSum = level - 1
         if (rarityOffset + levelsToSum > levelTree.size) {

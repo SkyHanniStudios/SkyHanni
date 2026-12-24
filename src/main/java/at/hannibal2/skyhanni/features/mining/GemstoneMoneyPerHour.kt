@@ -176,7 +176,7 @@ object GemstoneMoneyPerHour {
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiRenderTop() {
         if (!isEnabled()) return
-        display.ifEmpty { updateDisplay() }
+        if (display.isEmpty()) updateDisplay()
         if (display.isNotEmpty()) {
             config.position.renderRenderables(
                 display,

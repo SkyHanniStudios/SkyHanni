@@ -286,7 +286,7 @@ object PetStorageApi {
 
     private fun Matcher.readPetWidgetData(component: Component, lines: List<Component>): Boolean {
         val petName = groupOrNull("pet") ?: return false
-        val level = group("level").toInt()
+        val level = group("level").formatInt()
         val rarity = LorenzRarity.getByComponent(component, group("pet")) ?: return false
         val petInternalName = PetUtils.petWithRarityToInternalName(petName, rarity)
         val petSkin = getPetSkinOrNull(petInternalName)
@@ -526,7 +526,7 @@ object PetStorageApi {
             LEFT_CLICK -> {
                 if (KeyboardManager.isShiftKeyDown()) return
                 lastExactPetMenuClick = SimpleTimeMark.now()
-                if (clickedItem.isCurrentPetStack() || currentPetUuid == clickedPetUuid) {
+                if (clickedItem.isCurrentPetStack() || (clickedPetUuid != null && currentPetUuid == clickedPetUuid)) {
                     CurrentPetApi.clearCurrentPet()
                 } else {
                     if (clickedPetUuid != null) petStorage?.pets?.addOrReplace(clickedPetData)
@@ -567,7 +567,7 @@ object PetStorageApi {
                     appliedExp = petData.exp,
                 )
             }
-            petStorage.pets.addOrReplace(petData)
+            if (petData.uuid != null) petStorage.pets.addOrReplace(petData)
         }
         jsonNeedsSave = true
         return exactPetUuids
@@ -581,7 +581,7 @@ object PetStorageApi {
         } ?: return
         val data = currentPetItem.toExactPetDataOrNull() ?: return
 
-        petStorage.pets.addOrReplace(data)
+        if (data.uuid != null) petStorage.pets.addOrReplace(data)
 
         CurrentPetApi.assertFoundCurrentData(data, CurrentPetApi.PetDataAssertionSource.MENU)
         jsonNeedsSave = true

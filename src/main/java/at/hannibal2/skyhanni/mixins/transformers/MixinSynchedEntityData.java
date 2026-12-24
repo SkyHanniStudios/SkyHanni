@@ -24,17 +24,12 @@ public abstract class MixinSynchedEntityData {
     @Final
     private SynchedEntityData.DataItem<?>[] itemsById;
 
-    @Shadow
-    protected abstract void assignValue(SynchedEntityData.DataItem<?> par1, SynchedEntityData.DataValue<?> par2);
-
     @Inject(method = "assignValues", at = @At("TAIL"))
     public void onWhatever(List<SynchedEntityData.DataValue<?>> entries, CallbackInfo ci) {
         if (this.entity instanceof Entity syncedEntity) {
             List<SynchedEntityData.DataItem<?>> dataEntries = new ArrayList<>();
             for (SynchedEntityData.DataValue<?> serializedEntry : entries) {
-                SynchedEntityData.DataItem<?> entry = this.itemsById[serializedEntry.id()];
-                this.assignValue(entry, serializedEntry);
-                dataEntries.add(entry);
+                dataEntries.add(this.itemsById[serializedEntry.id()]);
             }
 
             new DataWatcherUpdatedEvent<>(syncedEntity, dataEntries).post();

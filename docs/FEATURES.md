@@ -733,7 +733,7 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 
 </summary>
 
-+ **Copper Price** - Show copper to coin prices inside the Sky Mart inventory.
++ **Brass Price** - Show Brass to coin prices inside the Sky Mart inventory.
 + **Visitor Display** - Show all items needed for the visitors.
 + **Visitor Highlight** - Highlight visitor when the required items are in the inventory or the visitor is new and needs
   to checked what items it needs.
@@ -748,7 +748,7 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
   current crops/minute value. (Requires a tool with either a counter or cultivating enchantment)
 + **Best Crop Display** - Lists all crops and their ETA till next milestone. Sorts for best crop for getting garden
   level or SkyBlock level.
-+ **Copper Price** - Show the price for copper inside the visitor gui.
++ **Brass Price** - Show the price for Brass inside the visitor gui.
 + **Amount and Time** - Show the exact item amount and the remaining time when farmed manually. Especially useful for
   ironman.
 + **Custom Keybinds** - Use custom keybinds while having a farming tool or Daedalus Axe in the hand in the garden.
@@ -1535,6 +1535,12 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 + Added option to prevent player interactions during the Kuudra boss fight. - ksndq (https://github.com/hannibal002/SkyHanni/pull/3683)
     + Added option to disable Profile Viewer on right-click.
 + Added Option to highlight runic mobs. - SuperClash (https://github.com/hannibal002/SkyHanni/pull/3467)
++ Added a Solver for the Wolf Slayer Tier 5 boss. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6707)
+   + Highlights the boss, or the wolf it currently possesses.
+   + Optionally draws a line to it.
+   + Shows the current Bloodfrenzy stacks in a GUI element.
+   + Optionally alerts you once the boss reaches a set number of Bloodfrenzy stacks.
++ Added an option to mute the Wolf Repellent sound. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6707)
 
 </details>
 <details open><summary>
