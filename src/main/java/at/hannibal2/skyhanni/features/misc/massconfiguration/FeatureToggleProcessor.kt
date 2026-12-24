@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.features.misc.massconfiguration
 
+import at.hannibal2.skyhanni.config.EnforcedConfigValues
 import at.hannibal2.skyhanni.config.FeatureToggle
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -74,6 +75,9 @@ class FeatureToggleProcessor : ConfigStructureReader {
             name = accordionStack.peek()
         }
 
+        val path = pathStack.joinToString(".") + "." + field.name
+        if (EnforcedConfigValues.isBlockedFromEditing(path) != null) return
+
         allOptions.add(
             FeatureToggleableOption(
                 name,
@@ -82,7 +86,7 @@ class FeatureToggleProcessor : ConfigStructureReader {
                 featureToggle.trueIsEnabled,
                 latestCategory!!,
                 setter,
-                pathStack.joinToString(".") + "." + field.name,
+                path,
             ),
         )
     }
