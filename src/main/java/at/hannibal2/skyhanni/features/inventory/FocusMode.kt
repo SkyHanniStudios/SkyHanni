@@ -49,7 +49,7 @@ object FocusMode {
                 val separator = "-----------------"
                 if (inAuctionHouse) {
                     var index = -1
-                    for ((i, component) in event.toolTip.withIndex()) {
+                    for ([i, component] in event.toolTip.withIndex()) {
                         if (component.string.contains(separator)) {
                             index = i
                             break

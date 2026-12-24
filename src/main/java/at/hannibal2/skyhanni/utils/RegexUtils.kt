@@ -24,7 +24,7 @@ object RegexUtils {
     }
 
     inline fun <T> Pattern.firstMatcherWithIndex(sequence: Sequence<String>, consumer: Matcher.(Int) -> T): T? {
-        for ((index, line) in sequence.withIndex()) {
+        for ([index, line] in sequence.withIndex()) {
             matcher(line).let { if (it.matches()) return consumer(it, index) }
         }
         return null
@@ -122,7 +122,7 @@ object RegexUtils {
     }
 
     fun Pattern.indexOfFirstMatch(list: List<String>): Int? {
-        for ((index, line) in list.withIndex()) {
+        for ([index, line] in list.withIndex()) {
             matcher(line).let { if (it.matches()) return index }
         }
         return null

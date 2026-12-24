@@ -144,7 +144,7 @@ object SkyHanniDebugsAndTests {
     private fun AnnotationNode.mixinTargets(): List<String> = buildList {
         values.orEmpty()
             .chunked(2)
-            .forEach { (name, value) ->
+            .forEach { [name, value] ->
                 when (name) {
                     "targets" -> addAll(value.asListOf<String>())
                     "value" -> addAll(value.asListOf<Type>().map { it.className })
@@ -325,7 +325,7 @@ object SkyHanniDebugsAndTests {
 
     private fun copyLocation(parameter: String? = null) {
         val location = LocationUtils.playerLocation().add(0.001, 0.001, 0.001).roundTo(1)
-        val (clipboard, format) = formatLocation(location, parameter)
+        val [clipboard, format] = formatLocation(location, parameter)
         OSUtils.copyToClipboard(clipboard)
         ChatUtils.chat("Copied the current location to clipboard ($format format)!", replaceSameMessage = true)
     }
@@ -431,7 +431,7 @@ object SkyHanniDebugsAndTests {
         if (stats.isEmpty()) return
 
         event.toolTip.add("§7Base stats:")
-        for ((name, value) in stats) {
+        for ([name, value] in stats) {
 
             event.toolTip.add("§7$name: $value")
         }

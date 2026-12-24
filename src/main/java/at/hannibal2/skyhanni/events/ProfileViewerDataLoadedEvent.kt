@@ -19,4 +19,5 @@ class ProfileViewerDataLoadedEvent(val playerData: HypixelPlayerApiJson) : SkyHa
     fun getCurrentPlayerData() = getCurrentProfileData()?.members?.get(PlayerUtils.getUuid())
 }
 
+@PrimaryFunction("onProfileDataReady")
 class ProfileDataReadyEvent : SkyHanniEvent()

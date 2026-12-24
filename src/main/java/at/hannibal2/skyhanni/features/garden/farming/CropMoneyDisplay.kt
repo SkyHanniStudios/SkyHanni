@@ -8,10 +8,8 @@ import at.hannibal2.skyhanni.config.features.garden.MoneyPerHourConfig.CustomFor
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.pets.PetChangeEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.GardenNextJacobContest
@@ -72,13 +70,11 @@ object CropMoneyDisplay {
         display = null
     }
 
-    @HandleEvent(PetChangeEvent::class, onlyOnIsland = IslandType.GARDEN)
-    fun onPetChange() {
-        update()
-    }
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onPetChange() = update()
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
 
         if (!GardenApi.hideExtraGuis()) {
@@ -89,11 +85,7 @@ object CropMoneyDisplay {
     }
 
     @HandleEvent
-    fun onGardenToolChange() {
-        DelayedRun.runOrNextTick {
-            update()
-        }
-    }
+    private fun onGardenToolChange() = DelayedRun.runOrNextTick(::update)
 
     @HandleEvent
     fun onSecondPassed(event: SecondPassedEvent) {
@@ -158,7 +150,7 @@ object CropMoneyDisplay {
             if (GardenApi.mushroomCowPet && it != CropType.MUSHROOM && config.mooshroom) {
                 val redMushroom = "ENCHANTED_RED_MUSHROOM".toInternalName()
                 val brownMushroom = "ENCHANTED_BROWN_MUSHROOM".toInternalName()
-                val (redPrice, brownPrice) = if (SkyBlockUtils.noTradeMode) {
+                val [redPrice, brownPrice] = if (SkyBlockUtils.noTradeMode) {
                     val redPrice = (redMushroom.getNpcPriceOrNull() ?: 160.0) / 160
                     val brownPrice = (brownMushroom.getNpcPriceOrNull() ?: 160.0) / 160
                     redPrice to brownPrice
@@ -193,7 +185,7 @@ object CropMoneyDisplay {
         }
         val cropList = createDescendingCropList(moneyPerHour)
         return Renderable.vertical {
-            for ((index, pair) in cropList.withIndex()) {
+            for ([index, pair] in cropList.withIndex()) {
                 addNotNull(buildCropMoneyLine(index + 1, pair.first, pair.second, extraMoneyPerHour.total))
             }
         }
@@ -205,14 +197,14 @@ object CropMoneyDisplay {
         val defaultPrices = listOf(0.0, 0.0, 0.0)
         val enchantedSeedPrices = moneyPerHour[ENCHANTED_SEEDS]?.toPrices() ?: defaultPrices
         val seedPrices = moneyPerHour[SEEDS]?.toPrices() ?: defaultPrices
-        val bestSeedPrices = enchantedSeedPrices.zip(seedPrices).map { (a, b) -> a.coerceAtLeast(b) }
+        val bestSeedPrices = enchantedSeedPrices.zip(seedPrices).map { [a, b] -> a.coerceAtLeast(b) }
 
         val priceList: MutableList<Pair<NeuInternalName, List<Double>>> = mutableListOf()
-        for ((internalName, cropMoneyData) in moneyPerHour) {
+        for ([internalName, cropMoneyData] in moneyPerHour) {
             if (config.mergeSeeds && isSeeds(internalName)) continue
             var prices = cropMoneyData.toPrices()
             if (config.mergeSeeds && cropMoneyData.crop == CropType.WHEAT) {
-                prices = prices.zip(bestSeedPrices).map { (a, b) -> a + b }
+                prices = prices.zip(bestSeedPrices).map { [a, b] -> a + b }
             }
             priceList.add(internalName to prices)
         }
@@ -277,7 +269,7 @@ object CropMoneyDisplay {
             (!config.useCustomFormat && SkyBlockUtils.noTradeMode) ||
                 (config.useCustomFormat && config.customFormat.singleOrNull() == CustomFormatEntry.NPC_PRICE)
 
-        for ((internalName, amount) in multipliers.moveEntryToTop { isSeeds(it.key) }) {
+        for ([internalName, amount] in multipliers.moveEntryToTop { isSeeds(it.key) }) {
             if (internalName == BOX_OF_SEEDS.getInternalName()) continue
             calculateCropMoney(internalName, onlyNpcPrice, amount)?.let { moneyPerHours[internalName] = it }
         }
@@ -346,10 +338,10 @@ object CropMoneyDisplay {
 
         SkyHanniMod.launchCoroutine("garden crop money display init") {
             val map = mutableMapOf<NeuInternalName, Int>()
-            for ((_, internalName) in NeuItems.allInternalNames) {
+            for (internalName in NeuItems.allInternalNames.values) {
                 if (internalName in ignoredItems || !internalName.isBazaarItem()) continue
 
-                val (newId, amount) = NeuItems.getPrimitiveMultiplier(internalName)
+                val [newId, amount] = NeuItems.getPrimitiveMultiplier(internalName)
                 val itemName = newId.itemNameWithoutColor
                 CropType.getByNameOrNull(itemName)?.let {
                     map[internalName] = amount
