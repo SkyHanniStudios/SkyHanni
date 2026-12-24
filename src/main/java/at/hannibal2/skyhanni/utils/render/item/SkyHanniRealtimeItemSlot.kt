@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.textures.FilterMode
-import com.mojang.renderpearl.api.textures.GpuTexture
 import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.Projection
@@ -19,14 +18,7 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
     var lastUsedFrame = -1
 
     init {
-        allocate(slotSize)
-    }
-
-    private fun allocate(size: Int) {
-        allocateTextures(
-            size, "SkyHanni realtime item", "SkyHanni realtime item depth",
-            GpuTexture.USAGE_RENDER_ATTACHMENT or GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_COPY_DST,
-        )
+        allocateTextures(slotSize, "SkyHanni realtime item")
     }
 
     fun render(

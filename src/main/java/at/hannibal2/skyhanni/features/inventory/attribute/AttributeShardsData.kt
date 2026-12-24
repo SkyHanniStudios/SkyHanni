@@ -48,11 +48,11 @@ object AttributeShardsData {
     val config get(): AttributeShardsConfig = SkyHanniMod.feature.inventory.attributeShards
     private val storage get() = ProfileStorageData.profileSpecific?.attributeShards
 
-    private var attributeLevelling = mapOf<LorenzRarity, List<Int>>()
-    var unconsumableAttributes = listOf<String>()
-    private var attributeInfo = mapOf<String, NeuAttributeShardData>()
-    private var internalNameToShard = mapOf<NeuInternalName, String>()
-    private var attributeAbilityNameToShard = mapOf<String, String>()
+    private var attributeLevelling = emptyMap<LorenzRarity, List<Int>>()
+    var unconsumableAttributes = emptyList<String>()
+    private var attributeInfo = emptyMap<String, NeuAttributeShardData>()
+    private var internalNameToShard = emptyMap<NeuInternalName, String>()
+    private var attributeAbilityNameToShard = emptyMap<String, String>()
     private val validItemSlots = 9..44
 
     var maxShards = 0
@@ -275,10 +275,11 @@ object AttributeShardsData {
      * REGEX-TEST:  GOOD CATCH! You caught Water Snake Shard x3!
      * REGEX-TEST:  GREAT CATCH! You caught Giant Water Bug Shard x3!
      * REGEX-TEST:  GOOD CATCH! You caught a Water Snake Shard!
+     * REGEX-TEST:  GOOD CATCH! You caught an a Shinyfish Shard!
      */
     private val caughtMultipleShardsPattern by patternGroup.pattern(
         "caught-multiple.shards",
-        """\uE025 .+ CATCH! You caught(?: [an]+)? (?<shardName>.+) Shard(?: x(?<amount>\d+))?!"""
+        """\uE025 .+ CATCH! You caught (?:[an ]+ )?(?<shardName>.+) Shard(?: x(?<amount>\d+))?!""",
     )
 
     /**

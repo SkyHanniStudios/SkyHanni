@@ -32,7 +32,7 @@ enum class SkyblockSeason(
     ),
     WINTER(
         "§9Winter",
-        "§7Visitors give §a5% §7more §cCopper.",
+        "§7Visitors give §a5% §7more §cBrass.",
         "§a5%+§cC",
         10
     ),

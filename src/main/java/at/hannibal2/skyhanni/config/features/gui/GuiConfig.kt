@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.NoConfigLink
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig
-import at.hannibal2.skyhanni.config.features.gui.customscoreboard.CustomScoreboardConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.ActionBarConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.HeldItemTooltipConfig
 import at.hannibal2.skyhanni.config.features.gui.moveablehud.HotbarConfig
@@ -17,6 +16,7 @@ import at.hannibal2.skyhanni.config.features.misc.cosmetic.CosmeticConfig
 import at.hannibal2.skyhanni.data.GuiEditManager.openGuiPositionEditor
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.utils.InputKeys
+import at.hannibal2.skyhanni.utils.OSUtils
 import com.google.gson.annotations.Expose
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
@@ -34,10 +34,6 @@ class GuiConfig {
     @Category(name = "Compact Tab List", desc = "Compact Tab List Settings")
     @Accordion
     val compactTabList: CompactTabListConfig = CompactTabListConfig()
-
-    @Expose
-    @Category(name = "Custom Scoreboard", desc = "Custom Scoreboard Settings")
-    val customScoreboard: CustomScoreboardConfig = CustomScoreboardConfig()
 
     @Expose
     @Category(name = "Chroma", desc = "Settings for Chroma text (Credit to SBA).")
@@ -65,6 +61,13 @@ class GuiConfig {
     @ConfigOption(name = "Global GUI Scale", desc = "Globally scale all SkyHanni GUIs.")
     @ConfigEditorSlider(minValue = 0.1f, maxValue = 10f, minStep = 0.05f)
     var globalScale: Float = 1f
+
+    @ConfigOption(
+        name = "Removed Feature",
+        desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",
+    )
+    @ConfigEditorButton(buttonText = "Download Mod")
+    val customScoreboardMod: Runnable = Runnable { OSUtils.openBrowser("https://modrinth.com/mod/skyblock-custom-scoreboard") }
 
     @Expose
     @ConfigOption(name = "Time Format", desc = "Change SkyHanni to use 24h time instead of 12h time.")
