@@ -2372,7 +2372,6 @@
     <ID>UnsafeCallOnNullableType:CollectionUtils.kt:CollectionUtils$this.merge(key, number, Int::plus)!!</ID>
     <ID>UnsafeCallOnNullableType:CollectionUtils.kt:CollectionUtils$this.merge(key, number, Long::plus)!!</ID>
     <ID>UnsafeCallOnNullableType:CompactBestiaryChatMessage.kt:CompactBestiaryChatMessage$it.groups[1]!!</ID>
-    <ID>UnsafeCallOnNullableType:ConfigManager.kt:ConfigManager$file!!</ID>
     <ID>UnsafeCallOnNullableType:CorpseTracker.kt:CorpseTracker$applicableKeys.first().key!!</ID>
     <ID>UnsafeCallOnNullableType:CropMoneyDisplay.kt:CropMoneyDisplay$cropNames[internalName]!!</ID>
     <ID>UnsafeCallOnNullableType:DailyMiniBossHelper.kt:DailyMiniBossHelper$getByDisplayName(name)!!</ID>

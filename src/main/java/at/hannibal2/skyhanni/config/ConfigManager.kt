@@ -82,10 +82,9 @@ class ConfigManager {
         }
         SkyHanniMod.configDir.mkdirs()
 
-
         for (fileType in ConfigFileType.entries) {
             val clazzInstance = fileType.clazz.getDeclaredConstructor().newInstance()
-            setConfigHolder(fileType, firstLoadFile(fileType.file, fileType, clazzInstance))
+            setConfigHolder(fileType, firstLoadFile(fileType, clazzInstance))
         }
 
         recreateConfig()
@@ -150,14 +149,15 @@ class ConfigManager {
         }
     }
 
-    private fun firstLoadFile(file: File?, fileType: ConfigFileType, defaultValue: Any): Any {
+    private fun firstLoadFile(fileType: ConfigFileType, defaultValue: Any): Any {
         val fileName = fileType.fileName
+        val file = fileType.file
         logger.log("Trying to load $fileName from $file")
         var output: Any? = defaultValue
 
-        if (file!!.exists()) {
+        if (file.exists()) {
             try {
-                val text = StringFileHandler(file).load()
+                val text = fileType.fileHandler.load()
                 val lenientGson = BaseGsonBuilder.lenientGson().create()
                 logger.log("load-$fileName-now")
 
@@ -237,12 +237,12 @@ class ConfigManager {
 
     /** Reads the file of [fileType] from disk, independent of the loaded config. */
     fun readFileJson(fileType: ConfigFileType): JsonObject =
-        JsonParser.parseString(StringFileHandler(fileType.file).load()).asJsonObject
+        JsonParser.parseString(fileType.fileHandler.load()).asJsonObject
 
     /** Replaces the file of [fileType] with [json]. The loaded config does not change. */
     @Synchronized
     fun writeFileJson(fileType: ConfigFileType, json: JsonObject) {
-        StringFileHandler(fileType.file).save(gson.toJson(json))
+        fileType.fileHandler.save(gson.toJson(json))
     }
 
     fun savePendingConfigs() {
@@ -342,6 +342,7 @@ enum class ConfigFileType(val fileName: String, val clazz: Class<*>, val propert
     ;
 
     val file: File by lazy { SkyHanniMod.configDir.resolve("$fileName.json") }
+    val fileHandler by lazy { StringFileHandler(file) }
     val backupFile get() = getBackupFile(file)
 }
 
