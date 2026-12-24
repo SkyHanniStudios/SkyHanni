@@ -899,7 +899,7 @@ interface Renderable {
 
             if (contentHeight > 0) {
                 val wasHoverSuppressed = hoverSuppressed
-                val mouseInContent = currentRenderPassMousePosition?.let { (x, y) ->
+                val mouseInContent = currentRenderPassMousePosition?.let { [x, y] ->
                     x - mouseOffsetX in 0 until width && y - mouseOffsetY in topTipHeight until contentBottom
                 } ?: false
                 GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)

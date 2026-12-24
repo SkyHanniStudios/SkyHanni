@@ -147,7 +147,7 @@ class BlockStrengthGuideScreen(menu: ChestMenu, title: Component) : AbstractCust
         val ore = oreBlocks.first()
         val speed = speeds.forOre(ore)
         val ticks = ore.miningTicks(speed)
-        val (progressBar, percentLine, untilNextLine) = progress(ticks, speed, ore)
+        val [progressBar, percentLine, untilNextLine] = progress(ticks, speed, ore)
         return Renderable.hoverTips(
             Renderable.horizontal(Renderable.item(icon), progressBar, Renderable.text("$ticks"), spacing = 0),
             tips = buildTips(ore, speed.toInt().addSeparators(), ticks, percentLine, untilNextLine),

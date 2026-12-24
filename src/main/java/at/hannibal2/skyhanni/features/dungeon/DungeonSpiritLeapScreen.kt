@@ -53,7 +53,7 @@ class DungeonSpiritLeapScreen(menu: ChestMenu, title: Component) : AbstractCusto
     }
 
     private fun readPlayers(): List<PlayerStackInfo> = buildList {
-        for ((slot, stack) in menu.getUpperItems()) {
+        for ([slot, stack] in menu.getUpperItems()) {
             if (stack.getLore().isEmpty()) continue
             val name = stack.hoverName.formattedTextCompatLeadingWhiteLessResets().cleanPlayerName()
             add(PlayerStackInfo(DungeonApi.getPlayerInfo(name), stack, slot.index))
