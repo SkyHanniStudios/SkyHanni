@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils.render.item.atlas
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.render.atlas.SkyHanniAbstractAtlas
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderContext
@@ -10,7 +11,7 @@ import net.minecraft.resources.Identifier
 
 internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHanniItemAtlasEntry>() {
     override val identifier: Identifier by lazy {
-        Identifier.fromNamespaceAndPath("skyhanni", "item_atlas")
+        SkyHanniMod.id("item_atlas")
     }
 
     override val label = "SkyHanni item atlas"
