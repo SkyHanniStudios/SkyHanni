@@ -19,7 +19,6 @@ import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
-import at.hannibal2.skyhanni.utils.RegexUtils.anyMatches
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
@@ -58,14 +57,6 @@ object SackDisplay {
     private val fullColor = TextColor.fromLegacyFormat(ChatFormatting.GREEN)
     private val MAGMA_FISH = "MAGMA_FISH".toInternalName()
     private val textInputs = mutableMapOf<String, SearchTextInput>()
-
-    /**
-     * REGEX-TEST: Stored: 1,000
-     */
-    private val storedAmountPattern by RepoPattern.pattern(
-        "inventory.sack.stored-amount",
-        "Stored: .*",
-    )
 
     private fun getSackTextInput(name: String) = textInputs.getOrPut(name) { SearchTextInput() }
 
