@@ -24,9 +24,6 @@ object EnforcedConfigValues {
     private var enforcedConfigValuesData: List<EnforcedValueData> = emptyList()
     private var hasSentPSAsOnce = false
 
-    // Paths that could not be enforced, skipped until the next repo reload
-    private val failedPaths = mutableSetOf<String>()
-
     val userValues: MutableMap<String, JsonElement>
         get() = SkyHanniMod.enforcedUserValuesStorage.userValues
 
@@ -59,7 +56,6 @@ object EnforcedConfigValues {
             }
 
         val enforcedValues = enforcedConfigValuesData.flatMap { it.enforcedValues }
-        failedPaths.clear()
 
         restoreExpiredEnforcedValues(enforcedValues.map { it.path }.toSet())
         enforceOntoConfig(enforcedValues)
@@ -97,19 +93,14 @@ object EnforcedConfigValues {
     private fun enforceOntoConfig(enforcedValues: List<EnforcedValue>) {
         var dirtyUserValues = false
         for ((path, value, persist) in enforcedValues) {
-            if (path in failedPaths) continue
             val shimmy = Shimmy(config, path.split(".")) ?: run {
                 SkyHanniMod.logger.warn("Could not create shimmy for path $path")
-                failedPaths.add(path)
                 continue
             }
 
             val currentValue = shimmy.getJson().deepCopy()
 
-            if (currentValue != value && !trySet(shimmy, path, value)) {
-                failedPaths.add(path)
-                continue
-            }
+            if (currentValue != value && !trySet(shimmy, path, value)) continue
 
             if (persist) {
                 // The enforced value is now permanent, so an older backup must not come back
@@ -132,7 +123,10 @@ object EnforcedConfigValues {
         for (path in pathsToRestore) {
             val previousValue = userValues[path] ?: continue
 
-            val shimmy = Shimmy(config, path.split(".")) ?: continue
+            val shimmy = Shimmy(config, path.split(".")) ?: run {
+                SkyHanniMod.logger.warn("Could not create shimmy to restore path $path")
+                continue
+            }
             // A failed restore keeps the backup, so it is tried again on the next reload
             if (!trySet(shimmy, path, previousValue)) continue
             userValues.remove(path)
@@ -151,19 +145,25 @@ object EnforcedConfigValues {
             check(oldValue.containsNull() || !shimmy.getJson().containsNull()) { "Value was read back as null" }
             return true
         } catch (e: Exception) {
+            var reverted = true
             try {
                 shimmy.setJson(oldValue)
             } catch (revertError: Exception) {
+                reverted = false
                 e.addSuppressed(revertError)
                 if (userValues.putIfAbsent(path, oldValue) == null) saveUserValues("backup after failed write")
             }
-            ErrorManager.logErrorWithData(
-                e,
-                "Could not change the config option $path",
-                "path" to path,
-                "newValue" to value,
-                "oldValue" to oldValue,
-            )
+            if (!reverted) {
+                ErrorManager.logErrorWithData(
+                    e,
+                    "Could not restore your setting for $path",
+                    "path" to path,
+                    "newValue" to value,
+                    "oldValue" to oldValue,
+                )
+            } else {
+                SkyHanniMod.logger.warn("Could not set config option $path to $value: ${e.message}")
+            }
             return false
         }
     }
