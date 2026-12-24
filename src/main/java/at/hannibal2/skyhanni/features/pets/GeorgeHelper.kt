@@ -13,9 +13,9 @@ import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
 import at.hannibal2.skyhanni.utils.LorenzRarity
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.PetUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -74,7 +74,7 @@ object GeorgeHelper {
             addString("§dTaming 60 Helper")
             lore.forEach { line ->
                 neededPetPattern.matchMatcher(line) {
-                    val petInfo = findCheapestPet(group("tier"), group("pet"), group("tierColorCodes"))
+                    val petInfo = findCheapestPet(group("tier"), group("pet"))
                     if (petInfo.petPrice > 0) totalCost += petInfo.petPrice
                     add(petInfo.renderableInfo)
                 }
@@ -83,24 +83,22 @@ object GeorgeHelper {
         }
     }
 
-    private fun findCheapestPet(tierName: String, petName: String, tierColorCodes: String): PetInfo {
-        val colorlessPetName = petName.removeColor().uppercase().replace(" ", "_")
-        val tierNumber = LorenzRarity.getByName(tierName.uppercase().replace(" ", "_"))?.neuPetIndex ?: 0
+    private fun findCheapestPet(tierName: String, petName: String): PetInfo {
+        val colorlessPetName = petName.removeColor()
+        val rarity = LorenzRarity.getByName(tierName.uppercase().replace(" ", "_")) ?: LorenzRarity.COMMON
 
-        val (cheapestTier, cheapestPrice) = findCheapestTier(colorlessPetName, tierNumber)
+        val (cheapestRarity, cheapestPrice) = findCheapestTier(colorlessPetName, rarity)
 
-        val stackRenderableInternalName = petInternalName(colorlessPetName, tierNumber).toInternalName()
-        val stack = Renderable.item(stackRenderableInternalName)
+        val stack = Renderable.item(PetUtils.petWithRarityToInternalName(colorlessPetName, rarity))
 
-        val rarityColorCode = LorenzRarity.fromNeuPetIndex(cheapestTier)?.chatColorCode ?: tierColorCodes
-        val formattedPet = "${rarityColorCode}${LorenzRarity.fromNeuPetIndex(cheapestTier)?.formattedName} $petName"
+        val formattedPet = "${cheapestRarity.chatColorCode}${cheapestRarity.formattedName} $petName"
 
         val clickableRenderable = if (cheapestPrice > 0) {
             val tips = mutableListOf(
                 "§eClick to find a $formattedPet §eon the AH!",
                 "§7(Make sure to adjust the rarity filter.)",
             )
-            if (cheapestTier < tierNumber) tips.add(
+            if (cheapestRarity < rarity) tips.add(
                 "§7(Does not include costs to upgrade via Kat.)",
             )
             Renderable.clickable(
@@ -122,17 +120,15 @@ object GeorgeHelper {
         return PetInfo(cheapestPrice, Renderable.horizontal(stack, clickableRenderable))
     }
 
-    private fun findCheapestTier(pet: String, originalTier: Int) = buildList {
-        this.add(originalTier to petInternalName(pet, originalTier).getPetPrice())
+    private fun findCheapestTier(petName: String, originalRarity: LorenzRarity): Pair<LorenzRarity, Double> = buildList {
+        add(originalRarity)
         if (config.otherTiers) {
-            this.add(originalTier - 1 to petInternalName(pet, originalTier - 1).getPetPrice(otherRarity = true))
-            if (originalTier != 5) this.add(
-                originalTier + 1 to petInternalName(pet, originalTier + 1).getPetPrice(
-                    otherRarity = true,
-                ),
-            )
+            originalRarity.oneBelow(logError = false)?.let { add(it) }
+            if (originalRarity != LorenzRarity.MYTHIC) originalRarity.oneAbove(logError = false)?.let { add(it) }
         }
-    }.minBy { it.second }
+    }.mapNotNull { rarity ->
+        PetUtils.petWithRarityToInternalName(petName, rarity).getPriceOrNull()?.let { rarity to it }
+    }.minByOrNull { it.second } ?: (originalRarity to -1.0)
 
     private data class PetInfo(
         var petPrice: Double,
@@ -150,9 +146,4 @@ object GeorgeHelper {
     fun onInventoryClose() {
         display = emptyList()
     }
-
-    private fun petInternalName(pet: String, tier: Int) = "$pet;$tier"
-    private fun String.getPetPrice(otherRarity: Boolean = false): Double =
-        this.toInternalName().getPriceOrNull() ?: if (otherRarity) Double.MAX_VALUE else -1.0
-
 }

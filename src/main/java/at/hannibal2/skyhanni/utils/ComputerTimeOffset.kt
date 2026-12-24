@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.INFINITE
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -153,7 +152,9 @@ object ComputerTimeOffset {
     }
 
     @HandleEvent
-    private fun onProfileJoin() = DelayedRun.runDelayed(5.seconds, ::tryCheckOffset)
+    private fun onProfileJoin() {
+        DelayedRun.runDelayed(5.seconds, ::tryCheckOffset)
+    }
 
     @HandleEvent
     private fun onDebugDataCollect(event: DebugDataCollectEvent) {
