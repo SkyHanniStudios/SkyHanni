@@ -39,7 +39,9 @@ object AbiphoneFeatures {
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
     private fun onSystemMessage(event: SystemMessageEvent.Allow) {
-        if (callRingPattern.matches(event.cleanMessage) && acceptUUID == null) readPickupUuid(event)
+        if (callRingPattern.matches(event.cleanMessage) && acceptUUID == null) {
+            event.readPickupUuid(event)
+        }
     }
 
     @HandleEvent
