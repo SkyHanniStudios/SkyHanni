@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.minion.MinionFeatures.MINION_FUEL_SLOT
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.NeuInternalName
@@ -43,7 +42,6 @@ object InfernoMinionProfitTracker {
 
     private val eyedropsItem = "CAPSAICIN_EYEDROPS_NO_CHARGES".toInternalName()
 
-    private val infernoMinionInventory = InventoryDetector { InfernoMinionFeatures.infernoMinionTitlePattern }
     private var fuelDropMap = emptyMap<NeuInternalName, Set<NeuInternalName>>()
     private var minionDropMap = emptyMap<String, Set<NeuInternalName>>()
 
@@ -79,10 +77,10 @@ object InfernoMinionProfitTracker {
 
     init {
         RenderDisplayHelper(
-            inventory = infernoMinionInventory,
+            inventory = InfernoMinionFeatures.inventory,
             outsideInventory = true,
             onlyOnIsland = IslandType.PRIVATE_ISLAND,
-            condition = { config.enabled && (infernoMinionInventory.isInside() || isRecentCollection()) },
+            condition = { config.enabled && (InfernoMinionFeatures.inventory.isInside() || isRecentCollection()) },
             onRender = { tracker.renderDisplay(config.position) },
         )
     }
@@ -123,21 +121,22 @@ object InfernoMinionProfitTracker {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
-        val data = event.getConstant<MinionDropsJson>("MinionDrops")
-        fuelDropMap = data.fuelDrops
-        minionDropMap = data.minions
+    private fun onRepoReload(event: RepositoryReloadEvent) {
+        with(event.getConstant<MinionDropsJson>("MinionDrops")) {
+            fuelDropMap = fuelDrops
+            minionDropMap = minions
+        }
     }
 
     @HandleEvent
-    fun onMinionOpen(event: MinionOpenEvent) {
+    private fun onMinionOpen(event: MinionOpenEvent) {
         isInfernoMinion = InfernoMinionFeatures.infernoMinionTitlePattern.matches(event.inventoryName)
         if (!isInfernoMinion) return
         lastFuelItem = getFuelFromInventory(event.inventoryItems)
     }
 
     @HandleEvent
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!config.enabled) return
         if (!isInfernoMinion) return
         val newFuel = getFuelFromInventory(event.inventoryItems)
@@ -148,7 +147,7 @@ object InfernoMinionProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onItemAdd(event: ItemAddEvent) {
+    private fun onItemAdd(event: ItemAddEvent) {
         if (!config.enabled) return
         if (lastCollectionTime.passedSince() > 1.minutes) return
         val isKnownDrop = minionDropMap.values.any { event.internalName in it } ||
@@ -167,7 +166,7 @@ object InfernoMinionProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!config.enabled) return
         if (MinionFeatures.eyedropsRanOutPattern.matches(event.cleanMessage)) {
             tracker.modify { it.totalFuelCost += eyedropsItem.getPrice() }
@@ -183,7 +182,7 @@ object InfernoMinionProfitTracker {
     private fun isRecentCollection() = config.showAfterCollection && lastCollectionTime.passedSince() < 10.seconds
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shresetinfernominiontracker") {
             description = "Resets the Inferno Minion Profit Tracker"
             category = CommandCategory.USERS_RESET

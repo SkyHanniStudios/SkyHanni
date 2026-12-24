@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.SkyHanniInventoryContainer
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -19,9 +18,11 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.subMapOfStringsStartingWith
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -40,29 +41,32 @@ object StorageApi {
     private var saveJob: Job? = null
     private val saveMutex = Mutex()
 
+    private val patternGroup = RepoPattern.group("storage")
+
     /**
      * REGEX-TEST: Ender Chest
      * REGEX-TEST: Ender Chest (1/9)
      */
-    private val enderChestPattern by RepoPattern.pattern(
-        "storage.enderchest",
+    private val enderChestPattern by patternGroup.pattern(
+        "enderchest",
         "Ender Chest(?: \\((?<page>\\d+)/\\d+\\))?",
     )
 
     /**
-     * REGEX-TEST: Jumbo Backpack§r (Slot #2)
+     * REGEX-TEST: Jumbo Backpack (Slot #2)
+     * REGEX-TEST: Small Backpack ✦ (Slot #9)
      */
-    private val backpackPattern by RepoPattern.pattern(
-        "storage.backpack",
-        ".* Backpack§r \\(Slot #(?<page>\\d+)\\)",
+    private val backpackPattern by patternGroup.pattern(
+        "backpack.colorless",
+        ".* Backpack (?:✦ )?\\(Slot #(?<page>\\d+)\\)",
     )
 
     /**
      * REGEX-TEST: Rift Storage (1/2)
      * REGEX-TEST: Rift Storage
      */
-    private val riftStoragePattern by RepoPattern.pattern(
-        "storage.rift",
+    private val riftStoragePattern by patternGroup.pattern(
+        "rift",
         "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?",
     )
 
@@ -80,27 +84,44 @@ object StorageApi {
     var currentStorage: SkyHanniInventoryContainer? = null
         private set
 
+    /** [displayName] is also the key prefix of the saved storage data. Changing it orphans that data. */
+    enum class StorageType(val displayName: String) {
+        ENDER_CHEST("Ender Chest"),
+        BACKPACK("Backpack"),
+        RIFT_STORAGE("Rift Storage"),
+    }
+
+    data class StorageInventory(val type: StorageType, val page: Int)
+
+    /** Strips color codes before matching. Ender Chest and Rift Storage titles without a page count as page 1. */
+    fun getStorageInventoryOrNull(inventoryName: String): StorageInventory? {
+        val name = inventoryName.removeColor()
+        for (type in StorageType.entries) {
+            val pattern = when (type) {
+                ENDER_CHEST -> enderChestPattern
+                BACKPACK -> backpackPattern
+                RIFT_STORAGE -> riftStoragePattern
+            }
+            pattern.matchMatcher(name) {
+                return StorageInventory(type, groupOrNull("page")?.formatInt() ?: 1)
+            }
+        }
+        return null
+    }
+
+    fun isStorageInventory(inventoryName: String): Boolean = getStorageInventoryOrNull(inventoryName) != null
+
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        enderChestPattern.matchMatcher(event.inventoryName) {
-            val page = groupOrNull("page")?.toInt() ?: 1
-            handleRead("Ender Chest $page", event.inventoryItemsWithNull.values)
-            return
-        }
-        backpackPattern.matchMatcher(event.inventoryName) {
-            val page = groupOrNull("page")?.toInt() ?: 1
-            handleRead("Backpack $page", event.inventoryItemsWithNull.values)
-            return
-        }
-        riftStoragePattern.matchMatcher(event.inventoryName) {
-            val page = groupOrNull("page")?.toInt() ?: 1
-            handleRead("Rift Storage $page", event.inventoryItemsWithNull.values)
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+        val inventory = event.inventoryItemsWithNull.values
+        getStorageInventoryOrNull(event.inventoryName)?.let { (type, page) ->
+            handleRead("${type.displayName} $page", inventory)
             return
         }
         @Suppress("IsInIslandEarlyReturn")
         if (!IslandType.PRIVATE_ISLAND.isInIsland() || !isPrivateIslandStorageEnabled()) return
         if (InventoryUtils.isInNormalChest(event.inventoryName)) {
-            handlePrivateIslandRead(event.inventoryItemsWithNull.values)
+            handlePrivateIslandRead(inventory)
         }
     }
 
@@ -108,23 +129,17 @@ object StorageApi {
     private var shouldSave = false
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onGuiContainerSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick() {
         if (currentStorage == null) return
         shouldReCheck = true
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!shouldReCheck) return
         currentStorage?.items = InventoryUtils.getItemsInOpenChestWithNull().map { it.item }.drop(9)
         shouldReCheck = false
         shouldSave = true
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (!shouldSave || saveJob?.isActive == true) return
-        setupSaveJob()
     }
 
     private fun setupSaveJob() {
@@ -135,10 +150,16 @@ object StorageApi {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onMinutePassed(event: SecondPassedEvent) {
-        if (!event.repeatSeconds(60) || !isPrivateIslandStorageEnabled()) return
-        mutableIslandChest.removeIf { (_, chest) ->
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onSecondPassed(event: SecondPassedEvent) {
+        if (event.repeatSeconds(60) && isPrivateIslandStorageEnabled() && IslandType.PRIVATE_ISLAND.isInIsland()) {
+            removeMissingIslandChests()
+        }
+        if (shouldSave && saveJob?.isActive != true) setupSaveJob()
+    }
+
+    private fun removeMissingIslandChests() {
+        mutableIslandChest.removeIf { [_, chest] ->
             if (chest.primaryCords == null) {
                 ErrorManager.logErrorStateWithData(
                     "Something went wrong during Private Island cleanup",
@@ -206,7 +227,7 @@ object StorageApi {
         }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onBlockClick(event: BlockClickEvent) {
+    private fun onBlockClick(event: BlockClickEvent) {
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (!isPrivateIslandStorageEnabled()) return
         val chest = event.blockState.block as? ChestBlock ?: return
@@ -225,7 +246,7 @@ object StorageApi {
     }
 
     @HandleEvent
-    fun onDebugDataCollect(event: DebugDataCollectEvent) {
+    private fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Storage Data")
         if (storage.isEmpty()) {
             event.addIrrelevant("Empty")
