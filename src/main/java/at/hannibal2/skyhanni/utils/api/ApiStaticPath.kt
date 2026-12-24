@@ -11,18 +11,20 @@ open class ApiStaticPath(
     open val apiName: String,
     open val silentError: Boolean = true,
 ) {
-    fun toGet() = ApiStaticGetPath(url, apiName, silentError)
+    fun toGet(tryForceGzip: Boolean = false) = ApiStaticGetPath(url, apiName, silentError, tryForceGzip)
     fun toPost(failOnNoContentLength: Boolean = false) = ApiStaticPostPath(url, apiName, silentError, failOnNoContentLength)
 }
 
 /**
  * See [ApiStaticPath] for general field definitions.
  * Represents a static API path with a URL and API name, with the intention to GET data from it.
+ * @param tryForceGzip If true, the response body will be gzip decoded even if the server does not announce it.
  */
 data class ApiStaticGetPath(
     override val url: String,
     override val apiName: String,
     override val silentError: Boolean = true,
+    val tryForceGzip: Boolean = false,
 ) : ApiStaticPath(url, apiName, silentError)
 
 /**
