@@ -111,7 +111,7 @@ open class IconConfig(
 
             @Expose
             @ConfigOption(name = "Rotation Speed (Z)", desc = "How many degrees per second the pet icon should rotate on the Z axis.")
-            @ConfigEditorSlider(minValue = -725f, maxValue = 725f, minStep = 1f)
+            @ConfigEditorSlider(minValue = -725f, maxValue = 725f, minStep = 25f)
             val speedZ: Property<Float> = Property.of(0f)
 
             @ConfigOption(name = "Reset Rotation Speeds", desc = "Reset the rotation speeds to the default value of 0.")
