@@ -5,8 +5,11 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import java.io.File
 import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.path.deleteRecursively
 import kotlin.time.Duration
@@ -167,4 +170,33 @@ object OSUtils {
         runCatching {
             toPath().deleteRecursively()
         }.isSuccess
+
+    /**
+     * Moves a file from [source] to [target] atomically, replacing the target if it exists.
+     */
+    @Throws(IOException::class)
+    fun atomicMoveFile(source: Path, target: Path) {
+        try {
+            Files.move(
+                source,
+                target,
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(
+                source,
+                target,
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+    }
+
+    /**
+     * Moves a file from [source] to [target] atomically, replacing the target if it exists.
+     */
+    @Throws(IOException::class)
+    fun atomicMoveFile(source: File, target: File) {
+        atomicMoveFile(source.toPath(), target.toPath())
+    }
 }
