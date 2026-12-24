@@ -116,11 +116,11 @@ class RepoFileSystem(private val logger: RepoLogger) {
 
     private fun TarArchiveInputStream.writeToStorage(): Int {
         val fileEntries = generateSequence { nextEntry }.filterNot { it.isDirectory }
-        val (empty, filled) = fileEntries.mapNotNull { entry ->
+        val [empty, filled] = fileEntries.mapNotNull { entry ->
             entry.name.substringAfter('/').takeIfNotEmpty()?.let { it to readBytes() }
-        }.partition { (_, data) -> data.isEmpty() }
+        }.partition { [_, data] -> data.isEmpty() }
 
-        empty.forEach { (relativePath, _) -> logger.error("Empty tar.gz entry: $relativePath") }
+        empty.forEach { [relativePath, _] -> logger.error("Empty tar.gz entry: $relativePath") }
         storage.putAll(filled)
         return empty.size
     }
