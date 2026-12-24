@@ -971,6 +971,20 @@ class ProfileSpecificStorage(
         val reputation: MutableMap<FactionType, Int> = enumMapOf()
     }
 
+    // - lotus atoll
+    @Expose
+    val lotusAtoll: LotusAtollStorage = LotusAtollStorage()
+
+    class LotusAtollStorage {
+        // keyed by the frog's bronze NEU item, e.g. COMMON_FROG_BRONZE
+        @Expose
+        val trophyFrogs: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+
+        // "How to Catch" description, populated from Researcher Ribery's menu
+        @Expose
+        val trophyFrogDescriptions: MutableMap<NeuInternalName, String> = mutableMapOf()
+    }
+
     // - rift
     @Expose
     val rift: RiftStorage = RiftStorage()
