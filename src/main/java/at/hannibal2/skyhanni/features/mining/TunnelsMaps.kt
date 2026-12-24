@@ -170,7 +170,7 @@ object TunnelsMaps {
         if (!isEnabled()) return
         clickTranslate = emptyMap()
         if (!commissionInvPattern.matches(event.inventoryName)) return
-        clickTranslate = event.inventoryItems.mapNotNull { (slotId, item) ->
+        clickTranslate = event.inventoryItems.mapNotNull { [slotId, item] ->
             val lore = item.getCleanLore()
             if (!glacitePattern.anyMatches(lore)) return@mapNotNull null
             if (completedPattern.anyMatches(lore)) return@mapNotNull null
@@ -232,7 +232,7 @@ object TunnelsMaps {
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
         graph = event.getConstant<Graph>("island_graphs/GLACITE_TUNNELS")
-        possibleLocations = graph.groupBy { it.name }.filterNotNullKeys().mapValues { (_, value) ->
+        possibleLocations = graph.groupBy { it.name }.filterNotNullKeys().mapValues { [_, value] ->
             value
         }
         val fairy = mutableMapOf<String, GraphNode>()
@@ -399,7 +399,7 @@ object TunnelsMaps {
         val closest = closestNode ?: return
         val goal = goal ?: return
         if (closest == prevClosest && goal == prevGoal) return
-        val (path, distance) = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 

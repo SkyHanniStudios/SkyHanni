@@ -135,11 +135,11 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
 
     fun addDragonLootFromList(type: DragonType, items: List<Pair<NeuInternalName, Int>>) {
         if (lastPlaced == 0 && !config.countLeechedDragons) return
-        items.forEach { (item, amount) -> addDragonLoot(type, item, amount) }
+        items.forEach { [item, amount] -> addDragonLoot(type, item, amount) }
 
         val lootMap = mutableMapOf<String, Double>()
         var totalProfit = 0.0
-        items.forEach { (internalName, amount) ->
+        items.forEach { [internalName, amount] ->
             getPricePer(internalName).takeIf { price: Double -> price != -1.0 }?.let { pricePer: Double ->
                 val profit: Double = amount * pricePer
                 val text = "§eFound ${internalName.getPriceName(amount)}"

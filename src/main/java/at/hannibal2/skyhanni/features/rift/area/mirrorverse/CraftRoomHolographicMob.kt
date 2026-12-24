@@ -60,7 +60,7 @@ object CraftRoomHolographicMob {
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!enabled) return
-        for ((mob, hologram) in holograms) {
+        for ([mob, hologram] in holograms) {
             val location = mob.baseEntity.getPosition(event.partialTicks).toLorenzVec()
             if (!craftRoomArea.isInside(location)) continue
             val mirrored = location.mirror()

@@ -108,13 +108,13 @@ object TimiteHelper {
             condition = { it.isStainedGlassPane() },
         )
 
-        for ((loc, state) in map) {
+        for ([loc, state] in map) {
             val color = state.getBlockColor()
             if (color != LorenzColor.BLUE && color != LorenzColor.AQUA) continue
             if (locations[loc] == null) locations[loc] = SimpleTimeMark.now()
         }
 
-        locations.entries.removeIf { (location, _) ->
+        locations.entries.removeIf { [location] ->
             val state = location.getBlockStateAt()
             state.block == Blocks.AIR || state.isStainedGlassPane(ColoredBlockCompat.LIGHT_BLUE)
         }
