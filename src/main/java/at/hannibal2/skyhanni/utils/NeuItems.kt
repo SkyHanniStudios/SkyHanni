@@ -139,7 +139,7 @@ object NeuItems {
         val nonPetsWithPetSuffix = mutableListOf<NeuInternalName>()
         val leftoverLevelNames = mutableListOf<String>()
 
-        allNeuRepoItems().forEach { (internalName, itemInfo) ->
+        allNeuRepoItems().forEach { [internalName, itemInfo] ->
             allInternalNames[internalName.asString()] = internalName
 
             // Items sharing their display name with another item, where the other one is the one we want.
@@ -190,7 +190,7 @@ object NeuItems {
     private fun reportDuplicateDisplayNames(duplicates: Map<String, List<NeuInternalName>>) {
         if (duplicates.isEmpty()) return
         ChatUtils.debug("Found ${duplicates.size} duplicate item display names, see console for details.")
-        for ((displayName, internalNames) in duplicates.toSortedMap()) {
+        for ([displayName, internalNames] in duplicates.toSortedMap()) {
             val all = internalNames.joinToString(", ") { it.asString() }
             println("duplicate item display name '$displayName': $all")
         }

@@ -75,7 +75,7 @@ class DVDLogoRenderable private constructor(
     )
 
     override fun renderWithDelta(mouseOffsetX: Int, mouseOffsetY: Int, deltaTime: Duration) {
-        val (offsetX, offsetY, _) = RenderUtils.absoluteTranslation
+        val [offsetX, offsetY] = RenderUtils.absoluteTranslation
 
         val absoluteX = position.x + offsetX
         val absoluteY = position.y + offsetY
@@ -96,7 +96,7 @@ class DVDLogoRenderable private constructor(
         trajectory = generateNextTrajectory(posXAtEdge, posXAtLeftEdge, posYAtEdge, posYAtTopEdge)
         position = generateNextPosition(deltaTime.inPartialSeconds)
 
-        val (x, y) = position.x.roundToInt() to position.y.roundToInt()
+        val [x, y] = position.x.roundToInt() to position.y.roundToInt()
         DrawContextUtils.pushPop {
             DrawContextUtils.translate(x.toFloat(), y.toFloat())
             renderable.render(mouseOffsetX + x, mouseOffsetY + y)

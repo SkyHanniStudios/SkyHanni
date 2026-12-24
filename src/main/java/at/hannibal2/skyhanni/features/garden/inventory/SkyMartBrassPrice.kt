@@ -39,7 +39,7 @@ object SkyMartBrassPrice {
         DelayedRun.runOrNextTick {
             inInventory = true
             val table = mutableListOf<DisplayTableEntry>()
-            for ((slot, item) in event.inventoryItems) {
+            for ([slot, item] in event.inventoryItems) {
                 val costs = item.readLoreCosts()
                 val brass = costs.firstOrNull { it.internalName == SKYBLOCK_COPPER }?.amount
                     ?: continue

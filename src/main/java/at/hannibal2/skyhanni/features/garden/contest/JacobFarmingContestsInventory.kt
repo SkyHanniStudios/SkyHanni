@@ -70,7 +70,7 @@ object JacobFarmingContestsInventory {
 
         realTime.clear()
 
-        for ((slot, item) in event.inventoryItems) {
+        for ([slot, item] in event.inventoryItems) {
             if (!item.getCleanLore().any { it.startsWith("Your score: ") }) continue
 
             val time = FarmingContestApi.getSBTimeFor(item.cleanName) ?: continue
@@ -101,7 +101,7 @@ object JacobFarmingContestsInventory {
         when {
             FarmingContestApi.yourContestsPattern.matches(chestName) -> {
                 if (!FarmingContestApi.inInventory) return
-                val (year, month, day) = FarmingContestApi.getSBDateFromItemName(itemName) ?: return
+                val [year, month, day] = FarmingContestApi.getSBDateFromItemName(itemName) ?: return
                 openContest(year, month, day)
                 event.cancel()
             }
@@ -181,7 +181,7 @@ object JacobFarmingContestsInventory {
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
 
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             if (isClaimableContest(stack)) {
                 slot.highlight(LorenzColor.GREEN)
             }

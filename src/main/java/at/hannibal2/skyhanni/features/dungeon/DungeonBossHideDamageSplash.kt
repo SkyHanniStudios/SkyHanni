@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.dungeon
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.SkyHanniRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.features.combat.damageindicator.DamageIndicatorManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -12,7 +12,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
 object DungeonBossHideDamageSplash {
 
     @HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.CATACOMBS)
-    fun onRenderLiving(event: SkyHanniRenderEntityEvent.Specials.Pre<ArmorStand>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!SkyHanniMod.feature.dungeon.damageSplashBoss) return
         if (!DungeonApi.inBossRoom) return
 
