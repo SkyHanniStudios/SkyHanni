@@ -47,7 +47,7 @@ object ViewRecipeCommand {
         val args = input.split(" ")
         val endsWithPageNumber = args.last().isInt()
 
-        val (item, page) = if (endsWithPageNumber) {
+        val [item, page] = if (endsWithPageNumber) {
             val testItem = args.joinToString(" ").toInternalName().getItemStackOrNull()
             if (testItem == null) {
                 args.dropLast(1).joinToString("_") to args.last().toInt()
@@ -64,9 +64,9 @@ object ViewRecipeCommand {
 
     @HandleEvent
     private fun onNeuRepoReload() {
-        list = NeuItems.allNeuRepoItems().asSequence().filter { (_, json) ->
+        list = NeuItems.allNeuRepoItems().asSequence().filter { [_, json] ->
             json.recipe != null || json.recipes.any { it.type == NeuRecipeType.CRAFTING }
-        }.map { (key, json) -> key.asString().toSkyblockCommandId(json) }.toList()
+        }.map { [key, json] -> key.asString().toSkyblockCommandId(json) }.toList()
     }
 
     private fun String.toSkyblockCommandId(itemData: NeuItemJson): String = when {

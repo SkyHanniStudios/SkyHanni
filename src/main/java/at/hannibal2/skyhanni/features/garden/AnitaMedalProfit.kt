@@ -78,7 +78,7 @@ object AnitaMedalProfit {
             inInventory = true
 
             val table = mutableListOf<DisplayTableEntry>()
-            for ((slot, item) in event.inventoryItems) {
+            for ([slot, item] in event.inventoryItems) {
                 try {
                     readItem(slot, item, table)
                 } catch (e: Throwable) {
@@ -112,7 +112,7 @@ object AnitaMedalProfit {
         // Ignore items without medal cost, e.g. InfiniDirt Wand
         val bronzeCost = getBronzeCost(requiredItems) ?: return
 
-        val (name, amount) = ItemUtils.readItemAmount(nameString) ?: return
+        val [name, amount] = ItemUtils.readItemAmount(nameString) ?: return
 
         var internalName = NeuInternalName.fromItemNameOrNull(name)
         if (internalName == null) {
@@ -158,7 +158,7 @@ object AnitaMedalProfit {
     }
 
     private fun MutableList<Any>.addAdditionalMaterials(additionalMaterials: Map<NeuInternalName, Long>) {
-        for ((internalName, amount) in additionalMaterials) {
+        for ([internalName, amount] in additionalMaterials) {
             add(internalName.getPriceName(amount))
         }
     }
@@ -177,7 +177,7 @@ object AnitaMedalProfit {
 
     private fun getAdditionalCost(requiredItems: Map<NeuInternalName, Long>): Double {
         var otherItemsPrice = 0.0
-        for ((name, amount) in requiredItems) {
+        for ([name, amount] in requiredItems) {
             otherItemsPrice += name.getPrice() * amount
         }
         return otherItemsPrice

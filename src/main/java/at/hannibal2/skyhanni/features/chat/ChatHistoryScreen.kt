@@ -59,7 +59,7 @@ class ChatHistoryScreen(
             row,
             onLeftClick = {
                 copyCoroutine.launch {
-                    val (target, copyType) = if (KeyboardManager.isShiftKeyDown()) {
+                    val [target, copyType] = if (KeyboardManager.isShiftKeyDown()) {
                         msg.message.convertToJsonString() to "structured chat"
                     } else {
                         msg.message.formattedTextCompat().stripHypixelMessage() to "chat"

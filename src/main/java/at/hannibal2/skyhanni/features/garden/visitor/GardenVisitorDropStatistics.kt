@@ -151,7 +151,7 @@ object GardenVisitorDropStatistics {
         val message = event.cleanMessage.trim()
         val storage = GardenApi.storage?.visitorDrops ?: return
 
-        patternStorageAccessorMap.forEach { (pattern, accessor) ->
+        patternStorageAccessorMap.forEach { [pattern, accessor] ->
             pattern.matchMatcher(message) {
                 val amount = group("amount").formatInt()
                 accessor.invoke(storage, amount)
@@ -319,7 +319,7 @@ object GardenVisitorDropStatistics {
             }
 
             val map = mutableMapOf<LorenzRarity, Long>()
-            for ((index, rarity) in visitorRarityEntries.withIndex()) {
+            for ([index, rarity] in visitorRarityEntries.withIndex()) {
                 map[rarity] = list[index]
             }
 

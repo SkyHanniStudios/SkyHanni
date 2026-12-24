@@ -63,7 +63,7 @@ object MiningEventDisplay {
             }
             .associate { it.key to it.value }
 
-        for ((islandType, eventDetails) in sortedIslandEventData) {
+        for ([islandType, eventDetails] in sortedIslandEventData) {
             val shouldShow = when (config.showType) {
                 MiningEventConfig.ShowType.DWARVEN -> islandType == IslandType.DWARVEN_MINES
                 MiningEventConfig.ShowType.CRYSTAL -> islandType == IslandType.CRYSTAL_HOLLOWS
@@ -116,7 +116,7 @@ object MiningEventDisplay {
     }
 
     fun updateData(eventData: MiningEventData) {
-        for ((islandType, events) in eventData.runningEvents) {
+        for ([islandType, events] in eventData.runningEvents) {
             // we now ignore mineshaft events.
             if (islandType == IslandType.MINESHAFT) continue
             val sorted = events.filter { islandType == IslandType.DWARVEN_MINES || !it.event.dwarvenSpecific }

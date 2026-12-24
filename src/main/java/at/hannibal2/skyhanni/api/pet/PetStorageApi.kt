@@ -472,7 +472,7 @@ object PetStorageApi {
     private fun List<String>.autopetTriggerOrNull(): String? =
         map { it.removeColor().removeResets().trim() }
             .zipWithNext()
-            .firstOrNull { (line, trigger) -> line == "When:" && trigger.isNotBlank() }
+            .firstOrNull { [line, trigger] -> line == "When:" && trigger.isNotBlank() }
             ?.second
 
     private fun resolveAutopetPetDataOrNull(
@@ -552,9 +552,9 @@ object PetStorageApi {
         val currentPetUuid = ProfileStorageData.profileSpecific?.currentPetUuid
         val exactPetUuids = mutableSetOf<UUID>()
 
-        inventoryItems.filter { (slotNumber, stack) ->
+        inventoryItems.filter { [slotNumber, stack] ->
             slotNumber.isPetStackLocation() && stack.getInternalNameOrNull() != null
-        }.mapNotNull { (_, item) ->
+        }.mapNotNull { [_, item] ->
             item.toExactPetDataOrNull()
         }.forEach { petData ->
             val previousExp = petStorage.pets.firstOrNull { storedPet -> storedPet.uuid == petData.uuid }?.exp
@@ -610,7 +610,7 @@ object PetStorageApi {
         currentPetItemLore: List<Component>,
         exactMenuPetUuids: Set<UUID>,
     ): Boolean {
-        val (petName, rarity) = petNameAndRarityOrNull() ?: return false
+        val [petName, rarity] = petNameAndRarityOrNull() ?: return false
         val petInternalName = PetUtils.petWithRarityToInternalName(petName, rarity)
         val petSkin = getPetSkinOrNull(petInternalName)
         val petSkinTag = getPetSkinTagOrNull()

@@ -301,7 +301,7 @@ object ExperimentsAddonsHelper {
     private fun InventoryUpdatedEvent.readUltrasequencer() {
         val orderedUltrasequencerSlots = inventoryItems.filter {
             it.value.hoverName.formattedTextCompatLeadingWhiteLessResets().trim().isNotEmpty()
-        }.mapNotNull { (slot, stack) ->
+        }.mapNotNull { [slot, stack] ->
             val sequenceNumber = stack.cleanName.toIntOrNull() ?: return@mapNotNull null
             currentUltraSequencerRound = maxOf(currentUltraSequencerRound, sequenceNumber)
             if (sequenceNumber !in ultrasequencerDyeMap) ultrasequencerDyeMap[sequenceNumber] = stack

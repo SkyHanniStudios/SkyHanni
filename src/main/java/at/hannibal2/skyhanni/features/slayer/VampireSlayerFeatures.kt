@@ -264,7 +264,7 @@ object VampireSlayerFeatures {
         if (!isEnabled()) return
         for (trackedBoss in trackedBosses) {
             val effects = trackedBoss.effects
-            for ((stand, type) in effects.toMap()) {
+            for ([stand, type] in effects.toMap()) {
                 val standDistance = stand.distanceTo(event.location)
                 if (standDistance > 3.0) continue
                 val boss = closestTrackedBoss(event.location, MAX_SLAYER_DISTANCE)
@@ -333,7 +333,7 @@ object VampireSlayerFeatures {
         val closestSprings = groupSpringStands(effects)
             .map { group -> group.minBy { abs(it.blockPosition().y + 0.5 - eyeY) } }
             .toSet()
-        for ((stand, type) in effects) {
+        for ([stand, type] in effects) {
             if (type == KILLER_SPRING && stand !in closestSprings) continue
             renderEffect(boss, stand, type)
         }
