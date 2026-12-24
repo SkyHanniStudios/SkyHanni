@@ -55,10 +55,14 @@ object CustomTodosGui {
     }
 
     private inline fun updateTodos(update: (CustomTodo) -> Boolean) {
-        val changed = todos.fold(false) { changed, todo ->
-            update(todo) || changed
+        var changed = false
+        try {
+            for (todo in todos) {
+                if (update(todo)) changed = true
+            }
+        } finally {
+            if (changed) CustomTodos.save()
         }
-        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
