@@ -150,7 +150,7 @@ object GardenCropMilestoneDisplay {
         ) = getMilestoneInfo(crop) ?: run {
             return formatDisplay(lineMap)
         }
-        val (have, need) = getHaveNeed(crop, counter, useCustomGoal, useMaxTier) ?: run {
+        val [have, need] = getHaveNeed(crop, counter, useCustomGoal, useMaxTier) ?: run {
             return formatDisplay(lineMap)
         }
 
@@ -350,7 +350,7 @@ object GardenCropMilestoneDisplay {
             mushroomCowPerkDisplay = listOf(Renderable.text("§cOpen §e/cropmilestones §cto update!"))
             return
         }
-        val (have, need) = getHaveNeed(mushroom, counter, useCustomGoal, useMaxTier) ?: run {
+        val [have, need] = getHaveNeed(mushroom, counter, useCustomGoal, useMaxTier) ?: run {
             mushroomCowPerkDisplay = listOf(Renderable.text("§cOpen §e/cropmilestones §cto update!"))
             return
         }

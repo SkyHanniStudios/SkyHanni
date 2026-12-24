@@ -95,7 +95,7 @@ object DraconicSacrificeTracker {
         add(
             Renderable.hoverTips(
                 "§b${data.itemsSacrificed.addSeparators()} §6Items Sacrificed",
-                data.sacrificedItemsMap.map { (item, amount) -> "$item: §b$amount" },
+                data.sacrificedItemsMap.map { [item, amount] -> "$item: §b$amount" },
             ).toSearchable(),
         )
 

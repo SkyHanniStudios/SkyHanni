@@ -384,10 +384,10 @@ object AttributeShardsData {
         unconsumableAttributes = attributesJson.unconsumableAttributes
         attributeInfo = attributesJson.attributes.associateBy { it.bazaarName.asString() }
         maxShards = attributeInfo.size - unconsumableAttributes.size
-        internalNameToShard = attributeInfo.map { (name, info) ->
+        internalNameToShard = attributeInfo.map { [name, info] ->
             info.internalName to name
         }.toMap()
-        attributeAbilityNameToShard = attributeInfo.map { (name, info) ->
+        attributeAbilityNameToShard = attributeInfo.map { [name, info] ->
             info.abilityName to name
         }.toMap()
     }
@@ -447,7 +447,7 @@ object AttributeShardsData {
             setAttributeState(shardInternalName, false)
         }
 
-        for ((pattern, source) in shardGainChatPatterns) {
+        for ([pattern, source] in shardGainChatPatterns) {
             pattern.matchMatcher(message) {
                 val shardName = group("shardName")
                 val amount = groupOrNull("amount")?.toInt() ?: 1
@@ -519,7 +519,7 @@ object AttributeShardsData {
     private fun addAllMissingShards() {
         val currentShards = storage?.keys.orEmpty()
         if (currentShards.size > 30) return
-        for ((shardName, shardInfo) in attributeInfo) {
+        for ([shardName, shardInfo] in attributeInfo) {
             if (shardName in currentShards) continue
             if (shardName in unconsumableAttributes) continue
 
@@ -535,7 +535,7 @@ object AttributeShardsData {
         val shardsInBox = mutableSetOf<String>()
         var searchActive = false
 
-        for ((slot, item) in items) {
+        for ([slot, item] in items) {
             if (!isValidSlotNumber(slot)) {
                 if (huntingBoxSearchQueryPattern.anyMatches(item.getCleanLore())) searchActive = true
                 continue
@@ -573,7 +573,7 @@ object AttributeShardsData {
      */
     private fun syncHuntingBoxAmounts(inventoryName: String, shardsInBox: Set<String>, searchActive: Boolean) {
         if (searchActive) return
-        val (page, totalPages) = huntingBoxPagePattern.matchMatcher(inventoryName) {
+        val [page, totalPages] = huntingBoxPagePattern.matchMatcher(inventoryName) {
             (groupOrNull("page")?.toInt() ?: 1) to (groupOrNull("pages")?.toInt() ?: 1)
         } ?: return
 
@@ -585,7 +585,7 @@ object AttributeShardsData {
         huntingBoxSeenPages.add(page)
         if (huntingBoxSeenPages.size < totalPages) return
 
-        storage?.forEach { (shardName, shardData) ->
+        storage?.forEach { [shardName, shardData] ->
             if (shardName !in huntingBoxSeenShards) shardData.amountInBox = 0
         }
     }
