@@ -31,7 +31,7 @@ object ParticleHider {
     )
     private val wornDyes: MutableMap<Int, String?> = mutableMapOf()
 
-    @HandleEvent(ParticleEvent::class)
+    @HandleEvent
     private fun onParticle(event: ParticleEvent) {
         val shouldCancel = when {
             event.shouldHideFarParticles() -> true
@@ -47,7 +47,7 @@ object ParticleHider {
     /**
      * Updates the dyes that the player is wearing for [ParticleEvent.shouldHideDyeParticles]
      */
-    @HandleEvent(OwnInventoryArmorUpdateEvent::class)
+    @HandleEvent
     private fun onArmorUpdate(event: OwnInventoryArmorUpdateEvent) {
         val dye = event.itemStack.getArmorDye()?.asString() ?: return
         if (dye in OBTRUSIVE_DYES_AND_PARTICLES.keys) {
