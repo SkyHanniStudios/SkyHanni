@@ -280,17 +280,17 @@ object PetUtils {
 
     @HandleEvent
     private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
-        val [_, basePetLeveling, customPetLeveling, petTypes, displayNameMap, petItemResolution] = event.getConstant<NeuPetsJson>("pets")
-        this.basePetLeveling = basePetLeveling
-        this.customPetLeveling = customPetLeveling
-        this.petTypes = petTypes
-        this.petItemResolution = petItemResolution
-        this.displayNameMap = displayNameMap
+        val petData = event.getConstant<NeuPetsJson>("pets")
+        basePetLeveling = petData.basePetLeveling
+        customPetLeveling = petData.customPetLeveling
+        petTypes = petData.petTypes
+        petItemResolution = petData.petItemResolution
+        displayNameMap = petData.displayNameMap
 
-        val [skins, petSkinVariants, petSkinNbtNames] = event.getConstant<NeuAnimatedSkullsJson>("animatedskulls")
-        this.animatedPetSkins = skins
-        this.petSkinVariants = petSkinVariants
-        this.petSkinNbtNames = petSkinNbtNames
+        val skinData = event.getConstant<NeuAnimatedSkullsJson>("animatedskulls")
+        animatedPetSkins = skinData.skins
+        petSkinVariants = skinData.petSkinVariants
+        petSkinNbtNames = skinData.petSkinNbtNames
 
         val rawPetInternalNames = mutableSetOf<NeuInternalName>()
         petSkins.clear()
