@@ -65,38 +65,6 @@ interface SkyHanniAdaptable<T : Any> {
     }
 }
 
-@Suppress("UNCHECKED_CAST")
-private fun adaptableAdapter(clazz: Class<out SkyHanniAdaptable<*>>): TypeAdapter<*> {
-    val factory = clazz.kotlin.companionObjectInstance as? SkyHanniAdaptable.Factory<Any>
-        ?: error("${clazz.simpleName} companion must implement SkyHanniAdaptable.Factory")
-    return object : TypeAdapter<Any>() {
-        override fun write(writer: JsonWriter, value: Any) {
-            writer.value((value as SkyHanniAdaptable<*>).toJsonString())
-        }
-
-        override fun read(reader: JsonReader): Any = factory.fromJsonString(
-            when (reader.peek()) {
-                BEGIN_OBJECT, BEGIN_ARRAY -> JsonParser.parseReader(reader).toString()
-                else -> reader.nextString()
-            },
-        )
-    }
-}
-
-@Suppress("UNCHECKED_CAST")
-private fun enumAdapter(clazz: Class<out Enum<*>>, default: Enum<*>? = null): TypeAdapter<*> {
-    val constants = clazz.enumConstants as Array<Enum<*>>
-    return SimpleStringTypeAdapter<Any>(
-        { (this as Enum<*>).let { if (it == default) SimpleStringTypeAdapter.enumReplacementMap[it] ?: it.name else it.name } },
-        {
-            val normalized = replace(" ", "_").uppercase()
-            constants.firstOrNull { it.name == normalized }
-                ?: default?.also { SimpleStringTypeAdapter.enumReplacementMap[it] = this }
-                ?: error("Unknown ${clazz.simpleName} value: '$this'")
-        },
-    )
-}
-
 /**
  * All entries are automatically registered in [BaseGsonBuilder.gson] via [GsonBuilder.registerSkyHanniAdapters]
  */
@@ -287,6 +255,41 @@ enum class SkyHanniTypeAdapter(
     GRAPH(Graph::class.java, Graph.typeAdapter),
     MODRINTH_VERSION_TYPE(ModrinthVersionType::class.java),
     ;
+
+    companion object {
+
+        @Suppress("UNCHECKED_CAST")
+        private fun enumAdapter(clazz: Class<out Enum<*>>, default: Enum<*>? = null): TypeAdapter<*> {
+            val constants = clazz.enumConstants as Array<Enum<*>>
+            return SimpleStringTypeAdapter<Any>(
+                { (this as Enum<*>).let { if (it == default) SimpleStringTypeAdapter.enumReplacementMap[it] ?: it.name else it.name } },
+                {
+                    val normalized = replace(" ", "_").uppercase()
+                    constants.firstOrNull { it.name == normalized }
+                        ?: default?.also { SimpleStringTypeAdapter.enumReplacementMap[it] = this }
+                        ?: error("Unknown ${clazz.simpleName} value: '$this'")
+                },
+            )
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        private fun adaptableAdapter(clazz: Class<out SkyHanniAdaptable<*>>): TypeAdapter<*> {
+            val factory = clazz.kotlin.companionObjectInstance as? SkyHanniAdaptable.Factory<Any>
+                ?: error("${clazz.simpleName} companion must implement SkyHanniAdaptable.Factory")
+            return object : TypeAdapter<Any>() {
+                override fun write(writer: JsonWriter, value: Any) {
+                    writer.value((value as SkyHanniAdaptable<*>).toJsonString())
+                }
+
+                override fun read(reader: JsonReader): Any = factory.fromJsonString(
+                    when (reader.peek()) {
+                        BEGIN_OBJECT, BEGIN_ARRAY -> JsonParser.parseReader(reader).toString()
+                        else -> reader.nextString()
+                    },
+                )
+            }
+        }
+    }
 
     constructor(enumClass: Class<out Enum<*>>, default: Enum<*>? = null) : this(enumClass, enumAdapter(enumClass, default))
 
