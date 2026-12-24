@@ -67,7 +67,7 @@ object CommunityFix {
 
     private fun fixForWrongData(inventoryItems: Map<Int, SafeItemStack>) {
         val data = mutableListOf<String>()
-        for ((_, stack) in inventoryItems) {
+        for (stack in inventoryItems.values) {
             val crop = getCropTypeByLore(stack) ?: continue
             checkForWrongData(stack, crop, data)
         }
@@ -132,7 +132,7 @@ object CommunityFix {
         for (line in input.lines()) {
             val split = line.replace("```", "").replace(".", ",").split(":")
             if (split.size != 3) continue
-            val (rawCrop, tier, amount) = split
+            val [rawCrop, tier, amount] = split
             val crop = EnumUtils.enumValueOf<CropType>(rawCrop)
 
             if (tryFix(crop, tier.toInt(), amount.formatInt())) {

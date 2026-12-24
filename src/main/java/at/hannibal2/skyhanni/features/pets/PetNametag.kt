@@ -4,7 +4,9 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
+import at.hannibal2.skyhanni.utils.PetUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrEmpty
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -24,7 +26,7 @@ object PetNametag {
      */
     private val petNametagPattern by RepoPattern.pattern(
         "pet.nametag",
-        "(?<start>§8\\[§7Lv(?<lvl>\\d+)§8]) (?<rarity>§.)(?<pet>[\\w\\s]+)(?<skin>§. ✦)?",
+        "(?<start>§8\\[§7Lv(?<lvl>\\d+)§8]) (?<rarity>§.)(?<pet>[\\w\\s-]+)(?<skin>§. ✦)?",
     )
 
     @HandleEvent
@@ -41,7 +43,7 @@ object PetNametag {
             val skin = groupOrEmpty("skin")
 
             val hideLevel = config.hidePetLevel
-            val hideMaxLevel = config.hideMaxPetLevel && (lvl == 100 || lvl == 200)
+            val hideMaxLevel = config.hideMaxPetLevel && isMaxLevel(pet, rarity, lvl)
 
             val text = buildString {
                 if (!hideLevel && !hideMaxLevel) {
@@ -52,6 +54,12 @@ object PetNametag {
 
             event.chatComponent = text.asComponent()
         }
+    }
+
+    private fun isMaxLevel(petName: String, rarityColorCode: String, level: Int): Boolean {
+        val rarity = LorenzRarity.getByColorCode(rarityColorCode[1]) ?: return false
+        val petInternalName = PetUtils.petWithRarityToInternalName(petName.trim(), rarity)
+        return level >= PetUtils.getMaxLevel(petInternalName)
     }
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && (config.hidePetLevel || config.hideMaxPetLevel)

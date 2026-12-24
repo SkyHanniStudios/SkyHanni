@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MobEvent
@@ -156,7 +156,7 @@ object WolfSlayerFeatures {
 
     private fun claimPending() {
         pending.removeIf { mob ->
-            mob.findOwner()
+            mob.findSlayerOwner()
             if (mob.owner == null) return@removeIf false
             if (mob.belongsToPlayer()) {
                 if (bossNamePattern.matches(mob.name)) boss = mob else minions += mob
@@ -208,10 +208,12 @@ object WolfSlayerFeatures {
                 rangerSpits += SimpleTimeMark.now()
                 if (rangerSpits.size >= 3) wolf(WolfType.RANGER)?.let(::markActed)
             }
+
             "entity.enderman.teleport" -> wolf(WolfType.EXPLOSIVE)?.let {
                 explosiveTeleported = true
                 markActed(it)
             }
+
             "entity.generic.explode" -> wolf(WolfType.EXPLOSIVE)?.takeIf {
                 !explosiveTeleported && it.baseEntity.getLorenzVec().distance(location) < 4
             }?.let(::ruleOut)
@@ -285,7 +287,7 @@ object WolfSlayerFeatures {
 
     private fun selectPossessed(): Mob? {
         val current = possessed?.takeIf { it in minions && !it.isStunned() && it !in ruledOut }
-        val (best, score) = evidence.filterKeys { it in minions && !it.isStunned() && it !in ruledOut }.maxByOrNull { it.value }
+        val [best, score] = evidence.filterKeys { it in minions && !it.isStunned() && it !in ruledOut }.maxByOrNull { it.value }
             ?.takeIf { it.value > 3.0 } ?: return current
         if (current != null && best !== current && score < evidence.getOrDefault(current, 0.0) + 2.0) return current
         return best

@@ -36,7 +36,7 @@ object GraphEditorNetworks {
 
         val sortedClusters = clusters.sortedByDescending { it.size }
         val nodeToColorIndex = mutableMapOf<GraphingNode, Int>()
-        for ((index, cluster) in sortedClusters.withIndex()) {
+        for ([index, cluster] in sortedClusters.withIndex()) {
             val colorIndex = index % networkColors.size
             for (node in cluster) {
                 nodeToColorIndex[node] = colorIndex
@@ -89,7 +89,7 @@ object GraphEditorNetworks {
         val sortedClusters = clusters.sortedByDescending { it.size }
 
         ChatUtils.chat("§eGraph Networks: ${clusters.size} found")
-        for ((index, cluster) in sortedClusters.withIndex()) {
+        for ([index, cluster] in sortedClusters.withIndex()) {
             val colorIndex = index % networkColors.size
             val color = networkColors[colorIndex]
             val chatColor = color.getChatColor()

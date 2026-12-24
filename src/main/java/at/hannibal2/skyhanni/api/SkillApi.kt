@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.SkillExpGainEvent
 import at.hannibal2.skyhanni.events.SkillOverflowLevelUpEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
@@ -194,8 +193,8 @@ object SkillApi {
         lastTabComponents = event.tabList
     }
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onSecondPassed() {
         val activeSkill = activeSkill ?: return
         val info = skillXPInfoMap[activeSkill] ?: return
         if (!info.sessionTimerActive) return
@@ -325,8 +324,8 @@ object SkillApi {
         val data = event.getConstant<NeuSkillLevelJson>("leveling")
 
         levelArray = data.levelingXP
-        levelingMap = levelArray.withIndex().associate { (index, xp) -> (index + 1) to xp }
-        exactLevelingMap = levelArray.withIndex().associate { (index, xp) -> xp to (index + 1) }
+        levelingMap = levelArray.withIndex().associate { [index, xp] -> (index + 1) to xp }
+        exactLevelingMap = levelArray.withIndex().associate { [index, xp] -> xp to (index + 1) }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -353,7 +352,7 @@ object SkillApi {
             val skillLevel = if (split.size > 1) split.last().romanToDecimalIfNecessary() else 0
             val skillInfo = storage?.getOrPut(skill, ::SkillInfo) ?: continue
 
-            lore@ for ((index, line) in lore.withIndex()) {
+            lore@ for ([index, line] in lore.withIndex()) {
                 val cleanLine = line.removeColor()
                 if (!cleanLine.startsWith("                    ")) continue@lore
                 val previousLine = lore.getOrNull(index - 1)?.removeColor() ?: continue@lore
@@ -409,7 +408,7 @@ object SkillApi {
         val cap = skill.maxLevel
         val maxXP = xpRequiredForLevel(cap)
         val currentXP = totalXP - maxXP
-        val (overflowLevel, overflowCurrent, overflowNeeded, overflowTotal) = calculateSkillLevel(totalXP, cap)
+        val [overflowLevel, overflowCurrent, overflowNeeded, overflowTotal] = calculateSkillLevel(totalXP, cap)
 
         skillInfo.apply {
             this.overflowLevel = overflowLevel
@@ -465,7 +464,7 @@ object SkillApi {
                 add("")
             }
 
-            for ((skillType, skillInfo) in storage) {
+            for ([skillType, skillInfo] in storage) {
                 addDebug(skillType, skillInfo)
             }
         }
@@ -548,7 +547,7 @@ object SkillApi {
             xpRequiredForLevel(it)
         } ?: 0
 
-        val (levelOverflow, currentOverflow, currentMaxOverflow, totalOverflow) =
+        val [levelOverflow, currentOverflow, currentMaxOverflow, totalOverflow] =
             calculateSkillLevel(totalXP + add, cap ?: 60)
 
         existingLevel.apply {
@@ -575,7 +574,7 @@ object SkillApi {
         val level = getLevelExact(maxXP) - minus
 
         val levelXP = calculateLevelXP(level - 1).toLong() + currentXP
-        val (currentLevel, currentOverflow, currentMaxOverflow, totalOverflow) =
+        val [currentLevel, currentOverflow, currentMaxOverflow, totalOverflow] =
             calculateSkillLevel(levelXP, skillType.maxLevel)
 
         if (skillInfo.overflowLevel > skillType.maxLevel && currentLevel == skillInfo.overflowLevel + 1) {
@@ -622,7 +621,7 @@ object SkillApi {
                     if (map.isEmpty()) {
                         ChatUtils.userError("You haven't set any custom goals yet!")
                     }
-                    map.forEach { (skill, data) ->
+                    map.forEach { [skill, data] ->
                         ChatUtils.chat("§e${skill.displayName}: §b${data.customGoalLevel}")
                     }
                     return
@@ -635,7 +634,7 @@ object SkillApi {
             when (first) {
                 "levelwithxp" -> {
                     val xp = second.formatLongOrUserError() ?: return
-                    val (overflowLevel, current, needed, _) = calculateSkillLevel(xp, 60)
+                    val [overflowLevel, current, needed] = calculateSkillLevel(xp, 60)
                     ChatUtils.chat(
                         "With §b${xp.addSeparators()} §eXP you would be level §b$overflowLevel " +
                             "§ewith progress (§b${current.addSeparators()}§e/§b${needed.addSeparators()}§e) XP",

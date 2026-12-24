@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.MoulConfigEditorComponent
 import at.hannibal2.skyhanni.config.features.pets.display.PetDisplayConfig
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
@@ -121,7 +120,7 @@ object PetDisplayConfigGuiManager {
     ): PreviewPosition {
         var position = (previewPosition ?: PreviewPosition(defaultLeft, defaultTop))
             .clamped(paneWidth, paneHeight, screenWidth, screenHeight)
-        val (mouseX, mouseY) = GuiScreenUtils.mousePos
+        val [mouseX, mouseY] = GuiScreenUtils.mousePos
         val isMouseDown = InputKeys.MOUSE_BUTTON_LEFT.isKeyHeld()
         val isHeaderHovered = mouseX in position.left..(position.left + paneWidth) &&
             mouseY in position.top..(position.top + INNER_PAD + LABEL_HEIGHT)
@@ -159,7 +158,7 @@ object PetDisplayConfigGuiManager {
         resetPreviewInteraction()
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         invalidate()
         ConditionalUtils.onToggle(widenConfig) {

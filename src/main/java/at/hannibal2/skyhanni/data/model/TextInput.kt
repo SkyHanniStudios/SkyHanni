@@ -59,7 +59,7 @@ open class TextInput {
     private val updateEvents = mutableMapOf<Int, (TextInput) -> Unit>()
 
     protected fun update() {
-        updateEvents.forEach { (_, it) -> it(this) }
+        updateEvents.forEach { (value) -> value(this) }
     }
 
     fun registerToEvent(key: Int, event: (TextInput) -> Unit) {

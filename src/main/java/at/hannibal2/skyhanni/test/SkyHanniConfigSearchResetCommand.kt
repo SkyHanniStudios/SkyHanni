@@ -85,8 +85,8 @@ object SkyHanniConfigSearchResetCommand {
 
     // defaultRoot must not outlive the command, its objects end up in the live config
     private fun resolveReset(term: String, defaultRoot: SkyHanniConfig): ResetTarget {
-        val (field, defaultValue, _) = getComplexField(term, defaultRoot)
-        val (_, _, parent) = getComplexField(term, SkyHanniMod.feature)
+        val [field, defaultValue] = getComplexField(term, defaultRoot)
+        val [_, _, parent] = getComplexField(term, SkyHanniMod.feature)
         return ResetTarget(field, defaultValue, parent)
     }
 
@@ -158,8 +158,8 @@ object SkyHanniConfigSearchResetCommand {
         val rawJson2 = if (args.size > 2) args[3] else "false"
 
         return try {
-            val (argsFilter) = createFilter(true) { path.lowercase() }
-            val (classFilter) = createFilter(false) { path.lowercase() }
+            val [argsFilter] = createFilter(true) { path.lowercase() }
+            val [classFilter] = createFilter(false) { path.lowercase() }
 
             val currentValue = findConfigElements(argsFilter, classFilter, onlyValue = true).toString()
             val newValue = if (currentValue == "[$rawJson1]") rawJson2 else rawJson1
@@ -185,8 +185,8 @@ object SkyHanniConfigSearchResetCommand {
     }
 
     private fun startSearch(args: Array<String>): String {
-        val (configFilter, configSearchTerm) = createFilter(true) { args[1].lowercase() }
-        val (classFilter, classSearchTerm) = createFilter(args.size == 3) { args[2].lowercase() }
+        val [configFilter, configSearchTerm] = createFilter(true) { args[1].lowercase() }
+        val [classFilter, classSearchTerm] = createFilter(args.size == 3) { args[2].lowercase() }
 
         val elements = findConfigElements(configFilter, classFilter)
         val builder = StringBuilder()
@@ -235,7 +235,7 @@ object SkyHanniConfigSearchResetCommand {
             }
         }
 
-        for ((name, obj) in map) {
+        for ([name, obj] in map) {
             if (name == "config.DISCORD") continue
             if (name == "config.GITHUB") continue
 
@@ -433,7 +433,7 @@ object SkyHanniConfigSearchResetCommand {
             ignoreErrorCache = true,
         )
         // ErrorManager takes one throwable, so the other failures go to the log
-        for ((term, e) in failures.entries.drop(1)) {
+        for ([term, e] in failures.entries.drop(1)) {
             SkyHanniMod.logger.warn("Could not reset keybind '$term'", e)
         }
     }
