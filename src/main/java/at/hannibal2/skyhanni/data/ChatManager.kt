@@ -179,7 +179,9 @@ object ChatManager {
         // TODO: Handle this with ChatManager.retractMessage or some other way for logging and /shchathistory purposes?
         if (chatEvent.chatLineId != 0) {
             cancelled = true
-            original.send(chatEvent.chatLineId)
+            // We have to call onChatModify here so that receivers who use both the onChatAllow + resend the message,
+            // keep the correct chatLineId. This prevents us from incorrectly labeling messages "OTHER_MOD".
+            (onChatModify(original) ?: original).send(chatEvent.chatLineId)
         }
         return cancelled
     }
