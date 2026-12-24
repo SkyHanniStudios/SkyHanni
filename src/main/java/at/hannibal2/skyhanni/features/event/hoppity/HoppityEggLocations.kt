@@ -99,7 +99,7 @@ object HoppityEggLocations {
 
         val collectedEggsApiData = mutableMapOf<IslandType, MutableSet<LorenzVec>>()
 
-        for ((island, locationNameToCoords) in apiEggLocations) {
+        for ([island, locationNameToCoords] in apiEggLocations) {
             val coords = apiCollectedLocations.mapNotNull { locationNameToCoords[it] }
             collectedEggsApiData[island] = coords.toMutableSet()
         }
@@ -123,7 +123,7 @@ object HoppityEggLocations {
     }
 
     private fun loadApiCollectedEggs(locations: Map<IslandType, Set<LorenzVec>>) {
-        for ((island, coordinates) in locations.entries) {
+        for ([island, coordinates] in locations.entries) {
             coordinates.forEach { saveEggLocation(island, it) }
         }
     }
@@ -142,7 +142,7 @@ object HoppityEggLocations {
         if (!showEggLocationsDebug) return
         val apiLocations = apiEggLocations[SkyBlockUtils.currentIsland] ?: return
         val collectedLocations = islandCollectedLocations
-        for ((name, location) in apiLocations) {
+        for ([name, location] in apiLocations) {
             val isCollected = collectedLocations.contains(location)
             val color = if (isCollected) LorenzColor.GREEN.toChromaColor() else LorenzColor.RED.toChromaColor()
 

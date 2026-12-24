@@ -128,7 +128,7 @@ class SkyblockGuideHighlightFeature private constructor(
             missing.clear()
             activeObject = current
 
-            for ((slot, item) in event.inventoryItems) {
+            for ([slot, item] in event.inventoryItems) {
                 if (slot == 4) continue // Overview Item
                 val loreAndName = listOf(item.hoverName.formattedTextCompatLeadingWhiteLessResets()) + item.getLore()
                 if (!current.conditionPattern.anyMatches(loreAndName)) continue
@@ -286,7 +286,7 @@ class SkyblockGuideHighlightFeature private constructor(
 
         @HandleEvent
         private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-            massMigrations.forEach { (oldPath, newPath) ->
+            massMigrations.forEach { [oldPath, newPath] ->
                 event.move(97, oldPath, newPath)
             }
         }

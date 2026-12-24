@@ -60,7 +60,7 @@ object FishyTreatProfit {
 
         DelayedRun.runOrNextTick {
             val table = mutableListOf<DisplayTableEntry>()
-            for ((slot, item) in event.inventoryItems) {
+            for ([slot, item] in event.inventoryItems) {
                 // ignore the last line of menu items
                 if (slot > 44) continue
                 // background items, named with a single space
@@ -98,7 +98,7 @@ object FishyTreatProfit {
         val additionalMaterials = allMaterials.filter { it.key != FISHY_TREAT }
         val additionalCost = getAdditionalCost(additionalMaterials)
 
-        val (name, amount) = ItemUtils.readItemAmount(itemNameText) ?: return
+        val [name, amount] = ItemUtils.readItemAmount(itemNameText) ?: return
 
         var internalName = NeuInternalName.fromItemNameOrNull(name)
         if (internalName == null) {
@@ -144,7 +144,7 @@ object FishyTreatProfit {
     }
 
     private fun MutableList<Any>.addAdditionalMaterials(additionalMaterials: Map<NeuInternalName, Long>) {
-        for ((internalName, amount) in additionalMaterials) {
+        for ([internalName, amount] in additionalMaterials) {
             add(internalName.getPriceName(amount, internalName.getPrice(priceSource)))
         }
     }
@@ -159,7 +159,7 @@ object FishyTreatProfit {
 
     private fun getAdditionalCost(requiredItems: Map<NeuInternalName, Long>): Double {
         var otherItemsPrice = 0.0
-        for ((name, amount) in requiredItems) {
+        for ([name, amount] in requiredItems) {
             otherItemsPrice += name.getPrice(priceSource) * amount
         }
         return otherItemsPrice
