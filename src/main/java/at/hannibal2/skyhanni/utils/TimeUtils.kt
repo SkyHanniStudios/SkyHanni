@@ -37,7 +37,7 @@ object TimeUtils {
 
     val isAprilFoolsDay: Boolean by RecalculatingValue(1.seconds) {
         val itsTime = LocalDate.now().let { it.month == Month.APRIL && it.dayOfMonth == 1 }
-        val (always, never) = SkyHanniMod.feature.dev.debug.let { it.alwaysFunnyTime to it.neverFunnyTime }
+        val [always, never] = SkyHanniMod.feature.dev.debug.let { it.alwaysFunnyTime to it.neverFunnyTime }
         !never && (always || itsTime)
     }
 
@@ -73,7 +73,7 @@ object TimeUtils {
 
         var currentUnits = 0
         val result = buildString {
-            for ((unit, value) in parts) {
+            for ([unit, value] in parts) {
                 val showUnit = value != 0 || (showSmallerUnits && unit.factor <= largestNonZeroUnit.factor)
 
                 if (showUnit) {
@@ -197,9 +197,7 @@ object TimeUtils {
         }
         val timePart = if (hoursAndMinutesElement) "$hour:$minute$timeOfDay" else ""
 
-        /**
-         * We replace the line here, because the user might want color month names
-         */
+        // We replace the line here, because the user might want color month names
         return ScoreboardData.tryToReplaceScoreboardLine(
             if (datePart.isNotEmpty() && timePart.isNotEmpty()) {
                 Component.literal("$datePart, $timePart")

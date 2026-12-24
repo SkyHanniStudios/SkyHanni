@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
  * @see InventoryFullyOpenedEvent
  * @see InventoryUpdatedEvent
  */
+@PrimaryFunction("onInventoryOpen")
 sealed class InventoryOpenEvent(private val inventory: OtherInventoryData.Inventory) : SkyHanniEvent() {
 
     val inventoryId: Int get() = inventory.windowId
@@ -29,7 +30,7 @@ sealed class InventoryOpenEvent(private val inventory: OtherInventoryData.Invent
     }
     val inventoryItemsPrimitive: Map<Int, PrimitiveItemStack> by lazy {
         val map = mutableMapOf<Int, PrimitiveItemStack>()
-        for ((slot, item) in inventoryItems) {
+        for ([slot, item] in inventoryItems) {
             item.toPrimitiveStackOrNull()?.let {
                 map[slot] = it
             }

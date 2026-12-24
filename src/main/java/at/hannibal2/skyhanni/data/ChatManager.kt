@@ -22,7 +22,6 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.chat.TextHelper.send
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.system.PlatformUtils.getModInstance
 import net.minecraft.ChatFormatting
@@ -106,8 +105,8 @@ object ChatManager {
         var actionReason: String?,
         var modified: Component?,
         var modifiedReason: String?,
-        val hoverInfo: List<String> = listOf(),
-        val hoverExtraInfo: List<String> = listOf(),
+        val hoverInfo: List<String> = emptyList(),
+        val hoverExtraInfo: List<String> = emptyList(),
     )
 
     @HandleEvent
@@ -317,7 +316,7 @@ object ChatManager {
         val insertIndex = targetIndex ?: chatGui.trimmedMessages.size
         val maxWidth = floor(chatGui.width / chatGui.scale).toInt()
         val lines = newMessage.splitLines(mc.font, maxWidth)
-        for ((lineIndex, line) in lines.withIndex()) {
+        for ([lineIndex, line] in lines.withIndex()) {
             val endOfEntry = lineIndex == lines.size - 1
             val newLine = GuiMessage.Line(newMessage, line, endOfEntry)
             // Minecraft stores the lines of a message in reverse, so every line goes to the same index

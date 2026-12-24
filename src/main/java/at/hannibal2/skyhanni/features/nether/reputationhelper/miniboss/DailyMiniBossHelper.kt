@@ -106,7 +106,7 @@ object DailyMiniBossHelper {
 
     fun processRepoData(data: Map<String, ReputationQuest>) {
         miniBosses.clear()
-        for ((displayName, quest) in data) {
+        for ([displayName, quest] in data) {
             val displayItem = quest.item
             val pattern = "§f *§r§6§l${displayName.uppercase()} DOWN!".toPattern()
             val location = CrimsonIsleReputationHelper.readLocationData(quest.location)

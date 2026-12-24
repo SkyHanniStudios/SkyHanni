@@ -6,8 +6,10 @@ import kotlin.reflect.KProperty
 /**
  * A utility class for allowing easier definitions of [RepoPattern]s with a common prefix.
  */
-class RepoPatternExclusiveGroupInfo internal constructor(val prefix: String, val parent: RepoPatternKeyOwner?) :
-    ReadOnlyProperty<Any?, RepoPatternExclusiveGroup> {
+class RepoPatternExclusiveGroupInfo internal constructor(
+    val prefix: String,
+    val parent: RepoPatternKeyOwner?,
+) : ReadOnlyProperty<Any?, RepoPatternExclusiveGroup> {
 
     internal var hasObtainedLock = false
     private lateinit var owner: RepoPatternKeyOwner
