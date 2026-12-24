@@ -199,7 +199,7 @@ object EstimatedItemValueCalculator {
         if (ignoreBasePrice && totalPrice == basePrice) {
             return null
         }
-        return estimateData.totalPrice
+        return totalPrice
     }
 
     fun calculate(stack: SafeItemStack): EstimatedItemValueResult = cache[stack]
