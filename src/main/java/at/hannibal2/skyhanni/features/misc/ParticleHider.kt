@@ -8,9 +8,8 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
+import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import net.minecraft.client.CameraType
-import net.minecraft.client.Minecraft
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball
 
@@ -32,8 +31,7 @@ object ParticleHider {
             val hideCloseRedstoneCancel = (config.hideCloseRedstoneParticles && type == ParticleTypes.DUST && distanceToPlayer < 2)
             val hideFireballCancel = config.hideFireballParticles && type in smokeTypes &&
                 event.location.getEntitiesNearby<SmallFireball>(5.0).isNotEmpty()
-            val isFirstPerson = Minecraft.getInstance().options.cameraType == CameraType.FIRST_PERSON
-            val hideCloseCancel = config.hideCloseParticles && isFirstPerson && distanceToPlayer < 1.50
+            val hideCloseCancel = config.hideCloseParticles && PlayerUtils.isFirstPersonView() && distanceToPlayerEye < 1.50
 
             if (hideFarCancel || hideCloseRedstoneCancel || hideFireballCancel || hideCloseCancel) event.cancel()
         }
