@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ReputationQuest
 import at.hannibal2.skyhanni.data.model.TabWidget
@@ -182,7 +183,7 @@ object QuestLoader {
             if (quest is UnknownQuest) {
                 DailyQuestHelper.quests.clear()
                 storage.quests.clear()
-                println("Reset crimson isle quest data from the config because the config was invalid!")
+                SkyHanniMod.logger.warn("Reset crimson isle quest data from the config because the config was invalid!")
                 return
             }
             if (quest is ProgressQuest && split.size == 4) {

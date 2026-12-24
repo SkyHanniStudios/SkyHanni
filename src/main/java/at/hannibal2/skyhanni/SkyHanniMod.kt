@@ -72,7 +72,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
         try {
             SkyHanniRepoManager.initRepo()
         } catch (e: Exception) {
-            Exception("Error reading repo data", e).printStackTrace()
+            logger.error("Error reading repo data", e)
         }
         InitFinishedEvent.post()
     }

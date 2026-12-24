@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
@@ -226,7 +227,7 @@ object TestCopyBestiaryValues {
         val lore = titleItem.getLore()
         val overallProgress = lore.find { it.contains("Overall Progress") }
         if (overallProgress == null) {
-            println("overallProgress not found!")
+            SkyHanniMod.logger.warn("overallProgress not found!")
             return
         }
         val capLine = lore.nextAfter(overallProgress) ?: return

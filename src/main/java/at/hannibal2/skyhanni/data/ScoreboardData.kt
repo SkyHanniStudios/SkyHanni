@@ -115,13 +115,15 @@ object ScoreboardData {
         if (lastMonitorState != currentList) {
             val time = lastChangeTime.passedSince()
             lastChangeTime = SimpleTimeMark.now()
-            println("Scoreboard Monitor: (new change after ${time.format(showMilliSeconds = true)})")
-            for (s in currentList) {
-                println("'$s'")
-            }
+
+            SkyHanniMod.logger.info(
+                buildString {
+                    appendLine("Scoreboard Monitor: (new change after ${time.format(showMilliSeconds = true)})")
+                    currentList.forEach { appendLine("'$it'") }
+                }
+            )
         }
         lastMonitorState = currentList
-        println(" ")
     }
 
     @HandleEvent(priority = HandleEvent.HIGHEST)

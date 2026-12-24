@@ -77,7 +77,7 @@ object ProfileStorageData {
     }
 
     private fun workaroundIn10SecondsProfileStorage(profileName: String) {
-        println("workaroundIn10SecondsProfileStorage")
+        SkyHanniMod.logger.debug("workaroundIn10SecondsProfileStorage")
         val playerSpecific = playerSpecific
         val sackPlayers = sackPlayers
         val storagePlayer = storagePlayer

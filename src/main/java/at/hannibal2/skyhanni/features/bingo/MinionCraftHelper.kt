@@ -319,7 +319,7 @@ object MinionCraftHelper {
             }
         }
         if (counter > 0) {
-            println("Removed $counter wrong entries in fixTierOneMinions.")
+            SkyHanniMod.logger.info("Removed $counter wrong entries in fixTierOneMinions.")
         }
         data.add("tierOneMinionsDone", newList)
     }

@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.TypeAdapter
@@ -127,7 +128,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
                             appendLine("  • ${param.name} : expected=${param.type}  value=$value  actualType=${value?.javaClass}")
                         }
                     }
-                    System.err.println(errorString)
+                    SkyHanniMod.logger.error(errorString, e)
                     throw e
                 }
             }

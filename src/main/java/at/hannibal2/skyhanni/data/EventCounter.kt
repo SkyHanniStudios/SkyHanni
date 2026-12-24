@@ -44,13 +44,17 @@ object EventCounter {
     }
 
     private fun print(map: MutableMap<String, Int>) {
-        println("")
         var total = 0
-        for ([name, amount] in map.entries.sortedBy { it.value }) {
-            println("$name (${amount.addSeparators()} times)")
-            total += amount
-        }
-        println("")
-        println("total: ${total.addSeparators()}")
+        SkyHanniMod.logger.info(
+            buildString {
+                appendLine()
+                for ([name, amount] in map.entries.sortedBy { it.value }) {
+                    appendLine("$name (${amount.addSeparators()} times)")
+                    total += amount
+                }
+                appendLine()
+                append("total: ${total.addSeparators()}")
+            }
+        )
     }
 }

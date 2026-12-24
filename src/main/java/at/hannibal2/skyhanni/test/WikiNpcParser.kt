@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.utils.LorenzVec
 
@@ -59,7 +60,7 @@ object WikiNpcParser {
             }
         }
 
-        println("parsed ${result.values.sumOf { it.size }} npcs from ${result.size} islands")
+        SkyHanniMod.logger.info("parsed ${result.values.sumOf { it.size }} npcs from ${result.size} islands")
         return result
     }
 

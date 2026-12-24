@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -70,7 +71,7 @@ object PacketTest {
     private fun sendEntityPacketData(id: Int) {
         ChatUtils.chat("Packet Entity Data: $id")
         entityMap[id]?.forEach { it.print() }
-        println("End of Data")
+        SkyHanniMod.logger.info("End of Data")
     }
 
     private fun toggle() {
@@ -96,7 +97,7 @@ object PacketTest {
         if (packetName == net.minecraft.network.protocol.game.ServerboundClientTickEndPacket::class.simpleName) return
         if (packetName == ServerboundMovePlayerPacket::class.simpleName) return
 
-        println("Send: [$packetName]")
+        SkyHanniMod.logger.info("Send: [$packetName]")
     }
 
     @HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true)
@@ -151,7 +152,7 @@ object PacketTest {
 
         // Entity
         if (this is ClientboundRemoveEntitiesPacket) {
-            println("Receive: [$packetName] with IDs: ${entityIds.joinToString(", ")}")
+            SkyHanniMod.logger.info("Receive: [$packetName] with IDs: ${entityIds.joinToString(", ")}")
             return
         }
 
@@ -200,7 +201,7 @@ object PacketTest {
                 }
                 append(" entity is null.")
             }
-        }.let { println(it) }
+        }.let { SkyHanniMod.logger.info(it) }
     }
 
     private fun getDistance(location: LorenzVec?): Double {

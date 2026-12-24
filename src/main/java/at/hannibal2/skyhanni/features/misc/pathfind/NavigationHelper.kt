@@ -146,7 +146,7 @@ object NavigationHelper {
                 distances[node] = shortestDistances[node] ?: 0.0
             }
             if (remainingTags.size != 1) {
-                println("found node with invalid amount of tags: ${node.name} (${remainingTags.map { it.cleanName }}")
+                SkyHanniMod.logger.warn("found node with invalid amount of tags: ${node.name} (${remainingTags.map { it.cleanName }}")
             }
         }
         return distances

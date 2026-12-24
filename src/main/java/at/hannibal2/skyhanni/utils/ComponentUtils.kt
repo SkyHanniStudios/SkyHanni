@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.jsonobjects.other.DisplayInfo
 import at.hannibal2.skyhanni.data.jsonobjects.other.NbtBoolean
@@ -110,7 +111,7 @@ object ComponentUtils {
     fun convertMinecraftIdToModern(id: String, damage: Int): String {
         val convertMinecraftIdToModern2 = convertMinecraftIdToModern2(id, damage)
         if (convertMinecraftIdToModern2 == id && damage > 0) {
-            println("Unconverted minecraft id with damage above 0. id: $id damage: $damage")
+            SkyHanniMod.logger.warn("Unconverted minecraft id with damage above 0. id: $id damage: $damage")
         }
         return "minecraft:$convertMinecraftIdToModern2"
     }

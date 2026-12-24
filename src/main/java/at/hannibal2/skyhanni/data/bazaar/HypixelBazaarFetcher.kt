@@ -109,7 +109,7 @@ object HypixelBazaarFetcher {
             // Items that exist in Hypixel's Bazaar API, but not in NEU repo (not visible in the ingame bazaar).
             // Should only include Enchants
             if (!isUnobtainableBazaarProduct(key) && debugConfig.printMissingBazaarItems) {
-                println("Unknown bazaar product: $key/$internalName")
+                SkyHanniMod.logger.warn("Unknown bazaar product: $key/$internalName")
             }
             return@mapNotNull null
         }
@@ -141,7 +141,7 @@ object HypixelBazaarFetcher {
         if (failedAttempts <= HIDDEN_FAILED_ATTEMPTS) {
             nextFetchTime = SimpleTimeMark.now() + 15.seconds
             ChatUtils.debug("$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
-            e.printStackTrace()
+            SkyHanniMod.logger.error("$userMessage. (failedAttempts=$failedAttempts)", e)
         } else {
             nextFetchTime = SimpleTimeMark.now() + 15.minutes
             if (rawResponse == null || rawResponse == "{}") {

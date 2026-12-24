@@ -82,17 +82,19 @@ object BingoNextStepHelper {
     var currentHelp = emptyList<String>()
 
     private fun updateResult(print: Boolean = false) {
-        if (print) println()
+        val output = if (print) StringBuilder().appendLine() else null
         currentSteps = emptyList()
         for (step in finalSteps) {
-            printRequirements(step, print)
-            if (print) println()
+            printRequirements(step, output)
+            output?.appendLine()
         }
 
-        currentHelp = drawDisplay(print)
+        currentHelp = drawDisplay(output)
+
+        output?.let { SkyHanniMod.logger.info(it.toString()) }
     }
 
-    private fun drawDisplay(print: Boolean): MutableList<String> {
+    private fun drawDisplay(output: StringBuilder?): MutableList<String> {
         val newCurrentHelp = mutableListOf<String>()
         newCurrentHelp.add("§6Bingo Step Helper:")
 
@@ -102,17 +104,17 @@ object BingoNextStepHelper {
         for (currentStep in currentSteps) {
             val text = getName(currentStep)
             newCurrentHelp.add("  §7$text")
-            if (print) println(text)
+            output?.appendLine(text)
         }
-        if (print) println()
+        output?.appendLine()
         return newCurrentHelp
     }
 
-    private fun printRequirements(step: NextStep, print: Boolean, parentDone: Boolean = false, depth: Int = 0) {
-        if (print) println(getName(step, parentDone, depth))
+    private fun printRequirements(step: NextStep, output: StringBuilder?, parentDone: Boolean = false, depth: Int = 0) {
+        output?.appendLine(getName(step, parentDone, depth))
         var requirementsToDo = 0
         for (requirement in step.requirements) {
-            printRequirements(requirement, print, step.done || parentDone, depth + 1)
+            printRequirements(requirement, output, step.done || parentDone, depth + 1)
             if (!requirement.done) {
                 requirementsToDo++
             }

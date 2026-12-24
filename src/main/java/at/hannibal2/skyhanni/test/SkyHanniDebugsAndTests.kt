@@ -210,7 +210,7 @@ object SkyHanniDebugsAndTests {
             if (obj is Position && field.name == "internalName") continue
             val value = field.get(obj)
             val newName = "$path.${field.name}"
-            if (value == null) println("config null at $newName")
+            if (value == null) SkyHanniMod.logger.warn("config null at $newName")
             else findNull(value, newName)
         }
     }
@@ -282,11 +282,11 @@ object SkyHanniDebugsAndTests {
             val javaClass = original.javaClass
             val simpleName = javaClass.simpleName
             SkyHanniEvents.unregister(original)
-            println("Unregistered listener $simpleName")
+            SkyHanniMod.logger.info("Unregistered listener $simpleName")
             modules.remove(original)
             modules.add(original)
             SkyHanniEvents.register(original)
-            println("Registered listener $simpleName")
+            SkyHanniMod.logger.info("Registered listener $simpleName")
         }
         ChatUtils.chat("Reloaded ${modules.size} listener classes.")
     }
@@ -300,7 +300,7 @@ object SkyHanniDebugsAndTests {
                     val javaClass = original.javaClass
                     val simpleName = javaClass.simpleName
                     SkyHanniEvents.unregister(original)
-                    println("Unregistered listener $simpleName")
+                    SkyHanniMod.logger.info("Unregistered listener $simpleName")
                 }
                 ChatUtils.clickableChat(
                     "Stopped ${modules.size} listener classes. " +
@@ -605,9 +605,9 @@ object SkyHanniDebugsAndTests {
             description = "Find config elements that are null and prints them into the console"
             category = CommandCategory.DEVELOPER_TEST
             simpleCallback {
-                println("start null finder")
+                SkyHanniMod.logger.info("start null finder")
                 findNull(SkyHanniMod.feature, "config")
-                println("stop null finder")
+                SkyHanniMod.logger.info("stop null finder")
             }
         }
         event.registerBrigadier("shtestwaypoint") {

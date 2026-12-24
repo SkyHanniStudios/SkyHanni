@@ -66,9 +66,15 @@ object TestChatCommand {
             text.replace("&", "§").asComponent()
         }
 
-        println("component unformatted: ${component.unformattedTextCompat()}")
-        println("${component.unformattedTextForChatCompat()} ${component.style} ${component.siblings}")
-        println(component)
+        SkyHanniMod.logger.info(
+            """
+            Component unformatted: ${component.unformattedTextCompat()}
+            Component unformatted for chat: ${component.unformattedTextForChatCompat()}
+            Component style: ${component.style}
+            Component siblings: ${component.siblings}
+            Component: $component
+            """.trimIndent()
+        )
 
         val rawText = component.formattedTextCompat().stripHypixelMessage().replace("§", "&").replace("\n", "\\n")
         if (!isSilent) ChatUtils.chat("Testing message: §7$rawText", prefixColor = "§a")

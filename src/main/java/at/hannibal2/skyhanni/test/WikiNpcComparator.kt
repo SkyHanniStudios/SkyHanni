@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launchCoroutine
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -179,7 +180,7 @@ object WikiNpcComparator {
                 }
             }
         }
-        result.forEach { println(it) }
+        SkyHanniMod.logger.info(result.joinToString("\n"))
         val total = allFine + issues
         val percentageIdentical = (allFine.toDouble() / total) / 100
         ChatUtils.clickableChat(
