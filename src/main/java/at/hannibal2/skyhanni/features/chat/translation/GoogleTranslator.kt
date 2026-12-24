@@ -25,7 +25,7 @@ object GoogleTranslator {
         val url = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=$sourceLanguage&tl=$targetLanguage&q=$encode&dj=1"
 
         val messageToSend = StringBuilder()
-        val (_, jsonResponse) = ApiUtils.getTypedJsonResponse<JsonObject>(url, "Google Translate API").assertSuccessWithData()
+        val [_, jsonResponse] = ApiUtils.getTypedJsonResponse<JsonObject>(url, "Google Translate API").assertSuccessWithData()
             ?: return@withContext null
 
         val language = jsonResponse["src"].toString() // the detected language the message is in

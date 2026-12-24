@@ -9,8 +9,6 @@ import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.data.title.CountdownTitleContext.Companion.fromTitleData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -32,7 +30,7 @@ object TitleManager {
     val existingIntentions = guiConfig.titleIntentionPositions.values.flatMap { it.keys }.toSet()
     val intentionMapper: MutableMap<String, TitleIntention> = mutableMapOf()
 
-    inline fun<reified E : Enum<E>> registerIntentions(
+    inline fun <reified E : Enum<E>> registerIntentions(
         invokerClazz: Class<Any>,
         defaultPosition: Position? = null,
     ) {
@@ -269,13 +267,13 @@ object TitleManager {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         titleLocationQueues.forEach { queue ->
-            val (location, titleQueue) = queue
+            val [location, titleQueue] = queue
             titleLocationQueues[location] = titleQueue.copyWithFilter { !it.discardOnWorldChange }
         }
-        currentTitles.forEach { (location, titleContext) ->
+        currentTitles.forEach { [location, titleContext] ->
             if (titleContext == null || !titleContext.discardOnWorldChange) return@forEach
             titleContext.stop()
             currentTitles[location] = null
@@ -300,8 +298,9 @@ object TitleManager {
         }
     }
 
-    @HandleEvent(SkyHanniTickEvent::class)
-    fun onTick() {
+    // Todo get rid of tick handling
+    @HandleEvent
+    private fun onTick() {
         TitleLocation.entries.filter {
             it.activationRequirement.invoke()
         }.forEach { location ->

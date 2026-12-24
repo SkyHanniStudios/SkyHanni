@@ -143,7 +143,7 @@ object DailyQuestHelper {
             val dojoQuest = getQuest<DojoQuest>() ?: return
             if (dojoQuest.state != QuestState.ACCEPTED) return
 
-            for ((slot, stack) in chest.getUpperItems()) {
+            for ([slot, stack] in chest.getUpperItems()) {
                 if (stack.hoverName.formattedTextCompatLeadingWhiteLessResets().contains(dojoQuest.dojoName)) {
                     slot.highlight(LorenzColor.AQUA)
                 }

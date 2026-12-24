@@ -47,7 +47,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity, amountCaught) = trophyFishPattern.matchMatcher(event.cleanMessage) {
+        val [displayName, displayRarity, amountCaught] = trophyFishPattern.matchMatcher(event.cleanMessage) {
             val displayName = group("displayName")
             val displayRarity = group("displayRarity")
             val amount = groupOrNull("amount")?.formatIntOrNull() ?: 1
@@ -81,7 +81,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (displayNameSpan, displayRaritySpan, amountCaught) = trophyFishPattern.matchStyledMatcher(event.chatComponent) {
+        val [displayNameSpan, displayRaritySpan, amountCaught] = trophyFishPattern.matchStyledMatcher(event.chatComponent) {
             val displayName = groupOrThrow("displayName")
             val displayRarity = groupOrThrow("displayRarity")
             val amount = group("amount")?.getText()?.formatIntOrNull() ?: 1
@@ -134,11 +134,7 @@ object TrophyFishMessages {
             }
         }
 
-        if (config.tooltip) {
-            getTooltip(internalName)?.let {
-                edited.toFlatList(it)
-            }
-        }
+        if (config.tooltip) getTooltip(internalName)?.let { edited = edited.copyIfNeeded().withStyle(it::applyTo) }
 
         event.replaceComponent(edited, "TROPHY_FISH")
     }

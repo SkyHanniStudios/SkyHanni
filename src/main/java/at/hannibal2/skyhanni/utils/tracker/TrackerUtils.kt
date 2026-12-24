@@ -14,7 +14,7 @@ object TrackerUtils {
         skillXpGained: Map<SkillType, Long>,
     ) = skillXpGained.sumAllValues().takeIf { it > 0 }?.let { sumXpGained ->
         val applicableSkills = skillXpGained.filter { it.value > 0 }
-        val skillHoverTips = applicableSkills.map { (skill, xp) ->
+        val skillHoverTips = applicableSkills.map { [skill, xp] ->
             "§7${xp.addSeparators()} §3${skill.displayName} XP"
         }.toMutableList()
         if (applicableSkills.size > 1) {

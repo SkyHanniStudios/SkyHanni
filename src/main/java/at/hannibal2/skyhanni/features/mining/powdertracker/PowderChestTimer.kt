@@ -176,7 +176,7 @@ object PowderChestTimer {
     }
 
     private fun SkyHanniRenderWorldEvent.drawFirstLine(list: List<Map.Entry<LorenzVec, SimpleTimeMark>>) {
-        val (firstPos, firstTime) = list.first()
+        val [firstPos, firstTime] = list.first()
 
         drawLineToCrosshair(
             firstPos.blockCenter(),
@@ -188,8 +188,8 @@ object PowderChestTimer {
 
     private fun SkyHanniRenderWorldEvent.drawRemainingLines(list: List<Map.Entry<LorenzVec, SimpleTimeMark>>) {
         for ((first, second) in list.zipWithNext()) {
-            val (current, currentTime) = first
-            val (next, _) = second
+            val [current, currentTime] = first
+            val [next, _] = second
 
             val color = currentTime.timeUntil().getColorBasedOnTime()
             draw3DLine(current.blockCenter(), next.blockCenter(), color, 3, true)
@@ -208,7 +208,7 @@ object PowderChestTimer {
 
     private fun SkyHanniRenderWorldEvent.renderChests(chests: Map<LorenzVec, SimpleTimeMark>) {
         val playerY = LocationUtils.playerLocation().y
-        for ((loc, time) in chests) {
+        for ([loc, time] in chests) {
             val timeLeft = time.timeUntil()
 
             if (config.highlightChests) {

@@ -175,9 +175,9 @@ object DungeonFinderFeatures {
 
     //  Variables used
     private var selectedClass: DungeonClass? = null
-    private var floorStackSize = mapOf<Int, String>()
-    private var highlightParty = mapOf<Int, LorenzColor>()
-    private var toolTipMap = mapOf<Int, List<Component>>()
+    private var floorStackSize = emptyMap<Int, String>()
+    private var highlightParty = emptyMap<Int, LorenzColor>()
+    private var toolTipMap = emptyMap<Int, List<Component>>()
     private var inInventory = false
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -200,7 +200,7 @@ object DungeonFinderFeatures {
 
     private fun selectFloorStackTip(inventoryItems: Map<Int, SafeItemStack>, map: MutableMap<Int, String>) {
         inInventory = true
-        for ((slot, stack) in inventoryItems) {
+        for ([slot, stack] in inventoryItems) {
             val name = stack.cleanName
             map[slot] = if (anyFloorPattern.matches(name)) {
                 "A"
@@ -216,7 +216,7 @@ object DungeonFinderFeatures {
 
     private fun partyFinderStackTip(inventoryItems: Map<Int, SafeItemStack>, map: MutableMap<Int, String>) {
         inInventory = true
-        for ((slot, stack) in inventoryItems) {
+        for ([slot, stack] in inventoryItems) {
             val name = stack.cleanName
             if (!checkIfPartyPattern.matches(name)) continue
             val lore = stack.getCleanLore()
@@ -242,7 +242,7 @@ object DungeonFinderFeatures {
         }
 
         if (!config.floorAsStackSize) return
-        for ((slot, stack) in inventoryItems) {
+        for ([slot, stack] in inventoryItems) {
             val name = stack.cleanName
             if (!floorTypePattern.matches(name)) continue
             val floorNum = floorNumberPattern.matchMatcher(name) {
@@ -266,7 +266,7 @@ object DungeonFinderFeatures {
         inInventory = true
         // TODO: Refactor this to not have so many continue statements
         @Suppress("LoopWithTooManyJumpStatements")
-        for ((slot, stack) in inventoryItems) {
+        for ([slot, stack] in inventoryItems) {
             val lore = stack.getCleanLore()
             if (!checkIfPartyPattern.matches(stack.cleanName)) continue
             if (config.markIneligibleGroups && ineligiblePattern.anyMatches(lore)) {
@@ -322,11 +322,11 @@ object DungeonFinderFeatures {
         val map = mutableMapOf<Int, List<Component>>()
         if (!partyFinderTitlePattern.matches(inventoryName)) return map
         inInventory = true
-        for ((slot, stack) in inventoryItems) {
+        for ([slot, stack] in inventoryItems) {
             val missingClasses = DungeonClass.entries.toMutableList()
             val cleanLore = stack.getCleanLore()
             val toolTip = stack.getLoreComponent().toMutableList()
-            for ((index, line) in cleanLore.withIndex()) {
+            for ([index, line] in cleanLore.withIndex()) {
                 memberPattern.matchMatcher(line) {
                     val playerName = group("playerName")
                     val className = group("className")
@@ -380,7 +380,7 @@ object DungeonFinderFeatures {
         val toolTip = toolTipMap[event.slot.index]
         if (toolTip.isNullOrEmpty()) return
         val oldToolTip = event.toolTip.toList()
-        for ((index, line) in toolTip.withIndex()) {
+        for ([index, line] in toolTip.withIndex()) {
             if (index >= event.toolTip.size - 1) {
                 event.toolTip.add(line)
                 continue
@@ -405,7 +405,7 @@ object DungeonFinderFeatures {
         if (!isEnabled()) return
         if (!inInventory) return
 
-        event.container.slots.associateWith { highlightParty[it.index] }.forEach { (slot, color) ->
+        event.container.slots.associateWith { highlightParty[it.index] }.forEach { [slot, color] ->
             color?.let { slot.highlight(it) }
         }
     }
