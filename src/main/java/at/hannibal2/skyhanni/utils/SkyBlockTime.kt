@@ -138,7 +138,7 @@ data class SkyBlockTime(
         }
 
         // See: https://hypixelskyblock.minecraft.wiki/w/Time_Systems#Occurrences_based_on_SkyBlock_Time
-        // TLDR is that, Daytime is from 6 AM -> 7 PM, and Nighttime is 7 PM -> 6 PM
+        // TLDR is that, Daytime is from 6 AM -> 7 PM, and Nighttime is 7 PM -> 6 AM
         //  The 13,000 here 'was,' 12,000, under the assumption that day and night were the same length.
         //  Since day lasts for "13 hours of daytime," we look for the modulus range being in "the first 13 hours".
         fun isDay(): Boolean = MinecraftCompat.serverTime % 24000 in 0 until 13000
