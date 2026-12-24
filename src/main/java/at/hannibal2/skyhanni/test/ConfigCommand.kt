@@ -4,23 +4,31 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
+import at.hannibal2.skyhanni.config.ConfigFileType
 import at.hannibal2.skyhanni.config.ConfigManager
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator.at
 import at.hannibal2.skyhanni.config.SkyHanniConfig
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.data.ProfileStorageData
+import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
+import at.hannibal2.skyhanni.utils.NumberUtil.formatIntOrNull
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.ReflectionUtils.getPrivateFieldValue
 import at.hannibal2.skyhanni.utils.ReflectionUtils.makeAccessible
+import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.json.Shimmy
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.observer.Property
 import java.io.File
@@ -38,9 +46,12 @@ import java.util.UUID
 //  ^ Separate the command logic from the config finding logic, so that the config finding logic can be used in other places
 //  ^ Use Brigadier
 @SkyHanniModule
-object SkyHanniConfigSearchResetCommand {
+object ConfigCommand {
 
     private var lastCommand = emptyArray<String>()
+
+    // offered as tab completion and listed in the usage line, keep in sync with runCommand
+    private val subcommands = listOf("search", "reset", "set", "toggle", "save", "autosave", "raw", "version", "rebuildgui", "migrate")
 
     private fun runCommand(args: Array<String>): String = if (args.isEmpty()) {
         "§cThis is a powerful config-edit command, only use it if you know what you are doing!"
@@ -49,30 +60,36 @@ object SkyHanniConfigSearchResetCommand {
         "search" -> searchCommand(args)
         "set" -> setCommand(args)
         "toggle" -> toggleCommand(args)
-        else -> "§c/shconfig <search;reset;set;toggle>"
+        "save" -> saveCommand()
+        "autosave" -> autoSaveCommand()
+        "raw" -> rawCommand(args)
+        "version" -> versionCommand(args)
+        "rebuildgui" -> rebuildGuiCommand()
+        "migrate" -> migrateCommand(args)
+        else -> "§cUsage: §e/shconfig <${subcommands.joinToString("|")}>"
     }
 
     private fun resetCommand(args: Array<String>): String {
-        if (args.size != 2) return "§c/shconfig reset <config element>"
+        if (args.size != 2) return "§cUsage: §e/shconfig reset <config element>"
         val term = args[1]
-        if (term.startsWith("playerSpecific")) return "§cCannot reset playerSpecific! Use §e/shconfig set §cinstead."
-        if (term.startsWith("profileSpecific")) return "§cCannot reset profileSpecific! Use §e/shconfig set §cinstead."
+        if (term.startsWith("playerSpecific")) return "§cCannot reset §bplayerSpecific§c! Use §e/shconfig set §cinstead."
+        if (term.startsWith("profileSpecific")) return "§cCannot reset §bprofileSpecific§c! Use §e/shconfig set §cinstead."
 
         try {
             val target = resolveReset(term, SkyHanniConfig())
             val affectedElements = findConfigElements({ it.startsWith("$term.") }, { true }).size
             if (affectedElements > 3 && !args.contentEquals(lastCommand)) {
-                return "§cThis will change $affectedElements config elements! Use the command again to confirm."
+                return "§cThis will change §f$affectedElements §cconfig elements! Use the command again to confirm."
             }
             target.assign()
-            return "§eSuccessfully reset config element '$term'"
+            return "§7Reset §b$term §7to its default value."
         } catch (e: Throwable) {
             ErrorManager.logErrorWithData(
                 e, "Could not reset config element '$term'",
                 "term" to term,
                 "args" to args.joinToString(" "),
             )
-            return "§cCould not reset config element '$term'"
+            return "§cCould not reset §b$term§c."
         }
     }
 
@@ -88,7 +105,7 @@ object SkyHanniConfigSearchResetCommand {
     }
 
     private fun searchCommand(args: Array<String>): String {
-        if (args.size == 1) return "§c/shconfig search <config name> [class name]"
+        if (args.size == 1) return "§cUsage: §e/shconfig search <config name> [class name]"
 
         return try {
             startSearch(args)
@@ -97,44 +114,27 @@ object SkyHanniConfigSearchResetCommand {
                 e, "Error while trying to search config",
                 "args" to args.joinToString(" "),
             )
-            "§cError while trying to search config"
+            "§cError while trying to search the config."
         }
     }
 
     private fun setCommand(args: Array<String>): String {
-        if (args.size < 3) return "§c/shconfig set <config name> <json element>"
+        if (args.size < 3) return "§cUsage: §e/shconfig set <config name> <json element>"
         val term = args[1]
-        var rawJson = args.drop(2).joinToString(" ")
-        if (rawJson == "clipboard") {
-            val readFromClipboard = OSUtils.readFromClipboard() ?: return "§cClipboard has no string!"
-            rawJson = readFromClipboard
-        }
+        val rawJson = readValue(args) ?: return "§cThe clipboard has no text!"
 
-        val root: Any = when {
-            term.startsWith("config") -> SkyHanniMod.feature
-
-            term.startsWith("playerSpecific") -> {
-                ProfileStorageData.playerSpecific ?: return "§cplayerSpecific is null!"
-            }
-
-            term.startsWith("profileSpecific") -> {
-                ProfileStorageData.profileSpecific ?: return "§cprofileSpecific is null!"
-            }
-
-            else -> return "§cUnknown config location!"
-        }
+        val shimmy = findShimmy(term) { return it }
 
         val affectedElements = findConfigElements({ it.startsWith("$term.") }, { true }).size
         if (affectedElements > 3 && !args.contentEquals(lastCommand)) {
-            return "§cThis will change $affectedElements config elements! Use the command again to confirm."
+            return "§cThis will change §f$affectedElements §cconfig elements! Use the command again to confirm."
         }
 
         val element = ConfigManager.gson.fromJson(rawJson, JsonElement::class.java)
-        val list = term.split(".").drop(1)
-        val shimmy = Shimmy(root, list) ?: return "§cCould not change config element '$term', not found!"
         return try {
-            shimmy.setJson(element)
-            "§eChanged config element $term to $rawJson."
+            // features read the config on the main thread, so it is changed there as well
+            RenderUtils.scheduleOnRenderThread { shimmy.setJson(element) }.join()
+            "§7Changed §b$term §7to §f${shortValue(rawJson)}§7."
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
                 e, "Could not change config element",
@@ -143,26 +143,24 @@ object SkyHanniConfigSearchResetCommand {
                 "rawJson" to rawJson,
                 "args" to args.joinToString(" "),
             )
-            "§cCould not change config element '$term' to '$rawJson'"
+            "§cCould not change §b$term §cto §f${shortValue(rawJson)}§c."
         }
     }
 
     private fun toggleCommand(args: Array<String>): String {
-        if (args.size == 1 || args.size == 3) return "§c/shconfig toggle <config name> [value 1] [value 2]"
+        if (args.size == 1 || args.size == 3) return "§cUsage: §e/shconfig toggle <config name> [value 1] [value 2]"
 
         val path = args[1]
         val rawJson1 = if (args.size > 2) args[2] else "true"
         val rawJson2 = if (args.size > 2) args[3] else "false"
 
         return try {
-            val (argsFilter) = createFilter(true) { path.lowercase() }
-            val (classFilter) = createFilter(false) { path.lowercase() }
-
-            val currentValue = findConfigElements(argsFilter, classFilter, onlyValue = true).toString()
-            val newValue = if (currentValue == "[$rawJson1]") rawJson2 else rawJson1
+            // reads exactly this path, a contains search would also match longer paths that start the same
+            val currentValue = findShimmy(path) { return it }.getJson()
+            val firstValue = ConfigManager.gson.fromJson(rawJson1, JsonElement::class.java)
+            val newValue = if (currentValue == firstValue) rawJson2 else rawJson1
 
             setCommand(arrayOf("set", path, newValue))
-
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
                 e, "Error while trying to toggle config element",
@@ -170,7 +168,150 @@ object SkyHanniConfigSearchResetCommand {
                 "rawJson1" to rawJson1,
                 "rawJson2" to rawJson2,
             )
-            "§cError while trying to toggle config element"
+            "§cError while trying to toggle §b$path§c."
+        }
+    }
+
+    /** Resolves a /shconfig path. Calls [onError] with the message for the player when the path does not resolve. */
+    private inline fun findShimmy(term: String, onError: (String) -> Nothing): Shimmy {
+        val root: Any = when {
+            term.startsWith("config") -> SkyHanniMod.feature
+            term.startsWith("playerSpecific") -> ProfileStorageData.playerSpecific ?: onError("§bplayerSpecific §cis not loaded!")
+            term.startsWith("profileSpecific") -> ProfileStorageData.profileSpecific ?: onError("§bprofileSpecific §cis not loaded!")
+            else -> onError("§cUnknown config location §b$term§c!")
+        }
+        return Shimmy(root, term.split(".").drop(1)) ?: onError("§cConfig element §b$term §cnot found!")
+    }
+
+    private fun saveCommand(): String {
+        val failed = SkyHanniMod.configManager.saveAll("manual-command")
+        if (failed.isEmpty()) return "§7Saved all config files."
+        return "§cCould not save ${failed.joinToString("§c, ") { "§b${it.fileName}.json" }}§c."
+    }
+
+    private fun autoSaveCommand(): String {
+        val configManager = SkyHanniMod.configManager
+        configManager.autoSave = !configManager.autoSave
+        if (configManager.autoSave) return "§7Auto save is on again."
+        val writers = "§e/shconfig save§7, §eraw §7and §eversion"
+        return "§7Auto save is off until the next restart. Only $writers §7can still write the config files."
+    }
+
+    private fun rebuildGuiCommand(): String {
+        // the main thread reads the editor and processor when it opens the config GUI, so they are replaced there
+        DelayedRun.runOrNextTick { SkyHanniMod.configManager.recreateConfig() }
+        return "§7Rebuilding the config GUI. Open §e/sh §7to see the changes."
+    }
+
+    /**
+     * The value argument of set and raw: every argument after the config path joined with spaces, or the clipboard
+     * text when that argument is "clipboard". Null when the clipboard is blank or cannot be read.
+     */
+    private fun readValue(args: Array<String>): String? {
+        val value = args.drop(2).joinToString(" ")
+        return if (value == "clipboard") OSUtils.readFromClipboard()?.takeIf { it.isNotBlank() } else value
+    }
+
+    /** Shortens a value for a chat message, a value from the clipboard can be very long. */
+    private fun shortValue(rawJson: String): String =
+        if (rawJson.length <= 80) rawJson else "${rawJson.take(50)}... (${rawJson.length} characters)"
+
+    private fun rawCommand(args: Array<String>): String {
+        if (args.size < 2) return "§cUsage: §e/shconfig raw <file>.<path> [json element|clipboard]"
+        val term = args[1]
+        val fileName = term.substringBefore(".")
+        val fileType = ConfigFileType.entries.find { it.fileName == fileName }
+            ?: return "§cUnknown config file §b$fileName§c! Known: ${ConfigFileType.entries.joinToString("§c, ") { "§b${it.fileName}" }}"
+        if (!fileType.file.exists()) return "§b$fileName.json §cdoes not exist yet."
+        val path = term.split(".").drop(1)
+        if (path.any { it.isEmpty() }) return "§cThe path §b$term §chas an empty part."
+        val json = SkyHanniMod.configManager.readFileJson(fileType)
+        return when {
+            args.size == 2 -> readRaw(term, fileType, path, json)
+            SkyHanniMod.configManager.autoSave ->
+                "§cTurn auto save off first with §e/shconfig autosave§c, otherwise the next save overwrites §b$fileName.json§c."
+
+            path.isEmpty() -> "§e/shconfig raw §cneeds a path inside the file to write to."
+            else -> writeRaw(args, term, fileType, path, json)
+        }
+    }
+
+    private fun readRaw(term: String, fileType: ConfigFileType, path: List<String>, json: JsonObject): String {
+        val element = json.at(path, init = false) ?: return "§cNothing at §b$term §cin §b${fileType.fileName}.json§c."
+        OSUtils.copyToClipboard(ConfigManager.gson.toJson(element))
+        return "§7Copied §b$term §7from §b${fileType.fileName}.json §7to the clipboard."
+    }
+
+    private fun writeRaw(args: Array<String>, term: String, fileType: ConfigFileType, path: List<String>, json: JsonObject): String {
+        val file = "${fileType.fileName}.json"
+        val rawJson = readValue(args) ?: return "§cThe clipboard has no text!"
+        val element = ConfigManager.gson.fromJson(rawJson, JsonElement::class.java)
+        // gson leaves out null values when it writes the file
+        if (element.isJsonNull) return "§cCannot write §fnull§c, that would remove §b$term §cfrom §b$file§c."
+        val parent = json.at(path.dropLast(1), init = true) as? JsonObject
+            ?: return "§cCannot write into §b$term§c, a part of the path is not an object."
+        parent.add(path.last(), element)
+        SkyHanniMod.configManager.writeFileJson(fileType, json)
+        val hint = "Restart with auto save still off to load it. §e/shconfig save §7would overwrite it."
+        return "§7Wrote §f${shortValue(rawJson)} §7to §b$term §7in §b$file§7. $hint"
+    }
+
+    private fun versionCommand(args: Array<String>): String {
+        if (args.size > 1) {
+            val version = args[1].formatIntOrNull() ?: return "§cUsage: §e/shconfig version [number]"
+            return rawCommand(arrayOf("raw", "config.lastVersion", version.toString()))
+        }
+        if (!ConfigFileType.FEATURES.file.exists()) return "§bconfig.json §cdoes not exist yet."
+        val fileVersion = SkyHanniMod.configManager.readFileJson(ConfigFileType.FEATURES)["lastVersion"]
+        return "§bconfig.json §7has lastVersion §f$fileVersion§7, the code is at §f${ConfigUpdaterMigrator.CONFIG_VERSION}§7."
+    }
+
+    /**
+     * Runs the config migrations on a copy of config.json read from disk and puts the part before and after into the
+     * clipboard. Neither the loaded config nor config.json changes, but a migration that writes a file of its own does so.
+     */
+    private fun migrateCommand(args: Array<String>): String {
+        val fromVersion = args.getOrNull(1)?.formatIntOrNull()?.takeIf { args.size <= 3 }
+            ?: return "§cUsage: §e/shconfig migrate <from version> [path inside config.json]"
+        val codeVersion = ConfigUpdaterMigrator.CONFIG_VERSION
+        if (fromVersion !in 0 until codeVersion) return "§cThe version has to be between §f0 §cand §f${codeVersion - 1}§c."
+        if (!ConfigFileType.FEATURES.file.exists()) return "§bconfig.json §cdoes not exist yet."
+        val path = args.getOrNull(2)?.split(".").orEmpty()
+        if (path.any { it.isEmpty() }) return "§cThe path §b${args[2]} §chas an empty part."
+
+        val before = SkyHanniMod.configManager.readFileJson(ConfigFileType.FEATURES)
+        before.addProperty("lastVersion", fromVersion)
+        val after = ConfigUpdaterMigrator.fixConfig(before.deepCopy())
+        val beforePart = before.at(path, init = false)
+        val afterPart = after.at(path, init = false)
+        OSUtils.copyToClipboard(migrationReport(fromVersion, codeVersion, path, beforePart, afterPart))
+
+        // fixConfig always raises lastVersion, which would make every whole-file run count as changed
+        val changed = if (path.isEmpty()) {
+            before.deepCopy().apply { remove("lastVersion") } != after.deepCopy().apply { remove("lastVersion") }
+        } else {
+            beforePart != afterPart
+        }
+        val target = if (path.isEmpty()) "§bconfig.json" else "§b${path.joinToString(".")}"
+        val result = when {
+            beforePart == null && afterPart == null -> "§7is not present before or after the migration"
+            changed -> "§7changed"
+            else -> "§7did not change"
+        }
+        return "§7Migrated a copy of §bconfig.json §7from §f$fromVersion §7to §f$codeVersion§7: $target $result. " +
+            "Before and after are in the clipboard, the file itself did not change."
+    }
+
+    private fun migrationReport(from: Int, to: Int, path: List<String>, before: JsonElement?, after: JsonElement?): String {
+        val location = if (path.isEmpty()) "the whole file" else path.joinToString(".")
+        return buildString {
+            appendLine("Migration of a copy of config.json from lastVersion $from to $to, showing $location")
+            appendLine()
+            appendLine("Before:")
+            appendLine(before?.let { ConfigManager.gson.toJson(it) } ?: "<not present>")
+            appendLine()
+            appendLine("After:")
+            append(after?.let { ConfigManager.gson.toJson(it) } ?: "<not present>")
         }
     }
 
@@ -200,36 +341,17 @@ object SkyHanniConfigSearchResetCommand {
         }
         builder.append("```")
         OSUtils.copyToClipboard(builder.toString())
-        return "§eCopied search result ($size) to clipboard."
+        return "§7Copied §f$size §7search results to the clipboard."
     }
 
     // TODO: Use ConfigUtils.traverseConfig instead of reflection to find config elements
     private fun findConfigElements(
         configFilter: (String) -> Boolean,
         classFilter: (String) -> Boolean,
-        onlyValue: Boolean = false,
     ): MutableList<String> {
         val list = mutableListOf<String>()
 
-        val map = buildMap {
-            putAll(loadAllFields("config", SkyHanniMod.feature))
-
-            val playerSpecific = ProfileStorageData.playerSpecific
-            if (playerSpecific != null) {
-                putAll(loadAllFields("playerSpecific", playerSpecific))
-            } else {
-                this["playerSpecific"] = null
-            }
-
-            val profileSpecific = ProfileStorageData.profileSpecific
-            if (profileSpecific != null) {
-                putAll(loadAllFields("profileSpecific", profileSpecific))
-            } else {
-                this["profileSpecific"] = null
-            }
-        }
-
-        for ((name, obj) in map) {
+        for ((name, obj) in loadAllRootFields()) {
             if (name == "config.DISCORD") continue
             if (name == "config.GITHUB") continue
 
@@ -242,31 +364,41 @@ object SkyHanniConfigSearchResetCommand {
             val description = if (obj != null) {
                 val className = obj.getClassName()
                 if (!classFilter(className)) continue
-                val objectName = obj.getObjectName()
-                if (obj !is Runnable &&
-                    objectName.startsWith(className) &&
-                    (
-                        objectName.startsWith("at.hannibal2.skyhanni.config.features.") ||
-                            objectName.startsWith("at.hannibal2.skyhanni.config.storage.Storage")
-                        )
-                ) {
-                    "<category>"
-                } else if (onlyValue) {
-                    objectName
-                } else {
-                    "$className = $objectName"
-                }
+                describeElement(obj, obj.getObjectName(), className)
             } else "null"
 
             if (configFilter(name)) {
-                if (onlyValue) {
-                    list.add(description)
-                } else {
-                    list.add("$name $description")
-                }
+                list.add("$name $description")
             }
         }
         return list
+    }
+
+    private fun describeElement(obj: Any, objectName: String, className: String): String {
+        val hasDefaultToString = objectName.startsWith(className)
+        val isFeatureConfig = objectName.startsWith("at.hannibal2.skyhanni.config.features.")
+        val isStorage = objectName.startsWith("at.hannibal2.skyhanni.config.storage.Storage")
+        return if (obj !is Runnable && hasDefaultToString && (isFeatureConfig || isStorage)) {
+            "<category>"
+        } else "$className = $objectName"
+    }
+
+    private fun loadAllRootFields(): Map<String, Any?> = buildMap {
+        putAll(loadAllFields("config", SkyHanniMod.feature))
+
+        val playerSpecific = ProfileStorageData.playerSpecific
+        if (playerSpecific != null) {
+            putAll(loadAllFields("playerSpecific", playerSpecific))
+        } else {
+            this["playerSpecific"] = null
+        }
+
+        val profileSpecific = ProfileStorageData.profileSpecific
+        if (profileSpecific != null) {
+            putAll(loadAllFields("profileSpecific", profileSpecific))
+        } else {
+            this["profileSpecific"] = null
+        }
     }
 
     private fun getComplexField(term: String, startObject: Any): Triple<Field, Any, Any> {
@@ -370,6 +502,7 @@ object SkyHanniConfigSearchResetCommand {
             val scale = getPrivateFieldValue("scale")
             "($x, $y, $scale)"
         }
+
         is String if isEmpty() -> "<empty string>"
         is String -> "'$this'"
         is Property<*> -> getPrivateFieldValue("value").getObjectName()
@@ -435,9 +568,9 @@ object SkyHanniConfigSearchResetCommand {
     @HandleEvent
     private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shconfig") {
-            description = "Searches or resets config elements §c(warning, dangerous!)"
+            description = "Searches, changes and saves the config §c(warning, dangerous!)"
             category = CommandCategory.DEVELOPER_DEBUG
-            legacyCallbackArgs {
+            legacyCallbackArgs(subcommands) {
                 SkyHanniMod.launchCoroutine("shconfig command") {
                     ChatUtils.chat(runCommand(it))
                 }
@@ -453,6 +586,16 @@ object SkyHanniConfigSearchResetCommand {
                     resetAllKeybinds()
                 }
             }
+        }
+    }
+
+    @HandleEvent
+    private fun onDebugDataCollect(event: DebugDataCollectEvent) {
+        event.title("Config Saving")
+        if (SkyHanniMod.configManager.autoSave) {
+            event.addIrrelevant("auto save is on")
+        } else {
+            event.addData("auto save is off, only /shconfig save, raw and version can write the config files")
         }
     }
 }
