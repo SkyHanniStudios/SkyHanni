@@ -89,6 +89,7 @@ import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import at.hannibal2.skyhanni.utils.compat.getStringOrDefault
 import io.github.notenoughupdates.moulconfig.observer.Property
 import java.util.Locale
+import kotlin.time.Duration.Companion.seconds
 
 // TODO split into smaller sub classes
 @Suppress("LargeClass")
@@ -105,7 +106,8 @@ object EstimatedItemValueCalculator {
         val costBreakdown: List<String>,
     )
 
-    private val cache = WeakIdentityCache.sized<SafeItemStack, EstimatedItemValueResult>(128) { stack ->
+    // TODO: use a sized cache, and invalidate on any price source update
+    private val cache = WeakIdentityCache.timed<SafeItemStack, EstimatedItemValueResult>(5.seconds) { stack ->
         val list = mutableListOf<String>()
         val basePrice = addBaseItem(stack, list)
         // The value of enchantments will already be added in ::addEnchantments, so set to 0 to avoid double counting
