@@ -1,7 +1,9 @@
 package at.hannibal2.skyhanni.features.inventory
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.StorageApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.SortingTypeEntry
 import at.hannibal2.skyhanni.data.IslandType
@@ -11,14 +13,19 @@ import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.features.minion.MinionFeatures
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
+import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.features.rift.RiftApi.motesNpcPrice
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
+import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getPetInternalNameWithLevel
 import at.hannibal2.skyhanni.utils.ItemUtils.isAnySoulbound
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemNameCompact
+import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
@@ -39,6 +46,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.world.inventory.Slot
 
 @SkyHanniModule
 object ChestValue {
@@ -59,7 +67,7 @@ object ChestValue {
      */
     private val relevantChestValuePattern by patternGroup.pattern(
         "relevant",
-        "Personal Vault|Chest Storage|Wood Chest\\+"
+        "Personal Vault|Chest Storage|Wood Chest\\+",
     )
 
     /**
@@ -68,22 +76,38 @@ object ChestValue {
      */
     private val minionInventoryPattern by patternGroup.pattern(
         "minion",
-        ".* Minion (?:[IVX]{1,4}|\\d+)$"
+        ".* Minion (?:[IVX]{1,4}|\\d+)$",
     )
 
-    /**
-     * REGEX-TEST: Ender Chest (1/4)
-     * REGEX-TEST: Small Backpack (Slot #1)
-     * REGEX-TEST: Small Backpack ✦ (Slot #9)
-     * REGEX-TEST: Rift Storage (1/2)
-     */
-    // TODO: StorageApi
-    private val storagesPattern by patternGroup.list(
-        "storages",
-        "Ender Chest \\((?<page>\\d+)/\\d+\\)",
-        ".* Backpack (?:✦ )?\\(Slot #(?<page>\\d+)\\)",
-        "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?"
+    private val minionChestPattern by patternGroup.pattern("minionchest", "Minion Chest")
+
+    private val chestValueInventory = InventoryDetector(checkInventoryName = ::isChestValueInventory)
+    private val minionMenu = InventoryDetector(
+        checkInventoryName = { IslandType.PRIVATE_ISLAND.isInIsland() && minionInventoryPattern.matches(it.removeColor()) },
     )
+    private val minionChest = InventoryDetector(
+        checkInventoryName = { IslandType.PRIVATE_ISLAND.isInIsland() && minionChestPattern.matches(it.removeColor()) },
+    )
+
+    private enum class ValueContext(val displayName: String, val useMotes: Boolean = false) {
+        OWN_INVENTORY("Estimated Inventory Value"),
+        OWN_INVENTORY_RIFT("Estimated Inventory Motes Value", useMotes = true),
+        RIFT("Estimated Motes Value", useMotes = true),
+        MINION_MENU("Estimated Minion Value"),
+        MINION_CHEST("Estimated Chest Value"),
+        CHEST("Estimated Chest Value"),
+    }
+
+    private fun currentContext(): ValueContext {
+        val inRift = RiftApi.inRift()
+        return when {
+            inOwnInventory -> if (inRift) ValueContext.OWN_INVENTORY_RIFT else ValueContext.OWN_INVENTORY
+            inRift -> ValueContext.RIFT
+            minionMenu.isInside() -> ValueContext.MINION_MENU
+            minionChest.isInside() -> ValueContext.MINION_CHEST
+            else -> ValueContext.CHEST
+        }
+    }
 
     @HandleEvent
     private fun onChestGuiRender() {
@@ -99,12 +123,10 @@ object ChestValue {
             config.position.renderRenderables(
                 display,
                 extraSpace = -1,
-                posLabel = featureName(),
+                posLabel = currentContext().displayName,
             )
         }
     }
-
-    private fun featureName() = if (inOwnInventory) "Estimated Inventory Value" else "Estimated Chest Value"
 
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
@@ -131,54 +153,70 @@ object ChestValue {
         chestItems = emptyMap()
     }
 
+    @HandleEvent
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+        event.move(153, "rift.motes.inventoryValue.enabled", "inventory.chestValueConfig.showMotesInRift")
+    }
+
     private fun update() {
         display = drawDisplay()
     }
 
     private fun drawDisplay() = buildList {
-        init()
+        val context = currentContext()
+        init(context)
 
         if (chestItems.isEmpty()) return@buildList
 
         val values = chestItems.values
-        addToList(values, featureName())
-        addButton()
+        addToList(values, context.displayName, context.useMotes)
+        addButton(context)
     }
 
-    fun MutableList<Renderable>.addToList(values: Collection<ChestItem>, featureName: String) {
-        val sortedList = sortedList(values)
-        var totalPrice = 0.0
-        var rendered = 0
-        val amountShowing = if (config.itemToShow > sortedList.size) sortedList.size else config.itemToShow
-        addString("§7$featureName: §o(Showing $amountShowing of ${sortedList.size} items)")
-        for ((index, amount, stack, total, tips) in sortedList) {
-            if (config.ignoreSoulbound && stack.isAnySoulbound()) continue
-            totalPrice += total
-            if (rendered >= config.itemToShow) continue
-            if (total < config.hideBelow) continue
-            val textAmount = " §7x${amount.addSeparators()}:"
-            val width = Minecraft.getInstance().font.width(textAmount)
-            val level = if (stack.getPetInternalNameWithLevel() != stack.getInternalName()) " ${stack.getPetLevel()}" else ""
-            val displayName = "${stack.repoItemNameCompact}$level"
-            val name = "${displayName.reduceStringLength((config.nameLength - width), ' ')} $textAmount"
-            val price = "§6${(total).formatPrice()}"
-            val text = if (config.alignedDisplay) "$name $price"
-            else "$displayName §7x$amount: §6${total.formatPrice()}"
+    fun MutableList<Renderable>.addToList(values: Collection<ChestItem>, featureName: String, useMotes: Boolean = false) {
+        val priceColor = if (useMotes) "§d" else "§6"
 
-            addLine {
-                val renderable = Renderable.hoverTips(
-                    text,
-                    tips,
-                    stack = stack,
-                    highlightsOnHoverSlots = if (config.enableHighlight) index else emptyList(),
-                )
-                addString(" §7- ")
-                if (config.showStacks) addItemStack(stack)
-                add(renderable)
+        val counted = sortedList(values).filter { useMotes || !config.ignoreSoulbound || !it.stack.isAnySoulbound() }
+        val shown = counted.filter { useMotes || it.total >= config.hideBelow }.take(config.itemToShow.coerceAtLeast(0))
+        addString("§7$featureName: §o(Showing ${shown.size} of ${counted.size} items)")
+
+        for (item in shown) {
+            with(item) {
+                val text = formatItemLine(amount, name ?: stack.displayNameWithPetLevel(), priceColor, total)
+                addLine { addItemLine(text, tips, stack, index) }
             }
-            rendered++
         }
-        addString("§aTotal value: §6${totalPrice.formatPrice()} coins")
+
+        val currency = if (useMotes) "Motes" else "coins"
+        addString("§aTotal value: $priceColor${counted.sumOf { it.total }.formatPrice()} $currency")
+    }
+
+    private fun SafeItemStack.displayNameWithPetLevel(): String {
+        val level = if (getPetInternalNameWithLevel() != getInternalName()) " ${getPetLevel()}" else ""
+        return "${repoItemNameCompact}$level"
+    }
+
+    private fun formatItemLine(amount: Int, displayName: String, priceColor: String, total: Double): String {
+        if (!config.alignedDisplay) {
+            return "$displayName §7x$amount: $priceColor${total.formatPrice()}"
+        }
+
+        val textAmount = " §7x${amount.addSeparators()}:"
+        val width = Minecraft.getInstance().font.width(textAmount)
+        val name = "${displayName.reduceStringLength((config.nameLength - width), ' ')} $textAmount"
+        val price = "$priceColor${(total).formatPrice()}"
+        return "$name $price"
+    }
+
+    private fun MutableList<Renderable>.addItemLine(text: String, tips: List<String>, stack: SafeItemStack, index: MutableList<Int>) {
+        addString(" §7- ")
+        if (config.showStacks) addItemStack(stack)
+        Renderable.hoverTips(
+            text,
+            tips,
+            stack = stack,
+            highlightsOnHoverSlots = if (config.enableHighlight) index else emptyList(),
+        ).let(::add)
     }
 
     private fun sortedList(values: Collection<ChestItem>): List<ChestItem> = when (config.sortingType) {
@@ -186,7 +224,7 @@ object ChestValue {
         SortingTypeEntry.ASCENDING -> values.sortedBy { it.total }
     }
 
-    private fun MutableList<Renderable>.addButton() {
+    private fun MutableList<Renderable>.addButton(context: ValueContext) {
         addRenderableButton<SortingTypeEntry>(
             label = "Price Sorting",
             current = config.sortingType,
@@ -212,21 +250,38 @@ object ChestValue {
             config = config::alignedDisplay,
             enabled = "Aligned",
             disabled = "Normal",
-            onChange = {
-                update()
-            },
+            onChange = { update() },
             scrollValue = scrollValue,
         )
+
+        if (context == MINION_MENU) {
+            addRenderableButton(
+                label = "Include Tools",
+                config = config::includeMinionTools,
+                enabled = "Yes",
+                disabled = "No",
+                onChange = { update() },
+                scrollValue = scrollValue,
+            )
+            addRenderableButton(
+                label = "Include Minion",
+                config = config::includeMinionItem,
+                enabled = "Yes",
+                disabled = "No",
+                onChange = { update() },
+                scrollValue = scrollValue,
+            )
+        }
     }
 
-    private fun init() {
+    private fun init(context: ValueContext) {
         if (!inInventory) return
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val isMinion = minionInventoryPattern.matches(InventoryUtils.openInventoryName())
             InventoryUtils.getItemsInOpenChest().filter {
-                it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory && (!isMinion || it.index % 9 != 1)
+                it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory &&
+                    (context != MINION_MENU || it.isCountedInMinionMenu())
             }
         }
         val stacks = buildMap {
@@ -234,26 +289,60 @@ object ChestValue {
                 put(it.containerSlot, it.item)
             }
         }
-        chestItems = createItems(stacks)
+        val items = createItems(stacks, context.useMotes)
+        val heldCoins = if (context == MINION_MENU) MinionFeatures.getHeldCoinsOrNull()?.takeIf { it > 0 } else null
+        chestItems = heldCoins?.let { items + ("Held Coins" to heldCoinsItem(it)) } ?: items
     }
 
-    fun createItems(stacks: Map<Int, SafeItemStack>) = buildMap {
-        for ((i, stack) in stacks) {
-            val internalName = stack.getInternalNameOrNull() ?: continue
-            if (internalName.getItemStackOrNull() == null) continue
-            val list = mutableListOf<String>()
-            val total = EstimatedItemValueCalculator.calculate(stack, list).first
-            val key = "$internalName+$total"
+    /** The tool column and the minion itself only count when their button in the display is on. */
+    private fun Slot.isCountedInMinionMenu(): Boolean {
+        if (index % 9 == 1 && !config.includeMinionTools) return false
+        if (item.isMinionItem() && !config.includeMinionItem) return false
+        return true
+    }
 
-            list.add("§aTotal: §6§l${total.formatPrice()} coins")
-            if (total == 0.0) continue
-            val item = getOrPut(key) {
-                ChestItem(mutableListOf(), 0, stack, 0.0, list)
+    private fun heldCoinsItem(coins: Double) = ChestItem(
+        mutableListOf(MinionFeatures.MINION_HOPPER_SLOT),
+        1,
+        ItemUtils.getCoinItemStack(coins),
+        coins,
+        listOf("§aHeld Coins: §6§l${coins.formatPrice()} coins"),
+        name = "§6Hopper Coins",
+    )
+
+    private fun SafeItemStack.isMinionItem() = getInternalNameOrNull()?.contains("_GENERATOR_") == true
+
+    fun createItems(stacks: Map<Int, SafeItemStack>, useMotes: Boolean = false): Map<String, ChestItem> = buildMap {
+        for ([i, stack] in stacks) {
+            val (internalName, value, tips) = stack.getItemValueOrNull(useMotes) ?: continue
+            val item = getOrPut("$internalName+$value") {
+                ChestItem(mutableListOf(), 0, stack, 0.0, tips)
             }
             item.index.add(i)
             item.amount += stack.count
-            item.total += total * stack.count
+            item.total += value * stack.count
         }
+    }
+
+    private data class ItemValue(val internalName: NeuInternalName, val value: Double, val tips: List<String>)
+
+    private fun SafeItemStack.getItemValueOrNull(useMotes: Boolean): ItemValue? {
+        val internalName = getInternalNameOrNull() ?: return null
+        if (internalName.getItemStackOrNull() == null) return null
+        val tips = mutableListOf<String>()
+        val value = if (useMotes) {
+            // The stack overload returns null for items transferred into the Rift
+            if (motesNpcPrice() == null) return null
+            internalName.motesNpcPrice() ?: return null
+        } else {
+            EstimatedItemValueCalculator.calculate(this, tips).first
+        }
+        if (value == 0.0) return null
+        tips.add(
+            if (useMotes) "§aValue per item: §d§l${value.formatPrice()} Motes"
+            else "§aTotal: §6§l${value.formatPrice()} coins",
+        )
+        return ItemValue(internalName, value, tips)
     }
 
     private fun Double.formatPrice(): String {
@@ -263,19 +352,18 @@ object ChestValue {
         }
     }
 
-    @Suppress("ReturnCount")
     private fun isValidStorage(): Boolean {
         if (inOwnInventory) return true
-        val name = InventoryUtils.openInventoryName().removeColor()
         if (MinecraftCompat.screen !is ContainerScreen) return false
         if (BazaarApi.inBazaarInventory) return false
-        if (MinionFeatures.minionInventoryOpen) return false
-        if (MinionFeatures.minionStorageInventoryOpen) return false
+        val context = currentContext()
+        if (context == MINION_MENU || context == MINION_CHEST) return config.enableInMinions
+        return chestValueInventory.isInside()
+    }
 
-        if (storagesPattern.matches(name)) return true
-
-        val inMinion = minionInventoryPattern.matches(name) && IslandType.PRIVATE_ISLAND.isInIsland()
-        return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
+    private fun isChestValueInventory(inventoryName: String): Boolean {
+        if (StorageApi.isStorageInventory(inventoryName)) return true
+        return InventoryUtils.isInNormalChest(inventoryName) || relevantChestValuePattern.matches(inventoryName.removeColor())
     }
 
     private fun String.reduceStringLength(targetLength: Int, char: Char): String {
@@ -307,7 +395,8 @@ object ChestValue {
         val stack: SafeItemStack,
         var total: Double,
         val tips: List<String>,
+        val name: String? = null,
     )
 
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled
+    private fun isEnabled() = SkyBlockUtils.inSkyBlock && if (currentContext().useMotes) config.showMotesInRift else config.enabled
 }

@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.inventory.caketracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.StorageApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -73,15 +74,13 @@ object CakeTracker {
     )
 
     /**
-     * REGEX-TEST: Ender Chest (2/9)
-     * REGEX-TEST: Jumbo Backpack (Slot #6)
      * REGEX-TEST: New Year Cake Bag
      * REGEX-TEST: Large Chest
      * REGEX-TEST: Chest
      */
     private val cakeContainerPattern by patternGroup.pattern(
-        "cake.container",
-        "Ender Chest \\(\\d{1,2}/\\d{1,2}\\)|.*Backpack(?:§r)? \\(Slot #\\d{1,2}\\)|New Year Cake Bag|(?:Large )?Chest",
+        "cake.container.bag-chest",
+        "New Year Cake Bag|(?:Large )?Chest",
     )
 
     /**
@@ -147,7 +146,7 @@ object CakeTracker {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shresetcaketracker") {
             description = "Resets the New Year Cake Tracker"
             category = CommandCategory.USERS_RESET
@@ -161,7 +160,7 @@ object CakeTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!config.enabled) return
         cakePurchasedPattern.matchMatcher(event.message) {
             val year = group("year").formatInt()
@@ -173,7 +172,7 @@ object CakeTracker {
     }
 
     @HandleEvent
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         ConditionalUtils.onToggle(
             config.maxHeight,
             config.displayType,
@@ -182,7 +181,7 @@ object CakeTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChestGuiRender() {
+    private fun onChestGuiRender() {
         if (!config.enabled) return
 
         val inInvWithCakes = inCakeInventory && knownCakesInCurrentInventory.any()
@@ -193,13 +192,13 @@ object CakeTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
+    private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
         if (!config.enabled) return
         if (inCakeInventory) checkInventoryCakes()
         if (!inAuctionHouse) return
 
         val containerChest = event.container as? ChestMenu ?: return
-        containerChest.getUpperItems().forEach { (slot, _) ->
+        containerChest.getUpperItems().forEach { [slot, _] ->
             slotHighlightCache[slot.containerSlot]?.let { color ->
                 slot.highlight(color)
             }
@@ -207,11 +206,11 @@ object CakeTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.enabled) return
         knownCakesInCurrentInventory = emptyList()
-        checkCakeContainer(event)
-        inAuctionHouse = checkAuctionCakes(event)
+        event.checkCakeContainer()
+        inAuctionHouse = event.checkAuctionCakes()
     }
 
     private fun reRenderDisplay() {
@@ -221,9 +220,9 @@ object CakeTracker {
         )
     }
 
-    private fun checkCakeContainer(event: InventoryFullyOpenedEvent) {
-        if (!cakeContainerPattern.matches(event.inventoryName)) return
-        knownCakesInCurrentInventory = event.inventoryItems.values.mapNotNull { item ->
+    private fun InventoryFullyOpenedEvent.checkCakeContainer() {
+        if (!StorageApi.isStorageInventory(inventoryName) && !cakeContainerPattern.matches(inventoryName)) return
+        knownCakesInCurrentInventory = inventoryItems.values.mapNotNull { item ->
             cakeNamePattern.matchMatcher(item.hoverName.formattedTextCompatLeadingWhiteLessResets()) {
                 val year = group("year").formatInt()
                 addCake(year)
@@ -234,12 +233,12 @@ object CakeTracker {
         timeOpenedCakeInventory = SimpleTimeMark.now()
     }
 
-    private fun checkAuctionCakes(event: InventoryFullyOpenedEvent): Boolean {
-        if (!auctionBrowserPattern.matches(event.inventoryName)) return false
-        searchingForCakes = auctionCakeSearchPattern.matches(event.inventoryName)
-        slotHighlightCache = event.inventoryItems.filter {
+    private fun InventoryFullyOpenedEvent.checkAuctionCakes(): Boolean {
+        if (!auctionBrowserPattern.matches(inventoryName)) return false
+        searchingForCakes = auctionCakeSearchPattern.matches(inventoryName)
+        slotHighlightCache = inventoryItems.filter {
             cakeNamePattern.matches(it.value.hoverName.formattedTextCompatLeadingWhiteLessResets())
-        }.mapValues { (_, item) ->
+        }.mapValues { [_, item] ->
             val year = cakeNamePattern.matchGroup(item.hoverName.formattedTextCompatLeadingWhiteLessResets(), "year")?.toInt() ?: -1
             val owned = storage?.ownedCakes?.contains(year) ?: false
             if (owned) config.ownedColor else config.missingColor
@@ -248,7 +247,7 @@ object CakeTracker {
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         inCakeInventory = false
         knownCakesInCurrentInventory = emptyList()
         inAuctionHouse = false
@@ -257,14 +256,14 @@ object CakeTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.enabled) return
-        val sbTimeNow = SkyBlockTime.now()
-        if (currentYear == sbTimeNow.year) return
-        if (sbTimeNow.month == 12 && sbTimeNow.day >= 29) {
-            currentYear = sbTimeNow.year
+        (val year, val month, val day) = SkyBlockTime.now()
+        if (currentYear == year) return
+        if (month == 12 && day >= 29) {
+            currentYear = year
             recalculateMissingCakes()
-        } else currentYear = sbTimeNow.year - 1
+        } else currentYear = year - 1
     }
 
     private fun checkInventoryCakes() {
@@ -513,7 +512,7 @@ object CakeTracker {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val base = "inventory.cakeTracker"
         event.move(88, "$base.unobtainedAuctionHighlightColor", "$base.missingColor")
         event.move(88, "$base.obtainedAuctionHighlightColor", "$base.ownedColor")
