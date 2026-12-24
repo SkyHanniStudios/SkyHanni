@@ -40,7 +40,7 @@ object DelayedServerRun {
 
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onServerTick() {
-        tasks.removeIf { (runnable, time) ->
+        tasks.removeIf { [runnable, time] ->
             val inPast = time.isInPast()
             if (inPast) runnable()
             inPast

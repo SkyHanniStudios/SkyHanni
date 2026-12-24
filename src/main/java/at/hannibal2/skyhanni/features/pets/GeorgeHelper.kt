@@ -87,7 +87,7 @@ object GeorgeHelper {
         val colorlessPetName = petName.removeColor()
         val rarity = LorenzRarity.getByName(tierName.uppercase().replace(" ", "_")) ?: LorenzRarity.COMMON
 
-        val (cheapestRarity, cheapestPrice) = findCheapestTier(colorlessPetName, rarity)
+        val [cheapestRarity, cheapestPrice] = findCheapestTier(colorlessPetName, rarity)
 
         val stack = Renderable.item(PetUtils.petWithRarityToInternalName(colorlessPetName, rarity))
 

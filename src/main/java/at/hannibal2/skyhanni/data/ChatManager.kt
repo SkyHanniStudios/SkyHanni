@@ -316,7 +316,7 @@ object ChatManager {
         val insertIndex = targetIndex ?: chatGui.trimmedMessages.size
         val maxWidth = floor(chatGui.width / chatGui.scale).toInt()
         val lines = newMessage.splitLines(mc.font, maxWidth)
-        for ((lineIndex, line) in lines.withIndex()) {
+        for ([lineIndex, line] in lines.withIndex()) {
             val endOfEntry = lineIndex == lines.size - 1
             val newLine = GuiMessage.Line(newMessage, line, endOfEntry)
             // Minecraft stores the lines of a message in reverse, so every line goes to the same index

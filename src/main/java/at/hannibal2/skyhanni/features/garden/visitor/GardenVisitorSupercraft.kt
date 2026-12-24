@@ -51,7 +51,7 @@ object GardenVisitorSupercraft {
     fun onVisitorOpen(event: VisitorOpenEvent) {
         val visitor = event.visitor
         visitor.offer?.offerItem ?: return
-        for ((internalName, amount) in visitor.shoppingList) {
+        for ([internalName, amount] in visitor.shoppingList) {
             if (isSupercraftEnabled) {
                 try {
                     getSupercraftForSacks(internalName, amount)
@@ -77,7 +77,7 @@ object GardenVisitorSupercraft {
             .firstOrNull { it.recipeType == NeuRecipeType.CRAFTING }
             ?.ingredients ?: return
         val requiredIngredients = mutableMapOf<NeuInternalName, Int>()
-        for ((key, count) in ingredients.toPrimitiveItemStacks()) {
+        for ([key, count] in ingredients.toPrimitiveItemStacks()) {
             requiredIngredients.addOrPut(key, count)
         }
         hasIngredients = true

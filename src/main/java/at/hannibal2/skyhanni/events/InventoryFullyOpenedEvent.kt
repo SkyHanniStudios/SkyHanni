@@ -30,7 +30,7 @@ sealed class InventoryOpenEvent(private val inventory: OtherInventoryData.Invent
     }
     val inventoryItemsPrimitive: Map<Int, PrimitiveItemStack> by lazy {
         val map = mutableMapOf<Int, PrimitiveItemStack>()
-        for ((slot, item) in inventoryItems) {
+        for ([slot, item] in inventoryItems) {
             item.toPrimitiveStackOrNull()?.let {
                 map[slot] = it
             }
