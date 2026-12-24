@@ -302,6 +302,8 @@ object ChestValue {
         return true
     }
 
+    private fun SafeItemStack.isMinionItem() = getInternalNameOrNull()?.contains("_GENERATOR_") == true
+
     fun createItems(stacks: Map<Int, SafeItemStack>, useMotes: Boolean = false): Map<String, ChestItem> = buildMap {
         for ([i, stack] in stacks) {
             val (internalName, value, tips) = stack.getItemValueOrNull(useMotes) ?: continue
@@ -312,7 +314,6 @@ object ChestValue {
             item.amount += stack.count
             item.total += value * stack.count
         }
-    }
     }
 
     private data class ItemValue(val internalName: NeuInternalName, val value: Double, val tips: List<String>)
