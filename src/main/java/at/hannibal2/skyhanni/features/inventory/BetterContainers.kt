@@ -29,6 +29,7 @@ import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.Identifier
 import net.minecraft.world.Container
 import net.minecraft.world.inventory.ChestMenu
@@ -63,7 +64,7 @@ object BetterContainers {
         companion object {
             private fun isBlankStack(stack: SafeItemStack): Boolean = stack.isStainedGlassPane(ColoredBlockCompat.BLACK) &&
                 stack.count == 1 &&
-                stack.getTooltip().isEmpty()
+                stack.get(DataComponents.TOOLTIP_DISPLAY)?.hideTooltip == true
 
             private fun isToggleCommon(stack: SafeItemStack, verb: String): Boolean {
                 val hasText = stack.getLore().takeIfNotEmpty()?.last()?.endsWith("Click to $verb!") ?: false
