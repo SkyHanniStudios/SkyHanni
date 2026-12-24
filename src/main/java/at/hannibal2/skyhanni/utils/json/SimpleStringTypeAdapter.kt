@@ -34,22 +34,19 @@ class SimpleStringTypeAdapter<T>(
     companion object {
         val enumReplacementMap = mutableMapOf<Enum<*>, String>()
 
-        inline fun <reified T : Enum<T>> forEnum() = SimpleStringTypeAdapter<T>(
-            serializer = { name },
-            deserializer = { enumValueOf(replace(" ", "_").uppercase()) },
-        )
-
-        inline fun <reified T : Enum<T>> forEnum(defaultValue: T) = SimpleStringTypeAdapter<T>(
-            serializer = { if (this == defaultValue) enumReplacementMap[defaultValue] ?: name else name },
-            deserializer = {
-                try {
-                    enumValueOf(replace(" ", "_").uppercase())
-                } catch (_: IllegalArgumentException) {
-                    enumReplacementMap[defaultValue] = this
-                    defaultValue
-                }
-            },
-        )
+        @Suppress("UNCHECKED_CAST")
+        internal fun forEnum(clazz: Class<out Enum<*>>, default: Enum<*>? = null): TypeAdapter<*> {
+            val constants = clazz.enumConstants as Array<Enum<*>>
+            return SimpleStringTypeAdapter<Any>(
+                serializer = { (this as Enum<*>).let { if (it == default) enumReplacementMap[it] ?: it.name else it.name } },
+                deserializer = {
+                    val normalized = replace(" ", "_").uppercase()
+                    constants.firstOrNull { it.name == normalized }
+                        ?: default?.also { enumReplacementMap[it] = this }
+                        ?: error("Unknown ${clazz.simpleName} value: '$this'")
+                },
+            )
+        }
     }
 }
 

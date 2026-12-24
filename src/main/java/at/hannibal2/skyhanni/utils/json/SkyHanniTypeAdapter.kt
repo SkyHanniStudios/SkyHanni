@@ -63,6 +63,23 @@ interface SkyHanniAdaptable<T : Any> {
     interface Factory<T : Any> {
         fun fromJsonString(json: String): T
     }
+
+    companion object {
+
+        // Not in the companion of SkyHanniTypeAdapter, which is still null while the enum entries are created
+        @Suppress("UNCHECKED_CAST")
+        internal fun createAdapter(clazz: Class<out SkyHanniAdaptable<*>>): TypeAdapter<*> {
+            val factory = clazz.kotlin.companionObjectInstance as? Factory<Any>
+                ?: error("${clazz.simpleName} companion must implement SkyHanniAdaptable.Factory")
+            return object : TypeAdapter<Any>() {
+                override fun write(writer: JsonWriter, value: Any) {
+                    writer.value((value as SkyHanniAdaptable<*>).toJsonString())
+                }
+
+                override fun read(reader: JsonReader): Any = factory.fromJsonString(reader.nextString())
+            }
+        }
+    }
 }
 
 /**
@@ -154,7 +171,7 @@ enum class SkyHanniTypeAdapter(
     ),
     DURATION(
         Duration::class.java,
-        SimpleLongTypeAdapter(Duration::inWholeMilliseconds) { milliseconds }
+        SimpleLongTypeAdapter(Duration::inWholeMilliseconds) { milliseconds },
     ),
     STOPWATCH(Stopwatch::class.java),
     LOCALE_DATE(
@@ -187,6 +204,7 @@ enum class SkyHanniTypeAdapter(
                             "key.keyboard.unknown"
                         }
                     }
+
                     else -> throw IllegalArgumentException("Expected STRING or INT but got $token")
                 }
 
@@ -201,7 +219,7 @@ enum class SkyHanniTypeAdapter(
 
                 return InputKeys.identifier(newIdentifier)
             }
-        }
+        },
     ),
     COMPONENT(
         Component::class.java,
@@ -256,44 +274,11 @@ enum class SkyHanniTypeAdapter(
     MODRINTH_VERSION_TYPE(ModrinthVersionType::class.java),
     ;
 
-    companion object {
+    constructor(enumClass: Class<out Enum<*>>, default: Enum<*>? = null) :
+        this(enumClass, SimpleStringTypeAdapter.forEnum(enumClass, default))
 
-        @Suppress("UNCHECKED_CAST")
-        private fun enumAdapter(clazz: Class<out Enum<*>>, default: Enum<*>? = null): TypeAdapter<*> {
-            val constants = clazz.enumConstants as Array<Enum<*>>
-            return SimpleStringTypeAdapter<Any>(
-                { (this as Enum<*>).let { if (it == default) SimpleStringTypeAdapter.enumReplacementMap[it] ?: it.name else it.name } },
-                {
-                    val normalized = replace(" ", "_").uppercase()
-                    constants.firstOrNull { it.name == normalized }
-                        ?: default?.also { SimpleStringTypeAdapter.enumReplacementMap[it] = this }
-                        ?: error("Unknown ${clazz.simpleName} value: '$this'")
-                },
-            )
-        }
-
-        @Suppress("UNCHECKED_CAST")
-        private fun adaptableAdapter(clazz: Class<out SkyHanniAdaptable<*>>): TypeAdapter<*> {
-            val factory = clazz.kotlin.companionObjectInstance as? SkyHanniAdaptable.Factory<Any>
-                ?: error("${clazz.simpleName} companion must implement SkyHanniAdaptable.Factory")
-            return object : TypeAdapter<Any>() {
-                override fun write(writer: JsonWriter, value: Any) {
-                    writer.value((value as SkyHanniAdaptable<*>).toJsonString())
-                }
-
-                override fun read(reader: JsonReader): Any = factory.fromJsonString(
-                    when (reader.peek()) {
-                        BEGIN_OBJECT, BEGIN_ARRAY -> JsonParser.parseReader(reader).toString()
-                        else -> reader.nextString()
-                    },
-                )
-            }
-        }
-    }
-
-    constructor(enumClass: Class<out Enum<*>>, default: Enum<*>? = null) : this(enumClass, enumAdapter(enumClass, default))
-
-    constructor(adaptableClass: Class<out SkyHanniAdaptable<*>>) : this(adaptableClass, adaptableAdapter(adaptableClass))
+    constructor(adaptableClass: Class<out SkyHanniAdaptable<*>>) :
+        this(adaptableClass, SkyHanniAdaptable.createAdapter(adaptableClass))
 
     @Suppress("UNCHECKED_CAST")
     @Throws(ClassCastException::class)
