@@ -77,7 +77,7 @@ object BetterContainers {
     private var bufferedImageBase: BufferedImage? = null
     private var bufferedImageSlot: BufferedImage? = null
     private var bufferedImageButton: BufferedImage? = null
-    private var lastSlots: MutableList<Slot?>? = null
+    private var lastSlots: List<Slot?>? = null
 
     private var loaded = false
     private var gpuNative: NativeImage? = null
@@ -166,19 +166,6 @@ object BetterContainers {
         BufferedReader(streamReader)
     }.getOrNull()
     // </editor-fold>
-
-    private fun tintMask(mask: BufferedImage, colour: Int): BufferedImage {
-        val w = mask.width
-        val h = mask.height
-        val out = BufferedImage(mask.colorModel, mask.copyData(null), mask.isAlphaPremultiplied, null)
-        for (y in 0 until h) for (x in 0 until w) {
-            val p = mask.getRGB(x, y)
-            val a = p ushr 24 and 0xFF
-            if (a < 10) continue
-            out.setRGB(x, y, (a shl 24) or (colour and 0xFFFFFF))
-        }
-        return out
-    }
 
     private fun getBaseTextColor(
         backgroundStyle: LegacyBetterContainers.BackgroundStyle,

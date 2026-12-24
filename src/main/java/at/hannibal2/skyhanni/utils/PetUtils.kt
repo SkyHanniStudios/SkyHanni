@@ -32,21 +32,21 @@ import kotlin.time.Duration.Companion.minutes
 @SkyHanniModule
 object PetUtils {
     // Late load from NEU repo
-    private var petSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
-    private var basePetLeveling: List<Int> = listOf()
-    private var customPetLeveling: Map<String, NeuPetData> = mapOf()
-    private var petTypes: Map<String, String> = mapOf()
-    private var animatedPetSkins: Map<String, AnimatedSkinJson> = mapOf()
-    private var displayNameMap: Map<String, String> = mapOf()
-    private var petSkinVariants: Map<NeuInternalName, List<String>> = mapOf()
-    private var petInternalNames: Set<NeuInternalName> = setOf()
-    private var petSkinNbtNames: Set<String> = setOf()
-    private var petItemResolution: Map<String, NeuInternalName> = mapOf()
+    private val petSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
+    private var basePetLeveling: List<Int> = emptyList()
+    private var customPetLeveling: Map<String, NeuPetData> = emptyMap()
+    private var petTypes: Map<String, String> = emptyMap()
+    private var animatedPetSkins: Map<String, AnimatedSkinJson> = emptyMap()
+    private var displayNameMap: Map<String, String> = emptyMap()
+    private var petSkinVariants: Map<NeuInternalName, List<String>> = emptyMap()
+    private var petInternalNames: Set<NeuInternalName> = emptySet()
+    private var petSkinNbtNames: Set<String> = emptySet()
+    private var petItemResolution: Map<String, NeuInternalName> = emptyMap()
 
     // Late load from SH repo
-    private var seasonalVariants: Set<NeuInternalName> = setOf()
-    private var dayNightVariants: Set<NeuInternalName> = setOf()
-    private var ciFactionVariants: Set<NeuInternalName> = setOf()
+    private var seasonalVariants: Set<NeuInternalName> = emptySet()
+    private var dayNightVariants: Set<NeuInternalName> = emptySet()
+    private var ciFactionVariants: Set<NeuInternalName> = emptySet()
 
     private fun getSeasonalVariantOrNull(skinInternalName: NeuInternalName): AnimatedSkinJson? {
         val variantId = SkyblockSeason.currentSeason?.name ?: "SPRING"
@@ -77,7 +77,7 @@ object PetUtils {
             skinInternalName in ciFactionVariants -> getCiFactionVariantOrNull(skinInternalName) ?: baseSkin
             skinVariantIndex == null || skinVariantIndex == -1 -> baseSkin
             else -> {
-                val variantIdentifier = petSkinVariants[skinInternalName]?.get(skinVariantIndex)
+                val variantIdentifier = petSkinVariants[skinInternalName]?.getOrNull(skinVariantIndex)
                 variantIdentifier?.let { animatedPetSkins[it] }
             }
         }
@@ -215,6 +215,7 @@ object PetUtils {
         val rarityOffset = getRarityOffset(petInternalName) ?: return null
         if (level < 0 || level > getMaxLevel(petInternalName)) return null
         if (level <= 1) return 0.0
+        if (basePetLeveling.isEmpty()) return null
         val levelTree = getFullLevelingTree(petInternalName)
         val levelsToSum = level - 1
         if (rarityOffset + levelsToSum > levelTree.size) {
@@ -315,16 +316,15 @@ object PetUtils {
         petSkinNbtNames = skinData.petSkinNbtNames
 
         val rawPetInternalNames = mutableSetOf<NeuInternalName>()
-        val rawPetSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
+        petSkins.clear()
         NeuItems.allNeuRepoItems().forEach { (internalName, itemData) ->
             petSkinNamePattern.matchMatcher(internalName.asString()) {
                 val properPetName = group("pet") ?: return@matchMatcher
-                rawPetSkins.getOrPut(properPetName) { mutableListOf() }.add(itemData)
+                petSkins.getOrPut(properPetName, ::mutableListOf).add(itemData)
             }
             if (isNeuRepoPetItem(itemData)) rawPetInternalNames.add(internalName)
         }
         petInternalNames = rawPetInternalNames
-        petSkins = rawPetSkins
         petItemResolutionCache.clear()
         nextTierCache.clear()
     }
