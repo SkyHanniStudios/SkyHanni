@@ -18,7 +18,7 @@ object GardenVisitorColorNames {
         val data = event.getConstant<GardenJson>("Garden")
         visitorColors.clear()
         visitorMap.clear()
-        for ((visitor, visitorData) in data.visitors) {
+        for ([visitor, visitorData] in data.visitors) {
             visitorColors[visitor] = visitorData.rarity.color.getChatColor()
             visitorMap[visitor] = visitorData
         }

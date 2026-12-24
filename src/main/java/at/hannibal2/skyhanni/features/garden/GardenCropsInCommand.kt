@@ -51,7 +51,7 @@ object GardenCropsInCommand {
             val internalName = entry.key
             val itemName = internalName.repoItemName
             if (itemName.removeColor().lowercase().contains(searchName)) {
-                val (baseId, baseAmount) = NeuItems.getPrimitiveMultiplier(internalName)
+                val [baseId, baseAmount] = NeuItems.getPrimitiveMultiplier(internalName)
                 val baseName = baseId.repoItemName
                 val crop = CropType.getByName(baseName.removeColor())
 

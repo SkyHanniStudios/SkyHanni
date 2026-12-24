@@ -57,7 +57,7 @@ object PetExpTooltip {
             }
 
             val internalName = itemStack.getInternalNameOrNull() ?: return
-            val (maxLevel, maxXP) = getMaxValues(name, petExperience, internalName)
+            val [maxLevel, maxXP] = getMaxValues(name, petExperience, internalName)
 
             val percentage = petExperience / maxXP
             val percentageFormat = percentage.formatPercentage()

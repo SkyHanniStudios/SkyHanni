@@ -61,7 +61,7 @@ object BeachBallCatchHelper {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         if (!isEnabled()) return
-        predictors.removeIf { (id, predict) ->
+        predictors.removeIf { [id, predict] ->
             val entity = EntityUtils.getEntityByID(id) ?: return@removeIf true
             predict.newData(entity.getLorenzVec())
             false
@@ -85,7 +85,7 @@ object BeachBallCatchHelper {
     private fun SkyHanniRenderWorldEvent.renderLandingPosition() {
         if (!config.bouncyBallLandingSpot.get()) return
         val player = WorldRenderUtils.exactLocation(MinecraftCompat.localPlayerOrThrow, partialTicks).add(y = 1)
-        for ((e, predictor) in predictors.map { EntityUtils.getEntityByID(it.key) to it.value }) {
+        for ([e, predictor] in predictors.map { EntityUtils.getEntityByID(it.key) to it.value }) {
             val entity = e ?: continue
             val location = WorldRenderUtils.exactLocation(entity, partialTicks).copy(y = player.y)
             renderBlock(location, player, predictor)
@@ -95,7 +95,7 @@ object BeachBallCatchHelper {
 
     private fun SkyHanniRenderWorldEvent.renderString(predictor: Predictor, location: LorenzVec) {
         val counter = predictor.bounceCounter
-        val (qualityColor, quality) = when {
+        val [qualityColor, quality] = when {
             counter <= 1 -> "§c" to null // aww man
             counter <= 5 -> "§f" to "DECENT"
             counter <= 15 -> "§a" to "GOOD"
@@ -264,7 +264,7 @@ object BeachBallCatchHelper {
             return (current + 1..current + 300).asSequence()
                 .map { it to poly(it) }
                 .takeWhileInclusive { it.second > minY }
-                .runningFold(given[t1]) { prev, (_, y) -> LorenzVec(prev.x + dx, y, prev.z + dz) }
+                .runningFold(given[t1]) { prev, [_, y] -> LorenzVec(prev.x + dx, y, prev.z + dz) }
                 .toList()
         }
     }
