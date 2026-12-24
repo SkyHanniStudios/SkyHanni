@@ -98,7 +98,7 @@ object RemainingSlayerKills {
     data class SlayerSpecificPetData(
         // These are only the first halves of a pet's Internal Name, this is the name used within PetData/PetUtils for these.
         @Expose @SerializedName("proper_pet_names") val properPetNames: List<String>? = null,
-        @Expose @SerializedName("scaling_wisdom") val perLevelMultiplier: List<Float>,
+        @Expose @SerializedName("scaling_wisdom") val wisdomPerLevel: List<Float>,
     )
 
     data class Mob(
@@ -249,25 +249,22 @@ object RemainingSlayerKills {
     }
 
     private fun getPetWisdom(): Double {
-        var wisdom = 0.0
+        val data = data ?: return 0.0
         val currentPet = CurrentPetApi.currentPet
-        val fauxInternalName = currentPet?.fauxInternalName ?: return wisdom
+        val fauxInternalName = currentPet?.fauxInternalName ?: return 0.0
         debugMessage("$fauxInternalName")
         val petProperName = PetUtils.getPetProperName(fauxInternalName).orEmpty()
-        val petRarity = PetUtils.getPetRarity(fauxInternalName) ?: return wisdom
+        val petRarity = PetUtils.getPetRarity(fauxInternalName) ?: return 0.0
         debugMessage("Split Internal Name, ID = $petProperName, rarity = $petRarity")
-        if (petProperName.isEmpty()) return wisdom
-        data?.let { data ->
-            val slayerPetData = data.pets[SlayerApi.activeType]
-            val levellingData = slayerPetData?.firstNotNullOfOrNull { slayerPet ->
-                slayerPet.value.takeIf { (it.properPetNames != null && it.properPetNames.contains(petProperName)) }
-            } ?: return wisdom
+        if (petProperName.isEmpty()) return 0.0
 
-            wisdom += (levellingData.perLevelMultiplier[petRarity.ordinal] * currentPet.level)
-            debugMessage(
-                "$wisdom Pet Wisdom, ${currentPet.level} is Pet Level.",
-            )
-        }
+        val slayerPetData = data.pets[SlayerApi.activeType]
+        val levellingData = slayerPetData?.firstNotNullOfOrNull { slayerPet ->
+            slayerPet.value.takeIf { (it.properPetNames != null && it.properPetNames.contains(petProperName)) }
+        } ?: return 0.0
+
+        val wisdom = (levellingData.wisdomPerLevel[petRarity.ordinal] * currentPet.level).toDouble()
+        debugMessage("$wisdom Pet Wisdom, ${currentPet.level} is Pet Level.")
         return wisdom
     }
 
@@ -292,7 +289,7 @@ object RemainingSlayerKills {
     }
 
     /**
-     * According to the Independent Wiki Stacking Enchants (Toxo/Champ) Are Additive with the Pet Bonuses but nothing else.
+     * Stacking enchants such as Champion multiply the XP on top of Combat Wisdom.
      * https://hypixelskyblock.minecraft.wiki/w/Combat_Wisdom#Notes
      */
     private fun getAdditivelyMultiplicativeValues(): Double {
