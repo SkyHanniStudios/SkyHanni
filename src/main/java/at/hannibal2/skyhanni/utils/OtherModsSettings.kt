@@ -112,6 +112,7 @@ open class ChainedSettings(modConfigPath: String) : OtherModsSettings(modConfigP
     }
 }
 
+// https://github.com/AzureAaron/aaron-mod/blob/master/src/main/java/net/azureaaron/mod/config/AaronModConfigManager.java
 private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.AaronModConfigManager") {
 
     override fun getConfigValue(path: String): Any? {
