@@ -270,10 +270,8 @@ object EstimatedItemValue {
 
         val list = mutableListOf<String>()
         list.add("§aEstimated Item Value:")
-        val estimateData = EstimatedItemValueCalculator.calculate(stack)
-        list.addAll(estimateData.costBreakdown)
-        val totalPrice = estimateData.totalPrice
-        val basePrice = estimateData.basePrice
+        val [totalPrice, basePrice, costBreakdown] = EstimatedItemValueCalculator.calculate(stack)
+        list.addAll(costBreakdown)
 
         if (basePrice == totalPrice) return emptyList()
 

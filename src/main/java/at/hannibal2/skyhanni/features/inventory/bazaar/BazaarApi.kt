@@ -248,7 +248,7 @@ object BazaarApi {
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
 
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             if (chest.slots.indexOf(slot) !in 9..44) {
                 continue
             }

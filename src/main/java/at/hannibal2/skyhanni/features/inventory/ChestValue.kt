@@ -238,7 +238,7 @@ object ChestValue {
     }
 
     fun createItems(stacks: Map<Int, SafeItemStack>) = buildMap {
-        for ((i, stack) in stacks) {
+        for ([i, stack] in stacks) {
             val internalName = stack.getInternalNameOrNull() ?: continue
             if (internalName.getItemStackOrNull() == null) continue
             val estimateData = EstimatedItemValueCalculator.calculate(stack)
