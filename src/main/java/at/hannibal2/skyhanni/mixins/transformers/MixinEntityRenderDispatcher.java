@@ -38,7 +38,8 @@ public abstract class MixinEntityRenderDispatcher<E extends Entity, S extends En
         float partialTicks,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        if (!EntityData.shouldRender(entity, camX, camY, camZ)) {
+        EntityData.EntityCamState state = new EntityData.EntityCamState(entity, camX, camY, camZ);
+        if (!EntityData.shouldRender(state)) {
             cir.setReturnValue(false);
         }
     }

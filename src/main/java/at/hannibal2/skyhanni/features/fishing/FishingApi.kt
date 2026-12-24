@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
@@ -15,7 +14,6 @@ import at.hannibal2.skyhanni.events.fishing.BaitUpdateEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberInLiquidEvent
 import at.hannibal2.skyhanni.events.fishing.FishingCatchEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getFilletValue
@@ -41,7 +39,6 @@ import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.addLavas
-import at.hannibal2.skyhanni.utils.compat.addWaters
 import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
@@ -55,7 +52,6 @@ import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.projectile.FishingHook
 import kotlin.time.Duration.Companion.seconds
 
-@Suppress("MemberVisibilityCanBePrivate")
 @SkyHanniModule
 object FishingApi {
 
@@ -68,10 +64,10 @@ object FishingApi {
         val tagName get() = name.lowercase()
     }
 
-    data class BaitType(val displayName: String, val internalName: NeuInternalName) {
-        override fun toString(): String {
-            return internalName.asString()
-        }
+    data class BaitType(val stack: SafeItemStack) {
+        val internalName: NeuInternalName = stack.getInternalName()
+        override fun toString() = internalName.asString()
+        val displayName: String = stack.hoverName.formattedTextCompatLessResets()
     }
 
     /**
@@ -116,87 +112,90 @@ object FishingApi {
     ).toInternalNames()
 
     const val BABY_SLUG_NAME = "Baby Magma Slug"
+    private const val BAIT_HOTBAR_INDEX = 8
 
-    val lavaBlocks = buildList { addLavas() }
-    private val waterBlocks = buildList { addWaters() }
-
-    var lastCastTime = SimpleTimeMark.farPast()
-        private set
-    var lastCatchSound = SimpleTimeMark.farPast()
-        private set
-    var lastPlingSound = SimpleTimeMark.farPast()
-        private set
-    var lastFishingCatchEvent = SimpleTimeMark.farPast()
-        private set
-    var holdingRod = false
-        private set
-    var holdingLavaRod = false
-        private set
-    var holdingWaterRod = false
-        private set
-    var hasTreasureHook = false
-        private set
-    var hasTrophyLine = false
-        private set
-
-    private var lavaRods = emptyList<NeuInternalName>()
-    private var waterRods = emptyList<NeuInternalName>()
     private val TREASURE_HOOK = "TREASURE_HOOK".toInternalName()
     private val TROPHY_LINE = "TROPHY_LINE".toInternalName()
     private val HOT_BAIT = "HOT_BAIT".toInternalName()
+    private val frostyNpcLocation = LorenzVec(-1.5, 76.0, 92.5)
 
-    private const val BAIT_HOTBAR_INDEX = 8
+    val lavaBlocks = buildList { addLavas() }
+
+    private var lavaRods = emptyList<NeuInternalName>()
+    private var waterRods = emptyList<NeuInternalName>()
+
+    private var lastPlingSound = SimpleTimeMark.farPast()
+    private var lastCatchSound = SimpleTimeMark.farPast()
+    private var lastReelTime = SimpleTimeMark.farPast()
+    private var lastFishingCatchEvent = SimpleTimeMark.farPast()
+
+    var holdingLavaRod = false
+        private set
+    private var holdingWaterRod = false
+    val holdingRod get() = holdingLavaRod || holdingWaterRod
+    var hasTreasureHook = false
+        private set
+    private var hasTrophyLine = false
 
     var bobber: FishingHook? = null
         private set
-    var bobberHasTouchedLiquid = false
-        private set
+    private var bobberHasTouchedLiquid = false
 
-    var currentBait: BaitType? = null
-        private set
-    var currentBaitAmount: Int = 0
-        private set
+    private var currentBait: BaitType? = null
+    private var currentBaitAmount = 0
 
     var wearingTrophyArmor = false
         private set
+    private var wearingEmberArmor = false
 
-    var wearingEmberArmor = false
-        private set
+    @HandleEvent
+    private fun onOwnInventoryArmorUpdate() = updateArmor()
+
+    private fun updateArmor() {
+        val armor = InventoryUtils.getArmorInternalNames().map { it.asString() }
+        wearingTrophyArmor = armor.mapNotNull { trophyArmorNames.matchMatcher(it) { group("tier") } }
+            .groupingBy { it }
+            .eachCount()
+            .any { [_, count] -> count >= 2 }
+        wearingEmberArmor = armor.count { emberArmorNames.matches(it) } == 4
+    }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onJoinWorld(event: EntityEnterWorldEvent<FishingHook>) {
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<FishingHook>) {
         if (event.entity.playerOwner?.isLocalPlayer != true) return
 
-        lastCastTime = SimpleTimeMark.now()
         bobber = event.entity
         bobberHasTouchedLiquid = false
         FishingBobberCastEvent(event.entity).post()
     }
 
-    /*
-    * TODO: Either move to a system like MobDetection, where a central API constructs events
-    * in the correct order to account for Hypixel latency (see HoppityApi), or rework the
-    * logic to be order-independent and robust to events/packets arriving out of order.
-    */
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onLeaveWorld(event: EntityLeaveWorldEvent<FishingHook>) {
-        if (event.entity.playerOwner?.isLocalPlayer != true || !isFishing(true)) return
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<FishingHook>) {
+        if (event.entity.playerOwner?.isLocalPlayer != true) return
 
-        // If we've had an experience pickup preceded by note block pling,
-        // the most recent non-sc catch was > 0.5 seconds ago, and the most recent sc catch was
-        // > 0.5 seconds ago, we have a catch!
-        val fishingCatch =
-            lastCatchSound.passedSince() < 0.5.seconds &&
-                lastFishingCatchEvent.passedSince() > 0.5.seconds &&
-                SeaCreatureDetectionApi.lastSeaCreatureFished.passedSince() > 0.5.seconds
-        if (fishingCatch) {
-            FishingCatchEvent.post()
-            lastFishingCatchEvent = SimpleTimeMark.now()
+        if (isFishing(true)) {
+            lastReelTime = SimpleTimeMark.now()
+            attemptFireCatch()
         }
 
         // Reeling and recasting in the same tick can add the new bobber before the old one leaves
         if (event.entity.uuid == bobber?.uuid)
             resetBobber()
+    }
+
+    private fun attemptFireCatch() {
+        // If we've had an experience pickup preceded by note block pling,
+        // the most recent non-sc catch was > 0.5 seconds ago, and the most recent sc catch was
+        // > 0.5 seconds ago, we have a catch!
+        val fishingCatch = lastReelTime.passedSince() < 0.5.seconds &&
+            lastCatchSound.passedSince() < 0.5.seconds &&
+            lastFishingCatchEvent.passedSince() > 0.5.seconds &&
+            SeaCreatureDetectionApi.lastSeaCreatureFished.passedSince() > 0.5.seconds
+        if (!fishingCatch) return
+
+        lastReelTime = SimpleTimeMark.farPast()
+        lastFishingCatchEvent = SimpleTimeMark.now()
+        FishingCatchEvent.post()
     }
 
     private fun resetBobber() {
@@ -205,20 +204,12 @@ object FishingApi {
     }
 
     @HandleEvent
-    private fun onWorldChange() {
-        resetBobber()
-    }
+    private fun onWorldChange() = resetBobber()
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (event.isMod(5)) {
-            wearingTrophyArmor = isWearingTrophyArmor()
-            wearingEmberArmor = isWearingEmberArmor()
-        }
-
-        val bobber = bobber?.takeIf { !it.deceased } ?: return
-
+    private fun onTick() {
         if (bobberHasTouchedLiquid) return
+        val bobber = bobber?.takeUnless { it.deceased } ?: return
         val isWater = when {
             bobber.isInLava && holdingLavaRod -> false
             bobber.isInWater && holdingWaterRod -> true
@@ -230,54 +221,39 @@ object FishingApi {
     }
 
     @HandleEvent
-    private fun onProfileJoin(event: ProfileJoinEvent) {
-        checkAndUpdateBaitFromInventory()
+    private fun onProfileJoin() {
+        updateBaitFromInventory()
+        updateArmor()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) {
-        extractAndPostBaitUpdate(event.itemStack)
-    }
+    private fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) = updateBait(event.itemStack)
 
-    private fun checkAndUpdateBaitFromInventory() {
+    private fun updateBaitFromInventory() {
         if (hasGuiOpen()) return
-        val stack = InventoryUtils.getItemsInOwnInventoryWithNull()?.getOrNull(BAIT_HOTBAR_INDEX) ?: run {
-            postEmptyBaitUpdate()
-            return
-        }
-        extractAndPostBaitUpdate(stack)
+        updateBait(InventoryUtils.getItemsInOwnInventoryWithNull()?.getOrNull(BAIT_HOTBAR_INDEX))
     }
 
-    private fun extractAndPostBaitUpdate(stack: SafeItemStack) {
-        if (!stack.isBait()) {
-            postEmptyBaitUpdate()
-            return
-        }
+    private fun updateBait(stack: SafeItemStack?) {
+        val bait = stack?.takeIf { it.isBait() } ?: return postEmptyBaitUpdate()
+        val amount = bait.getLoreComponent().firstNotNullOfOrNull { line ->
+            baitRemainingPattern.matchMatcher(line.formattedTextCompatLessResets().removeColor()) { group("amount").formatInt() }
+        } ?: return
 
-        val baitAmount = stack.getLoreComponent().asSequence()
-            .map { it.formattedTextCompatLessResets() }
-            .firstNotNullOfOrNull { lineText ->
-                baitRemainingPattern.matchMatcher(lineText.removeColor()) { group("amount").formatInt() }
-            } ?: return
-
-        val baitType = BaitType(stack.hoverName.formattedTextCompatLessResets(), stack.getInternalName())
-        postBaitUpdate(baitType, baitAmount, stack)
+        postBaitUpdate(BaitType(bait), amount, bait)
     }
 
     private fun postBaitUpdate(baitType: BaitType?, amount: Int, itemStack: SafeItemStack) {
         if (currentBait?.internalName == baitType?.internalName && currentBaitAmount == amount) return
         currentBait = baitType
         currentBaitAmount = amount
-        BaitUpdateEvent(currentBait, currentBaitAmount, itemStack).post()
+        BaitUpdateEvent(baitType, amount, itemStack).post()
     }
 
-    private fun postEmptyBaitUpdate() {
-        postBaitUpdate(null, 0, SafeItemStack.EMPTY)
-    }
+    private fun postEmptyBaitUpdate() = postBaitUpdate(null, 0, SafeItemStack.EMPTY)
 
-    private fun hasGuiOpen(): Boolean {
-        val screen = MinecraftCompat.screen
-        return (screen is AbstractContainerScreen<*> || screen is AbstractSignEditScreen) && screen !is InventoryScreen
+    private fun hasGuiOpen() = MinecraftCompat.screen.let {
+        (it is AbstractContainerScreen<*> || it is AbstractSignEditScreen) && it !is InventoryScreen
     }
 
     /* Order for sounds for non-sea creature catches:
@@ -297,6 +273,7 @@ object FishingApi {
             event.distanceToPlayer < 1.0
         ) {
             lastCatchSound = SimpleTimeMark.now()
+            attemptFireCatch()
         }
     }
 
@@ -305,13 +282,11 @@ object FishingApi {
 
     fun NeuInternalName.isLavaRod() = this in lavaRods
 
-    fun NeuInternalName.isWaterRod() = this in waterRods
+    private fun NeuInternalName.isWaterRod() = this in waterRods
 
-    fun SafeItemStack.getFishingRodPart(part: RodPart): NeuInternalName? {
-        val rodPartName = getExtraAttributes()?.getCompoundOrDefault(part.tagName)?.getStringOrDefault("part")
-        if (rodPartName.isNullOrEmpty()) return null
-        return rodPartName.toInternalName()
-    }
+    fun SafeItemStack.getFishingRodPart(part: RodPart): NeuInternalName? =
+        getExtraAttributes()?.getCompoundOrDefault(part.tagName)?.getStringOrDefault("part")
+            ?.takeIf { it.isNotEmpty() }?.toInternalName()
 
     fun SafeItemStack.isBait(): Boolean {
         val category = getItemCategoryOrNull() ?: return false
@@ -323,18 +298,18 @@ object FishingApi {
     @HandleEvent
     private fun onItemInHandChange(event: ItemInHandChangeEvent) {
         val wasHoldingRod = holdingRod
+        //  I have no idea what this TODO means. -Dae
         // TODO correct rod type per island water/lava
-        holdingRod = event.newItem.isFishingRod()
         holdingLavaRod = event.newItem.isLavaRod()
         holdingWaterRod = event.newItem.isWaterRod()
 
         if (holdingRod) {
             // If the player is not holding a rod, we want to just save the last state
-            hasTreasureHook = InventoryUtils.getItemInHand()?.getFishingRodPart(RodPart.HOOK) == TREASURE_HOOK
-            hasTrophyLine = InventoryUtils.getItemInHand()?.getFishingRodPart(RodPart.LINE) == TROPHY_LINE
+            hasTreasureHook = event.newStack.getFishingRodPart(RodPart.HOOK) == TREASURE_HOOK
+            hasTrophyLine = event.newStack.getFishingRodPart(RodPart.LINE) == TROPHY_LINE
 
             // Check bait when switching to a fishing rod
-            checkAndUpdateBaitFromInventory()
+            updateBaitFromInventory()
         } else if (wasHoldingRod) {
             postEmptyBaitUpdate()
         }
@@ -342,20 +317,15 @@ object FishingApi {
 
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
-        val data = event.getConstant<ItemsJson>("Items")
-        lavaRods = data.lavaFishingRods
-        waterRods = data.waterFishingRods
+        (val lavaFishingRods, val waterFishingRods) = event.getConstant<ItemsJson>("Items")
+        lavaRods = lavaFishingRods
+        waterRods = waterFishingRods
     }
-
-    private fun getAllowedBlocks() = if (holdingLavaRod) lavaBlocks else waterBlocks
 
     fun getFilletPerTrophy(internalName: NeuInternalName): Int {
         val internal = internalName.asString()
-        val trophyFishName = internal.substringBeforeLast("_")
-            .replace("_", "").lowercase()
-        val trophyRarityName = internal.substringAfterLast("_")
-        val info = TrophyFishManager.getInfo(trophyFishName)
-        val rarity = TrophyRarity.getByName(trophyRarityName) ?: TrophyRarity.BRONZE
+        val info = TrophyFishManager.getInfo(internal.substringBeforeLast("_").replace("_", "").lowercase())
+        val rarity = TrophyRarity.getByName(internal.substringAfterLast("_")) ?: TrophyRarity.BRONZE
         return info?.getFilletValue(rarity) ?: 0
     }
 
@@ -365,14 +335,13 @@ object FishingApi {
     fun seaCreatureCount(entity: ArmorStand): Int {
         if (countIsZero(entity)) return 0
 
+        // TODO repoify this please
         return when (entity.name.string) {
             "Sea Emperor", "Rider of the Deep" -> 2
 
             else -> 1
         }
     }
-
-    private val frostyNpcLocation = LorenzVec(-1.5, 76.0, 92.5)
 
     private fun countIsZero(entity: ArmorStand): Boolean {
         val name = entity.name.formattedTextCompatLessResets()
@@ -382,31 +351,12 @@ object FishingApi {
         // a npc shop
         if (name == "§5Frosty the Snow Blaster") return true
 
-        if (name == "Frosty") {
-            if (entity.getLorenzVec().distance(frostyNpcLocation) < 1) {
-                return true
-            }
-        }
+        if (name == "Frosty" && entity.getLorenzVec().distance(frostyNpcLocation) < 1) return true
 
         val isSummonedSoul = name.contains("'")
         val hasFishingMobName = SeaCreatureManager.allFishingMobs.keys.any { name.contains(it) }
         return !hasFishingMobName || isSummonedSoul
     }
-
-    private fun isWearingTrophyArmor(): Boolean =
-        InventoryUtils.getArmor()
-            .mapNotNull { stack ->
-                val internalName = stack?.getInternalName()?.asString() ?: return@mapNotNull null
-                trophyArmorNames.matchMatcher(internalName) { group("tier") }
-            }
-            .groupingBy { it }
-            .eachCount()
-            .any { (_, count) -> count >= 2 }
-
-    fun isWearingEmberArmor(): Boolean =
-        InventoryUtils.getArmor().all {
-            emberArmorNames.matches(it?.getInternalName()?.asString())
-        }
 
     fun isTrophyFishing(): Boolean {
         if (hasTreasureHook) return false
