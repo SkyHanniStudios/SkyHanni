@@ -90,7 +90,7 @@ object PersonalCompactorOverlay {
         val itemStack = event.itemStack
         val internalName = itemStack.getInternalName()
         val name = event.toolTip.firstOrNull() ?: return
-        val (type, tier, skill) = getCompactorInfoByInternalName(internalName) ?: return
+        val [type, tier, skill] = getCompactorInfoByInternalName(internalName) ?: return
 
         val uuid = itemStack.getItemUuid() ?: return
         val enabled = getPersonalCompactorEnabled(itemStack) ?: return
@@ -126,7 +126,7 @@ object PersonalCompactorOverlay {
             val type = groupOrNull("type") ?: return
             val compactorType = CompactorType.getBySkillName(type)
             val innerItems = event.inventoryItems.filterInnerSlots()
-            innerItems.forEach { (_, stack) ->
+            innerItems.forEach { [_, stack] ->
                 storage?.getOrPut(compactorType) {
                     mutableMapOf()
                 }[stack.getInternalName()] = stack.getCleanLore().any { itemCompactionEnabledPattern.matches(it) }
