@@ -594,7 +594,7 @@ object ComposterOverlay {
     }
 
     @HandleEvent
-    private fun onNeuRepoReload() {
+    private suspend fun onNeuRepoReload() {
         updateOrganicMatterFactors()
     }
 

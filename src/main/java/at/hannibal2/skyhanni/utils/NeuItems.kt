@@ -116,7 +116,7 @@ object NeuItems {
     }
 
     @HandleEvent
-    private fun onNeuRepoReload() {
+    private suspend fun onNeuRepoReload() {
         multiplierCache.clear()
         itemIdCache.clear()
         DelayedRun.runOrNextTick(::readAllNeuItems)

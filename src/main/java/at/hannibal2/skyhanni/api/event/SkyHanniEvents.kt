@@ -93,16 +93,17 @@ object SkyHanniEvents {
     ): Pair<HandleEvent, List<Class<out AbstractSkyHanniEvent>>>? {
         val eventType = method.parameterTypes.first()
 
-        if (!SkyHanniEvent::class.java.isAssignableFrom(eventType)) {
+
+        if (!AbstractSkyHanniEvent::class.java.isAssignableFrom(eventType)) {
             ErrorManager.crashInDevEnv(
                 "Function ${method.fullyQualifiedName} must have an event assignable from " +
-                    "SkyHanniEvent because it is annotated with @HandleEvent",
+                    "AbstractSkyHanniEvent because it is annotated with @HandleEvent",
             )
             return null
         }
 
         @Suppress("UNCHECKED_CAST")
-        return options to listOf(eventType as Class<out SkyHanniEvent>)
+        return options to listOf(eventType as Class<out AbstractSkyHanniEvent>)
     }
 
     private data class EventData(
@@ -145,7 +146,7 @@ object SkyHanniEvents {
             )
         }?.second
         checkNotNull(eventTypes) {
-            "Function ${method.fullyQualifiedName} must have an event parameter, a primary " +
+            "Function ${method.fullyQualifiedName} MUST have an event parameter, a primary " +
                 "function name, or an explicit event specification because it is annotated " +
                 "with @HandleEvent"
         }

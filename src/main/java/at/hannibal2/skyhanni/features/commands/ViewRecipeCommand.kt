@@ -63,7 +63,7 @@ object ViewRecipeCommand {
     }
 
     @HandleEvent
-    private fun onNeuRepoReload() {
+    private suspend fun onNeuRepoReload() {
         list = NeuItems.allNeuRepoItems().asSequence().filter { [_, json] ->
             json.recipe != null || json.recipes.any { it.type == NeuRecipeType.CRAFTING }
         }.map { [key, json] -> key.asString().toSkyblockCommandId(json) }.toList()
