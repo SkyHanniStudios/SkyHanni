@@ -86,7 +86,7 @@ object SkillAchievements {
             DelayedRun.runNextTick {
                 val storage = ProfileStorageData.profileSpecific?.skills?.skillData ?: return@runNextTick
                 var highestSkill = 0
-                for ((_, info) in storage) {
+                for (info in storage.values) {
                     if (info.overflowLevel > highestSkill) highestSkill = info.overflowLevel
                 }
                 val achievement = AchievementManager.getAchievement(SKILL_ACHIEVEMENT)
