@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.visitor
 
+import at.hannibal2.skyhanni.api.NpcApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig.VisitorBlockBehaviour
 import at.hannibal2.skyhanni.data.IslandType
@@ -19,7 +20,6 @@ import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.mapKeysNotNull
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.toLorenzVec
 import net.minecraft.world.entity.Entity
@@ -29,25 +29,33 @@ import net.minecraft.world.entity.player.Player
 
 @SkyHanniModule
 object HighlightVisitorsOutsideOfGarden {
-    private var visitorJson = emptyMap<IslandType, List<GardenVisitor>>()
+
+    private var visitorJson = emptyMap<IslandType, Map<String, GardenVisitor>>()
 
     private val config get() = VisitorApi.config
 
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
-        visitorJson = event.getConstant<GardenJson>(
-            "Garden",
-        ).visitors.values.groupBy {
-            it.mode
-        }.mapKeysNotNull {
-            it.key?.let(IslandType::getByIdOrNull)
-        }
+        visitorJson = event.getConstant<GardenJson>("Garden")
+            .visitors
+            .entries
+            .mapNotNull { [name, visitor] ->
+                val island = visitor.mode?.let(IslandType::getByIdOrNull)
+                    ?: return@mapNotNull null
 
-        for (list in visitorJson.values) {
-            for (visitor in list) {
-                visitor.skinOrType = visitor.skinOrType?.replace("\\n", "")?.replace("\n", "")
+                visitor.skinOrType = visitor.skinOrType
+                    ?.replace("\\n", "")
+                    ?.replace("\n", "")
+
+                island to (name to visitor)
             }
-        }
+            .groupBy(
+                keySelector = { it.first },
+                valueTransform = { it.second },
+            )
+            .mapValues { [_, visitors] ->
+                visitors.toMap()
+            }
     }
 
     private fun getSkinOrTypeFor(entity: Entity): String {
@@ -59,11 +67,15 @@ object HighlightVisitorsOutsideOfGarden {
 
     private fun isVisitor(entity: Entity): Boolean {
         val island = SkyBlockUtils.currentIsland
-        val possibleJsons = visitorJson[island] ?: return false
+        val possibleVisitors = visitorJson[island] ?: return false
         val skinOrType = getSkinOrTypeFor(entity)
-        return possibleJsons.any {
-            (it.position == null || it.position.distance(entity.blockPosition().toLorenzVec()) < 3) &&
-                it.skinOrType == skinOrType
+        val entityPosition = entity.blockPosition().toLorenzVec()
+
+        return possibleVisitors.any { [name, visitor] ->
+            val position = NpcApi.getNpcLocation(island, name)
+
+            (position == null || position.distance(entityPosition) < 3) &&
+                visitor.skinOrType == skinOrType
         }
     }
 

@@ -266,7 +266,7 @@ object BurrowWarpHelper {
         val command: String
             get() {
                 val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
-                for ((warpName, warpData) in locationData) {
+                for ([warpName, warpData] in locationData) {
                     if (warpName.equals(this.name, true)) {
                         return warpData.commands?.firstOrNull() ?: this.name.lowercase()
                     }
