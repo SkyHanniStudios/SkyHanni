@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.utils.GraphUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
@@ -308,7 +309,7 @@ object GraphEditorInput {
     }
 
     private fun KeyMapping.handleEditClicks(vector: LorenzVec) {
-        if (!isKeyClicked()) return
+        if (!isKeyClickedThisFrame()) return
         GraphEditorHistory.save("moved node")
         state.activeNode?.let {
             it.position += vector
