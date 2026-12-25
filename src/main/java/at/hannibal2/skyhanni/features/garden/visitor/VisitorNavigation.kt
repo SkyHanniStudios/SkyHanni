@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.visitor
 
+import at.hannibal2.skyhanni.api.NpcApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
@@ -55,8 +56,8 @@ object VisitorNavigation {
             }
 
         this.visitors = visitorsByIsland.associate { [island, visitors] ->
-            val navigationData = visitors.mapNotNull { [name, visitor] ->
-                val position = visitor.position ?: run {
+            val navigationData = visitors.mapNotNull { [name, _] ->
+                val position = NpcApi.getNpcLocation(island, name) ?: run {
                     otherVisitors += name
                     return@mapNotNull null
                 }
@@ -79,7 +80,7 @@ object VisitorNavigation {
             description = "Navigates to visitors either on the current island or other islands, if they have a fixed location"
             category = USERS_ACTIVE
 
-            coroutineArgCallback(
+            argCallback(
                 "visitor",
                 BrigadierArguments.greedyString(),
                 BrigadierUtils.dynamicSuggestionProvider { currentIslandVisitors.map { it.name } },
@@ -90,7 +91,7 @@ object VisitorNavigation {
 
                 if (visitor == null) {
                     visitorNotFound(name)
-                    return@coroutineArgCallback
+                    return@argCallback
                 }
 
                 startNavigation(visitor)
@@ -101,7 +102,7 @@ object VisitorNavigation {
             description = "Navigates to all visitors on the current island"
             category = USERS_ACTIVE
 
-            coroutineSimpleCallback {
+            simpleCallback {
                 startAllNavigation()
             }
         }
