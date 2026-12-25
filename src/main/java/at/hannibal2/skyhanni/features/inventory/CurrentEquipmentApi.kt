@@ -103,7 +103,7 @@ object CurrentEquipmentApi {
         chatEquipRegex.matchMatcher(event.cleanMessage) {
             if (lastClickedEquipmentTime.passedSince() > 1.seconds) return@matchMatcher
             val chatItem = group("item")
-            val (item, slot) = lastClickedEquipment ?: return@matchMatcher
+            val [item, slot] = lastClickedEquipment ?: return@matchMatcher
             if (item.cleanName != chatItem) return@matchMatcher
             setEquipment(slot, item)
             lastClickedEquipment = null

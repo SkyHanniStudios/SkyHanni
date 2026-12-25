@@ -47,7 +47,7 @@ object SummoningSoulsName {
             val soulLocation = entity.getLorenzVec()
 
             val map = mutableMapOf<Int, Double>()
-            for ((mob, loc) in mobsLastLocation) {
+            for ([mob, loc] in mobsLastLocation) {
                 val distance = loc.distance(soulLocation)
                 map[mob] = distance
             }
@@ -76,7 +76,7 @@ object SummoningSoulsName {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((entity, name) in souls) {
+        for ([entity, name] in souls) {
             val vec = entity.getLorenzVec()
             event.drawString(vec.up(2.5), name)
         }

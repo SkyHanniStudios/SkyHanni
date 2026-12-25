@@ -29,7 +29,7 @@ object SuperCraftFeatures {
     @HandleEvent
     private fun onSystemMessage(event: SystemMessageEvent.Allow) {
         if (!config.superCraftGFS) return
-        val (internalName, amount) = craftedPattern.matchMatcher(event.cleanMessage) {
+        val [internalName, amount] = craftedPattern.matchMatcher(event.cleanMessage) {
             NeuInternalName.fromItemName(group("item")) to (group("amount")?.formatInt() ?: 1)
         } ?: return
         if (!SackApi.sackListInternalNames.contains(internalName.asString())) return

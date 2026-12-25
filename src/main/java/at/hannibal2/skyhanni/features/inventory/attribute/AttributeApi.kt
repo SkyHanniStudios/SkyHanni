@@ -86,7 +86,7 @@ object AttributeApi {
     }
 
     fun SafeItemStack.getAttributesLevels(): Pair<Attribute, Attribute>? =
-        getAttributes()?.takeIf { it.isNotEmpty() }?.mapNotNull { (name, level) ->
+        getAttributes()?.takeIf { it.isNotEmpty() }?.mapNotNull { [name, level] ->
             AttributeType.getByInternalNameOrNull(name.lowercase())?.let { Attribute(it, level) }
         }?.toPair()
 
@@ -106,7 +106,7 @@ object AttributeApi {
         var partialRoll = false
         for (combination in rolls.attributes) {
             if (pair.equalsIgnoreOrder(combination)) return RollType.GOOD_ROLL
-            val (attr1, attr2) = combination
+            val [attr1, attr2] = combination
             if (attr1 == firstType || attr1 == secondType || attr2 == firstType || attr2 == secondType) {
                 partialRoll = true
             }

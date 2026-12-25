@@ -89,7 +89,7 @@ object HoppityNpc {
     private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!inShop) return
         slotsToHighlight.clear()
-        for ((slot, item) in event.inventoryItems) {
+        for ([slot, item] in event.inventoryItems) {
             if (item.getCleanLore().hasTradeLine()) {
                 slotsToHighlight.add(slot)
             }

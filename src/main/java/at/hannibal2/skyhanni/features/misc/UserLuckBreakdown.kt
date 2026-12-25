@@ -311,7 +311,7 @@ object UserLuckBreakdown {
                     "§8Obtain more each 5 overflow levels!",
                 )
                 val sourcesList = mutableListOf<String>()
-                for ((skillType, luck) in skillOverflowLuck) {
+                for ([skillType, luck] in skillOverflowLuck) {
                     if (luck == 0) continue
                     sourcesList.add(" §a+${luck.addSeparators()}✴ §f${skillType.displayName} Skill")
                 }
@@ -349,7 +349,7 @@ object UserLuckBreakdown {
     private fun calcSkillLuck() {
         val storage = ProfileStorageData.profileSpecific?.skills?.skillData ?: return
         skillOverflowLuck = buildMap {
-            for ((skillType, skillInfo) in storage) {
+            for ([skillType, skillInfo] in storage) {
                 val level = skillInfo.level
                 val overflow = skillInfo.overflowLevel
                 val luck = ((overflow - level) / 5) * 50

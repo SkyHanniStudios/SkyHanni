@@ -65,7 +65,7 @@ object MinionXP {
             getStorageXPAndUpdateTotal(minionPosition, xpTotal)
         } ?: false
 
-        collectItemXPList.addAll(xpTotal.map { (type, amount) -> collectMessage(type, amount) })
+        collectItemXPList.addAll(xpTotal.map { [type, amount] -> collectMessage(type, amount) })
         if (missesStorage) {
             collectItemXPList.add("")
             collectItemXPList.add("§cError: No Minion Storage Data")
@@ -84,7 +84,7 @@ object MinionXP {
         }
 
         return if (storage != null) {
-            for ((type, amount) in storage.xpList) {
+            for ([type, amount] in storage.xpList) {
                 xpTotal.compute(type) { _, currentAmount -> (currentAmount ?: 0.0) + amount }
             }
             false

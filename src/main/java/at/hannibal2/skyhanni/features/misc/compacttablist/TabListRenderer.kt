@@ -76,7 +76,7 @@ object TabListRenderer {
 
         var totalHeight = maxLines * LINE_HEIGHT
 
-        val (header, footer) = listOf(
+        val [header, footer] = listOf(
             TabListData.header,
             TabListData.footer,
         ).map { component ->

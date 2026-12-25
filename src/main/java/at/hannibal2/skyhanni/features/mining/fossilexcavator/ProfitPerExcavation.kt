@@ -33,7 +33,7 @@ object ProfitPerExcavation {
 
         var totalProfit = 0.0
         val map = mutableMapOf<String, Double>()
-        for ((name, amount) in loot) {
+        for ([name, amount] in loot) {
             if (skipFossilExcavatorRewardPattern.matches(name)) continue
             NeuInternalName.fromItemNameOrNull(name)?.let {
                 val pricePer = it.getPrice()

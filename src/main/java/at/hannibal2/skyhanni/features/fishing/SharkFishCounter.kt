@@ -64,7 +64,7 @@ object SharkFishCounter {
         } ?: return
 
         counterMap.addOrPut(shark, if (event.doubleHook) 2 else 1)
-        val countString = counterMap.entries.joinToString(" ") { (shark, count) ->
+        val countString = counterMap.entries.joinToString(" ") { [shark, count] ->
             shark.color.getChatColor() + count
         }
         val separatedCount = totalCount.addSeparators()
@@ -86,7 +86,7 @@ object SharkFishCounter {
         if (!festivalEndPattern.matches(event.cleanMessage)) return
         val count = totalCount.takeIf { it != 0 } ?: return
 
-        val (nurse, blue, tiger, great) = counterMap.entries.map { it.value }
+        val [nurse, blue, tiger, great] = counterMap.entries.map { it.value }
         val total = count.addSeparators()
         val funnyComment = funnyComment(count)
         ChatUtils.chat {

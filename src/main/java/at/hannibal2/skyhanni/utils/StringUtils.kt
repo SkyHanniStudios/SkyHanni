@@ -474,8 +474,8 @@ object StringUtils {
 
     fun String.addSkyHanniUtm(): String = "$this?utm_source=SkyHanni"
 
-    fun Map<String, Any>.toQueryString(): String = "?" + map { (k, v) ->
-        "${URLEncoder.encode(k, "UTF-8")}=${URLEncoder.encode(v.toString(), "UTF-8")}"
+    fun Map<String, Any>.toQueryString(): String = "?" + map { (key, value) ->
+        "${URLEncoder.encode(key, "UTF-8")}=${URLEncoder.encode(value.toString(), "UTF-8")}"
     }.joinToString("&")
 
     fun Sequence<String>.withWrappedLines(): Sequence<String> = sequence {

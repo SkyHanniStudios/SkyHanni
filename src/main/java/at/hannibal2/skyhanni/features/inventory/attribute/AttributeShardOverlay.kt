@@ -107,11 +107,11 @@ object AttributeShardOverlay {
             !config.onlyCurrentInventory || AttributeShardsData.shardNameToInternalName(shardData.key) in lastItemIdsInInventory
         }
 
-        for ((shardName, shardData) in filteredShards) {
+        for ([shardName, shardData] in filteredShards) {
             val shardInternalName = AttributeShardsData.shardNameToInternalName(shardName) ?: continue
 
             val amountSyphoned = shardData.amountSyphoned
-            val (tier, toNextTier, toMax) = AttributeShardsData.findTierAndAmountUntilNext(shardName, amountSyphoned)
+            val [tier, toNextTier, toMax] = AttributeShardsData.findTierAndAmountUntilNext(shardName, amountSyphoned)
             if (tier == 10) {
                 maxedShards++
             }

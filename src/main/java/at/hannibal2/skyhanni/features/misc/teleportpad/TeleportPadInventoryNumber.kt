@@ -51,9 +51,9 @@ object TeleportPadInventoryNumber {
             result[key] = value
         }
 
-        for ((multiplyText, multiplyNumber) in multipliers) {
+        for ([multiplyText, multiplyNumber] in multipliers) {
             result[multiplyText] = multiplyNumber
-            for ((baseText, number) in baseNumber) {
+            for ([baseText, number] in baseNumber) {
                 if (number > 9) continue
                 result[multiplyText + baseText] = multiplyNumber + number
             }

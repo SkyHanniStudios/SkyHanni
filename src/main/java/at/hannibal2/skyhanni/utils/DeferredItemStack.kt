@@ -87,7 +87,7 @@ internal class DeferredItemStack private constructor(
     override fun applyComponents(patch: DataComponentPatch) {
         if (!isBuilt) {
             //~ if 26.2 'patch.map.entries' -> 'patch.entrySet()'
-            patch.map.entries.forEach { (type, value) ->
+            patch.map.entries.forEach { [type, value] ->
                 //~ if 26.2 'isNotRemoved(value)' -> 'value.isPresent'
                 if (isNotRemoved(value)) removedComponents.remove(type)
                 else removedComponents.add(type)
@@ -114,7 +114,7 @@ internal class DeferredItemStack private constructor(
 
         val builder = DataComponentPatch.builder()
         //~ if 26.2 'pendingPatch.map.entries' -> 'pendingPatch.entrySet()'
-        pendingPatch.map.entries.forEach { (type, value) ->
+        pendingPatch.map.entries.forEach { [type, value] ->
             //? if >= 26.3 {
             if (value != null && isNotRemoved(value)) builder.setUnchecked(type, value)
             //?} else

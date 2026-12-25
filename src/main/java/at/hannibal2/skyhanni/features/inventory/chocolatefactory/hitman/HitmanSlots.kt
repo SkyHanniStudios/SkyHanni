@@ -57,9 +57,9 @@ object HitmanSlots {
 
     private fun handleSlotStorageUpdate(event: InventoryOpenEvent) {
         if (!config.hitmanCosts) return
-        val leftToPurchase = event.inventoryItems.filterNotBorderSlots().count { (_, item) ->
+        val leftToPurchase = event.inventoryItems.filterNotBorderSlots().count { [_, item] ->
             val lore = item.getCleanLore()
-            item.hoverName.formattedTextCompatLeadingWhiteLessResets().isNotEmpty() && lore.isNotEmpty() &&
+            item.cleanName.isNotEmpty() && lore.isNotEmpty() &&
                 slotCostPattern.matches(lore.toSingleLineLore())
         }
         val ownedSlots = CFApi.hitmanCosts.size - leftToPurchase
