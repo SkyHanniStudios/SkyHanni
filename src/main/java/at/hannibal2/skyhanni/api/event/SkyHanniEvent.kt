@@ -6,11 +6,19 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 /**
  * Use @[HandleEvent]
  */
-abstract class SkyHanniEvent protected constructor() {
+abstract class AbstractSkyHanniEvent protected constructor() {
     // TODO: This should only be accessible in the cancellable interface
     var isCancelled: Boolean = false
         private set
 
+    interface Cancellable {
+        fun cancel() {
+            (this as AbstractSkyHanniEvent).isCancelled = true
+        }
+    }
+}
+
+abstract class SkyHanniEvent protected constructor(): AbstractSkyHanniEvent() {
     fun post() = prePost(onError = null)
 
     fun post(onError: (Throwable) -> Unit = {}) = prePost(onError)
@@ -21,21 +29,26 @@ abstract class SkyHanniEvent protected constructor() {
         if (this is Rendering) DrawContextUtils.clearContext()
     }
 
-    interface Cancellable {
-        fun cancel() {
-            val event = this as SkyHanniEvent
-            event.isCancelled = true
-        }
-    }
-
     interface Rendering {
         val context: GuiGraphicsExtractor
     }
+
+    typealias Cancellable = AbstractSkyHanniEvent.Cancellable
 }
 
-abstract class CancellableSkyHanniEvent : SkyHanniEvent(), SkyHanniEvent.Cancellable
+abstract class AsyncSkyHanniEvent protected constructor() : AbstractSkyHanniEvent() {
+    suspend fun post() = AsyncEventDispatchTracker.dispatch {
+        SkyHanniEvents.getAsyncEventHandler(javaClass).post(this, onError = null)
+    }
 
-abstract class GenericSkyHanniEvent<T>(val type: Class<T>) : SkyHanniEvent(), SkyHanniEvent.Cancellable
+    suspend fun post(onError: (Throwable) -> Unit = {}) = AsyncEventDispatchTracker.dispatch {
+        SkyHanniEvents.getAsyncEventHandler(javaClass).post(this, onError)
+    }
+}
+
+abstract class CancellableSkyHanniEvent : SkyHanniEvent(), AbstractSkyHanniEvent.Cancellable
+
+abstract class GenericSkyHanniEvent<T>(val type: Class<T>) : CancellableSkyHanniEvent()
 
 abstract class RenderingSkyHanniEvent(
     override val context: GuiGraphicsExtractor,

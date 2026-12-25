@@ -213,3 +213,9 @@ potential-bugs:
             - 'java.util.concurrent.ConcurrentHashMap.remove'
             - 'kotlin.collections.MutableMap.put'
             - 'kotlin.collections.MutableMap.remove'
+
+coroutines:
+    RedundantSuspendModifier:
+        active: true
+        ignoreAnnotated:
+            - 'HandleEvent'

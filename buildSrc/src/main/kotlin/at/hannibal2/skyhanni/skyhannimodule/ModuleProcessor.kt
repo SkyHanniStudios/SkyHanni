@@ -34,7 +34,7 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
 
     override fun processSymbols(resolver: Resolver): List<KSAnnotated> {
         skyHanniEvent = resolver.getClassDeclarationByName(
-            "at.hannibal2.skyhanni.api.event.SkyHanniEvent",
+            "at.hannibal2.skyhanni.api.event.AbstractSkyHanniEvent",
         )?.asStarProjectedType()
 
         val symbols = processBuildPaths(
