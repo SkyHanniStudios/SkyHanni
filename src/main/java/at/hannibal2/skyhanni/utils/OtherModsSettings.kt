@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.test.command.ErrorManager
 import java.lang.reflect.Field
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
@@ -7,7 +8,7 @@ import java.util.function.Consumer
 abstract class OtherModsSettings protected constructor(protected val modConfigPath: String) {
 
     companion object {
-        fun aaron(): OtherModsSettings = AaronModSettings()
+        val aaron: OtherModsSettings = AaronModSettings()
     }
 
     fun isEnabled(path: String): Boolean = getBoolean(path) ?: false
@@ -115,19 +116,6 @@ open class ChainedSettings(modConfigPath: String) : OtherModsSettings(modConfigP
 // https://github.com/AzureAaron/aaron-mod/blob/master/src/main/java/net/azureaaron/mod/config/AaronModConfigManager.java
 private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.AaronModConfigManager") {
 
-    override fun getConfigValue(path: String): Any? {
-        val managerClass = loadClass(modConfigPath) ?: return null
-        val config = runCatching { managerClass.getMethod("get").invoke(null) }.getOrNull() ?: return null
-        val chain = getChain(path)
-        if (chain.isEmpty()) return null
-
-        var current: Any? = config
-        for (field in chain) {
-            current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return null
-        }
-        return current
-    }
-
     override fun setConfigValue(path: String, value: Any): Boolean {
         val managerClass = loadClass(modConfigPath) ?: return false
         val chain = getChain(path)
@@ -136,11 +124,20 @@ private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.Aaro
         val updateMethod = managerClass.methods.firstOrNull {
             it.name == "update" && it.parameterCount == 1 &&
                 Consumer::class.java.isAssignableFrom(it.parameterTypes[0])
-        } ?: return false
+        } ?: run {
+            ErrorManager.logErrorStateWithData(
+                "Could not resolve Aaron's Mod's config updater",
+                "No method named 'update' was found in Aaron's Mod's config class",
+                "path" to path,
+                "value" to value,
+                "modConfigPath" to modConfigPath,
+            )
+            return false
+        }
 
         var updated = false
 
-        val success = runCatching {
+        runCatching {
             updateMethod.invoke(
                 null,
                 Consumer<Any> { config ->
@@ -154,8 +151,28 @@ private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.Aaro
                     updated = true
                 }
             )
-        }.isSuccess
+        }.onFailure {
+            ErrorManager.logErrorWithData(
+                it,
+                "Failed to update Aaron's Mod's config value at '$path'",
+                "path" to path,
+                "value" to value,
+                "modConfigPath" to modConfigPath,
+            )
+            return false
+        }
 
-        return success && updated
+        if (!updated) {
+            ErrorManager.logErrorStateWithData(
+                "Could not resolve Aaron's Mod's config at '$path'",
+                "Aaron's Mod's config did not update",
+                "path" to path,
+                "value" to value,
+                "modConfigPath" to modConfigPath,
+            )
+            return false
+        }
+
+        return true
     }
 }
