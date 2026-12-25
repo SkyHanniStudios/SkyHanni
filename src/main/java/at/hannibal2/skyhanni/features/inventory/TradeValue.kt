@@ -92,8 +92,8 @@ object TradeValue {
                 yourMap[slot.containerSlot] = slot.item
             }
         }
-        val (yourCoin, yourTotal) = calculatePrice(yourMap)
-        val (otherCoin, otherTotal) = calculatePrice(otherMap)
+        val [yourCoin, yourTotal] = calculatePrice(yourMap)
+        val [otherCoin, otherTotal] = calculatePrice(otherMap)
         if (otherTotal != otherPrevTotal) {
             otherPrevTotal = otherTotal
             val otherItems = ChestValue.createItems(otherMap)
@@ -109,7 +109,7 @@ object TradeValue {
     private fun calculatePrice(items: MutableMap<Int, SafeItemStack>): Pair<Double?, Double> {
         var coin: Double? = null
         var total = 0.0
-        for ((slot, stack) in items.toMap()) {
+        for ([slot, stack] in items.toMap()) {
             if (stack.getLore().contains("§7Lump-sum amount")) {
                 if (coin == null) {
                     coinPattern.matchMatcher(stack.getLore().last()) {
@@ -155,7 +155,7 @@ object TradeValue {
 
     enum class TradeSide {
         YOU,
-        OTHER
+        OTHER,
     }
 }
 

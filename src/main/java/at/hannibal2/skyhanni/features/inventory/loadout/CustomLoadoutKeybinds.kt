@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.inventory.loadout
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
-import at.hannibal2.skyhanni.events.render.gui.GuiMouseInputEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -31,12 +30,7 @@ object CustomLoadoutKeybinds {
     private var lastClick = SimpleTimeMark.farPast()
 
     @HandleEvent
-    fun onGuiKeyPress(event: GuiKeyPressEvent) {
-        if (handlePress()) event.cancel()
-    }
-
-    @HandleEvent
-    fun onGuiMouseInput(event: GuiMouseInputEvent) {
+    private fun onGuiKeyPress(event: GuiKeyPressEvent) {
         if (handlePress()) event.cancel()
     }
 
@@ -44,7 +38,7 @@ object CustomLoadoutKeybinds {
         if (!isEnabled()) return false
         val slots = LoadoutApi.slots.filter { it.isInCurrentPage() }
 
-        for ((index, key) in keybinds.withIndex()) {
+        for ([index, key] in keybinds.withIndex()) {
             if (!key.isKeyHeld()) continue
             if (lastClick.passedSince() < 200.milliseconds) break
             val slot = slots.getOrNull(index) ?: continue
@@ -57,8 +51,7 @@ object CustomLoadoutKeybinds {
         return false
     }
 
-    fun allowMouseClick() = isEnabled() && keybinds.filter { it < 0 }.any { it.isKeyHeld() }
-    fun allowKeyboardClick() = isEnabled() && keybinds.filter { it > 0 }.any { it.isKeyHeld() }
+    fun allowInput(): Boolean = isEnabled() && keybinds.any { it.isKeyHeld() }
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && LoadoutApi.inLoadouts() && config.slotKeybindsToggle
 }

@@ -224,7 +224,7 @@ object HoppityCollectionStats {
         SHOP("§6Shop Milestones", LorenzColor.GOLD),
         STRAYS("§3Stray Rabbits", LorenzColor.DARK_AQUA),
         RESIDENTS("§bResident Rabbits §7(current island)", LorenzColor.AQUA),
-        HOTSPOTS("§dHotspot Rabbits §7(current island)", LorenzColor.LIGHT_PURPLE)
+        HOTSPOTS("§dHotspot Rabbits §7(current island)", LorenzColor.LIGHT_PURPLE),
         ;
 
         override fun toString(): String = displayName
@@ -311,7 +311,7 @@ object HoppityCollectionStats {
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<HoppityEggLocationsJson>("HoppityEggLocations")
-        for ((island, residents) in data.residentLocations) {
+        for ([island, residents] in data.residentLocations) {
             val storageSet = residentRabbitData.getOrPut(island) { mutableMapOf() }
             // Only add residents that are not already in the storage set
             if (storageSet.size == residents.size) continue
@@ -373,15 +373,15 @@ object HoppityCollectionStats {
         }
 
         if (collectionConfig.showResidentSummary) {
-            for ((_, stack) in event.inventoryItems) setResidentDataFromStack(stack)
+            for ([_, stack] in event.inventoryItems) setResidentDataFromStack(stack)
         }
 
         if (collectionConfig.showHotspotSummary) {
-            for ((_, stack) in event.inventoryItems) setHotspotDataFromStack(stack)
+            for ([_, stack] in event.inventoryItems) setHotspotDataFromStack(stack)
         }
 
         if (collectionConfig.highlightRabbits.isNotEmpty()) {
-            for ((_, stack) in event.inventoryItems) stack.filterRabbitToHighlight()
+            for ([_, stack] in event.inventoryItems) stack.filterRabbitToHighlight()
         }
     }
 
@@ -465,7 +465,7 @@ object HoppityCollectionStats {
         }
 
         // cache rabbits until collection is closed
-        for ((pattern, rabbitType) in highlightConfigMap) {
+        for ([pattern, rabbitType] in highlightConfigMap) {
             if (pattern.anyMatches(lore) && collectionConfig.highlightRabbits.contains(rabbitType)) {
                 highlightMap[hoverName.formattedTextCompatLeadingWhiteLessResets()] = rabbitType.color
                 break
@@ -534,7 +534,7 @@ object HoppityCollectionStats {
 
         val tips: List<String> = buildList {
             addAll(
-                hotspotRabbitData.hotspotRabbits.map { (island, residents) ->
+                hotspotRabbitData.hotspotRabbits.map { [island, residents] ->
                     val foundResidents = residents.values.count { it == true }
                     val totalResidents = residents.size
                     val islandName = island.displayName
@@ -577,7 +577,7 @@ object HoppityCollectionStats {
 
         val tips: List<String> = buildList {
             addAll(
-                residentRabbitData.map { (island, residents) ->
+                residentRabbitData.map { [island, residents] ->
                     val foundResidents = residents.values.count { it == true }
                     val totalResidents = residents.size
                     val indeterminateResidents = residents.values.count { it == null }
@@ -611,7 +611,7 @@ object HoppityCollectionStats {
         if (!collectionConfig.showLocationRequirementsRabbits) return
         val missingLocationRabbits = locationRabbitRequirements.values.filter { !it.hasMetRequirements() }
 
-        val tips = locationRabbitRequirements.map { (name, rabbit) ->
+        val tips = locationRabbitRequirements.map { [name, rabbit] ->
             "$name §7(§e${rabbit.locationName}§7): ${
                 if (rabbit.hasMetRequirements()) "§a" else "§c"
             }${rabbit.foundCount}§7/§a${rabbit.requiredCount}"
@@ -665,7 +665,7 @@ object HoppityCollectionStats {
     }
 
     fun getTypeCountSnapshot(): RabbitData {
-        val (uniqueCount, duplicateCount) = RabbitCollectionRarity.entries.sumOfPair(
+        val [uniqueCount, duplicateCount] = RabbitCollectionRarity.entries.sumOfPair(
             selector = { rarity ->
                 val foundOfRarity = loggedRabbits.filterKeys {
                     HoppityCollectionData.getRarity(it) == rarity
@@ -762,15 +762,15 @@ object HoppityCollectionStats {
         DelayedRun.runDelayed(1.seconds) {
             val rabbit = event.rabbitName.removeColor().takeIfKnownRabbit() ?: return@runDelayed
             loggedRabbits.addOrPut(rabbit, 1)
-            residentRabbitData.entries.firstOrNull { (_, residentMap) ->
+            residentRabbitData.entries.firstOrNull { [_, residentMap] ->
                 residentMap.any { it.key == rabbit && (it.value == false || it.value == null) }
-            }?.also { (_, residentMap) ->
+            }?.also { [_, residentMap] ->
                 residentMap[rabbit] = true
             }
             hotspotRabbitData?.let { storage ->
-                storage.hotspotRabbits.entries.firstOrNull { (_, hotspotMap) ->
+                storage.hotspotRabbits.entries.firstOrNull { [_, hotspotMap] ->
                     hotspotMap.any { it.key == rabbit && (it.value == false || it.value == null) }
-                }?.also { (_, hotspotMap) ->
+                }?.also { [_, hotspotMap] ->
                     hotspotMap[rabbit] = true
                 }
             }
@@ -864,7 +864,7 @@ object HoppityCollectionStats {
             "$bp.showLocationRequirementsRabbitsInHoppityStats" to "$bp.hoppityCollectionStats.showLocationRequirementsRabbits",
             "$bp.showResidentSummaryInHoppityStats" to "$bp.hoppityCollectionStats.showResidentSummary",
             "$bp.showHotspotSummaryInHoppityStats" to "$bp.hoppityCollectionStats.showHotspotSummary",
-        ).forEach { (oldPath, newPath) ->
+        ).forEach { [oldPath, newPath] ->
             event.move(67, oldPath, newPath)
         }
     }

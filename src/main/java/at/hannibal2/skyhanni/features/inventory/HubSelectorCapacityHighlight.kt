@@ -52,7 +52,7 @@ object HubSelectorCapacityHighlight {
         val veryBusy = config.veryBusyThreshold.coerceAtLeast(busy)
 
         val chest = event.container as ChestMenu
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             playersPattern.firstMatcher(stack.getCleanLore()) {
                 val current = group("current").toInt()
                 val max = group("max").toInt()

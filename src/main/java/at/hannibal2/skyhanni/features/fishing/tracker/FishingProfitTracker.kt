@@ -70,7 +70,7 @@ object FishingProfitTracker {
     ) { drawDisplay(it) }
 
     data class Data(
-        @Expose var totalCatchAmount: Long = 0L
+        @Expose var totalCatchAmount: Long = 0L,
     ) : ItemTrackerData<SessionUptime.Normal>(SessionUptime.Normal::class) {
         override fun getDescription(timesGained: Long): List<String> {
             val percentage = timesGained.toDouble() / totalCatchAmount
@@ -103,7 +103,7 @@ object FishingProfitTracker {
     private const val NAME_ALL: CategoryName = "All"
     private var currentCategory: CategoryName = NAME_ALL
 
-    private var itemCategories = mapOf<String, List<NeuInternalName>>()
+    private var itemCategories = emptyMap<String, List<NeuInternalName>>()
 
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
@@ -113,7 +113,7 @@ object FishingProfitTracker {
     private fun getCurrentCategories(data: Data): Map<CategoryName, Int> {
         val map = mutableMapOf<CategoryName, Int>()
         map[NAME_ALL] = data.items.size
-        for ((name, items) in itemCategories) {
+        for ([name, items] in itemCategories) {
             val amount = items.count { it in data.items }
             if (amount > 0) {
                 map[name] = amount
