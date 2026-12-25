@@ -52,6 +52,13 @@ object ReflectionUtils {
         "Field '$fieldName' on ${this.name} is null"
     }
 
+    fun Class<*>.getPublicMethod(
+        methodName: String,
+        parameterTypes: Array<Class<*>>,
+    ): Method? = methods.firstOrNull {
+        it.name == methodName && it.parameterTypes.contentEquals(parameterTypes)
+    }
+
     fun Field.makeAccessible() = also { isAccessible = true }
 
     fun <T> Constructor<T>.makeAccessible() = also { isAccessible = true }
