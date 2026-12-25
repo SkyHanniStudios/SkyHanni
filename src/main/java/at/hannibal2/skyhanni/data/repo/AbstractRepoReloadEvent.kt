@@ -1,9 +1,8 @@
 package at.hannibal2.skyhanni.data.repo
 
-import at.hannibal2.skyhanni.api.event.AbstractSkyHanniEvent
-import kotlinx.coroutines.runBlocking
+import at.hannibal2.skyhanni.api.event.AsyncSkyHanniEvent
 
-abstract class AbstractRepoReloadEvent(open val manager: AbstractRepoManager<*>) : AbstractSkyHanniEvent() {
+abstract class AbstractRepoReloadEvent(open val manager: AbstractRepoManager<*>) : AsyncSkyHanniEvent() {
     suspend inline fun <reified T : Any> getConstant(constant: String): T = runCatching {
         // This will throw an error if the constant is not found
         manager.getRepoDataAsync<T>("constants", constant).also {
