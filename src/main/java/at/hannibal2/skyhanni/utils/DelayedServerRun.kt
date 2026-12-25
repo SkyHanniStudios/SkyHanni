@@ -1,8 +1,9 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.DelayedRun.withErrorHandling
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.Duration
@@ -19,36 +20,29 @@ import kotlin.time.Duration
  */
 @SkyHanniModule
 object DelayedServerRun {
-    private val tasks = mutableListOf<Pair<() -> Any, ServerTimeMark>>()
-    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Any, ServerTimeMark>>()
+    private val tasks = mutableListOf<Pair<() -> Unit, ServerTimeMark>>()
+    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Unit, ServerTimeMark>>()
 
-    fun runDelayed(duration: Duration, run: () -> Unit): ServerTimeMark {
+    fun runDelayed(duration: Duration, label: String? = null, run: () -> Unit): ServerTimeMark {
         val time = ServerTimeMark.now() + duration
-        futureTasks.add(run to time)
+        futureTasks.add(run.withErrorHandling("DelayedServerRun.runDelayed", label) to time)
         return time
     }
 
-    fun <T> runDelayedReturning(duration: Duration, run: () -> T): Pair<ServerTimeMark, () -> T> {
+    fun <T> runDelayedReturning(duration: Duration, label: String? = null, run: () -> T): Pair<ServerTimeMark, () -> T> {
         val time = ServerTimeMark.now() + duration
-        val runnable = { run() }
-        @Suppress("UNCHECKED_CAST")
-        futureTasks.add((runnable as () -> Any) to time)
-        return time to runnable
+        futureTasks.add(run.withErrorHandling("DelayedServerRun.runDelayedReturning", label) to time)
+        return time to run
     }
 
-    fun runNextTick(run: () -> Unit) = futureTasks.add(run to ServerTimeMark.farPast())
+    fun runNextTick(label: String? = null, run: () -> Unit) =
+        futureTasks.add(run.withErrorHandling("DelayedServerRun.runNextTick", label) to ServerTimeMark.farPast())
 
     @HandleEvent(priority = HandleEvent.LOWEST)
-    fun onServerTick() {
-        tasks.removeIf { (runnable, time) ->
+    private fun onServerTick() {
+        tasks.removeIf { [runnable, time] ->
             val inPast = time.isInPast()
-            if (inPast) {
-                try {
-                    runnable()
-                } catch (e: Exception) {
-                    ErrorManager.logErrorWithData(e, "DelayedServerRun task crashed while executing: ${e.message}")
-                }
-            }
+            if (inPast) runnable()
             inPast
         }
         futureTasks.drainTo(tasks)

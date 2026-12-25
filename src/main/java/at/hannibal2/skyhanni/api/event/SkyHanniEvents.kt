@@ -12,12 +12,12 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIfKey
 import at.hannibal2.skyhanni.utils.system.ModVersion
+import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import java.lang.reflect.Method
 import java.util.concurrent.atomic.AtomicInteger
 
 @SkyHanniModule
 object SkyHanniEvents {
-
     private val listeners: MutableMap<Class<out SkyHanniEvent>, EventListeners> = mutableMapOf()
     private val handlers: MutableMap<Class<out SkyHanniEvent>, EventHandler<out SkyHanniEvent>> = mutableMapOf()
     private var disabledHandlers = emptySet<String>()
@@ -45,7 +45,7 @@ object SkyHanniEvents {
     fun isDisabledInvoker(invoker: String): Boolean = invoker in disabledHandlerInvokers
 
     private fun registerMethod(method: Method, instance: Any) {
-        val (options, eventTypes) = getEventData(method) ?: return
+        val [options, eventTypes] = getEventData(method) ?: return
         eventTypes.forEach { eventType ->
             listeners.getOrPut(eventType) { EventListeners(eventType) }
                 .addListener(method, instance, options)
@@ -65,18 +65,12 @@ object SkyHanniEvents {
         val primaryFunctionEventType = eventPrimaryFunctionNames[method.name]
         if (primaryFunctionEventType != null) return options to listOf(primaryFunctionEventType)
 
-        if (options.eventType != SkyHanniEvent::class) return options to listOf(options.eventType.java)
-
-        if (options.eventTypes.isEmpty()) {
-            ErrorManager.crashInDevEnv(
-                "Function ${method.fullyQualifiedName} must have an event parameter, a primary " +
-                    "function name, or an explicit event specification because it is annotated " +
-                    "with @HandleEvent",
-            )
-            return null
-        }
-
-        return options to options.eventTypes.map { it.java }
+        ErrorManager.crashInDevEnv(
+            "Function ${method.fullyQualifiedName} must have an event parameter, a primary " +
+                "function name, or an explicit event specification because it is annotated " +
+                "with @HandleEvent",
+        )
+        return null
     }
 
     private fun handleSingleParameterMethod(
@@ -99,6 +93,13 @@ object SkyHanniEvents {
 
     private fun getEventData(method: Method): Pair<HandleEvent, List<Class<out SkyHanniEvent>>>? {
         val options = method.getAnnotation(HandleEvent::class.java) ?: return null
+        if (!method.declaringClass.isAnnotationPresent(SkyHanniModule::class.java)) {
+            ErrorManager.crashInDevEnv(
+                "Function ${method.fullyQualifiedName} must be declared directly inside a class " +
+                    "annotated with @SkyHanniModule because it is annotated with @HandleEvent",
+            )
+            return null
+        }
         return when (method.parameterCount) {
             0 -> handleZeroParameterMethod(method, options)
             1 -> handleSingleParameterMethod(method, options)
@@ -115,7 +116,7 @@ object SkyHanniEvents {
     }
 
     private fun unregisterMethod(method: Method) {
-        val (_, eventTypes) = getEventData(method) ?: return
+        val [_, eventTypes] = getEventData(method) ?: return
         eventTypes.forEach { event ->
             unregisterHandler(event)
             listeners.values.forEach { it.removeListener(method) }
@@ -131,16 +132,16 @@ object SkyHanniEvents {
 
     fun markEventCacheDirty(type: DirtyReason) {
         when (type) {
-            DirtyReason.REPO_RELOAD,
-            DirtyReason.OUTSIDE_SB_FEATURE_CHANGED,
+            REPO_RELOAD,
+            OUTSIDE_SB_FEATURE_CHANGED,
             -> listenerCacheGeneration.incrementAndGet()
 
-            DirtyReason.LOCATION_CHANGED -> {
+            LOCATION_CHANGED -> {
                 listenerCacheGeneration.incrementAndGet()
                 currentStateIndex.set(ListenerCollection.getCurrentStateIndex())
             }
 
-            DirtyReason.SERVER_DISCONNECTED -> {
+            SERVER_DISCONNECTED -> {
                 listenerCacheGeneration.incrementAndGet()
                 currentStateIndex.set(ListenerCollection.OUTSIDE)
             }
@@ -157,33 +158,38 @@ object SkyHanniEvents {
         REPO_RELOAD,
     }
 
-    // This is marked highest priority to let it
-    // disable other RepositoryReloadEvent listeners before they happen
+    // This is marked highest priority to let it disable other RepositoryReloadEvent listeners
+    // before they happen. All other listeners of this event must use HIGH or lower priority.
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<DisabledEventsJson>("DisabledEvents")
         val version = SkyHanniMod.modVersion
 
-        disabledHandlers = data.disabledHandlers + data.disabledHandlersVersioned.activeNames(version)
-        disabledHandlerInvokers = data.disabledInvokers + data.disabledInvokersVersioned.activeNames(version)
-        markEventCacheDirty(DirtyReason.REPO_RELOAD)
+        val mcVersion = PlatformUtils.MC_VERSION
+        disabledHandlers = data.disabledHandlers + data.disabledHandlersVersioned.activeNames(version, mcVersion)
+        disabledHandlerInvokers = data.disabledInvokers + data.disabledInvokersVersioned.activeNames(version, mcVersion)
+        markEventCacheDirty(REPO_RELOAD)
     }
 
-
-    private fun Set<DisabledEventVersionedJson>.activeNames(version: ModVersion): Set<String> =
-        filter { (it.minVersion == null || version >= it.minVersion) && (it.maxVersion == null || version <= it.maxVersion) }
-            .map { it.name }.toSet()
+    private fun Set<DisabledEventVersionedJson>.activeNames(
+        version: ModVersion,
+        mcVersion: String,
+    ): Set<String> =
+        filter {
+            (it.minVersion == null || version >= it.minVersion) &&
+                (it.maxVersion == null || version <= it.maxVersion) &&
+                (it.mcVersions == null || mcVersion in it.mcVersions)
+        }.map { it.name }.toSet()
 
     val seconds = listOf(10, 60, 60 * 5)
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         try {
             val list = handlers.values.toMutableList()
 
             for (second in seconds) {
                 if (event.repeatSeconds(second)) {
-
                     for (handler in list) {
                         val log = handler.invokeLog
                         val current = log.invokeCount
@@ -206,14 +212,12 @@ object SkyHanniEvents {
     class EventInvokeData(var oldValue: Long, var diff: Long)
 
     class EventInvokeLog {
-
         var invokeCount: Long = 0L
-
-        var overTimeLog = mutableMapOf<Int, EventInvokeData>()
+        val overTimeLog = mutableMapOf<Int, EventInvokeData>()
     }
 
     @HandleEvent
-    fun onDebugDataCollect(event: DebugDataCollectEvent) {
+    private fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Events")
         event.addIrrelevant {
             add("- <event name> (<total invoke count> invokes per second: <last 10s, 60s, 5m, total>)")
@@ -237,7 +241,6 @@ object SkyHanniEvents {
 
                             append(" ")
                             append("${(log.invokeCount / (ClientEvents.totalTicks / 20)).addSeparators()}/s")
-
                         },
                     )
                 }

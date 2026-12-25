@@ -2,8 +2,7 @@ package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import net.minecraft.client.player.LocalPlayer
 import kotlin.time.Duration
@@ -34,7 +33,7 @@ object PlayerPosData {
         positions.addFirst(TimedPos(event.newLocation))
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         while (positions.lastOrNull()?.time?.passedSince()?.let { it > maxAge } == true) {
             positions.removeLast()

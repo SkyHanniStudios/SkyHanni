@@ -9,9 +9,9 @@ import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.chat.GuiMessageSource
 import net.minecraft.client.multiplayer.chat.GuiMessageTag
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
@@ -23,17 +23,13 @@ import net.minecraft.network.chat.TextColor
 import net.minecraft.network.chat.contents.PlainTextContents
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.resources.Identifier
+import net.minecraft.world.item.ItemStackTemplate
 import java.net.URI
 import java.util.Optional
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.minutes
-
-//? if >= 26.1 {
-import net.minecraft.client.multiplayer.chat.GuiMessageSource
-import net.minecraft.world.item.ItemStackTemplate
-//?}
 
 // TODO do the same thing here as in EntityCompat, no more functions/members that are classless
 
@@ -187,13 +183,11 @@ var Component.stackHover: SafeItemStack?
     get() = this.style.hoverEvent?.takeIf {
         it.action() == HoverEvent.Action.SHOW_ITEM
     }?.let {
-        //~ if < 26.1 '.item.create()' -> '.item'
         (it as HoverEvent.ShowItem).item.create()
     }
     set(value) {
         value?.let { new ->
             this.copyIfNeeded().withStyle {
-                //~ if < 26.1 'ItemStackTemplate.fromNonEmptyStack(new)' -> 'new'
                 it.withHoverEvent(HoverEvent.ShowItem(ItemStackTemplate.fromNonEmptyStack(new)))
             }
         }
@@ -261,14 +255,9 @@ fun Style.setHoverShowText(text: String): Style {
     return this.withHoverEvent(HoverEvent.ShowText(text.asComponent()))
 }
 
-fun Style.setHoverShowText(text: Component): Style {
-    return this.withHoverEvent(HoverEvent.ShowText(text))
-}
-
 fun addChatMessageToChat(message: Component, bypassSelfMessages: Boolean = false) {
     if (!bypassSelfMessages) message.skyhanniCreated = true
     DelayedRun.runOrNextTick {
-        //~ if < 26.1 'sendSystemMessage(message)' -> 'displayClientMessage(message, false)'
         Minecraft.getInstance().player?.sendSystemMessage(message)
     }
 }
@@ -282,9 +271,7 @@ fun addDeletableMessageToChat(component: Component, id: Int, bypassSelfMessages:
             chat.addMessage(
                 component,
                 idToMessageSignature(id),
-                //? if >= 26.1 {
                 GuiMessageSource.SYSTEM_CLIENT,
-                //?}
                 GuiMessageTag.system(),
             )
         }
@@ -327,16 +314,8 @@ fun ClickEvent.value(): String {
 
 fun HoverEvent.value(): Component = when (action()) {
     HoverEvent.Action.SHOW_TEXT -> (this as HoverEvent.ShowText).value
-    //~ if < 26.1 '.item.create().hoverName' -> '.item.hoverName'
     HoverEvent.Action.SHOW_ITEM -> (this as HoverEvent.ShowItem).item.create().hoverName
     HoverEvent.Action.SHOW_ENTITY -> (this as HoverEvent.ShowEntity).entity.name.getOrNull() ?: Component.empty()
-}
-
-fun createHoverEvent(action: HoverEvent.Action?, component: MutableComponent): HoverEvent? = when (action) {
-    null -> null
-    HoverEvent.Action.SHOW_TEXT -> HoverEvent.ShowText(component)
-    // I really don't think anyone is using the other 2 lol
-    else -> throw NotImplementedError("Action ${action.name} is not implemented")
 }
 
 fun Component.changeColor(color: LorenzColor): Component {
@@ -493,7 +472,7 @@ fun Component.replace(
                 val split = string.split(oldValue)
                 newComp.append(
                     componentBuilder {
-                        for ((index, str) in split.withIndex()) {
+                        for ([index, str] in split.withIndex()) {
                             append(Component.literal(str).withStyle(safeCurrentStyle))
                             if (index < split.size - 1) {
                                 if (!onlyReplaceFirst || !hasEdited.load()) {

@@ -3,13 +3,11 @@ package at.hannibal2.skyhanni.features.garden.pests
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.pests.PestTrapConfig
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.garden.pests.PestTrapDataEvent
-import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.MAX_TRAPS
 import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.fullTraps
+import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.maxTraps
 import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.noBaitTraps
 import at.hannibal2.skyhanni.features.garden.pests.PestTrapApi.trapsPlaced
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -31,7 +29,6 @@ private typealias WarningDisplayType = PestTrapConfig.WarningConfig.WarningDispl
 
 @SkyHanniModule
 object PestTrapFeatures {
-
     private val config get() = SkyHanniMod.feature.garden.pests.pestTrap
     private val enabledTypes: WarningDisplayType get() = config.warningConfig.warningDisplayType.get()
     private val userEnabledWarnings: List<WarningReason> get() = config.warningConfig.enabledWarnings.get()
@@ -54,17 +51,18 @@ object PestTrapFeatures {
     private var warningSound: SoundInstance? = refreshSound()
 
     private fun getNextWarningMark() = SimpleTimeMark.now() + virtualReminderInterval
-    private fun refreshSound() = soundString.takeIf(String::isNotEmpty)?.let { SoundUtils.createSound(it, 1f) }
+    private fun refreshSound() =
+        soundString.takeIf(String::isNotEmpty)?.let { SoundUtils.createSound(it, 1f, isWarning = true) }
 
     @HandleEvent
-    fun onKeybind(event: GuiKeyPressEvent) {
+    private fun onKeybind(event: GuiKeyPressEvent) {
         if (!PestTrapApi.inInventory) return
         if (!config.releaseHotkey.isKeyHeld()) return
         InventoryUtils.clickSlot(16)
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
-    fun onConfigLoad() {
+    @HandleEvent
+    private fun onConfigLoad() {
         ConditionalUtils.onToggle(config.warningConfig.warningSound) {
             warningSound = refreshSound()
         }
@@ -90,23 +88,23 @@ object PestTrapFeatures {
         }
 
         WarningReason.UNPLACED_TRAPS -> {
-            val trapsLeft = MAX_TRAPS - (trapsPlaced ?: 0)
+            val trapsLeft = maxTraps - (trapsPlaced ?: 0)
             val unPlacedTrapFormatting = StringUtils.pluralize(trapsLeft, "Trap")
             val placedTrapFormatting = StringUtils.pluralize((trapsPlaced ?: 0), "Trap")
-            "§aUnplaced $unPlacedTrapFormatting: §c$trapsPlaced§4/§c$MAX_TRAPS §a$placedTrapFormatting Placed"
+            "§aUnplaced $unPlacedTrapFormatting: §c$trapsPlaced§4/§c$maxTraps §a$placedTrapFormatting Placed"
         }
     }
 
     @HandleEvent
-    fun onPestTrapDataUpdate(event: PestTrapDataEvent) {
+    private fun onPestTrapDataUpdate(event: PestTrapDataEvent) {
         allActiveWarnings.clear()
-        if (event.trapsPlaced < MAX_TRAPS) allActiveWarnings.add(WarningReason.UNPLACED_TRAPS)
+        if (event.trapsPlaced < maxTraps) allActiveWarnings.add(WarningReason.UNPLACED_TRAPS)
         if (event.fullTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.TRAP_FULL)
         if (event.noBaitTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.NO_BAIT)
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onSecondPassed() {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onSecondPassed() {
         val applicableWarnings = allActiveWarnings.filter { it in userEnabledWarnings }
         if (applicableWarnings.isEmpty() || nextWarningMark.isInFuture()) return
         val activeWarnings = applicableWarnings.map { it.getDescriptiveWarning() }

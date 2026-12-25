@@ -1,68 +1,55 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHookKt;
-import at.hannibal2.skyhanni.mixins.hooks.GlowingStateStore;
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import com.mojang.blaze3d.vertex.PoseStack;
+import kotlin.Unit;
 import net.minecraft.client.renderer.SubmitNodeCollection;
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import java.util.List;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//? if 26.3
+import net.minecraft.client.resources.model.geometry.ItemQuads;
+//? if 26.2 {
+//import net.minecraft.client.resources.model.geometry.BakedQuad;
+//import java.util.List;
+//?}
 
 @Mixin(SubmitNodeCollection.class)
-public abstract class MixinSubmitNodeCollection<E> {
+public abstract class MixinSubmitNodeCollection {
 
-    @WrapOperation(method = "submitItem", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z"))
-    private boolean onSubmitItem(List<E> list, E itemCommand, Operation<Boolean> original) {
-        skyhanni$markCustomOutline(itemCommand);
-        return original.call(list, itemCommand);
-    }
-
-    @WrapOperation(
-        method = "submitModel",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$Storage;add(Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit;)V"
-        )
-    )
-    private void onSubmitModel(
-        ModelFeatureRenderer.Storage storage,
-        RenderType renderType,
-        SubmitNodeStorage.ModelSubmit<?> modelSubmit,
-        Operation<Void> original
+    @WrapMethod(method = "submitItem")
+    private void submitTranslucentItem(
+        PoseStack poseStack,
+        ItemDisplayContext displayContext,
+        int lightCoords,
+        int overlayCoords,
+        int outlineColor,
+        int[] tintLayers,
+        //~ if 26.2 'ItemQuads' -> 'List<BakedQuad>'
+        ItemQuads quads,
+        ItemStackRenderState.FoilType foilType,
+        Operation<Unit> original
     ) {
-        skyhanni$markCustomOutline(modelSubmit);
-        original.call(storage, renderType, modelSubmit);
+        EntityTransparencyHook.INSTANCE.onSubmitItem(original, quads,
+            tintLayers, poseStack, displayContext, lightCoords, overlayCoords, outlineColor, foilType);
     }
 
-    @WrapOperation(
-        method = "submitModelPart",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/feature/ModelPartFeatureRenderer$Storage;add(Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelPartSubmit;)V"
-        )
-    )
-    private void onSubmitModelPart(
-        ModelPartFeatureRenderer.Storage storage,
-        RenderType renderType,
-        SubmitNodeStorage.ModelPartSubmit modelPartSubmit,
-        Operation<Void> original
+    @Inject(method = "submitModel", at = @At("HEAD"))
+    private void submitTranslucentModel(
+        CallbackInfo ci,
+        @Local(argsOnly = true, name = "renderType") LocalRef<RenderType> renderType,
+        @Local(argsOnly = true, name = "tintedColor") LocalIntRef tintedColor
     ) {
-        skyhanni$markCustomOutline(modelPartSubmit);
-        original.call(storage, renderType, modelPartSubmit);
-    }
-
-    @Unique
-    private void skyhanni$markCustomOutline(Object submit) {
-        EntityRenderState currentState = EntityRenderDispatcherHookKt.getEntityRenderState();
-        if (submit instanceof GlowingStateStore casted && currentState != null && currentState.skyhanni$isUsingCustomOutline()) {
-            casted.skyhanni$setUsingCustomOutline();
-        }
+        EntityTransparencyHook.INSTANCE.onSubmitModel(renderType, tintedColor);
     }
 }

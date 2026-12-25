@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import net.minecraft.client.Minecraft
 import net.minecraft.client.User
-import net.minecraft.client.gui.Gui
+import net.minecraft.client.gui.Hud
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
@@ -20,7 +20,8 @@ import net.minecraft.world.entity.Entity
 @SkyHanniModule
 object MinecraftCompat {
 
-    private val mc = Minecraft.getInstance()
+    // This needs to be a getter (or lazy, if so chosen) for Regex Generation to not crash -Dae
+    private val mc get() = Minecraft.getInstance()
 
     // <editor-fold desc="World">
     /**
@@ -86,7 +87,6 @@ object MinecraftCompat {
 
 
     // <editor-fold desc="World Time">
-    //~ if < 26.1 'defaultClockTime' -> 'dayTime'
     val clientTime get(): Long = localWorldOrNull?.defaultClockTime ?: 0L
 
     @JvmStatic
@@ -96,31 +96,27 @@ object MinecraftCompat {
     @HandleEvent
     internal fun onPacketReceived(event: PacketReceivedEvent) {
         val packet = event.packet as? ClientboundSetTimePacket ?: return
-        //? if >= 26.1 {
         val defaultClock = localWorldOrNull?.dimensionType()?.defaultClock()?.orElse(null) ?: return
         serverTime = packet.clockUpdates[defaultClock]?.totalTicks() ?: serverTime
-        //?} else {
-        /*serverTime = packet.dayTime
-        *///?}
     }
     // </editor-fold>
 
     // <editor-fold desc="Miscellaneous">
     @JvmStatic
     var screen: Screen?
-        get() = mc.screen
+        get() = mc.gui.screen()
         set(value) {
-            mc.setScreen(value)
+            mc.gui.setScreen(value)
         }
 
-    val hud get(): Gui = mc.gui
+    val hud get(): Hud = mc.gui.hud
 
-    val hideGui get(): Boolean = mc.options.hideGui
+    val hideGui get(): Boolean = hud.isHidden
 
     val showDebugHud get(): Boolean = mc.debugEntries.isOverlayVisible
 
     fun reloadChunks() = DelayedRun.runOrNextTick {
-        mc.levelRenderer.allChanged()
+        mc.levelExtractor.allChanged()
     }
     // </editor-fold>
 }

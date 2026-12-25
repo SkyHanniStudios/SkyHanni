@@ -27,12 +27,12 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.UtilsPatterns
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
+import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.orNull
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.chat.Component
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.Items
-import net.minecraft.world.level.block.Blocks
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -49,7 +49,7 @@ object UserLuckBreakdown {
     private const val MAIN_LUCK_NAME = "§a✴ SkyHanni User Luck"
 
     private var fillerItem: SafeItemStack? = null
-    private val fillerID = Blocks.BLACK_STAINED_GLASS_PANE.asItem()
+    private val fillerID = ColoredBlockCompat.BLACK.glassPaneBlock.asItem()
 
     private var showAllStats = true
 
@@ -88,7 +88,7 @@ object UserLuckBreakdown {
     private val validItemSlots = (10..53).filter { it !in listOf(17, 18, 26, 27, 35, 36) && it !in 44..53 }
     private val invalidItemSlots = (0..53).filter { it !in validItemSlots }
 
-    private var skillOverflowLuck = mapOf<SkillType, Int>()
+    private var skillOverflowLuck = emptyMap<SkillType, Int>()
 
     @HandleEvent
     fun replaceItem(event: ReplaceItemEvent) {
@@ -259,7 +259,7 @@ object UserLuckBreakdown {
     }
 
     private fun createFillerItem(): SafeItemStack {
-        return ItemUtils.createItemStack(fillerID, " ", listOf(), 1)
+        return ItemUtils.createItemStack(fillerID, " ", emptyList(), 1)
     }
 
     private fun createItemLore(type: String, luckInput: Float = 0f): Array<String> {
@@ -313,7 +313,7 @@ object UserLuckBreakdown {
                     "§8Obtain more each 5 overflow levels!",
                 )
                 val sourcesList = mutableListOf<String>()
-                for ((skillType, luck) in skillOverflowLuck) {
+                for ([skillType, luck] in skillOverflowLuck) {
                     if (luck == 0) continue
                     sourcesList.add(" §a+${luck.addSeparators()}✴ §f${skillType.displayName} Skill")
                 }
@@ -351,7 +351,7 @@ object UserLuckBreakdown {
     private fun calcSkillLuck() {
         val storage = ProfileStorageData.profileSpecific?.skills?.skillData ?: return
         skillOverflowLuck = buildMap {
-            for ((skillType, skillInfo) in storage) {
+            for ([skillType, skillInfo] in storage) {
                 val level = skillInfo.level
                 val overflow = skillInfo.overflowLevel
                 val luck = ((overflow - level) / 5) * 50

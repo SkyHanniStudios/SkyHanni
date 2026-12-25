@@ -3,25 +3,10 @@ package at.hannibal2.skyhanni.api.event
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
-import kotlin.reflect.KClass
 
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.FUNCTION)
 annotation class HandleEvent(
-    /**
-     * For cases where the event properties are themselves not needed, and solely a listener for an event fire suffices.
-     * To specify multiple events, use [eventTypes] instead.
-     */
-    @Deprecated("Use Primary Function Name, or explicit type parameter instead.")
-    val eventType: KClass<out SkyHanniEvent> = SkyHanniEvent::class,
-
-    /**
-     * For cases where multiple events are listened to, and properties are unnecessary.
-     * To specify only one event, use [eventType] instead.
-     */
-    @Deprecated("Use Primary Function Name, or explicit type parameter instead.")
-    val eventTypes: Array<KClass<out SkyHanniEvent>> = [],
-
     /**
      * If the event should only be received while on SkyBlock.
      */
@@ -52,7 +37,8 @@ annotation class HandleEvent(
     vararg val onlyOnIslands: IslandType = [],
 
     /**
-     * The priority of when the event will be called, lower priority will be called first, see the companion object.
+     * The order the event handler will be called in relative to the other handlers of the same event.
+     * Lower number means it will be called earlier. See the companion object for predefined priorities.
      */
     val priority: Int = 0,
 

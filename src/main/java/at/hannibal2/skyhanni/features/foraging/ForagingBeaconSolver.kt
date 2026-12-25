@@ -37,6 +37,7 @@ import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotEmptyString
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
+import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
 import at.hannibal2.skyhanni.utils.itemType
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -46,7 +47,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.Item
-import net.minecraft.world.item.Items
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -273,7 +273,7 @@ object ForagingBeaconSolver {
         NotificationManager.queueNotification(SkyHanniNotification(text, length = 5.seconds, showOverInventory = true))
     }
 
-    private fun SafeItemStack.isPaused(): Boolean = this.`is`(Items.RED_TERRACOTTA)
+    private fun SafeItemStack.isPaused(): Boolean = this.`is`(ColoredBlockCompat.RED.clayBlock.asItem())
 
     @HandleEvent
     fun onTick() {
@@ -297,7 +297,7 @@ object ForagingBeaconSolver {
         }
 
         if (!config.useMiddleClick) return
-        if (event.clickedButton != 0) return
+        if (!event.mouseType.isLeftClick()) return
         event.makePickblock()
     }
 
@@ -423,7 +423,7 @@ object ForagingBeaconSolver {
     private open class DataPair<T : Any>(initRef: T, initOurs: T) : NullableDataPair<T>(initRef, initOurs) {
         constructor(initialValue: T) : this(initialValue, initialValue)
 
-        override operator fun get(target: BeaconPieceTarget): T = super.get(target)
+        override operator fun get(target: BeaconPieceTarget): T = super[target]
             ?: throw IllegalStateException("BeaconPieceTarget '$target' has not been set in DataPair.")
 
         override val asMap: Map<BeaconPieceTarget, T>
@@ -508,7 +508,7 @@ object ForagingBeaconSolver {
 
         private fun readColorFromSlot(slot: Slot): Boolean {
             val target = BeaconSlotRange.getByIndexOrNull(slot.containerSlot)?.target ?: return false
-            return slot.performColorApplicableSet { (tuningData, color) ->
+            return slot.performColorApplicableSet { [tuningData, color] ->
                 tuningData.colorPair[target] = color
             }
         }
@@ -551,7 +551,7 @@ object ForagingBeaconSolver {
                 return false
             }
 
-            getOffsetBySlot(slot.containerSlot).takeIf { it == 0 } ?: return false
+            if (getOffsetBySlot(slot.containerSlot) != 0) return false
             slot.highlight(LorenzColor.GREEN.addOpacity(200))
             return true
         }

@@ -13,6 +13,10 @@ class FakePlayer(val player: AbstractClientPlayer) : ClientMannequin(
     player.level(),
     Minecraft.getInstance().playerSkinRenderCache(),
 ) {
+    init {
+        id = FakeEntityIdProvider.getNextId()
+    }
+
     override fun getSkin(): PlayerSkin = player.skin
 
     override fun getTeam() = object : PlayerTeam(Scoreboard(), "") {

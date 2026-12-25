@@ -30,7 +30,15 @@ object LocationUtils {
 
     private fun canSee0(a: LorenzVec, b: LorenzVec): Boolean = BlockUtils.raycast(a, b).miss
 
-    fun playerLocation() = PlayerUtils.getLocation()
+    /**
+     * Returns the player's current location, or null if the player does not exist.
+     */
+    fun playerLocationOrNull(): LorenzVec? = MinecraftCompat.localPlayerOrNull?.getLorenzVec()
+
+    /**
+     * Returns the player's current location, or LorenzVec(0.0, 0.0, 0.0) if the player does not exist.
+     */
+    fun playerLocation(): LorenzVec = playerLocationOrNull() ?: LorenzVec()
 
     // Block heights are multiples of 1/16, so we subtract 1/16 to find the right block
     fun getBlockBelowPlayer() = playerLocation().add(0.0, -1.0 / 16.0, 0.0).roundToBlock()
@@ -85,7 +93,7 @@ object LocationUtils {
             if (faceResult && pointFill == null) return true
         }
         return pointFill?.values?.any { facedFill ->
-            facedFill.any { (_, success) -> success }
+            facedFill.any { [_, success] -> success }
         } ?: false
     }
 
@@ -219,7 +227,7 @@ object LocationUtils {
         halfZ: Double,
     ): FaceRayConfig? {
         // The identity vectors for each face
-        val (axis1Iden, axis2Iden) = faceMap[this] ?: return null
+        val [axis1Iden, axis2Iden] = faceMap[this] ?: return null
         return when (this) {
             Direction.UP, Direction.DOWN -> FaceRayConfig(axis1Iden, axis2Iden, halfX, halfZ)
             Direction.NORTH, Direction.SOUTH -> FaceRayConfig(axis1Iden, axis2Iden, halfX, halfY)

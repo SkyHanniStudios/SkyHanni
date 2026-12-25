@@ -13,17 +13,15 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ContainerScreen.class)
-abstract class MixinContainerScreen {
-
+public abstract class MixinContainerScreen {
     @Unique
     private final GenericContainerScreenHook skyhanni$hook = new GenericContainerScreenHook();
 
     @ModifyArg(
-        //~ if < 26.1 'extractBackground' -> 'renderBg'
         method = "extractBackground",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"
         ),
         index = 1
     )
@@ -31,11 +29,9 @@ abstract class MixinContainerScreen {
         return skyhanni$hook.getTexture(sprite);
     }
 
-    //~ if < 26.1 'extractBackground' -> 'renderBg'
     @Inject(method = "extractBackground", at = @At(value = "HEAD"), cancellable = true)
-    //~ if < 26.1 'int mouseX, int mouseY, float a' -> 'float f, int i, int j'
     private void cancelWardrobeBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (GuiData.INSTANCE.getPreDrawEventCancelled()) {
+        if (GuiData.getPreDrawEventCancelled()) {
             ci.cancel();
         }
     }

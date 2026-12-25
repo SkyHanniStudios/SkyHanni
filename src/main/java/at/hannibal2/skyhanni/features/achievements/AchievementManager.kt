@@ -38,17 +38,16 @@ import net.minecraft.world.item.Items
  */
 @SkyHanniModule
 object AchievementManager {
-
     private val config get() = SkyHanniMod.achievementStorage.achievements
-    private val shouldShowMessages get() = SkyHanniMod.feature.misc.achievementMessages
-    val group = RepoPattern.group("achievements")
-    private val achievementSound = SoundUtils.createSound("ui.toast.challenge_complete", 1f, .8f)
+    val shouldShowMessages get() = SkyHanniMod.feature.misc.achievementMessages
+    val patternGroup = RepoPattern.group("achievements")
+    private val achievementSound = SoundUtils.createSound("ui.toast.challenge_complete", 1f, .8f, isWarning = false)
 
     @HandleEvent
-    fun onInitFinished() {
+    private fun onInitFinished() {
         val event = AchievementRegistrationEvent()
         event.post()
-        for ((id, achievement) in event.getAchievements()) {
+        for ([id, achievement] in event.getAchievements()) {
             val oldAchievement = config[id]
             if (oldAchievement != null) {
                 achievement.data = oldAchievement.data
@@ -76,6 +75,7 @@ object AchievementManager {
     fun updateTieredAchievement(id: String, newProgress: Int) {
         if (HypixelData.hypixelAlpha) return
         val achievement = config[id] ?: ErrorManager.skyHanniError("Achievement with unknown id", "id" to id)
+        if (achievement.data.progress == newProgress) return
         val currentTier = achievement.getCurrentTier() ?: 0
         achievement.data.progress = newProgress
         val newTier = achievement.getCurrentTier() ?: 0
@@ -92,15 +92,17 @@ object AchievementManager {
         SkyHanniMod.configManager.saveConfig(ConfigFileType.ACHIEVEMENTS, "achievement progress update")
     }
 
-    fun completeAchievement(id: String) {
-        if (HypixelData.hypixelAlpha) return
+    // This function returns true if the achievement was completed, false if it was already completed or if you're in Hypixel Alpha
+    fun completeAchievement(id: String): Boolean {
+        if (HypixelData.hypixelAlpha) return false
         val achievement = config[id] ?: ErrorManager.skyHanniError("Achievement with unknown id", "id" to id)
-        if (achievement.data.achieved) return
+        if (achievement.data.achieved) return false
         achievement.data.achieved = true
         config[id] = achievement
         displayMessage(achievement)
 
         SkyHanniMod.configManager.saveConfig(ConfigFileType.ACHIEVEMENTS, "achievement completed")
+        return true
     }
 
     private fun displayMessage(achievement: Achievement, newProgress: Int? = null) {
@@ -136,7 +138,7 @@ object AchievementManager {
     const val TEST_ACHIEVEMENT = "Test Achievement"
 
     @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
+    private fun onAchievementRegistration(event: AchievementRegistrationEvent) {
         val achievement = Achievement(
             name = "Test Achievement".asComponent(),
             description = componentBuilder {
@@ -150,7 +152,7 @@ object AchievementManager {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shtestachievement") {
             description = "Tests achievement granting and revoking"
             category = CommandCategory.DEVELOPER_TEST
@@ -244,12 +246,12 @@ object AchievementManager {
     }
 
     @HandleEvent
-    fun onUserLuck(event: UserLuckCalculateEvent) {
+    private fun onUserLuck(event: UserLuckCalculateEvent) {
         var luck = 0f
         var hasDoneAllAchievements = true
-        for ((_, achievement) in config) {
-            if (!achievement.data.achieved) hasDoneAllAchievements = false
-            else luck += achievement.userLuckAmount
+        for ((userLuckAmount, data) in config.values) {
+            if (!data.achieved) hasDoneAllAchievements = false
+            else luck += userLuckAmount
         }
         if (hasDoneAllAchievements) luck += 1000
         if (luck == 0f) return

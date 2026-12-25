@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.utils.MarkdownBuilder
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.VersionConstants
 import net.fabricmc.loader.api.FabricLoader
+import java.nio.file.Path
 import kotlin.system.exitProcess
 
 /**
@@ -24,7 +25,30 @@ object PlatformUtils {
     @JvmStatic
     @get:JvmName("isDevEnvironment")
     val isDevEnvironment: Boolean by lazy {
-        FabricLoader.getInstance().isDevelopmentEnvironment
+        runCatching {
+            FabricLoader.getInstance().isDevelopmentEnvironment
+        }.getOrDefault(false)
+    }
+
+    val gameDir: Path by lazy {
+        runCatching {
+            FabricLoader.getInstance().gameDir
+        }.getOrDefault(
+            // This is a fallback for testing environment
+            Path.of(".").toAbsolutePath().normalize()
+        )
+    }
+
+    val configDir: Path by lazy {
+        runCatching {
+            FabricLoader.getInstance().configDir
+        }.getOrDefault(
+            gameDir.resolve("config")
+        )
+    }
+
+    val logsDir: Path by lazy {
+        gameDir.resolve("logs")
     }
 
     private val allowedFabricReports = setOf(
@@ -42,8 +66,8 @@ object PlatformUtils {
                     it.id in allowedFabricReports || !it.id.startsWith("fabric-")
                 }
                 val loadedModsMd = MarkdownBuilder().category("Mods Loaded")
-                loadedMods.forEach { (_, name, version, origin) ->
-                    loadedModsMd.append(name, "$origin ($version)")
+                loadedMods.forEach { (name, version, sourceJar) ->
+                    loadedModsMd.append(name, "$sourceJar ($version)")
                 }
                 OSUtils.copyToClipboard(loadedModsMd.toString())
                 ChatUtils.chat("Copied ${loadedMods.size} mods to clipboard!")
@@ -55,8 +79,8 @@ object PlatformUtils {
     fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Loaded Mods")
         event.addIrrelevant {
-            getLoadedMods().forEach { (_, name, version, origin) ->
-                add("$name: \t$origin ($version)")
+            getLoadedMods().forEach { (name, version, sourceJar) ->
+                add("$name: \t$sourceJar ($version)")
             }
         }
     }
@@ -102,13 +126,6 @@ object PlatformUtils {
 
     fun isMcBelow(version: MCVersion): Boolean {
         return version < MCVersion.currentMcVersion
-    }
-
-    fun getRepoPatternDumpLocation(): String? {
-        if (System.getProperty("SkyHanniDumpRegex.enabled") != "true") return null
-        val dumpDirective = System.getProperty("SkyHanniDumpRegex")
-        if (dumpDirective.isNullOrBlank()) return null
-        return dumpDirective
     }
 }
 

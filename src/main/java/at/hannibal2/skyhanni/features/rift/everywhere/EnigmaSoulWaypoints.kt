@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnigmaSoulsJson
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -38,10 +37,9 @@ import net.minecraft.world.inventory.ChestMenu
 
 @SkyHanniModule
 object EnigmaSoulWaypoints {
-
     private val config get() = RiftApi.config.enigmaSoulWaypoints
     private var inInventory = false
-    var soulLocations = mapOf<String, Map<String, LorenzVec>>()
+    var soulLocations = emptyMap<String, Map<String, LorenzVec>>()
     private val trackedSouls = mutableMapOf<String, MutableList<String>>()
     private val inventoryUnfound = mutableListOf<String>()
     private var adding = true
@@ -102,7 +100,7 @@ object EnigmaSoulWaypoints {
     )
 
     @HandleEvent
-    fun replaceItem(event: ReplaceItemEvent) {
+    private fun replaceItem(event: ReplaceItemEvent) {
         if (!isEnabled()) return
 
         if (inventoryUnfound.isEmpty()) return
@@ -112,7 +110,7 @@ object EnigmaSoulWaypoints {
     }
 
     @HandleEvent
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         inInventory = false
         if (!inventoryNamePattern.matches(event.inventoryName)) return
         inInventory = true
@@ -129,14 +127,14 @@ object EnigmaSoulWaypoints {
     }
 
     @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) {
+    private fun onInventoryClose() {
         inInventory = false
         inventoryUnfound.clear()
         adding = true
     }
 
     @HandleEvent(priority = HandleEvent.HIGH)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!inInventory || !isEnabled()) return
 
         val area = getSelectedArea() ?: return
@@ -155,9 +153,9 @@ object EnigmaSoulWaypoints {
             }
         }
 
-        if (event.slot?.item == null) return
+        val item = event.item ?: return
 
-        val name = enigmaTitlePattern.matchMatcher(event.slot.item.cleanName) {
+        val name = enigmaTitlePattern.matchMatcher(item.cleanName) {
             group("name")
         } ?: return
         event.makePickblock()
@@ -190,7 +188,7 @@ object EnigmaSoulWaypoints {
     }
 
     @HandleEvent(priority = HandleEvent.LOWEST)
-    fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
+    private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
         if (!isEnabled() || !inInventory) return
 
         if (event.gui !is ContainerScreen) return
@@ -199,7 +197,7 @@ object EnigmaSoulWaypoints {
         val area = getSelectedArea() ?: return
         val tracked = trackedSouls[area] ?: return
 
-        for ((slot, stack) in chest.getAllItems()) {
+        for ([slot, stack] in chest.getAllItems()) {
             enigmaTitlePattern.matchMatcher(stack.cleanName) {
                 if (group("name") in tracked) {
                     slot.highlight(LorenzColor.DARK_PURPLE)
@@ -212,9 +210,9 @@ object EnigmaSoulWaypoints {
     }
 
     @HandleEvent
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
-        for ((area, souls) in trackedSouls) {
+        for ([area, souls] in trackedSouls) {
             for (name in souls) {
                 soulLocations[area]?.get(name)?.let { position ->
                     event.drawWaypointFilled(position, config.color.toColor(), seeThroughBlocks = true, beacon = true)
@@ -225,11 +223,11 @@ object EnigmaSoulWaypoints {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<EnigmaSoulsJson>("EnigmaSouls")
         val areas = data.areas
         soulLocations = buildMap {
-            for ((area, souls) in areas) {
+            for ([area, souls] in areas) {
                 this[area] = buildMap {
                     for (soul in souls) {
                         this[soul.name] = soul.position
@@ -240,7 +238,7 @@ object EnigmaSoulWaypoints {
     }
 
     @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
         if (foundPattern.matches(event.cleanMessage.trim())) {
             hideClosestSoul()
@@ -258,8 +256,8 @@ object EnigmaSoulWaypoints {
         var closestArea = ""
         var closestDistance = 8.0
 
-        for ((area, souls) in soulLocations) {
-            for ((name, position) in souls) {
+        for ([area, souls] in soulLocations) {
+            for ([name, position] in souls) {
                 if (position.distanceToPlayer() < closestDistance) {
                     closestSoul = name
                     closestArea = area

@@ -7,20 +7,14 @@ import at.hannibal2.skyhanni.events.render.gui.GameOverlayRenderPostEvent
 import at.hannibal2.skyhanni.events.render.gui.GameOverlayRenderPreEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.render.SkyHanniRoundedShapeRenderManager
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniPipCoordinatorRenderer
+import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
-
-//? if >= 26.1 {
-import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry
-//?} else {
-/*import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry
-*///?}
 
 @SkyHanniModule
 object RenderEvents {
@@ -33,19 +27,14 @@ object RenderEvents {
             RenderEvents::postGui
         )
 
-        //~ if < 26.1 'PictureInPictureRendererRegistry' -> 'SpecialGuiElementRegistry'
-        PictureInPictureRendererRegistry.register { ctx ->
-            SkyHanniPipCoordinatorRenderer(
-                //~ if < 26.1 'bufferSource' -> 'vertexConsumers'
-                ctx.bufferSource()
-            )
+        PictureInPictureRendererRegistry.register { _ ->
+            SkyHanniPipCoordinatorRenderer()
         }
     }
 
     @HandleEvent
     fun onResourcePackReload() {
         SkyHanniItemRenderCoordinator.invalidateAtlas()
-        SkyHanniRoundedShapeRenderManager.invalidateAtlas()
     }
 
     private fun postGui(context: GuiGraphicsExtractor, tick: DeltaTracker) {

@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.chat.Component
@@ -20,7 +21,7 @@ import java.util.regex.Matcher
 import java.util.regex.Pattern
 import kotlin.time.Duration.Companion.seconds
 
-private val repoGroup by RepoPattern.exclusiveGroup("tab.widgetcomponent.enum")
+private val patternGroup by RepoPattern.exclusiveGroup("tab.widgetcomponent.enum")
 
 /**
  * This class defines various widgets within the tab list, specifically focusing on the reading of the values.
@@ -28,6 +29,7 @@ private val repoGroup by RepoPattern.exclusiveGroup("tab.widgetcomponent.enum")
  * The general info widget is broken up into multiple smaller ones.
  * The class facilitates access to the lines associated with each widget and triggers events when a widget undergoes changes or becomes invisible.
  */
+@Suppress("Kdoc")
 enum class TabWidget(
     pattern0: String,
 ) {
@@ -269,23 +271,23 @@ enum class TabWidget(
         // language=RegExp
         "Pest Traps: (?<count>\\d+)\\/(?<max>\\d+)",
     ),
+    /**
+     * REGEX-TEST: Full Traps: #1, #2, #3
+     * REGEX-TEST: Full Traps: #2, #3
+     * REGEX-TEST: Full Traps: #3
+     * REGEX-TEST: Full Traps: None
+     */
     FULL_TRAPS(
-        /**
-         * REGEX-TEST: Full Traps: #1, #2, #3
-         * REGEX-TEST: Full Traps: #2, #3
-         * REGEX-TEST: Full Traps: #3
-         * REGEX-TEST: Full Traps: None
-         */
         // language=RegExp
         "Full Traps: (?:None|(?<traps>#\\d(?:, #\\d(?:, #\\d)?)?))",
     ),
+    /**
+     * REGEX-TEST: No Bait: #1, #2, #3
+     * REGEX-TEST: No Bait: #2, #3
+     * REGEX-TEST: No Bait: #3
+     * REGEX-TEST: No Bait: None
+     */
     NO_BAIT(
-        /**
-         * REGEX-TEST: No Bait: #1, #2, #3
-         * REGEX-TEST: No Bait: #2, #3
-         * REGEX-TEST: No Bait: #3
-         * REGEX-TEST: No Bait: None
-         */
         // language=RegExp
         "No Bait: (?:None|(?<traps>#\\d(?:, #\\d(?:, #\\d)?)?))"
     ),
@@ -388,7 +390,7 @@ enum class TabWidget(
     ;
 
     /** The pattern for the first line of the widget*/
-    val pattern by repoGroup.pattern(name.replace("_", ".").lowercase(), "\\s*(?:$pattern0)")
+    val pattern by patternGroup.pattern(name.replace("_", ".").lowercase(), "\\s*(?:$pattern0)")
 
     /** The current active information from tab list.
      *
@@ -408,17 +410,21 @@ enum class TabWidget(
     /** Internal value for the checking to set [isActive] */
     private var gotChecked = false
 
+    // Makes postNewEvent post even if the lines are unchanged, see forceUpdateWidget
+    private var forceNextUpdate = false
+
     private var sendOnThisIsland = false
 
     /** A [matchMatcher] for the first line using the pattern from the widget*/
     inline fun <T> matchMatcherFirstLine(consumer: Matcher.() -> T) =
         if (isActive)
-            pattern.matchMatcher(lines.first().string, consumer)
+            pattern.matchMatcher(lines.first().string.removeColor(), consumer)
         else null
 
     private fun postNewEvent(lines: List<Component>) {
         // Prevent Post if lines are equal
-        if (lines == this.lines) return
+        if (lines == this.lines && !forceNextUpdate) return
+        forceNextUpdate = false
         this.lines = lines
         isActive = true
         WidgetUpdateEvent(this, lines).post()
@@ -440,7 +446,6 @@ enum class TabWidget(
 
     @SkyHanniModule
     companion object {
-
         /** The index for the start of each Widget (inclusive) */
         private val separatorIndexes = mutableListOf<Pair<Int, TabWidget?>>()
 
@@ -457,7 +462,7 @@ enum class TabWidget(
         private var lastTabComponents: List<Component> = emptyList()
 
         @HandleEvent(onlyOnSkyblock = true)
-        fun onSecondPassed(event: SecondPassedEvent) {
+        private fun onSecondPassed(event: SecondPassedEvent) {
             if (sentSinceWorldChange) return
             if (SkyBlockUtils.lastWorldSwitch.passedSince() < FORCE_UPDATE_DELAY) return
             sentSinceWorldChange = true
@@ -466,7 +471,7 @@ enum class TabWidget(
         }
 
         @HandleEvent(priority = HandleEvent.HIGH)
-        fun onTabListUpdate(event: TabListUpdateEvent) {
+        private fun onTabListUpdate(event: TabListUpdateEvent) {
             if (!SkyBlockUtils.inSkyBlock) {
                 if (separatorIndexes.isNotEmpty()) {
                     separatorIndexes.forEach { it.second?.updateIsActive() }
@@ -479,7 +484,7 @@ enum class TabWidget(
 
         // TODO remove this workaround once the WidgetUpdateEvent gets send when the tab list gets first loaded, as intended.
         @HandleEvent(priority = HandleEvent.HIGHEST)
-        fun onIslandChange(event: IslandChangeEvent) {
+        private fun onIslandChange(event: IslandChangeEvent) {
             for (widget in entries) {
                 widget.sendOnThisIsland = false
             }
@@ -500,14 +505,14 @@ enum class TabWidget(
 
             separatorIndexes.clear()
 
-            for ((index, line) in tabList.withIndex()) {
-                val match = entries.firstOrNull { it.pattern.matches(line) }
-                    ?: if (extraPatterns.any { it.matches(line) }) null else continue
+            tabList.forEachIndexed { index, component ->
+                val match = entries.firstOrNull { it.pattern.matches(component) }
+                    ?: if (extraPatterns.any { it.matches(component) }) null else return@forEachIndexed
                 separatorIndexes.add(index to match)
             }
             separatorIndexes.add(tabList.size to null)
 
-            separatorIndexes.zipWithNext { (firstIndex, widget), (secondIndex, _) ->
+            val _ = separatorIndexes.zipWithNext { [firstIndex, widget], [secondIndex, _] ->
                 widget?.boundary = firstIndex to secondIndex - 1
                 widget?.gotChecked = true
                 widget?.postNewEvent(tabList.subList(firstIndex, secondIndex).filter { it.string.isNotEmpty() })
@@ -521,13 +526,13 @@ enum class TabWidget(
         }
 
         @HandleEvent
-        fun onWorldChange() {
+        private fun onWorldChange() {
             sentSinceWorldChange = false
         }
 
         @HandleEvent(priority = HandleEvent.LOW)
-        fun onRepoReload(event: RepositoryReloadEvent) {
-            extraPatterns = repoGroup.getUnusedPatterns()
+        private fun onRepoReload(event: RepositoryReloadEvent) {
+            extraPatterns = patternGroup.getUnusedPatterns()
         }
 
         private fun filterTabList(tabList: List<Component>): List<Component> {
@@ -538,14 +543,16 @@ enum class TabWidget(
 
             val removeIndexes = mutableListOf<Int>()
 
-            for ((index, header) in headers) when {
-                PLAYER_LIST.pattern.matches(header) ->
+            headers.forEach { [index, header] ->
+                if (PLAYER_LIST.pattern.matches(header)) {
                     if (playerListFound) removeIndexes.add(index - removeIndexes.size)
                     else playerListFound = true
+                }
 
-                INFO.pattern.matches(header) ->
+                if (INFO.pattern.matches(header)) {
                     if (infoFound) removeIndexes.add(index - removeIndexes.size)
                     else infoFound = true
+                }
             }
 
             return tabList.transformIf({ size > 81 }, { dropLast(size - 80) }).editCopy {
@@ -563,9 +570,12 @@ enum class TabWidget(
             }
         }
 
+        /**
+         * Makes the widget post a [WidgetUpdateEvent] on the next tab list update even if its lines are unchanged.
+         */
         fun forceUpdateWidget(widget: TabWidget) {
             if (widget.isActive) {
-                widget.postClearEvent()
+                widget.forceNextUpdate = true
             }
         }
     }

@@ -5,19 +5,18 @@ import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig.Direction
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
-import at.hannibal2.skyhanni.utils.render.SkyHanniRoundedShapeRenderManager
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniPipCoordinatorRenderer
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
+import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniShapeData
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
-import com.mojang.blaze3d.buffers.GpuBufferSlice
-import com.mojang.blaze3d.pipeline.RenderPipeline
-import com.mojang.blaze3d.systems.RenderPass
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice
+import com.mojang.renderpearl.api.commands.RenderPass
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph.GlyphInstance
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
 import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GlyphRenderState
@@ -26,8 +25,13 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
 
 object GuiRendererHook {
-    var chromaUniform = SkyHanniChromaUniform()
+    private val chromaUniform = SkyHanniChromaUniform()
     var chromaBufferSlice: GpuBufferSlice? = null
+
+    fun prepareUniforms() {
+        computeChromaBufferSlice()
+        uploadShapeData()
+    }
 
     fun computeChromaBufferSlice() {
         if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return
@@ -48,6 +52,21 @@ object GuiRendererHook {
         chromaBufferSlice = chromaUniform.writeWith(chromaSize, timeOffset, saturation, forwardDirection)
     }
 
+    fun uploadShapeData() = SkyHanniShapeData.upload()
+    fun bindShapeData(renderPass: RenderPass) = SkyHanniShapeData.bind(renderPass)
+
+    @JvmStatic
+    fun endFrame() {
+        SkyHanniShapeData.endFrame()
+        chromaUniform.clear()
+        chromaBufferSlice = null
+    }
+
+    fun bindUniforms(renderPass: RenderPass) {
+        insertChromaSetUniform(renderPass)
+        bindShapeData(renderPass)
+    }
+
     // This 'should' be fine being injected into GuiRenderer's render pass since if the bound pipeline's shader doesn't
     // have a uniform with the given name, then the buffer slice will never be bound
     fun insertChromaSetUniform(renderPass: RenderPass) {
@@ -56,6 +75,16 @@ object GuiRendererHook {
         // A very explicit name is given since the uniform will show up in RenderPassImpl's simpleUniforms
         // map, and so it is made clear where this uniform is from
         chromaBufferSlice?.let { renderPass.setUniform("SkyHanniChromaUniforms", it) } ?: return
+    }
+
+    @JvmStatic
+    fun insertChromaSetUniform(renderPass: RenderPass, pipeline: RenderPipeline) {
+        if (pipeline != SkyHanniRenderPipeline.CHROMA_TEXT.invoke() &&
+            pipeline != SkyHanniRenderPipeline.CHROMA_STANDARD.invoke()
+        ) return
+
+        if (chromaBufferSlice == null) computeChromaBufferSlice()
+        insertChromaSetUniform(renderPass)
     }
 
     fun replacePipeline(state: GuiElementRenderState, original: Operation<RenderPipeline>): RenderPipeline {
@@ -79,12 +108,9 @@ object GuiRendererHook {
 
     fun preRenderAtlas(
         pictureInPictureRenderers: Map<Class<out PictureInPictureRenderState>, PictureInPictureRenderer<*>>,
-        bufferSource: MultiBufferSource.BufferSource,
         featureRenderDispatcher: FeatureRenderDispatcher,
         frameNumber: Int,
     ) {
-        SkyHanniRoundedShapeRenderManager.preRenderAtlas()
-
         val renderer = pictureInPictureRenderers[SkyHanniGuiItemRenderState::class.java]
         if (renderer !is SkyHanniPipCoordinatorRenderer) return
 
@@ -94,9 +120,8 @@ object GuiRendererHook {
 
         SkyHanniItemRenderCoordinator.preRenderAtlas(
             states,
-            bufferSource,
             featureRenderDispatcher,
-            frameNumber
+            frameNumber,
         )
         renderer.clearPendingStates()
     }
@@ -108,5 +133,4 @@ object GuiRendererHook {
     ) {
         SkyHanniItemRenderCoordinator.submitBlit(state, guiRenderState, frameNumber)
     }
-
 }

@@ -7,14 +7,10 @@ import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.graph.Graph
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SkyHanniWarpEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
@@ -27,11 +23,10 @@ import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.GraphUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
+import at.hannibal2.skyhanni.utils.InputKeys
+import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
-import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
-import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
-import at.hannibal2.skyhanni.utils.KeyboardManager.RIGHT_MOUSE
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -82,7 +77,7 @@ object TunnelsMaps {
     private var closestNode: GraphNode? = null
     private var path: Pair<Graph, Double>? = null
 
-    private var possibleLocations = mapOf<String, List<GraphNode>>()
+    private var possibleLocations = emptyMap<String, List<GraphNode>>()
     private val cooldowns = mutableMapOf<GraphNode, SimpleTimeMark>()
     private var active: String = ""
     private var lastBaseCampWarp: SimpleTimeMark = SimpleTimeMark.farPast()
@@ -165,18 +160,18 @@ object TunnelsMaps {
         possibleLocations.keys.firstOrNull { it.uppercase().removeColor().contains(input.uppercase()) }.orEmpty()
     }
 
-    private var clickTranslate = mapOf<Int, String>()
+    private var clickTranslate = emptyMap<Int, String>()
     private var isCommission = false
     private var lastDisplayHash: Int = 0
-    private var display: List<Renderable> = listOf()
+    private var display: List<Renderable> = emptyList()
 
     @HandleEvent
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
-        clickTranslate = mapOf()
+        clickTranslate = emptyMap()
         if (!commissionInvPattern.matches(event.inventoryName)) return
-        clickTranslate = event.inventoryItems.mapNotNull { (slotId, item) ->
-            val lore = item.getLoreComponent().map { it.string.removeColor() }
+        clickTranslate = event.inventoryItems.mapNotNull { [slotId, item] ->
+            val lore = item.getCleanLore()
             if (!glacitePattern.anyMatches(lore)) return@mapNotNull null
             if (completedPattern.anyMatches(lore)) return@mapNotNull null
             val type = collectorCommissionPattern.firstMatcher(lore) {
@@ -211,12 +206,12 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) {
-        clickTranslate = mapOf()
+    private fun onInventoryClose() {
+        clickTranslate = emptyMap()
     }
 
     @HandleEvent
-    fun onTooltip(event: ToolTipTextEvent) {
+    private fun onTooltip(event: ToolTipTextEvent) {
         if (!isEnabled()) return
         event.slot ?: return
         clickTranslate[event.slot.containerSlot]?.let {
@@ -225,9 +220,9 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isEnabled()) return
-        if (event.clickedButton != 1) return
+        if (!event.mouseType.isRightClick()) return
         clickTranslate[event.slotId]?.let {
             isCommission = true
             setActiveAndGoal(it)
@@ -235,9 +230,9 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         graph = event.getConstant<Graph>("island_graphs/GLACITE_TUNNELS")
-        possibleLocations = graph.groupBy { it.name }.filterNotNullKeys().mapValues { (_, value) ->
+        possibleLocations = graph.groupBy { it.name }.filterNotNullKeys().mapValues { [_, value] ->
             value
         }
         val fairy = mutableMapOf<String, GraphNode>()
@@ -269,7 +264,7 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    fun onConfigLoad(event: ConfigLoadEvent) {
+    private fun onConfigLoad() {
         onToggle(
             config.compactGemstone,
             config.excludeFairy,
@@ -280,7 +275,7 @@ object TunnelsMaps {
 
     @HandleEvent
     @Suppress("AvoidBritishSpelling")
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(84, "mining.tunnelMaps.pathColour", "mining.tunnelMaps.pathColor")
         event.move(84, "mining.tunnelMaps.dynamicPathColour", "mining.tunnelMaps.dynamicPathColor")
     }
@@ -335,8 +330,8 @@ object TunnelsMaps {
                     "§eRight Click for override",
                 ),
                 onAnyClick = mapOf(
-                    LEFT_MOUSE to guiSetActive(campfireName),
-                    RIGHT_MOUSE to ::campfireOverride,
+                    InputKeys.MOUSE_BUTTON_LEFT to guiSetActive(campfireName),
+                    InputKeys.MOUSE_BUTTON_RIGHT to ::campfireOverride,
                 ),
             ),
         )
@@ -396,7 +391,7 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         if (checkGoalReached()) return
         val prevClosest = closestNode
@@ -404,7 +399,7 @@ object TunnelsMaps {
         val closest = closestNode ?: return
         val goal = goal ?: return
         if (closest == prevClosest && goal == prevGoal) return
-        val (path, distance) = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 
@@ -453,7 +448,7 @@ object TunnelsMaps {
     }
 
     @HandleEvent
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
         val path = path?.takeIf { it.first.isNotEmpty() } ?: return
         event.draw3DPathWithWaypoint(
@@ -484,37 +479,39 @@ object TunnelsMaps {
     } ?: config.pathColor.toColor()
 
     @HandleEvent
-    fun onKeyPress(event: KeyPressEvent) {
+    private fun onKeyPress(event: KeyPressEvent) {
         if (!isEnabled()) return
         if (MinecraftCompat.screen != null) return
-        campfireKey(event)
-        nextSpotKey(event)
+        when (event.key) {
+            config.campfireKey -> campfireKey()
+            config.nextSpotHotkey -> nextSpot()
+            else -> return
+        }
     }
 
     @HandleEvent
-    fun onItemClick(event: ItemClickEvent) {
+    private fun onItemClick(event: ItemClickEvent) {
         if (!isEnabled() || !config.leftClickPigeon) return
         if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (event.itemInHand?.getInternalNameOrNull() != ROYAL_PIGEON) return
         nextSpot()
     }
 
-    private fun campfireKey(event: KeyPressEvent) {
-        if (event.keyCode != config.campfireKey) return
+    private fun campfireKey() {
         if (lastBaseCampWarp.passedSince() < 2.seconds) return
         lastBaseCampWarp = SimpleTimeMark.now()
         if (config.travelScroll) HypixelCommands.warp("basecamp") else campfireOverride()
     }
 
     @HandleEvent
-    fun onWarp(event: SkyHanniWarpEvent) {
+    private fun onWarp() {
         if (!isEnabled() || goal == null) return
         DelayedRun.runNextTick { setNextGoal() }
     }
 
     @HandleEvent
-    fun onIslandChange(event: IslandChangeEvent) {
-        if (closestNode == null) return // Value that must be none null if it was active
+    private fun onIslandLeave() {
+        if (closestNode == null) return // value that must be non null if it was active
         closestNode = null
         clearPath()
         cooldowns.clear()
@@ -522,11 +519,6 @@ object TunnelsMaps {
     }
 
     private var nextSpotDelay = SimpleTimeMark.farPast()
-
-    private fun nextSpotKey(event: KeyPressEvent) {
-        if (event.keyCode != config.nextSpotHotkey) return
-        nextSpot()
-    }
 
     private fun nextSpot() {
         if (!nextSpotDelay.isInPast()) return

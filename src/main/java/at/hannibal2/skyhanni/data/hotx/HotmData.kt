@@ -15,7 +15,6 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardPattern
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -419,16 +418,14 @@ enum class HotmData(
     override val totalCostMaxLevel = calculateTotalCost(maxLevel)
 
     override fun getStorage(): HotxTree? = ProfileStorageData.profileSpecific?.mining?.hotmTree
-
     // TODO move all object functions into hotm api?
     @SkyHanniModule
-    companion object : HotxHandler<HotmData, HotmReward, SkymallPerk>(entries) {
+    companion object : HotxHandler<HotmData, HotmReward>(entries) {
 
         override val name: String = "HotM"
-        override val rotatingPerks = SkymallPerk.entries
-        override val rotatingPerkEntry: HotmData = SKY_MALL
-        override var currentRotPerk = HotmApi.skymall
         override val islandTypeTag = IslandTypeTag.MINING
+        val skyMallSlot = RotatingPerkSlot(SKY_MALL, SkymallPerk.entries)
+        override val rotatingPerkSlots = listOf(skyMallSlot)
 
         private val config get() = SkyHanniMod.feature.mining.hotm
         override val position: Position get() = config.skyMallPosition
@@ -541,9 +538,22 @@ enum class HotmData(
          * WRAPPED-REGEX-TEST: " Mithril: 99,918"
          * WRAPPED-REGEX-TEST: " Gemstone: 37,670"
          */
-        private val powderPattern by patternGroup.pattern(
+        private val widgetPowderPattern by patternGroup.pattern(
             "widget.powder-nocolor",
             "\\s*(?<type>\\w+): (?<amount>[\\d,.]+)",
+        )
+
+        /**
+         * REGEX-TEST: ᠅ Mithril: 35,448
+         * REGEX-TEST: ᠅ Gemstone: 36,758
+         * REGEX-TEST: ᠅ Glacite: 29,537
+         * REGEX-TEST: ᠅ Mithril Powder: 35,448
+         * REGEX-TEST: ᠅ Gemstone Powder: 36,758
+         * REGEX-TEST: ᠅ Glacite Powder: 29,537
+         */
+        val scoreboardPowderPattern by patternGroup.pattern(
+            "scoreboard.powder",
+            "᠅ (?<type>Gemstone|Mithril|Glacite)(?: Powder)?: (?<amount>[\\d,.]*)",
         )
         // </editor-fold>
 
@@ -563,10 +573,6 @@ enum class HotmData(
             HotmApi.PowderType.entries.forEach {
                 it.heartPattern
                 it.resetPattern
-            }
-            SkymallPerk.entries.forEach {
-                it.chatPattern
-                it.itemPattern
             }
             MayhemPerk.entries.forEach {
                 it.chatPattern
@@ -620,8 +626,8 @@ enum class HotmData(
         }
 
         @HandleEvent(onlyOnSkyblock = true)
-        fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
-            ScoreboardPattern.powderPattern.firstMatcher(event.added) {
+        private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
+            scoreboardPowderPattern.firstMatcher(event.added.map { it.removeColor() }) {
                 val type = HotmApi.PowderType.entries.firstOrNull { it.displayName == group("type") } ?: return
                 val amount = group("amount").formatLong()
                 type.setAmount(amount, postEvent = true)
@@ -635,10 +641,10 @@ enum class HotmData(
         }
 
         @HandleEvent
-        fun onWidgetUpdate(event: WidgetUpdateEvent) {
+        private fun onWidgetUpdate(event: WidgetUpdateEvent) {
             if (!event.isWidget(TabWidget.POWDER)) return
-            event.lines.forEach { line ->
-                powderPattern.matchMatcher(line.string.removeColor()) {
+            event.cleanLines.forEach { line ->
+                widgetPowderPattern.matchMatcher(line) {
                     val type = HotmApi.PowderType.entries.firstOrNull { it.displayName == group("type") } ?: return
                     val amount = group("amount").formatLong()
                     type.setAmount(amount, postEvent = true)
@@ -647,7 +653,7 @@ enum class HotmData(
         }
 
         @HandleEvent(onlyOnSkyblock = true)
-        override fun onChat(event: SkyHanniChatEvent.Allow) = super.onChat(event)
+        private fun onChat(event: SkyHanniChatEvent.Allow) = handleChat(event)
 
         override fun tryBlock(event: SkyHanniChatEvent.Allow) {
             if (!chatConfig.hideSkyMall || IslandTypeTag.MINING.isInIsland()) return
@@ -673,14 +679,14 @@ enum class HotmData(
         }
 
         @HandleEvent
-        fun onIslandChange() {
+        private fun onIslandChange() {
             if (HotmApi.mineshaftMayhem == null) return
             HotmApi.mineshaftMayhem = null
             ChatUtils.debug("resetting mineshaftMayhem")
         }
 
         @HandleEvent
-        fun onDebugDataCollect(event: DebugDataCollectEvent) {
+        private fun onDebugDataCollect(event: DebugDataCollectEvent) {
             event.title("HotM")
             event.addIrrelevant {
                 add("Tokens : $availableTokens/$tokens")

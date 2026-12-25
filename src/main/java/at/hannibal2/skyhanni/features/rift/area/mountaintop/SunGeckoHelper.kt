@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.config.features.rift.area.mountaintop.SunGeckoConfi
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
@@ -19,12 +18,15 @@ import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
-import at.hannibal2.skyhanni.utils.RenderUtils.renderStrings
+import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
+import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat.Companion.isStainedGlass
+import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.awt.Color
 import kotlin.time.Duration
@@ -35,7 +37,7 @@ import kotlin.time.Duration.Companion.seconds
 object SunGeckoHelper {
     private val config: SunGeckoConfig get() = SkyHanniMod.feature.rift.area.mountaintop.sunGecko
 
-    private val display = mutableListOf<String>()
+    private val display = mutableListOf<Renderable>()
     private val modifiers: MutableSet<Modifiers> = mutableSetOf()
     private val patternGroup = RepoPattern.group("rift.area.mountaintop.sun-gecko")
 
@@ -63,7 +65,6 @@ object SunGeckoHelper {
     private val sunGeckoActiveModifiers by patternGroup.pattern(
         "modifiers",
         "(?:§.)* {27}§r§c§lACTIVE MODIFIERS!",
-
     )
 
     private val sunGeckoChatLine by patternGroup.pattern(
@@ -112,8 +113,8 @@ object SunGeckoHelper {
         }
 
         val health = "$healthColor$displayHealthLeft§f/§a$displayTotalHealth§c❤"
-        display.add("§eSun Gecko $health")
-        display.add("$actionBarFormatted §e§lCombo: x$combo")
+        display.addString("§eSun Gecko $health")
+        display.addString("$actionBarFormatted §e§lCombo: x$combo")
 
         // this is just a total guess, but it looks right enough
         // I think its inconsistent because of how often the action bar updates
@@ -128,24 +129,24 @@ object SunGeckoHelper {
         if (timeLeft.timeUntil().inWholeMilliseconds > expiryTime.inWholeMilliseconds - 800.milliseconds.inWholeMilliseconds ||
             timeLeft.isInPast()
         ) {
-            display.add("§aCombo Timer: ${expiryTime.format()}/${expiryTime.format()}")
+            display.addString("§aCombo Timer: ${expiryTime.format()}/${expiryTime.format()}")
         } else {
-            display.add("§aCombo Timer: ${timeLeft.timeUntil().format(showMilliSeconds = true)}/${expiryTime.format()}")
+            display.addString("§aCombo Timer: ${timeLeft.timeUntil().format(showMilliSeconds = true)}/${expiryTime.format()}")
         }
 
         if (config.showModifiers) {
-            display.add("§6Modifiers:")
+            display.addString("§6Modifiers:")
             if (modifiers.isEmpty()) {
-                display.add("§eNone")
+                display.addString("§eNone")
             }
             for (modifier in modifiers) {
-                display.add("§e${modifier.formattedName}")
+                display.addString("§e${modifier.formattedName}")
             }
         }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onMobSpawn(event: MobEvent.Spawn) {
+    private fun onMobSpawn(event: MobEvent.Spawn) {
         val mob = event.mob
         val name = mob.name
         if (!name.contains("Sun Gecko")) return
@@ -171,7 +172,7 @@ object SunGeckoHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled() || !inTimeChamber) return
 
         updateDisplay()
@@ -192,14 +193,15 @@ object SunGeckoHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onGuiRender(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    private fun onGuiRenderOverlay() {
         if (!isEnabled() || !inTimeChamber) return
 
-        config.position.renderStrings(display, 0, "Sun Gecko Helper")
+        val display = display.takeIfNotEmpty() ?: return
+        config.position.renderRenderables(display, 0, "Sun Gecko Helper")
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!isEnabled()) return
         if (event.inventoryName != "Modifiers") return
         modifiers.clear()
@@ -213,7 +215,7 @@ object SunGeckoHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onActionBar(event: ActionBarUpdateEvent) {
+    private fun onActionBar(event: ActionBarUpdateEvent) {
         if (!isEnabled()) return
         sunGeckoActionBar.findMatcher(event.actionBar) {
             val firstHalf = group("firstHalf")
@@ -251,7 +253,7 @@ object SunGeckoHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
+    private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
         if (!isEnabled()) return
         for (line in event.new) {
             if (line.startsWith(" Big damage in: §d")) {
@@ -262,7 +264,7 @@ object SunGeckoHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
         if (sunGeckoActiveModifiers.matches(event.message)) {
             scanningChat = true
@@ -280,9 +282,9 @@ object SunGeckoHelper {
         }
     }
 
+    // Do not use GraphAreaChangeEvent here, Time Chamber has multiple locations
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onAreaChanged(event: ScoreboardAreaChangeEvent) {
-        // Do not use GraphAreaChangeEvent here, Time Chamber has multiple locations
+    private fun onScoreboardAreaChange(event: ScoreboardAreaChangeEvent) {
         if (!isEnabled()) return
         reset()
         inTimeChamber = event.area == "Time Chamber"

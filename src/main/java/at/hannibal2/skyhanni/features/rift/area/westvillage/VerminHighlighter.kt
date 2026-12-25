@@ -1,11 +1,10 @@
 package at.hannibal2.skyhanni.features.rift.area.westvillage
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent
-import at.hannibal2.skyhanni.events.entity.EntityEquipmentChangeEvent
-import at.hannibal2.skyhanni.events.entity.EntityMaxHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
@@ -33,27 +32,27 @@ object VerminHighlighter {
     private val VERMIN_SPIDER_TEXTURE by SkullTextureHolder.texture("VERMIN_SPIDER")
 
     @HandleEvent
-    fun onEntityEquipmentChange(event: EntityEquipmentChangeEvent<ArmorStand>) {
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
         if (shouldDiscover()) tryAdd(event.entity)
     }
 
     @HandleEvent
-    fun onEntityMaxHealthUpdate(event: EntityMaxHealthUpdateEvent) {
+    private fun onEntityMaxHealthUpdate(event: EntityMaxHealthUpdateEvent) {
         if (shouldDiscover()) tryAdd(event.entity)
     }
 
     @HandleEvent
-    fun onEntityEnterWorld(event: EntityEnterWorldEvent<LivingEntity>) {
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<LivingEntity>) {
         if (shouldDiscover()) tryAdd(event.entity)
     }
 
     @HandleEvent
-    fun onItemInHandChange(event: ItemInHandChangeEvent) {
+    private fun onItemInHandChange(event: ItemInHandChangeEvent) {
         if (event.newItem == TURBOMAX_VACUUM) refreshLoadedEntities()
     }
 
     @HandleEvent
-    fun onAreaChange(event: ScoreboardAreaChangeEvent) {
+    private fun onScoreboardAreaChange(event: ScoreboardAreaChangeEvent) {
         if (event.area == "West Village" || event.area == "Infested House") refreshLoadedEntities()
     }
 
@@ -64,7 +63,7 @@ object VerminHighlighter {
     }
 
     @HandleEvent
-    fun onConfigLoad(event: ConfigLoadEvent) {
+    private fun onConfigLoad() {
         ConditionalUtils.onToggle(config.color) {
             refreshLoadedEntities()
         }

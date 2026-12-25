@@ -1,40 +1,50 @@
 package at.hannibal2.skyhanni.utils.render.item
 
+import at.hannibal2.skyhanni.utils.compat.RenderCompat
+import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.textures.GpuTexture
-import com.mojang.blaze3d.textures.GpuTextureView
-import com.mojang.blaze3d.textures.TextureFormat
+import com.mojang.renderpearl.api.GpuFormat
+import com.mojang.renderpearl.api.textures.GpuTexture
+import com.mojang.renderpearl.api.textures.GpuTextureView
+import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.renderer.texture.AbstractTexture
 
 abstract class SkyHanniAbstractItemTexture : AbstractTexture(), AutoCloseable {
+    private var target: TextureTarget? = null
 
-    protected var depthTexture: GpuTexture? = null
-    protected var depthTextureView: GpuTextureView? = null
-    private val usageInt = GpuTexture.USAGE_RENDER_ATTACHMENT or GpuTexture.USAGE_COPY_DST
+    protected val depthTexture: GpuTexture? get() = target?.getDepthTexture()
+    protected val depthTextureView: GpuTextureView? get() = target?.getDepthTextureView()
 
-    @Suppress("UnsafeCallOnNullableType")
-    protected fun allocateTextures(
-        size: Int,
-        colorLabel: String,
-        depthLabel: String,
-        colorUsage: Int,
-    ) {
-        val device = RenderSystem.getDevice()
-        texture = device.createTexture(colorLabel, colorUsage, TextureFormat.RGBA8, size, size, 1, 1)
-        textureView = device.createTextureView(texture!!)
-        depthTexture = device.createTexture(depthLabel, usageInt, TextureFormat.DEPTH32, size, size, 1, 1)
-        depthTextureView = device.createTextureView(depthTexture!!)
-        device.createCommandEncoder().clearColorAndDepthTextures(texture!!, 0, depthTexture!!, 1.0)
+    protected fun allocateTextures(size: Int, label: String) {
+        val target = TextureTarget(
+            label,
+            size,
+            size,
+            //? if >= 26.3 {
+            GpuFormat.RGBA8_UNORM,
+            GpuFormat.D32_FLOAT,
+            //?} else {
+            /*true,
+            GpuFormat.RGBA8_UNORM,
+            *///?}
+        )
+        this.target = target
+        texture = target.getColorTexture()
+        textureView = target.getColorTextureView()
+        val color = texture ?: return
+        val depth = target.getDepthTexture() ?: return
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
+            color,
+            GuiRenderer.CLEAR_COLOR,
+            depth,
+            RenderCompat.CLEAR_DEPTH,
+        )
     }
 
     override fun close() {
-        textureView?.close()
-        textureView = null
-        texture?.close()
+        target?.destroyBuffers()
+        target = null
         texture = null
-        depthTextureView?.close()
-        depthTextureView = null
-        depthTexture?.close()
-        depthTexture = null
+        textureView = null
     }
 }

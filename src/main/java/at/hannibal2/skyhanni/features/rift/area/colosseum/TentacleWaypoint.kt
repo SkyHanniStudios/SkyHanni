@@ -17,7 +17,7 @@ import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.monster.Slime
+import net.minecraft.world.entity.monster.cubemob.Slime
 import java.awt.Color
 import kotlin.math.ceil
 
@@ -59,7 +59,7 @@ object TentacleWaypoint {
         if (!isEnabled()) return
         tentacleHits.removeIfKey { it.deceased || it.findHealthReal() == 0f }
 
-        for ((tentacle, hits) in tentacleHits) {
+        for ([tentacle, hits] in tentacleHits) {
             val location = tentacle.getLorenzVec()
             event.drawWaypointFilled(
                 location.add(-0.5, 0.0, -0.5),

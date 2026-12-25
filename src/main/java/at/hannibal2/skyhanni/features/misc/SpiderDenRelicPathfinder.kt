@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -133,7 +132,7 @@ object SpiderDenRelicPathfinder {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         data = null
     }
@@ -250,11 +249,7 @@ object SpiderDenRelicPathfinder {
 
         val currentIsland = SkyBlockUtils.currentIsland
         relicPathFindConfig.launch {
-            val route = NavigationUtils.getRoute(
-                missingRelics,
-                maxIterations = 300,
-                neighborhoodSize = 50,
-            ).toMutableList()
+            val route = NavigationUtils.getRouteLocations(missingRelics).toMutableList()
 
             val duration = calculatingStart.passedSince().format(showMilliSeconds = true)
             "§e[SkyHanni] Calculated Relic route in §b$duration".asComponent().send(calculatingMessageId)

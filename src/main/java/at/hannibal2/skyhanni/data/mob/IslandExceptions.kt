@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.data.mob
 
 import at.hannibal2.skyhanni.data.ElectionApi.derpy
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.MobFilter.makeMobResult
 import at.hannibal2.skyhanni.utils.EntityUtils.baseMaxHealth
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
@@ -11,8 +10,8 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.MobUtils
 import at.hannibal2.skyhanni.utils.MobUtils.getNextEntity
-import at.hannibal2.skyhanni.utils.MobUtils.isDefaultValue
-import at.hannibal2.skyhanni.utils.MobUtils.takeNonDefault
+import at.hannibal2.skyhanni.utils.MobUtils.isDefaultName
+import at.hannibal2.skyhanni.utils.MobUtils.takeNonDefaultName
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -27,32 +26,32 @@ import net.minecraft.world.entity.animal.pig.Pig
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.Creeper
 import net.minecraft.world.entity.monster.Giant
-import net.minecraft.world.entity.monster.MagmaCube
-import net.minecraft.world.entity.monster.Slime
+import net.minecraft.world.entity.monster.cubemob.MagmaCube
+import net.minecraft.world.entity.monster.cubemob.Slime
 import net.minecraft.world.entity.monster.spider.CaveSpider
 import net.minecraft.world.entity.monster.zombie.Zombie
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin
 
 object IslandExceptions {
-
     internal fun islandSpecificExceptions(
         baseEntity: LivingEntity,
         armorStand: ArmorStand?,
         nextEntity: LivingEntity?,
     ): MobData.MobResult? =
         when (SkyBlockUtils.currentIsland) {
-            IslandType.CATACOMBS -> dungeon(baseEntity, armorStand, nextEntity)
-            IslandType.PRIVATE_ISLAND -> privateIsland(armorStand, baseEntity)
-            IslandType.THE_RIFT -> theRift(baseEntity, nextEntity, armorStand)
-            IslandType.CRIMSON_ISLE -> crimsonIsle(baseEntity, armorStand, nextEntity)
-            IslandType.DEEP_CAVERNS -> deepCaverns(baseEntity)
-            IslandType.DWARVEN_MINES -> dwarvenMines(baseEntity)
-            IslandType.CRYSTAL_HOLLOWS -> crystalHollows(baseEntity, armorStand)
-            IslandType.HUB -> hub(baseEntity, armorStand, nextEntity)
-            IslandType.GARDEN -> garden(baseEntity)
-            IslandType.KUUDRA_ARENA -> kuudraArena(baseEntity, nextEntity)
-            IslandType.WINTER -> winterIsland(baseEntity)
-            IslandType.GALATEA -> ModernIslandExceptions.galatea(baseEntity, armorStand, nextEntity)
+            CATACOMBS -> dungeon(baseEntity, armorStand, nextEntity)
+            PRIVATE_ISLAND -> privateIsland(armorStand, baseEntity)
+            THE_RIFT -> theRift(baseEntity, nextEntity, armorStand)
+            CRIMSON_ISLE -> crimsonIsle(baseEntity, armorStand, nextEntity)
+            DEEP_CAVERNS -> deepCaverns(baseEntity)
+            DWARVEN_MINES -> dwarvenMines(baseEntity)
+            CRYSTAL_HOLLOWS -> crystalHollows(baseEntity, armorStand)
+            HUB -> hub(baseEntity, armorStand, nextEntity)
+            GARDEN -> garden(baseEntity)
+            KUUDRA_ARENA -> kuudraArena(baseEntity, nextEntity)
+            WINTER -> winterIsland(baseEntity)
+            GALATEA -> ModernIslandExceptions.moongladeMarsh(baseEntity, armorStand, nextEntity)
+            TORRHUS_CANYON -> ModernIslandExceptions.torrhus(baseEntity, armorStand, nextEntity)
 
             else -> null
         }
@@ -69,7 +68,7 @@ object IslandExceptions {
                 MobFactories.special(baseEntity, armorStand.cleanName, armorStand),
             )
 
-        baseEntity is CaveSpider -> MobUtils.getClosestArmorStand(baseEntity, 2.0).takeNonDefault()
+        baseEntity is CaveSpider -> MobUtils.getClosestArmorStand(baseEntity, 2.0).takeNonDefaultName()
             .makeMobResult { MobFactories.dungeon(baseEntity, it) }
 
         baseEntity is RemotePlayer && baseEntity.isNpc() && baseEntity.name.formattedTextCompatLessResets() == "Shadow Assassin" ->
@@ -97,7 +96,14 @@ object IslandExceptions {
         armorStand: ArmorStand?,
         baseEntity: LivingEntity,
     ) = when {
-        armorStand?.isDefaultValue() != false ->
+        // Dummy can have either 2b or Int.MAX_VALUE health
+        // This does not check for the armor stand name because that is sometimes
+        // delayed when switching mobs for the dummy too quickly
+        baseEntity.baseMaxHealth >= 2_000_000_000 -> MobData.MobResult.found(
+            MobFactories.special(baseEntity, "Dummy", armorStand)
+        )
+
+        armorStand?.isDefaultName() != false ->
             if (baseEntity.getLorenzVec().distanceChebyshevIgnoreY(LocationUtils.playerLocation()) < 15.0) {
                 // TODO fix to always include Valid Mobs on Private Island
                 MobData.MobResult.found(MobFactories.minionMob(baseEntity))
@@ -128,9 +134,6 @@ object IslandExceptions {
         armorStand: ArmorStand?,
         nextEntity: LivingEntity?,
     ) = when {
-        baseEntity is Slime && MobFilter.heavyPearlPattern.matches(armorStand?.name.formattedTextCompatLessResets()) ->
-            MobData.MobResult.found(MobFactories.special(baseEntity, "Heavy Pearl"))
-
         baseEntity is Pig && nextEntity is Pig -> MobData.MobResult.illegal // Matriarch Tongue
         baseEntity is RemotePlayer && baseEntity.isNpc() && baseEntity.name.string == "BarbarianGuard " ->
             MobData.MobResult.found(Mob(baseEntity, MobCategory.DISPLAY_NPC, name = "Barbarian Guard"))
@@ -192,7 +195,7 @@ object IslandExceptions {
         nextEntity: LivingEntity?,
     ) = when {
         baseEntity is Ocelot &&
-            armorStand?.isDefaultValue() == false &&
+            armorStand?.isDefaultName() == false &&
             // TODO fix pattern
             armorStand.name.formattedTextCompatLessResets().startsWith("§8[§7Lv155§8] §cAzrael§r") ->
             MobUtils.getArmorStand(baseEntity, 1)
@@ -210,11 +213,11 @@ object IslandExceptions {
                 .makeMobResult { MobFactories.basic(baseEntity, it, listOf(armorStand)) }
 
         baseEntity is Zombie &&
-            armorStand?.isDefaultValue() == true &&
+            armorStand?.isDefaultName() == true &&
             MobUtils.getNextEntity(baseEntity, 4)?.name.formattedTextCompatLessResets().startsWith("§e") ->
             petCareHandler(baseEntity)
 
-        baseEntity is Zombie && armorStand != null && !armorStand.isDefaultValue() -> null // Impossible Rat
+        baseEntity is Zombie && armorStand != null && !armorStand.isDefaultName() -> null // Impossible Rat
         baseEntity is Zombie -> ratHandler(baseEntity, nextEntity) // Possible Rat
         baseEntity is Pig && MobFilter.shinyPig.matches(armorStand?.cleanName) -> MobData.MobResult.found(
             Mob(
@@ -269,7 +272,7 @@ object IslandExceptions {
                     it.distanceTo(baseEntity) < 4.0 &&
                     it.wearingSkullTexture(MobFilter.RAT_SKULL_TEXTURE)
             }?.let {
-                MobData.MobResult.found(Mob(baseEntity, category = MobCategory.BASIC, armorStand = it, name = "Rat"))
+                MobData.MobResult.found(Mob(baseEntity, category = BASIC, armorStand = it, name = "Rat"))
             } ?: if (nextEntity is Zombie) MobData.MobResult.notYetFound else null
 
     private fun petCareHandler(baseEntity: LivingEntity): MobData.MobResult {

@@ -8,12 +8,11 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent
-import at.hannibal2.skyhanni.events.entity.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
@@ -133,12 +132,12 @@ object TrevorFeatures {
     var lastTitle: TitleContext? = null
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onTick() {
+    private fun onTick() {
         updateTrapper()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         TrevorTracker.update()
         TrevorTracker.calculatePeltsPerHour()
         if (config.solver && questActive) {
@@ -147,7 +146,7 @@ object TrevorFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         val formattedMessage = event.cleanMessage
 
         mobDiedPattern.matchMatcher(formattedMessage) {
@@ -212,7 +211,7 @@ object TrevorFeatures {
     }
 
     @HandleEvent
-    fun onTabListUpdate(event: TabListUpdateEvent) {
+    private fun onTabListUpdate(event: TabListUpdateEvent) {
         var found = false
         var active = false
         val previousLocation = TrevorSolver.mobLocation
@@ -247,8 +246,8 @@ object TrevorFeatures {
         questActive = active
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, priority = HandleEvent.LOWEST, onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onGuiRenderOverlay() {
+    @HandleEvent(priority = HandleEvent.LOWEST, onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
+    private fun onGuiRenderOverlay() {
         if (!config.cooldownGui) return
 
         val cooldownMessage = if (nextReadyTime.isInPast()) "Trapper Ready"
@@ -280,16 +279,23 @@ object TrevorFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onEntityEnterWorld(event: EntityEnterWorldEvent<RemotePlayer>) {
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<RemotePlayer>) {
         if (trevorTexture != null && event.entity.getSkinTexture() == trevorTexture) trevorEntity = event.entity
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<RemotePlayer>) {
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<RemotePlayer>) {
         if (event.entity == trevorEntity) trevorEntity = null
     }
 
-    private fun renderCooldown(event: SkyHanniRenderWorldEvent) {
+    @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+        if (config.cooldown) event.renderCooldown()
+        val mobFound = event.findMob()
+        if (config.talbotCircles && !mobFound) TalbotCircles.drawCircles(event)
+    }
+
+    private fun SkyHanniRenderWorldEvent.renderCooldown() {
         val entity = trevorEntity ?: return
 
         RenderLivingEntityHelper.setEntityColor(entity, currentStatus.color) {
@@ -297,12 +303,12 @@ object TrevorFeatures {
         }
         entity.getLorenzVec().let {
             if (it.distanceToPlayer() < 15) {
-                event.drawString(it.up(2.23), currentLabel)
+                drawString(it.up(2.23), currentLabel)
             }
         }
     }
 
-    private fun findMob(event: SkyHanniRenderWorldEvent): Boolean {
+    private fun SkyHanniRenderWorldEvent.findMob(): Boolean {
         if (!config.solver) return false
         if (TrevorSolver.mobLocation == TrapperMobArea.NONE) return false
 
@@ -315,28 +321,21 @@ object TrevorFeatures {
         if (found) {
             val displayName = TrevorSolver.currentMob?.mobName ?: "Mob Location"
             location = TrevorSolver.mobCoordinates
-            event.drawWaypointFilled(location.down(2), LorenzColor.GREEN.toColor(), seeThroughBlocks = true, beacon = true)
-            event.drawDynamicText(location.up(), displayName, 1.5)
+            drawWaypointFilled(location.down(2), LorenzColor.GREEN.toColor(), seeThroughBlocks = true, beacon = true)
+            drawDynamicText(location.up(), displayName, 1.5)
         } else {
-            event.drawWaypointFilled(location, LorenzColor.GOLD.toColor(), seeThroughBlocks = true, beacon = true)
-            event.drawDynamicText(location.up(), TrevorSolver.mobLocation.location, 1.5)
+            drawWaypointFilled(location, LorenzColor.GOLD.toColor(), seeThroughBlocks = true, beacon = true)
+            drawDynamicText(location.up(), TrevorSolver.mobLocation.location, 1.5)
         }
 
         return found
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
-        if (config.cooldown) renderCooldown(event)
-        val mobFound = findMob(event)
-        if (config.talbotCircles && !mobFound) TalbotCircles.drawCircles(event)
-    }
-
-    @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onKeyPress(event: KeyPressEvent) {
+    private fun onKeyPress(event: KeyPressEvent) {
         if (MinecraftCompat.screen != null) return
 
-        if (event.keyCode != config.keyBind) return
+        if (event.key != config.keyBind) return
 
         if (config.acceptQuest) {
             val timeSince = lastChatPromptTime.passedSince()
@@ -356,7 +355,7 @@ object TrevorFeatures {
     }
 
     @HandleEvent(priority = HandleEvent.HIGHEST, onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    fun onCheckRender(event: CheckRenderEntityEvent<ArmorStand>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!inTrapperDen || !config.cooldown) return
         if (clickArmorStandPattern.matches(event.entity.name.string)) event.cancel()
     }
@@ -372,12 +371,12 @@ object TrevorFeatures {
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         resetTrapper()
     }
 
     @HandleEvent
-    fun onGraphAreaChange(event: GraphAreaChangeEvent) {
+    private fun onAreaChange(event: GraphAreaChangeEvent) {
         inTrapperDen = areaTrappersDenPattern.matches(event.area)
     }
 
@@ -392,7 +391,7 @@ object TrevorFeatures {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val base = "misc.trevorTheTrapper"
         event.move(95, "$base.trapperSolver", "$base.solver")
         event.move(95, "$base.trapperMobDiedMessage", "$base.mobDiedMessage")
@@ -404,7 +403,7 @@ object TrevorFeatures {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shcleartalbotcircles") {
             description = "Clears Talbot circles"
             category = CommandCategory.USERS_RESET

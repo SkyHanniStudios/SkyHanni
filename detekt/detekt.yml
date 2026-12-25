@@ -1,5 +1,9 @@
 config:
     validation: true
+    # UnusedPrivateMember is the detekt 1.x name of UnusedPrivateFunction. detekt 2.x does not know the key,
+    # but the bundled detekt of the IntelliJ plugin still does. Excluded from validation so one config works for both.
+    excludes:
+        - '.*>UnusedPrivateMember.*'
 
 GrammarRules:
     AvoidBritishSpelling:
@@ -73,17 +77,26 @@ style:
         active: false
     UnusedPrivateFunction: # gets tripped up by API methods
         active: false
+    UnusedPrivateMember: # detekt 1.x name of UnusedPrivateFunction, only read by the IntelliJ detekt plugin
+        active: false
     UnusedPrivateProperty: # loops that don't use their iterator
         active: true
         allowedNames: "^(unused|_)$"
-    UseCheckOrError:
-        active: false
     ForbiddenComment: # every TODO gets flagged
         active: false
     DestructuringDeclarationWithTooManyEntries: # too aggressive
         active: true
         maxDestructuringEntries: 5
     AbstractClassCanBeConcreteClass: # this is usually intentional
+        active: false
+    # TODO Remove this at some point, probably. We want a custom version instead, that doesn't flag Regex Tests.
+    StringShouldBeRawString:
+        active: false
+    NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
+        active: false
+
+standard-library:
+    UseCheckOrError:
         active: false
 
 ktlint:
@@ -188,6 +201,8 @@ potential-bugs:
     NonStorageDoesntNeedExpose:
         active: true
     ImmutableTypesWithExpectedInteriorMutabilityInConfig:
+        active: true
+    InlineFunctionAnonymousClass:
         active: true
     UnreachableCode:
         active: false

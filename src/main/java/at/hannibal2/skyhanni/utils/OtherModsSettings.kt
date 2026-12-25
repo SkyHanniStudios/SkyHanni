@@ -46,7 +46,7 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         val chain = chainCache.computeIfAbsent(key) { buildFieldChain(path) }
         if (chain.isEmpty()) return null
 
-        val (rootInstance, firstField) = getOptionPair(chain[0].name) ?: return null
+        val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return null
         var current: Any? = runCatching { firstField.get(rootInstance) }.getOrNull()
 
         for (field in chain.drop(1)) {
@@ -61,13 +61,13 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         val chain = chainCache.computeIfAbsent(key) { buildFieldChain(path) }
         if (chain.size < 2) return
 
-        val (rootInstance, firstField) = getOptionPair(chain[0].name) ?: return
+        val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return
         var current: Any? = runCatching { firstField.get(rootInstance) }.getOrNull()
 
         for (field in chain.drop(1).dropLast(1)) {
             current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return
         }
-        runCatching { chain.last().set(current, value) }
+        val _ = runCatching { chain.last().set(current, value) }
     }
 
     private fun buildFieldChain(path: String): List<Field> {
@@ -85,7 +85,7 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
 
     private fun getOptionPair(rootName: String): Pair<Any?, Field>? {
         val cfgClass = loadClass(modConfigPath) ?: return null
-        runCatching {
+        val _ = runCatching {
             val field = getField(modConfigPath, cfgClass, rootName)
             return null to field
         }

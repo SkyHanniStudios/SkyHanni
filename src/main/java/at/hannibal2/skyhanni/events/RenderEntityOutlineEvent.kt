@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
+import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.isEmptyInvisibleArmorStand
@@ -8,87 +9,60 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ItemFrame
 import java.awt.Color
 
-class RenderEntityOutlineEvent(theType: Type?, potentialEntities: HashSet<Entity> = hashSetOf()) : SkyHanniEvent() {
 
+/**
+ * Fired once per frame, right before the visible entities are collected for rendering.
+ *
+ * Fired on the render thread via a Mixin into `LevelExtractor.extractVisibleEntities`
+ *
+ * Listeners do not render anything themselves. They call [queueEntitiesToOutline] with a function
+ * returning the outline color for an entity, or null to leave it unoutlined.
+ * `RenderLivingEntityHelper` reads the queued entities back while the entity is rendered.
+ *
+ * Since this runs every frame, guard the color function with checks that do not depend on the
+ * individual entity, such as the island or whether the feature is enabled.
+ */
+@PrimaryFunction("onRenderEntityOutline")
+class RenderEntityOutlineEvent : SkyHanniEvent() {
     /**
-     * The phase of the event (see [Type]
+     * The entities to outline. This is progressively cumulated from [entitiesToChooseFrom]
      */
-    var type: Type? = null
+    val entitiesToOutline: HashMap<Entity, Int> = hashMapOf()
 
     /**
-     * The entities to outline. This is progressively cumulated from [.entitiesToChooseFrom]
+     * The entities we can outline. Note that this set and [entitiesToOutline] are disjoint at all times.
      */
-    var entitiesToOutline: HashMap<Entity, Color> = hashMapOf()
+    val entitiesToChooseFrom: HashSet<Entity> = hashSetOf()
 
     /**
-     * The entities we can outline. Note that this set and [.entitiesToOutline] are disjoint at all times.
-     */
-    var entitiesToChooseFrom: HashSet<Entity> = hashSetOf()
-
-    /**
-     * Whether [.entitiesToChooseFrom] has been computed already.
+     * Whether [entitiesToChooseFrom] has been computed already.
      */
     private var computed: Boolean = false
 
     /**
-     * Constructs the event, given the type and optional entities to outline.
-     *
-     *
-     * This will modify {@param potentialEntities} internally, so make a copy before passing it if necessary.
-     *
-     * @param theType of the event (see [Type]
-     */
-    init {
-        type = theType
-        entitiesToChooseFrom = potentialEntities
-        if (!potentialEntities.isEmpty()) {
-            entitiesToOutline = HashMap(potentialEntities.size)
-        }
-    }
-
-    /**
-     * Conditionally queue entities around which to render entities
-     * Selects from the pool of [.entitiesToChooseFrom] to speed up the predicate testing on subsequent calls.
-     * Is more efficient (theoretically) than calling [.queueEntityToOutline] for each entity because lists are handled internally.
-     *
+     * Conditionally queue entities around which to render outlines.
+     * Selects from the pool of [entitiesToChooseFrom] to speed up the predicate testing on subsequent calls.
      *
      * This function loops through all entities and so is not very efficient.
-     * It's advisable to encapsulate calls to this function with global checks (those not dependent on an individual entity) for efficiency purposes.
+     * It's advisable to encapsulate calls to this function with global checks
+     * (those not dependent on an individual entity) for efficiency purposes.
      *
-     * @param outlineColor a function to test
+     * @param outlineColor returns the outline color for an entity, or null to leave it unoutlined
      */
     fun queueEntitiesToOutline(outlineColor: ((entity: Entity) -> Color?)? = null) {
         if (outlineColor == null) {
             return
         }
         computeAndCacheEntitiesToChooseFrom()
-        val itr: MutableIterator<Entity> = entitiesToChooseFrom.iterator()
-        while (itr.hasNext()) {
-            val e: Entity = itr.next()
-            val i: Color? = outlineColor(e)
-            if (i != null) {
-                entitiesToOutline[e] = i
-                itr.remove()
+        val iterator: MutableIterator<Entity> = entitiesToChooseFrom.iterator()
+        while (iterator.hasNext()) {
+            val entity: Entity = iterator.next()
+            val color: Color? = outlineColor(entity)
+            if (color != null) {
+                entitiesToOutline[entity] = color.rgb
+                iterator.remove()
             }
         }
-    }
-
-    /**
-     * Adds a single entity to the list of the entities to outline
-     *
-     * @param entity       the entity to add
-     * @param outlineColor the color with which to outline
-     */
-    fun queueEntityToOutline(entity: Entity?, outlineColor: Color) {
-        if (entity == null) {
-            return
-        }
-        computeAndCacheEntitiesToChooseFrom()
-        if (!entitiesToChooseFrom.contains(entity)) {
-            return
-        }
-        entitiesToOutline[entity] = outlineColor
-        entitiesToChooseFrom.remove(entity)
     }
 
     /**
@@ -98,26 +72,13 @@ class RenderEntityOutlineEvent(theType: Type?, potentialEntities: HashSet<Entity
         if (computed && !force) return
         computed = true
 
+        entitiesToChooseFrom.clear()
         @OptIn(AllEntitiesGetter::class)
-        val entities: List<Entity> = EntityUtils.getAllEntities().toList()
-        // Only render outlines around non-null entities within the camera frustum
-        entitiesToChooseFrom = HashSet(entities.size)
-        // Empty invisible armor stands are common and never render an outlineable model
-        for (entity in entities) {
-            if (!entity.isEmptyInvisibleArmorStand() && entity !is ItemFrame) {
-                entitiesToChooseFrom.add(entity)
-            }
-        }
-        entitiesToOutline = HashMap(entitiesToChooseFrom.size)
-    }
+        EntityUtils.getEntities<ItemFrame>().filterNot {
+            // Empty invisible armor stands are common and never render an outlineable model
+            it.isEmptyInvisibleArmorStand()
+        }.let(entitiesToChooseFrom::addAll)
 
-    /**
-     * The phase of the event.
-     * [.XRAY] means that this directly precedes entities whose outlines are rendered through walls (Vanilla 1.9+)
-     * [.NO_XRAY] means that this directly precedes entities whose outlines are rendered only when visible to the client
-     */
-    enum class Type {
-        XRAY,
-        NO_XRAY
+        entitiesToOutline.clear()
     }
 }

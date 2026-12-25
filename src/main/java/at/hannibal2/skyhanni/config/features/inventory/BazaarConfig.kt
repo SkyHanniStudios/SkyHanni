@@ -24,6 +24,26 @@ class BazaarConfig {
     var orderHelper: Boolean = false
 
     @Expose
+    @ConfigOption(
+        name = "Hide Order Owner",
+        desc = "Hide the §eBy: §rline in the Bazaar order inventory, but only while every order and offer in it is your own.\n" +
+            "Hypixel only sends that line while you are in a co-op.",
+    )
+    @ConfigEditorBoolean
+    @FeatureToggle
+    var hideOrderOwner: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Hide Trade Partners",
+        desc = "Hide the list of players that traded with your orders in the Bazaar order inventory.\n" +
+            "Buy orders show them under §eVendors§r, sell offers under §eCustomers§r.",
+    )
+    @ConfigEditorBoolean
+    @FeatureToggle
+    var hideTradePartners: Boolean = false
+
+    @Expose
     @ConfigOption(name = "Best Sell Method", desc = "Show the price difference between sell instantly and sell offer.")
     @ConfigEditorBoolean
     @FeatureToggle
@@ -61,7 +81,7 @@ class BazaarConfig {
     @Expose
     @ConfigOption(
         name = "Price Website",
-        desc = "Add a button to the Bazaar product inventory that will open the item page in §cskyblock.bz§7.",
+        desc = "Add a button to the Bazaar product inventory that will open the item page in §cskyblock.bz§r.",
     )
     @ConfigEditorBoolean
     @FeatureToggle

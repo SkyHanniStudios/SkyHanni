@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.itemNameWithoutColor
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -22,6 +23,7 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -40,15 +42,17 @@ object GardenVisitorTooltip {
     var lastFullPrice = 0.0
         private set
 
+    private var lastBypassState = false
+
     private val patternGroup = RepoPattern.group("garden.visitor.tooltip")
 
     /**
-     * WRAPPED-REGEX-TEST: " §8+§c20 Copper"
-     * WRAPPED-REGEX-TEST: " §8+§c150 Copper §d❤"
+     * WRAPPED-REGEX-TEST: " §8+§c20 Brass"
+     * WRAPPED-REGEX-TEST: " §8+§c150 Brass §d❤"
      */
-    private val copperPattern by patternGroup.pattern(
+    private val brassPattern by patternGroup.pattern(
         "copper",
-        " §8\\+§c(?<amount>.*) Copper(?: .*)?",
+        " §8\\+§c(?<amount>.*) Brass(?: .*)?",
     )
 
     /**
@@ -60,8 +64,11 @@ object GardenVisitorTooltip {
     )
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    fun onVisitorOpen(event: VisitorOpenEvent) {
-        val visitor = event.visitor
+    private fun onVisitorOpen(event: VisitorOpenEvent) {
+        readVisitorOffer(event.visitor)
+    }
+
+    fun readVisitorOffer(visitor: VisitorApi.Visitor) {
         val offerItem = visitor.offer?.offerItem ?: return
         val lore = offerItem.getLore()
 
@@ -91,7 +98,7 @@ object GardenVisitorTooltip {
             if (line == "§7Items Required:") continue
             if (line.isEmpty()) break
 
-            val (itemName, amount) = ItemUtils.readItemAmount(line) ?: run {
+            val [itemName, amount] = ItemUtils.readItemAmount(line) ?: run {
                 ErrorManager.logErrorStateWithData(
                     "Could not read Shopping List in Visitor Inventory",
                     "ItemUtils.readItemAmount returns null",
@@ -113,11 +120,32 @@ object GardenVisitorTooltip {
     fun onTooltip(visitor: VisitorApi.Visitor, itemStack: SafeItemStack, toolTip: MutableList<String>) {
         if (itemStack.cleanName != "Accept Offer") return
 
+        // The blocked tooltip looks different, so the cache is invalid after toggling the bypass key.
+        val bypassing = config.rewardWarning.bypassKey.isKeyHeld()
+        if (bypassing != lastBypassState) {
+            lastBypassState = bypassing
+            visitor.lastLore = emptyList()
+        }
+
         if (visitor.lastLore.isEmpty()) {
             readToolTip(visitor, itemStack, toolTip)
         }
         toolTip.clear()
         toolTip.addAll(visitor.lastLore)
+    }
+
+    private fun readItemLine(formattedLine: String, readingShoppingList: Boolean): Pair<NeuInternalName, Int>? {
+        fun String.removeCharmedSuffix() = removeSuffix(" §d❤")
+
+        val itemLine = if (readingShoppingList) formattedLine else formattedLine.removeCharmedSuffix()
+        val [itemName, amount] = ItemUtils.readItemAmount(itemLine) ?: return null
+        val internalName = NeuInternalName.fromItemNameOrNull(itemName.removeColor())
+            ?.replace("◆_", "") ?: return null
+
+        // Ignoring custom NEU items like Brass
+        if (internalName.startsWith("SKYBLOCK_")) return null
+
+        return internalName to amount
     }
 
     /**
@@ -135,26 +163,26 @@ object GardenVisitorTooltip {
         lastFullPrice = 0.0
         val foundRewards = mutableListOf<NeuInternalName>()
 
+        // The rendered tooltip can lose its color codes, which breaks amount parsing in the second pass.
+        val requiredAmounts = mutableMapOf<NeuInternalName, Int>()
+        val rewardAmounts = mutableMapOf<NeuInternalName, Int>()
+
         // First pass: Calculate totals
         for (formattedLine in stack.getLore()) {
             if (formattedLine.contains("Rewards")) {
                 readingShoppingList = false
             }
 
-            val itemLine = if (readingShoppingList) formattedLine else formattedLine.removeCharmedSuffix()
-            val (itemName, amount) = ItemUtils.readItemAmount(itemLine) ?: continue
-            val internalName = NeuInternalName.fromItemNameOrNull(itemName.removeColor())
-                ?.replace("◆_", "") ?: continue
-
-            // Ignoring custom NEU items like copper
-            if (internalName.startsWith("SKYBLOCK_")) continue
+            val [internalName, amount] = readItemLine(formattedLine, readingShoppingList) ?: continue
 
             val price = VisitorPriceCalculator.calculateItemPrice(internalName, amount)
 
             if (readingShoppingList) {
+                requiredAmounts[internalName] = amount
                 totalPrice += price
                 lastFullPrice += price
             } else {
+                rewardAmounts[internalName] = amount
                 foundRewards.add(internalName)
                 totalPrice -= price
             }
@@ -164,28 +192,14 @@ object GardenVisitorTooltip {
             totalPrice = 0.0
         }
 
-        if (foundRewards.isNotEmpty()) {
-            val wasEmpty = visitor.allRewards.isEmpty()
-            visitor.allRewards = foundRewards
-            if (wasEmpty && config.rewardWarning.notifyInChat) {
-                visitor.getRewardWarningAwards().forEach { reward ->
-                    ChatUtils.chat(
-                        componentBuilder {
-                            append("Found Visitor Reward ")
-                            append(reward.displayName)
-                            append("!")
-                        }
-                    )
-                }
-            }
-        }
+        notifyFoundRewards(visitor, foundRewards)
 
         // Second pass: Build enriched tooltip
         readingShoppingList = true
         val finalList = toolTip.map { it.removePrefix("§5§o") }.toMutableList()
         var offset = 0
 
-        for ((i, formattedLine) in finalList.toMutableList().withIndex()) {
+        for ([i, formattedLine] in finalList.toMutableList().withIndex()) {
             val index = i + offset
 
             if (config.inventory.experiencePrice) {
@@ -196,43 +210,19 @@ object GardenVisitorTooltip {
                 }
             }
 
-            copperPattern.matchMatcher(formattedLine) {
-                val copper = group("amount").formatInt()
-                val pricePerCopper = VisitorPriceCalculator.calculatePricePerCopper(totalPrice, copper)
-                visitor.pricePerCopper = pricePerCopper
-                visitor.totalPrice = totalPrice
-
-                val totalReward = VisitorPriceCalculator.calculateTotalReward(copper)
-                visitor.totalReward = totalReward
-
-                val timePerCopper = (farmingTimeRequired / copper).format()
-                var copperLine = formattedLine
-
-                if (config.inventory.copperPrice) {
-                    copperLine += " §7(paying §6${pricePerCopper.shortFormat()} §7per)"
-                }
-                if (config.inventory.copperTime) {
-                    copperLine += if (farmingTimeRequired != 0.seconds) {
-                        " §7(paying §b$timePerCopper §7per)"
-                    } else {
-                        " §7(§cno speed data!§7)"
-                    }
-                }
-                finalList[index] = copperLine
+            brassPattern.matchMatcher(formattedLine) {
+                val brass = group("amount").formatInt()
+                finalList[index] = updateBrassLine(visitor, formattedLine, brass, totalPrice, farmingTimeRequired)
             }
 
             if (formattedLine.contains("Rewards")) {
                 readingShoppingList = false
             }
 
-            val itemLine = if (readingShoppingList) formattedLine else formattedLine.removeCharmedSuffix()
-            val (itemName, amount) = ItemUtils.readItemAmount(itemLine) ?: continue
-            val internalName = NeuInternalName.fromItemNameOrNull(itemName.removeColor())
-                ?.replace("◆_", "") ?: continue
+            val [internalName, parsedAmount] = readItemLine(formattedLine, readingShoppingList) ?: continue
 
-            // Ignoring custom NEU items
-            if (internalName.startsWith("SKYBLOCK_")) continue
-
+            val knownAmounts = if (readingShoppingList) requiredAmounts else rewardAmounts
+            val amount = knownAmounts[internalName] ?: parsedAmount
             val price = VisitorPriceCalculator.calculateItemPrice(internalName, amount)
 
             if (config.inventory.showPrice) {
@@ -262,17 +252,54 @@ object GardenVisitorTooltip {
         }
 
         visitor.lastLore = finalList
-
         visitor.blockReason = visitor.blockReason()
     }
 
-    private fun String.removeCharmedSuffix() = removeSuffix(" §d❤")
+    private fun notifyFoundRewards(visitor: VisitorApi.Visitor, foundRewards: List<NeuInternalName>) {
+        if (foundRewards.isEmpty()) return
+        val wasEmpty = visitor.allRewards.isEmpty()
+        visitor.allRewards = foundRewards
+        if (!wasEmpty || !config.rewardWarning.notifyInChat) return
+        visitor.getRewardWarningAwards().forEach { reward ->
+            val message = componentBuilder {
+                append("Found Visitor Reward ")
+                append(reward.displayName)
+                append("!")
+            }
+            ChatUtils.chat(message)
+        }
+    }
 
-    private fun getCropType(internalName: NeuInternalName) =
-        CropType.getByNameOrNull(
-            NeuItems.getPrimitiveMultiplier(internalName)
-                .internalName.itemNameWithoutColor,
-        )
+    private fun updateBrassLine(
+        visitor: VisitorApi.Visitor,
+        formattedLine: String,
+        brass: Int,
+        totalPrice: Double,
+        farmingTimeRequired: Duration,
+    ): String {
+        val pricePerBrass = VisitorPriceCalculator.calculatePricePerBrass(totalPrice, brass)
+        visitor.pricePerBrass = pricePerBrass
+        visitor.totalPrice = totalPrice
+        visitor.totalReward = VisitorPriceCalculator.calculateTotalReward(brass)
+
+        var brassLine = formattedLine
+        if (config.inventory.brassPrice) {
+            brassLine += " §7(paying §6${pricePerBrass.shortFormat()} §7per)"
+        }
+        if (config.inventory.brassTime) {
+            brassLine += if (farmingTimeRequired != 0.seconds) {
+                " §7(paying §b${(farmingTimeRequired / brass).format()} §7per)"
+            } else {
+                " §7(§cno speed data!§7)"
+            }
+        }
+        return brassLine
+    }
+
+    private fun getCropType(internalName: NeuInternalName): CropType? {
+        val itemName = NeuItems.getPrimitiveMultiplier(internalName).internalName.itemNameWithoutColor
+        return CropType.getByNameOrNull(itemName)
+    }
 
     private fun getCropAmount(internalName: NeuInternalName, amount: Int): Long? {
         getCropType(internalName) ?: return null

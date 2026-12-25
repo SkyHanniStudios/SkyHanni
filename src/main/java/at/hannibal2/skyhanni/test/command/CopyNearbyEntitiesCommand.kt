@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.data.mob.MobFilter.isSkyBlockMob
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DisplayEntityUtils.transformation
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.baseMaxHealth
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
@@ -21,6 +22,7 @@ import at.hannibal2.skyhanni.utils.EntityUtils.getBlockInHand
 import at.hannibal2.skyhanni.utils.EntityUtils.getSkinTexture
 import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
+import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
@@ -44,14 +46,13 @@ import net.minecraft.world.entity.boss.wither.WitherBoss
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.monster.Creeper
-import net.minecraft.world.entity.monster.EnderMan
-import net.minecraft.world.entity.monster.MagmaCube
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.entity.monster.Shulker
+import net.minecraft.world.entity.monster.cubemob.MagmaCube
 import net.minecraft.world.entity.player.Player
 
 @SkyHanniModule
 object CopyNearbyEntitiesCommand {
-
     private var entityCounter = 0
 
     // Only runs on the command, so performance impact is minimal
@@ -107,7 +108,7 @@ object CopyNearbyEntitiesCommand {
                 val armor = entity.getArmorInventory()
                 if (armor != null) {
                     add("armor:")
-                    for ((i, itemStack) in armor.withIndex()) {
+                    for ([i, itemStack] in armor.withIndex()) {
                         val name = itemStack?.hoverName.formattedTextCompatLeadingWhiteLessResets()
                         add("-  at: $i: $name")
                     }
@@ -121,7 +122,7 @@ object CopyNearbyEntitiesCommand {
 
             when (entity) {
                 is ArmorStand -> addArmorStand(entity)
-                is EnderMan -> addEnderman(entity)
+                is Enderman -> addEnderman(entity)
                 is MagmaCube -> addMagmaCube(entity)
                 is ItemEntity -> addItem(entity)
                 is RemotePlayer -> addOtherPlayer(entity)
@@ -153,14 +154,14 @@ object CopyNearbyEntitiesCommand {
         add("-  bodyRotation: $bodyRotation")
 
         add("-  inventory equipment:")
-        for ((equipSlot, stack) in entity.getEquipmentSlots()) {
+        for ([equipSlot, stack] in entity.getEquipmentSlots()) {
             val adjustedStack = stack.orNull()
             add("-     ${equipSlot.name} (id ${equipSlot.id}) ($adjustedStack)")
             printItemStackData(adjustedStack)
         }
     }
 
-    private fun MutableList<String>.addEnderman(entity: EnderMan) {
+    private fun MutableList<String>.addEnderman(entity: Enderman) {
         add("EntityEnderman:")
         val heldBlockState = entity.getBlockInHand()
         add("-  heldBlockState: $heldBlockState")
@@ -184,6 +185,7 @@ object CopyNearbyEntitiesCommand {
         val stackName = stack.hoverName.formattedTextCompatLeadingWhiteLessResets()
         val stackDisplayName = stack.hoverName.formattedTextCompatLeadingWhiteLessResets()
         val cleanName = stack.cleanName
+        val internalName = stack.getInternalNameOrNull()?.asString() ?: "none"
         val itemEnchanted = stack.isEnchanted
         val stackSize = stack.count
         val maxStackSize = stack.maxStackSize
@@ -191,6 +193,7 @@ object CopyNearbyEntitiesCommand {
         add("-  name: '$stackName'")
         add("-  stackDisplayName: '$stackDisplayName'")
         add("-  cleanName: '$cleanName'")
+        add("-  internalName: '$internalName'")
         add("-  itemEnchanted: '$itemEnchanted'")
         add("-  stackSize: '$stackSize'")
         add("-  maxStackSize: '$maxStackSize'")
@@ -246,21 +249,15 @@ object CopyNearbyEntitiesCommand {
         add("-  hiddenGene: $hiddenGene")
     }
 
-
-    @Suppress("UnnecessarySafeCall")
     private fun MutableList<String>.addDisplayEntity(entity: Display) {
         add("EntityDisplay:")
-        val rotation = entity.lookAngle
-        val transformation = entity.renderState()?.transformation?.get(0f) ?: return
+        val lookAngle = entity.lookAngle
+        val transformation = entity.transformation ?: return
 
-        add("-  rotation: $rotation")
-        //~ if < 26.1 '.scale()' -> '.scale'
+        add("-  lookAngle: $lookAngle")
         add("-  transformation scale: ${transformation.scale()}")
-        //~ if < 26.1 'leftRotation()' -> 'leftRotation'
         add("-  transformation left rotation: ${transformation.leftRotation()}")
-        //~ if < 26.1 'rightRotation()' -> 'rightRotation'
         add("-  transformation right rotation: ${transformation.rightRotation()}")
-        //~ if < 26.1 '.translation()' -> '.translation'
         add("-  transformation translations: ${transformation.translation()}")
     }
 
@@ -302,9 +299,11 @@ object CopyNearbyEntitiesCommand {
             }
             val cleanName = stack.cleanName
             val stackName = stack.hoverName.formattedTextCompatLeadingWhiteLessResets()
+            val internalName = stack.getInternalNameOrNull()?.asString() ?: "none"
             val type = stack.javaClass.name
             add("-     name: '$stackName'")
             add("-     cleanName: '$cleanName'")
+            add("-     internalName: '$internalName'")
             add("-     type: $type")
         }
     }
@@ -352,9 +351,7 @@ object CopyNearbyEntitiesCommand {
         if (mob.hologram2Delegate.isInitialized()) {
             add("Hologram2: ${mob.hologram2?.asString()}")
         }
-        if (mob.owner != null) {
-            add("Owner: ${mob.owner.ownerName}")
-        }
+        mob.owner?.let { add("Owner: ${it.ownerName}") }
         add("Level or Tier: ${mob.levelOrTier.takeIf { it != -1 }}")
         if (mob.category == MobCategory.DUNGEON) {
             add("Is Starred: ${mob.hasStar}")

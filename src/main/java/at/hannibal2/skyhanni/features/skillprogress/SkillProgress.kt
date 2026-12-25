@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.config.features.skillprogress.SkillProgressConfig
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.SkillOverflowLevelUpEvent
-import at.hannibal2.skyhanni.features.skillprogress.SkillUtil.calculateSkillLevel
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils.chat
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -43,7 +42,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object SkillProgress {
-
     val config get() = SkyHanniMod.feature.skillProgress
     private val barConfig get() = config.skillProgressBarConfig
     private val allSkillConfig get() = config.allSkillDisplayConfig
@@ -56,10 +54,10 @@ object SkillProgress {
     private var etaDisplay = emptyList<Renderable>()
     private var lastGainUpdate = SimpleTimeMark.farPast()
     private var maxWidth = 182
-    var hideInActionBar = listOf<String>()
+    var hideInActionBar = emptyList<String>()
 
     @HandleEvent
-    fun onGuiRenderOverlay() {
+    private fun onGuiRenderOverlay() {
         if (!isDisplayEnabled()) return
         if (display.isEmpty()) return
 
@@ -77,7 +75,7 @@ object SkillProgress {
     }
 
     @HandleEvent
-    fun onChestGuiRender() {
+    private fun onChestGuiRender() {
         if (!isDisplayEnabled()) return
         if (display.isEmpty()) return
 
@@ -87,7 +85,7 @@ object SkillProgress {
     }
 
     @HandleEvent
-    fun onGuiRenderTop() {
+    private fun onGuiRenderTop() {
         if (!isDisplayEnabled()) return
         if (display.isEmpty()) return
 
@@ -127,6 +125,8 @@ object SkillProgress {
         }
     }
 
+    private fun useChroma() = barConfig.useChroma.get() && SkyHanniMod.feature.gui.chroma.enabled.get()
+
     private fun renderBar() {
         val progress = if (barConfig.useTexturedBar.get()) {
             val factor = (skillExpPercentage.toFloat().coerceAtMost(1f)) * 182
@@ -135,7 +135,7 @@ object SkillProgress {
                 percent = factor.toDouble(),
                 startColor = barConfig.barStartColor.toColor(),
                 texture = barConfig.texturedBar.usedTexture.get(),
-                useChroma = barConfig.useChroma.get(),
+                useChroma = useChroma(),
             )
 
         } else {
@@ -147,7 +147,7 @@ object SkillProgress {
                 endColor = barConfig.barStartColor.toColor(),
                 width = maxWidth,
                 height = barConfig.regularBar.height,
-                useChroma = barConfig.useChroma.get(),
+                useChroma = useChroma(),
             )
         }
 
@@ -155,7 +155,7 @@ object SkillProgress {
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         display = emptyList()
         allDisplay = emptyList()
         etaDisplay = emptyList()
@@ -163,7 +163,7 @@ object SkillProgress {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isDisplayEnabled()) return
         if (lastUpdate.passedSince() > 3.seconds) showDisplay = config.alwaysShow.get()
 
@@ -177,7 +177,7 @@ object SkillProgress {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onLevelUp(event: SkillOverflowLevelUpEvent) {
+    private fun onLevelUp(event: SkillOverflowLevelUpEvent) {
         if (!config.overflowConfig.enableInChat) return
         val skillName = event.skill.displayName
         val oldLevel = event.oldLevel
@@ -191,7 +191,7 @@ object SkillProgress {
                 add("  §r§7§8+§d50 SkyHanni User Luck")
         }
         val messages = listOf(
-            "§3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬",
+            "§3§l---------------------------------------------",
             "  §r§b§lSKILL LEVEL UP §3$skillName §8$oldLevel➜§3$newLevel",
             if (goalReached)
                 listOf(
@@ -202,7 +202,7 @@ object SkillProgress {
                 "",
             "  §r§a§lREWARDS",
             rewards.joinToString("\n"),
-            "§3§l▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬",
+            "§3§l---------------------------------------------",
         )
 
         chat(messages.joinToString("\n"), false)
@@ -210,11 +210,11 @@ object SkillProgress {
         if (goalReached)
             chat("§lYou have reached your goal level of §b§l${skill.customGoalLevel} §e§lin the §b§l$skillName §e§lskill!")
 
-        SoundUtils.createSound("entity.player.levelup", 1f, 1f).playSound()
+        SoundUtils.createSound("entity.player.levelup", 1f, 1f, isWarning = false).playSound()
     }
 
     @HandleEvent
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         onToggle(
             config.enabled,
             config.alwaysShow,
@@ -237,7 +237,7 @@ object SkillProgress {
     }
 
     @HandleEvent(priority = HandleEvent.LOW)
-    fun onActionBar(event: ActionBarUpdateEvent) {
+    private fun onActionBar(event: ActionBarUpdateEvent) {
         if (!config.hideInActionBar || !isDisplayEnabled()) return
         var msg = event.actionBar
         for (line in hideInActionBar) {
@@ -270,6 +270,17 @@ object SkillProgress {
         return newList
     }
 
+    /**
+     * Progress towards [SkillApi.SkillInfo.customGoalLevel], expressed as cumulative XP out of the
+     * cumulative XP that goal level requires.
+     *
+     * [SkillApi.SkillInfo.totalXp] is already cumulative, so it can be compared against
+     * [SkillUtil.xpRequiredForLevel] directly. [SkillApi.SkillInfo.overflowTotalXp] can not: it only
+     * counts the XP gained past the level cap.
+     */
+    private fun SkillApi.SkillInfo.customGoalProgress() =
+        SkillLevel(overflowLevel, totalXp, SkillUtil.xpRequiredForLevel(customGoalLevel), totalXp)
+
     private fun drawAllDisplay() = buildMap {
         val skillMap = SkillApi.storage ?: return@buildMap
         val sortedMap = SkillType.entries.filter { it.displayName.isNotEmpty() }.sortedBy { it.displayName.take(2) }
@@ -279,19 +290,9 @@ object SkillProgress {
             val lockedLevels = skillInfo.overflowCurrentXp > skillInfo.overflowCurrentXpMax
             val useCustomGoalLevel =
                 skillInfo.customGoalLevel != 0 && skillInfo.customGoalLevel > skillInfo.overflowLevel && customGoalConfig.enableInAllDisplay
-            val targetLevel = skillInfo.customGoalLevel
-            var xp = skillInfo.overflowTotalXp
-            if (targetLevel in 50..60 && skillInfo.overflowLevel >= 50) xp += SkillUtil.xpRequiredForLevel(50)
-            else if (targetLevel > 60 && skillInfo.overflowLevel >= 60) xp += SkillUtil.xpRequiredForLevel(60)
-
-            var have = skillInfo.overflowTotalXp
-            val need = SkillUtil.xpRequiredForLevel(targetLevel)
-            if (targetLevel in 51..59) have += SkillUtil.xpRequiredForLevel(50)
-            else if (targetLevel > 60) have += SkillUtil.xpRequiredForLevel(60)
-
-            val (level, currentXP, currentXPMax, totalXP) =
+            val (level, xpCurrent, xpForNext, overflowXP) =
                 if (useCustomGoalLevel)
-                    SkillLevel(skillInfo.overflowLevel, have, need, xp)
+                    skillInfo.customGoalProgress()
                 else if (config.overflowConfig.enableInAllDisplay.get() && !lockedLevels)
                     SkillLevel(
                         skillInfo.overflowLevel,
@@ -311,19 +312,19 @@ object SkillProgress {
             } else {
                 val tips = buildList {
                     add("§6Level: §b$level")
-                    add("§6Current XP: §b${currentXP.addSeparators()}")
-                    add("§6Needed XP: §b${currentXPMax.addSeparators()}")
-                    add("§6Total XP: §b${totalXP.addSeparators()}")
+                    add("§6Current XP: §b${xpCurrent.addSeparators()}")
+                    add("§6Needed XP: §b${xpForNext.addSeparators()}")
+                    add("§6Total XP: §b${overflowXP.addSeparators()}")
                 }
                 val nameColor = if (skill == activeSkill) "§2" else "§a"
                 Renderable.hoverTips(
                     buildString {
                         append("$nameColor${skill.displayName} $level ")
                         append("§7(")
-                        append("§b${currentXP.addSeparators()}")
-                        if (currentXPMax != 0L) {
+                        append("§b${xpCurrent.addSeparators()}")
+                        if (xpForNext != 0L) {
                             append("§6/")
-                            append("§b${currentXPMax.addSeparators()}")
+                            append("§b${xpForNext.addSeparators()}")
                         }
                         append("§7)")
                     },
@@ -416,23 +417,10 @@ object SkillProgress {
         val skillMap = SkillApi.storage ?: return@buildList
         val skill = skillMap[activeSkill] ?: return@buildList
         val useCustomGoalLevel = skill.customGoalLevel != 0 && skill.customGoalLevel > skill.overflowLevel
-        val targetLevel = skill.customGoalLevel
-        val xp = skill.totalXp
-        val lvl = skill.level
-        val cap = activeSkill.maxLevel
-        // This code is probably still wrong for hunting
-        // But I can not understand why we are doing this in the first place
-        val add = if (lvl >= 50) {
-            SkillUtil.xpRequiredForLevel(cap)
-        } else {
-            0
-        }
-        val (currentLevel, _, _, xpTotalCurrent) = calculateSkillLevel(xp + add, cap)
-        val need = SkillUtil.xpRequiredForLevel(targetLevel)
 
-        val (level, currentXP, currentXPMax, _) =
+        val (level, xpCurrent, xpForNext) =
             if (useCustomGoalLevel && customGoalConfig.enableInDisplay)
-                SkillLevel(currentLevel, xp + add, need, xpTotalCurrent)
+                skill.customGoalProgress()
             else if (config.overflowConfig.enableInDisplay.get())
                 SkillLevel(skill.overflowLevel, skill.overflowCurrentXp, skill.overflowCurrentXpMax, skill.overflowTotalXp)
             else
@@ -452,9 +440,9 @@ object SkillProgress {
                 if (config.useSkillName.get())
                     append("${activeSkill.displayName} ")
 
-                val (barCurrent, barMax) =
+                val [barCurrent, barMax] =
                     if (useCustomGoalLevel && customGoalConfig.enableInProgressBar)
-                        Pair(currentXP, currentXPMax)
+                        Pair(xpCurrent, xpForNext)
                     else if (config.overflowConfig.enableInProgressBar.get())
                         Pair(skill.overflowCurrentXp, skill.overflowCurrentXpMax)
                     else
@@ -463,19 +451,19 @@ object SkillProgress {
                 val barPercent = if (barMax == 0L) 100F else 100F * barCurrent / barMax
                 skillExpPercentage = (barPercent.toDouble() / 100)
 
-                val percent = if (currentXPMax == 0L) 100F else 100F * currentXP / currentXPMax
+                val percent = if (xpForNext == 0L) 100F else 100F * xpCurrent / xpForNext
 
                 if (config.usePercentage.get())
                     append("§7(§6${percent.roundTo(2)}%§7)")
                 else {
-                    if (currentXPMax == 0L)
-                        append("§7(§6${currentXP.addSeparators()}§7)")
+                    if (xpForNext == 0L)
+                        append("§7(§6${xpCurrent.addSeparators()}§7)")
                     else
-                        append("§7(§6${currentXP.addSeparators()}§7/§6${currentXPMax.addSeparators()}§7)")
+                        append("§7(§6${xpCurrent.addSeparators()}§7/§6${xpForNext.addSeparators()}§7)")
                 }
 
                 if (config.showActionLeft.get() && percent != 100f) {
-                    append(" - " + addActionsLeft(skill, currentXPMax, currentXP))
+                    append(" - " + addActionsLeft(skill, xpForNext, xpCurrent))
                 }
             },
         )
@@ -507,7 +495,6 @@ object SkillProgress {
         if (xpInfo.lastTotalXP > 0) {
             val delta = totalXP - xpInfo.lastTotalXP
             if (delta > 0) {
-
                 xpInfo.timer = when (SkillApi.activeSkill) {
                     SkillType.FARMING -> etaConfig.farmingPauseTime
                     SkillType.MINING -> etaConfig.miningPauseTime
