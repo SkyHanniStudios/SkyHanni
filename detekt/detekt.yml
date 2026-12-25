@@ -198,9 +198,11 @@ potential-bugs:
         active: false
     StorageNeedsExpose:
         active: true
+        autoCorrect: true
     NonStorageDoesntNeedExpose:
         active: true
-    ImmutableTypesWithExpectedInteriorMutabilityInConfig:
+        autoCorrect: true
+    ImmutableWritableConfigDeclaration:
         active: true
     InlineFunctionAnonymousClass:
         active: true
