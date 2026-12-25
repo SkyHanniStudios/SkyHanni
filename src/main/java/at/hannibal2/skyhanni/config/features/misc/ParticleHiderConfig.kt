@@ -57,7 +57,7 @@ class ParticleHiderConfig {
     @Expose
     @ConfigOption(
         name = "Close Particles",
-        desc = "Hide particles within 1 block of you while in first person.",
+        desc = "Hide particles within 1.5 blocks of you while in first person.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
