@@ -105,11 +105,11 @@ object ShowMotesNpcSellPrice {
         if (!inventoryName.contains("Rift Storage")) return
         val stacks = InventoryUtils.getItemsInOpenChest().map { it.containerSlot to it.item }
         itemMap.clear()
-        for ((index, stack) in stacks) {
+        for ([index, stack] in stacks) {
             val itemValue = stack.motesNpcPrice() ?: continue
             val internalName = stack.getInternalName()
             if (itemMap.contains(internalName)) {
-                val (oldIndex, oldValue) = itemMap[internalName] ?: return
+                val [oldIndex, oldValue] = itemMap[internalName] ?: return
                 oldIndex.add(index)
                 itemMap[internalName] = Pair(oldIndex, oldValue + itemValue)
             } else {
@@ -136,8 +136,8 @@ object ShowMotesNpcSellPrice {
         addString("§7Item Values:")
         val sorted = itemMap.toList().sortedByDescending { it.second.second }.toMap().toMutableMap()
 
-        for ((internalName, pair) in sorted) {
-            val (index, value) = pair
+        for ([internalName, pair] in sorted) {
+            val [index, value] = pair
             val stack = internalName.getItemStack()
             val valuePer = stack.motesNpcPrice() ?: continue
             val price = value.formatPrice()

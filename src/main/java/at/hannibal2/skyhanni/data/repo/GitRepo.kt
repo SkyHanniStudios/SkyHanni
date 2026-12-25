@@ -27,7 +27,7 @@ class GitRepo(
     private val commitApiUrl: String get() = "https://api.github.com/repos/$user/$repo/commits/$branch"
 
     suspend fun getLatestCommit(silentError: Boolean = true): RepoCommit? {
-        val (_, jsonResponse) = ApiUtils.getJsonResponse(commitApiUrl, location, silentError).assertSuccessWithData() ?: run {
+        val [_, jsonResponse] = ApiUtils.getJsonResponse(commitApiUrl, location, silentError).assertSuccessWithData() ?: run {
             SkyHanniMod.logger.error("Failed to fetch latest commits.")
             return null
         }
