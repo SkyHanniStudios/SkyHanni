@@ -28,7 +28,7 @@ class VisitorTooltipParser {
                     continue
                 }
 
-                val (itemName, amount) = ItemUtils.readItemAmount(line) ?: continue
+                val [itemName, amount] = ItemUtils.readItemAmount(line) ?: continue
 
                 when (section) {
                     ParsingSection.ITEMS_NEEDED -> parsedData.itemsNeeded[itemName] = amount
