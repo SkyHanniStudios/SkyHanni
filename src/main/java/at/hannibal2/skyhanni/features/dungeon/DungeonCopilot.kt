@@ -4,12 +4,12 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -71,12 +71,9 @@ object DungeonCopilot {
 
         // Key Pickup
         var foundKeyOrDoor = false
-        keyPatternsList.any {
-            it.matchMatcher(message) {
-                val key = group("key")
-                changeNextStep("Open $key Door")
-                foundKeyOrDoor = true
-            } != null
+        keyPatternsList.firstNotNullOfOrNull { it.matchMatcher(message) { group("key") } }?.let { key ->
+            changeNextStep("Open $key Door")
+            foundKeyOrDoor = true
         }
 
         witherDoorPattern.matchMatcher(message) {
@@ -110,7 +107,7 @@ object DungeonCopilot {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
-    fun onCheckRender(event: CheckRenderEntityEvent<ArmorStand>) {
+    fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         val entity = event.entity
 
         if (!searchForKey) return

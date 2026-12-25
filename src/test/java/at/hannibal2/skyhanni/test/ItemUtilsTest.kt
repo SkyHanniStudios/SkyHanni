@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.utils.CachedItemData.Companion.cachedData
 import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cacheInternalName
@@ -8,7 +7,6 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemRarityOrNull
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.UtilsPatterns
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
@@ -27,7 +25,7 @@ class ItemUtilsTest {
         "§6Gold medal" to Pair("§6Gold medal", 1),
         " §8+§319k §7Farming XP" to Pair("§7Farming XP", 19_000),
         " §8+§215 §7Garden Experience" to Pair("§7Garden Experience", 15),
-        " §8+§c21 Copper" to Pair("Copper", 21),
+        " §8+§c21 Brass" to Pair("Brass", 21),
         " §8+§b10 Bits" to Pair("Bits", 10),
         " §8+§37.2k §7Farming XP" to Pair("§7Farming XP", 7_200),
     )
@@ -35,7 +33,7 @@ class ItemUtilsTest {
 
     @Test
     fun testReadItemAmount() {
-        for ((itemString, expected) in items) {
+        for ([itemString, expected] in items) {
             val results = ItemUtils.readItemAmount(itemString)
             assert(results != null) {
                 "Could not read item '$itemString'"
