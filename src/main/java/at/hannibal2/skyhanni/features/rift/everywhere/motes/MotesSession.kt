@@ -46,10 +46,8 @@ object MotesSession {
                 initialMotes = amount
                 enterRiftTime = SimpleTimeMark.now()
             }
-            // TODO move into RiftAPI, reuse in custom scoreboard maybe?
+            // TODO move into RiftAPI
             lifetimeMotes = amount
-            if (amount > 20_000_000) {
-            }
         }
     }
 
