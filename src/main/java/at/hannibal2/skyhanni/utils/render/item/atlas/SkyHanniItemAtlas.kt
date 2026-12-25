@@ -1,19 +1,17 @@
 package at.hannibal2.skyhanni.utils.render.item.atlas
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.render.atlas.SkyHanniAbstractAtlas
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderContext
+import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.resources.Identifier
 
 internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHanniItemAtlasEntry>() {
     override val identifier: Identifier by lazy {
-        Identifier.fromNamespaceAndPath("skyhanni", "item_atlas")
-    }
-
-    private companion object {
-        const val ITEM_PIXELS = 16
+        SkyHanniMod.id("item_atlas")
     }
 
     override val label = "SkyHanni item atlas"
@@ -28,7 +26,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
     }
 
     fun pruneFrames(currentFrame: Int, olderThanLastRenderedFrames: Int = 2) {
-        entries.entries.removeIf { (key, pos) ->
+        entries.entries.removeIf { [key, pos] ->
             key is SkyHanniAnimatedAtlasKey && pos is SkyHanniAnimatedItemAtlasEntry &&
                 currentFrame - pos.lastRenderedFrame > olderThanLastRenderedFrames
         }
@@ -40,7 +38,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
     }
 
     private fun recordPosition(key: SkyHanniAtlasKey, slotX: Int, slotY: Int, pixelSize: Int) {
-        val (u, v) = uvForSlot(slotX, slotY)
+        val [u, v] = uvForSlot(slotX, slotY)
         entries[key] = if (key is SkyHanniAnimatedAtlasKey) {
             SkyHanniAnimatedItemAtlasEntry(slotX, slotY, u, v, pixelSize, key.frameNumber)
         } else {
@@ -56,7 +54,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
         ensureAllocated()
         val renderer = renderer ?: return false
         val key = state.atlasKey
-        val neededPixels = (ITEM_PIXELS * guiScale * state.adjustedScale).toInt()
+        val neededPixels = (GuiRenderer.DEFAULT_ITEM_SIZE * guiScale * state.adjustedScale).toInt()
         val existing = entries[key]
         val entry = if (existing != null && existing.pixelSize >= neededPixels) {
             if (key is SkyHanniAnimatedAtlasKey) key.clearPreviousFrame()

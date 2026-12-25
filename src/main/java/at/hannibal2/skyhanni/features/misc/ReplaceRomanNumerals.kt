@@ -421,7 +421,7 @@ object ReplaceRomanNumerals {
         event.addIrrelevant {
             val map = cachedStrings.toMap()
             add("cachedStrings: (${map.size})")
-            for ((original, changed) in map) {
+            for ([original, changed] in map) {
                 if (original == changed) {
                     add("unchanged: '$original'")
                 } else {

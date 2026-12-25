@@ -133,9 +133,9 @@ class GuiPositionEditor(
         var hoveredPos = -1
         var alreadyHadHover = false
 
-        for ((index, position) in positions.withIndex().reversed()) {
+        for ([index, position] in positions.withIndex().reversed()) {
             position.withPositionRenderTransform {
-                val (mouseX, mouseY) = GuiScreenUtils.mousePos
+                val [mouseX, mouseY] = GuiScreenUtils.mousePos
                 val dummy = position.getDummySize(true)
                 if (position.clicked) {
                     grabbedX += position.moveX(mouseX - grabbedX, dummy.x)
@@ -176,7 +176,7 @@ class GuiPositionEditor(
             val handled = position.withPositionMetrics {
                 if (!position.isHovered()) return@withPositionMetrics false
 
-                val (mouseX, mouseY) = GuiScreenUtils.mousePos
+                val [mouseX, mouseY] = GuiScreenUtils.mousePos
 
                 when (key) {
                     InputKeys.MOUSE_BUTTON_RIGHT -> position.jumpToConfigOptions()
@@ -222,7 +222,7 @@ class GuiPositionEditor(
     }
 
     private fun Position.isHovered(): Boolean {
-        val (mouseX, mouseY) = GuiScreenUtils.mousePos
+        val [mouseX, mouseY] = GuiScreenUtils.mousePos
 
         val elementWidth = getDummySize().x
         val elementHeight = getDummySize().y
@@ -268,7 +268,7 @@ class GuiPositionEditor(
             if (!position.clicked) continue
 
             position.withPositionMetrics {
-                val (mouseX, mouseY) = GuiScreenUtils.mousePos
+                val [mouseX, mouseY] = GuiScreenUtils.mousePos
 
                 val elementWidth = position.getDummySize(true).x
                 val elementHeight = position.getDummySize(true).y

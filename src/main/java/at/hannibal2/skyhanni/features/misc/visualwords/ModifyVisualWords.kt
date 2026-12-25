@@ -61,7 +61,7 @@ object ModifyVisualWords {
             Style.EMPTY,
         )
         return Component.empty().also { result ->
-            doReplacements(rawCharacters).toStyleRuns().forEach { (text, style) ->
+            doReplacements(rawCharacters).toStyleRuns().forEach { [text, style] ->
                 result.append(text.asComponent().withStyle(style))
             }
         }
@@ -85,7 +85,7 @@ object ModifyVisualWords {
             }
 
             val characters = if (canReplace) doReplacements(rawCharacters) else rawCharacters
-            val compositeCharacters = characters.toStyleRuns().map { (text, style) ->
+            val compositeCharacters = characters.toStyleRuns().map { [text, style] ->
                 FormattedCharSequence.forward(text, style)
             }
             FormattedCharSequence.composite(compositeCharacters)
@@ -132,7 +132,7 @@ object ModifyVisualWords {
     }
 
     private fun List<StyledCharacter>.matchesAt(index: Int, from: List<StyledCharacter>) =
-        index + from.size <= size && from.withIndex().all { (offset, expected) ->
+        index + from.size <= size && from.withIndex().all { [offset, expected] ->
             expected.codePoint == this[index + offset].codePoint &&
                 stylesAreOverlapping(expected.style, this[index + offset].style)
         }

@@ -473,7 +473,7 @@ fun Component.replace(
                 val split = string.split(oldValue)
                 newComp.append(
                     componentBuilder {
-                        for ((index, str) in split.withIndex()) {
+                        for ([index, str] in split.withIndex()) {
                             append(Component.literal(str).withStyle(safeCurrentStyle))
                             if (index < split.size - 1) {
                                 if (!onlyReplaceFirst || !hasEdited.load()) {

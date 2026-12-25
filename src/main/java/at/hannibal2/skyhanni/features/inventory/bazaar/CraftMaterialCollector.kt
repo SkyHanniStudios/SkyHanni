@@ -102,7 +102,7 @@ object CraftMaterialCollector {
     private fun updateDisplay() {
         display = buildList {
             addString("§7Buy items:")
-            for ((material, amount) in neededMaterials) {
+            for ([material, amount] in neededMaterials) {
                 val priceMultiplier = amount * multiplier
                 val itemName = material.repoItemName
                 val text = "§8${priceMultiplier.addSeparators()}x " + itemName + " §6${

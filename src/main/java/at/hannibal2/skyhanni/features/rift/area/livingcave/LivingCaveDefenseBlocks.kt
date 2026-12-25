@@ -143,7 +143,7 @@ object LivingCaveDefenseBlocks {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((block, time) in movingBlocks) {
+        for ([block, time] in movingBlocks) {
             if (block.hidden) continue
             if (time > System.currentTimeMillis()) {
                 val location = block.location

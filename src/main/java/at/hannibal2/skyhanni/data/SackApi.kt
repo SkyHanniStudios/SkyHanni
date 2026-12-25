@@ -239,7 +239,7 @@ object SackApi {
                     ?: return@matchAll,
             ) ?: return@matchAll
 
-            val (multiplier, priceUpdater) = when (quality) {
+            val [multiplier, priceUpdater] = when (quality) {
                 ROUGH -> Pair(1) { price: Long ->
                     gem.roughPrice = price
                     gem.rough = stored

@@ -285,7 +285,7 @@ object GuiRenderUtils {
         val baseItemScale = if (isItemSkull) SKULL_SCALE else 1f
         val finalItemScale = (baseItemScale * scale)
 
-        val (translateX, translateY) = if (isItemSkull) {
+        val [translateX, translateY] = if (isItemSkull) {
             val skullDiff = (scale.toFloat() * 2.5f)
             x - skullDiff to y - skullDiff
         } else x to y
