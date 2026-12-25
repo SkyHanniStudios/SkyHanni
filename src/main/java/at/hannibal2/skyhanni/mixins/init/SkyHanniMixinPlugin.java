@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.mixins.init;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.injection.InjectionPoint;
@@ -23,7 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class SkyHanniMixinPlugin implements IMixinConfigPlugin {
-    private static final Logger LOGGER = LogManager.getLogger(SkyHanniMixinPlugin.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(SkyHanniMixinPlugin.class);
 
     public static final List<SkyHanniMixinPlugin> instances = new ArrayList<>();
 

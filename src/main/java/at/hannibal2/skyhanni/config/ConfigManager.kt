@@ -140,7 +140,7 @@ class ConfigManager {
             
                 """.trimIndent()
             )
-            PlatformUtils.shutdownMinecraft("Missing Config Link")
+            ErrorManager.crashInDevEnv("Missing Config Link")
         }
     }
 

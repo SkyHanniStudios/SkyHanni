@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.utils.MarkdownBuilder
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.VersionConstants
 import net.fabricmc.loader.api.FabricLoader
-import org.apache.logging.log4j.LogManager
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
@@ -99,7 +98,6 @@ object PlatformUtils {
         val reasonLine = reason?.let { " Reason: $it" }.orEmpty()
         SkyHanniMod.logger.error("SkyHanni-${VersionConstants.MOD_VERSION} ${"forced the game to shutdown.$reasonLine"}")
 
-        LogManager.shutdown()
         exitProcess(-1)
     }
 
