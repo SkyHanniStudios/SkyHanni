@@ -60,7 +60,7 @@ object TrophyFishMessages {
 
         val trophyFishes = TrophyFishManager.fish ?: return
         val trophyFishCounts = trophyFishes.getOrPut(internalName) { mutableMapOf() }
-        val isFirstCatch = rarity !in trophyFishCounts
+        val isFirstCatch = trophyFishCounts[rarity].let { it == null || it == 0 }
         trophyFishCounts.addOrPut(rarity, amountCaught)
         TrophyFishCaughtEvent(internalName, rarity, amountCaught).post()
 
