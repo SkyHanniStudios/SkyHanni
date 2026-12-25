@@ -15,8 +15,7 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ColorUtils.toInt
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
-import at.hannibal2.skyhanni.utils.KeyboardManager.RIGHT_MOUSE
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
@@ -29,9 +28,9 @@ import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
-import at.hannibal2.skyhanni.utils.guide.GuideGui
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
+import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.clickableAndScrollable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderYAligned
@@ -40,6 +39,7 @@ import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollT
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.PauseScreen
@@ -59,11 +59,11 @@ interface Renderable {
     val horizontalAlign: HorizontalAlignment
     val verticalAlign: VerticalAlignment
 
-    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { (x, y) ->
+    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { [x, y] ->
         x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
     } ?: false
 
-    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { (x, y) ->
+    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { [x, y] ->
         x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
     } ?: false
 
@@ -145,7 +145,7 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(text(text), onLeftClick, bypassChecks, condition, tips, onHover)
 
         fun clickable(
@@ -154,40 +154,38 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
-        ) = clickable(render, mapOf(LEFT_MOUSE to onLeftClick), bypassChecks, condition, tips, onHover)
+            onHover: (() -> Unit)? = null,
+        ) = clickable(render, mapOf(InputKeys.MOUSE_BUTTON_LEFT to onLeftClick), bypassChecks, condition, tips, onHover)
 
         fun clickable(
             text: String,
             /**
-             * This should be a direct map of key code int, to the unit that should be invoked.
-             * For mouse buttons, use [LEFT_MOUSE] and [RIGHT_MOUSE] from [at.hannibal2.skyhanni.utils.KeyboardManager].
-             * For keyboard codes, use the [org.lwjgl.glfw.GLFW] enums.
+             * This should be a direct map of key constant to the unit that should be invoked.
+             * Use [at.hannibal2.skyhanni.utils.InputKeys].
              */
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(text(text), onAnyClick, bypassChecks, condition, tips, onHover)
 
         fun clickable(
             render: Renderable,
             /**
-             * This should be a direct map of key code int, to the unit that should be invoked.
-             * For mouse buttons, use [LEFT_MOUSE] and [RIGHT_MOUSE] from [at.hannibal2.skyhanni.utils.KeyboardManager].
-             * For keyboard codes, use the [org.lwjgl.glfw.GLFW] enums.
+             * This should be a direct map of key constant to the unit that should be invoked.
+             * Use [at.hannibal2.skyhanni.utils.InputKeys].
              */
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = multiClickable(
             tips?.let {
-                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover)
-            } ?: onHover.takeIf { it != {} }?.let {
-                hoverable(render, render, bypassChecks = bypassChecks, onHover = onHover)
+                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover ?: {})
+            } ?: onHover?.let {
+                hoverable(render, render, bypassChecks = bypassChecks, onHover = it)
             } ?: render,
             onAnyClick,
             bypassChecks,
@@ -196,7 +194,7 @@ interface Renderable {
 
         private fun multiClickable(
             render: Renderable,
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             /**
@@ -221,7 +219,7 @@ interface Renderable {
 
             private fun handleClickChecks() {
                 var processed = false
-                for ((key, onKeyClicked) in onAnyClick) {
+                for ([key, onKeyClicked] in onAnyClick) {
                     if (key.isKeyClicked()) {
                         onKeyClicked()
                         processed = true
@@ -233,7 +231,7 @@ interface Renderable {
 
         fun clickableAndScrollable(
             render: Renderable,
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             scrollValue: ScrollValue = ScrollValue(),
@@ -248,8 +246,8 @@ interface Renderable {
                 nonStandardClick = {
                     pureScrollInput.update(true)
                     when (pureScrollInput.asDirection()) {
-                        ScrollInput.ScrollDirection.UP -> onAnyClick[RIGHT_MOUSE]?.invoke()
-                        ScrollInput.ScrollDirection.DOWN -> onAnyClick[LEFT_MOUSE]?.invoke()
+                        ScrollInput.ScrollDirection.UP -> onAnyClick[InputKeys.MOUSE_BUTTON_RIGHT]?.invoke()
+                        ScrollInput.ScrollDirection.DOWN -> onAnyClick[InputKeys.MOUSE_BUTTON_LEFT]?.invoke()
                         else -> {}
                     }
                     pureScrollInput.dispose()
@@ -260,7 +258,7 @@ interface Renderable {
         fun hoverTips(
             content: Any,
             tips: List<Any>,
-            highlightsOnHoverSlots: List<Int> = listOf(),
+            highlightsOnHoverSlots: List<Int> = emptyList(),
             stack: SafeItemStack? = null,
             color: LorenzColor? = null,
             spacedTitle: Boolean = false,
@@ -313,7 +311,7 @@ interface Renderable {
 
             val inMenu = MinecraftCompat.screen !is PauseScreen
             val isGuiPositionEditor = guiScreen !is GuiPositionEditor
-            val isNotInSignAndOnSlot = if (guiScreen !is SignEditScreen && guiScreen !is GuideGui<*>) {
+            val isNotInSignAndOnSlot = if (guiScreen !is SignEditScreen) {
                 ToolTipData.lastSlot == null
                     || GuiData.preDrawEventCancelled
             } else true
@@ -395,8 +393,6 @@ interface Renderable {
             }
         }
 
-        /** Bottom Layer must be bigger then the top layer */
-
         /**
          * Render two renderables, one on top of the other.
          * The {bottomLayer} must be bigger then the {topLayer}.
@@ -420,13 +416,13 @@ interface Renderable {
             override val verticalAlign = bottomLayer.verticalAlign
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val (x, y) = if (forceBottomRenderFirst) {
+                val [x, y] = if (forceBottomRenderFirst) {
                     RenderableUtils.calculateAlignmentXOffset(topLayer, width) to
                         RenderableUtils.calculateAlignmentYOffset(topLayer, height)
                 } else topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
 
                 val topLayerHovered = topLayer.isHovered(mouseOffsetX + x, mouseOffsetY + y)
-                val (nMouseOffsetX, nMouseOffsetY) = if (topLayerHovered && blockBottomHover) {
+                val [nMouseOffsetX, nMouseOffsetY] = if (topLayerHovered && blockBottomHover) {
                     bottomLayer.width + 1 to bottomLayer.height + 1
                 } else {
                     mouseOffsetX to mouseOffsetY
@@ -526,7 +522,9 @@ interface Renderable {
                     textInput.makeActive()
                     textInput.handle()
                     val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
-                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) && RIGHT_MOUSE.isKeyClicked()) {
+                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) &&
+                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClicked()
+                    ) {
                         textInput.clear()
                     }
                 } else {
@@ -643,57 +641,11 @@ interface Renderable {
 
         }
 
-        fun rectButton(
-            content: Renderable,
-            activeColor: Color,
-            inActiveColor: Color = activeColor.darker(0.4),
-            hoveredColor: (Color) -> Color = { it.darker(0.5) },
-            onClick: (Boolean) -> Unit,
-            onHover: (Boolean) -> Unit = {},
-            button: Int = LEFT_MOUSE,
-            bypassChecks: Boolean = false,
-            condition: (Boolean) -> Boolean = { true },
-            startState: Boolean = false,
-            padding: Int = 2,
-            radius: Int = 10,
-            smoothness: Int = 2,
-            horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-            verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-
-            var state = startState
-
-            val color get() = if (state) activeColor else inActiveColor
-
-            override val width = content.width + padding * 2
-            override val height = content.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val realColor: Color
-                if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClicked()) {
-                        state = !state
-                        onClick(state)
-                    }
-                    onHover(state)
-                    realColor = hoveredColor(color)
-                } else {
-                    realColor = color
-                }
-                ShaderRenderUtils.drawRoundRect(0, 0, width, height, realColor.rgb, radius, smoothness.toFloat())
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                content.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
-        }
-
         fun darkRectButton(
             content: Renderable,
             onClick: (Boolean) -> Unit,
             onHover: (Boolean) -> Unit = {},
-            button: Int = LEFT_MOUSE,
+            button: InputConstants.Key = InputKeys.MOUSE_BUTTON_LEFT,
             bypassChecks: Boolean = false,
             condition: (Boolean) -> Boolean = { true },
             startState: Boolean = false,
@@ -801,7 +753,7 @@ interface Renderable {
             height: Int,
             scrollValue: ScrollValue = ScrollValue(),
             velocity: Double = 2.0,
-            button: Int? = null,
+            button: InputConstants.Key? = null,
             bypassChecks: Boolean = false,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
@@ -856,7 +808,7 @@ interface Renderable {
             height: Int,
             scrollValue: ScrollValue = ScrollValue(),
             velocity: Double = 2.0,
-            button: Int? = null,
+            button: InputConstants.Key? = null,
             textInput: TextInput,
             key: Int,
             bypassChecks: Boolean = false,

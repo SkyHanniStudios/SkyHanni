@@ -31,6 +31,7 @@ enum class IslandTypeTag(vararg types: Any) {
     HOPPITY_DISALLOWED(IslandType.THE_RIFT, IslandType.KUUDRA_ARENA, IslandType.CATACOMBS, IslandType.MINESHAFT, IslandType.SAFARI),
     HAS_SHOWCASES(PRIVATE_ISLAND, IslandType.HUB, IslandType.CRIMSON_ISLE),
     CONTESTS_SHOWN(IslandType.GARDEN, IslandType.HUB, IslandType.THE_FARMING_ISLANDS),
+    HAS_OWN_PESTS(IslandType.GARDEN, IslandType.TORRHUS_CANYON),
 
     /** Busy islands are islands where a player is doing something considered 'important'. */
     BUSY(IslandType.DARK_AUCTION, IslandType.MINESHAFT, IslandType.THE_RIFT, IslandType.SAFARI, IslandType.NONE, IslandType.UNKNOWN),
@@ -94,7 +95,7 @@ enum class IslandTypeTag(vararg types: Any) {
 
         @HandleEvent
         fun onRepoReload(event: RepositoryReloadEvent) = repoReloadCoroutine.launch {
-            event.getConstantAsync<Map<String, List<String>>>("IslandTypeTags").forEach { (name, values) ->
+            event.getConstantAsync<Map<String, List<String>>>("IslandTypeTags").forEach { [name, values] ->
                 EnumUtils.enumValueOfOrNull<IslandTypeTag>(name.uppercase())?.update(values)
             }
         }

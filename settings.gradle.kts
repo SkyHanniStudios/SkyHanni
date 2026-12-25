@@ -6,7 +6,7 @@ pluginManagement {
         gradlePluginPortal()
         maven("https://maven.fabricmc.net") {
             content {
-                includeGroupByRegex("net.fabricmc.*")
+                includeGroupAndSubgroups("net.fabricmc")
             }
         }
         maven("https://repo.spongepowered.org/maven/") {
@@ -21,13 +21,13 @@ pluginManagement {
         }
         maven("https://jitpack.io") {
             content {
-                includeGroupByRegex("(com|io)\\.github\\..*")
+                includeGroupAndSubgroups("com.github")
             }
         }
         // Stonecutter
         maven("https://maven.kikugie.dev/snapshots") {
             content {
-                includeGroupByRegex("dev.kikugie.*")
+                includeGroupAndSubgroups("dev.kikugie")
             }
         }
     }
@@ -45,17 +45,16 @@ plugins {
     // We can't use libs refs in settings, so these are not stored in `libs.versions.toml`
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("at.skyhanni.shared-variables")
-    id("dev.kikugie.stonecutter") version "0.9.7"
+    id("dev.kikugie.stonecutter") version "0.10"
 }
 
-include("annotation-processors")
 include("detekt")
 rootProject.name = "SkyHanni"
 rootProject.buildFileName = "root.gradle.kts"
 
 stonecutter {
     create(rootProject) {
-        versions("26.1")
-        vcsVersion = "26.1"
+        versions("26.2", "26.3")
+        vcsVersion = "26.3"
     }
 }

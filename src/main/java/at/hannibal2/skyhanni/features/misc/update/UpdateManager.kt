@@ -21,7 +21,6 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
-import at.hannibal2.skyhanni.utils.api.ApiInternalUtils
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -41,7 +40,6 @@ import net.minecraft.world.item.Items
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import javax.net.ssl.HttpsURLConnection
 import kotlin.time.Duration
 
 @SkyHanniModule
@@ -51,12 +49,10 @@ object UpdateManager {
 
     private val repoReloadCoroutine = CoroutineSettings("update manager repo reload")
 
-    private var _activePromise: CompletableFuture<*>? = null
-    private var activePromise: CompletableFuture<*>?
-        get() = _activePromise
+    private var activePromise: CompletableFuture<*>? = null
         set(value) {
-            _activePromise?.cancel(true)
-            _activePromise = value
+            field?.cancel(true)
+            field = value
         }
 
     var updateState: UpdateState = UpdateState.NONE
@@ -102,7 +98,7 @@ object UpdateManager {
 
     fun reset() {
         updateState = UpdateState.NONE
-        _activePromise = null
+        activePromise = null
         potentialUpdate = null
         hasCheckedForUpdate = false
         logger.log("Reset update state")
@@ -123,11 +119,6 @@ object UpdateManager {
         }
 
         logger.log("Starting update check (source: ${context.source.javaClass.simpleName}")
-
-        val currentStream = config.updateStream.get()
-        if (forcedUpdateStream == UpdateStream.BETA && currentStream != UpdateStream.BETA) {
-            config.updateStream.set(UpdateStream.BETA)
-        }
 
         activePromise = context.checkUpdate(forcedUpdateStream.stream)
             .orTimeout(15, TimeUnit.SECONDS)
@@ -228,24 +219,24 @@ object UpdateManager {
     init {
         UpdateUtils.patchConnection {
             it.setRequestProperty("User-Agent", SkyHanniMod.userAgent)
-            if (it is HttpsURLConnection) {
-                ApiInternalUtils.patchHttpsRequest(it)
-            }
         }
     }
 
     enum class UpdateState {
         AVAILABLE,
-        NONE
+        NONE,
     }
 
     private var potentialUpdate: PotentialUpdate? = null
 
+    private val releaseStreamPattern = "(?i)(?:full|release)s?".toRegex()
+    private val betaStreamPattern = "(?i)(?:beta|latest)s?".toRegex()
+
     private fun updateCommand(arg: String) {
-        val currentStream = SkyHanniMod.feature.about.updateStream.get()
+        val currentStream = config.updateStream.get()
         val updateStream = when {
-            arg.equals("(?i)(?:full|release)s?".toRegex()) -> UpdateStream.RELEASES
-            arg.equals("(?i)(?:beta|latest)s?".toRegex()) -> UpdateStream.BETA
+            arg.matches(releaseStreamPattern) -> UpdateStream.RELEASES
+            arg.matches(betaStreamPattern) -> UpdateStream.BETA
             else -> currentStream
         }
 
@@ -254,14 +245,18 @@ object UpdateManager {
             ChatUtils.clickableChat(
                 "Are you sure you want to switch to beta? These versions may be less stable.",
                 onClick = {
-                    val newUpdateStream = SkyHanniMod.feature.about.updateStream
-                    newUpdateStream.set(UpdateStream.BETA)
-                    checkUpdate(true, newUpdateStream.get())
+                    if (updateStream != currentStream) {
+                        config.updateStream.set(updateStream)
+                    }
+                    checkUpdate(true, updateStream)
                 },
                 "§eClick to confirm!",
                 oneTimeClick = true,
             )
         } else {
+            if (updateStream != currentStream) {
+                config.updateStream.set(updateStream)
+            }
             checkUpdate(true, updateStream)
         }
     }
@@ -282,7 +277,7 @@ object UpdateManager {
         }
     }
 
-    var discontinuedVersions: Map<String, DiscontinuedMinecraftVersion> = mapOf()
+    var discontinuedVersions: Map<String, DiscontinuedMinecraftVersion> = emptyMap()
         private set
     private var hasWarned = false
 
@@ -293,8 +288,8 @@ object UpdateManager {
         ).versions.orEmpty()
     }
 
-    @HandleEvent(HypixelJoinEvent::class)
-    private fun onHypixelJoin() {
+    @HandleEvent
+    private fun onHypixelJoin(event: HypixelJoinEvent) {
         if (hasWarned) return
 
         if (PlatformUtils.MC_VERSION in discontinuedVersions) {
@@ -356,6 +351,13 @@ object UpdateManager {
         event.transform(131, "about.updateStream") { element ->
             when (element.asString) {
                 "NONE" -> JsonPrimitive(if (SkyHanniMod.isBetaVersion) "BETA" else "RELEASES")
+                else -> element
+            }
+        }
+        // Users who installed a beta version were previously left on the full release stream by default.
+        event.transform(143, "about.updateStream") { element ->
+            when {
+                element.asString == "RELEASES" && SkyHanniMod.isBetaVersion -> JsonPrimitive("BETA")
                 else -> element
             }
         }

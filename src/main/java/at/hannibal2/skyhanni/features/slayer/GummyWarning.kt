@@ -2,13 +2,13 @@ package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.effect.NonGodPotEffect
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.OwnInventoryArmorUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.features.misc.effects.NonGodPotEffectDisplay
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -30,7 +30,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object GummyWarning {
-
     private val config get() = SkyHanniMod.feature.slayer
     private var lastWarned = SimpleTimeMark.farPast()
     private var lastWarningShown = SimpleTimeMark.farPast()
@@ -85,7 +84,7 @@ object GummyWarning {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityClick(event: EntityClickEvent) {
         if (!isEnabled()) return
-        if (event.action != EntityClickEvent.ActionType.ATTACK) return
+        if (event.action != ATTACK) return
         if (!holdingSlayerWeapon) return
 
         if (!hasHabanero && !inSmolderingArea) return
@@ -98,7 +97,7 @@ object GummyWarning {
 
         DelayedRun.runDelayed(0.5.seconds) {
             lastWarningShown = SimpleTimeMark.now()
-            SoundUtils.createSound("block.anvil.land", 0.5f).playSound()
+            SoundUtils.createSound("block.anvil.land", 0.5f, isWarning = true).playSound()
             ChatUtils.clickToActionOrDisable(
                 message = "You do not have an active Re-Heated Gummy Polar Bear!",
                 option = config::gummyWarning,
@@ -117,4 +116,3 @@ object GummyWarning {
 
     private fun isEnabled() = config.gummyWarning && SlayerApi.activeType != null
 }
-

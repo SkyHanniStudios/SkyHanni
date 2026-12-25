@@ -27,10 +27,8 @@ object RenderEvents {
             RenderEvents::postGui
         )
 
-        PictureInPictureRendererRegistry.register { ctx ->
-            SkyHanniPipCoordinatorRenderer(
-                ctx.bufferSource()
-            )
+        PictureInPictureRendererRegistry.register { _ ->
+            SkyHanniPipCoordinatorRenderer()
         }
     }
 

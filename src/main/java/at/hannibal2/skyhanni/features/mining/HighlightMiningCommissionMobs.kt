@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
-import at.hannibal2.skyhanni.events.entity.EntityMaxHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
@@ -18,8 +18,8 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.animal.golem.IronGolem
 import net.minecraft.world.entity.monster.Endermite
-import net.minecraft.world.entity.monster.MagmaCube
-import net.minecraft.world.entity.monster.Slime
+import net.minecraft.world.entity.monster.cubemob.MagmaCube
+import net.minecraft.world.entity.monster.cubemob.Slime
 
 @SkyHanniModule
 object HighlightMiningCommissionMobs {
@@ -27,7 +27,7 @@ object HighlightMiningCommissionMobs {
     private val config get() = SkyHanniMod.feature.mining
 
     // TODO Commission API
-    private var active = listOf<(LivingEntity) -> Boolean>()
+    private var active = emptyList<(LivingEntity) -> Boolean>()
 
     // TODO Commission API
     private val commissionMobs: Map<String, (LivingEntity) -> Boolean> = mapOf(
@@ -78,7 +78,7 @@ object HighlightMiningCommissionMobs {
         if (!isEnabled()) return
 
         // TODO Commission API
-        active = commissionMobs.filter { (name, _) ->
+        active = commissionMobs.filterKeys { name ->
             event.tabList.findLast { line -> line.string.removeColor().trim().startsWith(name) }
                 ?.let { !it.string.endsWith("DONE") } ?: false
         }.values.toList()

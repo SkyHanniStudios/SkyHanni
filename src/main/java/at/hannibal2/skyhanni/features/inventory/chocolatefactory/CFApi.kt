@@ -20,8 +20,8 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.LoreCostUtils.readLoreCosts
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
-import at.hannibal2.skyhanni.utils.NumberUtil.formatLong
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -29,13 +29,12 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyblockCurrency
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
-import at.hannibal2.skyhanni.utils.UtilsPatterns
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.nextAfter
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -47,20 +46,12 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object CFApi {
-
     private val chromaEnabled get() = ChromaManager.config.enabled.get()
     val config: CFConfig get() = SkyHanniMod.feature.inventory.chocolateFactory
     val profileStorage: CFStorage? get() = ProfileStorageData.profileSpecific?.chocolateFactory
     val patternGroup = RepoPattern.group("misc.chocolatefactory")
 
     // <editor-fold desc="Patterns">
-    /**
-     * REGEX-TEST: 46,559,892,200 Chocolate
-     */
-    val chocolateAmountPattern by patternGroup.pattern(
-        "chocolate.amount",
-        "(?<amount>[\\d,]+) Chocolate",
-    )
 
     /**
      * REGEX-TEST: Hoppity
@@ -100,9 +91,9 @@ object CFApi {
     )
     // </editor-fold>
 
-    var rabbitSlots = mapOf<Int, Int>()
-    var otherUpgradeSlots = setOf<Int>()
-    var noPickblockSlots = setOf<Int>()
+    var rabbitSlots = emptyMap<Int, Int>()
+    var otherUpgradeSlots = emptySet<Int>()
+    var noPickblockSlots = emptySet<Int>()
     var barnIndex = 34
     var infoIndex = 13
     var productionInfoIndex = 45
@@ -117,8 +108,8 @@ object CFApi {
     var maxRabbits = 503
     var hitmanCosts = TreeSet<Long>()
     private var chocolateMilestones = TreeSet<Long>()
-    private var chocolateFactoryMilestones: MutableList<MilestoneJson> = mutableListOf()
-    private var chocolateShopMilestones: MutableList<MilestoneJson> = mutableListOf()
+    private val chocolateFactoryMilestones: MutableList<MilestoneJson> = mutableListOf()
+    private val chocolateShopMilestones: MutableList<MilestoneJson> = mutableListOf()
     private var maxPrestige = 6
     var cfShortcutIndex = 16
 
@@ -131,18 +122,20 @@ object CFApi {
     var leaderboardPercentile: Double? = null
     var chocolateForPrestige = 150_000_000L
 
-    var factoryUpgrades = listOf<CFUpgrade>()
+    var factoryUpgrades = emptyList<CFUpgrade>()
     var bestAffordableSlot = -1
     var bestPossibleSlot = -1
 
-    var specialRabbitTextures = listOf<String>()
-    var warningSound = SoundUtils.createSound("block.note_block.pling", 1f)
+    var specialRabbitTextures = emptyList<String>()
+    var warningSound = SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
     val mainInventory = InventoryDetector { HoppityApi.chocolateFactoryInvPattern }
 
     private val partyModeRegex = Regex("§[a-fA-F0-9]")
 
+    val CHOCOLATE_ITEM = SkyblockCurrency.CHOCOLATE.internalName
+
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         DelayedRun.runNextTick {
             if (chocolateFactoryInventoryNamePattern.matches(event.inventoryName)) {
                 if (config.enabled) {
@@ -163,7 +156,7 @@ object CFApi {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<HoppityEggLocationsJson>("HoppityEggLocations")
 
         rabbitSlots = data.rabbitSlots
@@ -185,15 +178,17 @@ object CFApi {
         cfShortcutIndex = data.cfShortcutIndex
         chocolateMilestones = data.chocolateMilestones
         hitmanCosts = data.hitmanCosts
-        chocolateFactoryMilestones = data.chocolateFactoryMilestones.toMutableList()
-        chocolateShopMilestones = data.chocolateShopMilestones.toMutableList()
+        chocolateFactoryMilestones.clear()
+        data.chocolateFactoryMilestones.let(chocolateFactoryMilestones::addAll)
+        chocolateShopMilestones.clear()
+        data.chocolateShopMilestones.let(chocolateShopMilestones::addAll)
         specialRabbitTextures = data.specialRabbits
 
         CFUpgrade.updateIgnoredSlots()
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val old = "event.chocolateFactory"
         val new = "inventory.chocolateFactory"
         event.move(44, "$old.enabled", "$new.enabled")
@@ -216,12 +211,8 @@ object CFApi {
         event.move(44, "$old.hoppityStatsPosition", "$new.hoppityStatsPosition")
     }
 
-    fun getChocolateBuyCost(lore: List<String>): Long? {
-        val nextLine = lore.nextAfter({ UtilsPatterns.costLinePattern.matches(it) }) ?: return null
-        return chocolateAmountPattern.matchMatcher(nextLine.removeColor()) {
-            group("amount").formatLong()
-        }
-    }
+    fun getChocolateBuyCost(lore: List<String>): Long? =
+        lore.readLoreCosts().firstOrNull { it.internalName == CHOCOLATE_ITEM }?.amount
 
     fun getNextLevelName(stack: SafeItemStack): String? = upgradeLorePattern.firstMatcher(stack.getLore()) {
         val isEmployee = stack.getLore().any { it == "§8Employee" }

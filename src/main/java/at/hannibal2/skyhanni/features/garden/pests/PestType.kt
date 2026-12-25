@@ -14,6 +14,7 @@ enum class PestType(
     val vinyl: VinylType?,
     val internalName: NeuInternalName,
     val crop: CropType?,
+    val attributeShard: NeuInternalName?,
     val pluralName: String? = "${displayName}s",
     val eliteLbName: String = displayName.lowercase(),
 ) {
@@ -22,32 +23,36 @@ enum class PestType(
         BossType.GARDEN_PEST_BEETLE,
         SprayType.DUNG,
         VinylType.NOT_JUST_A_PEST,
-        "PEST_BEETLE_MONSTER".toInternalName(),
+        "BEETLE_CREATURE".toInternalName(),
         CropType.NETHER_WART,
+        "ATTRIBUTE_SHARD_CROP_BUG;1".toInternalName(),
     ),
     CRICKET(
         "Cricket",
         BossType.GARDEN_PEST_CRICKET,
         SprayType.HONEY_JAR,
         VinylType.CRICKET_CHOIR,
-        "PEST_CRICKET_MONSTER".toInternalName(),
+        "CRICKET_CREATURE".toInternalName(),
         CropType.CARROT,
+        "ATTRIBUTE_SHARD_PEST_FORTUNE;1".toInternalName(),
     ),
     EARTHWORM(
         "Earthworm",
         BossType.GARDEN_PEST_EARTHWORM,
         SprayType.COMPOST,
         VinylType.EARTHWORM_ENSEMBLE,
-        "PEST_EARTHWORM_MONSTER".toInternalName(),
+        "EARTHWORM_CREATURE".toInternalName(),
         CropType.MELON,
+        "ATTRIBUTE_SHARD_INFILTRATION;1".toInternalName(),
     ),
     FIELD_MOUSE(
         "Field Mouse",
         BossType.GARDEN_PEST_FIELD_MOUSE,
         spray = null,
         vinyl = null,
-        "PEST_FIELD_MOUSE_MONSTER".toInternalName(),
+        "FIELD_MOUSE_CREATURE".toInternalName(),
         crop = null,
+        "ATTRIBUTE_SHARD_PEST_LUCK;1".toInternalName(),
         pluralName = "Field Mice",
         eliteLbName = "mouse",
     ),
@@ -56,8 +61,9 @@ enum class PestType(
         BossType.GARDEN_PEST_FLY,
         SprayType.DUNG,
         VinylType.PRETTY_FLY,
-        "PEST_FLY_MONSTER".toInternalName(),
+        "FLY_CREATURE".toInternalName(),
         CropType.WHEAT,
+        "ATTRIBUTE_SHARD_FORTUNATE_FARMER;1".toInternalName(),
         pluralName = "Flies",
     ),
     LOCUST(
@@ -65,16 +71,18 @@ enum class PestType(
         BossType.GARDEN_PEST_LOCUST,
         SprayType.PLANT_MATTER,
         VinylType.CICADA_SYMPHONY,
-        "PEST_LOCUST_MONSTER".toInternalName(),
+        "LOCUST_CREATURE".toInternalName(),
         CropType.POTATO,
+        "ATTRIBUTE_SHARD_CROP_SPEED;1".toInternalName(),
     ),
     LUNAR_MOTH(
         "Lunar Moth",
         BossType.GARDEN_PEST_LUNAR_MOTH,
         SprayType.MOONDEW,
         vinyl = null,
-        "PEST_LUNAR_MOTH_MONSTER".toInternalName(),
+        "LUNAR_MOTH_CREATURE".toInternalName(),
         crop = null, // Always drops Sunflower, Moonflower, *and* Wild Rose
+        "ATTRIBUTE_SHARD_LUNAR_POWER;1".toInternalName(),
         eliteLbName = "lunar-moth",
     ),
     MITE(
@@ -82,16 +90,18 @@ enum class PestType(
         BossType.GARDEN_PEST_MITE,
         SprayType.TASTY_CHEESE,
         VinylType.DYNAMITES,
-        "PEST_MITE_MONSTER".toInternalName(),
+        "MITE_CREATURE".toInternalName(),
         CropType.CACTUS,
+        "ATTRIBUTE_SHARD_FILTER_UPGRADE;1".toInternalName(),
     ),
     MOSQUITO(
         "Mosquito",
         BossType.GARDEN_PEST_MOSQUITO,
         SprayType.COMPOST,
         VinylType.BUZZIN_BEATS,
-        "PEST_MOSQUITO_MONSTER".toInternalName(),
+        "MOSQUITO_CREATURE".toInternalName(),
         CropType.SUGAR_CANE,
+        "ATTRIBUTE_SHARD_ENCHANTED_FARMER;1".toInternalName(),
         pluralName = "Mosquitoes",
     ),
     MOTH(
@@ -99,32 +109,36 @@ enum class PestType(
         BossType.GARDEN_PEST_MOTH,
         SprayType.HONEY_JAR,
         VinylType.WINGS_OF_HARMONY,
-        "PEST_MOTH_MONSTER".toInternalName(),
+        "MOTH_CREATURE".toInternalName(),
         CropType.COCOA_BEANS,
+        "ATTRIBUTE_SHARD_PEST_COOLDOWN;1".toInternalName(),
     ),
     RAT(
         "Rat",
         BossType.GARDEN_PEST_RAT,
         SprayType.TASTY_CHEESE,
         VinylType.RODENT_REVOLUTION,
-        "PEST_RAT_MONSTER".toInternalName(),
+        "RAT_CREATURE".toInternalName(),
         CropType.PUMPKIN,
+        "ATTRIBUTE_SHARD_SPRAYONATOR_SERENDIPITY;1".toInternalName(),
     ),
     SLUG(
         "Slug",
         BossType.GARDEN_PEST_SLUG,
         SprayType.PLANT_MATTER,
         VinylType.SLOW_AND_GROOVY,
-        "PEST_SLUG_MONSTER".toInternalName(),
+        "SLUG_CREATURE".toInternalName(),
         CropType.MUSHROOM,
+        "ATTRIBUTE_SHARD_BONUS_PEST_CHANCE;1".toInternalName(),
     ),
     PRAYING_MANTIS(
         "Praying Mantis",
         BossType.GARDEN_PEST_PRAYING_MANTIS,
         SprayType.JELLY,
         VinylType.PRAY_FOR_ME,
-        "PEST_PRAYING_MANTIS_MONSTER".toInternalName(),
+        "PRAYING_MANTIS_CREATURE".toInternalName(),
         CropType.WILD_ROSE,
+        "ATTRIBUTE_SHARD_INSECT_POWER;1".toInternalName(),
         pluralName = "Praying Mantises",
         eliteLbName = "mantis",
     ),
@@ -133,16 +147,18 @@ enum class PestType(
         BossType.GARDEN_PEST_FIREFLY,
         SprayType.JELLY,
         VinylType.FIREFLY_IN_THE_HOLE,
-        "PEST_FIREFLY_MONSTER".toInternalName(),
+        "FIREFLY_CREATURE".toInternalName(),
         CropType.MOONFLOWER,
+        "ATTRIBUTE_SHARD_SOLAR_POWER;1".toInternalName(),
     ),
     DRAGONFLY(
         "Dragonfly",
         BossType.GARDEN_PEST_DRAGONFLY,
         SprayType.JELLY,
         VinylType.IMAGINE_DRAGONFLIES,
-        "PEST_DRAGONFLY_MONSTER".toInternalName(),
+        "DRAGONFLY_CREATURE".toInternalName(),
         CropType.SUNFLOWER,
+        "ATTRIBUTE_SHARD_GARDEN_WISDOM;1".toInternalName(),
     ),
 
     // TODO replace with null
@@ -154,6 +170,7 @@ enum class PestType(
         spray = null,
         vinyl = null,
         "DUMMY".toInternalName(),
+        attributeShard = null,
         crop = null,
     ),
     ;
@@ -284,6 +301,10 @@ enum class PestType(
             it.key.toInternalName() to it.value
         }.toMap()
 
-        fun getByItemInternalNameOrNull(internalName: NeuInternalName): PestType? = internalNameRareDropMap[internalName]
+        fun getByItemInternalNameOrNull(internalName: NeuInternalName): PestType? = when {
+            internalName.asString().startsWith("ATTRIBUTE_SHARD_") ->
+                PestType.entries.firstOrNull { it.attributeShard == internalName }
+            else -> internalNameRareDropMap[internalName]
+        }
     }
 }

@@ -42,8 +42,9 @@ object ItemPriceUtils {
         priceSource: ItemPriceSource = ItemPriceSource.BAZAAR_INSTANT_BUY,
         pastRecipes: List<PrimitiveRecipe> = emptyList(),
     ): Double? {
+        SkyblockCurrency.getByInternalNameOrNull(this)?.coinValue?.let { return it }
+
         when (this) {
-            SKYBLOCK_COIN -> return 1.0
             NeuInternalName.GEMSTONE_COLLECTION -> return 0.0
             NeuInternalName.JASPER_CRYSTAL -> return 0.0
             NeuInternalName.RUBY_CRYSTAL -> return 0.0
@@ -152,7 +153,7 @@ object ItemPriceUtils {
         lastLowestBinRefresh = SimpleTimeMark.now()
 
         SkyHanniMod.launchIOCoroutine("elitesb lowest bin item price fetch", timeout = 1.minutes) {
-            val (_, data) = ApiUtils.getTypedJsonResponse<JsonObject>(lowBinStatic).assertSuccessWithData() ?: return@launchIOCoroutine
+            val [_, data] = ApiUtils.getTypedJsonResponse<JsonObject>(lowBinStatic).assertSuccessWithData() ?: return@launchIOCoroutine
             lowestBins = ConfigManager.gson.fromJson<Map<NeuInternalName, Long>>(data)
         }
     }
@@ -202,7 +203,7 @@ object ItemPriceUtils {
             simpleCallback {
                 SkyHanniMod.launchIOCoroutine("shreloadlbins command", timeout = 1.minutes) {
                     val timeNow = SimpleTimeMark.now()
-                    val (_, fetchedLowestBins) = ApiUtils.getJsonResponse(lowBinStatic).assertSuccessWithData()
+                    val [_, fetchedLowestBins] = ApiUtils.getJsonResponse(lowBinStatic).assertSuccessWithData()
                         ?: ErrorManager.skyHanniError("Failed to fetch EliteSkyblock's lowest bin data!")
                     lowestBins = ConfigManager.gson.fromJson<Map<NeuInternalName, Long>>(fetchedLowestBins)
                     val formatString = buildString {

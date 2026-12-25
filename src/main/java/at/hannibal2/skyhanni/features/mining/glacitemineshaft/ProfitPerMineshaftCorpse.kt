@@ -24,7 +24,7 @@ object ProfitPerMineshaftCorpse {
 
         var totalProfit = 0.0
         val map = mutableMapOf<String, Double>()
-        for ((name, amount) in loot) {
+        for ([name, amount] in loot) {
             if (name == "§bGlacite Powder") continue
             val internalName = NeuInternalName.fromItemNameOrNull(name) ?: continue
             val pricePer = internalName.getPriceOrNull() ?: continue
@@ -37,12 +37,14 @@ object ProfitPerMineshaftCorpse {
         val corpseType = event.corpseType
         val name = corpseType.displayName
 
-        corpseType.key?.let {
-            val keyName = it.repoItemName
-            val price = it.getPrice()
+        if (event.keyConsumed) {
+            corpseType.key?.let {
+                val keyName = it.repoItemName
+                val price = it.getPrice()
 
-            map["§cCost: $keyName §7(§c-${price.shortFormat()}§7)"] = -price
-            totalProfit -= price
+                map["§cCost: $keyName §7(§c-${price.shortFormat()}§7)"] = -price
+                totalProfit -= price
+            }
         }
 
         val hover = map.sortedDesc().keys.toMutableList()

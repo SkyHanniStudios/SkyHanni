@@ -9,23 +9,23 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.resources.Identifier
 
 internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHanniItemAtlasEntry>() {
-
     override val identifier: Identifier by lazy {
         Identifier.fromNamespaceAndPath("skyhanni", "item_atlas")
     }
 
-    override val colorLabel = "SkyHanni item atlas"
-    override val depthLabel = "SkyHanni item atlas depth"
+    override val label = "SkyHanni item atlas"
 
     private var renderer: SkyHanniItemAtlasRenderer? = null
 
     override fun onAllocated() {
         @Suppress("UnsafeCallOnNullableType")
-        renderer = SkyHanniItemAtlasRenderer(sizePixels, textureView!!, depthTextureView!!, texture!!, depthTexture!!)
+        renderer = SkyHanniItemAtlasRenderer(
+            sizePixels, textureView!!, depthTextureView!!, texture!!, depthTexture!!,
+        )
     }
 
     private fun pruneFrames(currentFrame: Int, olderThanLastRenderedFrames: Int = 2) {
-        entries.entries.removeIf { (key, pos) ->
+        entries.entries.removeIf { [key, pos] ->
             key is SkyHanniAnimatedAtlasKey && pos is SkyHanniAnimatedItemAtlasEntry &&
                 currentFrame - pos.lastRenderedFrame > olderThanLastRenderedFrames
         }
@@ -37,7 +37,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
     }
 
     private fun recordPosition(key: SkyHanniAtlasKey, slotX: Int, slotY: Int, pixelSize: Int) {
-        val (u, v) = uvForSlot(slotX, slotY)
+        val [u, v] = uvForSlot(slotX, slotY)
         entries[key] = if (key is SkyHanniAnimatedAtlasKey) {
             SkyHanniAnimatedItemAtlasEntry(slotX, slotY, u, v, pixelSize, key.frameNumber)
         } else {
@@ -66,7 +66,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
 
         val renderJobs = mutableListOf<AtlasRenderJob>()
 
-        for ((key, states) in groups) {
+        for ([key, states] in groups) {
             val neededPixels = states.maxOf { (16 * guiScale * it.adjustedScale).toInt() }
             val existing = entries[key]
 
@@ -87,10 +87,16 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
 
         renderer.render(projectionBuffer) {
             for ((key, representative, node, pixelSize) in renderJobs) {
-                renderer.renderItemToAtlas(representative, node.x, node.y, pixelSize, bufferSource, featureRenderDispatcher)
+                renderer.renderItemToAtlas(
+                    representative,
+                    node.x,
+                    node.y,
+                    pixelSize,
+                    submitNodeStorage,
+                    featureRenderDispatcher,
+                )
                 recordPosition(key, node.x, node.y, pixelSize)
             }
-            bufferSource.endBatch()
         }
     }
 

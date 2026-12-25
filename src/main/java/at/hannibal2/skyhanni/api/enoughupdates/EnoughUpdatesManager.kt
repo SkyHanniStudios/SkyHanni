@@ -40,7 +40,6 @@ import com.google.gson.JsonPrimitive
 import net.minecraft.nbt.StringTag
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStackTemplate
-import java.io.File
 import java.util.TreeMap
 import kotlin.math.floor
 import kotlinx.coroutines.coroutineScope
@@ -50,11 +49,6 @@ import kotlinx.coroutines.sync.withLock
 // Most functions are taken from NotEnoughUpdates
 @SkyHanniModule
 object EnoughUpdatesManager {
-
-    val configDirectory = File("config/notenoughupdates")
-    private val repoDirectory = File(configDirectory, "repo")
-    private val itemsFolder = File(repoDirectory, "items")
-
     private val loadingMutex = Mutex()
     private val itemMap = TreeMap<NeuInternalName, NeuItemJson>()
     private val internalNameSet: MutableSet<NeuInternalName> = mutableSetOf()
@@ -115,7 +109,7 @@ object EnoughUpdatesManager {
                 null
             }
         }
-        parsedItems.forEach { (internalName, item) ->
+        parsedItems.forEach { [internalName, item] ->
             tempItemMap[internalName] = item
             // Crafting type recipe
             item.recipe?.loadAndRegister(item)
@@ -123,7 +117,7 @@ object EnoughUpdatesManager {
             item.recipes.forEach { recipe -> recipe.loadAndRegister(item) }
             // Title word map
             item.displayName?.let { displayName ->
-                for ((index, str) in displayName.split(" ").withIndex()) {
+                for ([index, str] in displayName.split(" ").withIndex()) {
                     val cleanedStr = str.cleanString()
                     val internalMap = titleWordMap.getOrPut(cleanedStr) { TreeMap() }
                     val indexList = internalMap.getOrPut(internalName.asString()) { mutableListOf() }
@@ -255,7 +249,7 @@ object EnoughUpdatesManager {
             this[i.toString()] = "$start${otherNumsMin[i]}➡${otherNumsMax[i]}"
         }
 
-        for ((stat, statMax) in nums.max.statNums) {
+        for ([stat, statMax] in nums.max.statNums) {
             val statMin = nums.min.statNums[stat] ?: continue
             val start = "${if (addZero) "0➡" else ""}${if (statMin > 0) "+" else ""}"
             this[stat.name] = "$start$statMin➡$statMax"
@@ -287,7 +281,7 @@ object EnoughUpdatesManager {
             else (floor(num * 10) / 10f).removeUnusedDecimal()
         }
 
-        for ((stat, statMax) in nums.max.statNums) {
+        for ([stat, statMax] in nums.max.statNums) {
             this[stat.name] = if (statLevellingType == 1 && level < minStatLevel) "0"
             else {
                 val statMin = nums.min.statNums[stat] ?: continue
@@ -299,7 +293,7 @@ object EnoughUpdatesManager {
     }
 
     private fun processLore(lore: List<String>, replacements: Map<String, String>): List<StringTag> = buildList {
-        lore.onEach { line ->
+        lore.forEach { line ->
             var replacedLine = line
             for ((key, value) in replacements) {
                 replacedLine = replacedLine.replace("{$key}", value)
@@ -327,7 +321,7 @@ object EnoughUpdatesManager {
 
     fun reportItemStatus() {
         val loadedItems = itemMap.size
-        val directorySize = itemsFolder.listFiles()?.size ?: 0
+        val directorySize = EnoughUpdatesRepoManager.repoFileSystem.list("items").size
 
         val status = when {
             directorySize == 0 -> "§cNo item directory entries found!"

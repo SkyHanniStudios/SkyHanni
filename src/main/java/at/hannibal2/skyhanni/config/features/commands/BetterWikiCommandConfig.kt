@@ -1,12 +1,11 @@
 package at.hannibal2.skyhanni.config.features.commands
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import io.github.notenoughupdates.moulconfig.annotations.SearchTag
-import org.lwjgl.glfw.GLFW
 
 class BetterWikiCommandConfig {
     @Expose
@@ -25,16 +24,6 @@ class BetterWikiCommandConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var skyblockGuide: Boolean = false
-
-    @Expose
-    @ConfigOption(
-        name = "Use Independent Wiki",
-        desc = "Use the independent wiki instead of the official one in most wiki-related chat messages.",
-    )
-    @ConfigEditorBoolean
-    @FeatureToggle
-    @SearchTag("fandom hypixel")
-    var useIndependent: Boolean = true
 
     @Expose
     @ConfigOption(
@@ -58,6 +47,6 @@ class BetterWikiCommandConfig {
         desc = "Search for an item's wiki page with this keybind.\n" +
             "§cFor an optimal experience, do §lNOT §cbind this to a mouse button.",
     )
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var wikiKeybind: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var wikiKeybind = InputConstants.UNKNOWN
 }

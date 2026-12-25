@@ -56,7 +56,7 @@ internal class FruitDiggingBelief(
         while (accepted < TARGET_SAMPLES && attempts < MAX_ATTEMPTS) {
             attempts++
             shuffleInPlace(deal)
-            if (compiledClues.all { (clue, slots) -> satisfies(clue, slots, deal) }) {
+            if (compiledClues.all { [clue, slots] -> satisfies(clue, slots, deal) }) {
                 accepted++
                 for (slot in deal.indices) hits[slot].merge(deal[slot], 1, Int::plus)
             }
@@ -71,14 +71,14 @@ internal class FruitDiggingBelief(
 
         return buildMap {
             openCells.forEachIndexed { slot, cell ->
-                put(cell, hits[slot].mapValues { (_, count) -> count.toDouble() / accepted })
+                put(cell, hits[slot].mapValues { [_, count] -> count.toDouble() / accepted })
             }
         }
     }
 
     private fun baseRateDistribution(): Map<Fruit, Double> {
         val total = pool.size.toDouble()
-        return pool.groupingBy { it }.eachCount().mapValues { (_, count) -> count / total }
+        return pool.groupingBy { it }.eachCount().mapValues { [_, count] -> count / total }
     }
 
     private fun slotsFor(clue: Clue, slotOf: Map<Int, Int>): IntArray = when (clue) {

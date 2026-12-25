@@ -26,7 +26,7 @@ object ChatClickActionManager {
                 actions.remove(id)
                 return
             }
-            onClick()
+            val _ = onClick()
             if (oneTime) {
                 actions.remove(id)
             }

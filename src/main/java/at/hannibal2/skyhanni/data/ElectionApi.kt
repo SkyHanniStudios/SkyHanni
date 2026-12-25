@@ -44,14 +44,15 @@ import kotlin.time.Duration.Companion.minutes
 
 @SkyHanniModule
 object ElectionApi {
-    private val group = RepoPattern.group("mayorapi")
     private val config get() = SkyHanniMod.feature.dev.debug
     private val assumeMayorConfig get() = config.assumeMayor
+
+    private val patternGroup = RepoPattern.group("mayorapi")
 
     /**
      * REGEX-TEST: Schedules an extra §bFishing Festival §7event during the year.
      */
-    val foxyExtraEventPattern by group.pattern(
+    val foxyExtraEventPattern by patternGroup.pattern(
         "foxy.extraevent",
         "Schedules an extra §.(?<event>.*) §.event during the year\\.",
     )
@@ -59,7 +60,7 @@ object ElectionApi {
     /**
      * REGEX-TEST: The election room is now closed. Clerk Seraphine is doing a final count of the votes...
      */
-    private val electionOverPattern by group.pattern(
+    private val electionOverPattern by patternGroup.pattern(
         "election.over",
         "§eThe election room is now closed\\. Clerk Seraphine is doing a final count of the votes\\.\\.\\.",
     )
@@ -68,7 +69,7 @@ object ElectionApi {
      * REGEX-TEST: §dMayor Jerry
      * REGEX-TEST: §cMayor Aatrox
      */
-    private val mayorHeadPattern by group.pattern(
+    private val mayorHeadPattern by patternGroup.pattern(
         "mayor.head",
         "§.Mayor (?<name>.*)",
     )
@@ -76,7 +77,7 @@ object ElectionApi {
     /**
      * REGEX-TEST: §9Perkpocalypse Perks:
      */
-    private val perkpocalypsePerksPattern by group.pattern(
+    private val perkpocalypsePerksPattern by patternGroup.pattern(
         "perkpocalypse",
         "§9Perkpocalypse Perks:",
     )
@@ -101,7 +102,7 @@ object ElectionApi {
 
     var rawMayorData: MayorJson? = null
         private set
-    private var candidates = mapOf<Int, MayorCandidate>()
+    private var candidates = emptyMap<Int, MayorCandidate>()
 
     var nextMayorTimestamp = SimpleTimeMark.farPast()
         private set
@@ -170,7 +171,7 @@ object ElectionApi {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!CalendarApi.inCalendar) return
+        if (!CalendarApi.inMainCalendar) return
 
         val stack: SafeItemStack = event.inventoryItems.values.firstOrNull {
             mayorHeadPattern.matchMatcher(it.hoverName.formattedTextCompatLeadingWhiteLessResets()) {
@@ -227,7 +228,7 @@ object ElectionApi {
         if (assumeMayorConfig.get() != ElectionCandidate.DISABLED) return
 
         SkyHanniMod.launchIOCoroutine("election api fetch", timeout = 1.minutes) {
-            val (_, jsonObject) = ApiUtils.getJsonResponse(hypixelElectionApiStatic).assertSuccessWithData() ?: return@launchIOCoroutine
+            val [_, jsonObject] = ApiUtils.getJsonResponse(hypixelElectionApiStatic).assertSuccessWithData() ?: return@launchIOCoroutine
             rawMayorData = ConfigManager.gson.fromJson<MayorJson>(jsonObject)
             val data = rawMayorData ?: return@launchIOCoroutine
             val mayor = data.mayor ?: error("mayor is null")

@@ -9,18 +9,19 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent.SlotClickEvent
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
 class GuiContainerHook(guiAny: Any) {
-
     private val gui: SkyHanniGuiContainer = guiAny as SkyHanniGuiContainer
     private val container: AbstractContainerMenu get() = gui.menu
 
-    fun closeWindowPressed(ci: org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean>) {
+    fun closeWindowPressed(ci: CallbackInfoReturnable<Boolean>) {
         if (CloseWindowEvent(gui, container).post().isCancelled) ci.cancel()
     }
 
@@ -70,12 +71,30 @@ class GuiContainerHook(guiAny: Any) {
         GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPost(gui, container, slot).post()
     }
 
-    fun onMouseClick(slot: Slot?, slotId: Int, clickedButton: Int, clickType: ContainerInput, ci: CallbackInfo) {
-        val item = container.items.takeIf { it.size > slotId && slotId >= 0 }?.get(slotId)
-        val event = SlotClickEvent(gui, container, item, slot, slotId, clickedButton, clickType)
-        if (event.post().isCancelled) {
-            ci.cancel()
+    fun onMouseClick(
+        // Required for Java interop with Operation<Void>
+        @Suppress("ForbiddenVoid")
+        original: Operation<Void>,
+        slot: Slot?,
+        slotId: Int,
+        containerButton: Int,
+        containerInput: ContainerInput,
+    ) {
+        val event = SlotClickEvent.postEvent(gui, container, slotId, containerButton, containerInput)
+
+        if (event == null) {
+            original.call(slot, slotId, containerButton, containerInput)
+            return
         }
+
+        if (event.isCancelled) return
+
+        original.call(
+            event.slot,
+            event.slotId,
+            event.rawButton(),
+            event.clickType,
+        )
     }
 
     fun onDrawScreenAfter(
@@ -86,5 +105,4 @@ class GuiContainerHook(guiAny: Any) {
     ) {
         if (DrawScreenAfterEvent(context, mouseX, mouseY, ci).post().isCancelled) ci.cancel()
     }
-
 }
