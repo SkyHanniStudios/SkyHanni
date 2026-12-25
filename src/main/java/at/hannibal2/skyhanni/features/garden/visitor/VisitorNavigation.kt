@@ -46,7 +46,7 @@ object VisitorNavigation {
         val otherVisitors = mutableSetOf<String>()
         val visitorsByIsland = visitorsJson.entries
             .groupBy { it.value.mode }
-            .mapNotNull { (mode, visitors) ->
+            .mapNotNull { [mode, visitors] ->
                 val island = mode?.let(IslandType::getByIdOrNull) ?: run {
                     otherVisitors += visitors.map { it.key }
                     return@mapNotNull null
@@ -54,8 +54,8 @@ object VisitorNavigation {
                 island to visitors
             }
 
-        this.visitors = visitorsByIsland.associate { (island, visitors) ->
-            val navigationData = visitors.mapNotNull { (name, visitor) ->
+        this.visitors = visitorsByIsland.associate { [island, visitors] ->
+            val navigationData = visitors.mapNotNull { [name, visitor] ->
                 val position = visitor.position ?: run {
                     otherVisitors += name
                     return@mapNotNull null
