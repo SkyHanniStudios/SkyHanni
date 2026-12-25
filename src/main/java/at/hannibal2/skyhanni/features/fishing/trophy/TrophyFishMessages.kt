@@ -18,11 +18,13 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
+import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.bold
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.copyIfNeeded
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
+import at.hannibal2.skyhanni.utils.compat.obfuscated
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
@@ -92,7 +94,11 @@ object TrophyFishMessages {
         val internalName = TrophyFishApi.getInternalName(displayNameSpan.getText())
         val rarity = TrophyRarity.getByName(displayRaritySpan.getText()) ?: return
 
-        val displayName = displayNameSpan.intoComponent()
+        val displayName = componentBuilder {
+            append(displayNameSpan.intoComponent()) {
+                obfuscated = false
+            }
+        }
         val displayRarity = displayRaritySpan.intoComponent()
 
         val trophyFishes = TrophyFishManager.fish ?: return
