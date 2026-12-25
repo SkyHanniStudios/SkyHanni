@@ -216,7 +216,6 @@ enum class GraphNodeTag(
         "A location where a Floor Drop can be found.",
         onlyIsland = IslandType.SAFARI,
     ),
-
     ;
 
     val displayName: String = color.getChatColor() + cleanName

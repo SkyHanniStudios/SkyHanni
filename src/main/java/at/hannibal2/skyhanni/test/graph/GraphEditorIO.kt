@@ -41,6 +41,8 @@ object GraphEditorIO {
                 node.name,
                 node.tags.map { it.internalName },
                 node.extraWeight,
+                node.route,
+                node.routeIndex,
             )
         }
 
