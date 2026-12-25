@@ -40,7 +40,7 @@ object CopyChat {
 
         val formatted = chatLine.content.formattedTextCompat()
 
-        val (clipboard, infoMessage) = when {
+        val [clipboard, infoMessage] = when {
             KeyboardManager.isMenuKeyDown() ->
                 formatted.stripHypixelMessage() to "formatted message"
 

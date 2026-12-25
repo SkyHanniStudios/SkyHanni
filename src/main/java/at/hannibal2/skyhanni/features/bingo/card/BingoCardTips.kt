@@ -110,7 +110,7 @@ object BingoCardTips {
         if (!inventoryPattern.matches(InventoryUtils.openInventoryName())) return
 
         val chest = event.container as ChestMenu
-        for ((slot, _) in chest.getAllItems()) {
+        for (slot in chest.getAllItems().keys) {
             val goal = BingoApi.bingoGoals[slot.index] ?: continue
             if (config.hideDoneDifficulty && goal.done) continue
 

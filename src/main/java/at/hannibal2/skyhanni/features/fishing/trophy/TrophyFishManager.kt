@@ -58,10 +58,9 @@ object TrophyFishManager {
         val savedFishes = fish ?: return 0
         var updatedFishes = 0
         for (internalName in trophyFishInfo.keys) {
-            savedFishes.getOrPut(internalName) {
-                updatedFishes += 1
-                mutableMapOf()
-            }
+            if (savedFishes[internalName] != null) continue
+            savedFishes[internalName] = mutableMapOf()
+            updatedFishes += 1
         }
         return updatedFishes
     }
@@ -91,7 +90,7 @@ object TrophyFishManager {
         var changed = false
 
         val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
-        for ((fishName, apiAmount) in caughtTrophyFish) {
+        for ([fishName, apiAmount] in caughtTrophyFish) {
             val rarity = TrophyRarity.getByName(fishName) ?: continue
             val name = fishName.split("_").dropLast(1).joinToString("")
 
@@ -139,7 +138,7 @@ object TrophyFishManager {
 
             var updated = false
             for (line in stack.getCleanLore()) {
-                val (rarity, amount) = odgerRankPattern.matchMatcher(line) {
+                val [rarity, amount] = odgerRankPattern.matchMatcher(line) {
                     val rarity = getRarity(group("rarity"), line)
                     val amount = group("amount").formatInt()
                     rarity to amount
@@ -169,7 +168,7 @@ object TrophyFishManager {
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
     ) {
-        for ((name, rarity, newValue) in pvData) {
+        for ([name, rarity, newValue] in pvData) {
             val saved = savedFishes[name] ?: continue
 
             val current = saved[rarity] ?: 0
@@ -184,7 +183,7 @@ object TrophyFishManager {
         ChatUtils.chat(message)
     }
 
-    private var trophyFishInfo = mapOf<String, TrophyFishInfo>()
+    private var trophyFishInfo = emptyMap<String, TrophyFishInfo>()
 
     fun getInfo(internalName: String): TrophyFishInfo? = trophyFishInfo[internalName]
 

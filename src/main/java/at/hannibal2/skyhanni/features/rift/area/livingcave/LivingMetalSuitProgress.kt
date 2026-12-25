@@ -22,7 +22,7 @@ object LivingMetalSuitProgress {
 
     private val config get() = RiftApi.config.area.livingCave.livingMetalSuitProgress
     private var display = emptyList<Renderable>()
-    private var progressMap = mapOf<SafeItemStack, Double?>()
+    private var progressMap = emptyMap<SafeItemStack, Double?>()
 
     @HandleEvent
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
@@ -49,7 +49,7 @@ object LivingMetalSuitProgress {
 
         if (config.compactWhenMaxed && isMaxed) return@buildList
 
-        for ((stack, progress) in progressMap.entries.reversed()) {
+        for ([stack, progress] in progressMap.entries.reversed()) {
             addLine {
                 addString("§7- ")
                 addItemStack(stack)

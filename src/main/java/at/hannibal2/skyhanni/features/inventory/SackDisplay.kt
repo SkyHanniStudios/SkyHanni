@@ -25,7 +25,6 @@ import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -201,7 +200,7 @@ object SackDisplay {
             SortingTypeEntry.ASC_PRICE -> sackItems.sortedBy { it.second.price }
         }.toMap().toMutableMap()
 
-        for ((k, v) in sortedPairs.toList()) {
+        for ([k, v] in sortedPairs.toList()) {
             if (v.stored == 0 && !config.showEmpty) {
                 sortedPairs.remove(k)
             }
@@ -256,8 +255,8 @@ object SackDisplay {
         if (SackApi.runeItem.isEmpty()) return
         addString("§7Runes:")
         val table = buildMap {
-            for ((name, rune) in sort(SackApi.runeItem.toList())) {
-                val (stack, lv1, lv2, lv3) = rune
+            for ([name, rune] in sort(SackApi.runeItem.toList())) {
+                val [stack, lv1, lv2, lv3] = rune
                 val row = buildList {
                     addString(" §7- ")
                     stack?.let { addItemStack(it) }
@@ -287,7 +286,7 @@ object SackDisplay {
         addString("§7Gemstones$filterFormat§7:")
         var totalPrice = 0L
         val table = buildMap {
-            for ((_, gem) in sort(SackApi.gemstoneItem.toList())) {
+            for ([_, gem] in sort(SackApi.gemstoneItem.toList())) {
                 val name = "${gem.gemType.toDisplayString()} Gemstones"
                 val row = buildList {
                     addString(" §7- ")
@@ -296,7 +295,7 @@ object SackDisplay {
                         Renderable.optionalLink(
                             name,
                             onLeftClick = {
-                                BazaarApi.searchForBazaarItemOrRecipe(name.removeColor().dropLast(1))
+                                BazaarApi.searchForBazaarItemOrRecipe(gem.internalName)
                             },
                             highlightsOnHoverSlots = listOf(gem.slot),
                         ),

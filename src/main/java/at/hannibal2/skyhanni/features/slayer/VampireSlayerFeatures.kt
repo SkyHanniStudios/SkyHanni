@@ -2,17 +2,17 @@ package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
-import at.hannibal2.skyhanni.events.entity.EntityClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityCustomNameUpdateEvent
-import at.hannibal2.skyhanni.events.entity.EntityEquipmentChangeEvent
-import at.hannibal2.skyhanni.events.entity.EntityLeaveWorldEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
@@ -151,7 +151,7 @@ object VampireSlayerFeatures {
     }
 
     @HandleEvent(onlyOnIsland = THE_RIFT)
-    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
         if (!isEnabled()) return
         val removed = trackedBosses.filter { it.entity.distanceToPlayer() > MAX_SLAYER_DISTANCE }
         trackedBosses.removeAll(removed)
@@ -192,7 +192,7 @@ object VampireSlayerFeatures {
     @HandleEvent(onlyOnIsland = THE_RIFT)
     private fun onEntityClick(event: EntityClickEvent) {
         if (!isEnabled() || event.action != ATTACK) return
-        val entity = event.clickedEntity as? RemotePlayer ?: return
+        val entity = event.entity as? RemotePlayer ?: return
         val cleanName = entity.cleanName
         if (!bossNamePattern.matches(cleanName)) return
         val mob = entity.mob
@@ -238,7 +238,7 @@ object VampireSlayerFeatures {
     }
 
     @HandleEvent(onlyOnIsland = THE_RIFT)
-    private fun onEntityEquipmentChange(event: EntityEquipmentChangeEvent<ArmorStand>) {
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
         if (!isEnabled()) return
         val entity = event.entity
         val newTexture = event.newItemStack?.getSkullTexture()
@@ -264,7 +264,7 @@ object VampireSlayerFeatures {
         if (!isEnabled()) return
         for (trackedBoss in trackedBosses) {
             val effects = trackedBoss.effects
-            for ((stand, type) in effects.toMap()) {
+            for ([stand, type] in effects.toMap()) {
                 val standDistance = stand.distanceTo(event.location)
                 if (standDistance > 3.0) continue
                 val boss = closestTrackedBoss(event.location, MAX_SLAYER_DISTANCE)
@@ -333,7 +333,7 @@ object VampireSlayerFeatures {
         val closestSprings = groupSpringStands(effects)
             .map { group -> group.minBy { abs(it.blockPosition().y + 0.5 - eyeY) } }
             .toSet()
-        for ((stand, type) in effects) {
+        for ([stand, type] in effects) {
             if (type == KILLER_SPRING && stand !in closestSprings) continue
             renderEffect(boss, stand, type)
         }
@@ -356,7 +356,7 @@ object VampireSlayerFeatures {
                 stand,
                 effectConfig,
                 type.displayName,
-                vec
+                vec,
             )
         }
     }

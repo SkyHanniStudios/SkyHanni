@@ -88,7 +88,7 @@ object NonGodPotEffectDisplay {
     }
 
     private fun drawDisplay(): List<Renderable> = buildList {
-        for ((effect, time) in effectDuration.sorted()) {
+        for ([effect, time] in effectDuration.sorted()) {
             if (time.ended) continue
             if (effect == NonGodPotEffect.INVISIBILITY) continue
 
@@ -120,7 +120,7 @@ object NonGodPotEffectDisplay {
 
         if (!effectWarning && !effectSound) return
 
-        effectDuration.sorted().forEach { (effect, time) ->
+        effectDuration.sorted().forEach { [effect, time] ->
             if (time.remaining.inWholeSeconds != config.expireWarnTime.toLong()) return
 
             if (effectWarning) {

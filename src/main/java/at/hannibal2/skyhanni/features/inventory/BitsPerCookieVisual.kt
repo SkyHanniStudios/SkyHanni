@@ -57,7 +57,7 @@ object BitsPerCookieVisual {
         var timeReplaced = false
 
         val toolTip = event.toolTip
-        val (cookieAmount, loreIndex) = amountPattern.firstMatcherWithIndex(toolTip.map { it.string }) {
+        val [cookieAmount, loreIndex] = amountPattern.firstMatcherWithIndex(toolTip.map { it.string }) {
             group("amount").toInt() to it
         } ?: (1 to 0)
         val positionIndex = timePattern.indexOfFirstMatch(toolTip.map { it.string })?.also {

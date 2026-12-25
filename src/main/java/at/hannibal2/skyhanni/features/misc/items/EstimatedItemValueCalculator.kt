@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.utils.ItemNameResolver
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.formatCoin
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.formatCoinWithBrackets
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getNpcPriceOrNull
+import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceName
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getRawCraftCostOrNull
@@ -170,7 +171,7 @@ object EstimatedItemValueCalculator {
 
     // TODO Extend this to actually take a price source instead of having price source be decided by Estimated Item Value config
     fun getTotalPrice(stack: SafeItemStack, ignoreBasePrice: Boolean = false): Double? {
-        val (totalPrice, basePrice) = calculate(stack, mutableListOf())
+        val [totalPrice, basePrice] = calculate(stack, mutableListOf())
         if (ignoreBasePrice && totalPrice == basePrice) {
             return null
         }
@@ -340,7 +341,7 @@ object EstimatedItemValueCalculator {
             "FIFTH" to 5,
         )
 
-        for ((prefix, number) in stars) {
+        for ([prefix, number] in stars) {
             if (masterStars >= number) {
                 price += "${prefix}_MASTER_STAR".toInternalName().getPrice()
             }
@@ -480,7 +481,7 @@ object EstimatedItemValueCalculator {
             }
         }.sumByKey()
 
-        val (totalPrice, names) = getTotalAndNames(allTiersCost)
+        val [totalPrice, names] = getTotalAndNames(allTiersCost)
 
         list.add("§7Prestige Tier: ${armorTier.lowercase().allLettersFirstUppercase()} ${totalPrice.formatCoinWithBrackets()}")
         list.addAll(names)
@@ -497,8 +498,8 @@ object EstimatedItemValueCalculator {
             totalStars += it
         }
 
-        val (price, stars) = calculateStarPrice(internalName, totalStars) ?: return 0.0
-        val (havingStars, maxStars) = stars
+        val [price, stars] = calculateStarPrice(internalName, totalStars) ?: return 0.0
+        val [havingStars, maxStars] = stars
 
         val items = mutableMapOf<NeuInternalName, Number>()
         price.essencePrice.let {
@@ -511,10 +512,10 @@ object EstimatedItemValueCalculator {
             items[NeuInternalName.SKYBLOCK_COIN] = it
         }
 
-        for ((materialInternalName, amount) in price.itemPrice) {
+        for ([materialInternalName, amount] in price.itemPrice) {
             items[materialInternalName] = amount
         }
-        val (totalPrice, names) = getTotalAndNames(items)
+        val [totalPrice, names] = getTotalAndNames(items)
 
         list.add(formatProgress("Stars", havingStars, maxStars, totalPrice))
         val starMaterialCap: Int = config.starMaterialCap.get()
@@ -527,7 +528,7 @@ object EstimatedItemValueCalculator {
         inputStars: Int,
     ): Pair<EssenceUtils.EssenceUpgradePrice, Pair<Int, Int>>? {
         var totalStars = inputStars
-        val (price, maxStars) = if (internalName.isKuudraArmor()) {
+        val [price, maxStars] = if (internalName.isKuudraArmor()) {
             val tier = (internalName.getArmorKuudraTier() ?: 0) - 1
             totalStars += tier * 10
 
@@ -539,12 +540,12 @@ object EstimatedItemValueCalculator {
 
             val tiers = mutableMapOf<NeuInternalName, Int>()
 
-            for ((id, _) in EssenceUtils.itemPrices) {
+            for (id in EssenceUtils.itemPrices.keys) {
                 if (!id.contains(removed)) continue
                 tiers[id] = (id.getArmorKuudraTier() ?: 0) - 1
 
             }
-            for ((id, _) in tiers.sorted()) {
+            for (id in tiers.sorted().keys) {
                 val prices = EssenceUtils.itemPrices[id].orEmpty()
                 maxStars += prices.size
                 if (remainingStars <= 0) continue
@@ -575,7 +576,7 @@ object EstimatedItemValueCalculator {
         var totalCoinPrice = 0L
         val totalItemPrice = mutableMapOf<NeuInternalName, Int>()
 
-        for ((tier, price) in prices) {
+        for ([tier, price] in prices) {
             if (tier > totalStars) break
             val essencePrice = price.essencePrice
             totalEssencePrice = totalEssencePrice?.let { it + essencePrice } ?: essencePrice
@@ -594,7 +595,7 @@ object EstimatedItemValueCalculator {
     private fun addDrillUpgrades(stack: SafeItemStack, list: MutableList<String>): Double {
         val drillUpgrades = stack.getDrillUpgrades() ?: return 0.0
 
-        val (totalPrice, names) = getTotalAndNames(drillUpgrades)
+        val [totalPrice, names] = getTotalAndNames(drillUpgrades)
         if (names.isNotEmpty()) {
             list.add("§7Drill upgrades: " + totalPrice.formatCoin())
             list += names
@@ -605,7 +606,7 @@ object EstimatedItemValueCalculator {
     private fun addRodUpgrades(stack: SafeItemStack, list: MutableList<String>): Double {
         val rodUpgrades = stack.getRodParts()
 
-        val (totalPrice, names) = getTotalAndNames(rodUpgrades)
+        val [totalPrice, names] = getTotalAndNames(rodUpgrades)
         if (names.isNotEmpty()) {
             list.add("§7Rod upgrades: " + totalPrice.formatCoin())
             list += names
@@ -616,7 +617,7 @@ object EstimatedItemValueCalculator {
     private fun addAbilityScrolls(stack: SafeItemStack, list: MutableList<String>): Double {
         val abilityScrolls = stack.getAbilityScrolls() ?: return 0.0
 
-        val (totalPrice, names) = getTotalAndNames(abilityScrolls)
+        val [totalPrice, names] = getTotalAndNames(abilityScrolls)
         if (names.isNotEmpty()) {
             list.add("§7Ability Scrolls: " + totalPrice.formatCoin())
             list += names
@@ -625,12 +626,12 @@ object EstimatedItemValueCalculator {
     }
 
     private fun addEnchantments(stack: SafeItemStack, list: MutableList<String>): Double {
-        val (totalPrice, names) = stack.getEnchantmentItems() ?: return 0.0
+        val [totalPrice, names] = stack.getEnchantmentItems() ?: return 0.0
 
         val enchantmentsCap: Int = config.enchantmentsCap.get()
         if (names.isEmpty()) return 0.0
         list.add("§7Enchantments: " + totalPrice.formatCoin())
-        for ((i, name) in names.withIndex()) {
+        for ([i, name] in names.withIndex()) {
             if (i == enchantmentsCap) {
                 val missing = names.size - enchantmentsCap
                 list.add(" §7§o$missing more enchantments..")
@@ -645,7 +646,7 @@ object EstimatedItemValueCalculator {
         val boosters = stack.readBoosters()
         if (boosters.isEmpty()) return 0.0
 
-        val (totalPrice, names) = getTotalAndNames(boosters)
+        val [totalPrice, names] = getTotalAndNames(boosters)
 
         if (names.isNotEmpty()) {
             list.add("§7Boosters: ${totalPrice.formatCoin()}")
@@ -671,7 +672,7 @@ object EstimatedItemValueCalculator {
     ): Map<NeuInternalName, Int> {
 
         val items = mutableMapOf<NeuInternalName, Int>()
-        for ((rawName, rawLevel) in enchantments) {
+        for ([rawName, rawLevel] in enchantments) {
             // efficiency 1-5 is cheap, 6-10 is handled by silex
             if (rawName == "efficiency") continue
 
@@ -747,7 +748,7 @@ object EstimatedItemValueCalculator {
             items[internalName] = old + 1
         }
 
-        val (totalPrice, names) = getTotalAndNames(items)
+        val [totalPrice, names] = getTotalAndNames(items)
         if (names.isNotEmpty()) {
             list.add("§7Gemstones Applied: " + totalPrice.formatCoin())
             list += names
@@ -783,7 +784,7 @@ object EstimatedItemValueCalculator {
 
         if (slotNames.isEmpty()) return 0.0
 
-        val (totalPrice, names) = getTotalAndNames(items)
+        val [totalPrice, names] = getTotalAndNames(items)
         list.add("§7Gemstone Slot Unlock Cost: " + totalPrice.formatCoin())
 
         list += names
@@ -805,7 +806,7 @@ object EstimatedItemValueCalculator {
     ): Pair<Double, List<String>> {
         var totalPrice = 0.0
         val map = mutableMapOf<String, Double>()
-        for ((internalName, amount) in items) {
+        for ([internalName, amount] in items) {
             val price = internalName.getPriceOrNull()
             if (price != null) {
                 totalPrice += price * amount.toDouble()
@@ -942,6 +943,6 @@ object EstimatedItemValueCalculator {
         return boosters
     }
 
-    private fun NeuInternalName.getPrice(): Double = getPriceOrNull() ?: 0.0
+    private fun NeuInternalName.getPrice(): Double = getPrice(config.priceSource.get())
     private fun NeuInternalName.getPriceOrNull(): Double? = getPriceOrNull(config.priceSource.get())
 }
