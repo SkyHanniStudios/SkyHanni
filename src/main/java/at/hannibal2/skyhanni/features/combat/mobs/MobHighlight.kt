@@ -5,8 +5,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.entity.EntityHealthUpdateEvent
-import at.hannibal2.skyhanni.events.entity.EntityMaxHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -15,12 +15,11 @@ import at.hannibal2.skyhanni.utils.EntityUtils.getBlockInHand
 import at.hannibal2.skyhanni.utils.EntityUtils.isCorrupted
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.level.block.Blocks
 
 @SkyHanniModule
 object MobHighlight {
-
     private val config get() = SkyHanniMod.feature.combat.mobs
     private var arachne: Mob? = null
 
@@ -29,7 +28,7 @@ object MobHighlight {
         val mob = event.mob
         val name = mob.name
 
-        val (color, isEnabled) = when {
+        val [color, isEnabled] = when {
             name == "Boss Corleone" ->
                 LorenzColor.DARK_PURPLE to config::corleoneHighlighter
 
@@ -79,13 +78,13 @@ object MobHighlight {
     // Mob detection isn't used here to allow for highlighting Zealots from further away.
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
     fun onEntityHealthUpdate(event: EntityMaxHealthUpdateEvent) {
-        if (event.entity !is EnderMan) return
+        if (event.entity !is Enderman) return
 
         val entity = event.entity
 
         val heldBlock = entity.getBlockInHand()?.block
 
-        val (color, alpha, isEnabled) = when {
+        val [color, alpha, isEnabled] = when {
             heldBlock == Blocks.END_PORTAL_FRAME ->
                 Triple(LorenzColor.DARK_RED, 50, config::specialZealotHighlighter)
 

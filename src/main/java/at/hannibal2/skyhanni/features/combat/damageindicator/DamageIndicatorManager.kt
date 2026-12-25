@@ -5,24 +5,25 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.combat.damageindicator.DamageIndicatorConfig.NameVisibility
 import at.hannibal2.skyhanni.data.ScoreboardData
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.BossHealthChangeEvent
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorDeathEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorDetectedEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorFinalBossEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent
-import at.hannibal2.skyhanni.events.entity.EntityHealthUpdateEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.combat.end.DragonFightAPI
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.rift.area.colosseum.BacteApi
 import at.hannibal2.skyhanni.features.rift.area.colosseum.BacteApi.currentPhase
+import at.hannibal2.skyhanni.features.slayer.WolfSlayerFeatures
 import at.hannibal2.skyhanni.features.slayer.blaze.HellionShield
 import at.hannibal2.skyhanni.features.slayer.blaze.HellionShieldHelper.setHellionShield
 import at.hannibal2.skyhanni.features.slayer.spider.SlayerSpiderFeatures
@@ -67,7 +68,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.animal.wolf.Wolf
 import net.minecraft.world.entity.decoration.ArmorStand
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.entity.monster.cubemob.MagmaCube
 import net.minecraft.world.entity.monster.zombie.Zombie
 import java.util.UUID
@@ -110,6 +111,7 @@ object DamageIndicatorManager {
     private var mobFinder: MobFinder? = null
     private val data = ConcurrentHashMap<UUID, EntityData>()
     private val maxHealth = mutableMapOf<UUID, Long>()
+
     // EntityData is owned by the field 'data', so we can use weak keys
     private val iconCache = TimeLimitedCache<EntityData, List<String>>(1.seconds, useWeakKeys = true)
 
@@ -338,7 +340,8 @@ object DamageIndicatorManager {
         }
     }
 
-    private fun EntityData.shouldShowNameAndHealth() = config.enabled && bossType.bossTypeToggle in config.bossesToShow
+    private fun EntityData.shouldShowNameAndHealth() =
+        config.enabled && bossType.bossTypeToggle in config.bossesToShow && !WolfSlayerFeatures.isPossessing(entity)
 
     @Suppress("Indentation")
     private fun noDeathDisplay(bossType: BossType): Boolean = when (bossType) {
@@ -421,7 +424,7 @@ object DamageIndicatorManager {
         data.values.forEach(::update)
         // TODO config to define between 100ms and 5 sec
         // TODO fix bug that the time is always 100 ms, even when the config is enabled?
-        data.removeIf { (_, value) ->
+        data.removeIf { [_, value] ->
             val noDeathDisplay = noDeathDisplay(value.bossType)
             val waitForRemoval = if (value.dead && !noDeathDisplay) 4.seconds else 100.milliseconds
             (SimpleTimeMark.now() > value.timeLastTick + waitForRemoval) || (value.dead && noDeathDisplay)
@@ -528,7 +531,7 @@ object DamageIndicatorManager {
             BossType.SLAYER_ENDERMAN_2,
             BossType.SLAYER_ENDERMAN_3,
             BossType.SLAYER_ENDERMAN_4,
-            -> return checkEnderSlayer(entity as EnderMan, entityData, health.toInt(), maxHealth.toInt())
+            -> return checkEnderSlayer(entity as Enderman, entityData, health.toInt(), maxHealth.toInt())
 
             BossType.SLAYER_BLOODFIEND_1,
             BossType.SLAYER_BLOODFIEND_2,
@@ -741,7 +744,7 @@ object DamageIndicatorManager {
     }
 
     private fun checkEnderSlayer(
-        entity: EnderMan,
+        entity: Enderman,
         entityData: EntityData,
         health: Int,
         maxHealth: Int,
@@ -1006,7 +1009,7 @@ object DamageIndicatorManager {
     private val dummyDamageCache = mutableListOf<UUID>()
 
     @HandleEvent(priority = HandleEvent.HIGH)
-    private fun onCheckRender(event: CheckRenderEntityEvent<ArmorStand>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!isEnabled()) return
         val entity = event.entity
 
@@ -1076,7 +1079,6 @@ object DamageIndicatorManager {
                 }
 
                 else -> if (bossType.isSlayer) {
-                    ChatUtils.debug("Setting tarantulaFoundTime to farPast (found other boss)")
                     tarantulaFoundTime = SimpleTimeMark.farPast()
                 }
             }

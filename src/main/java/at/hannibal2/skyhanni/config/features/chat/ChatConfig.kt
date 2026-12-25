@@ -1,23 +1,23 @@
 package at.hannibal2.skyhanni.config.features.chat
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.Category
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
-import org.lwjgl.glfw.GLFW
 
 class ChatConfig {
     @Expose
     @ConfigOption(name = "Peek Chat", desc = "Hold this key to keep the chat open.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_Z)
-    var peekChat: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_Z)
+    var peekChat = InputConstants.UNKNOWN
 
     // TODO move into own sub category
     @Expose
@@ -139,7 +139,7 @@ class ChatConfig {
     @Expose
     @ConfigOption(
         name = "Arachne Hider",
-        desc = "Hide chat messages about the Arachne Fight while outside of §eArachne's Sanctuary§7.",
+        desc = "Hide chat messages about the Arachne Fight while outside of §eArachne's Sanctuary§r.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -194,7 +194,7 @@ class ChatConfig {
         name = "Show Actual Powder Gained",
         desc = "Shows both base and actual Gemstone Powder amounts in chat messages, " +
             "accounting for 2x Powder events, Sky Mall perks, and other multipliers.\n" +
-            "§eFormat: §dGemstone Powder §r§8x1,944 §7(x3,888)",
+            "§eFormat: §dGemstone Powder §r§8x1,944 §r(x3,888)",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -215,7 +215,7 @@ class ChatConfig {
     @ConfigOption(
         name = "Shorten Coin Amounts",
         desc = "Replace coin amounts in chat messages with their shortened version.\n" +
-            "e.g. §65,100,000 Coins §7-> §65.1M Coins",
+            "e.g. §65,100,000 Coins §r-> §65.1M Coins",
     )
     @ConfigEditorBoolean
     @SearchTag("format")
