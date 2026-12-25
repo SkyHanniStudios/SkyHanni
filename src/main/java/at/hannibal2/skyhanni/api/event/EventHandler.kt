@@ -25,13 +25,9 @@ class EventHandler<T : SkyHanniEvent> private constructor(
         listeners.any { it.receiveCancelled },
     ) {
         if (PlatformUtils.isDevEnvironment) {
-            val cancellableEvent = AbstractSkyHanniEvent.Cancellable::class.java.isAssignableFrom(event)
             listeners.forEach { listener ->
                 checkNotNull(listener.invoker) {
                     "Synchronous listener must not be suspendable: ${listener.name} at $name"
-                }
-                checkNotNull(!cancellableEvent && listener.receiveCancelled) {
-                    "Listener ${listener.name} at $name has receiveCancelled=true but the event type is not cancellable"
                 }
             }
         }
