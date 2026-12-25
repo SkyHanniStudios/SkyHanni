@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils.skyhanniCreated
 import at.hannibal2.skyhanni.utils.ColorUtils
+import at.hannibal2.skyhanni.utils.LegacyTextFixer
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
@@ -86,15 +87,17 @@ object ClientEvents {
 
     var currentMessage: Component? = null
 
-    private fun onAllow(message: Component, actionBar: Boolean): Boolean {
+    private fun onAllow(rawMessage: Component, actionBar: Boolean): Boolean {
         // If we created the message we don't want to pipe it back into our events
-        if (message.skyhanniCreated) return true
+        if (rawMessage.skyhanniCreated) return true
 
         if (actionBar) {
             // We never cancel the action bar
             return true
         }
 
+        // Hypixel sometimes mixes legacy color codes with component stuff
+        val message = LegacyTextFixer.normalize(rawMessage)
         currentMessage = message
 
         val cancel = ChatManager.onChatAllow(message)
@@ -115,8 +118,11 @@ object ClientEvents {
         return !cancel
     }
 
-    private fun onModify(message: Component, actionBar: Boolean): Component {
-        if (message.skyhanniCreated) return message
+    private fun onModify(rawMessage: Component, actionBar: Boolean): Component {
+        if (rawMessage.skyhanniCreated) return rawMessage
+
+        // Hypixel sometimes mixes legacy color codes with component stuff
+        val message = LegacyTextFixer.normalize(rawMessage)
 
         if (actionBar) {
             // We don't have to worry about cancelling the action bar
@@ -128,7 +134,7 @@ object ClientEvents {
                     TextHelper.createGradientText(
                         ColorUtils.getRandomColor(),
                         ColorUtils.getRandomColor(),
-                        message.string.removeColor(),
+                        message.string,
                     )
                 } else {
                     message
@@ -138,7 +144,7 @@ object ClientEvents {
                     TextHelper.createGradientText(
                         ColorUtils.getRandomColor(),
                         ColorUtils.getRandomColor(),
-                        result.string.removeColor(),
+                        result.string,
                     )
                 } else {
                     result
@@ -158,8 +164,11 @@ object ClientEvents {
         return message
     }
 
-    private fun onCanceled(message: Component, actionBar: Boolean) {
+    private fun onCanceled(rawMessage: Component, actionBar: Boolean) {
         if (actionBar) return
+
+        // Hypixel sometimes mixes legacy color codes with component stuff
+        val message = LegacyTextFixer.normalize(rawMessage)
         if (currentMessage == message) {
             ChatManager.onChatCancel(message)
         }
