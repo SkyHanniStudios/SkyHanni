@@ -483,11 +483,9 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             } else if (forceReset) comparison.reportForceRebuild()
         }
 
-        progress.update("prepCleanRepoFileSystem")
-        prepCleanRepoFileSystem(progress)
-
         progress.update("downloadCommitTgzToFile")
-        if (!gitRepo.downloadCommitTgzToFile(repoTgzFile)) {
+        repoTgzFile.parentFile?.mkdirs()
+        if (!gitRepo.downloadCommitTgzToFile(repoTgzFile, comparison.latest.sha)) {
             progress.update("Failed to download the repo tar.gz file from GitHub.")
             logger.error("Failed to download the repo tar.gz file from GitHub.")
             dumpDiagnosticsToLog("operation" to "download tar.gz", "destination" to repoTgzFile.name)
@@ -497,6 +495,10 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
                 FetchUnpackResult.FAILED
             }
         }
+
+        // Only wipe the old repo once the new archive is on disk
+        progress.update("prepCleanRepoFileSystem")
+        prepCleanRepoFileSystem(progress)
 
         progress.update("loadFromTgz")
         // Actually unpack the repo tar.gz file into our local 'file system'
