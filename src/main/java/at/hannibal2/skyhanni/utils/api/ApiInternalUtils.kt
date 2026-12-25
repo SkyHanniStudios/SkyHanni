@@ -32,9 +32,8 @@ object ApiInternalUtils {
 
     private val httpClient: HttpClient = HttpClient.newBuilder()
         .connectTimeout(connectTimeout.toJavaDuration())
-        .followRedirects(HttpClient.Redirect.NORMAL).apply {
-            ProxySelector.getDefault()?.let(::proxy)
-        }.build()
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .build()
 
     /**
      * Driving logic for fetching a Binary response from the API.
