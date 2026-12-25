@@ -315,7 +315,7 @@ object GhostTracker {
     }
 
     @HandleEvent
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val ghostDropsConstant = event.getConstant<GhostDropsJson>("GhostDrops")
         allowedDrops = ghostDropsConstant.ghostDrops
         allowedSackDrops = ghostDropsConstant.sacksDrops

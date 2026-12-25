@@ -102,7 +102,7 @@ object NeuItems {
     }
 
     @HandleEvent
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val ignoredItems = event.getConstant<MultiFilterJson>("IgnoredItems")
         ignoreItemsFilter.load(ignoredItems)
         commonItemAliases = event.getConstant<ItemAliases>("ItemAliases")

@@ -213,7 +213,7 @@ object SkyHanniEvents {
     // This is marked highest priority to let it disable other RepositoryReloadEvent listeners
     // before they happen. All other listeners of this event must use HIGH or lower priority.
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<DisabledEventsJson>("DisabledEvents")
         val version = SkyHanniMod.modVersion
 

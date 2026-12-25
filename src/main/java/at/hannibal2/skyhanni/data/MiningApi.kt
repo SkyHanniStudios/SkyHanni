@@ -599,7 +599,7 @@ object MiningApi {
     }
 
     @HandleEvent
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val repo = event.getConstant<MiningJson>("Mining")
 
         blockStrengths.clear()

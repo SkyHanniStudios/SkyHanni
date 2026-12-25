@@ -531,7 +531,7 @@ enum class TabWidget(
         }
 
         @HandleEvent(priority = HandleEvent.LOW)
-        private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+        private suspend fun onRepoReload(event: RepositoryReloadEvent) {
             extraPatterns = patternGroup.getUnusedPatterns()
         }
 

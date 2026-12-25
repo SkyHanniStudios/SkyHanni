@@ -100,7 +100,7 @@ object SeaCreatureManager {
     }
 
     @HandleEvent
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         seaCreatureMap.clear()
         allFishingMobs = emptyMap()
 

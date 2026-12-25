@@ -271,7 +271,7 @@ object PetUtils {
     // </editor-fold>
 
     @HandleEvent
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val petSkinData = event.getConstant<PetsJson>("Pets")
         gameVariants = SkinVariantAxis.entries.associateWith {
             petSkinData.skins.gameVariants[it.name.lowercase()].orEmpty()
@@ -279,7 +279,7 @@ object PetUtils {
     }
 
     @HandleEvent
-    private private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+    private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         val petData = event.getConstant<NeuPetsJson>("pets")
         basePetLeveling = petData.basePetLeveling
         customPetLeveling = petData.customPetLeveling

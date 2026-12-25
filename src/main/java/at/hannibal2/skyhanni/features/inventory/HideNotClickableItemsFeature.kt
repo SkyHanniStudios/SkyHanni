@@ -89,7 +89,7 @@ object HideNotClickableItemsFeature {
     )
 
     @HandleEvent
-    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val hideNotClickable = event.getConstant<HideNotClickableItemsJson>("HideNotClickableItems")
         hideNpcSellFilter.load(hideNotClickable.hideNpcSell)
         hideInStorageFilter.load(hideNotClickable.hideInStorage)
