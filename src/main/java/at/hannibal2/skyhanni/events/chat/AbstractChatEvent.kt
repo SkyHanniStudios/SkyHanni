@@ -1,7 +1,9 @@
 package at.hannibal2.skyhanni.events.chat
 
-import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
+import at.hannibal2.skyhanni.api.event.SkyHanniEvent
+import at.hannibal2.skyhanni.data.ChatManager
 import at.hannibal2.skyhanni.utils.ComponentSpan
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import net.minecraft.network.chat.Component
 
 object AbstractChatEvent {
@@ -11,23 +13,30 @@ object AbstractChatEvent {
         val messageComponent: ComponentSpan,
         chatComponent: Component,
         blockedReason: String? = null,
-    ) : SystemMessageEvent.Allow(messageComponent.getText(), chatComponent, blockedReason) {
+    ) : SkyHanniEvent() {
         @Deprecated(
             "Use cleanMessage unless you really need color codes",
             replaceWith = ReplaceWith("this.cleanMessage")
         )
-        override val message = messageComponent.getText().removePrefix("§r")
+        open val message = messageComponent.getText().removePrefix("§r")
+        open val cleanMessage: String = chatComponent.string.removeColor()
     }
 
     // TODO docs missing
     open class Modify(
         val messageComponent: ComponentSpan,
-        chatComponent: Component,
-    ) : SystemMessageEvent.Modify(messageComponent.getText(), chatComponent) {
+        @set:Deprecated("Use replaceComponent() instead")
+        open var chatComponent: Component,
+    ) : SkyHanniEvent() {
         @Deprecated(
             "Use cleanMessage unless you really need color codes",
             replaceWith = ReplaceWith("this.cleanMessage")
         )
-        override val message = messageComponent.getText().removePrefix("§r")
+        open val message = messageComponent.getText().removePrefix("§r")
+        fun replaceComponent(newComponent: Component, reason: String) {
+            ChatManager.addReplacementContext(chatComponent, reason)
+            @Suppress("DEPRECATION")
+            chatComponent = newComponent
+        }
     }
 }

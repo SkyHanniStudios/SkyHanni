@@ -1,9 +1,8 @@
 package at.hannibal2.skyhanni.data.hypixel.chat.event
 
-import at.hannibal2.skyhanni.api.event.SkyHanniEvent
-import at.hannibal2.skyhanni.data.ChatManager
+import at.hannibal2.skyhanni.events.chat.AbstractChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.ComponentSpan
 import net.minecraft.network.chat.Component
 
 /**
@@ -22,15 +21,14 @@ object SystemMessageEvent {
      */
     @PrimaryFunction("onSystemMessage")
     open class Allow(
-        open val message: String,
-        open val chatComponent: Component,
-        open var blockedReason: String? = null,
-    ) : SkyHanniEvent() {
-
-        /** The plain text message without any color codes. */
-        open val cleanMessage: String = chatComponent.string.removeColor()
-    }
-
+        messageComponent: ComponentSpan,
+        chatComponent: Component,
+        blockedReason: String? = null,
+    ) : AbstractChatEvent.Allow(
+        messageComponent,
+        chatComponent,
+        blockedReason,
+    )
     /**
      * Fired during the modification phase of the chat processing pipeline.
      * Use this specific event to modify the text content or the visual style of the chat component before it shows up on chat.
