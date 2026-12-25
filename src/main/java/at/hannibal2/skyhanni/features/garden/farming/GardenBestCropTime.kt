@@ -91,7 +91,7 @@ object GardenBestCropTime {
         val gardenExp = config.next.bestType.get() == BestTypeEntry.GARDEN_EXP
         val sorted = if (gardenExp) {
             val helpMap = mutableMapOf<CropType, Long>()
-            for ((crop, time) in timeTillNextCrop) {
+            for ([crop, time] in timeTillNextCrop) {
                 if (crop.isMaxMilestone()) continue
                 val gardenExpForTier = getGardenExpForTier((crop.getCurrentMilestoneTier() ?: continue) + 1)
                 val fakeTime = time / gardenExpForTier
@@ -127,7 +127,7 @@ object GardenBestCropTime {
             return@vertical
         }
 
-        sorted.keys.withIndex().forEach { (index, crop) ->
+        sorted.keys.withIndex().forEach { [index, crop] ->
             createCropEntry(crop, index + 1, gardenExp, currentCrop)?.let(::add)
         }
     }

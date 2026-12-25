@@ -414,7 +414,7 @@ object ComposterOverlay {
         onClick: (NeuInternalName) -> Unit,
     ): NeuInternalName {
         val map = mutableMapOf<NeuInternalName, Double>()
-        for ((internalName, factor) in factors) {
+        for ([internalName, factor] in factors) {
             map[internalName] = factor / getPrice(internalName)
         }
 
@@ -650,7 +650,7 @@ object ComposterOverlay {
         for (internalName in NeuItems.allNeuRepoInternalNames()) {
             if (blockedItems.contains(internalName) || internalName.isArmor()) continue
 
-            var (newId, amount) = NeuItems.getPrimitiveMultiplier(internalName)
+            var [newId, amount] = NeuItems.getPrimitiveMultiplier(internalName)
             if (internalName == HUGE_MUSHROOM_1 || internalName == HUGE_MUSHROOM_2) {
                 //  160 * 8 * 4 is 5120 and not 5184, but hypixel made an error, so we have to copy the error
                 amount = 5184
@@ -713,14 +713,14 @@ object ComposterOverlay {
             if (composterUpgrades == null) {
                 add("composterUpgrades is null")
             } else {
-                for ((a, b) in composterUpgrades) {
+                for ([a, b] in composterUpgrades) {
                     add("upgrade $a: $b")
                 }
             }
 
             add(" ")
             val tabListData = ComposterApi.tabListData
-            for ((a, b) in tabListData) {
+            for ([a, b] in tabListData) {
                 add("tabListData $a: ${b.string}")
             }
         }
