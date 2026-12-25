@@ -16,15 +16,14 @@ import at.hannibal2.skyhanni.utils.NumberUtil.ordinal
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SoundUtils
+import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
-import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.bold
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.copyIfNeeded
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
-import at.hannibal2.skyhanni.utils.compat.obfuscated
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
@@ -66,7 +65,6 @@ object TrophyFishMessages {
         trophyFishCounts.addOrPut(rarity, amountCaught)
         TrophyFishCaughtEvent(internalName, rarity, amountCaught).post()
 
-
         if (!isFirstCatch) {
             val hideLowRarity = when (rarity) {
                 BRONZE -> config.bronzeHider
@@ -94,10 +92,8 @@ object TrophyFishMessages {
         val internalName = TrophyFishApi.getInternalName(displayNameSpan.getText())
         val rarity = TrophyRarity.getByName(displayRaritySpan.getText()) ?: return
 
-        val displayName = componentBuilder {
-            append(displayNameSpan.intoComponent()) {
-                obfuscated = false
-            }
+        val displayName = displayNameSpan.getText().asComponent {
+            style = displayNameSpan.sampleStyleAtStart().withObfuscated(false)
         }
         val displayRarity = displayRaritySpan.intoComponent()
 
