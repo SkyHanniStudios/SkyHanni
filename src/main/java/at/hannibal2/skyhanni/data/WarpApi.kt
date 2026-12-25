@@ -75,7 +75,7 @@ object WarpApi {
     private fun onRepoReload(event: RepositoryReloadEvent) {
         reset()
         val warpsJson = event.getConstant<WarpsJson>("Warps").warpLocation
-        warps = warpsJson.map { (name, warp) ->
+        warps = warpsJson.map { [name, warp] ->
             val commands = warp.commands.orEmpty().takeIfNotEmpty() ?: listOf(name.lowercase())
             WarpLocation(
                 identifier = name,
