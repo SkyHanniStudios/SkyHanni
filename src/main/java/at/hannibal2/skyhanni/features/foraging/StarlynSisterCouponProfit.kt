@@ -53,7 +53,7 @@ object StarlynSisterCouponProfit {
             currentSisterType = sisterType
 
             val table = mutableListOf<DisplayTableEntry>()
-            for ((slot, item) in event.inventoryItems) {
+            for ([slot, item] in event.inventoryItems) {
                 try {
                     readItem(slot, item)?.let {
                         table.add(it)
@@ -77,15 +77,15 @@ object StarlynSisterCouponProfit {
 
     private fun readItem(slot: Int, item: SafeItemStack): DisplayTableEntry? {
         if (!isValidSlotNumber(slot)) return null
-        val (internalName, itemName) = workOutInternalNameOrNull(item) ?: return null
+        val [internalName, itemName] = workOutInternalNameOrNull(item) ?: return null
         val requiredItems = item.readLoreCosts()
         val price = internalName.getPrice()
         var totalCost = 0.0
         var couponAmount = 0L
-        for ((name, amount) in requiredItems) {
-            val itemPrice = name.getPriceOrNull() ?: continue
+        for ((internalName, amount) in requiredItems) {
+            val itemPrice = internalName.getPriceOrNull() ?: continue
             totalCost += itemPrice * amount
-            if (name == currentSisterType?.couponName) {
+            if (internalName == currentSisterType?.couponName) {
                 couponAmount = amount
             }
         }
@@ -97,7 +97,7 @@ object StarlynSisterCouponProfit {
             add("")
             add("§7Sell price: §6${price.shortFormat()}")
             add("§7Total cost: §6${totalCost.shortFormat()}")
-            for ((requiredName, amount) in requiredItems) {
+            for ([requiredName, amount] in requiredItems) {
                 add(requiredName.getPriceName(amount))
             }
             add("")

@@ -275,7 +275,7 @@ data class LorenzVec(
 
         // Format: "x:y:z"
         fun decodeFromString(string: String): LorenzVec {
-            val (x, y, z) = string.split(":").map { it.toDouble() }
+            val [x, y, z] = string.split(":").map { it.toDouble() }
             return LorenzVec(x, y, z)
         }
 

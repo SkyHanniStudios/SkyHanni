@@ -149,14 +149,14 @@ object InventoryUtils {
     fun isItemInInventory(name: NeuInternalName) = name.getAmountInInventory() > 0
 
     fun ChestMenu.getUpperItems(): Map<Slot, SafeItemStack> = buildMap {
-        for ((slot, stack) in getAllItems()) {
+        for ([slot, stack] in getAllItems()) {
             if (slot.index != slot.containerSlot) continue
             this[slot] = stack
         }
     }
 
     fun ChestMenu.getLowerItems(): Map<Slot, SafeItemStack> = buildMap {
-        for ((slot, stack) in getAllItems()) {
+        for ([slot, stack] in getAllItems()) {
             if (slot.index == slot.containerSlot) continue
             this[slot] = stack
         }

@@ -120,7 +120,7 @@ object DungeonSpiritLeapOverlay {
     }
 
     private fun collectPlayerStacks(chest: ChestMenu): List<PlayerStackInfo> = buildList {
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             val lore = stack.getLore()
             if (lore.isNotEmpty()) {
                 val playerInfo = DungeonApi.getPlayerInfo(stack.hoverName.formattedTextCompatLeadingWhiteLessResets().cleanPlayerName())

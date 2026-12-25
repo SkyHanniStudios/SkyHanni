@@ -317,7 +317,7 @@ object HoppityEggsManager {
         val amount = HoppityEggType.resettingEntries.size
         val message = "All $amount Hoppity Eggs are ready to be found!"
         if (unclaimedEggsConfig.warpClickEnabled) {
-            val (action, actionName) = warpClickAction
+            val [action, actionName] = warpClickAction
             ChatUtils.clickToActionOrDisable(
                 message,
                 unclaimedEggsConfig::warpClickEnabled,
@@ -377,7 +377,7 @@ object HoppityEggsManager {
         event.move(62, "event.hoppityEggs.uniquesWarpMenuHideMax", "event.hoppityEggs.warpMenu.hideWhenMaxed")
 
         val baseConfig = "event.hoppityEggs"
-        massMigrationMap.forEach { (oldKey, newKey) ->
+        massMigrationMap.forEach { [oldKey, newKey] ->
             event.move(79, "$baseConfig.$oldKey", "$baseConfig.$newKey")
         }
     }
