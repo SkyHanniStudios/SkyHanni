@@ -18,7 +18,7 @@ abstract class AbstractSkyHanniEvent protected constructor() {
     }
 }
 
-abstract class SkyHanniEvent protected constructor(): AbstractSkyHanniEvent() {
+abstract class SkyHanniEvent protected constructor() : AbstractSkyHanniEvent() {
     fun post() = prePost(onError = null)
 
     fun post(onError: (Throwable) -> Unit = {}) = prePost(onError)

@@ -14,6 +14,7 @@ import java.lang.reflect.WildcardType
 import java.util.function.Consumer
 import kotlin.coroutines.Continuation
 
+@Suppress("TooManyFunctions")
 object ReflectionUtils {
     fun Any.getPublicField(fieldName: String): Field = javaClass.getField(fieldName)
     fun Class<*>.getPublicField(fieldName: String): Field = getField(fieldName)

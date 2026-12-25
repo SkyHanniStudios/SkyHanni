@@ -46,6 +46,7 @@ class EventHandler<T : SkyHanniEvent> private constructor(
             if (!listener.shouldInvoke(event)) return@forEachCurrent true
 
             try {
+                @Suppress("UnsafeCallOnNullableType")
                 listener.invoker!!.accept(event)
             } catch (originalThrowable: Throwable) {
                 val throwable = originalThrowable.maybeSkipError()

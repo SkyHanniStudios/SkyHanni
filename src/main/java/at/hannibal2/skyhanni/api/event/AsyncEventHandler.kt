@@ -14,7 +14,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class AsyncEventHandler<T : AsyncSkyHanniEvent> private constructor(
     val name: String,
-    private val listeners: List<Listener>
+    private val listeners: List<Listener>,
 ) {
     val invokeLog = SkyHanniEvents.EventInvokeLog()
 
@@ -46,6 +46,7 @@ class AsyncEventHandler<T : AsyncSkyHanniEvent> private constructor(
             if (!listener.shouldInvoke(event)) return@forEach
 
             try {
+                @Suppress("UnsafeCallOnNullableType")
                 listener.suspendInvoker!!(event)
             } catch (e: CancellationException) {
                 throw e
