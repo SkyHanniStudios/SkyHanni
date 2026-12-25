@@ -121,7 +121,7 @@ object ShowMotesNpcSellPrice {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onChat(event: SystemMessageEvent.Allow) {
+    private fun onSystemMessage(event: SystemMessageEvent.Allow) {
         burgerPattern.matchMatcher(event.message) {
             config.burgerStacks = group("amount").toInt()
             ChatUtils.chat("Set your McGrubber's burger stacks to ${group("amount")}.")

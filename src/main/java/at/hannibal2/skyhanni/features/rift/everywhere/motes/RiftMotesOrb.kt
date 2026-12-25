@@ -66,7 +66,7 @@ object RiftMotesOrb {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onChat(event: SystemMessageEvent.Allow) {
+    private fun onSystemMessage(event: SystemMessageEvent.Allow) {
         motesPattern.matchMatcher(event.message) {
             motesOrbs.minByOrNull { it.location.distanceToPlayer() }?.let {
                 it.pickedUp = true

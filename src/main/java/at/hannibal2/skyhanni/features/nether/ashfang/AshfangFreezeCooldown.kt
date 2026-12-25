@@ -27,7 +27,7 @@ object AshfangFreezeCooldown {
     private val freezeDuration = 3.seconds
 
     @HandleEvent
-    private fun onChat(event: SystemMessageEvent.Allow) {
+    private fun onSystemMessage(event: SystemMessageEvent.Allow) {
         if (!isEnabled()) return
         if (cryogenicBlastPattern.matches(event.message)) unfrozenTime = SimpleTimeMark.now() + freezeDuration
     }
