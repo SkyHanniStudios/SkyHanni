@@ -46,11 +46,11 @@ object GardenPlotIcon {
         inInventory = event.inventoryName == "Configure Plots"
         if (!isEnabled()) return
 
-        for ((index, stack) in event.inventoryItems) {
+        for ([index, stack] in event.inventoryItems) {
             originalStack[index] = stack
         }
         val plotList = plotList ?: return
-        for ((index, internalName) in plotList) {
+        for ([index, internalName] in plotList) {
             val old = originalStack[index]!!
             val new = internalName.getItemStack()
             cachedStack[index] = new.editItemInfo(old.hoverName, old.getLoreComponent())

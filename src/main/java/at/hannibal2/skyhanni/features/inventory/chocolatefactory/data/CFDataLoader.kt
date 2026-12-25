@@ -459,7 +459,7 @@ object CFDataLoader {
     }
 
     private fun processInventory(list: MutableList<CFUpgrade>, inventory: Map<Int, SafeItemStack>) {
-        for ((slotIndex, item) in inventory) {
+        for ([slotIndex, item] in inventory) {
             processItem(list, item, slotIndex)
         }
     }

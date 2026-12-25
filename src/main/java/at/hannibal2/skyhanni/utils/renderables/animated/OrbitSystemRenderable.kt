@@ -77,7 +77,7 @@ class OrbitSystemRenderable private constructor(
             val drawY = centerY + dy - (subBody.height) / 2f
 
             val mainBodyHovered = mainBody.isHovered((mouseOffsetX + drawX).toInt(), (mouseOffsetY + drawY).toInt())
-            val (fPosX, fPosY) = if (mainBodyHovered) {
+            val [fPosX, fPosY] = if (mainBodyHovered) {
                 subBody.width + 1 to subBody.height + 1
             } else mouseOffsetX to mouseOffsetY
 

@@ -24,7 +24,7 @@ object CrystalNucleusProfitPer {
 
         var totalProfit = 0.0
         val map = mutableMapOf<String, Double>()
-        for ((internalName, amount) in loot) {
+        for ([internalName, amount] in loot) {
             internalName.getPrice().takeIf { price: Double -> price != -1.0 }?.let { pricePer: Double ->
                 val profit: Double = amount * pricePer
                 val text = "§eFound ${internalName.getPriceName(amount, pricePer)}"

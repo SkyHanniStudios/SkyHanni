@@ -47,7 +47,7 @@ class LivingCaveSnake(
         hasBreak && hasPungi
     }
 
-    fun invalidShape(): Boolean = blocks.isEmpty() || blocks.zipWithNext().any { (a, b) ->
+    fun invalidShape(): Boolean = blocks.isEmpty() || blocks.zipWithNext().any { [a, b] ->
         a.distance(b) > 3
     }
 
