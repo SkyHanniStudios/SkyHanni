@@ -42,12 +42,12 @@ object FarmingProfitTrackerStats {
                 "§7Crops tracked: §e${total.addSeparators()}",
                 buildList {
                     add("§7By crop:")
-                    data.getCropAmountsByCrop().entries.sortedBy { it.key.cropName }.forEach { (crop, amount) ->
+                    data.getCropAmountsByCrop().entries.sortedBy { it.key.cropName }.forEach { [crop, amount] ->
                         add(" §7- §e${amount.addSeparators()}x §7${crop.cropName}")
                     }
                     add("")
                     add("§7By source:")
-                    data.getCropAmountsBySource().entries.sortedBy { it.key.ordinal }.forEach { (source, amount) ->
+                    data.getCropAmountsBySource().entries.sortedBy { it.key.ordinal }.forEach { [source, amount] ->
                         add(" §7- §e${amount.addSeparators()}x §7${source.displayName}")
                     }
                 },
@@ -61,7 +61,7 @@ object FarmingProfitTrackerStats {
         add(
             Renderable.hoverTips(
                 "§7Blocks broken: §e${total.addSeparators()}",
-                data.blocksBroken.entries.sortedBy { it.key.cropName }.map { (crop, amount) ->
+                data.blocksBroken.entries.sortedBy { it.key.cropName }.map { [crop, amount] ->
                     "§7${crop.cropName}: §e${amount.addSeparators()}"
                 },
             ).toSearchable("Blocks broken"),
@@ -75,7 +75,7 @@ object FarmingProfitTrackerStats {
             add(
                 Renderable.hoverTips(
                     "§6Rare crop drops: §6${total.addSeparators()}",
-                    rareDrops.entries.sortedBy { it.key.dropName.removeColor() }.map { (drop, amount) ->
+                    rareDrops.entries.sortedBy { it.key.dropName.removeColor() }.map { [drop, amount] ->
                         "§7${drop.dropName}: §e${amount.addSeparators()}"
                     },
                 ).toSearchable("Rare crop drops"),
@@ -101,7 +101,7 @@ object FarmingProfitTrackerStats {
         add(
             Renderable.hoverTips(
                 "§9Blessed drops: §9${total.addSeparators()}",
-                data.blessedDrops.entries.sortedBy { it.key.itemNameWithoutColor }.map { (drop, amount) ->
+                data.blessedDrops.entries.sortedBy { it.key.itemNameWithoutColor }.map { [drop, amount] ->
                     "§7${drop.itemNameWithoutColor}: §e${amount.addSeparators()}"
                 },
             ).toSearchable("Blessed drops"),
@@ -114,7 +114,7 @@ object FarmingProfitTrackerStats {
         add(
             Renderable.hoverTips(
                 "§7Crop Fevers: §e${total.addSeparators()}",
-                data.cropFevers.entries.sortedBy { it.key.cropName }.map { (crop, amount) ->
+                data.cropFevers.entries.sortedBy { it.key.cropName }.map { [crop, amount] ->
                     "§7${crop.cropName}: §e${amount.addSeparators()}"
                 },
             ).toSearchable("Crop Fevers"),
@@ -127,7 +127,7 @@ object FarmingProfitTrackerStats {
         add(
             Renderable.hoverTips(
                 "§7Crop Fever drops: §e${total.addSeparators()}",
-                data.cropFeverDrops.entries.sortedBy { it.key.ordinal }.map { (drop, amount) ->
+                data.cropFeverDrops.entries.sortedBy { it.key.ordinal }.map { [drop, amount] ->
                     "§7$drop: §e${amount.addSeparators()}"
                 },
             ).toSearchable("Crop Fever drops"),
@@ -143,7 +143,7 @@ object FarmingProfitTrackerStats {
                 data.pestKills.entries
                     .filter { it.key != PestType.UNKNOWN && it.value > 0 }
                     .sortedBy { it.key.displayName }
-                    .map { (pest, amount) -> "§7${pest.pluralName}: §e${amount.addSeparators()}" },
+                    .map { [pest, amount] -> "§7${pest.pluralName}: §e${amount.addSeparators()}" },
             ).toSearchable("Pests killed"),
         )
     }
@@ -165,7 +165,7 @@ object FarmingProfitTrackerStats {
                 add("")
             }
 
-            visitorItems.entries.sortedBy { it.key.itemNameWithoutColor }.forEach { (internalName, item) ->
+            visitorItems.entries.sortedBy { it.key.itemNameWithoutColor }.forEach { [internalName, item] ->
                 val amount = item.totalAmount
                 if (amount == 0L) return@forEach
                 val countedInProfit =

@@ -104,7 +104,7 @@ object FarmingProfitTracker : SkyHanniBucketedItemTracker<TrackedSource, Farming
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         val effect = EffectApi.getEffectFromGainedMessage(event.cleanMessage) ?: return
-        val (source, internalName) = trackedPotionEffects[effect] ?: return
+        val [source, internalName] = trackedPotionEffects[effect] ?: return
         if (!shouldTrack(source)) return
         addTrackedItem(source, internalName, -1L, message = false)
         markActivity()
@@ -200,7 +200,7 @@ object FarmingProfitTracker : SkyHanniBucketedItemTracker<TrackedSource, Farming
 
         var sprayCost = 0.0
         val hoverTips = buildList {
-            spraysUsed.entries.sortedBy { it.key.displayName }.forEach { (spray, count) ->
+            spraysUsed.entries.sortedBy { it.key.displayName }.forEach { [spray, count] ->
                 val price = getPricePerOrNull(spray.toInternalName())
                 if (price == null) {
                     add("§7${spray.displayName}: §a${count.addSeparators()}")

@@ -92,7 +92,7 @@ object FarmingProfitTrackerVisitors {
         FarmingProfitTracker.modify {
             it.visitorsServed++
         }
-        for ((internalName, amount) in event.visitor.shoppingList) {
+        for ([internalName, amount] in event.visitor.shoppingList) {
             FarmingProfitTracker.addTrackedItem(TrackedSource.VISITORS, internalName, -amount.toLong(), message = false)
         }
         for (internalName in event.visitor.allRewards) {

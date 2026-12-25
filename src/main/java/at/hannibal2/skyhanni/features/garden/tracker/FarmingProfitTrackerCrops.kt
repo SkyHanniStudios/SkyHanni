@@ -79,7 +79,7 @@ object FarmingProfitTrackerCrops {
         val pending = EnumMap(blocksBrokenCache)
         blocksBrokenCache.clear()
         FarmingProfitTracker.modify { data ->
-            pending.forEach { (crop, amount) ->
+            pending.forEach { [crop, amount] ->
                 data.addBlocksBroken(crop, amount)
             }
         }

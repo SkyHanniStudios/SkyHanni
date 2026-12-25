@@ -126,7 +126,7 @@ data class FarmingProfitTrackerData(
 
     fun getRareCropDropsByType(): Map<RareCropDropType, Long> {
         if (!isShowing(TrackedSource.RARE_CROPS)) return emptyMap()
-        return rareCropDrops.filter { (drop, amount) -> drop != RareCropDropType.SEASONING && amount > 0 }
+        return rareCropDrops.filter { [drop, amount] -> drop != RareCropDropType.SEASONING && amount > 0 }
     }
 
     val totalRareCropDrops: Long get() = getRareCropDropsByType().values.sum()
@@ -152,7 +152,7 @@ data class FarmingProfitTrackerData(
 
     fun getCropAmountsByCrop(): Map<CropType, Long> {
         val source = selectedBucket
-        return cropAmounts.mapValues { (_, sources) ->
+        return cropAmounts.mapValues { [_, sources] ->
             source?.let { sources[it] ?: 0L } ?: sources.values.sum()
         }.filterValues { it > 0 }
     }
@@ -160,7 +160,7 @@ data class FarmingProfitTrackerData(
     fun getCropAmountsBySource(): Map<TrackedSource, Long> {
         val result: MutableMap<TrackedSource, Long> = EnumMap(TrackedSource::class.java)
         cropAmounts.values.forEach { sources ->
-            sources.forEach { (source, amount) ->
+            sources.forEach { [source, amount] ->
                 if (isShowing(source)) result.addOrPut(source, amount)
             }
         }
