@@ -13,8 +13,10 @@ import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaBackend.getAreaTag
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ColorUtils.getFirstColorCode
 import at.hannibal2.skyhanni.utils.GraphUtils
 import at.hannibal2.skyhanni.utils.GraphUtils.distanceSqToPlayer
+import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -232,6 +234,10 @@ object GraphEditorErrorFinder {
 
         val routes = nodesWithRouteInfo.groupBy { it.route }
 
+        val tagNames = GraphNodeTag.entries
+            .map { normalizeRouteName(it.cleanName) }
+            .toSet()
+
         for ([routeName, routeNodes] in routes) {
             if (routeNodes.size == 1) {
                 errors.add(routeNodes.single().node, ErrorCategory.INVALID_ROUTES, "route has only one node")
@@ -266,6 +272,20 @@ object GraphEditorErrorFinder {
                 }
             }
 
+            val color = routeName.getFirstColorCode()?.let { colorCode ->
+                LorenzColor.entries.firstOrNull { it.chatColorCode == colorCode }
+            }
+
+            if (routeName.startsWith('§') && color == null) {
+                for (routeNode in routeNodes) {
+                    errors.add(
+                        routeNode.node,
+                        ErrorCategory.INVALID_ROUTES,
+                        "route name has an invalid color code",
+                    )
+                }
+            }
+
             val normalizedRouteName = normalizeRouteName(routeName)
 
             if (normalizedRouteName == "skip" || normalizedRouteName == "stop" || normalizedRouteName == "undo") {
@@ -273,10 +293,6 @@ object GraphEditorErrorFinder {
                     errors.add(routeNode.node, ErrorCategory.INVALID_ROUTES, "route name cannot be skip/stop/undo")
                 }
             }
-
-            val tagNames = GraphNodeTag.entries
-                .map { normalizeRouteName(it.cleanName) }
-                .toSet()
 
             if (normalizedRouteName in tagNames) {
                 for (routeNode in routeNodes) {

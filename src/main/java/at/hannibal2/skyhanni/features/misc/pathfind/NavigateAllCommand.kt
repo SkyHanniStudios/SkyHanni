@@ -41,7 +41,10 @@ object NavigateAllCommand {
      * Navigate to all nodes that belong to the selected [GraphNodeTag] or ordered route
      */
     private fun startNavigation(input: String) {
-        val graph = IslandGraphs.currentIslandGraph ?: return
+        val graph = IslandGraphs.currentIslandGraph ?: run {
+            ChatUtils.userError("Graph data for this island not loaded yet.")
+            return
+        }
         val target = resolveTarget(input, graph) ?: run {
             ChatUtils.userError("$input §cis invalid for navigation on this island!")
             return
@@ -49,10 +52,10 @@ object NavigateAllCommand {
 
         NavigateAllApi.navigateAll(
             nodes = target.nodes,
-            targetName = target.displayName,
+            targetName = target.targetName,
             color = target.color.toColor(),
             onFinish = {
-                ChatUtils.chat("Reached all ${StringUtils.pluralize(target.nodes.size, target.displayName, withNumber = true)}§e.")
+                ChatUtils.chat("Reached all ${StringUtils.pluralize(target.nodes.size, target.targetName, withNumber = true)}§e.")
             },
             continueNavigationCondition = NavigationCondition.None,
             condition = { true },
@@ -66,18 +69,18 @@ object NavigateAllCommand {
             ?.let { tag ->
                 return NavigationTarget(
                     nodes = graph.getNodesWithTags(tag),
-                    displayName = tag.displayName,
+                    targetName = tag.displayName,
                     color = tag.color,
                     optimizeRoute = true,
                 )
             }
 
         graph.getRoutes()
-            .firstOrNull { it.displayName.matchesArgument(input) }
+            .firstOrNull { it.cleanName.matchesArgument(input) }
             ?.let { route ->
                 return NavigationTarget(
                     nodes = route.nodes,
-                    displayName = route.displayName,
+                    targetName = route.displayName,
                     color = route.color,
                     optimizeRoute = false,
                 )
@@ -116,14 +119,14 @@ object NavigateAllCommand {
 
     private fun getValidTags(graph: Graph): List<GraphNodeTag> {
         val activeTags = graph.getActiveNodeTags()
-        return activeTags.filter { it in allowedMultiNavigationTags }.toList()
+        return activeTags.filter { it in allowedMultiNavigationTags }
     }
 
     private fun getValidTargetNames(): List<String> {
         val graph = IslandGraphs.currentIslandGraph ?: return emptyList()
 
         val tags = getValidTags(graph).map { it.cleanName }
-        val routes = graph.getRoutes().map { it.displayName }
+        val routes = graph.getRoutes().map { it.cleanName }
 
         return (tags + routes).distinct()
     }
@@ -136,7 +139,7 @@ object NavigateAllCommand {
 
     private data class NavigationTarget(
         val nodes: List<GraphNode>,
-        val displayName: String,
+        val targetName: String,
         val color: LorenzColor,
         val optimizeRoute: Boolean,
     )

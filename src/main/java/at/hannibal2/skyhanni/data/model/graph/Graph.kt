@@ -71,12 +71,12 @@ value class Graph(
         (nodes as Collection<GraphNode>).toArray(generator)
 
     data class GraphRoute(
-        val formattedName: String,
+        val displayName: String,
         val nodes: List<GraphNode>,
     ) {
-        val displayName: String = formattedName.removeColor()
+        val cleanName: String = displayName.removeColor()
         val color: LorenzColor =
-            formattedName.getFirstColorCode()?.toLorenzColor() ?: LorenzColor.WHITE
+            displayName.getFirstColorCode()?.toLorenzColor() ?: LorenzColor.WHITE
     }
 
     fun getRoutes(): List<GraphRoute> =
@@ -84,13 +84,12 @@ value class Graph(
             .filterNotNullKeys()
             .map { [route, nodes] ->
                 GraphRoute(
-                    formattedName = route,
+                    displayName = route,
                     nodes = nodes.sortedBy { it.routeIndex },
                 )
             }
 
     companion object {
-
         /** Exposed so [at.hannibal2.skyhanni.utils.json.SkyHanniTypeAdapters] can register it without
          *  pulling in the full base GsonBuilder. */
         val typeAdapter: TypeAdapter<Graph> = object : TypeAdapter<Graph>() {
@@ -104,8 +103,8 @@ value class Graph(
             .setPrettyPrinting()
             .registerTypeAdapter(Graph::class.java, typeAdapter.nullSafe())
             .create()
-        fun fromJson(json: String): Graph = gson.fromJson<Graph>(json)
 
+        fun fromJson(json: String): Graph = gson.fromJson<Graph>(json)
         fun fromJson(json: JsonElement): Graph = gson.fromJson<Graph>(json)
 
         private fun serializeGraph(out: JsonWriter, value: Graph) {
@@ -215,7 +214,6 @@ value class Graph(
             reader.endArray()
             return tags
         }
-
 
         private fun linkNeighbors(nodes: List<GraphNode>, neighborMap: Map<GraphNode, List<Pair<Int, Double>>>) {
             val lookup = nodes.associateBy { it.id }
