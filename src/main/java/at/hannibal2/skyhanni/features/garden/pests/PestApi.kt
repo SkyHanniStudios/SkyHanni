@@ -42,8 +42,8 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.world.entity.decoration.ArmorStand
-import org.lwjgl.glfw.GLFW
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -336,7 +336,7 @@ object PestApi {
     private fun onMobFirstSeen(event: MobEvent.FirstSeen.SkyblockMob) {
         val type = PestType.getByNameOrNull(event.mob.name) ?: return
         val plot = GardenPlotApi.plots.find { it.box.isInside(event.mob.centerCords) } ?: return
-        if (lastCheckedPlot != plot.id) gardenPestTypes[plot] = listOf()
+        if (lastCheckedPlot != plot.id) gardenPestTypes[plot] = emptyList()
         if (plot.pests >= 1 && !plot.isPestCountInaccurate && (gardenPestTypes[plot]?.size ?: 0) == plot.pests) return
 
         gardenPestTypes.addToPlot(plot, type)
@@ -363,13 +363,17 @@ object PestApi {
 
     fun getPlotsWithoutPests() = GardenPlotApi.plots.filter { it.pests == 0 || !it.isPestCountInaccurate }
 
-    fun getNearestInfestedPlot() = getInfestedPlots().minByOrNull { it.middle.distanceSqToPlayer() }
+    fun getNearestInfestedPlot(ignoreSinglePestPlots: Boolean = false) = getInfestedPlots()
+        .filterNot {
+            ignoreSinglePestPlots && !it.isPestCountInaccurate && it.pests == 1
+        }
+        .minByOrNull { it.middle.distanceSqToPlayer() }
 
     fun isNearPestTrap() = EntityUtils.getEntitiesNearby<ArmorStand>(10.0).any {
         pestTrapPattern.matches(it.displayName.formattedTextCompat())
     }
 
-    fun GardenPlot.getPestTypesInPlot() = gardenPestTypes.getOrDefault(this, listOf())
+    fun GardenPlot.getPestTypesInPlot() = gardenPestTypes.getOrDefault(this, emptyList())
 
     private fun removePests(removedPests: Int) {
         if (removedPests < 1) return
@@ -458,7 +462,7 @@ object PestApi {
             return
         }
         val disabled = with(config.pestFinder) {
-            !showDisplay && !showPlotInWorld && teleportHotkey == GLFW.GLFW_KEY_UNKNOWN
+            !showDisplay && !showPlotInWorld && teleportHotkey == InputConstants.UNKNOWN
         }
         if (disabled) {
             event.addIrrelevant("disabled in config")

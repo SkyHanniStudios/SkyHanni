@@ -36,7 +36,7 @@ import com.google.gson.JsonPrimitive
 object ExperimentsAddonsHelper {
     private enum class HelperPhase {
         READ,
-        REPLICATE
+        REPLICATE,
     }
 
     private const val ROUND_STATUS_SLOT = 4
@@ -207,7 +207,7 @@ object ExperimentsAddonsHelper {
 
     private fun ReplaceItemEvent.replaceChronomatronItem() {
         val nextClickColor = hypixelChronomatronData.getOrNull(userChronomatronProgress.size) ?: return
-        originalItem.getLorenzColorOrNull()?.takeIf { it == nextClickColor } ?: return
+        if (originalItem.getLorenzColorOrNull() != nextClickColor) return
         val newItem = originalItem.copy()
         newItem.addEnchantGlint()
         replace(newItem)
@@ -301,7 +301,7 @@ object ExperimentsAddonsHelper {
     private fun InventoryUpdatedEvent.readUltrasequencer() {
         val orderedUltrasequencerSlots = inventoryItems.filter {
             it.value.hoverName.formattedTextCompatLeadingWhiteLessResets().trim().isNotEmpty()
-        }.mapNotNull { (slot, stack) ->
+        }.mapNotNull { [slot, stack] ->
             val sequenceNumber = stack.cleanName.toIntOrNull() ?: return@mapNotNull null
             currentUltraSequencerRound = maxOf(currentUltraSequencerRound, sequenceNumber)
             if (sequenceNumber !in ultrasequencerDyeMap) ultrasequencerDyeMap[sequenceNumber] = stack

@@ -167,7 +167,7 @@ object FannCost {
         if (!config.coinsPerXP && !config.xpPerBit) return
         if (currentFannData.trainingType == FannTrainingType.FREE) return
 
-        generatedTooltips.forEach { (pattern, insertionTip) ->
+        generatedTooltips.forEach { [pattern, insertionTip] ->
             event.toolTip.insertLineAfter(pattern, insertionTip)
         }
     }
@@ -189,7 +189,7 @@ object FannCost {
 
     private fun List<String>.getGroupDouble(
         pattern: Pattern,
-        groupName: String
+        groupName: String,
     ): Double? = pattern.firstMatcher(this) {
         group(groupName).formatDouble()
     }

@@ -140,7 +140,7 @@ object OldSkyblockMenu {
             itemData = SkullItemData("41758912-e6b1-4700-9de5-04f2cfb9c422", "SB_MENU_QUIVER"),
         ),
         FISHING(
-            HypixelCommands::fishingBag,
+            HypixelCommands::baitSack,
             43,
             "Fishing Bag",
             "A useful bag which can hold all",
@@ -178,7 +178,7 @@ object OldSkyblockMenu {
             val lore = buildLore(showCookieWarning)
             return when (itemData) {
                 is NormalItemData -> ItemUtils.createItemStack(itemData.displayIcon, name, lore).apply {
-                    extraItemBuilding?.let { it(this) }
+                    val _ = extraItemBuilding?.invoke(this)
                 }.asProvider()
                 is SkullItemData -> ItemUtils.repoSkullProvider(
                     displayName = name,
@@ -186,7 +186,7 @@ object OldSkyblockMenu {
                     repoSkullId = itemData.repoSkullId,
                     lore = lore,
                     extraOps = {
-                        extraItemBuilding?.let { it(this) }
+                        val _ = extraItemBuilding?.invoke(this)
                     },
                 )
             }

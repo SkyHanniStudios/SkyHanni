@@ -69,6 +69,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
@@ -77,13 +78,11 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
-import org.lwjgl.glfw.GLFW
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.Mixin
-import java.io.File
 import java.util.Locale
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -145,7 +144,7 @@ object SkyHanniDebugsAndTests {
     private fun AnnotationNode.mixinTargets(): List<String> = buildList {
         values.orEmpty()
             .chunked(2)
-            .forEach { (name, value) ->
+            .forEach { [name, value] ->
                 when (name) {
                     "targets" -> addAll(value.asListOf<String>())
                     "value" -> addAll(value.asListOf<Type>().map { it.className })
@@ -218,9 +217,9 @@ object SkyHanniDebugsAndTests {
 
     private fun resetConfig() {
         // saving old config state
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager")
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager", now = true)
         Thread {
             Thread.sleep(500)
             SkyHanniMod.configManager.disableSaving()
@@ -278,28 +277,16 @@ object SkyHanniDebugsAndTests {
     }
 
     private fun reloadListeners() {
-        // TODO: use repo for this and implement it correctly
-        val blockedFeatures = try {
-            File("config/skyhanni/blocked-features.txt").readLines().toList()
-        } catch (_: Exception) {
-            emptyList()
-        }
-
         val modules = SkyHanniMod.modules
         for (original in modules.toMutableList()) {
             val javaClass = original.javaClass
             val simpleName = javaClass.simpleName
             SkyHanniEvents.unregister(original)
             println("Unregistered listener $simpleName")
-
-            if (simpleName !in blockedFeatures) {
-                modules.remove(original)
-                modules.add(original)
-                SkyHanniEvents.register(original)
-                println("Registered listener $simpleName")
-            } else {
-                println("Skipped registering listener $simpleName")
-            }
+            modules.remove(original)
+            modules.add(original)
+            SkyHanniEvents.register(original)
+            println("Registered listener $simpleName")
         }
         ChatUtils.chat("Reloaded ${modules.size} listener classes.")
     }
@@ -338,7 +325,7 @@ object SkyHanniDebugsAndTests {
 
     private fun copyLocation(parameter: String? = null) {
         val location = LocationUtils.playerLocation().add(0.001, 0.001, 0.001).roundTo(1)
-        val (clipboard, format) = formatLocation(location, parameter)
+        val [clipboard, format] = formatLocation(location, parameter)
         OSUtils.copyToClipboard(clipboard)
         ChatUtils.chat("Copied the current location to clipboard ($format format)!", replaceSameMessage = true)
     }
@@ -444,7 +431,7 @@ object SkyHanniDebugsAndTests {
         if (stats.isEmpty()) return
 
         event.toolTip.add("§7Base stats:")
-        for ((name, value) in stats) {
+        for ([name, value] in stats) {
 
             event.toolTip.add("§7$name: $value")
         }
@@ -512,7 +499,7 @@ object SkyHanniDebugsAndTests {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRender() {
-        if (debugConfig.copyCosmeticsSkullData == GLFW.GLFW_KEY_UNKNOWN) return
+        if (debugConfig.copyCosmeticsSkullData == InputConstants.UNKNOWN) return
         val stack = InventoryCompat.stackUnderCursor() ?: return
         if (!stack.getCleanLore().any { it.contains("Right-click to preview!") }) return
 

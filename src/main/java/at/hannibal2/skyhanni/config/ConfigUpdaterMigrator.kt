@@ -12,7 +12,7 @@ import com.google.gson.JsonPrimitive
 
 object ConfigUpdaterMigrator {
     val logger = SkyHanniLogger("ConfigMigration")
-    const val CONFIG_VERSION = 146
+    const val CONFIG_VERSION = 152
     fun JsonElement.at(chain: List<String>, init: Boolean): JsonElement? {
         if (chain.isEmpty()) return this
         if (this !is JsonObject) return null
@@ -141,7 +141,7 @@ object ConfigUpdaterMigrator {
             oldParentElement.remove(op.last())
         }
 
-        fun remove(since: Int, oldPath: String) {
+        fun remove(since: Int, oldPath: String, onRemove: (JsonElement) -> Unit = {}) {
             if (since <= oldVersion) {
                 logger.log("Skipping removal of $oldPath ($since <= $oldVersion)")
                 return
@@ -162,7 +162,7 @@ object ConfigUpdaterMigrator {
                     return
                 }
                 for (realPrefix in realPrefixes) {
-                    remove(since, "$realPrefix.${oldPath.substringAfter('.')}")
+                    remove(since, "$realPrefix.${oldPath.substringAfter('.')}") { onRemove(it) }
                 }
                 return
             }
@@ -177,21 +177,22 @@ object ConfigUpdaterMigrator {
                 return
             }
             oldParentElement.remove(op.last())
+            onRemove(oldElem)
         }
     }
 
     private fun merge(originalObject: JsonObject, overrideObject: JsonObject): Int {
         var count = 0
-        for ((key, newElement) in overrideObject.entrySet()) {
+        for ((key, value) in overrideObject.entrySet()) {
             val element = originalObject[key]
-            if (element is JsonObject && newElement is JsonObject) {
-                count += merge(element, newElement)
+            if (element is JsonObject && value is JsonObject) {
+                count += merge(element, value)
             } else {
                 if (element != null) {
-                    logger.log("Encountered destructive merge. Erasing $element in favour of $newElement.")
+                    logger.log("Encountered destructive merge. Erasing $element in favour of $value.")
                     count++
                 }
-                originalObject.add(key, newElement)
+                originalObject.add(key, value)
             }
         }
         return count
