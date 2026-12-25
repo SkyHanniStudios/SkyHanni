@@ -90,7 +90,7 @@ object SlayerProfitTracker {
     private var allowedItems = emptyMap<String, List<NeuInternalName>>()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         allowedItems = event.getConstant<SlayerProfitTrackerItemsJson>("SlayerProfitTrackerItems").slayers
     }
 

@@ -183,7 +183,7 @@ object RescueMissionWaypoints {
     )
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         data = event.getConstant<RescueParkourJson>("RescueMissionWaypoints")
         parkourHelper?.let {
             startParkour()

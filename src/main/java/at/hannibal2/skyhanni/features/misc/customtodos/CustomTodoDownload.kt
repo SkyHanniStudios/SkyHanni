@@ -67,7 +67,7 @@ object CustomTodoDownload {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val constant = event.getConstant<CommunityTodosJson>("community/CommunityTodos")
         constant.communityTodos.forEach { CustomTodo.fromTemplate(it.todoData) }
         todos = constant.communityTodos

@@ -91,11 +91,9 @@ enum class IslandTypeTag(vararg types: Any) {
 
         fun Collection<IslandTypeTag>.isInAnyIsland(): Boolean = any { it.isInIsland() }
 
-        private val repoReloadCoroutine = CoroutineSettings("island type tag repo reload")
-
         @HandleEvent
-        fun onRepoReload(event: RepositoryReloadEvent) = repoReloadCoroutine.launch {
-            event.getConstantAsync<Map<String, List<String>>>("IslandTypeTags").forEach { [name, values] ->
+        private suspend fun onRepoReload(event: RepositoryReloadEvent) {
+            event.getConstant<Map<String, List<String>>>("IslandTypeTags").forEach { [name, values] ->
                 EnumUtils.enumValueOfOrNull<IslandTypeTag>(name.uppercase())?.update(values)
             }
         }

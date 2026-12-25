@@ -378,7 +378,7 @@ object AttributeShardsData {
     )
 
     @HandleEvent(priority = HandleEvent.LOWEST)
-    private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+    private private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         val attributesJson = event.getConstant<NeuAttributeShardJson>("attribute_shards")
         attributeLevelling = attributesJson.attributeLevelling
         unconsumableAttributes = attributesJson.unconsumableAttributes

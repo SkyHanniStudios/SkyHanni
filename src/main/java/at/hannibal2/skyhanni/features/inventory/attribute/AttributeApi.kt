@@ -72,7 +72,7 @@ object AttributeApi {
     private data class GoodRollItem(val regex: Pattern, val attributes: List<Pair<AttributeType, AttributeType>>)
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<AttributeGoodRollsJson>("AttributeGoodRolls")
         goodRolls = data.goodRolls.values.map {
             val regex = it.regex.toPattern()

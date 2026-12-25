@@ -42,7 +42,7 @@ object DungeonsRaceGuide {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<DungeonHubRacesJson>("DungeonHubRaces")
         for ([key, map] in data.data) {
             val nothingNoReturn = map["nothing:no_return"]

@@ -116,7 +116,7 @@ object RemainingSlayerKills {
     private var killComboWisdom = 0
 
     @HandleEvent(priority = HandleEvent.HIGH)
-    private fun onRepoReload(event: RepositoryReloadEvent) {
+    private private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         data = event.getConstant<SlayerData>("Slayer")
     }
 

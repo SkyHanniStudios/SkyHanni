@@ -177,7 +177,7 @@ object EnchantedClockHelper {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<EnchantedClockJson>("misc/EnchantedClock")
         BoostType.populateFromJson(data)
     }

@@ -59,7 +59,7 @@ object AbiphoneFeatures {
     private var abiphoneContacts: Set<String>? = null
 
     @HandleEvent
-    private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+    private private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         val constant = event.getConstant<Map<String, AbiphoneContactInfo>>("abiphone")
         abiphoneContacts = constant.flatMap { (key, value) ->
             value.callNames ?: listOf(key.lowercase())

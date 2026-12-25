@@ -63,7 +63,7 @@ object LegionBobbinOverlay {
     private var display: List<Renderable>? = null
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<ItemsJson>("Items").distanceEnchantData
         val legion = data["LEGION"]
         legionDistance = legion?.distance ?: 30.0
