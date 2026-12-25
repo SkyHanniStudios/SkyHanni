@@ -3,9 +3,12 @@ package at.hannibal2.skyhanni.mixins.hooks
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobe
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeEditScreen
 import at.hannibal2.skyhanni.features.inventory.wardrobe.CustomWardrobeScreen
+import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.OtherModsSettings
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
+import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
@@ -47,6 +50,8 @@ object MenuScreensHook {
 
         val menu = type.create(id, inventory) as? ChestMenu ?: return false
 
+        warnSkyCubedWardrobe()
+
         client.player?.containerMenu = menu
 
         when (val screen = MinecraftCompat.screen) {
@@ -58,5 +63,29 @@ object MenuScreensHook {
         }
 
         return true
+    }
+
+    private fun warnSkyCubedWardrobe() {
+        if (
+            !PlatformUtils.isModInstalled("skycubed") ||
+            !OtherModsSettings.skycubed.isEnabled("screens.wardrobe.enabled")
+        ) return
+
+        ChatUtils.clickToActionOrDisable(
+            "SkyHanni's wardrobe breaks with SkyCubed's wardrobe",
+            CustomWardrobe.config::enabled,
+            "turn off SkyCubed's wardrobe",
+            { removeSkyCubedWardrobe() },
+        )
+    }
+
+    private fun removeSkyCubedWardrobe() {
+        val skycubed = OtherModsSettings.skycubed
+        if (skycubed.isEnabled("screens.wardrobe.enabled")) {
+            skycubed.setBoolean("screens.wardrobe.enabled", false)
+            ChatUtils.chat("§aDisabled SkyCubed's wardrobe!")
+        } else {
+            ChatUtils.userError("SkyCubed's wardrobe is already disabled!")
+        }
     }
 }
