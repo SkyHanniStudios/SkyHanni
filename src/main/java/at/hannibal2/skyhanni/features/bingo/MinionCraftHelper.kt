@@ -150,11 +150,11 @@ object MinionCraftHelper {
             }
         }
 
-        for ((internalName, item) in SackApi.sackData) {
+        for ([internalName, item] in SackApi.sackData) {
             if (!allIngredients.contains(internalName)) continue
             if (!isAllowed(allMinions, internalName)) continue
 
-            val (itemId, multiplier) = NeuItems.getPrimitiveMultiplier(internalName)
+            val [itemId, multiplier] = NeuItems.getPrimitiveMultiplier(internalName)
             val old = otherItems.getOrDefault(itemId, 0)
             val newAmount = old + item.amount * multiplier
             if (newAmount > 0) {
