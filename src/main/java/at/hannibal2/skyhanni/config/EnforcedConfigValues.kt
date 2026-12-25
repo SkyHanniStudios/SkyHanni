@@ -50,9 +50,9 @@ object EnforcedConfigValues {
         val oldEnforcedValues = enforcedConfigValuesData
 
         enforcedConfigValuesData = data
-            .filter {
-                SkyHanniMod.modVersion <= it.affectedVersion &&
-                    (it.minimumAffectedVersion?.let { minVersion -> SkyHanniMod.modVersion >= minVersion } ?: true)
+            .filter { (val minimumAffectedVersion, val affectedVersion) ->
+                SkyHanniMod.modVersion <= affectedVersion &&
+                    (minimumAffectedVersion?.let { minVersion -> SkyHanniMod.modVersion >= minVersion } ?: true)
             }.filter {
                 it.affectedMinecraftVersions?.contains(PlatformUtils.MC_VERSION) ?: true
             }
@@ -74,7 +74,7 @@ object EnforcedConfigValues {
     internal fun restoreBeforeMigration(json: JsonObject): Set<String> {
         if (!ConfigUpdaterMigrator.needsMigration(json)) return emptySet()
         val restored = mutableSetOf<String>()
-        for ((path, value) in userValues) {
+        for ([path, value] in userValues) {
             val keys = path.split(".")
             val parent = json.at(keys.dropLast(1), false) as? JsonObject ?: continue
             if (!parent.has(keys.last())) continue
