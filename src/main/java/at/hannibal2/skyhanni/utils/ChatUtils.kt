@@ -476,7 +476,7 @@ object ChatUtils {
     fun GuiMessage.passedSinceSent() = (MinecraftCompat.hud.guiTicks - addedTime()).ticks
 
     fun consoleLog(text: String) {
-        SkyHanniMod.consoleLog(text)
+        SkyHanniMod.logger.info(text)
     }
 
     private fun getFormattedChatPrefix(prefixColor: Int?): Component {
