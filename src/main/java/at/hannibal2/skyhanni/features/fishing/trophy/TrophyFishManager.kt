@@ -103,7 +103,7 @@ object TrophyFishManager {
             }
         }
         if (changed) {
-            val message = "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!"
+            val message = "Click here to load Trophy Fishing data from your Profile Viewer!"
 
             ChatUtils.clickableChat(
                 message,
@@ -174,12 +174,12 @@ object TrophyFishManager {
             val current = saved[rarity] ?: 0
             if (newValue > current) {
                 saved[rarity] = newValue
-                val message = "Updated trophy fishing data from SkyBlock Profile Viewer:  $name $rarity: $current -> $newValue"
+                val message = "Updated trophy fishing data from your Profile Viewer:  $name $rarity: $current -> $newValue"
                 ChatUtils.debug(message)
             }
         }
         TrophyFishDisplay.update()
-        val message = "Updated Trophy Fishing data via SkyBlock Profile Viewer!"
+        val message = "Updated Trophy Fishing data via your Profile Viewer!"
         ChatUtils.chat(message)
     }
 

@@ -77,7 +77,7 @@ class HoppityWaypointsConfig {
     @Expose
     @ConfigOption(
         name = "Load from SkyBlock PV",
-        desc = "Load Hoppity Egg Location data from API when opening the SkyBlock Profile Viewer mod.",
+        desc = "Load Hoppity Egg Location data from API when opening the your Profile Viewer mod.",
     )
     @ConfigEditorBoolean
     @FeatureToggle

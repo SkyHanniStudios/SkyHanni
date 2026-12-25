@@ -56,7 +56,7 @@ class TrophyFishingConfig {
     var odgerLocation: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Load from SkyBlock PV", desc = "Load Trophy fishing data when opening the SkyBlock Profile Viewer mod.")
+    @ConfigOption(name = "Load from SkyBlock PV", desc = "Load Trophy fishing data when opening the your Profile Viewer mod.")
     @ConfigEditorBoolean
     @FeatureToggle
     var loadFromNeuPV: Boolean = true
