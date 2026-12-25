@@ -178,7 +178,7 @@ object GraphEditorIO {
         }
         val translation = graph.zip(importedNodes).toMap()
         val rawEdges = graph.flatMap { node ->
-            node.neighbors.mapNotNull { (neighbor, _) ->
+            node.neighbors.mapNotNull { [neighbor] ->
                 val node1 = translation[node] ?: error("Invalid node in translation: ${node.id}")
                 val node2 = translation[neighbor] ?: error("Invalid neighbor in translation: ${neighbor.id}")
                 GraphingEdge(node1, node2, EdgeDirection.ONE_TO_TWO)
