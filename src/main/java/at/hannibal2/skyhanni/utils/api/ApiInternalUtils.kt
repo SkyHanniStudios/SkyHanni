@@ -7,7 +7,6 @@ import com.google.gson.JsonElement
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.net.ProxySelector
 import java.net.http.HttpClient
 import java.net.http.HttpResponse
 import java.util.zip.GZIPInputStream
