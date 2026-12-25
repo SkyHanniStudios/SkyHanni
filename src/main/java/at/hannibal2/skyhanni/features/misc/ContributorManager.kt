@@ -46,7 +46,7 @@ object ContributorManager {
         private set(value) {
             field = value
             namesToUuid = value.entries
-                .mapNotNull { (uuid, entry) ->
+                .mapNotNull { [uuid, entry] ->
                     entry.displayName?.let { it to uuid }
                 }
                 .toMap()

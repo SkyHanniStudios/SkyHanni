@@ -303,7 +303,7 @@ object ErrorManager {
         val state = if (MinecraftData.hasLeftMainScreen) "During startup" else "While not on a server"
         ChatUtils.chat("§e$state, $label found ${errorsToShowOnJoin.size} errors!", prefix = false)
         ChatUtils.chat("  §7(Click on the message to copy the error into the clipboard)", prefix = false)
-        for ((id, message) in errorsToShowOnJoin) {
+        for ([id, message] in errorsToShowOnJoin) {
             ChatUtils.clickableChat(
                 "§7- §c$message",
                 onClick = { copyError(id) },
@@ -390,7 +390,7 @@ object ErrorManager {
     private fun buildExtraDataString(extraData: Array<out Pair<String, Any?>>): String? {
         val extraDataString = if (extraData.isNotEmpty()) {
             val builder = StringBuilder()
-            for ((key, value) in extraData) {
+            for ([key, value] in extraData) {
                 builder.append(key)
                 builder.append(": ")
                 if (value is Iterable<*>) {
@@ -428,13 +428,13 @@ object ErrorManager {
             }
             var visualText = text
             if (!fullStackTrace) {
-                for ((from, to) in entireReplacements) {
+                for ([from, to] in entireReplacements) {
                     if (visualText.contains(from)) {
                         visualText = to
                         break
                     }
                 }
-                for ((from, to) in replacements) {
+                for ([from, to] in replacements) {
                     visualText = visualText.replace(from, to)
                 }
             }

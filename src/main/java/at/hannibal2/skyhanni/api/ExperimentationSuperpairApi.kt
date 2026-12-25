@@ -137,12 +137,12 @@ object ExperimentationSuperpairApi {
             }
         }
 
-        val powerups = revealed.filterValues { it.isPowerup() }.map { (slot, stack) -> stack.toSuperpairItem(slot) }
+        val powerups = revealed.filterValues { it.isPowerup() }.map { [slot, stack] -> stack.toSuperpairItem(slot) }
 
         // Collected pairs stay face-up permanently. A freshly clicked card is also face-up,
         // so with an odd count per reward the last clicked slot is excluded to not pair a
         // fresh reveal with an identical already collected pair.
-        val revealedCards = revealed.filterValues { !it.isPowerup() }.map { (slot, stack) -> stack.toSuperpairItem(slot) }
+        val revealedCards = revealed.filterValues { !it.isPowerup() }.map { [slot, stack] -> stack.toSuperpairItem(slot) }
         val pairs = mutableListOf<FoundData>()
         for (group in revealedCards.groupBy { it.reward to it.damage }.values) {
             val cards = if (group.size % 2 == 1) group.filterNot { it.slotId == lastClickedSlot } else group
