@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.tracker.BucketedItemTrackerData
-import at.hannibal2.skyhanni.utils.tracker.ItemTrackerData.TrackedItem
 import at.hannibal2.skyhanni.utils.tracker.SessionUptime
 import at.hannibal2.skyhanni.utils.tracker.SkyHanniTracker
 import com.google.gson.annotations.Expose
@@ -19,15 +18,15 @@ import java.util.EnumMap
 
 data class FarmingProfitTrackerData(
     @Expose var cropAmounts: MutableMap<CropType, MutableMap<TrackedSource, Long>> =
-        EnumMap<CropType, MutableMap<TrackedSource, Long>>(CropType::class.java),
-    @Expose var blocksBroken: MutableMap<CropType, Long> = EnumMap<CropType, Long>(CropType::class.java),
+        EnumMap(CropType::class.java),
+    @Expose var blocksBroken: MutableMap<CropType, Long> = EnumMap(CropType::class.java),
     @Expose var rareCropDrops: MutableMap<RareCropDropType, Long> =
-        EnumMap<RareCropDropType, Long>(RareCropDropType::class.java),
+        EnumMap(RareCropDropType::class.java),
     @Expose var blessedDrops: MutableMap<NeuInternalName, Long> = mutableMapOf(),
-    @Expose var cropFevers: MutableMap<CropType, Long> = EnumMap<CropType, Long>(CropType::class.java),
-    @Expose var cropFeverDrops: MutableMap<RngDropEnum, Long> = EnumMap<RngDropEnum, Long>(RngDropEnum::class.java),
-    @Expose var pestKills: MutableMap<PestType, Long> = EnumMap<PestType, Long>(PestType::class.java),
-    @Expose var spraysUsed: MutableMap<SprayType, Long> = EnumMap<SprayType, Long>(SprayType::class.java),
+    @Expose var cropFevers: MutableMap<CropType, Long> = EnumMap(CropType::class.java),
+    @Expose var cropFeverDrops: MutableMap<RngDropEnum, Long> = EnumMap(RngDropEnum::class.java),
+    @Expose var pestKills: MutableMap<PestType, Long> = EnumMap(PestType::class.java),
+    @Expose var spraysUsed: MutableMap<SprayType, Long> = EnumMap(SprayType::class.java),
     @Expose var visitorsServed: Long = 0L,
     @Expose var visitorVinylSetsGiven: Long = 0L,
     @Expose var visitorCopper: Long = 0L,
@@ -75,7 +74,7 @@ data class FarmingProfitTrackerData(
     override fun bucketName(): String = "Source"
 
     fun addCropAmount(crop: CropType, source: TrackedSource, amount: Long) {
-        cropAmounts.getOrPut(crop) { EnumMap<TrackedSource, Long>(TrackedSource::class.java) }.addOrPut(source, amount)
+        cropAmounts.getOrPut(crop) { EnumMap(TrackedSource::class.java) }.addOrPut(source, amount)
     }
 
     fun addBlocksBroken(crop: CropType, amount: Long) {
