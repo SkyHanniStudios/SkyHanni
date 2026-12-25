@@ -45,7 +45,7 @@ object SkyHanniEvents {
     fun isDisabledInvoker(invoker: String): Boolean = invoker in disabledHandlerInvokers
 
     private fun registerMethod(method: Method, instance: Any) {
-        val (options, eventTypes) = getEventData(method) ?: return
+        val [options, eventTypes] = getEventData(method) ?: return
         eventTypes.forEach { eventType ->
             listeners.getOrPut(eventType) { EventListeners(eventType) }
                 .addListener(method, instance, options)
@@ -65,18 +65,12 @@ object SkyHanniEvents {
         val primaryFunctionEventType = eventPrimaryFunctionNames[method.name]
         if (primaryFunctionEventType != null) return options to listOf(primaryFunctionEventType)
 
-        if (options.eventType != SkyHanniEvent::class) return options to listOf(options.eventType.java)
-
-        if (options.eventTypes.isEmpty()) {
-            ErrorManager.crashInDevEnv(
-                "Function ${method.fullyQualifiedName} must have an event parameter, a primary " +
-                    "function name, or an explicit event specification because it is annotated " +
-                    "with @HandleEvent",
-            )
-            return null
-        }
-
-        return options to options.eventTypes.map { it.java }
+        ErrorManager.crashInDevEnv(
+            "Function ${method.fullyQualifiedName} must have an event parameter, a primary " +
+                "function name, or an explicit event specification because it is annotated " +
+                "with @HandleEvent",
+        )
+        return null
     }
 
     private fun handleSingleParameterMethod(
@@ -122,7 +116,7 @@ object SkyHanniEvents {
     }
 
     private fun unregisterMethod(method: Method) {
-        val (_, eventTypes) = getEventData(method) ?: return
+        val [_, eventTypes] = getEventData(method) ?: return
         eventTypes.forEach { event ->
             unregisterHandler(event)
             listeners.values.forEach { it.removeListener(method) }

@@ -255,7 +255,7 @@ object GraphEditorInput {
         state.inTextMode = false
         GraphEditor.feedback("Exited Text Mode.")
         activeNode?.let {
-            GraphEditorNodeOperations.handleNameShortcut(it.name)?.let { (tag, name) ->
+            GraphEditorNodeOperations.handleNameShortcut(it.name)?.let { [tag, name] ->
                 it.tags.add(tag)
                 it.name = name
             }

@@ -93,7 +93,7 @@ object DungeonHighlightClickedBlocks {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        blocks.forEach { (position, block) ->
+        blocks.forEach { [position, block] ->
             event.drawColor(position, block.color)
             if (config.showText) {
                 event.drawString(position.blockCenter(), block.displayText, true)

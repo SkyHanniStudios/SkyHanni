@@ -171,7 +171,7 @@ object PigFeaturesApi {
                 return@mapNotNull ShinyOrbLootedEvent.Reward.SkillXp(skill, amount)
             }
 
-            val (lootName, lootAmount) = ItemUtils.readItemAmount(reward) ?: return@mapNotNull null
+            val [lootName, lootAmount] = ItemUtils.readItemAmount(reward) ?: return@mapNotNull null
             val lootInternalName = NeuInternalName.fromItemNameOrNull(lootName) ?: run {
                 ErrorManager.skyHanniError("Could not find internal name for §c\"$lootName§c\"")
             }

@@ -48,7 +48,7 @@ object QuickCraftFeatures {
         if (inventoryType.ignoreSlot(event.slot.index)) return
 
         if (needsQuickCraftConfirmation(event.itemStack)) {
-            for ((index, line) in event.toolTip.withIndex()) {
+            for ([index, line] in event.toolTip.withIndex()) {
                 if (line.string.removeColor() == "Click to craft!") {
                     event.toolTip[index] = Component.literal("§c${KeyboardManager.getModifierKeyName()} + Click to craft!")
                     break
@@ -64,7 +64,7 @@ object QuickCraftFeatures {
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
 
-        for ((slot, stack) in chest.getAllItems()) {
+        for ([slot, stack] in chest.getAllItems()) {
             if (inventoryType.ignoreSlot(slot.index)) continue
             if (stack.hoverName.string == "Quick Crafting Slot") continue
             if (needsQuickCraftConfirmation(stack)) {
