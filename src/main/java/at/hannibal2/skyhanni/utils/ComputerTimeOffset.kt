@@ -49,8 +49,9 @@ object ComputerTimeOffset {
     init {
         SkyHanniMod.launchIOCoroutine("computer time offset init", timeout = INFINITE) {
             while (state != State.TOTALLY_OFF) {
-                delay(state.duration)
-                detectTimeChange()
+                val waited = state.duration
+                delay(waited)
+                detectTimeChange(waited)
             }
         }
     }
@@ -119,16 +120,18 @@ object ComputerTimeOffset {
         ) else SkyHanniMod.logger.error(e.stackTraceToString())
     }.getOrNull()
 
-    private fun detectTimeChange() {
-        val currentSystemTime = System.currentTimeMillis()
+    private fun detectTimeChange(expectedDuration: Duration) {
+        val currentSystemTime = SimpleTimeMark.now().toMillis()
         val timeDifference = (currentSystemTime - lastSystemTime).milliseconds
         lastSystemTime = currentSystemTime
 
-        val expectedDuration = 1.seconds
         val deviation = timeDifference - expectedDuration
 
         if (deviation.absoluteValue > 1.seconds) {
             tryCheckOffset()
+        } else if (state == State.SLOW && stableRuns++ > 10) {
+            stableRuns = 0
+            state = State.NORMAL
         }
     }
 
