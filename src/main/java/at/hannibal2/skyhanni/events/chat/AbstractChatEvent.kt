@@ -12,7 +12,7 @@ object AbstractChatEvent {
     open class Allow(
         val messageComponent: ComponentSpan,
         chatComponent: Component,
-        blockedReason: String? = null,
+        var blockedReason: String? = null,
     ) : SkyHanniEvent() {
         @Deprecated(
             "Use cleanMessage unless you really need color codes",
