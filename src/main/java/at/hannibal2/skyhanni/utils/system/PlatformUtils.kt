@@ -66,8 +66,8 @@ object PlatformUtils {
                     it.id in allowedFabricReports || !it.id.startsWith("fabric-")
                 }
                 val loadedModsMd = MarkdownBuilder().category("Mods Loaded")
-                loadedMods.forEach { (_, name, version, origin) ->
-                    loadedModsMd.append(name, "$origin ($version)")
+                loadedMods.forEach { (name, version, sourceJar) ->
+                    loadedModsMd.append(name, "$sourceJar ($version)")
                 }
                 OSUtils.copyToClipboard(loadedModsMd.toString())
                 ChatUtils.chat("Copied ${loadedMods.size} mods to clipboard!")
@@ -79,8 +79,8 @@ object PlatformUtils {
     fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Loaded Mods")
         event.addIrrelevant {
-            getLoadedMods().forEach { (_, name, version, origin) ->
-                add("$name: \t$origin ($version)")
+            getLoadedMods().forEach { (name, version, sourceJar) ->
+                add("$name: \t$sourceJar ($version)")
             }
         }
     }

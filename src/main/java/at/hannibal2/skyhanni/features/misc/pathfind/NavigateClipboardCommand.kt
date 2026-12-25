@@ -99,7 +99,7 @@ object NavigateClipboardCommand {
     }
 
     private fun readLocations(clipboard: String): ParsedLocations {
-        WaypointFormats.load(clipboard)?.let { (waypoints, format) ->
+        WaypointFormats.load(clipboard)?.let { [waypoints, format] ->
             return ParsedLocations(waypoints.map { it.location }, unreadableLines = 0, format = format)
         }
 
@@ -111,7 +111,7 @@ object NavigateClipboardCommand {
     private fun parseLocationOrNull(line: String): LorenzVec? {
         val parts = line.split(":")
         if (parts.size != 3) return null
-        val (x, y, z) = parts.map { it.trim().toDoubleOrNull() ?: return null }
+        val [x, y, z] = parts.map { it.trim().toDoubleOrNull() ?: return null }
         return LorenzVec(x, y, z)
     }
 
