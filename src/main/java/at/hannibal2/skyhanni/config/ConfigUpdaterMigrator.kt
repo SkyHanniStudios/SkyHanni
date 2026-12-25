@@ -183,23 +183,27 @@ object ConfigUpdaterMigrator {
 
     private fun merge(originalObject: JsonObject, overrideObject: JsonObject): Int {
         var count = 0
-        for ((key, newElement) in overrideObject.entrySet()) {
+        for ((key, value) in overrideObject.entrySet()) {
             val element = originalObject[key]
-            if (element is JsonObject && newElement is JsonObject) {
-                count += merge(element, newElement)
+            if (element is JsonObject && value is JsonObject) {
+                count += merge(element, value)
             } else {
                 if (element != null) {
-                    logger.log("Encountered destructive merge. Erasing $element in favour of $newElement.")
+                    logger.log("Encountered destructive merge. Erasing $element in favour of $value.")
                     count++
                 }
-                originalObject.add(key, newElement)
+                originalObject.add(key, value)
             }
         }
         return count
     }
 
+    private fun lastVersion(config: JsonObject): Int = (config["lastVersion"] as? JsonPrimitive)?.asIntOrNull ?: -1
+
+    fun needsMigration(config: JsonObject): Boolean = lastVersion(config) < CONFIG_VERSION
+
     fun fixConfig(config: JsonObject): JsonObject {
-        val lastVersion = (config["lastVersion"] as? JsonPrimitive)?.asIntOrNull ?: -1
+        val lastVersion = lastVersion(config)
         if (lastVersion > CONFIG_VERSION) {
             logger.log("Attempted to downgrade config version")
             config.add("lastVersion", JsonPrimitive(CONFIG_VERSION))

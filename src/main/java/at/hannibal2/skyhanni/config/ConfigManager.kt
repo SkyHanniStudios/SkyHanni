@@ -61,6 +61,7 @@ class ConfigManager {
     lateinit var processor: BlockingMoulConfigProcessor
     private var disableSaving = false
     private val pendingSaves = ConcurrentHashMap<ConfigFileType, String>()
+    private var restoredBeforeMigration: Set<String> = emptySet()
 
     private fun setConfigHolder(type: ConfigFileType, value: Any) {
         require(value.javaClass == type.clazz)
@@ -79,6 +80,12 @@ class ConfigManager {
         for (fileType in ConfigFileType.entries) {
             val clazzInstance = fileType.clazz.getDeclaredConstructor().newInstance()
             setConfigHolder(fileType, firstLoadFile(fileType.file, fileType, clazzInstance))
+        }
+
+        if (restoredBeforeMigration.isNotEmpty()) {
+            // Save the config before dropping the backups, so that a crash in between can't lose the user's values
+            saveConfig(ConfigFileType.FEATURES, "restored enforced values before migration", now = true)
+            EnforcedConfigValues.dropBackups(restoredBeforeMigration)
         }
 
         recreateConfig()
@@ -156,10 +163,11 @@ class ConfigManager {
 
                 output = if (fileType == ConfigFileType.FEATURES) {
                     val jsonObject = lenientGson.fromJson(text, JsonObject::class.java)
+                    val restored = EnforcedConfigValues.restoreBeforeMigration(jsonObject)
                     val newJsonObject = ConfigUpdaterMigrator.fixConfig(jsonObject)
                     fillMissingFromDefaults(defaultValue, newJsonObject, lenientGson)
                     val run = { lenientGson.fromJson(newJsonObject, defaultValue.javaClass) }
-                    if (PlatformUtils.isDevEnvironment) {
+                    val loaded = if (PlatformUtils.isDevEnvironment) {
                         try {
                             run()
                         } catch (e: Throwable) {
@@ -173,6 +181,9 @@ class ConfigManager {
                     } else {
                         run()
                     }
+                    // Only set once the config was read, a failed load has to keep the backups
+                    restoredBeforeMigration = restored
+                    loaded
                 } else {
                     lenientGson.fromJson(text, defaultValue.javaClass)
                 }
@@ -301,6 +312,8 @@ private fun getBackupFile(file: File): File {
 }
 
 enum class ConfigFileType(val fileName: String, val clazz: Class<*>, val property: KMutableProperty0<*>) {
+    // Loaded in this order. Has to come before FEATURES, whose migrations need the backed up user values
+    ENFORCED_USER_VALUES("enforced_user_values", EnforcedUserValuesStorage::class.java, SkyHanniMod::enforcedUserValuesStorage),
     FEATURES("config", SkyHanniConfig::class.java, SkyHanniMod::feature),
     SACKS("sacks", SackData::class.java, SkyHanniMod::sackData),
     FRIENDS("friends", FriendsJson::class.java, SkyHanniMod::friendsData),
@@ -314,7 +327,6 @@ enum class ConfigFileType(val fileName: String, val clazz: Class<*>, val propert
     SEA_CREATURES("sea_creature_settings", SpecificSeaCreatureStorage::class.java, SkyHanniMod::seaCreatureStorage),
     ACHIEVEMENTS("achievements", AchievementStorage::class.java, SkyHanniMod::achievementStorage),
     SEEN_CONTRIBUTORS("seen_contributors", SeenContributorStorage::class.java, SkyHanniMod::seenContributorStorage),
-    ENFORCED_USER_VALUES("enforced_user_values", EnforcedUserValuesStorage::class.java, SkyHanniMod::enforcedUserValuesStorage),
     ;
 
     val file: File by lazy { SkyHanniMod.configDir.resolve("$fileName.json") }

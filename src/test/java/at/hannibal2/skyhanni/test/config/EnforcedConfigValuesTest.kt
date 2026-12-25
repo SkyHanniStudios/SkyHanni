@@ -2,14 +2,18 @@ package at.hannibal2.skyhanni.test.config
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.ConfigManager
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.EnforcedConfigValues
 import at.hannibal2.skyhanni.config.SkyHanniConfig
 import at.hannibal2.skyhanni.config.storage.EnforcedUserValuesStorage
 import at.hannibal2.skyhanni.data.ElectionCandidate
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedValue
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedValueData
+import at.hannibal2.skyhanni.features.misc.massconfiguration.FeatureToggleProcessor
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
+import io.github.notenoughupdates.moulconfig.processor.ConfigProcessorDriver
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -229,6 +233,67 @@ class EnforcedConfigValuesTest {
         assertFalse(enabled)
         assertFalse(userValues.containsKey(ENABLED))
     }
+
+    @Test
+    fun `backup is written into a config that needs migrating`() {
+        userValues[ENABLED] = JsonPrimitive(true)
+        val json = configJson(ConfigUpdaterMigrator.CONFIG_VERSION - 1)
+
+        val restored = EnforcedConfigValues.restoreBeforeMigration(json)
+
+        assertEquals(setOf(ENABLED), restored)
+        assertEquals(JsonPrimitive(true), debugEnabled(json))
+
+        EnforcedConfigValues.dropBackups(restored)
+
+        assertFalse(userValues.containsKey(ENABLED))
+    }
+
+    @Test
+    fun `backup is left alone without a migration`() {
+        userValues[ENABLED] = JsonPrimitive(true)
+        val json = configJson(ConfigUpdaterMigrator.CONFIG_VERSION)
+
+        assertTrue(EnforcedConfigValues.restoreBeforeMigration(json).isEmpty())
+        assertEquals(JsonPrimitive(false), debugEnabled(json))
+    }
+
+    @Test
+    fun `path missing from the config is not added before migration`() {
+        userValues["dev.debug.doesNotExist"] = JsonPrimitive(true)
+        val json = configJson(ConfigUpdaterMigrator.CONFIG_VERSION - 1)
+
+        assertTrue(EnforcedConfigValues.restoreBeforeMigration(json).isEmpty())
+        assertFalse(json.getAsJsonObject("dev").getAsJsonObject("debug").has("doesNotExist"))
+    }
+
+    @Test
+    fun `backup of a path that no longer exists is dropped`() {
+        userValues["dev.debug.doesNotExist"] = JsonPrimitive(true)
+
+        update()
+
+        assertFalse(userValues.containsKey("dev.debug.doesNotExist"))
+    }
+
+    @Test
+    fun `enforced options in sub categories are not suggested as default options`() {
+        val processor = FeatureToggleProcessor()
+        update(enforcedValue("garden.visitors.compactRewardChat", false))
+
+        ConfigProcessorDriver(processor).apply { warnForPrivateFields = false }.processConfig(SkyHanniMod.feature)
+
+        assertTrue(processor.allOptions.none { it.path == "visitors.compactRewardChat" })
+    }
+
+    /** A saved config where dev.debug.enabled still holds the enforced value. */
+    private fun configJson(lastVersion: Int) = JsonObject().apply {
+        val debug = JsonObject().apply { addProperty("enabled", false) }
+        add("dev", JsonObject().apply { add("debug", debug) })
+        addProperty("lastVersion", lastVersion)
+    }
+
+    private fun debugEnabled(json: JsonObject) = json.getAsJsonObject("dev").getAsJsonObject("debug")["enabled"]
 
     private fun enforcedValue(
         path: String,

@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.config
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator.at
 import at.hannibal2.skyhanni.data.NotificationManager
 import at.hannibal2.skyhanni.data.SkyHanniNotification
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnforcedConfigValuesJson
@@ -16,6 +17,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.json.Shimmy
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import kotlin.time.Duration.Companion.INFINITE
 
 @SkyHanniModule
@@ -60,6 +62,32 @@ object EnforcedConfigValues {
         restoreExpiredEnforcedValues(enforcedValues.map { it.path }.toSet())
         enforceOntoConfig(enforcedValues)
         return oldEnforcedValues != enforcedConfigValuesData
+    }
+
+    /**
+     * Writes the backed up user values into a config that is about to be migrated, so that migrations move,
+     * transform or remove the user's own settings instead of the enforced ones. Paths the repo still enforces
+     * are enforced and backed up again on the next repo reload.
+     *
+     * Returns the restored paths. Call [dropBackups] with them once the migrated config is saved.
+     */
+    internal fun restoreBeforeMigration(json: JsonObject): Set<String> {
+        if (!ConfigUpdaterMigrator.needsMigration(json)) return emptySet()
+        val restored = mutableSetOf<String>()
+        for ((path, value) in userValues) {
+            val keys = path.split(".")
+            val parent = json.at(keys.dropLast(1), false) as? JsonObject ?: continue
+            if (!parent.has(keys.last())) continue
+            parent.add(keys.last(), value.deepCopy())
+            restored.add(path)
+        }
+        return restored
+    }
+
+    internal fun dropBackups(paths: Set<String>) {
+        if (paths.isEmpty()) return
+        userValues.keys.removeAll(paths)
+        SkyHanniMod.configManager.saveConfig(ENFORCED_USER_VALUES, "restored before config migration", now = true)
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -124,7 +152,10 @@ object EnforcedConfigValues {
             val previousValue = userValues[path] ?: continue
 
             val shimmy = Shimmy(config, path.split(".")) ?: run {
-                SkyHanniMod.logger.warn("Could not create shimmy to restore path $path")
+                // The option is gone. Keeping the value could apply it to a later option that reuses the path
+                SkyHanniMod.logger.warn("Dropping backup $previousValue of missing path $path")
+                userValues.remove(path)
+                dirtyUserValues = true
                 continue
             }
             // A failed restore keeps the backup, so it is tried again on the next reload
