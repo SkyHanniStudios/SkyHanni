@@ -76,7 +76,7 @@ object ExperimentsProfitTracker {
         }
 
         override fun getCoinName(item: TrackedItem) = ""
-        override fun getCoinDescription(item: TrackedItem) = listOf<String>()
+        override fun getCoinDescription(item: TrackedItem) = emptyList<String>()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
@@ -104,7 +104,7 @@ object ExperimentsProfitTracker {
             }
             it.xpGained += event.enchantingXpGained ?: 0L
         }
-        event.loot.forEach { (item, count) ->
+        event.loot.forEach { [item, count] ->
             tracker.addItem(item, count, command = false)
         }
     }

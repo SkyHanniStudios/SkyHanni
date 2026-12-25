@@ -117,7 +117,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
         checkGreedy()
         for (name in names) {
             if (name.hasWhitespace()) {
-                val (prevLiteral, nextLiteral) = name.splitLastWhitespace()
+                val [prevLiteral, nextLiteral] = name.splitLastWhitespace()
                 literal(prevLiteral) {
                     literal(nextLiteral) {
                         action(this)
@@ -170,7 +170,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
             internalArg(name, argument, suggestions) { action(BrigadierArgument.of(name)) }
             return
         }
-        val (literalNames, argName) = name.splitLastWhitespace()
+        val [literalNames, argName] = name.splitLastWhitespace()
         literal(literalNames) {
             internalArg(argName, argument, suggestions) { action(BrigadierArgument.of<T>(argName)) }
         }
@@ -190,7 +190,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
     ) {
         checkGreedy()
         if (name.hasWhitespace()) {
-            val (prevLiteral, nextLiteral) = name.splitLastWhitespace()
+            val [prevLiteral, nextLiteral] = name.splitLastWhitespace()
             literal(prevLiteral) {
                 internalArg(nextLiteral, argument, suggestions, action)
             }

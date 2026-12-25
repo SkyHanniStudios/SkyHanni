@@ -80,12 +80,12 @@ object WormholeFinder {
         return graph.asSequence()
             .filter { it.hasTag(GraphNodeTag.FISHING_WORMHOLE) }
             .map { node ->
-                val delta = node.position - origin
-                val horizontal = LorenzVec(delta.x, 0.0, delta.z).normalize()
+                val (x, z) = node.position - origin
+                val horizontal = LorenzVec(x, 0.0, z).normalize()
                 node to forward.dotProduct(horizontal)
             }
-            .filter { (_, score) -> score >= DIRECTION_TOLERANCE }
-            .maxByOrNull { (_, score) -> score }
+            .filter { [_, score] -> score >= DIRECTION_TOLERANCE }
+            .maxByOrNull { [_, score] -> score }
             ?.first
     }
 
