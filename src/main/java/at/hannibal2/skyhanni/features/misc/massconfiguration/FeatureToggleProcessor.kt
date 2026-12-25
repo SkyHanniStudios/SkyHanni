@@ -13,6 +13,7 @@ import java.util.Stack
 class FeatureToggleProcessor : ConfigStructureReader {
 
     private var latestCategory: Category? = null
+    private var parentCategoryPath: String? = null
     private val pathStack = Stack<String>()
     private val accordionStack = Stack<String>()
 
@@ -23,6 +24,11 @@ class FeatureToggleProcessor : ConfigStructureReader {
 
     override fun beginCategory(baseObject: Any?, field: Field?, name: String, description: String) {
         latestCategory = Category(name, description)
+        parentCategoryPath = null
+    }
+
+    override fun setCategoryParent(field: Field) {
+        parentCategoryPath = field.name
     }
 
     override fun endCategory() = Unit
@@ -76,7 +82,9 @@ class FeatureToggleProcessor : ConfigStructureReader {
         }
 
         val path = pathStack.joinToString(".") + "." + field.name
-        if (EnforcedConfigValues.isBlockedFromEditing(path) != null) return
+        // path stays without the parent category, as that is what known_features.json already stores
+        val configPath = listOfNotNull(parentCategoryPath, path).joinToString(".")
+        if (EnforcedConfigValues.isBlockedFromEditing(configPath) != null) return
 
         allOptions.add(
             FeatureToggleableOption(
