@@ -21,7 +21,6 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
-import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 
 @SkyHanniModule
@@ -33,8 +32,8 @@ object CraftMaterialCollector {
 
     private var inRecipeInventory = false
     private var purchasing = false
-    private var display = listOf<Renderable>()
-    private var neededMaterials = listOf<PrimitiveItemStack>()
+    private var display = emptyList<Renderable>()
+    private var neededMaterials = emptyList<PrimitiveItemStack>()
     private var multiplier = 1
 
     @HandleEvent
@@ -103,7 +102,7 @@ object CraftMaterialCollector {
     private fun updateDisplay() {
         display = buildList {
             addString("§7Buy items:")
-            for ((material, amount) in neededMaterials) {
+            for ([material, amount] in neededMaterials) {
                 val priceMultiplier = amount * multiplier
                 val itemName = material.repoItemName
                 val text = "§8${priceMultiplier.addSeparators()}x " + itemName + " §6${

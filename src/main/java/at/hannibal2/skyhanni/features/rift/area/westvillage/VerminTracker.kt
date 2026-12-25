@@ -83,7 +83,7 @@ object VerminTracker {
     }
 
     data class Data(
-        @Expose var count: MutableMap<VerminType, Int> = mutableMapOf()
+        @Expose var count: MutableMap<VerminType, Int> = mutableMapOf(),
     ) : TrackerData<SessionUptime.Normal>(SessionUptime.Normal::class)
 
     enum class VerminType(val order: Int, val vermin: String, val pattern: Pattern) {
@@ -165,7 +165,7 @@ object VerminTracker {
 
     private fun drawDisplay(data: Data): List<Searchable> = buildList {
         addSearchString("§7Vermin Tracker:")
-        for ((vermin, amount) in data.count.entries.sortedBy { it.key.order }) {
+        for ([vermin, amount] in data.count.entries.sortedBy { it.key.order }) {
             val verminName = vermin.vermin
             addSearchString(" §7- §e${amount.addSeparators()} $verminName", verminName)
         }

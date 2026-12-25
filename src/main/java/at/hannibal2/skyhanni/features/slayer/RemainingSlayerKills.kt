@@ -2,14 +2,11 @@ package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.HandleEvent.Companion.HIGHEST
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.data.ElectionApi
-import at.hannibal2.skyhanni.data.SlayerApi
-import at.hannibal2.skyhanni.data.effect.NonGodPotEffect
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.model.SkyblockStat
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.slayer.SlayerProgressChangeEvent
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
@@ -43,7 +40,6 @@ import kotlin.time.Duration.Companion.minutes
 
 @SkyHanniModule
 object RemainingSlayerKills {
-
     private val config get() = SlayerApi.config.slayerRemainingKills
     private val debugToggle get() = SkyHanniMod.feature.dev.debug.remainingKillsDebug
 
@@ -119,12 +115,12 @@ object RemainingSlayerKills {
     private var lastReminder = SimpleTimeMark.farPast()
     private var killComboWisdom = 0
 
-    @HandleEvent(priority = HIGHEST)
+    @HandleEvent(priority = HandleEvent.HIGH)
     private fun onRepoReload(event: RepositoryReloadEvent) {
         data = event.getConstant<SlayerData>("Slayer")
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
+    @HandleEvent
     private fun onProfileJoin() {
         lastMissing = null
         lastMax = null
@@ -183,7 +179,7 @@ object RemainingSlayerKills {
     }
 
     private fun getMobNames(missing: Double, totalQuestXP: Double): List<String> {
-        val mobs = getMobs() ?: return listOf()
+        val mobs = getMobs() ?: return emptyList()
 
         val combatWisdomMultiplier = getCombatWisdomMultiplier()
         debugMessage("$combatWisdomMultiplier multiplier for Combat Wisdom .")
@@ -204,8 +200,8 @@ object RemainingSlayerKills {
 
     private fun getMobs(): List<Mob>? {
         val data = data ?: return null
-        val areas = data.normalMobs[SlayerApi.currentAreaType] ?: mapOf()
-        val normalMobs = areas[SkyBlockUtils.graphArea] ?: listOf()
+        val areas = data.normalMobs[SlayerApi.currentAreaType] ?: emptyMap()
+        val normalMobs = areas[SkyBlockUtils.graphArea] ?: emptyList()
 
         return buildList {
             addAll(normalMobs)
@@ -243,7 +239,7 @@ object RemainingSlayerKills {
             }
         }
 
-        if (NonGodPotEffectDisplay.isActive(NonGodPotEffect.SMOLDERING) && SlayerApi.activeType == SlayerType.INFERNO) {
+        if (NonGodPotEffectDisplay.isActive(SMOLDERING) && SlayerApi.activeType == INFERNO) {
             combatWisdom += 10
         }
 
@@ -275,7 +271,6 @@ object RemainingSlayerKills {
      * https://hypixelskyblock.minecraft.wiki/w/Combat_Wisdom#Notes
      */
     private fun getAdditivelyMultiplicativeValues(): Double {
-
         var additiveWithMultMultipliers = 1.0
 
         val championLevel = (InventoryUtils.getItemInHand()?.getHypixelEnchantments().orEmpty()["champion"] ?: 0) - 1
@@ -295,7 +290,7 @@ object RemainingSlayerKills {
                 slayerPet.value.takeIf { (it.properPetNames != null && it.properPetNames.contains(petProperName)) }
             } ?: return additiveWithMultMultipliers
 
-            additiveWithMultMultipliers += (levellingData.perLevelMultiplier[petRarity.id] * currentPet.level)
+            additiveWithMultMultipliers += (levellingData.perLevelMultiplier[petRarity.ordinal] * currentPet.level)
             debugMessage(
                 "$additiveWithMultMultipliers Pet & Champion Multiplier, ${currentPet.level} is Pet Level.",
             )
@@ -307,7 +302,7 @@ object RemainingSlayerKills {
     private fun countHabaneroOnArmor(): Double {
         var counter = 0
         for (stack in InventoryUtils.getArmor().filterNotNull()) {
-            for ((enchantment, level) in stack.getHypixelEnchantments().orEmpty()) {
+            for ([enchantment, level] in stack.getHypixelEnchantments().orEmpty()) {
                 if (enchantment != "ultimate_habanero_tactics") continue
                 when (level) {
                     4 -> {
@@ -372,4 +367,3 @@ object RemainingSlayerKills {
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.display
 }
-

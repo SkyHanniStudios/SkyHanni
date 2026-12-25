@@ -6,6 +6,8 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.intoSpan
 import at.hannibal2.skyhanni.utils.ComponentMatcherUtils.matchStyledMatcher
+import at.hannibal2.skyhanni.utils.InventoryUtils
+import at.hannibal2.skyhanni.utils.InventoryUtils.filterInnerSlots
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -191,13 +193,6 @@ object BestiaryApi {
         ) : Open(GuiType.MOB_VARIANTS, overallProgressEnabled)
     }
 
-    val indexes = listOf(
-        10..16,
-        19..25,
-        28..34,
-        37..43,
-    ).flatten()
-
     const val OVERALL_PROGRESS_SLOT = 52
 
     // Single source of truth for the active inventory state
@@ -302,7 +297,7 @@ object BestiaryApi {
         var familiesCompleted: Long = 0
 
         val cleanLore = stack.getCleanLore()
-        for ((lineIndex, line) in cleanLore.withIndex()) {
+        for ([lineIndex, line] in cleanLore.withIndex()) {
             if (!line.startsWith("                    ")) continue
             if (lineIndex == 0) continue
             val previousLine = cleanLore[lineIndex - 1]
@@ -325,8 +320,7 @@ object BestiaryApi {
 
     private fun parseCategoryOfCategories(inventoryName: String, items: Map<Int, SafeItemStack>): Map<Int, Category> {
         val map = mutableMapOf<Int, Category>()
-        for ((index, stack) in items) {
-            if (!indexes.contains(index)) continue
+        for ([index, stack] in items.filterInnerSlots()) {
             val cleanName = stack.cleanName
             if (cleanName.isBlank()) continue
 
@@ -343,8 +337,7 @@ object BestiaryApi {
 
     private fun parseCategoryOfMobs(items: Map<Int, SafeItemStack>): Map<Int, BestiaryMob> {
         val map = mutableMapOf<Int, BestiaryMob>()
-        for ((index, stack) in items) {
-            if (!indexes.contains(index)) continue
+        for ([index, stack] in items.filterInnerSlots()) {
             val cleanName = stack.cleanName
             if (cleanName.isBlank()) continue
 
@@ -358,8 +351,7 @@ object BestiaryApi {
 
     private fun parseMobVariants(items: Map<Int, SafeItemStack>): Map<Int, BestiaryMobVariant> {
         val map = mutableMapOf<Int, BestiaryMobVariant>()
-        for ((index, stack) in items) {
-            if (!indexes.contains(index)) continue
+        for ([index, stack] in items.filterInnerSlots()) {
             val cleanName = stack.cleanName
             if (cleanName.isBlank()) continue
 
@@ -372,7 +364,7 @@ object BestiaryApi {
     }
 
     private fun getMobVariant(stack: SafeItemStack): BestiaryMobVariant? {
-        val (name, levelOrTier) = mobVariantPattern.matchStyledMatcher(stack.hoverName.intoSpan()) {
+        val [name, levelOrTier] = mobVariantPattern.matchStyledMatcher(stack.hoverName.intoSpan()) {
             val name = group("name")?.intoComponent() ?: return@matchStyledMatcher null
             val levelOrTier = group("level")?.getText()?.formatInt() ?: return@matchStyledMatcher null
             name to levelOrTier
@@ -391,7 +383,7 @@ object BestiaryApi {
     }
 
     private fun parseMobFromStack(stack: SafeItemStack): BestiaryMob? {
-        val (name, level) = parseStackName(stack.hoverName) ?: return null
+        val [name, level] = parseStackName(stack.hoverName) ?: return null
 
         var totalKillToMax: Long = 0
         var currentTotalKill: Long = 0
@@ -401,7 +393,7 @@ object BestiaryApi {
         var isUnlocked = true
 
         val cleanLore = stack.getCleanLore()
-        for ((lineIndex, line) in cleanLore.withIndex()) {
+        for ([lineIndex, line] in cleanLore.withIndex()) {
             if (notUnlockedFamilyPattern.matches(line)) {
                 isUnlocked = false
             }
@@ -448,7 +440,7 @@ object BestiaryApi {
             return overallProgressShownPattern.anyMatches(stack.getCleanLore())
         }
 
-        indexes.forEach { index ->
+        InventoryUtils.innerInventorySlots.forEach { index ->
             val item = inventoryItems[index] ?: return@forEach
             val cleanLore = item.getCleanLore()
             val hasTierProgress = tierProgressPattern.anyMatches(cleanLore)

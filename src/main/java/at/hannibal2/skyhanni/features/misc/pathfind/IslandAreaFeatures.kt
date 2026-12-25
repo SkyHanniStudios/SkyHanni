@@ -8,9 +8,6 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.AreaNodesUpdatedEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
@@ -41,26 +38,21 @@ object IslandAreaFeatures {
     private val areaListConfig get() = config.areasList
 
     var display: Renderable? = null
-    private var smallAreas = setOf<String>()
-    private var targetNode: GraphNode? = null
+    private var smallAreas = emptySet<String>()
     private val textInput = SearchTextInput()
     private val areaNodes get() = IslandAreaBackend.areaNodes
-    private var visibleAreaNodes = listOf<AreaNode>()
+    private var visibleAreaNodes = emptyList<AreaNode>()
     private var currentTitle: TitleContext? = null
     private var lastTitleTime = SimpleTimeMark.farPast()
 
     private fun setTarget(node: GraphNode) {
-        targetNode = node
         val tag = node.getAreaTag() ?: return
         val displayName = tag.color.getChatColor() + node.name
         val color = areaListConfig.color.get().toColor()
         node.pathFind(
             displayName,
             color,
-            onFound = {
-                targetNode = null
-                IslandAreaBackend.update()
-            },
+            onFound = { IslandAreaBackend.update() },
             allowRerouting = true,
             condition = ::isAreaListEnabled,
         )
@@ -106,8 +98,8 @@ object IslandAreaFeatures {
         }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isAreaListEnabled()) return
         if (!areaListConfig.showAlways) return
         val isInOwnInventory = MinecraftCompat.screen is InventoryScreen
@@ -117,7 +109,7 @@ object IslandAreaFeatures {
     }
 
     @HandleEvent
-    fun onChestGuiRender() {
+    private fun onChestGuiRender() {
         if (!isAreaListEnabled()) return
         val isInOwnInventory = MinecraftCompat.screen is InventoryScreen
         if (isInOwnInventory) {
@@ -131,11 +123,11 @@ object IslandAreaFeatures {
         }
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         with(areaListConfig) {
             ConditionalUtils.onToggle(color) {
-                targetNode?.let { setTarget(it) }
+                IslandGraphs.currentTargetNode?.let { setTarget(it) }
             }
         }
     }
@@ -143,7 +135,6 @@ object IslandAreaFeatures {
     @HandleEvent
     fun onWorldChange() {
         display = null
-        targetNode = null
         currentTitle?.stop()
     }
 
@@ -151,8 +142,8 @@ object IslandAreaFeatures {
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && IslandGraphs.currentIslandGraph != null
 
-    @HandleEvent(AreaNodesUpdatedEvent::class)
-    fun onAreaNodesUpdated() {
+    @HandleEvent
+    private fun onAreaNodesUpdate() {
         smallAreas = areaNodes
             .filter { GraphNodeTag.SMALL_AREA in it.node.tags }
             .map { it.name }
@@ -193,15 +184,16 @@ object IslandAreaFeatures {
 
         addSearchString("§eAreas nearby:")
         for (area in visibleNearby) {
-            // Compare by name as multiple nodes can share names
-            val isTarget = area.name == targetNode?.name
-            val color = if (isTarget) LorenzColor.GOLD else area.tag.color
+            val color = if (area.isNavigationTarget()) LorenzColor.GOLD else area.tag.color
             val coloredName = "${color.getChatColor()}${area.name}"
             val distance = area.distance.roundTo(0).toInt()
 
             add(buildAreaEntry(coloredName, area, distance))
         }
     }
+
+    // Compared by name, not identity: rerouting can move the target to another node with the same name
+    private fun AreaNode.isNavigationTarget(): Boolean = name == IslandGraphs.currentTargetNode?.name
 
     private fun buildAreaEntry(displayText: String, area: AreaNode, distance: Int): Searchable = Renderable.clickable(
         "$displayText§7: §e$distance",
@@ -210,7 +202,7 @@ object IslandAreaFeatures {
             add("§7Type: ${area.tag.displayName}")
             add("§7Distance: §e$distance blocks")
             add("")
-            if (area.node == targetNode) {
+            if (area.isNavigationTarget()) {
                 add("§aPath Finder points to this!")
                 add("")
                 add("§eClick to stop navigating!")
@@ -219,9 +211,8 @@ object IslandAreaFeatures {
             }
         },
         onLeftClick = {
-            if (area.node == targetNode) {
-                targetNode = null
-                IslandGraphs.stopNavigation()
+            if (area.isNavigationTarget()) {
+                IslandGraphs.manualCancel()
                 IslandAreaBackend.update()
             } else {
                 setTarget(area.node)

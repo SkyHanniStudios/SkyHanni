@@ -5,7 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.GlobalRender
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PartyApi
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.combat.damageindicator.DamageIndicatorManager
 import at.hannibal2.skyhanni.features.combat.mobs.AreaMiniBossFeatures
@@ -31,13 +31,13 @@ import net.minecraft.world.entity.monster.cubemob.MagmaCube
 object HideFarEntities {
     private val config get() = SkyHanniMod.feature.misc.hideFarEntities
 
-    private var ignored = emptySet<Int>()
+    private var hidden = emptySet<Int>()
     private var neverHide = emptySet<Int>()
 
     // TODO: use entity events
     @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (GlobalRender.renderDisabled) return
         if (!isEnabled()) return
         if (event.isMod(20)) {
@@ -47,7 +47,7 @@ object HideFarEntities {
         val maxAmount = config.maxAmount.coerceAtLeast(1)
         val minDistance = config.minDistance.coerceAtLeast(3)
 
-        ignored = EntityUtils.getAllEntities()
+        hidden = EntityUtils.getAllEntities()
             .map { it.id to it.distanceToPlayer() }
             .filter { it.second > minDistance && it.first !in neverHide }
             .sortedBy { it.second }.drop(maxAmount)
@@ -106,10 +106,10 @@ object HideFarEntities {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onCheckRender(event: CheckRenderEntityEvent<Entity>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<Entity>) {
         if (!isEnabled()) return
         val entity = event.entity
-        if (entity.id in ignored) {
+        if (entity.id in hidden) {
             event.cancel()
         }
     }

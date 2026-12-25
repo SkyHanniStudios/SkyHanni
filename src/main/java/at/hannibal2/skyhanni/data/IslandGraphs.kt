@@ -15,11 +15,12 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.IslandGraphReloadEvent
 import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaBackend
 import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaFeatures
+import at.hannibal2.skyhanni.features.misc.pathfind.NavigateAllApi
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -131,11 +132,14 @@ object IslandGraphs {
     var closestNode: GraphNode? = null
         private set
 
-    private var cachedNearbyNodes = listOf<GraphNode>()
+    private var cachedNearbyNodes = emptyList<GraphNode>()
     private var lastCacheUpdate = SimpleTimeMark.farPast()
 
     private var currentTarget: LorenzVec? = null
-    private var currentTargetNode: GraphNode? = null
+
+    var currentTargetNode: GraphNode? = null
+        private set
+
     private var navigationLabel = ""
     private var lastDisplayedDistance = 0.0
     private var totalDistance = 0.0
@@ -153,7 +157,7 @@ object IslandGraphs {
     private var pathRenderer: PathRenderer? = null
     private var activeCondition: () -> Boolean = { true }
     private var inGlaciteTunnels: Boolean? = null
-    private var ignoredIslandTypes = setOf<IslandType>()
+    private var ignoredIslandTypes = emptySet<IslandType>()
 
     private val patternGroup = RepoPattern.group("data.island.navigation")
 
@@ -188,7 +192,9 @@ object IslandGraphs {
     @HandleEvent
     private fun onWorldChange() {
         currentIslandGraph = null
-        if (currentTarget != null) NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation stopped because of world switch!")
+        if (currentTarget != null) {
+            NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation stopped because of world switch!", force = true)
+        }
         resetNavigation()
     }
 
@@ -345,11 +351,13 @@ object IslandGraphs {
         GraphUtils.updatePlayerPosition()
         currentTarget?.let {
             if (distanceSqToPlayer(it) < TARGET_REACHED_DISTANCE_SQ) {
-                NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation reached §r$navigationLabel§e!")
+                NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation reached §r$navigationLabel§e!", force = true)
                 resetNavigation()
                 onFound()
+                return@let
             }
             if (!activeCondition()) {
+                NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation stopped!", force = true)
                 resetNavigation()
             }
         }
@@ -384,7 +392,7 @@ object IslandGraphs {
         val goal = goal ?: return
         val closest = closestNode ?: return
 
-        val (path, distance) = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 
@@ -422,7 +430,7 @@ object IslandGraphs {
     }
 
     private fun applyPath(path: Pair<Graph, Double>, setPath: Boolean = true) {
-        val (graph, _) = path.takeIf { it.first.isNotEmpty() } ?: return
+        val [graph] = path.takeIf { it.first.isNotEmpty() } ?: return
         setupPathRenderer(setPath, graph.toList())
     }
 
@@ -453,11 +461,12 @@ object IslandGraphs {
         }
     }
 
+    /**
+     * Resets the navigation state silently. Aborting an active navigation and telling the player about it
+     * is up to the caller.
+     */
     fun stopNavigation() {
-        if (currentTarget != null) {
-            NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation stopped!")
-            currentTarget = null
-        }
+        currentTarget = null
         goal = null
         pathRenderer = null
         currentTargetNode = null
@@ -465,6 +474,20 @@ object IslandGraphs {
         totalDistance = 0.0
         lastDisplayedDistance = 0.0
         NavigationFeedback.setNavInactive()
+    }
+
+    fun manualCancel() {
+        val hadOwnTarget = currentTarget != null
+        if (!hadOwnTarget && !NavigateAllApi.currentlyNavigating) {
+            ChatUtils.userError("No navigation is currently active.")
+            return
+        }
+
+        // sent before stopNavigation(), which marks the feedback as inactive
+        NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation stopped!", force = true)
+        stopNavigation()
+        NavigateAllApi.handleStop()
+        if (hadOwnTarget) onManualCancel()
     }
 
     /**
@@ -560,14 +583,9 @@ object IslandGraphs {
 
         val percentage = (1 - (distance / totalDistance)) * 100
         val component = "§e[SkyHanni] Navigating to §r$navigationLabel §f[§e$distance§f] §f(§c${percentage.roundTo(1)}%§f)".asComponent()
-        component.onClick(onClick = ::cancelClick)
+        component.onClick(onClick = ::manualCancel)
         component.hover = "§eClick to stop navigating!".asComponent()
         NavigationFeedback.sendPathFindMessage(component)
-    }
-
-    fun cancelClick() {
-        stopNavigation()
-        onManualCancel()
     }
 
     @HandleEvent
@@ -603,17 +621,6 @@ object IslandGraphs {
                         "pathfinding goes through wall, ignores obvious shortcut, " +
                         "missing npc/fishing hotspot/skyblock area name in /shnavigate..",
                 )
-            }
-        }
-        event.registerBrigadier("shstopnavigation") {
-            description = "Stops the current pathfinding."
-            category = CommandCategory.USERS_ACTIVE
-            simpleCallback {
-                if (currentTarget != null) {
-                    stopNavigation()
-                } else {
-                    ChatUtils.userError("No navigation is currently active.")
-                }
             }
         }
     }
@@ -656,10 +663,10 @@ object IslandGraphs {
             data["area scoreboard"] = scoreboardArea
         }
 
-        SkyHanniRepoManager.localRepoCommit.let { (hash, time) ->
+        SkyHanniRepoManager.localRepoCommit.let { (sha, time) ->
             data["repo update time"] = time?.toString() ?: "none"
             data["repo update age"] = time?.passedSince() ?: "unknown"
-            data["repo update hash"] = hash ?: "none"
+            data["repo update hash"] = sha ?: "none"
         }
 
         ErrorManager.logErrorStateWithData(

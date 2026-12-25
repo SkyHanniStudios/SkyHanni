@@ -7,8 +7,8 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
+import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.NpcTradeEvent
-import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardPattern
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -20,11 +20,12 @@ import at.hannibal2.skyhanni.utils.NumberUtil.formatLongOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyblockCurrency
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
-import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.trimWhiteSpace
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import java.util.regex.Pattern
 
 /**
  * Remembers how much of a currency the player owns, for currencies that Hypixel only shows on
@@ -106,6 +107,34 @@ object CurrencyApi {
     )
 
     /**
+     * The Grand Bakery item states how many kernels the player owns.
+     *
+     * REGEX-TEST: Grand Bakery
+     */
+    private val kernelItemPattern by patternGroup.pattern(
+        "kernel.item",
+        "Grand Bakery",
+    )
+
+    /**
+     * REGEX-TEST: Your Kernels: 12
+     */
+    private val kernelAmountPattern by patternGroup.pattern(
+        "kernel.amount",
+        "Your Kernels: (?<amount>[\\d,]+)",
+    )
+
+    /**
+     * Only Ted is confirmed, the npc name is left open so another feast chef still matches.
+     *
+     * REGEX-TEST: [NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.
+     */
+    private val kernelGainPattern by patternGroup.pattern(
+        "kernel.gain",
+        "\\[NPC] [\\w ]+: Thanks for the donation! I've added a Kernel to your purse\\.",
+    )
+
+    /**
      * The type is read as written, so a new kind of essence needs no code change.
      *
      * REGEX-TEST: Your Undead Essence: 28,439
@@ -128,6 +157,56 @@ object CurrencyApi {
         "\\s*(?<type>[\\w ]+): (?<amount>[\\d,]+)",
     )
 
+    // TODO once we decide supporting 9.7.0 in patterns is non worthwhile remove copper option
+    /**
+     * REGEX-TEST: Brass: §c3,416
+     */
+    val brassScoreboardPattern by patternGroup.pattern(
+        "brass.scoreboard.amount",
+        "(?:§.)*(?:Copper|Brass): (?:§.)*(?<brass>[\\d,]+).*",
+    )
+
+    /**
+     * REGEX-TEST: Sowdust: 30,210,307
+     * WRAPPED-REGEX-TEST: " Sowdust: 30,120,093"
+     */
+    val sowdustScoreboardPattern by patternGroup.pattern(
+        "sowdust.scoreboard.amount",
+        "\\s*Sowdust: (?<sowdust>[\\d,]+).*",
+    )
+
+    /**
+     * REGEX-TEST: Gems: 350
+     */
+    val gemsScoreboardPattern by patternGroup.pattern(
+        "gems.scoreboard.amount",
+        "\\s*Gems: (?<gems>[\\d,]+).*",
+    )
+
+    /**
+     * REGEX-TEST: Motes: 137,242
+     */
+    private val motesScoreboardPattern by patternGroup.pattern(
+        "motes.scoreboard.amount",
+        "\\s*Motes: (?<motes>[\\d,]+).*",
+    )
+
+    /**
+     * REGEX-TEST: Pelts: 160
+     */
+    val peltsScoreboardPattern by patternGroup.pattern(
+        "pelts.scoreboard.amount",
+        "\\s*Pelts: (?<pelts>[\\d,]+).*",
+    )
+
+    /**
+     * REGEX-TEST: Tokens: 65
+     */
+    val tokensScoreboardPattern by patternGroup.pattern(
+        "tokens.amount",
+        "\\s*Tokens: (?<tokens>[\\d,]+).*",
+    )
+
     private val profileStorage get() = ProfileStorageData.profileSpecific?.currencies
     private val accountStorage get() = ProfileStorageData.playerSpecific?.currencies
     private val essenceStorage get() = ProfileStorageData.profileSpecific?.essences
@@ -138,6 +217,12 @@ object CurrencyApi {
         storage?.put(this, amount)
     }
 
+    // an unknown amount stays unknown, counting up from a guessed zero would show a wrong total
+    private fun SkyblockCurrency.addAmount(amount: Long) {
+        val owned = getFromStorage() ?: return
+        setAmount(owned + amount)
+    }
+
     fun SkyblockCurrency.getFromStorage(): Long? = storage?.get(this)
 
     // reading every line instead of only the new ones, so the amount is still picked up
@@ -145,31 +230,31 @@ object CurrencyApi {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
         for (line in event.new) {
-            val message = line.trimWhiteSpace().removeResets()
+            val message = line.trimWhiteSpace().removeColor()
 
-            ScoreboardPattern.copperPattern.matchMatcher(message) {
-                SkyblockCurrency.COPPER.setAmount(group("copper").formatLong())
+            brassScoreboardPattern.matchMatcher(message) {
+                SkyblockCurrency.COPPER.setAmount(group("brass").formatLong())
             }
             // while sowdust is gained, hypixel shortens the number, those lines are skipped on purpose
-            ScoreboardPattern.sowdustPattern.matchMatcher(message) {
+            sowdustScoreboardPattern.matchMatcher(message) {
                 SkyblockCurrency.SOWDUST.setAmount(group("sowdust").formatLong())
             }
-            ScoreboardPattern.gemsPattern.matchMatcher(message) {
+            gemsScoreboardPattern.matchMatcher(message) {
                 SkyblockCurrency.GEMS.setAmount(group("gems").formatLong())
             }
-            ScoreboardPattern.motesPattern.matchMatcher(message) {
+            motesScoreboardPattern.matchMatcher(message) {
                 SkyblockCurrency.MOTES.setAmount(group("motes").formatLong())
             }
 
             // these patterns are shared with the custom scoreboard, a repo override may still lack the group
-            ScoreboardPattern.peltsPattern.matchMatcher(message) {
+            peltsScoreboardPattern.matchMatcher(message) {
                 groupOrNull("pelts")?.formatLongOrNull()?.let { SkyblockCurrency.PELTS.setAmount(it) }
             }
             // the group also matches shortened numbers, those are dropped by formatLongOrNull
-            ScoreboardPattern.tokensPattern.matchMatcher(message) {
+            tokensScoreboardPattern.matchMatcher(message) {
                 groupOrNull("tokens")?.formatLongOrNull()?.let { SkyblockCurrency.KUUDRA_TOKEN.setAmount(it) }
             }
-            readCleanLine(message.removeColor())
+            readCleanLine(message)
         }
     }
 
@@ -223,21 +308,40 @@ object CurrencyApi {
         }
     }
 
-    // unlocking an upgrade sends no chat message, the new amount only shows in the updated item
+    // unlocking a carnival upgrade sends no chat message, the new amount only shows in the updated
+    // item. this event also fires once right after the menu opened, so it covers the initial read too.
     @HandleEvent(onlyOnSkyblock = true)
     private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
-        val item = event.inventoryItems.values.firstOrNull { carnivalTokenItemPattern.matches(it.cleanName) } ?: return
-        for (line in item.getCleanLore()) {
-            carnivalTokenAmountPattern.matchMatcher(line) {
-                SkyblockCurrency.CARNIVAL_TOKEN.setAmount(group("amount").formatLong())
+        for (item in event.inventoryItems.values) {
+            val name = item.cleanName
+            when {
+                carnivalTokenItemPattern.matches(name) ->
+                    item.readOwnedAmount(carnivalTokenAmountPattern, SkyblockCurrency.CARNIVAL_TOKEN)
+
+                kernelItemPattern.matches(name) -> item.readOwnedAmount(kernelAmountPattern, SkyblockCurrency.KERNEL)
             }
         }
     }
 
+    private fun SafeItemStack.readOwnedAmount(pattern: Pattern, currency: SkyblockCurrency) {
+        for (line in getCleanLore()) {
+            pattern.matchMatcher(line) {
+                currency.setAmount(group("amount").formatLong())
+            }
+        }
+    }
+
+    // one kernel per donated Seasoning, this keeps the amount current between two menu visits
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!kernelGainPattern.matches(event.cleanMessage)) return
+        SkyblockCurrency.KERNEL.addAmount(1)
+    }
+
     @HandleEvent
     private fun onNpcTrade(event: NpcTradeEvent) {
-        for (cost in event.costs) {
-            subtractCost(cost.internalName, cost.amount * event.amount)
+        for ((internalName, amount) in event.costs) {
+            subtractCost(internalName, amount * event.amount)
         }
     }
 
@@ -342,15 +446,15 @@ object CurrencyApi {
         event.title("Currencies")
         event.addIrrelevant {
             add("profile:")
-            for ((currency, amount) in profileStorage.orEmpty()) {
+            for ([currency, amount] in profileStorage.orEmpty()) {
                 add(" - $currency: $amount")
             }
             add("account:")
-            for ((currency, amount) in accountStorage.orEmpty()) {
+            for ([currency, amount] in accountStorage.orEmpty()) {
                 add(" - $currency: $amount")
             }
             add("essence:")
-            for ((internalName, amount) in essenceStorage.orEmpty()) {
+            for ([internalName, amount] in essenceStorage.orEmpty()) {
                 add(" - ${internalName.asString()}: $amount")
             }
         }

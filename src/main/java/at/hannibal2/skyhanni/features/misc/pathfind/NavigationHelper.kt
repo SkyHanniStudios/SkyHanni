@@ -63,14 +63,14 @@ object NavigationHelper {
         val title = if (searchTerm.isBlank()) "SkyHanni Navigation Locations" else "SkyHanni Navigation Locations Matching: \"$searchTerm\""
 
         if (allowInstant && config.allowInstantNavigation) {
-            val exactMatch = locations.firstOrNull { (name, _) ->
+            val exactMatch = locations.firstOrNull { [name, _] ->
                 name.substringBefore(" §7(").equals(searchTerm, ignoreCase = true)
             }
 
             val target = exactMatch ?: locations.takeIf { it.size == 1 }?.first()
 
             if (target != null) {
-                val (name, node) = target
+                val [name, node] = target
                 node.pathFind(label = name, allowRerouting = true, condition = { true })
 
                 val message = if (exactMatch != null) {
@@ -88,7 +88,7 @@ object NavigationHelper {
             locations,
             chatLineId = messageId,
             emptyMessage = "No locations found.",
-        ) { (name, node) ->
+        ) { [name, node] ->
             val distance = distances[node]!!.roundTo(1)
             val component = "$name §e$distance".asComponent()
             component.onClick {
@@ -163,6 +163,9 @@ object NavigationHelper {
             }
             argCallback("search", BrigadierArguments.greedyString(), BrigadierUtils.dynamicSuggestionProvider { getNames() }) {
                 doCommandAsync(it.lowercase().removeColor())
+            }
+            literalCallback("stop") {
+                IslandGraphs.manualCancel()
             }
             simpleCallback {
                 doCommandAsync("")

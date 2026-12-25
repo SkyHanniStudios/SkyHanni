@@ -33,9 +33,11 @@ import kotlin.time.DurationUnit
 object TimeUtils {
     private val patternGroup = RepoPattern.group("timeutils")
 
+    private const val TIME_UNTIL_DATE_FORMAT = "dd MMM, hh:mm a"
+
     val isAprilFoolsDay: Boolean by RecalculatingValue(1.seconds) {
         val itsTime = LocalDate.now().let { it.month == Month.APRIL && it.dayOfMonth == 1 }
-        val (always, never) = SkyHanniMod.feature.dev.debug.let { it.alwaysFunnyTime to it.neverFunnyTime }
+        val [always, never] = SkyHanniMod.feature.dev.debug.let { it.alwaysFunnyTime to it.neverFunnyTime }
         !never && (always || itsTime)
     }
 
@@ -71,7 +73,7 @@ object TimeUtils {
 
         var currentUnits = 0
         val result = buildString {
-            for ((unit, value) in parts) {
+            for ([unit, value] in parts) {
                 val showUnit = value != 0 || (showSmallerUnits && unit.factor <= largestNonZeroUnit.factor)
 
                 if (showUnit) {
@@ -195,9 +197,7 @@ object TimeUtils {
         }
         val timePart = if (hoursAndMinutesElement) "$hour:$minute$timeOfDay" else ""
 
-        /**
-         * We replace the line here, because the user might want color month names
-         */
+        // We replace the line here, because the user might want color month names
         return ScoreboardData.tryToReplaceScoreboardLine(
             if (datePart.isNotEmpty() && timePart.isNotEmpty()) {
                 Component.literal("$datePart, $timePart")
@@ -206,6 +206,13 @@ object TimeUtils {
             },
         ).formattedTextCompat()
     }
+
+    /**
+     * Formats how long it takes until [this], plus the real life date, e.g. `4d 3h (14 Jan, 09:32 PM)`.
+     * The time part follows the 24-hour setting in the config.
+     */
+    fun SimpleTimeMark.formatTimeUntilWithDate(): String =
+        "${timeUntil().format(maxUnits = 2)} (${formattedDate(TIME_UNTIL_DATE_FORMAT)})"
 
     fun getCurrentLocalDate(): LocalDate = LocalDate.now(ZoneId.of("UTC"))
 
