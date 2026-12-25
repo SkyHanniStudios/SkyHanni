@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Style
 import kotlin.math.max
 import kotlin.time.Duration.Companion.minutes
 
-// Credit: https://github.com/meowdding/item-data-fixe
+// Credit: https://github.com/meowdding/item-data-fixer
 object LegacyTextFixer {
 
     private val cache = WeakIdentityCache<String, Component>(1.minutes) {
