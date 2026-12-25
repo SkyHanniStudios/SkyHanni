@@ -104,7 +104,7 @@ object DelayedRun {
 
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onTick() {
-        tasks.removeIf { (block, time) ->
+        tasks.removeIf { [block, time] ->
             val inPast = time.isInPast()
             if (inPast) block()
             inPast

@@ -15,7 +15,7 @@ class GardenPlotApiTest {
             LorenzVec(48.0, 10.0, 0.0) to 3,
             LorenzVec(0.0, 10.0, 48.0) to 4,
             LorenzVec(48.0, 10.0, 48.0) to 8,
-        ).forEach { (location, expectedPlotId) ->
+        ).forEach { [location, expectedPlotId] ->
             assertEquals(expectedPlotId, GardenPlotApi.getPlot(location)?.id, "location $location")
         }
     }

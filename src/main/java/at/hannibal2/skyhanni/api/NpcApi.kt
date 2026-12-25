@@ -29,7 +29,7 @@ object NpcApi {
         val packet = event.packet as? ServerboundCustomClickActionPacket ?: return
         if (!dialogueResponseIdPattern.matches(packet.id().toString())) return
 
-        val (npcId, responseKey) = packet.payload()
+        val [npcId, responseKey] = packet.payload()
             .flatMap { it.asCompound() }
             ?.map {
                 it.getString("npcId").orElse(null) to

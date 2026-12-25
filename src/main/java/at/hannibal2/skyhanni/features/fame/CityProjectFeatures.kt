@@ -115,7 +115,7 @@ object CityProjectFeatures {
         if (config.showMaterials) {
             // internal name -> amount
             val materials = mutableMapOf<NeuInternalName, Long>()
-            for ((_, item) in event.inventoryItems) {
+            for (item in event.inventoryItems.values) {
                 if (item.hoverName.string != "Contribute this component!") continue
                 fetchMaterials(item, materials)
             }
@@ -131,7 +131,7 @@ object CityProjectFeatures {
     private fun showWhenReady(inventoryItems: Map<Int, SafeItemStack>) {
         var nextTime = SimpleTimeMark.farFuture()
         val now = SimpleTimeMark.now()
-        for ((_, item) in inventoryItems) {
+        for (item in inventoryItems.values) {
 
             val lore = item.getLore()
             val completed = lore.lastOrNull()?.let { completedPattern.matches(it) } ?: false
@@ -170,7 +170,7 @@ object CityProjectFeatures {
         if (materials.isEmpty()) {
             addString("§cNo Materials to contribute.")
         } else {
-            for ((internalName, amount) in materials) {
+            for ([internalName, amount] in materials) {
                 add(materialRow(internalName, amount))
             }
         }
@@ -228,7 +228,7 @@ object CityProjectFeatures {
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
 
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             val lore = stack.getLore()
             if (lore.isEmpty()) continue
             val last = lore.last()

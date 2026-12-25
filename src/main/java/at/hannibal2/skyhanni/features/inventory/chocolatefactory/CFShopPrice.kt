@@ -101,7 +101,7 @@ object CFShopPrice {
 
     private fun updateProducts() {
         val newProducts = mutableListOf<Product>()
-        for ((slot, item) in inventoryItems) {
+        for ([slot, item] in inventoryItems) {
             val lore = item.getLore()
 
             if (slot == MILESTONE_INDEX) {

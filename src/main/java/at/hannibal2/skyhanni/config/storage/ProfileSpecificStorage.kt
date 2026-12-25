@@ -411,7 +411,7 @@ class ProfileSpecificStorage(
             it.mealsFound.forEach { (key, value) ->
                 mealsFound.merge(key, value, Int::plus)
             }
-            it.rabbitsFound.forEach { (key, rabbitData) ->
+            it.rabbitsFound.forEach { [key, rabbitData] ->
                 rabbitsFound.merge(key, rabbitData) { existing, new ->
                     RabbitData(
                         uniques = existing.uniques + new.uniques,

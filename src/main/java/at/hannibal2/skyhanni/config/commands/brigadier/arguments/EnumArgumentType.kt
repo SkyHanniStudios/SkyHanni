@@ -36,7 +36,7 @@ class EnumArgumentType<E : Enum<E>> private constructor(
     override fun parse(reader: StringReader): E {
         val input = if (isGreedy) reader.readGreedyString().escapeDoubleQuote()
         else reader.readOptionalDoubleQuotedString()
-        val entry = mapping.entries.find { (string, _) -> string.equals(input.replace(" ", "_"), true) }
+        val entry = mapping.entries.find { [string] -> string.equals(input.replace(" ", "_"), true) }
         return entry?.value ?: throw invalidValueException.createWithContext(reader, input)
     }
 
