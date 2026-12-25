@@ -55,13 +55,13 @@ object SntpClient {
         socket.soTimeout = TIMEOUT.inWholeMilliseconds.toInt()
         val buffer = ByteArray(PACKET_SIZE).apply { this[0] = ((NTP_VERSION shl 3) or MODE_CLIENT).toByte() }
 
-        val originateTime = System.currentTimeMillis()
+        val originateTime = getCurrentTimeMillis()
         buffer.writeTimestamp(TRANSMIT_TIMESTAMP_INDEX, originateTime)
         val request = buffer.timestampBytes(TRANSMIT_TIMESTAMP_INDEX)
         socket.send(DatagramPacket(buffer, buffer.size, address, NTP_PORT))
 
         val response = DatagramPacket(buffer, buffer.size).also(socket::receive)
-        val destinationTime = System.currentTimeMillis()
+        val destinationTime = getCurrentTimeMillis()
 
         buffer.checkReply(response.length, request)
         val receiveTime = buffer.readTimestamp(RECEIVE_TIMESTAMP_INDEX)
@@ -103,4 +103,6 @@ object SntpClient {
 
     private fun ByteArray.readUInt(index: Int): Long =
         (index..<index + Int.SIZE_BYTES).fold(0L) { value, i -> (value shl Byte.SIZE_BITS) or this[i].toUByte().toLong() }
+
+    private fun getCurrentTimeMillis(): Long = SimpleTimeMark.now().toMillis()
 }
