@@ -27,7 +27,7 @@ class AsyncEventHandler<T : AsyncSkyHanniEvent> private constructor(
                 check(!listener.receiveCancelled) {
                     "Asynchronous listener cannot be cancelled: ${listener.name} at $name"
                 }
-                check(listener.indices.isEmpty()) {
+                check(listener.indices.size == ListenerCollection.BUCKET_COUNT) {
                     "Asynchronous listener cannot be island specific: ${listener.name} at $name"
                 }
                 checkNotNull(listener.suspendInvoker) {
