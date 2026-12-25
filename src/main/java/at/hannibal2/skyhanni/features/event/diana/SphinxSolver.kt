@@ -28,7 +28,7 @@ object SphinxSolver {
     private var currentSphinxQuestion: String? = null
     private val config get() = SkyHanniMod.feature.event.diana.sphinxSolver
 
-    @HandleEvent//(onlyOnIsland = HUB)
+    @HandleEvent(onlyOnIsland = HUB)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         // if (!DianaApi.isRitualActive()) return
         val message = event.cleanMessage
@@ -42,9 +42,9 @@ object SphinxSolver {
         currentSphinxQuestion = DianaApi.sphinxAnswers.keys.firstOrNull { it == message }
     }
 
-    @HandleEvent//(onlyOnIsland = HUB)
+    @HandleEvent(onlyOnIsland = HUB)
     private fun onChatMessage(event: SkyHanniChatEvent.Modify) {
-        // if (!DianaApi.isRitualActive()) return
+        if (!DianaApi.isRitualActive()) return
         val message = event.cleanMessage
         val type = getCurrentSphinxAnswerType(message)
         when (type) {
