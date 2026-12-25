@@ -138,7 +138,7 @@ object GuiEditManager {
 
     fun Position.getDummySize(random: Boolean = false): Vector2i {
         if (random) return Vector2i(5, 5)
-        val (x, y) = currentBorderSize[internalName] ?: return Vector2i(1, 1)
+        val [x, y] = currentBorderSize[internalName] ?: return Vector2i(1, 1)
         return Vector2i((x * effectiveScale).toInt(), (y * effectiveScale).toInt())
     }
 

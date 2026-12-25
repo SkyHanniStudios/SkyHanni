@@ -59,11 +59,11 @@ interface Renderable {
     val horizontalAlign: HorizontalAlignment
     val verticalAlign: VerticalAlignment
 
-    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { (x, y) ->
+    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { [x, y] ->
         x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
     } ?: false
 
-    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { (x, y) ->
+    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { [x, y] ->
         x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
     } ?: false
 
@@ -219,7 +219,7 @@ interface Renderable {
 
             private fun handleClickChecks() {
                 var processed = false
-                for ((key, onKeyClicked) in onAnyClick) {
+                for ([key, onKeyClicked] in onAnyClick) {
                     if (key.isKeyClicked()) {
                         onKeyClicked()
                         processed = true
@@ -258,7 +258,7 @@ interface Renderable {
         fun hoverTips(
             content: Any,
             tips: List<Any>,
-            highlightsOnHoverSlots: List<Int> = listOf(),
+            highlightsOnHoverSlots: List<Int> = emptyList(),
             stack: SafeItemStack? = null,
             color: LorenzColor? = null,
             spacedTitle: Boolean = false,
@@ -393,8 +393,6 @@ interface Renderable {
             }
         }
 
-        /** Bottom Layer must be bigger then the top layer */
-
         /**
          * Render two renderables, one on top of the other.
          * The {bottomLayer} must be bigger then the {topLayer}.
@@ -418,13 +416,13 @@ interface Renderable {
             override val verticalAlign = bottomLayer.verticalAlign
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val (x, y) = if (forceBottomRenderFirst) {
+                val [x, y] = if (forceBottomRenderFirst) {
                     RenderableUtils.calculateAlignmentXOffset(topLayer, width) to
                         RenderableUtils.calculateAlignmentYOffset(topLayer, height)
                 } else topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
 
                 val topLayerHovered = topLayer.isHovered(mouseOffsetX + x, mouseOffsetY + y)
-                val (nMouseOffsetX, nMouseOffsetY) = if (topLayerHovered && blockBottomHover) {
+                val [nMouseOffsetX, nMouseOffsetY] = if (topLayerHovered && blockBottomHover) {
                     bottomLayer.width + 1 to bottomLayer.height + 1
                 } else {
                     mouseOffsetX to mouseOffsetY

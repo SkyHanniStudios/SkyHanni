@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.inventory.EnchantParsingConfig
 import at.hannibal2.skyhanni.events.ChatHoverEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
@@ -94,7 +93,7 @@ object EnchantParser {
     // Used to determine how many enchants are used on each line
     // for this particular item, since consistency is not Hypixel's strong point
     private var maxEnchantsPerLine = 0
-    private var loreLines: MutableList<Component> = mutableListOf()
+    private val loreLines: MutableList<Component> = mutableListOf()
     private var orderedEnchants: TreeSet<FormattedEnchant> = TreeSet()
 
     private val loreCache: EnchantCache = EnchantCache()
@@ -109,7 +108,7 @@ object EnchantParser {
         this.enchants = event.getConstant<EnchantsJson>("Enchants")
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         // Add observers to config options that would need us to mark cache dirty
         ConditionalUtils.onToggle(
@@ -168,7 +167,7 @@ object EnchantParser {
 
         // Since we don't get given an item stack from /show, we pass an empty enchants map and
         // use all enchants from the Enchants class instead
-        parseEnchants(lore, mapOf(), event.get().value())
+        parseEnchants(lore, emptyMap(), event.get().value())
     }
 
     private fun warnAaronMaxEnchant() {
@@ -234,7 +233,7 @@ object EnchantParser {
 
         stackingEnchants.clear()
         shouldBeSingleColumn = false
-        loreLines = mutableListOf()
+        loreLines.clear()
         orderedEnchants = TreeSet()
         maxEnchantsPerLine = 0
 
@@ -429,7 +428,7 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % maxEnchantsPerLine != maxEnchantsPerLine - 1 && orderedEnchant != lastElement)
 
             component = component.append(
@@ -457,7 +456,7 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % 3 != 2 && orderedEnchant != lastElement)
 
             component = component.append(

@@ -102,7 +102,7 @@ object MineshaftWaypointManager {
 
         timeLastShared = SimpleTimeMark.now()
         val location = closestWaypoint.location.toChatFormat()
-        val type = closestWaypoint.type.label
+        val type = closestWaypoint.label
         val message = "$location | ($type)"
 
         if (PartyApi.partyMembers.isNotEmpty()) {

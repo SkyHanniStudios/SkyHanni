@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.hoppity
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyFeatureActiveEvent
 import at.hannibal2.skyhanni.events.entity.transparency.EntityTransparencyTickEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
@@ -26,7 +25,7 @@ object HoppityEggDisplayManager {
     private val config get() = HoppityEggsManager.config
     private val unclaimedEggsConfig get() = config.unclaimedEggs
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     private fun canChangeTransparency(entity: Player): Boolean {
         if (entity.isLocalPlayer) return false
@@ -44,13 +43,13 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<Player>) {
         if (canChangeTransparency(event.entity)) {
             event.newTransparency = config.playerTransparency
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         display = updateDisplay()
     }
@@ -69,7 +68,7 @@ object HoppityEggDisplayManager {
                 if (unclaimedEggsConfig.displayOrder == SOONEST_FIRST) entries.sortedBy { it.timeUntil }
                 else entries.sortedWith(compareBy<HoppityEggType> { it.altDay }.thenBy { it.resetsAt })
             }.forEach {
-                val (color, timeFormat) = if (it.hasRemainingSpawns()) {
+                val [color, timeFormat] = if (it.hasRemainingSpawns()) {
                     it.mealColor to it.timeUntil.format()
                 } else {
                     "§c" to (HoppityApi.getEventEndMark()?.timeUntil()?.format() ?: "???")

@@ -47,7 +47,7 @@ object KingTalismanHelper {
     )
 
     private fun resetKings() {
-        storage?.kingsTalkedTo = mutableListOf<String>()
+        storage?.kingsTalkedTo?.clear()
         update()
     }
 
@@ -111,7 +111,7 @@ object KingTalismanHelper {
             var localFarDisplay: String? = null
 
             val currentKing = getCurrentKing()
-            for ((king, timeUntil) in getKingTimes()) {
+            for ([king, timeUntil] in getKingTimes()) {
                 val missing = king !in kingsTalkedTo
                 val missingString = if (missing) "" else " §aDone"
 
@@ -142,7 +142,7 @@ object KingTalismanHelper {
     private fun nextMissingText(): String {
         val storage = storage ?: error("profileSpecific is null")
         val kingsTalkedTo = storage.kingsTalkedTo
-        val (nextKing, until) = getKingTimes().filter { it.key !in kingsTalkedTo }.sorted().firstNotNullOf { it }
+        val [nextKing, until] = getKingTimes().filter { it.key !in kingsTalkedTo }.sorted().firstNotNullOf { it }
         val time = until.format(maxUnits = 2)
 
         return "§cNext missing king: §7$nextKing §7(§bin $time§7)"
@@ -181,7 +181,10 @@ object KingTalismanHelper {
         if (!MiningApi.inDwarvenMines) return
 
         if (talismanPattern.matches(event.message)) {
-            storage?.kingsTalkedTo = kingCircles.toMutableList()
+            storage?.kingsTalkedTo?.let {
+                it.clear()
+                it.addAll(kingCircles)
+            }
             update()
         }
     }
