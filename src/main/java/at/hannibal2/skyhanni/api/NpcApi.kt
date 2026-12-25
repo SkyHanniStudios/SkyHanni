@@ -64,13 +64,13 @@ object NpcApi {
     private var npcRepoData: Map<IslandType, Map<String, LorenzVec>> = emptyMap()
 
     fun getNpcLocation(island: IslandType, npcName: String): LorenzVec? {
-        val npcs = getNpcs()
+        val npcs = getAllNpcs()
         return npcs[island]?.entries
             ?.firstOrNull { it.key.equals(npcName, ignoreCase = true) }
             ?.value
     }
 
-    fun getNpcs(): Map<IslandType, Map<String, LorenzVec>> = npcRepoData
+    fun getAllNpcs(): Map<IslandType, Map<String, LorenzVec>> = npcRepoData
 
     private val npcLoadCoroutine = CoroutineSettings("repo npc load")
 

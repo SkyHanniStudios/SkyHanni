@@ -27,7 +27,7 @@ object WikiNpcComparator {
                 CoroutineSettings("compare wiki npc data").launchCoroutine {
                     val result = mutableListOf<String>()
                     val wikiNpcs = customRules(loadWiki(result)) ?: return@launchCoroutine
-                    val shNpcs = NpcApi.getNpcs().takeIfNotEmpty() ?: return@launchCoroutine
+                    val shNpcs = NpcApi.getAllNpcs().takeIfNotEmpty() ?: return@launchCoroutine
                     compare(result, shNpcs, wikiNpcs)
                 }
             }

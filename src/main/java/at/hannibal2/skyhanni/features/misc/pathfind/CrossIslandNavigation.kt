@@ -128,7 +128,7 @@ object CrossIslandNavigation {
         name: String,
         color: Color = defaultColor,
     ) {
-        val matches = NpcApi.getNpcs()
+        val matches = NpcApi.getAllNpcs()
             .flatMap { [island, npcs] ->
                 npcs.entries
                     .filter { [npcName, _] ->
