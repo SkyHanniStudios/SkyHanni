@@ -32,10 +32,9 @@ object TalbotCircles {
     private val candidateBlocks = mutableListOf<LorenzVec>()
     private val config get() = SkyHanniMod.feature.misc.trevorTheTrapper
 
-    @Suppress("HandleEventInspection")
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    private fun drawGuesses(event: SkyHanniRenderWorldEvent) {
-        val mobFound = findMob(event)
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+        val mobFound = event.findMob()
         if (!(config.talbotCircles && !mobFound)) return
         if (constraints.isEmpty()) return
 
@@ -72,7 +71,7 @@ object TalbotCircles {
         }
         recalculateCandidates()
     }
-    private fun findMob(event: SkyHanniRenderWorldEvent): Boolean {
+    private fun SkyHanniRenderWorldEvent.findMob(): Boolean {
         if (!config.solver) return false
         if (TrevorSolver.mobLocation == TrapperMobArea.NONE) return false
 
@@ -85,11 +84,11 @@ object TalbotCircles {
         if (found) {
             val displayName = TrevorSolver.currentMob?.mobName ?: "Mob Location"
             location = TrevorSolver.mobCoordinates
-            event.drawWaypointFilled(location.down(2), LorenzColor.GREEN.toColor(), seeThroughBlocks = true, beacon = true)
-            event.drawDynamicText(location.up(), displayName, 1.5)
+            drawWaypointFilled(location.down(2), LorenzColor.GREEN.toColor(), seeThroughBlocks = true, beacon = true)
+            drawDynamicText(location.up(), displayName, 1.5)
         } else {
-            event.drawWaypointFilled(location, LorenzColor.GOLD.toColor(), seeThroughBlocks = true, beacon = true)
-            event.drawDynamicText(location.up(), TrevorSolver.mobLocation.location, 1.5)
+            drawWaypointFilled(location, LorenzColor.GOLD.toColor(), seeThroughBlocks = true, beacon = true)
+            drawDynamicText(location.up(), TrevorSolver.mobLocation.location, 1.5)
         }
 
         return found
