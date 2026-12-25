@@ -56,7 +56,7 @@ object SkillExperience {
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!SkillApi.skillMenuDetector.isInside()) return
 
-        for ((_, stack) in event.inventoryItems) {
+        for (stack in event.inventoryItems.values) {
             val name = stack.cleanName
             if (!name.contains(" ")) continue
 

@@ -301,7 +301,7 @@ object RemainingSlayerKills {
     private fun countHabaneroOnArmor(): Double {
         var counter = 0
         for (stack in InventoryUtils.getArmor().filterNotNull()) {
-            for ((enchantment, level) in stack.getHypixelEnchantments().orEmpty()) {
+            for ([enchantment, level] in stack.getHypixelEnchantments().orEmpty()) {
                 if (enchantment != "ultimate_habanero_tactics") continue
                 when (level) {
                     4 -> {

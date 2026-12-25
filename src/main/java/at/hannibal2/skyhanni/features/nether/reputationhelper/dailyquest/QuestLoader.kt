@@ -31,7 +31,7 @@ object QuestLoader {
 
     val quests = mutableMapOf<String, Pair<String, ReputationQuest>>()
     fun loadQuests(data: Map<String, ReputationQuest>, questType: String) {
-        for ((questName, questInfo) in data) {
+        for ([questName, questInfo] in data) {
             quests[questName] = Pair(questType, questInfo)
         }
     }

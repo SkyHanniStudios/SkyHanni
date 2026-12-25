@@ -31,7 +31,7 @@ object SafariNamesInCenter {
     @HandleEvent(onlyOnIsland = SAFARI)
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!config.namesInCenter || !showWaypoints) return
-        for ((location, biome) in areaLocations) {
+        for ([location, biome] in areaLocations) {
             if (location.distanceSqToPlayer() > 50) {
                 event.drawDynamicText(location, biome.waypointName, 2.5)
             }

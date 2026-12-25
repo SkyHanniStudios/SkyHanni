@@ -358,7 +358,7 @@ object ChatUtils {
 
     @HandleEvent(priority = HandleEvent.HIGH)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (reason, predicate) = deleteNext ?: return
+        val [reason, predicate] = deleteNext ?: return
         this.deleteNext = null
 
         if (predicate(event.chatComponent)) {

@@ -90,7 +90,7 @@ object CorpseTracker : SkyHanniBucketedItemTracker<CorpseType, CorpseTracker.Buc
     @HandleEvent
     fun onCorpseLooted(event: CorpseLootedEvent) {
         addLootedCorpse(event.corpseType, event.keyConsumed)
-        for ((itemName, amount) in event.loot) {
+        for ([itemName, amount] in event.loot) {
             if (itemName.removeColor().trim() == "Glacite Powder") continue
             NeuInternalName.fromItemNameOrNull(itemName)?.let { item ->
                 addItem(event.corpseType, item, amount, command = false, message = false)

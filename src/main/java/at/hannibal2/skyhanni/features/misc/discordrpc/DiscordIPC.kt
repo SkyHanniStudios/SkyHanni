@@ -46,7 +46,7 @@ class DiscordIPC(
         pipe = DiscordIPCPipeManager.open(onDebugInfo)
         ChatUtils.debug(DISCORD_RPC, "Discord RPC: pipe opened, sending handshake")
         sendFrame(Opcode.HANDSHAKE, clientPayload)
-        val (opcode, body) = readFrame()
+        val [opcode, body] = readFrame()
         ChatUtils.debug(DISCORD_RPC, "Discord RPC: handshake response opcode=$opcode")
         if (opcode != Opcode.FRAME) throw DiscordIPCException("Expected FRAME after handshake, got $opcode. Body: $body")
         validateReadyBody(body)
@@ -112,7 +112,7 @@ class DiscordIPC(
      */
     private fun readUntilFrame() {
         while (connected) {
-            val (opcode, body) = readFrame()
+            val [opcode, body] = readFrame()
             when (opcode) {
                 Opcode.PING -> sendFrame(Opcode.PONG, body)
                 Opcode.CLOSE -> {

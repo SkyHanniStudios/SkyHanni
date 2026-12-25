@@ -117,7 +117,7 @@ data class PetData(
     }
 
     private fun String.buildTextureItemStack(): SafeItemStack {
-        val (uuid, texture) = this.split(":")
+        val [uuid, texture] = this.split(":")
         return ItemUtils.createSkull("Pet Skin", uuid, texture)
     }
 
