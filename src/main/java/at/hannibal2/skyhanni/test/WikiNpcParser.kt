@@ -1,8 +1,8 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 
 /**
  * This parses the npc locations of the hypixel wiki.
@@ -60,7 +60,7 @@ object WikiNpcParser {
             }
         }
 
-        SkyHanniMod.logger.info("parsed ${result.values.sumOf { it.size }} npcs from ${result.size} islands")
+        SkyHanniLogger.logger.info("parsed ${result.values.sumOf { it.size }} npcs from ${result.size} islands")
         return result
     }
 

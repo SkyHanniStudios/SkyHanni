@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import kotlin.time.Duration.Companion.seconds
 
@@ -45,7 +46,7 @@ object EventCounter {
 
     private fun print(map: MutableMap<String, Int>) {
         var total = 0
-        SkyHanniMod.logger.info(
+        SkyHanniLogger.logger.info(
             buildString {
                 appendLine()
                 for ([name, amount] in map.entries.sortedBy { it.value }) {

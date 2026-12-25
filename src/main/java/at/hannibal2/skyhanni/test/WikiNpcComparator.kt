@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launchCoroutine
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -15,6 +14,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 
@@ -180,7 +180,7 @@ object WikiNpcComparator {
                 }
             }
         }
-        SkyHanniMod.logger.info(result.joinToString("\n"))
+        SkyHanniLogger.logger.info(result.joinToString("\n"))
         val total = allFine + issues
         val percentageIdentical = (allFine.toDouble() / total) / 100
         ChatUtils.clickableChat(

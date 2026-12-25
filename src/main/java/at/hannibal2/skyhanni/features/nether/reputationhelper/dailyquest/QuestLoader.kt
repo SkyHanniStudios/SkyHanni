@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.features.nether.reputationhelper.dailyquest
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ReputationQuest
 import at.hannibal2.skyhanni.data.model.TabWidget
@@ -26,6 +25,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import net.minecraft.network.chat.Component
 
 object QuestLoader {
@@ -183,7 +183,7 @@ object QuestLoader {
             if (quest is UnknownQuest) {
                 DailyQuestHelper.quests.clear()
                 storage.quests.clear()
-                SkyHanniMod.logger.warn("Reset crimson isle quest data from the config because the config was invalid!")
+                SkyHanniLogger.logger.warn("Reset crimson isle quest data from the config because the config was invalid!")
                 return
             }
             if (quest is ProgressQuest && split.size == 4) {

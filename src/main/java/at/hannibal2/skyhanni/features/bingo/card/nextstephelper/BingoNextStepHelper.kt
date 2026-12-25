@@ -30,6 +30,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -91,7 +92,7 @@ object BingoNextStepHelper {
 
         currentHelp = drawDisplay(output)
 
-        output?.let { SkyHanniMod.logger.info(it.toString()) }
+        output?.let { SkyHanniLogger.logger.info(it.toString()) }
     }
 
     private fun drawDisplay(output: StringBuilder?): MutableList<String> {

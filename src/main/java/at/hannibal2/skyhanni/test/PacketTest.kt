@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -14,6 +13,7 @@ import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.ReflectionUtils.getPrivateFieldValue
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat.isLocalPlayer
 import at.hannibal2.skyhanni.utils.getLorenzVec
@@ -71,7 +71,7 @@ object PacketTest {
     private fun sendEntityPacketData(id: Int) {
         ChatUtils.chat("Packet Entity Data: $id")
         entityMap[id]?.forEach { it.print() }
-        SkyHanniMod.logger.info("End of Data")
+        SkyHanniLogger.logger.info("End of Data")
     }
 
     private fun toggle() {
@@ -97,7 +97,7 @@ object PacketTest {
         if (packetName == net.minecraft.network.protocol.game.ServerboundClientTickEndPacket::class.simpleName) return
         if (packetName == ServerboundMovePlayerPacket::class.simpleName) return
 
-        SkyHanniMod.logger.info("Send: [$packetName]")
+        SkyHanniLogger.logger.info("Send: [$packetName]")
     }
 
     @HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true)
@@ -152,7 +152,7 @@ object PacketTest {
 
         // Entity
         if (this is ClientboundRemoveEntitiesPacket) {
-            SkyHanniMod.logger.info("Receive: [$packetName] with IDs: ${entityIds.joinToString(", ")}")
+            SkyHanniLogger.logger.info("Receive: [$packetName] with IDs: ${entityIds.joinToString(", ")}")
             return
         }
 
@@ -201,7 +201,7 @@ object PacketTest {
                 }
                 append(" entity is null.")
             }
-        }.let { SkyHanniMod.logger.info(it) }
+        }.let { SkyHanniLogger.logger.info(it) }
     }
 
     private fun getDistance(location: LorenzVec?): Double {

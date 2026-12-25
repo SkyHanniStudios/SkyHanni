@@ -3,15 +3,17 @@ package at.hannibal2.skyhanni.utils
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.TimeUtils.formatCurrentTime
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.nio.file.Path
 import java.text.SimpleDateFormat
 import java.util.logging.FileHandler
 import java.util.logging.Formatter
 import java.util.logging.Level
 import java.util.logging.LogRecord
-import java.util.logging.Logger
 import kotlin.io.path.pathString
 import kotlin.time.Duration.Companion.days
+import java.util.logging.Logger as FileLogger
 
 open class SkyHanniLogger(private val filePath: String) {
 
@@ -25,13 +27,17 @@ open class SkyHanniLogger(private val filePath: String) {
     private val format = SimpleDateFormat("HH:mm:ss")
 
     companion object {
+        val logger: Logger = LoggerFactory.getLogger("SkyHanni")
+
         private var deletedExpired = false
 
-        private val startTimeFormatted = SimpleDateFormat("yyyy_MM_dd/HH_mm_ss").formatCurrentTime()
+        private val startTimeFormatted by lazy {
+            SimpleDateFormat("yyyy_MM_dd/HH_mm_ss").formatCurrentTime()
+        }
     }
 
-    private val logger: Logger by lazy {
-        Logger.getLogger("SkyHanni-Logger-" + System.nanoTime()).apply {
+    private val fileLogger: FileLogger by lazy {
+        FileLogger.getLogger("SkyHanni-Logger-" + System.nanoTime()).apply {
             try {
                 logFilePath.toFile().parentFile?.takeIf { !it.isDirectory }?.mkdirs()
                 FileHandler(logFilePath.pathString).apply {
@@ -48,7 +54,7 @@ open class SkyHanniLogger(private val filePath: String) {
                 }.let(::addHandler)
                 useParentHandlers = false
             } catch (e: Exception) {
-                SkyHanniMod.logger.error("Could not create file logger", e)
+                logger.error("Could not create file logger", e)
             }
 
             if (!deletedExpired && SkyBlockUtils.onHypixel) {
@@ -58,7 +64,7 @@ open class SkyHanniLogger(private val filePath: String) {
         }
     }
 
-    fun log(message: String?) = logger.info(message)
+    fun log(message: String?) = fileLogger.info(message)
 
     /**
      * Logs [message] and the stack trace of [error] to the log file.
@@ -66,9 +72,9 @@ open class SkyHanniLogger(private val filePath: String) {
      * so a failure is visible without opening the log file first.
      */
     fun logError(message: String, error: Throwable) {
-        logger.log(Level.SEVERE, message, error)
+        fileLogger.log(Level.SEVERE, message, error)
         if (PlatformUtils.isDevEnvironment) {
-            SkyHanniMod.logger.error("SkyHanni logger '$filePath': $message", error)
+            logger.error("SkyHanni logger '$filePath': $message", error)
         }
     }
 }

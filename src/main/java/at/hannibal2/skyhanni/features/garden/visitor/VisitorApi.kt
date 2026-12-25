@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.features.garden.visitor
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.model.TabWidget
@@ -307,7 +306,7 @@ object VisitorApi {
                 val old = jsonElement.asString
                 val new = VisitorReward.entries.firstOrNull { old.startsWith(it.name) }
                 if (new == null) {
-                    SkyHanniMod.logger.warn("error with migrating old VisitorReward entity: '$old'")
+                    SkyHanniLogger.logger.warn("error with migrating old VisitorReward entity: '$old'")
                     continue
                 }
                 drops.add(JsonPrimitive(new.name))

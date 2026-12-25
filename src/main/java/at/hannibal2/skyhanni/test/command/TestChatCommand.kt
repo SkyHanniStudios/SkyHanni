@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.stripHypixelMessage
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.compat.addChatMessageToChat
@@ -66,7 +67,7 @@ object TestChatCommand {
             text.replace("&", "§").asComponent()
         }
 
-        SkyHanniMod.logger.info(
+        SkyHanniLogger.logger.info(
             """
             Component unformatted: ${component.unformattedTextCompat()}
             Component unformatted for chat: ${component.unformattedTextForChatCompat()}

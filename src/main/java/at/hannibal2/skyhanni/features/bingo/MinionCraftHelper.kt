@@ -25,6 +25,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
@@ -319,7 +320,7 @@ object MinionCraftHelper {
             }
         }
         if (counter > 0) {
-            SkyHanniMod.logger.info("Removed $counter wrong entries in fixTierOneMinions.")
+            SkyHanniLogger.logger.info("Removed $counter wrong entries in fixTierOneMinions.")
         }
         data.add("tierOneMinionsDone", newList)
     }

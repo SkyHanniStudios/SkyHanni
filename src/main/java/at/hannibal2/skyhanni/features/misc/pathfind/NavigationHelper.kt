@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.GraphUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
@@ -146,7 +147,7 @@ object NavigationHelper {
                 distances[node] = shortestDistances[node] ?: 0.0
             }
             if (remainingTags.size != 1) {
-                SkyHanniMod.logger.warn("found node with invalid amount of tags: ${node.name} (${remainingTags.map { it.cleanName }}")
+                SkyHanniLogger.logger.warn("found node with invalid amount of tags: ${node.name} (${remainingTags.map { it.cleanName }}")
             }
         }
         return distances

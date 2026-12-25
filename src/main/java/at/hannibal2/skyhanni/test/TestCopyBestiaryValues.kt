@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
@@ -16,6 +15,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.removeWordsAtEnd
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.nextAfter
@@ -227,7 +227,7 @@ object TestCopyBestiaryValues {
         val lore = titleItem.getLore()
         val overallProgress = lore.find { it.contains("Overall Progress") }
         if (overallProgress == null) {
-            SkyHanniMod.logger.warn("overallProgress not found!")
+            SkyHanniLogger.logger.warn("overallProgress not found!")
             return
         }
         val capLine = lore.nextAfter(overallProgress) ?: return

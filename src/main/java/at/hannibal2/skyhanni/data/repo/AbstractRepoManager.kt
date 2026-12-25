@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.data.repo.filesystem.RepoFileSystem
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils.deleteRecursivelySafe
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.chat.TextHelper
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.chat.TextHelper.send
@@ -603,7 +604,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
                 "points at. Re-create it at ${repoDirectory.absolutePath} if it is still needed."
             logger.warn(message)
             // The repo log file is not where anyone looks during startup, so this also goes to the console.
-            SkyHanniMod.logger.warn(message)
+            SkyHanniLogger.logger.warn(message)
             legacyRepoLink.deleteRecursivelySafe()
         } else if (legacyRepoDirectory != null) {
             logger.warn("Migrating legacy repo directory to: ${repoDirectory.absolutePath}")

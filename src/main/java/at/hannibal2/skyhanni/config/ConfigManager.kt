@@ -113,7 +113,7 @@ class ConfigManager {
                     name = name.replace("at.hannibal2.skyhanni.config.", "")
                     val hasExplanatoryAnnotation = field.getAnnotation(NoConfigLink::class.java) != null
                     if (!hasExplanatoryAnnotation) {
-                        SkyHanniMod.logger.error("WEE WOO WEE WOO HIER FEHLT EIN @CONFIGLINK: $name")
+                        SkyHanniLogger.logger.error("WEE WOO WEE WOO HIER FEHLT EIN @CONFIGLINK: $name")
                         missingConfigLink = true
                     }
                 }
@@ -127,7 +127,7 @@ class ConfigManager {
             }
         }
         if (missingConfigLink) {
-            SkyHanniMod.logger.error(
+            SkyHanniLogger.logger.error(
                 """
 
                 This crash is here to remind you to fix the missing

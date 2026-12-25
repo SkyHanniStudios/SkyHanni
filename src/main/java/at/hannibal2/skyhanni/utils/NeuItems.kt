@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesManager
 import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
 import at.hannibal2.skyhanni.api.event.HandleEvent
@@ -193,7 +192,7 @@ object NeuItems {
         ChatUtils.debug("Found ${duplicates.size} duplicate item display names, see console for details.")
         for ([displayName, internalNames] in duplicates.toSortedMap()) {
             val all = internalNames.joinToString(", ") { it.asString() }
-            SkyHanniMod.logger.warn("Duplicate item display name '$displayName': $all")
+            SkyHanniLogger.logger.warn("Duplicate item display name '$displayName': $all")
         }
     }
 

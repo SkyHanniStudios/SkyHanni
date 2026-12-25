@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -92,7 +91,7 @@ object TabListData {
         val newTablistCache = readTabList()?.let { newTabList ->
             if (!SkyBlockUtils.onHypixel) DelayedRun.runDelayedReturning(2.seconds) {
                 if (SkyBlockUtils.onHypixel) {
-                    SkyHanniMod.logger.debug("workaroundDelayedTabListUpdateAgain")
+                    SkyHanniLogger.logger.debug("workaroundDelayedTabListUpdateAgain")
                     newTabList.also { TabListUpdateEvent(it).post() }
                 } else tablistCache
             }.second() else newTabList

@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -77,7 +78,7 @@ object ProfileStorageData {
     }
 
     private fun workaroundIn10SecondsProfileStorage(profileName: String) {
-        SkyHanniMod.logger.debug("workaroundIn10SecondsProfileStorage")
+        SkyHanniLogger.logger.debug("workaroundIn10SecondsProfileStorage")
         val playerSpecific = playerSpecific
         val sackPlayers = sackPlayers
         val storagePlayer = storagePlayer
