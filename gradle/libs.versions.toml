@@ -25,7 +25,7 @@ commons-net = "3.13.0"
 httpclient = "4.5.14"
 detektrules-neu = "1.0.0"
 
-meowdding-chroma = "1.0.0"
+meowdding-chroma = "1.0.3"
 
 [libraries]
 libautoupdate = { module = "moe.nea:libautoupdate", version.ref = "libautoupdate" }

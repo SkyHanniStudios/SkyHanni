@@ -354,7 +354,7 @@ tasks.processResources {
     val fabLangKotlinVersion = target.fabricLanguageKotlinVersion.split(":").last()
     val hypixelModApiVersion = target.hypixelModApiFabricVersion.split(":").last()
     val minecraftVersion = target.minecraftVersion.fabricModJsonVersion
-    val meowddingChromaVersion = target.meowddingChromaVersion ?: ""
+    val meowddingChromaVersion = libs.versions.meowdding.chroma ?: ""
     val renderChestVersion = target.renderChestVersion ?: ""
     val props = buildMap {
         put("version", version)
