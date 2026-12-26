@@ -50,5 +50,6 @@ tasks.withType<KotlinCompile> {
         //  https://youtrack.jetbrains.com/issue/KT-83578 was meant to be fixed in 2.5.0,
         //  but the fix didn't get merged in time (sound familiar? 🥺)
         freeCompilerArgs.add("-Xbackend-threads=1")
+        optIn.add("kotlin.concurrent.atomics.ExperimentalAtomicApi")
     }
 }
