@@ -29,15 +29,6 @@ class DebugConfig {
 
     @Expose
     @ConfigOption(
-        name = "Mod Menu Log",
-        desc = "Enable debug messages when the currently opened GUI changes, with the path to the gui class. " +
-            "Useful for adding more mods to quick mod menu switch.",
-    )
-    @ConfigEditorBoolean
-    var modMenuLog: Boolean = false
-
-    @Expose
-    @ConfigOption(
         name = "ApiUtils Never Silent",
         desc = "Forces ApiUtils' `silentError` to always be false, so that errors always debug to ErrorManager.",
     )
