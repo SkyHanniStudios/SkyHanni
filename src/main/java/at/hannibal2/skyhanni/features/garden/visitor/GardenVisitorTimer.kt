@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.farming.GardenCropSpeed
@@ -13,7 +12,6 @@ import at.hannibal2.skyhanni.utils.RegexUtils.firstComponentMatcher
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
-import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -43,9 +41,7 @@ object GardenVisitorTimer {
 
     private var display: Renderable? = null
     private var lastMillis = 0.seconds
-    private var sixthVisitorArrivalTime = SimpleTimeMark.farPast()
     private var visitorJustArrived = false
-    private var lastSixthVisitorWarning = SimpleTimeMark.farPast()
     private var lastTimerValue = ""
     private var lastTimerUpdate = SimpleTimeMark.farPast()
     private var lastVisitors: Int = -1
@@ -68,7 +64,6 @@ object GardenVisitorTimer {
     private fun onProfileJoin() {
         display = null
         lastMillis = 0.seconds
-        sixthVisitorArrivalTime = SimpleTimeMark.farPast()
         visitorJustArrived = false
     }
 
@@ -121,26 +116,12 @@ object GardenVisitorTimer {
             if (!queueFull) {
                 visitorInterval = millis
                 visitorInterval = visitorInterval
-            } else {
-                updateSixthVisitorArrivalTime()
             }
         }
 
         if (queueFull) {
             if (visitorJustArrived && visitorsAmount - lastVisitors == 1) {
-                updateSixthVisitorArrivalTime()
                 visitorJustArrived = false
-            }
-            millis = sixthVisitorArrivalTime.timeUntil()
-
-            val visitorInterval = visitorInterval ?: return
-            val nextSixthVisitorArrival = SimpleTimeMark.now() + millis + (visitorInterval * (5 - visitorsAmount))
-            GardenApi.storage?.nextSixthVisitorArrival = nextSixthVisitorArrival
-            if (millis.isNegative()) {
-                visitorsAmount++
-                if (config.sixthVisitorWarning) {
-                    warn6thVisitor()
-                }
             }
         }
         val sinceLastTimerUpdate = lastTimerUpdate.passedSince() - 100.milliseconds
@@ -177,21 +158,11 @@ object GardenVisitorTimer {
         }
 
         val formatDuration = millis.format()
-        val next = if (queueFull && (!config.sixthVisitorEnabled || millis.isNegative())) "§cQueue Full!" else {
+        val next = if (queueFull) "§cQueue Full!" else {
             "Next in §$formatColor$formatDuration$extraSpeed"
         }
         val visitorLabel = if (visitorsAmount == 1) "visitor" else "visitors"
         display = createDisplayText("§b$visitorsAmount $visitorLabel §7($next§7)")
-    }
-
-    private fun warn6thVisitor() {
-        // do not warn immediately on world switch
-        if (SkyBlockUtils.lastWorldSwitch.passedSince() < 3.seconds) return
-
-        if (lastSixthVisitorWarning.passedSince() < 2.minutes) return
-        lastSixthVisitorWarning = SimpleTimeMark.now()
-        TitleManager.sendTitle("§a6th Visitor Ready")
-        SoundUtils.playBeepSound()
     }
 
     private fun createDisplayText(text: String) = Renderable.clickable(
@@ -215,18 +186,11 @@ object GardenVisitorTimer {
     @HandleEvent
     private fun onWorldChange() {
         lastVisitors = -1
-        GardenApi.storage?.nextSixthVisitorArrival?.let {
-            if (it.isFarFuture() && it.toMillis() != -9223370336633802065) {
-                sixthVisitorArrivalTime = it
-            }
-        }
-        lastMillis = sixthVisitorArrivalTime.timeUntil()
     }
 
     @HandleEvent
     private fun onCropClick() {
         if (!isEnabled()) return
-        sixthVisitorArrivalTime -= 100.milliseconds
 
         // We only need manually retracting the time when hypixel shows 6 minutes or above
         if (lastMillis > 5.minutes) {
@@ -237,16 +201,9 @@ object GardenVisitorTimer {
     @HandleEvent
     private fun onPestKill() {
         if (!isEnabled()) return
-        sixthVisitorArrivalTime -= 30.seconds
 
         if (lastMillis > 5.minutes) {
             lastTimerUpdate -= 30.seconds
-        }
-    }
-
-    private fun updateSixthVisitorArrivalTime() {
-        visitorInterval?.let {
-            sixthVisitorArrivalTime = SimpleTimeMark.now() + it
         }
     }
 
@@ -255,8 +212,6 @@ object GardenVisitorTimer {
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(3, "garden.visitorTimerEnabled", "garden.visitors.timer.enabled")
-        event.move(3, "garden.visitorTimerSixthVisitorEnabled", "garden.visitors.timer.sixthVisitorEnabled")
-        event.move(3, "garden.visitorTimerSixthVisitorWarning", "garden.visitors.timer.sixthVisitorWarning")
         event.move(3, "garden.visitorTimerPos", "garden.visitors.timer.pos")
 
         event.move(87, "garden.visitors.timer.pos", "garden.visitors.timer.position")
