@@ -56,7 +56,6 @@ import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.deceased
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.findHealthReal
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
@@ -121,7 +120,7 @@ object DamageIndicatorManager {
     fun isDamageSplash(entity: ArmorStand): Boolean {
         if (entity.tickCount > 300) return false
         if (!entity.hasCustomName()) return false
-        if (entity.deceased) return false
+        if (entity.isRemoved) return false
         val name = entity.cleanName.replace(",", "")
 
         return damagePattern.matcher(name).matches()

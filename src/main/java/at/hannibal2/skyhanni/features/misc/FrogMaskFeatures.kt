@@ -27,12 +27,12 @@ import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
-import at.hannibal2.skyhanni.utils.compat.BlockCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.world.level.block.Blocks
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -145,7 +145,30 @@ object FrogMaskFeatures {
         }
     }
 
-    private val logTypes = BlockCompat.getAllLogs()
+    private val logTypes = setOf(
+        Blocks.OAK_LOG,
+        Blocks.OAK_WOOD,
+        Blocks.SPRUCE_LOG,
+        Blocks.SPRUCE_WOOD,
+        Blocks.BIRCH_LOG,
+        Blocks.BIRCH_WOOD,
+        Blocks.JUNGLE_LOG,
+        Blocks.JUNGLE_WOOD,
+        Blocks.ACACIA_LOG,
+        Blocks.ACACIA_WOOD,
+        Blocks.DARK_OAK_LOG,
+        Blocks.DARK_OAK_WOOD,
+        Blocks.WARPED_STEM,
+        Blocks.WARPED_HYPHAE,
+        Blocks.CRIMSON_STEM,
+        Blocks.CRIMSON_HYPHAE,
+        Blocks.MANGROVE_LOG,
+        Blocks.MANGROVE_WOOD,
+        Blocks.CHERRY_LOG,
+        Blocks.CHERRY_WOOD,
+        Blocks.PALE_OAK_LOG,
+        Blocks.PALE_OAK_WOOD,
+    )
 
     @HandleEvent(onlyOnIsland = IslandType.THE_PARK)
     fun onBlockClick(event: BlockClickEvent) {

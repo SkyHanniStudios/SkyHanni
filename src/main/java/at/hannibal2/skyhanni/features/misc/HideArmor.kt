@@ -8,9 +8,8 @@ import at.hannibal2.skyhanni.config.features.misc.HideArmorConfig.ModeEntry
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.compat.EffectsCompat
-import at.hannibal2.skyhanni.utils.compat.EffectsCompat.Companion.hasPotionEffect
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.player.Player
 
 @SkyHanniModule
@@ -20,7 +19,7 @@ object HideArmor {
 
     fun shouldHideArmor(entity: Player): Boolean {
         if (!SkyBlockUtils.inSkyBlock) return false
-        if (entity.hasPotionEffect(EffectsCompat.INVISIBILITY)) return false
+        if (entity.activeEffects.any { it.effect == MobEffects.INVISIBILITY }) return false
         if (entity.isNpc()) return false
 
         return when (config.mode) {

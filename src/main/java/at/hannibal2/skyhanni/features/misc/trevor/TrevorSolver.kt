@@ -11,12 +11,11 @@ import at.hannibal2.skyhanni.utils.EntityUtils.baseMaxHealth
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
-import at.hannibal2.skyhanni.utils.compat.EffectsCompat
-import at.hannibal2.skyhanni.utils.compat.EffectsCompat.Companion.hasPotionEffect
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.toLorenzVec
 import net.minecraft.client.player.RemotePlayer
+import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.LivingEntity
 
 object TrevorSolver {
@@ -54,7 +53,7 @@ object TrevorSolver {
     // TODO: use entity events
     @OptIn(AllEntitiesGetter::class)
     fun findMob() {
-        val hasBlindness = MinecraftCompat.localPlayerOrThrow.hasPotionEffect(EffectsCompat.BLINDNESS)
+        val hasBlindness = MinecraftCompat.localPlayerOrThrow.activeEffects.any { it.effect == MobEffects.BLINDNESS }
         for (entity in EntityUtils.getAllEntities()) {
             if (entity is RemotePlayer) continue
             val mob = MobData.entityToMob[entity]

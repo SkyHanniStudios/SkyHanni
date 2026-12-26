@@ -21,7 +21,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addAll
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import at.hannibal2.skyhanni.utils.compat.getStandHelmet
+import at.hannibal2.skyhanni.utils.compat.EntityCompat.getStandHelmet
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -92,8 +92,8 @@ object VanquisherApi {
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
     fun onEntityHealthUpdate(event: EntityMaxHealthUpdateEvent) {
         val entity = event.entity as? ArmorStand ?: return
-        val helmet = entity.getStandHelmet() ?: return
-        if (!helmet.`is`(Items.WITHER_SKELETON_SKULL)) return
+        if (entity.getStandHelmet().`is`(Items.WITHER_SKELETON_SKULL)) return
+
         lastSpawnEntityPos = entity.getLorenzVec()
         lastPossibleSpawnEntity = entity
         lastSpawnEntityTime = SimpleTimeMark.now()

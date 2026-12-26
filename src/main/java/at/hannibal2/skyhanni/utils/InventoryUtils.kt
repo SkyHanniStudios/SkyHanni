@@ -13,9 +13,8 @@ import at.hannibal2.skyhanni.utils.compat.InventoryCompat.filterNotNullOrEmpty
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.orNull
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import at.hannibal2.skyhanni.utils.compat.container
-import at.hannibal2.skyhanni.utils.compat.normalizeAsArray
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.client.resources.language.I18n
@@ -89,7 +88,7 @@ object InventoryUtils {
      * Only works while not in an inventory.
      */
     fun getSlotsInOwnInventory(): List<Slot> {
-        val guiInventory = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return emptyList()
+        val guiInventory = MinecraftCompat.screen as? AbstractContainerScreen<*> ?: return emptyList()
         return guiInventory.slots()
             .filter { it.container is Inventory && it.item.isNotEmpty() }
     }
@@ -102,13 +101,13 @@ object InventoryUtils {
 
     fun inAnyInventory() = inInventory() || inOwnInventory()
 
-    fun inContainer() = MinecraftCompat.screen is SkyHanniGuiContainer
+    fun inContainer() = MinecraftCompat.screen is AbstractContainerScreen<*>
 
     fun getItemsInOwnInventory(): List<SafeItemStack> =
         getItemsInOwnInventoryWithNull()?.filterNotNullOrEmpty().orEmpty()
 
     fun getItemsInOwnInventoryWithNull(): Array<SafeItemStack?>? =
-        MinecraftCompat.localPlayerOrNull?.inventory?.nonEquipmentItems?.normalizeAsArray().convertEmptyToNull()
+        MinecraftCompat.localPlayerOrNull?.inventory?.nonEquipmentItems?.toTypedArray().convertEmptyToNull()
 
     // TODO use this instead of getItemsInOwnInventory() for many cases, e.g. vermin tracker, diana spade, etc
     fun getItemsInHotbar(): List<SafeItemStack> =
@@ -262,7 +261,7 @@ object InventoryUtils {
         InventoryCompat.mouseClickInventorySlot(slotId, button, mode)
     }
 
-    fun SkyHanniGuiContainer.slots(): List<Slot> {
+    fun AbstractContainerScreen<*>.slots(): List<Slot> {
         return InventoryCompat.containerSlots(this)
     }
 

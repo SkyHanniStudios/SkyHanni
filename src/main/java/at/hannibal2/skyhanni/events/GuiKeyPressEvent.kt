@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.api.event.CancellableSkyHanniEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat
-import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 
 /**
  * Fired when a key is pressed or a mouse button is clicked while a container screen is open.
@@ -22,7 +22,7 @@ import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
  */
 @PrimaryFunction("onGuiKeyPress")
 sealed class GuiKeyPressEvent(
-    val guiContainer: SkyHanniGuiContainer,
+    val guiContainer: AbstractContainerScreen<*>,
 ) : CancellableSkyHanniEvent() {
     val stackUnderCursor: SafeItemStack? by lazy {
         InventoryCompat.stackUnderCursor()
@@ -37,7 +37,7 @@ sealed class GuiKeyPressEvent(
      */
     @PrimaryFunction("onGuiKeyboardKeyPress")
     class GuiKeyboardKeyPressEvent(
-        guiContainer: SkyHanniGuiContainer,
+        guiContainer: AbstractContainerScreen<*>,
     ) : GuiKeyPressEvent(guiContainer)
 
     /**
@@ -49,6 +49,6 @@ sealed class GuiKeyPressEvent(
      */
     @PrimaryFunction("onGuiMouseButtonPress")
     class GuiMouseButtonPressEvent(
-        guiContainer: SkyHanniGuiContainer,
+        guiContainer: AbstractContainerScreen<*>,
     ) : GuiKeyPressEvent(guiContainer)
 }

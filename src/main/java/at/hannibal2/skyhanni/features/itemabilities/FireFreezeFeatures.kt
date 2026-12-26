@@ -134,7 +134,7 @@ object FireFreezeFeatures {
         if (!isInvisible) return false
 
         if (!headPose.isZero() || !bodyPose.isZero()) return false
-        val texture = getStandHelmet()?.getSkullTexture() ?: return false
+        val texture = getStandHelmet().getSkullTexture() ?: return false
         return texture == ARMORSTAND_SKULL_TEXTURE
     }
 
