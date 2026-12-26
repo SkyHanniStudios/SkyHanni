@@ -301,7 +301,7 @@ object GardenVisitorShoppingList {
     }
 
     @HandleEvent
-    fun onGuiRenderTop() {
+    private fun onGuiRenderTop() {
         if (!config.enabled) return
 
         if (InventoryUtils.inAnyInventory()) {
@@ -314,7 +314,7 @@ object GardenVisitorShoppingList {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onScreenDrawn(event: ScreenDrawnEvent) {
+    private fun onScreenDrawn(event: ScreenDrawnEvent) {
         if (!config.enabled) return
         val gui = event.gui
         if (gui !is SignEditScreen) return
@@ -365,7 +365,7 @@ object GardenVisitorShoppingList {
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         updateDisplay()
     }
 }
