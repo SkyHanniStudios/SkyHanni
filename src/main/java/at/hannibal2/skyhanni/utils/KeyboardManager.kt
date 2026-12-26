@@ -168,7 +168,7 @@ object KeyboardManager {
         get() = getKeyName(this)
 
     @HandleEvent
-    private fun onMoulConfigProcessorLoadedEvent(event: MoulConfigProcessorLoadedEvent) {
+    private fun onMoulConfigProcessorLoaded(event: MoulConfigProcessorLoadedEvent) {
         val processor = event.processor
         processor.registerConfigEditor(ConfigEditorKeyMapping::class.java) { option, annotation ->
             val defaultKey = annotation.type.getOrCreate(annotation.defaultKey)

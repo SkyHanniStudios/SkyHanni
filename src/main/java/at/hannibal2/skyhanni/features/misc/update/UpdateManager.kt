@@ -85,7 +85,7 @@ object UpdateManager {
     }
 
     @HandleEvent
-    private fun onMoulConfigProcessorLoadedEvent(event: MoulConfigProcessorLoadedEvent) {
+    private fun onMoulConfigProcessorLoaded(event: MoulConfigProcessorLoadedEvent) {
         val processor = event.processor
         processor.registerConfigEditor(ConfigVersionDisplay::class.java) { option, _ ->
             GuiOptionEditorUpdateCheck(option)
