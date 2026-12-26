@@ -1,9 +1,11 @@
 package at.hannibal2.skyhanni.config.features.misc.tracker.timed
 
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
 
-class TimedIndividualItemTrackerConfig : TimedGenericIndividualConfig<ItemTrackerGenericConfig>(
-    { ItemTrackerGenericConfig() }
+// Any classes using this will soon be ported, at which point this will be removed. -Dae
+@Deprecated("Use `TrackerConfig` instead", replaceWith = ReplaceWith("TrackerConfig"))
+class TimedIndividualItemTrackerConfig : TimedGenericIndividualConfig<ItemTrackerSettings>(
+    { ItemTrackerSettings() }
 ) {
     init {
         configSet.add(this)
