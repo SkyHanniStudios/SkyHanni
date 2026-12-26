@@ -23,6 +23,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment as VA
 object VisualWordGui {
 
     private const val LIST_HEIGHT = 150
+    // Used to measure text width for the scroll list.
     private val PLACEHOLDER_WORD = VisualWord("", "", enabled = true, caseSensitive = false)
 
     private val upSkull = ItemUtils.repoSkullProvider(

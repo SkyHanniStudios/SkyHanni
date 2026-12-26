@@ -94,7 +94,7 @@ object ChangelogViewer {
                             "per_page" to 100,
                             "page" to pageNumber,
                         ).toQueryString()
-                        val (_, jsonObject) = ApiUtils.getJsonResponse(pagedUrl, apiName = "github")
+                        val [_, jsonObject] = ApiUtils.getJsonResponse(pagedUrl, apiName = "github")
                             .assertSuccessWithData()
                             ?: error("Changelog Loading Failed")
 

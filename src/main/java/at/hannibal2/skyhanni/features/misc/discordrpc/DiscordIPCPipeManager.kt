@@ -161,7 +161,7 @@ object DiscordIPCPipeManager {
         "diagnosis" to (diagnosis?.message ?: "none"),
         "errors" to errors.entries
             .groupBy { it.value }
-            .map { (error, entries) -> "${entries.first().key} (+${entries.size - 1} more): $error" }
+            .map { [error, entries] -> "${entries.first().key} (+${entries.size - 1} more): $error" }
             .ifEmpty { listOf("none") }
             .joinToString("|"),
     )

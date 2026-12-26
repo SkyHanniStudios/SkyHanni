@@ -141,7 +141,7 @@ class ChangeLogViewerScreen : SkyHanniChromeScreen() {
         width: Int,
         height: Int,
     ): Renderable = SkyHanniScreenTheme.scrollList(
-        changelogList.filter { ChangelogViewer.shouldShowBeta || !it.key.isBeta }.map { (version, body) ->
+        changelogList.filter { ChangelogViewer.shouldShowBeta || !it.key.isBeta }.map { [version, body] ->
             buildChangelogRenderable(version, body, width)
         }.flatten().checkChangelogFormatting(),
         height,

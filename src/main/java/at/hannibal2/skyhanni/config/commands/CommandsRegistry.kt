@@ -44,7 +44,7 @@ object CommandsRegistry {
     // Adds the command to the builders list in a way that all commands are ordered depending on their category and name.
     private fun CommandData.addBuilder(builders: MutableList<CommandData>) {
         val comparator = compareBy(CommandData::category, CommandData::name)
-        for ((i, command) in builders.withIndex()) {
+        for ([i, command] in builders.withIndex()) {
             val comparison = comparator.compare(this, command)
             if (comparison < 0) {
                 builders.addOrInsert(i, this)
