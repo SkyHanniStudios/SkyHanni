@@ -123,7 +123,7 @@ object InfernoMinionProfitTracker {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<MinionDropsJson>("MinionDrops")
         fuelDropMap = data.fuelDrops
         minionDropMap = data.minions

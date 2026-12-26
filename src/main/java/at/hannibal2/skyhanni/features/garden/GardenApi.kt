@@ -306,7 +306,7 @@ object GardenApi {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<GardenJson>("Garden")
         gardenExpTiers = data.gardenExp
         totalAmountVisitorsExisting = data.visitors.size

@@ -120,7 +120,7 @@ object BingoApi {
     }
 
     @HandleEvent
-    fun onRepositoryReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepositoryReload(event: RepositoryReloadEvent) {
         ranks = event.getConstant<BingoRanksJson>("BingoRanks").ranks
         data = event.getConstant<BingoJson>("Bingo").bingoTips
     }

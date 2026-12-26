@@ -45,7 +45,7 @@ object CommunityFix {
     private var showWhenAllCorrect = false
 
     @HandleEvent
-    private fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<GardenJson>("Garden")
         val map = data.cropMilestoneCommunityHelp
         for ((key, value) in map) {

@@ -14,7 +14,7 @@ object HoppityTextureHandler {
     private var hoppityRabbitTextures: Map<LorenzRarity, List<HoppityRabbitTextureEntry>> = enumMapOf()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<HoppityRabbitTexturesJson>("HoppityRabbitTextures")
         hoppityRabbitTextures = data.textures.mapNotNull { [key, entries] ->
             val rarity = LorenzRarity.getByName(key) ?: return@mapNotNull null

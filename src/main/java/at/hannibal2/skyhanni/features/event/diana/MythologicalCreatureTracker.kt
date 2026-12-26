@@ -167,7 +167,7 @@ object MythologicalCreatureTracker {
     }
 
     @HandleEvent
-    fun onRepoLoaded(event: RepositoryReloadEvent) {
+    private suspend fun onRepoLoaded(event: RepositoryReloadEvent) {
         val dianaJson = event.getConstant<DianaJson>("events/Diana")
 
         tracker.modify {

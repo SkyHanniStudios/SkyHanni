@@ -22,7 +22,7 @@ object EssenceUtils {
     var itemPrices = emptyMap<NeuInternalName, Map<Int, EssenceUpgradePrice>>()
 
     @HandleEvent
-    fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+    private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         val unformattedData = event.getConstant<Map<String, NeuEssenceCostJson>>("essencecosts")
         this.itemPrices = reformatData(unformattedData)
     }

@@ -16,7 +16,7 @@ object SkullTextureHolder {
     private val cachedTextures = mutableListOf<StableOrTransientValue<*>>()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         skullTextures.clear()
         event.getConstant<Map<String, String>>("Skulls").let(skullTextures::putAll)
         cachedTextures.forEach { it.reset() }

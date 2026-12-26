@@ -11,7 +11,7 @@ import java.io.OutputStreamWriter
 class PrimaryFunctionProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
 
     override fun processSymbols(resolver: Resolver): List<KSAnnotated> {
-        val skyHanniEvent = resolver.getClassDeclarationByName("at.hannibal2.skyhanni.api.event.SkyHanniEvent")
+        val skyHanniEvent = resolver.getClassDeclarationByName("at.hannibal2.skyhanni.api.event.AbstractSkyHanniEvent")
             ?.asStarProjectedType()
         if (skyHanniEvent == null) {
             logger.error("SkyHanniEvent could not be resolved, GeneratedEventPrimaryFunctionNames was not generated")
@@ -44,7 +44,7 @@ class PrimaryFunctionProcessor(environment: SymbolProcessorEnvironment) : BasePr
                 |package at.hannibal2.skyhanni.api.event
                 |
                 |object GeneratedEventPrimaryFunctionNames {
-                |    val map: Map<String, Class<out SkyHanniEvent>> = mapOf(
+                |    val map: Map<String, Class<out AbstractSkyHanniEvent>> = mapOf(
                 |        $entries
                 |    )
                 |}

@@ -202,7 +202,7 @@ object SeaCreatureTracker {
     private var excludedGraphAreas = emptySet<String>()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<ExcludedSeaCreatureAreasJson>("fishing/ExcludedSeaCreatureAreas")
         excludedIslands = data.excludedIslands?.toSet().orEmpty()
         excludedGraphAreas = data.excludedGraphAreas?.toSet().orEmpty()

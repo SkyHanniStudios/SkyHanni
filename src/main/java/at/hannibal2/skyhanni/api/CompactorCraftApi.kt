@@ -67,7 +67,7 @@ object CompactorCraftApi {
     fun getUpgradeOrNull(base: NeuInternalName): Upgrade? = lookup?.upgrades?.get(base)
 
     @HandleEvent
-    private fun onNeuRepoReload() {
+    private suspend fun onNeuRepoReload() {
         // The sack item list is only rebuilt after this event, so the build has to wait for it.
         DelayedRun.runNextTickEnd("compactor gfs single step crafts") {
             repoReloadCoroutine.launch {

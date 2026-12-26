@@ -53,7 +53,7 @@ class ListenerCollection(
          * is reserved for the outside-SkyBlock state.
          */
         private const val ISLAND_OFFSET = 1
-        private val BUCKET_COUNT = IslandType.entries.size + ISLAND_OFFSET
+        internal val BUCKET_COUNT = IslandType.entries.size + ISLAND_OFFSET
 
         fun getCurrentStateIndex(): Int {
             if (!SkyBlockUtils.inSkyBlock) return OUTSIDE

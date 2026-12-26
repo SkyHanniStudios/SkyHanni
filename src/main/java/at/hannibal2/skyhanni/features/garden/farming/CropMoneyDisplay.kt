@@ -428,7 +428,7 @@ object CropMoneyDisplay {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<GardenJson>("Garden")
         ignoredItems = data.moneyPerHourIgnoredItems
     }

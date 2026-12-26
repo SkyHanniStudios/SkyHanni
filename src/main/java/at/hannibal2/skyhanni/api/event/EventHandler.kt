@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
+import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import net.minecraft.ChatFormatting
 
 class EventHandler<T : SkyHanniEvent> private constructor(
@@ -22,7 +23,15 @@ class EventHandler<T : SkyHanniEvent> private constructor(
         (event.name.split(".").lastOrNull() ?: event.name).replace("$", "."),
         ListenerCollection(listeners),
         listeners.any { it.receiveCancelled },
-    )
+    ) {
+        if (PlatformUtils.isDevEnvironment) {
+            listeners.forEach { listener ->
+                checkNotNull(listener.invoker) {
+                    "Synchronous listener must not be suspendable: ${listener.name} at $name"
+                }
+            }
+        }
+    }
 
     fun post(event: T, onError: ((Throwable) -> Unit)? = null) {
         invokeLog.invokeCount++
@@ -33,7 +42,8 @@ class EventHandler<T : SkyHanniEvent> private constructor(
             if (!listener.shouldInvoke(event)) return@forEachCurrent true
 
             try {
-                listener.invoker.accept(event)
+                @Suppress("UnsafeCallOnNullableType")
+                listener.invoker!!.accept(event)
             } catch (originalThrowable: Throwable) {
                 val throwable = originalThrowable.maybeSkipError()
                 errors++

@@ -79,7 +79,7 @@ object MetalDetectorSolver {
     private val DWARVEN_DIAMOND_AXE = "DWARVEN_DIAMOND_AXE".toInternalName()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         chestLocations = event.getConstant<MetalDetectorChestsJson>("MetalDetectorChests").locations
     }
     // TODO make this less complex instead of ignoring the problem

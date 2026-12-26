@@ -12,7 +12,9 @@ import java.lang.reflect.Type
 import java.lang.reflect.TypeVariable
 import java.lang.reflect.WildcardType
 import java.util.function.Consumer
+import kotlin.coroutines.Continuation
 
+@Suppress("TooManyFunctions")
 object ReflectionUtils {
     fun Any.getPublicField(fieldName: String): Field = javaClass.getField(fieldName)
     fun Class<*>.getPublicField(fieldName: String): Field = getField(fieldName)
@@ -114,30 +116,6 @@ object ReflectionUtils {
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> createFunctionalInterface(
-        instance: Any,
-        method: Method,
-        functionalClass: Class<out T>,
-        samName: String,
-        samMethodType: MethodType,
-        instantiatedMethodType: MethodType,
-    ): T = runCatching {
-        val lookup = MethodHandles.privateLookupIn(method.declaringClass, MethodHandles.lookup())
-        val handle = lookup.unreflect(method)
-        LambdaMetafactory.metafactory(
-            lookup,
-            samName,
-            MethodType.methodType(functionalClass, instance::class.java),
-            samMethodType,
-            handle,
-            instantiatedMethodType,
-        ).target.bindTo(instance).invoke() as T
-    }.getOrElse { e ->
-        val illegalMessage = "Method ${instance.javaClass.name}#${method.name} is not a valid ${functionalClass.simpleName}"
-        throw IllegalArgumentException(illegalMessage, e)
-    }
-
     fun createConsumerFromMethod(instance: Any, method: Method): Consumer<Any> {
         require(method.parameterTypes.isNotEmpty()) {
             "Method ${instance.javaClass.name}#${method.name} has no parameters, cannot be a Consumer"
@@ -167,5 +145,66 @@ object ReflectionUtils {
         }
         @Suppress("UNCHECKED_CAST")
         return type.actualTypeArguments[index] as Class<T>
+    }
+
+    fun interface SuspendEventConsumer {
+        suspend fun accept(event: Any)
+    }
+
+    fun interface SuspendEventRunnable {
+        suspend fun run()
+    }
+
+    fun createConsumerFromSuspendMethod(instance: Any, method: Method): SuspendEventConsumer {
+        require(method.parameterTypes.size == 2 && method.parameterTypes.last() == Continuation::class.java) {
+            "Method ${instance.javaClass.name}#${method.name} is not a suspend function with one parameter"
+        }
+        return createFunctionalInterface(
+            instance,
+            method,
+            SuspendEventConsumer::class.java,
+            "accept",
+            MethodType.methodType(Any::class.java, Any::class.java, Continuation::class.java),
+            MethodType.methodType(Any::class.java, method.parameterTypes[0], Continuation::class.java),
+        )
+    }
+
+    fun createRunnableFromSuspendMethod(instance: Any, method: Method): SuspendEventRunnable {
+        require(method.parameterTypes.contentEquals(arrayOf(Continuation::class.java))) {
+            "Method ${instance.javaClass.name}#${method.name} is not a suspend function without parameters"
+        }
+        return createFunctionalInterface(
+            instance,
+            method,
+            SuspendEventRunnable::class.java,
+            "run",
+            MethodType.methodType(Any::class.java, Continuation::class.java),
+            MethodType.methodType(Any::class.java, Continuation::class.java),
+        )
+    }
+
+    // LambdaMetafactory returns an erased SAM instance whose concrete type is guaranteed by functionalClass.
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> createFunctionalInterface(
+        instance: Any,
+        method: Method,
+        functionalClass: Class<out T>,
+        samName: String,
+        samMethodType: MethodType,
+        instantiatedMethodType: MethodType,
+    ): T = runCatching {
+        val lookup = MethodHandles.privateLookupIn(method.declaringClass, MethodHandles.lookup())
+        val handle = lookup.unreflect(method)
+        LambdaMetafactory.metafactory(
+            lookup,
+            samName,
+            MethodType.methodType(functionalClass, instance::class.java),
+            samMethodType,
+            handle,
+            instantiatedMethodType,
+        ).target.bindTo(instance).invoke() as T
+    }.getOrElse { error ->
+        val message = "Method ${instance.javaClass.name}#${method.name} is not a valid ${functionalClass.simpleName}"
+        throw IllegalArgumentException(message, error)
     }
 }

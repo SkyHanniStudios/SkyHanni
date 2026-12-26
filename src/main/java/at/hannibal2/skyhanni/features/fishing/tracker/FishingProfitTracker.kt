@@ -106,7 +106,7 @@ object FishingProfitTracker {
     private var itemCategories = emptyMap<String, List<NeuInternalName>>()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         itemCategories = event.getConstant<FishingProfitItemsJson>("FishingProfitItems").categories
     }
 

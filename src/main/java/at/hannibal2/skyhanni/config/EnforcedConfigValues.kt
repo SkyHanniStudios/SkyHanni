@@ -22,7 +22,7 @@ object EnforcedConfigValues {
     private var hasSentPSAsOnce = false
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val constant = event.getConstant<EnforcedConfigValuesJson>("misc/EnforcedConfigValues").enforcedConfigValues
         val oldEnforcedValues = enforcedConfigValuesData
         enforcedConfigValuesData = constant.filter {

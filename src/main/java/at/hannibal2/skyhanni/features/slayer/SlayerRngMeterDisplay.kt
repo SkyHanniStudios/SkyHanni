@@ -237,7 +237,7 @@ object SlayerRngMeterDisplay {
     }
 
     @HandleEvent
-    fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+    private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         rngScore = event.getConstant<NeuRNGScore>("rngscore").slayer
     }
 
