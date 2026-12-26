@@ -33,7 +33,9 @@ class InventoryDetector(
     )
 
     init {
-        detectors.add(this)
+        DelayedRun.runOrNextTick {
+            detectors.add(this)
+        }
     }
 
     private var inInventory = false
