@@ -353,8 +353,8 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
     }
 
     private fun copyOnClick(line: String, fullTipsLine: String, type: String) {
-        if (KeyboardManager.isShiftKeyDown()) ClipboardUtils.copyToClipboard(fullTipsLine)
-        else ClipboardUtils.copyToClipboard(line)
+        if (KeyboardManager.isShiftKeyDown()) ClipboardUtils.copyToClipboardWithResponse(fullTipsLine, info = "Full-line")
+        else ClipboardUtils.copyToClipboardWithResponse(line, info = "Line")
         ChatUtils.chat("§eCopied $name $type to clipboard!")
     }
 

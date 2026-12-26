@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.config.commands.brigadier.LiteralCommandBuilder
 import at.hannibal2.skyhanni.config.features.dev.RecordCommandConfig
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
@@ -114,8 +114,7 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
             val cancelFormat = if (isCancelled) "❌" else "✅"
             "Time: ${it.time.passedSince().inWholeMilliseconds} $cancelFormat ${it.event}"
         }
-        OSUtils.copyToClipboard(string)
-        ChatUtils.chat("§b${recordedEvent.size} §a$commonNamePlural §ecopied into the clipboard!")
+        ClipboardUtils.copyToClipboardWithResponse(string, info = "§b${recordedEvent.size} §a$commonNamePlural §e")
         recordedEvent.clear()
         isRecording = false
     }

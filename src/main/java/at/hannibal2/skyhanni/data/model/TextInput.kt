@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.data.model
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
@@ -129,7 +130,7 @@ open class TextInput {
 
         private fun handleTextInput(codepoint: Int?) {
             if (KeyboardManager.isCopyingKeysDown()) {
-                OSUtils.copyToClipboard(textBox)
+                ClipboardUtils.copyToClipboardWithResponse(textBox, info = "Text")
                 return
             }
             if (KeyboardManager.isPastingKeysDown()) {

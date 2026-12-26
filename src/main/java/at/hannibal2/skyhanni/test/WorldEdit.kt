@@ -43,8 +43,7 @@ object WorldEdit {
         }
 
     fun copyToClipboard() {
-        ClipboardUtils.copyToClipboard(generateCodeSnippet())
-        ChatUtils.chat("Copied text to clipboard.")
+        ClipboardUtils.copyToClipboardWithResponse(generateCodeSnippet(), info = "Text")
     }
 
     private const val BLOCK_POS = "net.minecraft.util.math.BlockPos"
