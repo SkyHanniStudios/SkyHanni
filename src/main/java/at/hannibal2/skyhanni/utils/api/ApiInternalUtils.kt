@@ -3,225 +3,151 @@ package at.hannibal2.skyhanni.utils.api
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.json.fromJson
 import com.google.gson.JsonElement
-import org.apache.http.HttpEntity
-import org.apache.http.client.HttpResponseException
-import org.apache.http.client.config.RequestConfig
-import org.apache.http.client.methods.CloseableHttpResponse
-import org.apache.http.client.methods.HttpGet
-import org.apache.http.client.methods.HttpPost
-import org.apache.http.client.methods.HttpRequestBase
-import org.apache.http.client.protocol.RequestAcceptEncoding
-import org.apache.http.client.protocol.ResponseContentEncoding
-import org.apache.http.impl.client.CloseableHttpClient
-import org.apache.http.impl.client.HttpClients
-import org.apache.http.message.BasicHeader
 import java.io.File
-import java.nio.charset.StandardCharsets
+import java.io.IOException
+import java.io.InputStream
+import java.net.http.HttpClient
+import java.net.http.HttpResponse
 import java.util.zip.GZIPInputStream
+import kotlin.jvm.optionals.getOrNull
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Suppress("InjectDispatcher")
 object ApiInternalUtils {
-
     private val debugConfig get() = SkyHanniMod.feature.dev.debug
     val neverSilent get() = debugConfig.apiUtilsNeverSilent
 
-    private val defaultHeaders = listOf(
-        BasicHeader("Pragma", "no-cache"),
-        BasicHeader("Cache-Control", "no-cache"),
-    )
-    private val gatedConnectionConfig = RequestConfig.custom()
-        .setConnectTimeout(10_000)
-        .setSocketTimeout(30_000)
-        .setConnectionRequestTimeout(5_000)
-        .build()
+    private val successCodes = 200..299
+    private val connectTimeout = 10.seconds
+    internal val requestTimeout = 30.seconds
 
-    @PublishedApi
-    internal val httpClient: CloseableHttpClient = HttpClients.custom()
-        .setUserAgent(SkyHanniMod.userAgent)
-        .setDefaultHeaders(defaultHeaders)
-        .setDefaultRequestConfig(gatedConnectionConfig)
-        .useSystemProperties()
-        .addInterceptorLast(RequestAcceptEncoding())
-        .addInterceptorLast(ResponseContentEncoding())
+    /** Binary downloads are whole repository archives, which take far longer than a single API call. */
+    private val binaryRequestTimeout = 5.minutes
+
+    private val httpClient: HttpClient = HttpClient.newBuilder()
+        .connectTimeout(connectTimeout.toJavaDuration())
+        .followRedirects(HttpClient.Redirect.NORMAL)
         .build()
 
     /**
      * Driving logic for fetching a Binary response from the API.
-     * @param this The [ApiStaticPath] to fetch the Binary response from.
+     * @receiver The [ApiStaticPath] to fetch the Binary response from.
      * @param file The [File] to save the Binary response to.
      * @return A [BinaryApiResponse] containing the result of the request.
      */
-    internal suspend fun ApiStaticPath.internalGetBinaryResponse(file: File): BinaryApiResponse = withBinaryHttpClient<HttpGet>(file)
+    internal suspend fun ApiStaticPath.internalGetBinaryResponse(file: File): BinaryApiResponse =
+        ApiIntentionContext(this, timeout = binaryRequestTimeout).execute(::BinaryApiResponse) {
+            takeIfSuccessful()?.readBodyToFile(file)
+        }
 
     /**
      * Driving logic for posting a JSON body to the API.
-     * @param T The type of [JsonElement] expected in the response.
-     * @param this The [ApiStaticPostPath] to post the JSON body to.
+     * @receiver The [ApiStaticPostPath] to post the JSON body to.
      * @param jsonBody The JSON body to post as a String.
      * @return A [JsonApiResponse] containing the result of the request, with the response data as a [JsonElement].
      */
-    internal suspend inline fun <reified T : JsonElement> ApiStaticPostPath.internalPostJson(
-        jsonBody: String,
-    ): JsonApiResponse<T> = withJsonHttpClient<T, HttpPost>(
-        entityHandler = { it.readEntityJsonResponse(failOnNoContentLength = failOnNoContentLength) },
-        requestFactory = { buildPostRequest(jsonBody) },
-    )
+    internal suspend fun ApiStaticPostPath.internalPostJson(jsonBody: String): JsonApiResponse<JsonElement> =
+        ApiIntentionContext(this, jsonBody).execute(::JsonApiResponse) {
+            readJsonResponse(JsonElement::class.java, failOnNoContentLength = failOnNoContentLength)
+        }
 
     /**
      * Driving logic for fetching a JSON response from the API.
      * @param T The type of [JsonElement] expected in the response.
-     * @param this The [ApiStaticGetPath] to fetch the JSON response from.
+     * @receiver The [ApiStaticGetPath] to fetch the JSON response from.
+     * @param type The class of [T] to parse the response body as.
      * @return A [JsonApiResponse] containing the result of the request.
      */
     @PublishedApi
-    internal suspend inline fun <reified T : JsonElement> ApiStaticGetPath.internalGetJsonResponse(): JsonApiResponse<T> =
-        withJsonHttpClient<T, HttpGet>(
-            entityHandler = { it.readEntityJsonResponse(tryForceGzip) },
-            requestFactory = { buildGetRequest() },
-        )
+    internal suspend fun <T : JsonElement> ApiStaticGetPath.internalGetJsonResponse(type: Class<T>): JsonApiResponse<T> =
+        ApiIntentionContext(this).execute(::JsonApiResponse) { readJsonResponse(type, tryForceGzip) }
 
     // <editor-fold desc="Client Execution Wrappers">
     /**
-     * Generic method to execute an API request using the provided HttpClient.
+     * Generic method to execute an API request using the shared [httpClient].
      * Executes the given API intention and returns an [Res] (ApiResponse subtype).
-     * If the request fails, it will call the exceptionHandler with the error.
+     * If the request fails, the error is logged unless the intention is silent.
      * @param Res The type of ApiResponse expected (e.g., [BinaryApiResponse] or [JsonApiResponse]).
      * @param T The type of data expected in the ApiResponse (e.g., [Long] for Binary responses or [JsonElement] for JSON responses).
-     * @param Req The type of HttpRequestBase to be used (e.g., [HttpGet] or [HttpPost]).
-     * @param requestFactory Creates the HttpRequestBase for the API request.
-     * @param entityHandler Processes the HttpEntity from the response and returns data of type [T].
-     * @param dataConsumer Consumes the data and returns an ApiResponse of type [Res].
-     * @param entityGetter Extracts the HttpEntity from the CloseableHttpResponse.
+     * @receiver The [ApiIntentionContext] to execute on the client.
+     * @param respond Consumes the data and returns an ApiResponse of type [Res].
+     * @param read Reads the response body and returns data of type [T].
      * @return An ApiResponse of type [Res] containing the result of the request.
      */
-    @PublishedApi
-    internal suspend inline fun <Res : ApiResponse<T>, T, Req : HttpRequestBase> ApiStaticPath.withHttpClient(
-        crossinline requestFactory: ApiStaticPath.() -> Req,
-        crossinline entityHandler: (HttpEntity?) -> T?,
-        crossinline dataConsumer: (Boolean, String, T?) -> Res,
-        crossinline entityGetter: (CloseableHttpResponse) -> HttpEntity? = { it.getEntityOrNull() },
+    private suspend fun <Res : ApiResponse<T>, T> ApiIntentionContext.execute(
+        respond: (Boolean, String, T?) -> Res,
+        read: HttpResponse<InputStream>.() -> T?,
     ): Res = withContext(Dispatchers.IO) {
-        ApiIntentionContext(requestFactory(), this@withHttpClient).let { apiIntention ->
-            var responseData: T? = null
-            runCatching {
-                httpClient.execute(apiIntention.request).use { resp ->
-                    apiIntention.response = resp
-                    val entity = entityGetter(resp)
-                    responseData = entityHandler(entity)
-                    if (resp.statusLine.statusCode !in 200..299)
-                        throw HttpResponseException(resp.statusLine.statusCode, resp.statusLine.reasonPhrase)
-                    val message = resp.statusLine?.reasonPhrase ?: "OK"
-                    dataConsumer(true, message, responseData)
-                }
-            }.getOrElse { e ->
-                val message = e.message ?: "Request to ${apiIntention.apiName} failed"
-                if (neverSilent || !apiIntention.silentError) ErrorManager.logErrorWithData(
-                    e,
-                    message,
-                    extraData = listOf(
-                        "api name" to apiIntention.apiName,
-                        "url" to apiIntention.url,
-                        "request method" to apiIntention.request.method,
-                        "response status" to apiIntention.response?.statusLine.toString(),
-                        "response headers" to apiIntention.response?.allHeaders?.joinToString { header ->
-                            "${header.name}: ${header.value}"
-                        },
-                    ).toTypedArray()
-                )
-                dataConsumer(false, message, responseData)
-            }
+        var data: T? = null
+        runCatching {
+            val response = send(httpClient)
+            response.body().use { data = response.read() }
+            val statusCode = response.statusCode()
+            if (statusCode !in successCodes) throw IOException("Request failed with status code $statusCode")
+            respond(true, "OK", data)
+        }.getOrElse { e ->
+            val message = e.message ?: "Request to ${path.apiName} failed"
+            if (neverSilent || !path.silentError) ErrorManager.logErrorWithData(
+                e,
+                message,
+                extraData = collectInterestingFields().toTypedArray(),
+            )
+            respond(false, message, data)
         }
     }
 
     /**
-     * See [withHttpClient] for general field definitions.
-     * Specific to fetching a response expecting a JSON body of some type [T].
-     * Executes the given API intention and returns a JsonApiResponse of type [T].
-     * @param T The type of JsonElement expected in the ApiResponse.
-     * @param Req The type of HttpRequestBase to be used (e.g., [HttpPost] or [HttpGet]).
-     * @param this The [ApiStaticPath] to execute on the client.
-     * @return A [JsonApiResponse] containing the result of the request.
+     * The default filter deciding whether a response carries a body worth reading.
+     * @receiver The [HttpResponse] to check.
+     * @return The response if the status code is in the range 200-299 and a body is present, or null otherwise.
      */
-    @PublishedApi
-    internal suspend inline fun <reified T : JsonElement, reified Req : HttpRequestBase> ApiStaticPath.withJsonHttpClient(
-        crossinline entityHandler: (HttpEntity?) -> T?,
-        crossinline requestFactory: ApiStaticPath.() -> Req = ApiStaticPath::buildRequest,
-    ): JsonApiResponse<T> = withHttpClient(
-        requestFactory,
-        entityHandler,
-        ::JsonApiResponse,
-        entityGetter = CloseableHttpResponse::getEntity,
-    )
+    private fun HttpResponse<InputStream>.takeIfSuccessful() = takeIf { statusCode() in successCodes && contentLength != 0L }
+
+    /** The announced body length, or -1 if the server did not send a Content-Length header. */
+    private val HttpResponse<*>.contentLength: Long
+        get() = headers().firstValueAsLong("content-length").orElse(-1L)
 
     /**
-     * See [withHttpClient] for general field definitions.
-     * Specific to fetching a Binary response and saving it to a file.
-     * Executes the given API intention and returns a BinaryApiResponse.
-     * @param Req The type of HttpRequestBase to be used (e.g., [HttpGet]).
-     * @param this The [ApiStaticPath] to execute on the client.
-     * @param file The [File] to save the Binary response to.
-     * @return A [BinaryApiResponse] containing the result of the request.
+     * The response body, gzip decoded when applicable. [java.net.http.HttpClient] never decodes content encodings itself.
+     * @param forceGzip If true, the body is gzip decoded even if the server did not announce the encoding.
      */
-    internal suspend inline fun <reified Req : HttpRequestBase> ApiStaticPath.withBinaryHttpClient(
-        file: File,
-        crossinline entityHandler: (HttpEntity?) -> Long? = { it.readEntityToFile(file) },
-        crossinline requestFactory: ApiStaticPath.() -> Req = {
-            buildRequest { addHeader("Accept-Encoding", "gzip") }
-        },
-    ): BinaryApiResponse = withHttpClient(requestFactory, entityHandler, ::BinaryApiResponse)
+    private fun HttpResponse<InputStream>.decodedBody(forceGzip: Boolean = false): InputStream = body().let {
+        val gzipped = forceGzip || headers().firstValue("content-encoding").getOrNull().equals("gzip", ignoreCase = true)
+        if (gzipped) GZIPInputStream(it) else it
+    }
 
     /**
-     * The default method to fetch an [HttpEntity] from a [CloseableHttpResponse] (this).
-     * @param this The [CloseableHttpResponse] from which to extract the [HttpEntity].
-     * @return The [HttpEntity] if the response status code is in the range 200-299, or null if the status code indicates an error.
-     */
-    @PublishedApi
-    internal fun CloseableHttpResponse.getEntityOrNull(
-        failOnNoContentLength: Boolean = true,
-    ): HttpEntity? = if (this.statusLine.statusCode in 200..299) {
-        this.entity.takeIf { it?.contentLength != 0L || !failOnNoContentLength }
-    } else null
-
-    /**
-     * Reads the content of the HttpEntity and writes it to a file.
-     * @param this The [HttpEntity] to read from.
+     * Reads the response body and writes it to a file.
+     * @receiver The [HttpResponse] to read from.
      * @param file The [File] to write the content to.
-     * @return The number of bytes written to the file, or null if the entity is null or an error occurs.
+     * @return The number of bytes written to the file, or null if an error occurs.
      */
-    internal fun HttpEntity?.readEntityToFile(file: File): Long? =
-        this?.runCatching {
-            content.use { input ->
-                file.outputStream().use { output ->
-                    input.copyTo(output)
-                }
-            }
-            file.length()
-        }?.getOrNull()
+    private fun HttpResponse<InputStream>.readBodyToFile(file: File): Long? = runCatching {
+        decodedBody().use { input -> file.outputStream().use { input.copyTo(it) } }
+        file.length()
+    }.getOrNull()
 
     /**
-     * Reads the content of the HttpEntity and parses it as a JsonElement.
-     * @param this The [HttpEntity] to read from.
-     * @param tryForceGzip If true, the content will be read as a GZIP stream.
+     * Reads the response body and parses it as a JsonElement.
+     * @receiver The [HttpResponse] to read from.
+     * @param type The class of [T] to parse the body as.
+     * @param tryForceGzip If true, the body will be gzip decoded even if the server did not announce the encoding.
      * @param failOnNoContentLength If true, the method will return null if the content length is 0.
      * @return A parsed [JsonElement] or null if the content is empty or an error occurs.
      */
-    @Suppress("UNCHECKED_CAST")
-    @PublishedApi
-    internal inline fun <reified T : JsonElement> HttpEntity?.readEntityJsonResponse(
+    private fun <T : JsonElement> HttpResponse<InputStream>.readJsonResponse(
+        type: Class<T>,
         tryForceGzip: Boolean = false,
         failOnNoContentLength: Boolean = true,
-    ): T? = when {
-        this == null || (this.contentLength == 0L && failOnNoContentLength) -> null
-        else -> runCatching {
-            val raw = if (tryForceGzip) GZIPInputStream(this.content) else this.content
-            val text = raw.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-            if (text.isBlank()) null
-            else ConfigManager.gson.fromJson<T>(text)
-        }.getOrNull()
-    }
+    ): T? = takeUnless { failOnNoContentLength && contentLength == 0L }?.runCatching {
+        decodedBody(tryForceGzip).bufferedReader().use { it.readText() }
+            .takeUnless(String::isBlank)
+            ?.let { ConfigManager.gson.fromJson(it, type) }
+    }?.getOrNull()
     // </editor-fold>
 }

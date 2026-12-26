@@ -1,87 +1,67 @@
 package at.hannibal2.skyhanni.utils.api
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addAll
-import org.apache.http.client.methods.CloseableHttpResponse
-import org.apache.http.client.methods.HttpGet
-import org.apache.http.client.methods.HttpPost
-import org.apache.http.client.methods.HttpUriRequest
-import org.apache.http.entity.ContentType
-import org.apache.http.util.EntityUtils
-import java.nio.charset.StandardCharsets
+import java.io.InputStream
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import kotlin.jvm.optionals.getOrNull
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
 
 /**
- * Represents the intention to perform an API request, and the data associated with it.
- * This class is used to encapsulate the request and response data.
- *
- * @param url The URL of the API request.
- * @param apiName The name of the API being requested.
- * @param request The HTTP request to be executed.
- * @param response The HTTP response received from the API request, if any.
+ * One API request in flight. Builds the request for [path], keeps the response, and lists both for error logging.
+ * [requestBody] is only sent for an [ApiStaticPostPath].
  */
-@PublishedApi
-internal open class ApiIntentionContext(
-    open val url: String,
-    open val apiName: String,
-    val request: HttpUriRequest,
-    open var response: CloseableHttpResponse? = null,
-    open val silentError: Boolean,
+internal class ApiIntentionContext(
+    val path: ApiStaticPath,
+    private val requestBody: String? = null,
+    timeout: Duration = ApiInternalUtils.requestTimeout,
 ) {
-    constructor(request: HttpUriRequest, path: ApiStaticPath) : this(
-        url = path.url,
-        apiName = path.apiName,
-        request = request,
-        silentError = path.silentError,
-    )
+    // TODO I'm gonna come back to this, because we're doing this setup a lot all over the place. -Dae
+    private val request: HttpRequest = HttpRequest.newBuilder(URI.create(path.url))
+        .timeout(timeout.toJavaDuration())
+        .header("User-Agent", SkyHanniMod.userAgent)
+        .header("Pragma", "no-cache")
+        .header("Cache-Control", "no-cache")
+        .header("Accept-Encoding", "gzip")
+        .apply {
+            if (path is ApiStaticPostPath && requestBody != null) {
+                header("Content-Type", path.contentType)
+                POST(HttpRequest.BodyPublishers.ofString(requestBody))
+            }
+        }
+        .build()
 
-    constructor(request: HttpUriRequest, apiName: String, silentError: Boolean) : this(
-        url = request.uri.toURL().toString(),
-        apiName = apiName,
-        request = request,
-        silentError = silentError,
-    )
+    private var response: HttpResponse<InputStream>? = null
+
+    fun send(client: HttpClient): HttpResponse<InputStream> =
+        client.send(request, HttpResponse.BodyHandlers.ofInputStream()).also { response = it }
 
     /**
      * Collects "interesting" fields related to an API request, for use in error logging.
      * This includes the API name, URL, request method, response headers, status, and any post body content.
      * Feel free to add more fields as you need them.
      *
-     * @param this The ApiIntentionContext containing the API request and possibly response data.
      * @return A [List] of pairs where each pair contains a field name and its corresponding value.
      */
-    private fun collectInterestingFields(): List<Pair<String, Any?>> = buildList {
+    fun collectInterestingFields(): List<Pair<String, Any?>> = buildList {
         addAll(
-            "api name" to apiName,
-            "url" to url,
-            "request method" to request.method,
+            "api name" to path.apiName,
+            "url" to path.url,
+            "request method" to request.method(),
         )
         response?.let { resp ->
-            add("response headers" to resp.allHeaders.joinToString { "${it.name}: ${it.value}" })
-            add("response status" to resp.statusLine.toString())
-            add("response status code" to resp.statusLine.statusCode.toString())
+            add("response headers" to resp.headers().map().entries.joinToString { "${it.key}: ${it.value.joinToString()}" })
+            add("response status code" to resp.statusCode().toString())
         }
-        if (request is HttpPost && request.entity != null) {
-            val parsedContent = EntityUtils.toString(request.entity, StandardCharsets.UTF_8)
-                ?: "No content in request entity"
-            val contentType = ContentType.get(request.entity).mimeType
+        requestBody?.let { body ->
             addAll(
-                "post body" to parsedContent,
-                "content mime type" to contentType,
+                "post body" to body,
+                "content mime type" to (request.headers().firstValue("Content-Type").getOrNull() ?: "unknown"),
             )
         }
     }
 }
-
-/**
- * See [ApiIntentionContext] for general field definitions.
- * Represents the intention to perform a GET request to an API endpoint.
- * @param tryForceGzip If true, the GET request will attempt to use gzip compression.
- */
-@PublishedApi
-internal data class GetApiIntentionContext(
-    override val url: String,
-    override val apiName: String,
-    val getRequest: HttpGet,
-    override var response: CloseableHttpResponse? = null,
-    override val silentError: Boolean,
-    val tryForceGzip: Boolean = false,
-) : ApiIntentionContext(url, apiName, getRequest, response, silentError)

@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.api.ApiUtils
 import at.hannibal2.skyhanni.utils.json.fromJsonOrNull
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Represents the location of a Git repository.
@@ -49,7 +50,9 @@ class GitRepo(
                 SkyHanniMod.logger.info("Downloading $shaToUse for $location\nUrl: $fullArchiveUrl")
             }
             ApiUtils.getBinaryResponse(destinationTgz, fullArchiveUrl, location, !shouldError)
-            true
+                .assertSuccessWithData() != null
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(e, "Failed to download tar.gz from $fullArchiveUrl")
             SkyHanniMod.logger.error("Failed to download tar.gz from $fullArchiveUrl", e)
