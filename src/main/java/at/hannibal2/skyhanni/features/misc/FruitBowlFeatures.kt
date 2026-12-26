@@ -160,7 +160,7 @@ object FruitBowlFeatures {
 
             val totalDuplicates = duplicateNames.values.sum()
             addString("§7Duplicate names: §a${totalDuplicates.addSeparators()}")
-            for ((profile, amount) in duplicateNames.sortedDesc()) {
+            for ([profile, amount] in duplicateNames.sortedDesc()) {
                 addString(" §8- §a${amount.addSeparators()}x §b$profile")
             }
         }
@@ -202,18 +202,18 @@ object FruitBowlFeatures {
         }
 
         if (chatDuplicatePattern.matches(message)) {
-            val (player, profile) = lastClick ?: return
+            val (playerName, profileName) = lastClick ?: return
             lastClick = null
-            if (player in clickedPlayers) return
+            if (playerName in clickedPlayers) return
 
-            clickedPlayers.add(player)
-            duplicateNames.addOrPut(profile, 1)
+            clickedPlayers.add(playerName)
+            duplicateNames.addOrPut(profileName, 1)
             updateAllPlayers()
         }
         chatFoundMissingPattern.matchMatcher(message) {
-            val (player, profile) = lastClick ?: return
-            clickedPlayers.add(player)
-            namesMissing = namesMissing.filter { it != profile }.toSet()
+            val (playerName, profileName) = lastClick ?: return
+            clickedPlayers.add(playerName)
+            namesMissing = namesMissing.filter { it != profileName }.toSet()
             updateAllPlayers()
         }
     }

@@ -27,7 +27,7 @@ object FixChimeraDescription {
         // We don't need to always fix this
         if (!TimeUtils.isAprilFoolsDay) return
 
-        for ((index, line) in event.toolTip.withIndex()) {
+        for ([index, line] in event.toolTip.withIndex()) {
             // hypixel doesn't show the 100% for chimera 5
             if (line.string.contains("Copies your active pet's stats.")) {
                 event.toolTip[index] = line.replace("Copies your active pet's stats.", "Copies §a75% §7of your active pet's stats.") ?: line

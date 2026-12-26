@@ -138,7 +138,7 @@ object SeaCreatureDetectionApi {
         if (lastSeaCreatureFished.passedSince() > 1.seconds) return
         val name = lastNameFished ?: return
         val bobberLocation = lastBobberLocation ?: return
-        val mobs = recentMobs.asSequence().filter { (mob, data) -> mob.name == name && data.passedSince() < 1.5.seconds }.map {
+        val mobs = recentMobs.asSequence().filter { [mob, data] -> mob.name == name && data.passedSince() < 1.5.seconds }.map {
             it to it.key.baseEntity.distanceTo(bobberLocation)
         }.filter { it.second <= 3 }
             .sortedBy { it.second }
@@ -190,12 +190,12 @@ object SeaCreatureDetectionApi {
     @HandleEvent(onlyOnSkyblock = true)
     fun onTick() {
         for (data in seaCreatures.values) data.updateNonWorld()
-        recentMobs.removeIf { (mob, time) ->
+        recentMobs.removeIf { [mob, time] ->
             if (time.passedSince() < 1.2.seconds) return@removeIf false
             addMob(mob, time, isOwn = false)
             return@removeIf true
         }
-        recentBabyMagmaSlugs.removeIf { (mob, time) ->
+        recentBabyMagmaSlugs.removeIf { [mob, time] ->
             if (time.passedSince() < 1.2.seconds) return@removeIf false
             addMob(mob, time, isOwn = false)
             return@removeIf true
@@ -210,7 +210,7 @@ object SeaCreatureDetectionApi {
     @HandleEvent(onlyOnSkyblock = true)
     fun onSecondPassed() {
         val playerPos = LocationUtils.playerLocation()
-        for ((_, data) in entityIdToData) {
+        for (data in entityIdToData.values) {
             if (!assumeDeathIfAreaLeft(data, playerPos)) continue
             data.sendDeath(false)
         }
@@ -259,14 +259,14 @@ object SeaCreatureDetectionApi {
     fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Sea Creatures")
         event.addIrrelevant {
-            entityIdToData.forEach { (entityID, data) ->
+            entityIdToData.forEach { [entityID, data] ->
                 with(data) {
                     val rare = if (seaCreature.rare) " rare!" else ""
                     val name = "${seaCreature.name} ($rarity$rare) "
                     add("$entityID: isOwn=$isOwn repoSeaCreatureData=$name spawnTime=$spawnTime mob=$mob pos=$pos aabb=$aabb")
                 }
             }
-            seaCreatures.forEach { (_, data) ->
+            seaCreatures.forEach { [_, data] ->
                 with(data) {
                     val rare = if (seaCreature.rare) " rare!" else ""
                     val name = "${seaCreature.name} ($rarity$rare) "
