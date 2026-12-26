@@ -508,7 +508,7 @@ object ForagingBeaconSolver {
 
         private fun readColorFromSlot(slot: Slot): Boolean {
             val target = BeaconSlotRange.getByIndexOrNull(slot.containerSlot)?.target ?: return false
-            return slot.performColorApplicableSet { (tuningData, color) ->
+            return slot.performColorApplicableSet { [tuningData, color] ->
                 tuningData.colorPair[target] = color
             }
         }
@@ -551,7 +551,7 @@ object ForagingBeaconSolver {
                 return false
             }
 
-            getOffsetBySlot(slot.containerSlot).takeIf { it == 0 } ?: return false
+            if (getOffsetBySlot(slot.containerSlot) != 0) return false
             slot.highlight(LorenzColor.GREEN.addOpacity(200))
             return true
         }

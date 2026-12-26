@@ -61,9 +61,9 @@ object GardenVisitorShoppingList {
 
     private fun drawDisplay() = buildList {
         if (!config.enabled) return@buildList
-        val (shoppingList, activeVisitors) = prepareDrawingData()
-        val (newVisitors, knownVisitors) = activeVisitors.partition {
-            it.shoppingList.isEmpty()
+        val [shoppingList, activeVisitors] = prepareDrawingData()
+        val [newVisitors, knownVisitors] = activeVisitors.partition { visitor ->
+            visitor.shoppingList.isEmpty()
         }
 
         drawShoppingList(shoppingList)
@@ -99,7 +99,7 @@ object GardenVisitorShoppingList {
         val globalShoppingList = mutableMapOf<NeuInternalName, Int>()
         val activeVisitors = mutableListOf<VisitorApi.Visitor>()
 
-        for ((_, visitor) in VisitorApi.getVisitorsMap()) {
+        for (visitor in VisitorApi.getVisitorsMap().values) {
             if (visitor.status == VisitorApi.VisitorStatus.ACCEPTED ||
                 visitor.status == VisitorApi.VisitorStatus.REFUSED
             ) continue
@@ -108,7 +108,7 @@ object GardenVisitorShoppingList {
 
             if (visitor.ignoreShoppingList) continue
 
-            for ((internalName, amount) in visitor.shoppingList) {
+            for ([internalName, amount] in visitor.shoppingList) {
                 val old = globalShoppingList.getOrDefault(internalName, 0)
                 globalShoppingList[internalName] = old + amount
             }
@@ -128,7 +128,7 @@ object GardenVisitorShoppingList {
         var totalPrice = 0.0
         addString("§7Visitor Shopping List:")
 
-        for ((internalName, amount) in shoppingList) {
+        for ([internalName, amount] in shoppingList) {
             val name = internalName.repoItemName
             val itemStack = internalName.getItemStack()
 
@@ -192,7 +192,7 @@ object GardenVisitorShoppingList {
         if (ingredients.isEmpty()) return
 
         val requiredIngredients = mutableMapOf<NeuInternalName, Int>()
-        for ((key, count) in ingredients.toPrimitiveItemStacks()) {
+        for ([key, count] in ingredients.toPrimitiveItemStacks()) {
             requiredIngredients.addOrPut(key, count)
         }
 

@@ -38,7 +38,7 @@ object GraphUtils {
         val distances = findAllShortestDistances(closestNode)
         for (graphNode in graph) {
             if (!condition(graphNode)) continue
-            val (path, distance) = distances.findPathToDestination(graphNode)
+            val [path, distance] = distances.findPathToDestination(graphNode)
             paths[graphNode] = path
             map[graphNode] = distance
         }
@@ -100,7 +100,7 @@ object GraphUtils {
 
             visited.add(current)
 
-            current.neighbors.forEach { (neighbor, weight) ->
+            current.neighbors.forEach { [neighbor, weight] ->
                 if (neighbor !in visited) {
                     val newDistance = distances.getValue(current) + weight
                     if (newDistance < distances.getOrDefault(neighbor, Double.MAX_VALUE)) {

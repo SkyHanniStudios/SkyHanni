@@ -6,8 +6,6 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.config.features.mining.MiningEventConfig
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.mining.eventtracker.MiningEventType.Companion.CompressFormat
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConfigUtils
@@ -29,12 +27,10 @@ object MiningEventDisplay {
     private val islandEventData = mutableMapOf<IslandType, MiningIslandEventInfo>()
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
-    fun onSecondPassed(event: SecondPassedEvent) {
-        updateDisplay()
-    }
+    fun onSecondPassed() = updateDisplay()
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
-    fun onGuiRenderOverlay() {
+    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
+    private fun onGuiRenderOverlay() {
         val shouldDisplay = if (SkyBlockUtils.inSkyBlock) {
             MiningEventTracker.isMiningIsland() || config.outsideMining
         } else {
@@ -67,7 +63,7 @@ object MiningEventDisplay {
             }
             .associate { it.key to it.value }
 
-        for ((islandType, eventDetails) in sortedIslandEventData) {
+        for ([islandType, eventDetails] in sortedIslandEventData) {
             val shouldShow = when (config.showType) {
                 MiningEventConfig.ShowType.DWARVEN -> islandType == IslandType.DWARVEN_MINES
                 MiningEventConfig.ShowType.CRYSTAL -> islandType == IslandType.CRYSTAL_HOLLOWS
@@ -120,7 +116,7 @@ object MiningEventDisplay {
     }
 
     fun updateData(eventData: MiningEventData) {
-        for ((islandType, events) in eventData.runningEvents) {
+        for ([islandType, events] in eventData.runningEvents) {
             // we now ignore mineshaft events.
             if (islandType == IslandType.MINESHAFT) continue
             val sorted = events.filter { islandType == IslandType.DWARVEN_MINES || !it.event.dwarvenSpecific }

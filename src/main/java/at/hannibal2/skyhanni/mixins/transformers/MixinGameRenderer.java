@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinGameRenderer {
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;endFrame()V", shift = At.Shift.AFTER))
-    private void clearChromaUniforms(CallbackInfo ci) {
-        GuiRendererHook.clearChromaUniforms();
+    private void endSkyHanniFrame(CallbackInfo ci) {
+        GuiRendererHook.endFrame();
     }
 }
