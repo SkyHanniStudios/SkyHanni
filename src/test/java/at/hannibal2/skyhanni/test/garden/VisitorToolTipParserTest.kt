@@ -47,7 +47,7 @@ class VisitorToolTipParserTest {
             "§9Flowering Bouquet" to 1
         )
 
-        for ((itemName, amount) in assertions) {
+        for ([itemName, amount] in assertions) {
             assert(parsedData.rewards[itemName] == amount) {
                 "Visitor rewards does not contain '$itemName' with amount '$amount'"
             }

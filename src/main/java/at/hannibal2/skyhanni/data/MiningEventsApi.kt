@@ -91,7 +91,7 @@ object MiningEventsApi {
 
         if (TabWidget.EVENT.isActive) {
             for (eventType in MiningEventType.entries) {
-                for ((index, line) in TabWidget.EVENT.lines.withIndex()) {
+                for ([index, line] in TabWidget.EVENT.lines.withIndex()) {
                     MiningEventType.widgetEventNotAnnouncedPattern.matchMatcher(line) {
                         clearActiveMiningEvent()
                         return

@@ -42,7 +42,7 @@ class HypixelItemApi {
     )
 
     private suspend fun loadItemData() {
-        val (_, apiResponseData) = ApiUtils.getJsonResponse(hypixelItemStatic).assertSuccessWithData() ?: return
+        val [_, apiResponseData] = ApiUtils.getJsonResponse(hypixelItemStatic).assertSuccessWithData() ?: return
         val itemsData = ConfigManager.gson.fromJson<SkyblockItemsDataJson>(apiResponseData)
 
         val npcPrices = mutableMapOf<NeuInternalName, Double>()

@@ -31,7 +31,7 @@ object PowerStoneGuideFeatures {
 
         inInventory = true
 
-        for ((slot, item) in event.inventoryItems) {
+        for ([slot, item] in event.inventoryItems) {
             val lore = item.getLore()
             if (lore.contains("§7Learned: §cNot Yet ✖")) {
                 val rawName = lore.nextAfter("§7Power stone:") ?: continue

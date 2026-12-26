@@ -59,7 +59,7 @@ object HitmanSlots {
 
     private fun handleSlotStorageUpdate(event: InventoryOpenEvent) {
         if (!config.hitmanCosts) return
-        val leftToPurchase = event.inventoryItems.filterNotBorderSlots().count { (_, item) ->
+        val leftToPurchase = event.inventoryItems.filterNotBorderSlots().count { [_, item] ->
             val lore = item.getLore()
             item.hoverName.formattedTextCompatLeadingWhiteLessResets().isNotEmpty() && lore.isNotEmpty() &&
                 slotCostPattern.matches(lore.toSingleLineLore())

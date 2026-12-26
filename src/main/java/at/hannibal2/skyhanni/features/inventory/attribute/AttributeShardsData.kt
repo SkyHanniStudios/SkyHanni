@@ -403,7 +403,7 @@ object AttributeShardsData {
         val byAbility = mutableMapOf<String, NeuInternalName>()
         val byId = mutableMapOf<String, NeuInternalName>()
         val byName = mutableMapOf<ShardName, NeuInternalName>()
-        for ((key, shard) in attributeInfo) {
+        for ([key, shard] in attributeInfo) {
             byInternalName[shard.internalName] = key
             byAbility[shard.abilityName] = key
             byId[shard.shardId] = key
@@ -471,7 +471,7 @@ object AttributeShardsData {
             abilityNameToShardName(group("attributeName"))?.setAttributeState(false)
         }
 
-        for ((pattern, source) in shardGainChatPatterns) {
+        for ([pattern, source] in shardGainChatPatterns) {
             pattern.matchMatcher(message) {
                 val shardName = group("shardName")
                 val amount = groupOrNull("amount")?.formatInt() ?: 1
@@ -665,7 +665,7 @@ object AttributeShardsData {
         val shardsInBox = mutableSetOf<NeuInternalName>()
         var searchActive = false
 
-        for ((slot, item) in items) {
+        for ([slot, item] in items) {
             if (!isValidSlotNumber(slot)) {
                 if (huntingBoxSearchQueryPattern.anyMatches(item.getCleanLore())) searchActive = true
                 continue
@@ -713,12 +713,12 @@ object AttributeShardsData {
      */
     private fun syncHuntingBoxAmounts(inventoryName: String, shardsInBox: Set<NeuInternalName>, searchActive: Boolean) {
         if (searchActive) return huntingBoxPages.clear()
-        val (page, totalPages) = huntingBoxPagePattern.matchMatcher(inventoryName) {
+        val [page, totalPages] = huntingBoxPagePattern.matchMatcher(inventoryName) {
             (groupOrNull("page")?.toInt() ?: 1) to (groupOrNull("pages")?.toInt() ?: 1)
         } ?: return
 
         val seen = huntingBoxPages.update(page, totalPages, shardsInBox) ?: return
-        storage?.forEach { (shardName, shardData) ->
+        storage?.forEach { [shardName, shardData] ->
             if (shardName !in seen) shardData.amountInBox = 0
         }
     }
