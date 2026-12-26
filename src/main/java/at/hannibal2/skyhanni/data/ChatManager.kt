@@ -179,7 +179,8 @@ object ChatManager {
         // TODO: Handle this with ChatManager.retractMessage or some other way for logging and /shchathistory purposes?
         if (chatEvent.chatLineId != 0) {
             cancelled = true
-            original.send(chatEvent.chatLineId)
+            // The cancel skips the modify stage, so modify handlers run here before the resend.
+            (onChatModify(original) ?: original).send(chatEvent.chatLineId)
         }
         return cancelled
     }
