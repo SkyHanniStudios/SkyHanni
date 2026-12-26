@@ -93,7 +93,7 @@ class ItemResolutionQuery {
         fun onRepoReload(event: RepositoryReloadEvent) {
             val data = event.getConstant<ItemsJson>("Items")
             renamedEnchantments = data.renamedEnchantments
-            shardNameOverrides = data.shardNameOverrides.entries.associate { (name, overrideName) ->
+            shardNameOverrides = data.shardNameOverrides.entries.associate { [name, overrideName] ->
                 ShardName.fromName(name) to ShardName.fromName(overrideName)
             }
         }

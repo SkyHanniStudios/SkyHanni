@@ -528,7 +528,7 @@ object AttributeShardsData {
             attributeStatePattern.anyMatches(cleanLore)
         if (!isShardItem) return null
 
-        val (abilityName, tier) = attributeShardNamePattern.matchMatcher(cleanName) {
+        val [abilityName, tier] = attributeShardNamePattern.matchMatcher(cleanName) {
             group("name") to (groupOrNull("tier")?.romanToDecimalIfNecessary() ?: 0)
         } ?: return null
 
@@ -620,7 +620,7 @@ object AttributeShardsData {
     internal fun getTrackedShards(): Map<AttributeShard, ProfileSpecificStorage.AttributeShardData> {
         val data = storage ?: return emptyMap()
         return buildMap {
-            for ((key, progress) in data) {
+            for ([key, progress] in data) {
                 if (key in unconsumableAttributes) continue
                 val shard = attributeInfo[key] ?: continue
                 put(AttributeShard(key, shard.internalName), progress.copy())
@@ -631,7 +631,7 @@ object AttributeShardsData {
     /** Display names of shards with missing syphon data. */
     fun getMissingDataShards(): List<String> {
         val data = storage ?: return emptyList()
-        return attributeInfo.mapNotNull { (key, info) ->
+        return attributeInfo.mapNotNull { [key, info] ->
             if (key in unconsumableAttributes) return@mapNotNull null
             val entry = data[key]
             if (entry != null && entry.syphonKnown != false) null else info.displayName
