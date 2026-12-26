@@ -1,16 +1,17 @@
 package at.hannibal2.skyhanni.features.garden.pests.stereo
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
-import at.hannibal2.skyhanni.features.garden.GardenApi.getItemStackCopy
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
 import at.hannibal2.skyhanni.features.garden.pests.PestType
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.addEnchantGlint
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
+import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.ItemUtils.setLore
-import at.hannibal2.skyhanni.utils.RegexUtils.anyMatchesComponent
+import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.setCustomItemName
 
@@ -19,31 +20,51 @@ object StereoHarmonyDiscReplacer {
 
     private val config get() = PestApi.config.stereoHarmony
 
-    private val iconCache: MutableMap<String, SafeItemStack> = mutableMapOf()
+    private const val STEREO_SLOT = 4
+    private val discSlots = buildList {
+        addAll(11..15)
+        addAll(20..24)
+        addAll(30..32)
+    }
 
-    // TODO cache. load on inventory open only once, then read from a map slotId -> item stack
+    private val replacements: MutableMap<Int, SafeItemStack> = mutableMapOf()
+
+    private fun isEnabled() = config.replaceMenuIcons && PestApi.stereoInventory.isInside()
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+        if (!isEnabled()) return
+
+        val items = event.inventoryItemsWithNull
+        val activeVinyl = items[STEREO_SLOT]?.getActiveVinyl()
+        replacements.clear()
+        discSlots.mapNotNull { slot ->
+            items[slot]?.createIcon(activeVinyl)?.let { slot to it }
+        }.let(replacements::putAll)
+    }
+
     @HandleEvent
-    fun replaceItem(event: ReplaceItemEvent) {
-        if (!config.replaceMenuIcons) return
-        if (!PestApi.stereoInventory.isInside()) return
-        if (event.slot !in 11..15 && event.slot !in 20..24 && event.slot !in 30..32) return
+    private fun onInventoryClose() = replacements.clear()
 
-        val item = event.originalItem
-        val internalName = item.getInternalNameOrNull() ?: return
-        val vinylType = VinylType.getByInternalNameOrNull(internalName) ?: return
-        val cropType = PestType.getByVinylOrNull(vinylType)?.crop ?: return
-        val lore = item.getLoreComponent()
-        val isActiveVinyl = PestApi.stereoPlayingItemPattern.anyMatchesComponent(lore)
-        val iconId = "stereo_harmony_replacer:${vinylType.name}-$isActiveVinyl"
+    @HandleEvent
+    private fun replaceItem(event: ReplaceItemEvent) {
+        if (!isEnabled() || !event.hasItem) return
+        val replacement = replacements[event.slot] ?: return
+        event.replace(replacement.copy())
+    }
 
-        val replacementStack = iconCache.getOrPut(iconId) {
-            cropType.getItemStackCopy(iconId).apply {
-                if (isActiveVinyl) addEnchantGlint()
-                setLore(lore)
-                setCustomItemName(item.hoverName)
-            }
+    private fun SafeItemStack.getActiveVinyl(): VinylType? = PestApi.stereoPlayingPattern.firstMatcher(getLore()) {
+        val name = group("vinyl").trim()
+        VinylType.entries.find { it.displayName == name }
+    }
+
+    private fun SafeItemStack.createIcon(activeVinyl: VinylType?): SafeItemStack? {
+        val vinylType = VinylType.getByInternalNameOrNull(getInternalNameOrNull() ?: return null) ?: return null
+        val cropType = PestType.getByVinylOrNull(vinylType)?.crop ?: return null
+        return cropType.icon.copy().apply {
+            if (vinylType == activeVinyl) addEnchantGlint()
+            setLore(this@createIcon.getLoreComponent())
+            setCustomItemName(this@createIcon.hoverName)
         }
-
-        event.replace(replacementStack.copy())
     }
 }

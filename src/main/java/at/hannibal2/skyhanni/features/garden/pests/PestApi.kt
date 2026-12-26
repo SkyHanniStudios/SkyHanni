@@ -170,14 +170,6 @@ object PestApi {
         "§7Now Playing: (?:§.)*(?<vinyl>[^§]+).*",
     )
 
-    /**
-     * REGEX-TEST: PLAYING
-     */
-    val stereoPlayingItemPattern by patternGroup.pattern(
-        "stereo.playing.item",
-        "PLAYING",
-    )
-
     private var gardenJoinTime = SimpleTimeMark.farPast()
     private var firstScoreboardCheck = false
 
