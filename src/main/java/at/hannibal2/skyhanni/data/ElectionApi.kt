@@ -10,7 +10,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.other.MayorCandidate
 import at.hannibal2.skyhanni.data.jsonobjects.other.MayorElection
 import at.hannibal2.skyhanni.data.jsonobjects.other.MayorJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ForcedRepoPerksJson
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.MayorChangeEvent
@@ -258,10 +257,7 @@ object ElectionApi {
     private fun shouldAssumeMayor() = assumeMayorConfig.get() != ElectionCandidate.DISABLED
 
     @HandleEvent
-    fun onConfigLoad(event: ConfigLoadEvent) {
-        if (event.firstLoad && config.disableAssumeMayor) {
-            assumeMayorConfig.set(ElectionCandidate.DISABLED)
-        }
+    fun onConfigLoad() {
         if (shouldAssumeMayor()) currentMayor = assumeMayorConfig.get().addAllPerks()
         assumeMayorConfig.onToggle {
             val mayor = assumeMayorConfig.get()

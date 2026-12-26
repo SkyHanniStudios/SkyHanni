@@ -4,15 +4,13 @@ import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
 /**
- * Fired when SkyHanni's config and profile storage are loaded and ready to use.
+ * Fired when SkyHanni's config is loaded or reloaded.
  *
- * Fired on the main thread from `ProfileStorageData`.
+ * Fired on the main thread from `CofigManager`.
+ * Use [StorageLoadEvent] if you want to listen for other config file loads instead.
+ * This may be fired in the preinit phase, before the game is fully initialized, so be careful when accessing game state.
  *
- * This event fires multiple times per session: once when player-specific storage is initialized
- * on Hypixel join, and again each time a SkyBlock profile is loaded or switched.
- * Use [firstLoad] to distinguish the initial load from subsequent profile switches.
- *
- * @param firstLoad true only the first time this event fires in the current game session
+ * This event may fires multiple times per session
  */
 @PrimaryFunction("onConfigLoad")
-class ConfigLoadEvent(val firstLoad: Boolean) : SkyHanniEvent()
+object ConfigLoadEvent : SkyHanniEvent()

@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.config.storage.OrderedWaypointsRoutes
 import at.hannibal2.skyhanni.config.storage.PlayerSpecificStorage
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.ProfileDataReadyEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -30,7 +29,6 @@ object ProfileStorageData {
     var profileSpecific: ProfileSpecificStorage? = null
     var loaded = false
     var repoReady = false
-    private var firstLoad = true
     private var noTabListTime = SimpleTimeMark.farPast()
 
     private var sackPlayers: SackData.PlayerSpecific? = null
@@ -73,7 +71,6 @@ object ProfileStorageData {
             ErrorManager.skyHanniError("orderedWaypointRoutes is null in ProfileJoinEvent!")
         }
         loadProfileSpecific(playerSpecific, sackPlayers, storagePlayer, petPlayers, profileName)
-        postConfigLoadEvent()
     }
 
     private fun workaroundIn10SecondsProfileStorage(profileName: String) {
@@ -107,7 +104,6 @@ object ProfileStorageData {
         }
 
         loadProfileSpecific(playerSpecific, sackPlayers, storagePlayer, petPlayers, profileName)
-        postConfigLoadEvent()
     }
 
     @HandleEvent
@@ -151,11 +147,6 @@ object ProfileStorageData {
         }
     }
 
-    private fun postConfigLoadEvent() {
-        ConfigLoadEvent(firstLoad).post()
-        firstLoad = false
-    }
-
     private fun loadProfileSpecific(
         playerSpecific: PlayerSpecificStorage,
         sackProfile: SackData.PlayerSpecific,
@@ -169,7 +160,6 @@ object ProfileStorageData {
         storageProfiles = storagePlayer.profiles.getOrPut(profileName) { StorageData.ProfileSpecific() }
         petProfiles = petPlayer.profiles.getOrPut(profileName) { PetDataStorage.ProfileSpecific() }
         loaded = true
-        postConfigLoadEvent()
         if (repoReady) ProfileDataReadyEvent().post()
     }
 
@@ -181,7 +171,6 @@ object ProfileStorageData {
         storagePlayer = SkyHanniMod.storageData.players.getOrPut(playerUuid) { StorageData.PlayerSpecific() }
         petPlayers = SkyHanniMod.petData.players.getOrPut(playerUuid) { PetDataStorage.PlayerSpecific() }
         orderedWaypointsRoutes = SkyHanniMod.orderedWaypointsRoutesData
-        postConfigLoadEvent()
     }
 
     @HandleEvent

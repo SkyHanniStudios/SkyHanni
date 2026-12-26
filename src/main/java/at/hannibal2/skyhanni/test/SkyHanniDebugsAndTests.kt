@@ -231,7 +231,7 @@ object SkyHanniDebugsAndTests {
                 .set(SkyHanniMod, configManager)
 
             // resetting the MoulConfigProcessor in use
-            ConfigGuiManager.editor = null
+            ConfigGuiManager.resetEditorInstance()
             ChatUtils.chat("Reset the config manager!")
         }.start()
     }
