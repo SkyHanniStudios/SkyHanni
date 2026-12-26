@@ -1,5 +1,5 @@
 package at.hannibal2.skyhanni.mixins.hooks
-import at.hannibal2.skyhanni.SkyHanniMod
+
 import at.hannibal2.skyhanni.api.minecraftevents.ClientEvents
 import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig.Direction
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
@@ -34,7 +34,7 @@ object GuiRendererHook {
     }
 
     fun computeChromaBufferSlice() {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return
+        if (!ChromaManager.isEnabled()) return
 
         val chromaSize: Float = ChromaManager.config.chromaSize * (GuiScreenUtils.displayWidth / 100f)
         var ticks = (ClientEvents.totalTicks) + Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(true)
@@ -70,7 +70,7 @@ object GuiRendererHook {
     // This 'should' be fine being injected into GuiRenderer's render pass since if the bound pipeline's shader doesn't
     // have a uniform with the given name, then the buffer slice will never be bound
     fun insertChromaSetUniform(renderPass: RenderPass) {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return
+        if (!ChromaManager.isEnabled()) return
 
         // A very explicit name is given since the uniform will show up in RenderPassImpl's simpleUniforms
         // map, and so it is made clear where this uniform is from
@@ -93,7 +93,7 @@ object GuiRendererHook {
             if (alpha in 1..254) return SkyHanniRenderPipeline.GUI_TEXTURED_TRANSLUCENT.invoke()
         }
 
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return original.call(state)
+        if (!ChromaManager.isEnabled()) return original.call(state)
 
         if (state is GlyphRenderState) {
             val drawnGlyph = state.renderable as? GlyphInstance ?: return original.call(state)
