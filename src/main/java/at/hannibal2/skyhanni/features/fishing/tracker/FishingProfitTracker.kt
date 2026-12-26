@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.jsonobjects.repo.FishingProfitItemsJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
+import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -26,11 +27,13 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
+import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addSearchString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.addButton
@@ -50,18 +53,40 @@ typealias CategoryName = String
 @SkyHanniModule
 object FishingProfitTracker {
 
+    private val patternGroup = RepoPattern.group("fishing.tracker")
+
     val config get() = SkyHanniMod.feature.fishing.fishingProfitTracker
 
     /**
      * REGEX-TEST:  GOOD CATCH! You caught 36,064 Coins!
      * REGEX-TEST:  GREAT CATCH! You caught 133,431 Coins!
      */
-    private val coinsChatPattern by RepoPattern.pattern(
-        "fishing.tracker.chat.coins.colorless",
+    private val coinsChatPattern by patternGroup.pattern(
+        "chat.coins.colorless",
         "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught (?<coins>[\\d,]+) Coins!",
     )
 
+    /*
+     * REGEX-TEST:  GREAT CATCH! You caught an Ice Essence x28!
+     */
+    private val essenceChatCatchPattern by patternGroup.pattern(
+        "chat.essence",
+        "${SkyblockStat.TREASURE_CHANCE.hypixelIcon} (?<catch>.*) CATCH! You caught an? (?<type>\\w+) Essence x(?<count>[\\d]+)!",
+    )
+
+    /**
+     * REGEX-TEST: 66,043/5,824     +1 Ice Essence     3,295/3,295 §3600     124/124
+     */
+    private val essenceActionBarPattern by patternGroup.pattern(
+        "actionbar.essence",
+        "\\+(?<count>[\\d,]+) (?<type>\\w+) Essence"
+    )
+
     private var lastCatchTime = SimpleTimeMark.farPast()
+    // What essence and count was last showed on the action bar
+    private var lastActionBarEssence: Pair<NeuInternalName, Int>? = null
+    // How many action bar updates the essence and count was shown for
+    private var lastActionBarEssenceUpdateCount: Int = 0
     private val tracker = SkyHanniItemTracker(
         "Fishing Profit Tracker",
         ::Data,
@@ -207,11 +232,34 @@ object FishingProfitTracker {
         }
     }
 
-    @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        // Don't need to addCatch() here since FishingCatchEvent will be posted and increment it there
+
         coinsChatPattern.matchMatcher(event.cleanMessage) {
             tryAddItem(NeuInternalName.SKYBLOCK_COIN, group("coins").formatInt(), command = false)
-            // Don't need to addCatch() here since FishingCatchEvent will be posted and increment it there
+        }
+        essenceChatCatchPattern.matchMatcher(event.cleanMessage) {
+            val type = "ESSENCE_${group("type").uppercase()}".toInternalName()
+            tryAddItem(type, group("count").formatInt(), command = false)
+        }
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onActionBar(event: ActionBarUpdateEvent) {
+        essenceActionBarPattern.findMatcher(event.actionBar.removeColor()) {
+            val type = "ESSENCE_${group("type").uppercase()}".toInternalName()
+            val count = group("count").formatInt()
+            if (lastActionBarEssence == (type to count)) lastActionBarEssenceUpdateCount += 1
+            else lastActionBarEssenceUpdateCount = 1
+
+            lastActionBarEssence = (type to count)
+            // Essence gains are shown for 3 action bar updates
+            if (lastActionBarEssenceUpdateCount % 3 == 1)
+                tryAddItem(type, count, false)
+        } ?: run {
+            lastActionBarEssence = null
+            lastActionBarEssenceUpdateCount = 0
         }
     }
 
@@ -242,6 +290,8 @@ object FishingProfitTracker {
     @HandleEvent
     fun onWorldChange() {
         lastCatchTime = SimpleTimeMark.farPast()
+        lastActionBarEssence = null
+        lastActionBarEssenceUpdateCount = 0
     }
 
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
