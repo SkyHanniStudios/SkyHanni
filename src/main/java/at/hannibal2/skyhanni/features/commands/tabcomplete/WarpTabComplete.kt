@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.WarpsJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.TabCompletionEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.SkyBlockUtils
 
 @SkyHanniModule
 object WarpTabComplete {
@@ -22,10 +21,10 @@ object WarpTabComplete {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onTabComplete(event: TabCompletionEvent) {
+        if (!config.warps) return
+
         if (event.isCommand("warp")) {
             event.addSuggestions(warps)
         }
     }
-
-    fun isEnabled() = SkyBlockUtils.inSkyBlock && config.warps
 }

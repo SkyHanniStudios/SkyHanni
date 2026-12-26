@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesManager
 import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
 import at.hannibal2.skyhanni.api.event.HandleEvent
@@ -15,7 +16,6 @@ import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getRepoItemNameFromJson
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems.allItemsCache
 import at.hannibal2.skyhanni.utils.NeuItems.ambiguousDisplayNames
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack.Companion.makePrimitiveStack
 import at.hannibal2.skyhanni.utils.RegexUtils.find
@@ -140,7 +140,7 @@ object NeuItems {
         val nonPetsWithPetSuffix = mutableListOf<NeuInternalName>()
         val leftoverLevelNames = mutableListOf<String>()
 
-        allNeuRepoItems().forEach { (internalName, itemInfo) ->
+        allNeuRepoItems().forEach { [internalName, itemInfo] ->
             allInternalNames[internalName.asString()] = internalName
 
             // Items sharing their display name with another item, where the other one is the one we want.
@@ -191,9 +191,9 @@ object NeuItems {
     private fun reportDuplicateDisplayNames(duplicates: Map<String, List<NeuInternalName>>) {
         if (duplicates.isEmpty()) return
         ChatUtils.debug("Found ${duplicates.size} duplicate item display names, see console for details.")
-        for ((displayName, internalNames) in duplicates.toSortedMap()) {
+        for ([displayName, internalNames] in duplicates.toSortedMap()) {
             val all = internalNames.joinToString(", ") { it.asString() }
-            println("duplicate item display name '$displayName': $all")
+            SkyHanniMod.logger.warn("Duplicate item display name '$displayName': $all")
         }
     }
 
@@ -276,10 +276,6 @@ object NeuItems {
         }
         return isVanillaItem(vanillaName)
     }
-
-    private val generatorPattern = "GENERATOR_\\d+".toPattern()
-
-    fun NeuInternalName.isGenerator(): Boolean = generatorPattern.matches(this.asString())
 
     fun NeuInternalName.removePrefix(prefix: String): NeuInternalName {
         if (prefix.isEmpty()) return this

@@ -197,10 +197,15 @@ class Mob(
         // Inlined updateBoundingBox()
         relativeBoundingBox = if (extraEntities.isNotEmpty()) makeRelativeBoundingBox() else null
 
-        if (category == MobCategory.SLAYER) findOwner()
+        if (category == MobCategory.SLAYER) findSlayerOwner()
     }
 
-    private fun findOwner() {
+    // public so features can retry, Hypixel can spawn the owner stand after the mob
+    fun findSlayerOwner() {
+        if (baseEntity.isCurrentlyGlowing) {
+            owner = MobUtils.Ownership(PlayerUtils.getName())
+            return
+        }
         val nameStand = armorStand?.getLorenzVec()
         val ownerStands = listOfNotNull(hologram2) +
             nameStand?.getEntitiesNearby<ArmorStand>(1.0)?.sortedBy { it.getLorenzVec().distance(nameStand) }.orEmpty()

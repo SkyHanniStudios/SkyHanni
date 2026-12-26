@@ -156,7 +156,7 @@ object WorldRenderUtils {
         alpha: Float = -1f,
         seeThroughBlocks: Boolean = true,
     ) {
-        val (viewerX, viewerY, viewerZ) = getViewerPos()
+        val [viewerX, viewerY, viewerZ] = getViewerPos()
         val x = location.x - viewerX
         val y = location.y - viewerY
         val z = location.z - viewerZ
@@ -188,7 +188,7 @@ object WorldRenderUtils {
         minimumAlpha: Float = 0.2f,
         inverseAlphaScale: Boolean = false,
     ) {
-        val (viewerX, viewerY, viewerZ) = getViewerPos()
+        val [viewerX, viewerY, viewerZ] = getViewerPos()
         val x = location.x - viewerX
         val y = location.y - viewerY
         val z = location.z - viewerZ
@@ -256,7 +256,8 @@ object WorldRenderUtils {
             return
         }
 
-        val layer = SkyHanniRenderLayers.getFilled(throughWalls = seeThroughBlocks)
+        val opaque = c.alpha == 255 && alphaMultiplier >= 1f
+        val layer = SkyHanniRenderLayers.getFilled(throughWalls = seeThroughBlocks, opaque = opaque)
         submitCustomGeometry(layer) { pose, buf ->
             addChainedFilledBoxVertices(
                 pose,
@@ -377,7 +378,7 @@ object WorldRenderUtils {
         depth: Boolean = true,
         segments: Int = 32,
     ) {
-        val layer = SkyHanniRenderLayers.getTriangleFan(throughWalls = !depth)
+        val layer = SkyHanniRenderLayers.getTriangleFan(throughWalls = !depth, opaque = color.alpha == 255)
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
@@ -430,7 +431,7 @@ object WorldRenderUtils {
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
-            val (viewerX, viewerY, viewerZ) = getViewerPos()
+            val [viewerX, viewerY, viewerZ] = getViewerPos()
             val x = locX - viewerX
             val y = locY - viewerY
             val z = locZ - viewerZ
@@ -525,7 +526,7 @@ object WorldRenderUtils {
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
-            val (viewerX, viewerY, viewerZ) = getViewerPos()
+            val [viewerX, viewerY, viewerZ] = getViewerPos()
             val x = locX - viewerX
             val y = locY - viewerY
             val z = locZ - viewerZ
@@ -646,7 +647,7 @@ object WorldRenderUtils {
         ignoreY: Boolean = false,
         maxDistance: Int? = null,
     ) {
-        val (viewerX, viewerY, viewerZ) = getViewerPos()
+        val [viewerX, viewerY, viewerZ] = getViewerPos()
 
         val x = location.x
         val y = location.y
@@ -729,7 +730,7 @@ object WorldRenderUtils {
         color: Color,
         depth: Boolean,
     ) {
-        val (cornerOne, cornerTwo, cornerThree, cornerFour) = boundingBox.getCornersAtHeight(boundingBox.maxY)
+        val [cornerOne, cornerTwo, cornerThree, cornerFour] = boundingBox.getCornersAtHeight(boundingBox.maxY)
         draw3DLine(cornerOne, cornerTwo, color, lineWidth, depth)
         draw3DLine(cornerTwo, cornerThree, color, lineWidth, depth)
         draw3DLine(cornerThree, cornerFour, color, lineWidth, depth)

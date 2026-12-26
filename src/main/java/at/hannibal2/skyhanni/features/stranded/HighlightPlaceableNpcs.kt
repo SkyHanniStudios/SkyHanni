@@ -47,7 +47,7 @@ object HighlightPlaceableNpcs {
         if (event.inventoryName != "Island NPCs") return
 
         val highlightedItems = mutableListOf<Int>()
-        for ((slot, stack) in event.inventoryItems) {
+        for ([slot, stack] in event.inventoryItems) {
             if (isPlaceableNpc(stack.getLore())) {
                 highlightedItems.add(slot)
             }

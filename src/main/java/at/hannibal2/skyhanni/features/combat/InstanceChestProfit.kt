@@ -6,11 +6,8 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RenderItemTipEvent
-import at.hannibal2.skyhanni.events.dungeon.DungeonEnterEvent
-import at.hannibal2.skyhanni.events.kuudra.KuudraEnterEvent
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.CroesusChestType
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInCroesusMenu
 import at.hannibal2.skyhanni.features.combat.InstanceChestAPI.isInstanceChestGUI
@@ -160,7 +157,7 @@ object InstanceChestProfit {
         if (!config.enabled && !config.croesusAllChestsOverlay && !config.croesusHighlight) return
 
         if (isInCroesusMenu() && (config.croesusAllChestsOverlay || config.croesusHighlight)) {
-            event.inventoryItems.forEach { (slot, item) ->
+            event.inventoryItems.forEach { [slot, item] ->
                 val chestType = CroesusChestType.getByStackName(item.hoverName.formattedTextCompatLeadingWhite())
                 if (chestType != null) {
                     if (!alreadyProcessedChests.contains(chestType)) {
@@ -212,7 +209,7 @@ object InstanceChestProfit {
         }
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
+    @HandleEvent
     private fun onInventoryClose() {
         alreadyProcessedChests.clear()
         croesusDisplayList.clear()
@@ -442,12 +439,12 @@ object InstanceChestProfit {
             }
     }
 
-    @HandleEvent(DungeonEnterEvent::class)
+    @HandleEvent
     private fun onDungeonEnter() {
         chestProfits.clear()
     }
 
-    @HandleEvent(KuudraEnterEvent::class)
+    @HandleEvent
     private fun onKuudraEnter() {
         chestProfits.clear()
     }
