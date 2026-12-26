@@ -24,6 +24,7 @@ object TalbotCircles {
 
     private const val MAX_CONSTRAINTS_USED = 3
     private const val LATTICE_WIDTH = 2
+    //Tolerance 3.0 is used since hypixel shows down to 5 degrees accuracy. Then some margin (2.5→3) for mob movement.
     private const val TOLERANCE = 3.0
 
     private data class Constraint(val playerPosition: LorenzVec, val dY: Int, val angle: Int)
