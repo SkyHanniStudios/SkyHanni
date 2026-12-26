@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.events.minecraft.addAll
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.compat.InventoryCompat
 
 @SkyHanniModule
 object EstimatedWardrobePrice {
@@ -17,6 +18,8 @@ object EstimatedWardrobePrice {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onToolTip(event: ToolTipTextEvent) {
         event.slot ?: return
+        // TODO: Move this to the event posting side
+        if (event.slot != InventoryCompat.slotUnderCursor()) return
         val api = activeWardrobeApi() ?: return
         val slot = api.slots.firstOrNull {
             event.slot.index == it.inventorySlot && it.isInCurrentPage()
