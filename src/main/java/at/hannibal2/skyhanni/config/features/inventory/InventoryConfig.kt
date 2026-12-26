@@ -163,6 +163,11 @@ class InventoryConfig {
     val magicalPower: MagicalPowerConfig = MagicalPowerConfig()
 
     @Expose
+    @ConfigOption(name = "Accessory Bag", desc = "")
+    @Accordion
+    val accessoryBag: AccessoryBagConfig = AccessoryBagConfig()
+
+    @Expose
     @ConfigOption(name = "Fann Cost Per XP/Bits", desc = "")
     @Accordion
     val fannCost: FannCostConfig = FannCostConfig()
