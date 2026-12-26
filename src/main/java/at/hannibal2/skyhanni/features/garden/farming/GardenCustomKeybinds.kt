@@ -79,8 +79,12 @@ object GardenCustomKeybinds {
             ConditionalUtils.onToggle(attack, useItem, left, right, forward, back, jump, sneak) {
                 update()
             }
-            update()
         }
+    }
+
+    @HandleEvent
+    private fun onConnect() {
+        update()
     }
 
     private fun update() {
