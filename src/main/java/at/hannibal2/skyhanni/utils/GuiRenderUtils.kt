@@ -4,16 +4,14 @@ import at.hannibal2.skyhanni.utils.ItemBlink.checkBlinkItem
 import at.hannibal2.skyhanni.utils.ItemUtils.isSkull
 import at.hannibal2.skyhanni.utils.ItemUtils.withLoadedItemModel
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
+import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemStackRenderState
 import at.hannibal2.skyhanni.utils.renderables.animated.AnimatedItemRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemRenderableConfig
 import com.mojang.blaze3d.platform.Lighting
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -160,7 +158,7 @@ object GuiRenderUtils {
         alpha: Float = 1f,
     ) {
         DrawContextUtils.drawContext.blit(
-            texturedPipeline(alpha),
+            RenderPipelines.GUI_TEXTURED,
             texture,
             x.toInt(),
             y.toInt(),
@@ -173,9 +171,6 @@ object GuiRenderUtils {
             ARGB.white(alpha)
         )
     }
-
-    fun texturedPipeline(alpha: Float): RenderPipeline =
-        if (alpha < 1f) SkyHanniRenderPipeline.GUI_TEXTURED_TRANSLUCENT() else RenderPipelines.GUI_TEXTURED
 
     fun enableScissor(left: Int, top: Int, right: Int, bottom: Int) {
         DrawContextUtils.drawContext.enableScissor(left, top, right, bottom)
@@ -300,7 +295,7 @@ object GuiRenderUtils {
         val totalItemScale = ((guiScaleX + guiScaleY) * 0.5f) * finalItemScale
 
         // Check if the model uses 3D lighting
-        val trackingState = TrackingItemStackRenderState()
+        val trackingState = SkyHanniItemStackRenderState(rotationVec)
         Minecraft.getInstance().itemModelResolver.updateForTopItem(trackingState, item, ItemDisplayContext.GUI, null, null, 0)
 
         if (rotationVec == Vec3.ZERO && (totalItemScale <= 1 || !trackingState.usesBlockLight()))
