@@ -204,19 +204,19 @@ object SlayerApi {
                 questStartTime = SimpleTimeMark.now()
             }
             questCompletePattern.matches(message) -> {
-                ChatUtils.debug("SlayerApi: Slayer quest complete detected, posting SlayerQuestCompleteEvent")
+                ChatUtils.debug(SLAYER, "SlayerApi: Slayer quest complete detected, posting SlayerQuestCompleteEvent")
                 SlayerQuestCompleteEvent.post()
             }
             questFailedPattern.matches(message) -> {
                 val data = getCurrentData()
-                ChatUtils.debug("SlayerApi: Slayer quest failed, posting SlayerStateChangeEvent")
+                ChatUtils.debug(SLAYER, "SlayerApi: Slayer quest failed, posting SlayerStateChangeEvent")
                 data.currentState = FAILED
                 data.currentStateRaw = "no slayer"
                 SlayerStateChangeEvent(FAILED).post()
             }
             cocoonPattern.matches(message) -> {
                 val data = getCurrentData()
-                ChatUtils.debug("SlayerApi: Slayer boss cocooned, posting SlayerStateChangeEvent")
+                ChatUtils.debug(SLAYER, "SlayerApi: Slayer boss cocooned, posting SlayerStateChangeEvent")
                 data.currentState = COCOONED
                 data.currentStateRaw = "cocooned"
                 latestCocoonTime = ServerTimeMark.now()
@@ -304,14 +304,14 @@ object SlayerApi {
         latestCategory = category
         tier = parsed?.tier ?: 0
 
-        ChatUtils.debug("SlayerApi: $old -> $category")
+        ChatUtils.debug(SLAYER, "SlayerApi: $old -> $category")
         SlayerChangeEvent(old, category).post()
     }
 
     private fun updateProgress(progress: String) {
         if (progress == latestProgress) return
 
-        ChatUtils.debug("SlayerApi: $latestProgress -> $progress")
+        ChatUtils.debug(SLAYER, "SlayerApi: $latestProgress -> $progress")
         SlayerProgressChangeEvent(latestProgress, progress).post()
         latestProgress = progress
     }
@@ -329,22 +329,22 @@ object SlayerApi {
 
         val cocooned = data.currentState == COCOONED && latestCocoonTime.passedSince() <= GRACE_COCOON_TIME
         if (cocooned && (newState == NO_ACTIVE_QUEST || newState == SLAIN)) {
-            ChatUtils.debug("SlayerApi: Cocooned state detected, overriding $newState to COCOONED")
+            ChatUtils.debug(SLAYER, "SlayerApi: Cocooned state detected, overriding $newState to COCOONED")
             newState = COCOONED
         }
 
         // If the player kills the boss immediately after the boss spawns
         if ((data.currentState == BOSS_FIGHT || data.currentState == COCOONED) && newState == GRINDING) {
-            ChatUtils.debug("SlayerApi: Intermediate state change detected: ${data.currentState} -> SLAIN -> GRINDING")
+            ChatUtils.debug(SLAYER, "SlayerApi: Intermediate state change detected: ${data.currentState} -> SLAIN -> GRINDING")
             SlayerStateChangeEvent(SLAIN).post()
         }
         if (data.currentState == GRINDING && newState == SLAIN) {
-            ChatUtils.debug("SlayerApi: Intermediate state change detected: GRINDING -> BOSS_FIGHT -> SLAIN")
+            ChatUtils.debug(SLAYER, "SlayerApi: Intermediate state change detected: GRINDING -> BOSS_FIGHT -> SLAIN")
             SlayerStateChangeEvent(BOSS_FIGHT).post()
         }
 
         if (newState != data.currentState) {
-            ChatUtils.debug("SlayerApi: ${data.currentState} -> $newState")
+            ChatUtils.debug(SLAYER, "SlayerApi: ${data.currentState} -> $newState")
             data.currentState = newState
             SlayerStateChangeEvent(newState).post()
         }
@@ -403,7 +403,7 @@ object SlayerApi {
         // and using getCurrentData is ambiguous while changing worlds (inside/outside rift)
         val data = outsideRiftData
         if (data.currentState != COCOONED) return
-        ChatUtils.debug("SlayerApi: World change detected, resetting cocooned state")
+        ChatUtils.debug(SLAYER, "SlayerApi: World change detected, resetting cocooned state")
         data.currentState = NO_ACTIVE_QUEST
         data.currentStateRaw = null
         latestCocoonTime = ServerTimeMark.farPast()

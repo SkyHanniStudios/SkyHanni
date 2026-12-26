@@ -154,7 +154,7 @@ object StorageApi {
                 chest.secondaryCords == null -> getNeighborBlocks(chest.primaryCords).any { it.second is ChestBlock }
                 else -> chest.secondaryCords.getBlockAt() !is ChestBlock
             }.also {
-                if (it) ChatUtils.debug("Removed Private Island Chest at: ${chest.primaryCords}")
+                if (it) ChatUtils.debug(INVENTORY, "Removed Private Island Chest at: ${chest.primaryCords}")
             }
         }
     }

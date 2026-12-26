@@ -78,7 +78,7 @@ object GraphEditorInput {
         }
         if (handleThroughBlocks()) return
         if (config.dijkstraKey.isKeyClicked()) {
-            ChatUtils.debug("navigateToNode")
+            ChatUtils.debug(GRAPH_EDITOR, "navigateToNode")
             GraphEditor.feedback("Calculated shortest route to active node and cleared active node.")
             navigateToNode()
             return
@@ -131,7 +131,7 @@ object GraphEditorInput {
 
     private fun handleThroughBlocks(): Boolean {
         if (!config.throughBlocksKey.isKeyClicked()) return false
-        ChatUtils.debug("handleThroughBlocks")
+        ChatUtils.debug(GRAPH_EDITOR, "handleThroughBlocks")
         state.seeThroughBlocks = !state.seeThroughBlocks
         GraphEditor.feedback(
             if (state.seeThroughBlocks) "Graph is visible though walls." else "Graph is invisible behind walls.",

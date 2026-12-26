@@ -109,7 +109,7 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
     fun onItemAdd(event: ItemAddEvent) {
         if (!DragonFightAPI.inNestArea() || event.source != ItemAddManager.Source.COMMAND) return
         event.addItemFromEvent()
-        ChatUtils.debug("Added item to tracker: ${event.internalName} (amount: ${event.amount})")
+        ChatUtils.debug(DRAGON_PROFIT, "Added item to tracker: ${event.internalName} (amount: ${event.amount})")
     }
 
     init {
@@ -118,19 +118,19 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
 
     fun addEyes(amount: Int) {
         modify { it.eyesPlaced += amount }
-        ChatUtils.debug("Added $amount eyes to tracker")
+        ChatUtils.debug(DRAGON_PROFIT, "Added $amount eyes to tracker")
         lastPlaced = amount
     }
 
     fun addDragonKill(type: DragonType) {
         modify { it.dragonKills.addOrPut(type, 1) }
         lastDragonKill = type
-        ChatUtils.debug("Added $type to tracker, lastDragonKill: $lastDragonKill")
+        ChatUtils.debug(DRAGON_PROFIT, "Added $type to tracker, lastDragonKill: $lastDragonKill")
     }
 
     fun addDragonLoot(type: DragonType, item: NeuInternalName, amount: Int, command: Boolean = false) {
         addItem(type, item, amount, command)
-        ChatUtils.debug("Added $item to tracker (amount: $amount, type: $type)")
+        ChatUtils.debug(DRAGON_PROFIT, "Added $item to tracker (amount: $amount, type: $type)")
     }
 
     fun addDragonLootFromList(type: DragonType, items: List<Pair<NeuInternalName, Int>>) {

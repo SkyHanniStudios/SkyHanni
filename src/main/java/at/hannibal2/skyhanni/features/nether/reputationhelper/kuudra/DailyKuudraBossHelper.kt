@@ -48,7 +48,7 @@ object DailyKuudraBossHelper {
     fun onKuudraDone(event: KuudraCompleteEvent) {
         val tier = event.kuudraTier
         val kuudraTier = getByTier(tier) ?: return
-        ChatUtils.debug("Detected kuudra tier done: ${kuudraTier.getTieredDisplayName()}")
+        ChatUtils.debug(REPUTATION, "Detected kuudra tier done: ${kuudraTier.getTieredDisplayName()}")
         DailyQuestHelper.finishKuudra(kuudraTier)
         kuudraTier.doneToday = true
         updateAllKuudraDone()

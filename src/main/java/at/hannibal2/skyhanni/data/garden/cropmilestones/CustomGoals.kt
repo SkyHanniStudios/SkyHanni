@@ -26,18 +26,18 @@ object CustomGoals {
             milestoneCustomGoals.clear()
             for (crop in this) {
                 milestoneCustomGoals[crop] = crop.customGoalFromConfig()
-                ChatUtils.debug("Set custom goal: ${milestoneCustomGoals[crop]} ${crop.customGoalFromConfig()}")
+                ChatUtils.debug(GARDEN, "Set custom goal: ${milestoneCustomGoals[crop]} ${crop.customGoalFromConfig()}")
             }
             GardenCropMilestoneDisplay.update()
-            ChatUtils.debug("$milestoneCustomGoals")
-            ChatUtils.debug("Updated All Custom Goals!")
+            ChatUtils.debug(GARDEN, "$milestoneCustomGoals")
+            ChatUtils.debug(GARDEN, "Updated All Custom Goals!")
         }
 
         for (crop in CropType.entries) {
             ConditionalUtils.onToggle(crop.getCustomGoalConfig()) {
                 milestoneCustomGoals.replace(crop, crop.customGoalFromConfig())
                 GardenCropMilestoneDisplay.update()
-                ChatUtils.debug("Custom goal $crop set: ${crop.customGoalFromConfig()}")
+                ChatUtils.debug(GARDEN, "Custom goal $crop set: ${crop.customGoalFromConfig()}")
             }
         }
     }

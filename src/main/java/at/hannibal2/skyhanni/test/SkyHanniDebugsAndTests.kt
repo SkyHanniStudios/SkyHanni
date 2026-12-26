@@ -46,7 +46,6 @@ import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
-import at.hannibal2.skyhanni.utils.LorenzDebug
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
@@ -62,7 +61,6 @@ import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemS
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
@@ -73,7 +71,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
@@ -114,18 +111,6 @@ object SkyHanniDebugsAndTests {
         registerDebugScreenEntry("test", { !displayLine.isNullOrBlank() }) {
             add("[SkyHanni Test] $displayLine")
         }
-    }
-
-    private fun run(compound: CompoundTag, text: String) {
-        print("$text'$compound'")
-        for (s in compound.keySet()) {
-            val element = compound.getCompoundOrDefault(s)
-            run(element, "$text  ")
-        }
-    }
-
-    private fun print(text: String) {
-        LorenzDebug.log(text)
     }
 
     private fun readMixinTargets(mixinClass: String): List<String> {
@@ -257,7 +242,7 @@ object SkyHanniDebugsAndTests {
                             val internalName = NeuInternalName.fromItemName(itemName)
                             addItemStack(internalName.getItemStack())
                         } catch (_: Error) {
-                            ChatUtils.debug("itemName '$itemName' is invalid for visitor '$name'")
+                            ChatUtils.userError("itemName '$itemName' is invalid for visitor '$name'")
                             errors++
                         }
                     }
@@ -270,9 +255,9 @@ object SkyHanniDebugsAndTests {
         }
 
         if (errors == 0) {
-            ChatUtils.debug("Test garden visitor renderer: no errors")
+            ChatUtils.chat("Test garden visitor renderer: no errors")
         } else {
-            ChatUtils.debug("Test garden visitor renderer: $errors errors")
+            ChatUtils.chat("Test garden visitor renderer: $errors errors")
         }
     }
 
@@ -491,10 +476,10 @@ object SkyHanniDebugsAndTests {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onOreMined(event: OreMinedEvent) {
-        if (!debugConfig.oreEventMessages) return
+        if (!ChatUtils.isChatDebugEnabled(ORE_MINE_EVENT)) return
         val originalOre = event.originalOre?.let { "$it " }.orEmpty()
         val extraBlocks = event.extraBlocks.map { "${it.key.name}: ${it.value}" }
-        ChatUtils.debug("Mined: $originalOre(${extraBlocks.joinToString()})")
+        ChatUtils.debug(ORE_MINE_EVENT, "Mined: $originalOre(${extraBlocks.joinToString()})")
     }
 
     @HandleEvent(onlyOnSkyblock = true)

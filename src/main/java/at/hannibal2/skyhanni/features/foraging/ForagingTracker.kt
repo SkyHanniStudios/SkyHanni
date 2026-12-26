@@ -312,13 +312,13 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         val treeType = treeType ?: return this
         lastHover = hover
         val lootLines = hover?.formattedTextCompat()?.split("\n")?.takeIfNotEmpty() ?: return this
-        ChatUtils.debug("found loot lines:\n${lootLines.joinToString("\n").replace("§", "&")}")
+        ChatUtils.debug(FORAGING, "found loot lines:\n${lootLines.joinToString("\n").replace("§", "&")}")
         lootLines.forEach { line ->
             val [item, amountString] = ForagingTrackerLegacy.hoverRewardPattern.matchMatcher(line) {
                 val amountString = if (groupOrNull("percentage") != null) "1" else group("amount")
                 group("item") to amountString
             } ?: return@forEach
-            ChatUtils.debug("found hover loot: $item x$amountString")
+            ChatUtils.debug(FORAGING, "found hover loot: $item x$amountString")
             val amount = amountString.formatIntOrNull() ?: return@forEach
             when (item) {
                 "HOTF Experience" -> modify {
@@ -334,7 +334,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
                 }
 
                 else -> NeuInternalName.fromItemNameOrNull(item)?.let {
-                    ChatUtils.debug("Adding hover loot: $it x$amount")
+                    ChatUtils.debug(FORAGING, "Adding hover loot: $it x$amount")
                     add(it to amount)
                 }
             }

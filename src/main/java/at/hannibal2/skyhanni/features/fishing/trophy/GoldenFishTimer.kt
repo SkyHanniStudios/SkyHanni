@@ -407,7 +407,7 @@ object GoldenFishTimer {
         lastChatMessage = SimpleTimeMark.farPast()
         lastGoldenFishTime = ServerTimeMark.now()
         interactions = 0
-        ChatUtils.debug("Found Golden Fish!")
+        ChatUtils.debug(FISHING, "Found Golden Fish!")
         confirmedGoldenFishEntity = possibleGoldenFishEntity
         possibleGoldenFishEntity = null
         goldenFishDespawnTimer = DESPAWN_TIME.fromServerNow()

@@ -75,7 +75,7 @@ object VanquisherWaypointShare {
         lastShareTime = SimpleTimeMark.now()
 
         val data = ownVanquisherData ?: run {
-            ChatUtils.debug("Trying to send Vanquisher via chat, but no mob found nearby.")
+            ChatUtils.debug(VANQUISHER, "Trying to send Vanquisher via chat, but no mob found nearby.")
             return
         }
 

@@ -673,7 +673,7 @@ enum class HotmData(
                         )
                         null
                     }
-                    ChatUtils.debug("setting mineshaftMayhem to ${HotmApi.mineshaftMayhem}")
+                    ChatUtils.debug(HOTM, "setting mineshaftMayhem to ${HotmApi.mineshaftMayhem}")
                 }
             }
         }
@@ -682,7 +682,7 @@ enum class HotmData(
         private fun onIslandChange() {
             if (HotmApi.mineshaftMayhem == null) return
             HotmApi.mineshaftMayhem = null
-            ChatUtils.debug("resetting mineshaftMayhem")
+            ChatUtils.debug(HOTM, "resetting mineshaftMayhem")
         }
 
         @HandleEvent

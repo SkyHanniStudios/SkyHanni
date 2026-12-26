@@ -132,7 +132,7 @@ object DungeonLividFinder {
                     val name = group("name")
                     val nameColor = lividNameToColor[name] ?: return@matchMatcher
                     val texture = entity.getSkinTexture() ?: return@matchMatcher
-                    ChatUtils.debug("Unknown Livid Skin found $texture $nameColor $name")
+                    ChatUtils.debug(DUNGEONS, "Unknown Livid Skin found $texture $nameColor $name")
                     lividTextureToColor.add(texture to nameColor)
                     return@run nameColor
                 }
@@ -155,7 +155,7 @@ object DungeonLividFinder {
 
         val newColor = event.newState.getBlockColor()
         color = newColor
-        ChatUtils.debug("newColor! $newColor")
+        ChatUtils.debug(DUNGEONS, "newColor! $newColor")
 
         livid = null
         fakeLivids.clear()
@@ -172,7 +172,7 @@ object DungeonLividFinder {
 
             if (mob.isLividColor(newColor)) {
                 livid = mob
-                ChatUtils.debug("Livid found: $newColor§7")
+                ChatUtils.debug(DUNGEONS, "Livid found: $newColor§7")
                 if (config.enabled.get()) mob.highlight(newColor)
                 fakeLivids -= mob
                 continue

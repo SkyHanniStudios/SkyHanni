@@ -283,7 +283,7 @@ object VampireSlayerFeatures {
 
         if (event.soundName == "entity.wither.spawn") {
             if (lastWitherSpawnSound.passedSince() < 1.ticks) {
-                ChatUtils.debug("Cancelling duplicate wither spawn sound sent within the same tick")
+                ChatUtils.debug(VAMPIRE_SLAYER, "Cancelling duplicate wither spawn sound sent within the same tick")
                 return event.cancel()
             }
             lastWitherSpawnSound = ServerTimeMark.now()

@@ -65,7 +65,7 @@ object OrderedWaypoints {
             } else config.showAllWaypointColor
 
             if (orderedWaypointsList.size <= renderWaypoints[i]) {
-                ChatUtils.debug("${renderWaypoints[i]} $i")
+                ChatUtils.debug(WAYPOINTS, "${renderWaypoints[i]} $i")
                 continue
             }
 
@@ -223,7 +223,7 @@ object OrderedWaypoints {
     fun onGlaciteMineshaftDetectEvent(event: GlaciteMineshaftDetectEvent) {
         val routeName = event.type.name
         val hasRoute = storage?.routes?.get(routeName) != null
-        ChatUtils.debug("AutoLoad check: type=$routeName, autoLoad=${config.autoLoadMatchingShaftRoute}, hasRoute=$hasRoute")
+        ChatUtils.debug(WAYPOINTS, "AutoLoad check: type=$routeName, autoLoad=${config.autoLoadMatchingShaftRoute}, hasRoute=$hasRoute")
         if (!config.autoLoadMatchingShaftRoute) return
         if (!hasRoute) return
         SkyHanniMod.launchIOCoroutine("Shaft Auto Route Load") {

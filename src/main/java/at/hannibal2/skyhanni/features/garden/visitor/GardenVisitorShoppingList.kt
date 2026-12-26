@@ -307,7 +307,7 @@ object GardenVisitorShoppingList {
         if ((visitorMissingItemsWarnTime[name] ?: SimpleTimeMark.farPast()).passedSince() < 10.minutes) return
         visitorMissingItemsWarnTime[name] = SimpleTimeMark.now()
         val text = "Visitor '$name§7' has no items in repo!"
-        ChatUtils.debug(text)
+        ChatUtils.debug(GARDEN, text)
         visitorMissingItemsWarnTime.removeIf { it.value.passedSince() > 10.minutes }
     }
 
