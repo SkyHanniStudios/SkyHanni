@@ -2,12 +2,10 @@ package at.hannibal2.skyhanni.features.inventory.attribute
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
-import at.hannibal2.skyhanni.data.ProfileStorageData
+import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardsData.AttributeShard
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.getOpenBuyOrderAmount
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.DelayedRun
-import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemPriceSource
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
@@ -32,7 +30,6 @@ import at.hannibal2.skyhanni.utils.renderables.toSearchable
 object AttributeShardOverlay {
 
     private val config get() = AttributeShardsData.config
-    private val storage get() = ProfileStorageData.profileSpecific?.attributeShards
 
     private var display = emptyList<Renderable>()
     private val textInput = SearchTextInput()
@@ -42,32 +39,40 @@ object AttributeShardOverlay {
     private var totalShardLevels = 0
     private var priceToMax = 0.0
 
-    private var lastShardsData: Map<String, ProfileSpecificStorage.AttributeShardData> = emptyMap()
-    private var lastItemIdsInInventory: Set<NeuInternalName> = emptySet()
-    private var lastTotalShardsCollected = 0
-    private var lastTotalInBazaarOrders = 0
+    private data class OverlayData(
+        val shards: Map<AttributeShard, ProfileSpecificStorage.AttributeShardData>,
+        val missing: List<String>,
+        val orders: Map<AttributeShard, Int>,
+        val missingLimit: Int,
+        val visibleShards: Set<NeuInternalName>?,
+    )
 
-    fun updateDisplay() {
-        if (!config.enabled) return
-        val newData = storage?.toMap().orEmpty().filter { it.key !in AttributeShardsData.unconsumableAttributes }
-        val newTotalShardsCollected = newData.values.sumOf { it.amountSyphoned + it.amountInBox }
-        val newTotalInBazaarOrders = if (config.includeBazaarOrders) {
-            newData.keys.sumOf { openBuyOrderAmount(it) }
-        } else 0
+    private var lastData: OverlayData? = null
+    private val inventory = ShardInventory()
 
-        if (lastShardsData == newData &&
-            newTotalShardsCollected == lastTotalShardsCollected &&
-            newTotalInBazaarOrders == lastTotalInBazaarOrders
-        ) return
-        lastShardsData = newData
-        lastTotalShardsCollected = newTotalShardsCollected
-        lastTotalInBazaarOrders = newTotalInBazaarOrders
+    internal fun onShardsUpdated(visibleShards: Set<NeuInternalName>) {
+        inventory.submit(visibleShards)
+    }
 
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onTick() {
+        if (!inventory.poll() || !config.enabled) return
+        val data = getOverlayData()
+        if (data == lastData) return
+        lastData = data
         reconstructDisplay()
     }
 
-    private fun openBuyOrderAmount(shardName: String): Int =
-        AttributeShardsData.shardNameToInternalName(shardName)?.getOpenBuyOrderAmount() ?: 0
+    private fun getOverlayData(): OverlayData {
+        val shards = AttributeShardsData.getTrackedShards()
+        val orders = if (config.includeBazaarOrders) shards.keys.associateWith { it.getOpenBuyOrderAmount() } else emptyMap()
+        return OverlayData(
+            shards, AttributeShardsData.getMissingDataShards(), orders, config.missingShardLimit,
+            inventory.filter(config.onlyCurrentInventory),
+        )
+    }
+
+    private fun AttributeShard.getOpenBuyOrderAmount(): Int = internalName.getOpenBuyOrderAmount()
 
     enum class AttributeShardSorting(val displayName: String) {
         PRICE_TO_NEXT_TIER("Price to Next Tier"),
@@ -94,7 +99,7 @@ object AttributeShardOverlay {
     )
 
     private fun reconstructDisplay() {
-        val shardsWithData = lastShardsData.size
+        val data = lastData ?: return
         unlockedShards = 0
         maxedShards = 0
         totalShardLevels = 0
@@ -102,16 +107,10 @@ object AttributeShardOverlay {
 
         val lines = mutableListOf<AttributeShardDisplayLine>()
 
-        lastItemIdsInInventory = InventoryUtils.getItemIdsInOpenChest()
-        val filteredShards = lastShardsData.filter { shardData ->
-            !config.onlyCurrentInventory || AttributeShardsData.shardNameToInternalName(shardData.key) in lastItemIdsInInventory
-        }
-
-        for ([shardName, shardData] in filteredShards) {
-            val shardInternalName = AttributeShardsData.shardNameToInternalName(shardName) ?: continue
-
+        for ([shard, shardData] in data.shards) {
+            if (data.visibleShards != null && shard.internalName !in data.visibleShards) continue
             val amountSyphoned = shardData.amountSyphoned
-            val [tier, toNextTier, toMax] = AttributeShardsData.findTierAndAmountUntilNext(shardName, amountSyphoned)
+            val [tier, toNextTier, toMax] = AttributeShardsData.findTierAndAmountUntilNext(shard.storageKey, amountSyphoned)
             if (tier == 10) {
                 maxedShards++
             }
@@ -121,12 +120,12 @@ object AttributeShardOverlay {
             }
             lines.add(
                 createShardRenderable(
-                    internalName = shardInternalName,
+                    internalName = shard.internalName,
                     currentTier = tier,
                     amountToNextTier = toNextTier,
                     amountUntilMaxed = toMax,
                     amountInHuntingBox = if (config.includeHuntingBox) shardData.amountInBox else 0,
-                    amountInBazaarOrders = if (config.includeBazaarOrders) shardInternalName.getOpenBuyOrderAmount() else 0,
+                    amountInBazaarOrders = data.orders[shard] ?: 0,
                 ),
             )
         }
@@ -137,9 +136,9 @@ object AttributeShardOverlay {
         }
         val filtered = sorted.filter { it.isVisible() }
 
-        val adjustedMaxShards = if (config.onlyCurrentInventory) lastItemIdsInInventory.size else AttributeShardsData.maxShards
+        val adjustedMaxShards = data.visibleShards?.size ?: AttributeShardsData.maxShards
 
-        display = buildDisplay(adjustedMaxShards, shardsWithData, filtered)
+        display = buildDisplay(adjustedMaxShards, data.missing, filtered)
     }
 
     private fun AttributeShardDisplayLine.isVisible(): Boolean {
@@ -150,17 +149,23 @@ object AttributeShardOverlay {
 
     private fun buildDisplay(
         adjustedMaxShards: Int,
-        shardsWithData: Int,
+        missingShards: List<String>,
         shardLines: List<AttributeShardDisplayLine>,
     ): List<Renderable> = buildList {
         addString("§eAttribute Shard Overlay")
         addString("§7Found Shards: §a$unlockedShards/$adjustedMaxShards")
         addString("§7Maxed Shards: §a$maxedShards/$adjustedMaxShards")
         addString("§7Total Shard Levels: §a$totalShardLevels/${adjustedMaxShards * 10}")
-        if (shardsWithData != AttributeShardsData.maxShards) {
-            val missingAmount = AttributeShardsData.maxShards - shardsWithData
-            val plural = StringUtils.pluralize(missingAmount, "shard")
-            addString("§cMissing shard data for $missingAmount $plural")
+        if (missingShards.isNotEmpty()) {
+            val plural = StringUtils.pluralize(missingShards.size, "shard")
+            val tips = buildList {
+                val demonstrative = if (missingShards.size == 1) "this" else "these"
+                add("§cNo data for $demonstrative $plural yet:")
+                missingShards.take(config.missingShardLimit).forEach { add("§7- §f$it") }
+                val more = missingShards.size - config.missingShardLimit
+                if (more > 0) add("§7and $more more...")
+            }
+            add(Renderable.hoverTips("§cMissing shard data for ${missingShards.size} $plural", tips = tips))
             addString("§cPlease open /am and turn on advanced mode.")
         }
         if (shardLines.isEmpty()) {
@@ -234,6 +239,7 @@ object AttributeShardOverlay {
             enabled = "Include Bazaar Orders",
             disabled = "Exclude Bazaar Orders",
             onChange = {
+                lastData = getOverlayData()
                 reconstructDisplay()
             },
         )
@@ -244,6 +250,7 @@ object AttributeShardOverlay {
             enabled = "Only in Current Inventory",
             disabled = "Show All Shards",
             onChange = {
+                lastData = getOverlayData()
                 reconstructDisplay()
             },
         )
@@ -263,6 +270,7 @@ object AttributeShardOverlay {
             ),
             onLeftClick = {
                 AttributeShardsData.resetHuntingBoxShards()
+                lastData = getOverlayData()
                 reconstructDisplay()
             },
         )
@@ -359,19 +367,6 @@ object AttributeShardOverlay {
         return AttributeShardDisplayLine(
             shardItemName.removeColor(), currentTier, priceUntilNextTier, priceUntilMaxed, searchable,
         )
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onInventoryUpdated() {
-        if (!AttributeShardsData.attributeMenuInventory.isInside()) return
-        if (!config.onlyCurrentInventory) return
-
-        DelayedRun.runNextTick {
-            val newItemIds = InventoryUtils.getItemIdsInOpenChest()
-            if (lastItemIdsInInventory != newItemIds) {
-                reconstructDisplay()
-            }
-        }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
