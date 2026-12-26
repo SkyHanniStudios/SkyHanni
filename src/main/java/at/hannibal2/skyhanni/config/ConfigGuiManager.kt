@@ -19,9 +19,9 @@ object ConfigGuiManager {
         }
     }
 
-    fun getEditorInstance() = editor ?: createEditorInstance().also { editor = it }
-
     private var editor: MoulConfigEditor<SkyHanniConfig>? = null
+
+    fun getEditorInstance() = editor ?: createEditorInstance().also { editor = it }
 
     internal fun resetEditorInstance() {
         editor = null
