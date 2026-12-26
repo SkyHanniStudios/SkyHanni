@@ -29,10 +29,12 @@ object GuiScreenUtils {
         get() = screenMetricsOverride?.scaleFactor ?: mc.window.guiScale
 
     val mouseX: Int
-        get() = (mc.mouseHandler.xpos() * scaledWindowWidth / mc.window.screenWidth).toInt()
+        //~ if < 26.4 'xpos ' -> 'xpos() '
+        get() = (mc.mouseHandler.xpos * scaledWindowWidth / mc.window.screenWidth).toInt()
 
     val mouseY: Int
-        get() = (mc.mouseHandler.ypos() * scaledWindowHeight / mc.window.screenHeight).toInt()
+        //~ if < 26.4 'ypos ' -> 'ypos() '
+        get() = (mc.mouseHandler.ypos * scaledWindowHeight / mc.window.screenHeight).toInt()
 
     val mousePos: Pair<Int, Int> get() = mouseX to mouseY
 

@@ -45,7 +45,7 @@ plugins {
     // We can't use libs refs in settings, so these are not stored in `libs.versions.toml`
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("at.skyhanni.shared-variables")
-    id("dev.kikugie.stonecutter") version "0.10"
+    id("dev.kikugie.stonecutter") version "0.10.1"
 }
 
 include("detekt")
@@ -54,7 +54,7 @@ rootProject.buildFileName = "root.gradle.kts"
 
 stonecutter {
     create(rootProject) {
-        versions("26.2", "26.3")
-        vcsVersion = "26.3"
+        versions("26.2", "26.3", "26.4")
+        vcsVersion = "26.4"
     }
 }

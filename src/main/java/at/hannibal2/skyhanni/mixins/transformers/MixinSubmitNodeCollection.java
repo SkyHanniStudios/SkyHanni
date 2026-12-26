@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if 26.3
+//? if >= 26.3
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 //? if 26.2 {
 //import net.minecraft.client.resources.model.geometry.BakedQuad;

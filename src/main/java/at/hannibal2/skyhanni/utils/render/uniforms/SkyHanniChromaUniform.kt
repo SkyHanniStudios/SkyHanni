@@ -14,10 +14,14 @@ import net.minecraft.client.renderer.DynamicGpuDataStorageMapped
 *///?}
 
 class SkyHanniChromaUniform : AutoCloseable {
+    companion object {
+        const val UNIFORM_NAME = "SkyHanniChromaUniforms"
+    }
+
     private val uniformSize = Std140SizeCalculator().putFloat().putFloat().putFloat().putInt().get()
 
     //~ if 26.2 'DynamicGpuDataStorageMapped' -> 'DynamicUniformStorage'
-    val storage = DynamicGpuDataStorageMapped<UniformValue>(
+    private val storage = DynamicGpuDataStorageMapped<UniformValue>(
         "SkyHanni Chroma UBO",
         uniformSize,
         //? if >= 26.3
@@ -37,15 +41,9 @@ class SkyHanniChromaUniform : AutoCloseable {
         )
     }
 
-    // Imperative to clear DynamicUniformStorage every frame.
-    // Handled in MixinRenderSystem.
-    fun clear() {
-        storage.endFrame()
-    }
+    fun clear() = storage.endFrame()
 
-    override fun close() {
-        storage.close()
-    }
+    override fun close() = storage.close()
 
     data class UniformValue(
         val chromaSize: Float,

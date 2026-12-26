@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.mixins.hooks.HideArmorHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.HideArmorHook;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
@@ -17,6 +17,6 @@ public abstract class MixinCapeLayer {
         at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V")
     )
     private boolean wrapChestplateCapeOffset(PoseStack instance, float xo, float yo, float zo) {
-        return !HideArmorHookKt.shouldHideSlot(EquipmentSlot.CHEST);
+        return !HideArmorHook.shouldHideSlot(EquipmentSlot.CHEST);
     }
 }

@@ -991,10 +991,11 @@ fun buildGenericFailureBody(conclusion: String): String = buildString {
 fun runBuildMode(prNumber: String) {
     val log1 = readBuildLog(System.getenv("ARTIFACT_DIR_1"))
     val log2 = readBuildLog(System.getenv("ARTIFACT_DIR_2"))
+    val log3 = readBuildLog(System.getenv("ARTIFACT_DIR_3"))
 
     buildComment.staleExisting(prNumber)
 
-    if (log1.isNullOrBlank() && log2.isNullOrBlank()) {
+    if (log1.isNullOrBlank() && log2.isNullOrBlank() && log3.isNullOrBlank()) {
         // Missing artifacts are not proof of a green build: a step failing before its upload leaves them missing
         // while the run is red. Only the conclusion tells those two apart.
         val conclusion = System.getenv("WORKFLOW_CONCLUSION")?.takeIf { it.isNotEmpty() }
@@ -1012,7 +1013,7 @@ fun runBuildMode(prNumber: String) {
         exitProcess(0)
     }
 
-    val versions = filterStonecutterDuplicates(listOf("26.2" to log1, "26.3" to log2))
+    val versions = filterStonecutterDuplicates(listOf("26.2" to log1, "26.3" to log2, "26.4" to log3))
     buildComment.post(prNumber, buildBuildFailureBody(versions)) {
         "Error: could not post build failure comment (HTTP $it)"
     }

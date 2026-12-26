@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getTooltip
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getTooltipStyle
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.ordinal
@@ -96,7 +96,7 @@ object TrophyFishMessages {
             edited.append((" §7(${total.addSeparators()}${total.ordinal()} total)"))
         }
 
-        if (config.tooltip) getTooltip(internalName)?.let { edited.withStyle(it::applyTo) }
+        if (config.tooltip) getTooltipStyle(internalName)?.let { edited.withStyle(it::applyTo) }
 
         event.replaceComponent(edited, "TROPHY_FISH")
     }
