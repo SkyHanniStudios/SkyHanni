@@ -82,7 +82,7 @@ object GummyWarning {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         if (!isEnabled()) return
         if (event.action != ATTACK) return
         if (!holdingSlayerWeapon) return

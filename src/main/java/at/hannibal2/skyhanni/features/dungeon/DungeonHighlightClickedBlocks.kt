@@ -3,9 +3,9 @@ package at.hannibal2.skyhanni.features.dungeon
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.ClickedBlockType
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBlockClickEvent
+import at.hannibal2.skyhanni.events.dungeon.DungeonBlockType
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.rgb
@@ -68,9 +68,9 @@ object DungeonHighlightClickedBlocks {
     }
 
     @HandleEvent
-    fun onDungeonClickedBlock(event: DungeonBlockClickEvent) {
+    fun onDungeonClickedBlock(event: DungeonBlockClickEvent<*>) {
         if (!isEnabled()) return
-        if (DungeonApi.inWaterRoom && event.blockType == ClickedBlockType.LEVER) return
+        if (DungeonApi.inWaterRoom && event.blockType == DungeonBlockType.LEVER) return
 
         val type = event.blockType
 
@@ -80,13 +80,11 @@ object DungeonHighlightClickedBlocks {
 
     }
 
-    private fun getBlockProperties(type: ClickedBlockType): BlockProperties {
-        return when (type) {
-            ClickedBlockType.LEVER -> BlockProperties("Lever", config.leverColor)
-            ClickedBlockType.CHEST -> BlockProperties("Chest", config.chestColor)
-            ClickedBlockType.TRAPPED_CHEST -> BlockProperties("Trapped Chest", config.trappedChestColor)
-            ClickedBlockType.WITHER_ESSENCE -> BlockProperties("Wither Essence", config.witherEssenceColor)
-        }
+    private fun getBlockProperties(type: DungeonBlockType): BlockProperties = when (type) {
+        DungeonBlockType.LEVER -> BlockProperties("Lever", config.leverColor)
+        DungeonBlockType.CHEST -> BlockProperties("Chest", config.chestColor)
+        DungeonBlockType.TRAPPED_CHEST -> BlockProperties("Trapped Chest", config.trappedChestColor)
+        DungeonBlockType.WITHER_ESSENCE -> BlockProperties("Wither Essence", config.witherEssenceColor)
     }
 
     @HandleEvent

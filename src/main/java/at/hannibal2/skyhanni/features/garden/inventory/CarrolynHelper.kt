@@ -46,7 +46,7 @@ object CarrolynHelper {
     private fun SafeItemStack?.isCarrolynItem() = this?.getLore()?.any { lorePattern.matches(it) } ?: false
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onItemClick(event: ItemClickEvent) {
+    fun onItemClick(event: ItemClickEvent<*>) {
         if (!isEnabled()) return
 
         if (!event.itemInHand.isCarrolynItem()) return

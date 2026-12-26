@@ -30,7 +30,7 @@ class EventListeners private constructor(val name: String, private val isGeneric
                 "Method ${method.name} must have either 0 or 1 parameters.",
             )
         }
-        val generic = if (isGeneric) resolveGenericType(method) else null
+        val generic = if (isGeneric && method.parameterCount == 1) resolveGenericType(method) else null
 
         listeners.add(Listener(name, eventConsumer, options, generic))
     }

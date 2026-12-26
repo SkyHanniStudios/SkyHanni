@@ -143,14 +143,11 @@ object ExcavatorProfitTracker {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         if (!config.enabled) return
         if (!isEnabled()) return
 
-        val internalName = event.internalName
-        if (event.source == ItemAddManager.Source.COMMAND) {
-            tryAddItem(internalName, event.amount, command = true)
-        }
+        tryAddItem(event.internalName, event.amount, command = true)
     }
 
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
