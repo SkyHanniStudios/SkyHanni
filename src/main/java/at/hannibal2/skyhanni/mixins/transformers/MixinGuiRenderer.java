@@ -5,6 +5,8 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState;
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
@@ -23,13 +25,24 @@ import java.util.Map;
 
 @Mixin(GuiRenderer.class)
 public abstract class MixinGuiRenderer {
+    @Inject(method = "executeDrawRange", at = @At("HEAD"))
+    public void skyhanni$prepareUniforms(CallbackInfo ci) {
+        GuiRendererHook.INSTANCE.prepareUniforms();
+    }
+
+    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
+    public void skyhanni$bindUniforms(
+        CallbackInfo ci,
+        @Local RenderPass renderPass) {
+        GuiRendererHook.INSTANCE.bindUniforms(renderPass);
+    }
 
     @WrapOperation(
         method = "addElementToMesh",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;")
     )
     public RenderPipeline replacePipeline(GuiElementRenderState state, Operation<RenderPipeline> original) {
-        return GuiRendererHook.INSTANCE.replaceTranslucentBlitPipeline(state, original);
+        return GuiRendererHook.INSTANCE.replacePipeline(state, original);
     }
 
     @Unique

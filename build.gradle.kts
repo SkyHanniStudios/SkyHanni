@@ -426,7 +426,8 @@ tasks.withType<KotlinCompile> {
             "-Xbackend-threads=1",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xcontext-sensitive-resolution"
+            "-Xcontext-sensitive-resolution",
+            "-Xname-based-destructuring=complete"
         )
     }
 }

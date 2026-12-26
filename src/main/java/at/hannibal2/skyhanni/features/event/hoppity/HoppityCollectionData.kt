@@ -44,8 +44,8 @@ object HoppityCollectionData {
         rarityBonuses.clear()
         specialBonuses.clear()
 
-        val data = event.getConstant<NeuHoppityJson>("hoppity").hoppity
-        for ((rarityString, rarityData) in data.rarities.entries) {
+        val (rarities, special) = event.getConstant<NeuHoppityJson>("hoppity").hoppity
+        for ([rarityString, rarityData] in rarities) {
             val rarity = RabbitCollectionRarity.valueOf(rarityString.uppercase())
 
             for (rabbit in rarityData.rabbits) {
@@ -55,7 +55,7 @@ object HoppityCollectionData {
             rarityBonuses[rarity] = ChocolateBonuses(rarityData.chocolate, rarityData.multiplier)
         }
 
-        data.special.forEach { (rabbit, data) ->
+        special.forEach { [rabbit, data] ->
             specialBonuses[rabbit] = ChocolateBonuses(data.chocolate, data.multiplier)
         }
     }

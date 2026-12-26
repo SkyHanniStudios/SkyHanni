@@ -200,7 +200,7 @@ object PlayerNameFormatter {
         val privateIslandGuestFormat = privateIslandGuest?.intoComponent()
 
         val cleanName = cleanAuthor.getText().cleanPlayerName()
-        val (faction, ironman, bingo) = AdvancedPlayerList.tabPlayerData[cleanName]?.let {
+        val [faction, ironman, bingo] = AdvancedPlayerList.tabPlayerData[cleanName]?.let {
             val faction = it.faction.icon?.trim()?.asComponent()
             val ironman = if (it.ironman) "§7♲".asComponent() else null
             val bingo = it.bingoLevel?.let { level -> BingoApi.getBingoIcon(level).asComponent() }
@@ -251,7 +251,7 @@ object PlayerNameFormatter {
     private fun formatAuthor(author: ComponentSpan, levelColor: String?): ComponentSpan {
         if (author.getText().contains("ADMIN")) return author
         if (config.ignoreYouTube && author.getText().contains("YOUTUBE")) return author
-        val (rank, name) = author.splitPlayerNameAndExtras()
+        val [rank, name] = author.splitPlayerNameAndExtras()
         val rankColor =
             if (rank != null && rank.sampleAtStart() === name.sampleAtStart()) StringUtils.getFormatFromString(rank.getText()) else ""
         val coloredName = createColoredName(name, levelColor, name.getText().removeColor(), rankColor)

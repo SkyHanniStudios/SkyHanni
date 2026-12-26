@@ -195,7 +195,7 @@ object BingoNextStepHelper {
         for (step in currentSteps.toMutableList()) {
             if (step is ItemsStep) {
                 var totalCount = 0L
-                for ((itemName, multiplier) in step.variants) {
+                for ([itemName, multiplier] in step.variants) {
                     val count = InventoryUtils.countItemsInLowerInventory { it.cleanName == itemName }
                     totalCount += count * multiplier
                 }

@@ -52,7 +52,7 @@ object BazaarOrderHelper {
         if (!BazaarOrderApi.inOrderInventory()) return
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
-        for ((slot, _) in chest.getUpperItems()) {
+        for (slot in chest.getUpperItems().keys) {
             highlightedSlots[slot.index]?.let {
                 slot.highlight(it)
             }

@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.config.commands
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BaseBrigadierBuilder
 import at.hannibal2.skyhanni.config.commands.brigadier.CommandData
-import at.hannibal2.skyhanni.events.utils.PreInitFinishedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.requireDevEnv
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrInsert
@@ -15,8 +14,8 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 @SkyHanniModule
 object CommandsRegistry {
 
-    @HandleEvent(PreInitFinishedEvent::class)
-    fun onPreInitFinished() {
+    @HandleEvent
+    private fun onPreInitFinished() {
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             CommandRegistrationEvent(dispatcher).post()
         }
@@ -45,7 +44,7 @@ object CommandsRegistry {
     // Adds the command to the builders list in a way that all commands are ordered depending on their category and name.
     private fun CommandData.addBuilder(builders: MutableList<CommandData>) {
         val comparator = compareBy(CommandData::category, CommandData::name)
-        for ((i, command) in builders.withIndex()) {
+        for ([i, command] in builders.withIndex()) {
             val comparison = comparator.compare(this, command)
             if (comparison < 0) {
                 builders.addOrInsert(i, this)

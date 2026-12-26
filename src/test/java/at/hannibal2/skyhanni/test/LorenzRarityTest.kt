@@ -22,7 +22,7 @@ class LorenzRarityTest {
 
     @Test
     fun `neu pet indices match the NEU repo`() {
-        for ((rarity, index) in neuPetIndices) {
+        for ([rarity, index] in neuPetIndices) {
             Assertions.assertEquals(index, rarity.neuPetIndex, "neuPetIndex of $rarity")
             Assertions.assertEquals(rarity, LorenzRarity.fromNeuPetIndex(index), "fromNeuPetIndex($index)")
         }
