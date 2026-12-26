@@ -5,20 +5,16 @@ import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.MinecraftData
-import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ChangedChatErrorsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ErrorManagerJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.RepoErrorData
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
-import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
-import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedSet
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -125,17 +121,6 @@ object ErrorManager {
         }
     }
 
-    private const val COPY_ERROR_ACHIEVEMENT = "Copy Error"
-
-    @HandleEvent
-    private fun onAchievementRegistration(event: AchievementRegistrationEvent) {
-        val achievement = Achievement(
-            "I'm Helping!!!".asComponent(),
-            "Copy an error message to the clipboard to help the developers fix it.".asComponent(),
-            100f,
-        )
-        event.register(achievement, COPY_ERROR_ACHIEVEMENT)
-    }
 
     // Extra data from last thrown error
     private var cachedExtraData: String? = null
@@ -161,7 +146,6 @@ object ErrorManager {
             errorMessage?.let {
                 val copied = ClipboardUtils.copyToClipboardAsync(it).await() ?: false
                 if (copied) {
-                    AchievementManager.completeAchievement(COPY_ERROR_ACHIEVEMENT)
                     "$name copied into the clipboard, please report it on the SkyHanni discord!"
                 } else {
                     "$name could not be copied to clipboard!"

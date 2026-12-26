@@ -541,15 +541,6 @@ class MiscConfig {
 
     @Expose
     @ConfigOption(
-        name = "Show Achievement Messages",
-        desc = "You can do §e/shachievements§r to see them all!",
-    )
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var achievementMessages: Boolean = true
-
-    @Expose
-    @ConfigOption(
         name = "Muted Narrator Warning",
         desc = "Send a warning reminder in chat when the narrator is enabled, but in a muted state. " +
             "§eNarrator destroys performance in SkyBlock.",
