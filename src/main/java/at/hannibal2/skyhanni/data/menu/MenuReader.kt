@@ -23,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket
 import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.collections.take
 
 /**
  * A menu item with its live stack. Two are equal when their recorded data is equal.
@@ -83,7 +84,7 @@ object MenuReader {
         active = enabled
         queue.drainForEach { (input, clientTick, serverTick) ->
             runCatching {
-                val (next, outputs) = state.reduce(input.toMenuItems(), clientTick, serverTick)
+                val [next, outputs] = state.reduce(input.toMenuItems(), clientTick, serverTick)
                 state = next
                 outputs.forEach { it.toEvent().post() }
             }.onFailure {

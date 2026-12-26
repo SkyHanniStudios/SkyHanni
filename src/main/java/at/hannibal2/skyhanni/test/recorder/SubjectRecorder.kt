@@ -55,6 +55,7 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.collections.forEachIndexed
 
 /**
  * Records subjects: one frame tracker per part, fed by equipment packets, with entity groups as the entity source.
@@ -426,9 +427,11 @@ object SubjectRecorder {
 
     private fun exportJson(subjects: List<RecordSubject>): String = ConfigManager.gson.toJson(
         subjects.flatMap { subject ->
-            subject.parts.withIndex()
-                .filter { it.value.frames.isNotEmpty() }
-                .map { (index, part) -> subject.exportName(index) to part.export() }
+            subject.parts.withIndex().filter {
+                it.value.frames.isNotEmpty()
+            }.map { [index, part] ->
+                subject.exportName(index) to part.export()
+            }
         }.toMap(),
     )
 

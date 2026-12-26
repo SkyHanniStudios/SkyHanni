@@ -17,7 +17,7 @@ class RotatableDragRenderable private constructor(
 ) : RenderableDecoratorOnlyRender {
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-        Renderable.currentRenderPassMousePosition?.let { (mouseX, mouseY) ->
+        Renderable.currentRenderPassMousePosition?.let { [mouseX, mouseY] ->
             updateDrag(mouseX, mouseY, isHovered(mouseOffsetX, mouseOffsetY))
         }
         root.render(mouseOffsetX, mouseOffsetY)

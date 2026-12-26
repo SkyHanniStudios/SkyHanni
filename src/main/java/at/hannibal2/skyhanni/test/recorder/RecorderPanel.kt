@@ -202,8 +202,8 @@ object RecorderPanel {
         val widths = header.indices.map { column -> maxOf(header[column].width, cells.maxOf { it[column].width }) }
         val wasHovered = variantList?.hovered == true
         variantList = null
-        val content = buildMap<Renderable, String> {
-            for ((row, rowCells) in visible.zip(cells)) {
+        val content = buildMap {
+            for ([row, rowCells] in visible.zip(cells)) {
                 val search = "${row.recorded.cleanName} ${row.classification.kind}"
                 this[listRow(row, alignedRow(rowCells, widths))] = search
                 if (row.recorded.slot == selectedSlot) this[nested(row, wasHovered)] = search

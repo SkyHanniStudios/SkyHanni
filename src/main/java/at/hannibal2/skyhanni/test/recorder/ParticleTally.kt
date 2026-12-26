@@ -26,7 +26,7 @@ class ParticleTally {
         ticksByShape.getOrPut(shape) { CopyOnWriteArrayList() } += tick
     }
 
-    fun export(): List<RecordedParticle> = ticksByShape.map { (shape, ticks) ->
+    fun export(): List<RecordedParticle> = ticksByShape.map { [shape, ticks] ->
         val bursts = ticks.groupingBy { it }.eachCount()
         val gaps = bursts.keys.sorted().zipWithNext { earlier, later -> later - earlier }
         shape.copy(perBurst = mostCommon(bursts.values), intervalTicks = mostCommon(gaps))
