@@ -278,7 +278,7 @@ class ConfigManager {
      * the same instances for the entire session.
      */
     fun recreateConfig() {
-        ConfigGuiManager.editor = null
+        ConfigGuiManager.resetEditorInstance()
         PetDisplayConfigGuiManager.invalidate()
         ConfigUtils.clearEditorCache()
         val features = SkyHanniMod.feature
