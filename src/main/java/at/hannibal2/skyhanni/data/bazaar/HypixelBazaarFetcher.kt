@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.api.ApiStaticGetPath
 import at.hannibal2.skyhanni.utils.api.ApiUtils
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -109,7 +110,7 @@ object HypixelBazaarFetcher {
             // Items that exist in Hypixel's Bazaar API, but not in NEU repo (not visible in the ingame bazaar).
             // Should only include Enchants
             if (!isUnobtainableBazaarProduct(key) && debugConfig.printMissingBazaarItems) {
-                println("Unknown bazaar product: $key/$internalName")
+                SkyHanniLogger.logger.warn("Unknown bazaar product: $key/$internalName")
             }
             return@mapNotNull null
         }
@@ -141,7 +142,7 @@ object HypixelBazaarFetcher {
         if (failedAttempts <= HIDDEN_FAILED_ATTEMPTS) {
             nextFetchTime = SimpleTimeMark.now() + 15.seconds
             ChatUtils.debug("$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
-            e.printStackTrace()
+            SkyHanniLogger.logger.error("$userMessage. (failedAttempts=$failedAttempts)", e)
         } else {
             nextFetchTime = SimpleTimeMark.now() + 15.minutes
             if (rawResponse == null || rawResponse == "{}") {

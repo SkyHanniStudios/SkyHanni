@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils.json
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.UpdateKeybinds
 import at.hannibal2.skyhanni.data.IslandType
@@ -29,6 +28,7 @@ import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.Stopwatch
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.system.MCVersion
@@ -244,7 +244,7 @@ enum class SkyHanniTypeAdapters(
                     NUMBER -> {
                         val code = reader.nextInt()
                         UpdateKeybinds.glfwKeyName(code) ?: run {
-                            SkyHanniMod.logger.warn("Unknown key code to migrate: $code")
+                            SkyHanniLogger.logger.warn("Unknown key code to migrate: $code")
                             "key.keyboard.unknown"
                         }
                     }

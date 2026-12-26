@@ -91,7 +91,7 @@ object TabListData {
         val newTablistCache = readTabList()?.let { newTabList ->
             if (!SkyBlockUtils.onHypixel) DelayedRun.runDelayedReturning(2.seconds) {
                 if (SkyBlockUtils.onHypixel) {
-                    println("workaroundDelayedTabListUpdateAgain")
+                    SkyHanniLogger.logger.debug("workaroundDelayedTabListUpdateAgain")
                     newTabList.also { TabListUpdateEvent(it).post() }
                 } else tablistCache
             }.second() else newTabList

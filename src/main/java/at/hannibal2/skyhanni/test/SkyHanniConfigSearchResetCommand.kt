@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.ReflectionUtils.getPrivateFieldValue
 import at.hannibal2.skyhanni.utils.ReflectionUtils.makeAccessible
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.json.Shimmy
 import com.google.gson.JsonElement
@@ -311,7 +312,7 @@ object SkyHanniConfigSearchResetCommand {
                     map.putAll(loadAllFields(fieldName, value, depth + 1))
                 }
             } catch (_: Throwable) {
-                SkyHanniMod.logger.warn("Could not access field '$fieldName' in class '${obj.javaClass.name}'")
+                SkyHanniLogger.logger.warn("Could not access field '$fieldName' in class '${obj.javaClass.name}'")
                 continue
             }
         }
@@ -428,7 +429,7 @@ object SkyHanniConfigSearchResetCommand {
         )
         // ErrorManager takes one throwable, so the other failures go to the log
         for ([term, e] in failures.entries.drop(1)) {
-            SkyHanniMod.logger.warn("Could not reset keybind '$term'", e)
+            SkyHanniLogger.logger.warn("Could not reset keybind '$term'", e)
         }
     }
 

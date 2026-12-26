@@ -94,6 +94,31 @@ style:
         active: false
     NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
         active: false
+    ForbiddenMethodCall:
+        active: true
+        methods:
+            - value: 'kotlin.io.print'
+              reason: 'Use a Logger'
+            - value: 'kotlin.io.println'
+              reason: 'Use a Logger'
+
+            - value: 'java.io.PrintStream.print'
+              reason: 'Use a Logger'
+            - value: 'java.io.PrintStream.println'
+              reason: 'Use a Logger'
+
+            # PrintStackTrace does not alert for all .printStackTrace()
+            - value: 'java.lang.Throwable.printStackTrace'
+              reason: 'Use ErrorManager or a Logger'
+            - value: 'kotlin.Throwable.printStackTrace'
+              reason: 'Use ErrorManager or a Logger'
+    ForbiddenImport:
+        active: true
+        forbiddenImports:
+            - value: 'org.apache.logging.log4j.Logger'
+              reason: 'Use org.slf4j.Logger'
+            - value: 'org.apache.logging.log4j.LogManager'
+              reason: 'Use org.slf4j.LoggerFactory'
 
 standard-library:
     UseCheckOrError:
@@ -178,6 +203,8 @@ complexity:
         allowedLines: 100
 
 exceptions:
+    PrintStackTrace: # Use ErrorManager or a Logger
+        active: true
     SwallowedException: # there are valid reasons to do this
         active: false
     ThrowingExceptionsWithoutMessageOrCause: # again, valid reasons

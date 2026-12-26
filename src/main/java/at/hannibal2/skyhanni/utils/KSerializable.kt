@@ -127,7 +127,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
                             appendLine("  • ${param.name} : expected=${param.type}  value=$value  actualType=${value?.javaClass}")
                         }
                     }
-                    System.err.println(errorString)
+                    SkyHanniLogger.logger.error(errorString, e)
                     throw e
                 }
             }

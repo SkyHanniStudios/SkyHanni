@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
@@ -247,7 +248,7 @@ object ErrorManager {
             cache.add(cachedError)
         }
 
-        SkyHanniMod.logger.error(message, throwable)
+        SkyHanniLogger.logger.error(message, throwable)
 
         val fullStackTrace: String
         val stackTrace: String
@@ -379,7 +380,7 @@ object ErrorManager {
                     "Probably a JSON error in ChangedChatErrorsJson. Please report this on the discord.",
             )
             // can not use error manager inside error manager
-            SkyHanniMod.logger.error("Failed to format error message", e)
+            SkyHanniLogger.logger.error("Failed to format error message", e)
         }
 
         if (finalMessage.last() !in ".?!") {

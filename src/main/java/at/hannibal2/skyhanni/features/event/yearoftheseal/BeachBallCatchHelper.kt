@@ -47,7 +47,7 @@ object BeachBallCatchHelper {
         }
 //         if (entity.wearingSkullTexture(GIANT_BEACH_BALL)) {
 //             predictors.putIfAbsent(entity.entityId, Predictor(entity.getLorenzVec(), Variant.GIANT))
-//             println("giant detected")
+//             SkyHanniMod.logger.info("giant detected")
 //             return
 //         }
     }

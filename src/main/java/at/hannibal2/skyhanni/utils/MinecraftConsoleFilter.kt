@@ -1,3 +1,5 @@
+@file:Suppress("ForbiddenImport")
+
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
@@ -320,7 +322,7 @@ class MinecraftConsoleFilter(private val loggerConfigName: String) : AbstractFil
         if (config.logUnfilteredFile) {
             loggerUnfiltered.log(text)
         } else {
-            SkyHanniMod.logger.info(text)
+            SkyHanniLogger.logger.info(text)
         }
     }
 
