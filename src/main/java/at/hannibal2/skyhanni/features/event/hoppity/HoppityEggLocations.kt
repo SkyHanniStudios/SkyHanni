@@ -110,7 +110,7 @@ object HoppityEggLocations {
 
         val locationStr = StringUtils.pluralize(diff, "location", "locations")
 
-        val message = "Click here to load $diff more collected egg $locationStr from SkyBlock Profile Viewer!"
+        val message = "Click here to load $diff more collected egg $locationStr from your Profile Viewer!"
 
         ChatUtils.clickableChat(
             message = message,
