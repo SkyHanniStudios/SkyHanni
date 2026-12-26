@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.data.NotificationManager
 import at.hannibal2.skyhanni.data.SkyHanniNotification
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DiscontinuedMinecraftVersion
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DiscontinuedMinecraftVersionsJson
-import at.hannibal2.skyhanni.events.MoulConfigProcessorLoadedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.UserLuckCalculateEvent
 import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
@@ -29,6 +28,7 @@ import at.hannibal2.skyhanni.utils.system.ModVersion
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
+import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
 import moe.nea.libautoupdate.CurrentVersion
 import moe.nea.libautoupdate.GithubReleaseUpdateData
 import moe.nea.libautoupdate.PotentialUpdate
@@ -84,9 +84,7 @@ object UpdateManager {
         checkUpdate()
     }
 
-    @HandleEvent
-    private fun onMoulConfigProcessorLoaded(event: MoulConfigProcessorLoadedEvent) {
-        val processor = event.processor
+    fun injectConfigProcessor(processor: MoulConfigProcessor<*>) {
         processor.registerConfigEditor(ConfigVersionDisplay::class.java) { option, _ ->
             GuiOptionEditorUpdateCheck(option)
         }

@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.core.elements.GuiOptionEditorInputConstantsKey
 import at.hannibal2.skyhanni.data.model.TextInput
-import at.hannibal2.skyhanni.events.MoulConfigProcessorLoadedEvent
 import at.hannibal2.skyhanni.events.inventory.AttemptedInventoryCloseEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
@@ -13,6 +12,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
 import com.mojang.blaze3d.platform.InputConstants
+import io.github.notenoughupdates.moulconfig.processor.MoulConfigProcessor
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.input.CharacterEvent
@@ -167,9 +167,7 @@ object KeyboardManager {
     val InputConstants.Key.fullDisplayName: String
         get() = getKeyName(this)
 
-    @HandleEvent
-    private fun onMoulConfigProcessorLoaded(event: MoulConfigProcessorLoadedEvent) {
-        val processor = event.processor
+    fun injectConfigProcessor(processor: MoulConfigProcessor<*>) {
         processor.registerConfigEditor(ConfigEditorKeyMapping::class.java) { option, annotation ->
             val defaultKey = annotation.type.getOrCreate(annotation.defaultKey)
             GuiOptionEditorInputConstantsKey(option, defaultKey)
