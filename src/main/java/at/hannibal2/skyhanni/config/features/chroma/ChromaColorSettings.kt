@@ -32,7 +32,7 @@ class ChromaColorSettings {
 
     companion object {
         @Suppress("StorageNeedsExpose")
-        val DEFAULT_COLORS = listOf(
+        val DEFAULT_COLORS = mutableListOf(
             ChromaColour.fromStaticRGB(255, 64, 64, 255),
             ChromaColour.fromStaticRGB(255, 159, 64, 255),
             ChromaColour.fromStaticRGB(255, 255, 64, 255),

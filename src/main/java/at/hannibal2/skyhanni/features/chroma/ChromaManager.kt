@@ -35,7 +35,7 @@ object ChromaManager {
 
     fun isEnabled(): Boolean = config.enabled.get()
 
-    var gradientShader by LazyVar { createGradientShader() }
+    internal var gradientShader by LazyVar { createGradientShader() }
         private set
 
     fun drawGradient(x: Int, y: Int, width: Int, height: Int) {
@@ -142,6 +142,14 @@ object ChromaManager {
             return style.withTextShader(ChromaShaderBridge)
         }
         return style
+    }
+
+    fun Style.hasChroma(): Boolean {
+        return this.textShader() == ChromaShaderBridge
+    }
+
+    fun Style.withChroma(): Style {
+        return this.withTextShader(ChromaShaderBridge)
     }
 
     fun MutableComponent.withChroma(): MutableComponent {
