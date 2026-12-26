@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.compat.SkyHanniScreenTheme
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.textInput
+import at.hannibal2.skyhanni.utils.system.LazyVar
 
 /**
  * A vertically stacked search field above a filtered scroll list.
@@ -40,11 +41,26 @@ fun Renderable.Companion.searchableList(
         override val horizontalAlign = HorizontalAlignment.LEFT
         override val verticalAlign = VerticalAlignment.TOP
 
+        private val previousQuery: String = ""
+        private var scrollListRenderable: Renderable by LazyVar {
+            createScrollListRenderable(getFilteredItems())
+        }
+
         override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
             val query = searchInput.textBox
-            val filtered = if (query.isEmpty()) items.map { it.second }
+            if (query != previousQuery) {
+                scrollListRenderable = createScrollListRenderable(getFilteredItems())
+            }
+            scrollListRenderable.render(mouseOffsetX, mouseOffsetY)
+        }
+
+        private fun createScrollListRenderable(items: List<Renderable>): Renderable =
+            SkyHanniScreenTheme.scrollList(items, height, scrollValue)
+
+        private fun getFilteredItems(): List<Renderable> {
+            val query = searchInput.textBox
+            return if (query.isEmpty()) items.map { it.second }
             else items.filter { filterPredicate(query, it.first) }.map { it.second }
-            SkyHanniScreenTheme.scrollList(filtered, height, scrollValue).render(mouseOffsetX, mouseOffsetY)
         }
     }
     return Renderable.vertical(listOf(searchField, filteredList), spacing = 4)
