@@ -3,9 +3,6 @@ package at.hannibal2.skyhanni.config.core.elements
 import at.hannibal2.skyhanni.config.ConfigEditorChromaColourList
 import at.hannibal2.skyhanni.config.core.elements.Preset.Companion.getPrideShaderName
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.renderables.Renderable
-import at.hannibal2.skyhanni.utils.renderables.animated.SegmentedCircularRenderable.Companion.segmentedCircular
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.GuiTextures
@@ -19,11 +16,9 @@ import io.github.notenoughupdates.moulconfig.gui.component.CenterComponent
 import io.github.notenoughupdates.moulconfig.gui.component.ColorSelectComponent
 import io.github.notenoughupdates.moulconfig.gui.component.TextComponent
 import io.github.notenoughupdates.moulconfig.gui.editors.ComponentEditor
-import io.github.notenoughupdates.moulconfig.platform.MoulConfigRenderContext
 import io.github.notenoughupdates.moulconfig.processor.ProcessedOption
 import me.owdding.chroma.gradient.PrideShader
 import me.owdding.chroma.gradient.withTextShader
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import java.lang.reflect.ParameterizedType
 
@@ -238,15 +233,40 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
     }
 
     private fun renderPreset(context: GuiImmediateContext, colors: List<Int>, x: Int, y: Int) {
-        DrawContextUtils.setContext(context.drawContext)
-        try {
-            Renderable.segmentedCircular(
-                radius = PRESET_BUTTON_SIZE / 2,
-                colors = colors.map { ChromaColour.fromStaticRGB((it shr 16) and 0xFF, (it shr 8) and 0xFF, it and 0xFF, 255) },
-                smoothness = 1f,
-            ).render(x, y)
-        } finally {
-            DrawContextUtils.clearContext()
+        val center = PRESET_BUTTON_SIZE / 2f
+        val outerRadiusSquared = center * center
+        val innerRadius = center - PRESET_BORDER_WIDTH
+        val innerRadiusSquared = innerRadius * innerRadius
+        for (pixelY in 0 until PRESET_BUTTON_SIZE) {
+            var runStart = -1
+            var runColor = 0
+            for (pixelX in 0..PRESET_BUTTON_SIZE) {
+                val dx = pixelX + 0.5f - center
+                val dy = pixelY + 0.5f - center
+                val distanceSquared = dx * dx + dy * dy
+                val color = when {
+                    pixelX == PRESET_BUTTON_SIZE || distanceSquared > outerRadiusSquared -> null
+                    distanceSquared >= innerRadiusSquared -> PRESET_BORDER_COLOR
+                    else -> {
+                        val angle = (kotlin.math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2)
+                        val colorIndex = ((angle / (Math.PI * 2) * colors.size).toInt() + colors.size / 4) % colors.size
+                        colors[colorIndex] or 0xFF000000.toInt()
+                    }
+                }
+                if (color != runColor) {
+                    if (runStart >= 0) {
+                        context.renderContext.drawColoredRect(
+                            (x + runStart).toFloat(),
+                            (y + pixelY).toFloat(),
+                            (x + pixelX).toFloat(),
+                            (y + pixelY + 1).toFloat(),
+                            runColor,
+                        )
+                    }
+                    runStart = if (color == null) -1 else pixelX
+                    if (color != null) runColor = color
+                }
+            }
         }
     }
 
@@ -296,9 +316,6 @@ class GuiOptionEditorChromaColourList(option: ProcessedOption) : ComponentEditor
         const val PRESET_BUTTON_GAP = 4
         const val PRESET_TOP_PADDING = 5
         const val PRESET_BOTTOM_PADDING = 4
-
-        private val GuiImmediateContext.drawContext: GuiGraphicsExtractor get() =
-            (this.renderContext as MoulConfigRenderContext).drawContext
 
         val presets: List<Preset> =
             PrideShader.entries.map {

@@ -172,15 +172,6 @@ enum class SkyHanniRenderPipeline(
         depthWrite = false,
         usesShapeData = true,
     ),
-    SEGMENTED_CIRCLE_DEFERRED(
-        snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
-        vFormat = DefaultVertexFormat.POSITION,
-        blend = BlendFunction.TRANSLUCENT,
-        vertexShaderPath = "segmented_circle_deferred",
-        uniforms = SkyHanniRenderPipelineUtils.shapeDataUniforms,
-        depthWrite = false,
-        usesShapeData = true,
-    ),
     GUI_TEXTURED_TRANSLUCENT(
         snippet = RenderPipelines.GUI_SNIPPET,
         vFormat = DefaultVertexFormat.POSITION_TEX_COLOR,
