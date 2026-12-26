@@ -17,7 +17,7 @@ class BetterContainersTexture(val identifier: Identifier) {
     val ready get() = backing != null
     val needsUpload get() = !ready
 
-    fun update(image: BufferedImage) = backing?.let { (native, texture) ->
+    fun update(image: BufferedImage) = backing?.let { [native, texture] ->
         native.setPixels(image)
         texture.upload()
     } ?: upload(image)
@@ -27,7 +27,7 @@ class BetterContainersTexture(val identifier: Identifier) {
     }
 
     private fun upload(image: BufferedImage) {
-        backing = image.toNativeImage().let { it to DynamicTexture(::toString, it) }.also { (_, texture) ->
+        backing = image.toNativeImage().let { it to DynamicTexture(::toString, it) }.also { [_, texture] ->
             Minecraft.getInstance().textureManager.register(identifier, texture)
         }
     }
