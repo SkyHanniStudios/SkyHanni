@@ -518,9 +518,6 @@ class ProfileSpecificStorage(
         var visitorInterval: Long = 15 * 60000L
 
         @Expose
-        var nextSixthVisitorArrival: SimpleTimeMark = farPast()
-
-        @Expose
         val rareCropTracker: RareCropTracker.Data = RareCropTracker.Data()
 
         @Expose
