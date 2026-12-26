@@ -40,8 +40,10 @@ internal object SkyHanniItemRenderCoordinator {
         var cursor = 0
     }
 
-    private val slotPools = HashMap<Int, RealtimeSlotPool>() // slotSize -> pool
-    private val settleTracker = HashMap<Int, SettleEntry>() // keyed by stableId, NOT atlasKey
+    // Slot size -> Pool
+    private val slotPools = HashMap<Int, RealtimeSlotPool>()
+    // Keyed by stableId, NOT by atlasKey
+    private val settleTracker = HashMap<Int, SettleEntry>()
     private var frameNumber = 0
     private var preparedThisFrame = false
 
