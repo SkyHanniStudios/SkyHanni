@@ -144,13 +144,10 @@ object FarmingFortuneDisplay {
     private val ZORROS_CAPE = "ZORROS_CAPE".toInternalName()
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        val widget = event.widget
-        if (event.isWidget(TabWidget.STATS)) {
-            checkStats(widget)
-        } else if (event.isWidget(TabWidget.PESTS)) {
-            checkPests(widget)
-        }
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<*>) = when (val widget = event.widget) {
+        TabWidget.STATS -> checkStats(widget)
+        TabWidget.PESTS -> checkPests(widget)
+        else -> {}
     }
 
     private fun checkPests(widget: TabWidget) {

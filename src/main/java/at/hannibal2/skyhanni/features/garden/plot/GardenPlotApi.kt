@@ -309,8 +309,7 @@ object GardenPlotApi {
     }
 
     @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(PESTS)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Pests>) {
         val plot = getCurrentPlot() ?: return
         if (plot.isBarn()) return
 
