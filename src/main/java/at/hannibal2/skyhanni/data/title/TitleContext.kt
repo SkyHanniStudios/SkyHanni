@@ -33,7 +33,6 @@ open class TitleContext(
     var discardOnWorldChange: Boolean = true,
 ) {
     var endTime: SimpleTimeMark? = null
-    private var hasBeenReQueued: Boolean = false
 
     open val alive get() = endTime != null && (endTime?.isInPast() == false)
 
@@ -50,8 +49,6 @@ open class TitleContext(
     }
 
     open fun processRequeue(): Boolean {
-        if (hasBeenReQueued) return false
-        hasBeenReQueued = true
         duration = endTime?.timeUntil() ?: Duration.ZERO
         return true
     }
