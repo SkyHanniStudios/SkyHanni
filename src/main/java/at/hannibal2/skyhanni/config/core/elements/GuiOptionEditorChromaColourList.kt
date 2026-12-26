@@ -330,9 +330,11 @@ private data class Preset(val name: StructuredText, private val colors: () -> Li
     companion object {
         fun getPrideShaderName(prideShader: PrideShader): StructuredText {
             val name = prideShader.name.replace('_', ' ').firstLetterUppercase()
-            return requireNotNull(IMinecraft.INSTANCE.createStructuredTextInternal(
-                Component.literal(name).withTextShader(prideShader)
-            )) { "Failed to create pride shader text for ${prideShader.name}" }
+            return requireNotNull(
+                IMinecraft.INSTANCE.createStructuredTextInternal(
+                    Component.literal(name).withTextShader(prideShader)
+                )
+            ) { "Failed to create pride shader text for ${prideShader.name}" }
         }
     }
 }
