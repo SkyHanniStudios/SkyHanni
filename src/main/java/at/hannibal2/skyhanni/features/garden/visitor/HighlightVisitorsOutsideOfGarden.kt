@@ -1,7 +1,9 @@
 package at.hannibal2.skyhanni.features.garden.visitor
 
+import at.hannibal2.skyhanni.api.NpcApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig.VisitorBlockBehaviour
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenVisitor
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -28,22 +30,32 @@ import net.minecraft.world.entity.player.Player
 @SkyHanniModule
 object HighlightVisitorsOutsideOfGarden {
 
-    private var visitorJson = emptyMap<String?, List<GardenVisitor>>()
+    private var visitorJson = emptyMap<IslandType, Map<String, GardenVisitor>>()
 
     private val config get() = VisitorApi.config
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
-        visitorJson = event.getConstant<GardenJson>(
-            "Garden",
-        ).visitors.values.groupBy {
-            it.mode
-        }
-        for (list in visitorJson.values) {
-            for (visitor in list) {
-                visitor.skinOrType = visitor.skinOrType?.replace("\\n", "")?.replace("\n", "")
+    private fun onRepoReload(event: RepositoryReloadEvent) {
+        visitorJson = event.getConstant<GardenJson>("Garden")
+            .visitors
+            .entries
+            .mapNotNull { [name, visitor] ->
+                val island = visitor.mode?.let(IslandType::getByIdOrNull)
+                    ?: return@mapNotNull null
+
+                visitor.skinOrType = visitor.skinOrType
+                    ?.replace("\\n", "")
+                    ?.replace("\n", "")
+
+                island to (name to visitor)
             }
-        }
+            .groupBy(
+                keySelector = { it.first },
+                valueTransform = { it.second },
+            )
+            .mapValues { [_, visitors] ->
+                visitors.toMap()
+            }
     }
 
     private fun getSkinOrTypeFor(entity: Entity): String {
@@ -54,19 +66,23 @@ object HighlightVisitorsOutsideOfGarden {
     }
 
     private fun isVisitor(entity: Entity): Boolean {
-        val island = SkyBlockUtils.currentIsland.islandData?.apiName ?: return false
-        val possibleJsons = visitorJson[island] ?: return false
+        val island = SkyBlockUtils.currentIsland
+        val possibleVisitors = visitorJson[island] ?: return false
         val skinOrType = getSkinOrTypeFor(entity)
-        return possibleJsons.any {
-            (it.position == null || it.position.distance(entity.blockPosition().toLorenzVec()) < 1) &&
-                it.skinOrType == skinOrType
+        val entityPosition = entity.blockPosition().toLorenzVec()
+
+        return possibleVisitors.any { [name, visitor] ->
+            val position = NpcApi.getNpcLocation(island, name)
+
+            (position == null || position.distance(entityPosition) < 3) &&
+                visitor.skinOrType == skinOrType
         }
     }
 
     // TODO: optimize to not get entities every second
     @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.highlightVisitors) return
         val color = LorenzColor.DARK_RED.toColor().addAlpha(50)
         EntityUtils.getEntities<LivingEntity>()

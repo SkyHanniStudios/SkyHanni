@@ -1111,6 +1111,10 @@ class ProfileSpecificStorage(
         val huntingProfitTracker: HuntingProfitTracker.Data = HuntingProfitTracker.Data()
     }
 
+    // This is not the command, but the repo key name, so that aliases are also accounted for.
+    @Expose
+    val failedWarps: MutableSet<String> = mutableSetOf()
+
     @Expose
     val hiddenCoopMembers: MutableSet<String> = mutableSetOf()
 }
