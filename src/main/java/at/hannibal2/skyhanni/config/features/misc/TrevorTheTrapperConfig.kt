@@ -3,9 +3,12 @@ package at.hannibal2.skyhanni.config.features.misc
 import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
+import at.hannibal2.skyhanni.utils.LorenzColor
 import com.google.gson.annotations.Expose
 import com.mojang.blaze3d.platform.InputConstants
+import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -15,7 +18,7 @@ class TrevorTheTrapperConfig {
     @ConfigOption(
         name = "Enable Data Tracker",
         desc = "Track all of your data from doing Trevor Quests.\n" +
-            "Shows based on the setting below."
+            "Shows based on the setting below.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -25,7 +28,7 @@ class TrevorTheTrapperConfig {
     @ConfigOption(
         name = "Show Between Quests",
         desc = "Show the tracker during and between quests otherwise it will only show during them.\n" +
-            "Will show in the Trapper's Den regardless. §cToggle 'Enable Data Tracker' above."
+            "Will show in the Trapper's Den regardless. §cToggle 'Enable Data Tracker' above.",
     )
     @ConfigEditorBoolean
     var displayType: Boolean = true
@@ -44,7 +47,7 @@ class TrevorTheTrapperConfig {
         TrackerEntry.UNTRACKABLE,
         TrackerEntry.UNDETECTED,
         TrackerEntry.ENDANGERED,
-        TrackerEntry.ELUSIVE
+        TrackerEntry.ELUSIVE,
     )
 
     enum class TrackerEntry(private val displayName: String) {
@@ -74,7 +77,7 @@ class TrevorTheTrapperConfig {
         name = "Trapper Solver",
         desc = "Assist in finding Trevor's mobs.\n" +
             "§eNote: May not always work as expected.\n" +
-            "§cWill not help you to find rabbits or sheep in the Oasis!"
+            "§cWill not help you to find rabbits or sheep in the Oasis!",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -84,11 +87,19 @@ class TrevorTheTrapperConfig {
     @ConfigOption(
         name = "Theodolite Visualizer",
         desc = "Draw the radius given by Talbot's Theodolite.\n" +
-            "The larger the height difference, the more accurate it will be."
+            "The larger the height difference, the more accurate it will be.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
     var talbotCircles: Boolean = true
+
+    @Expose
+    @ConfigOption(
+        name = "Talbot Circle Color",
+        desc = "Change the color of the Talbot Circle visualizer. \n§4Warning: Choosing the wrong color can make it blend into the background!§r",
+    )
+    @ConfigEditorColour
+    var talbotCircleColor: ChromaColour = LorenzColor.AQUA.toChromaColor()
 
     @Expose
     @ConfigOption(name = "Mob Dead Warning", desc = "Show a message when Trevor's mob dies.")
@@ -105,7 +116,7 @@ class TrevorTheTrapperConfig {
     @Expose
     @ConfigOption(
         name = "Accept Trapper Quest",
-        desc = "Click this key after the chat prompt to accept Trevor's quest."
+        desc = "Click this key after the chat prompt to accept Trevor's quest.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -115,7 +126,7 @@ class TrevorTheTrapperConfig {
     @ConfigOption(
         name = "Trapper Hotkey",
         desc = "Press this key to warp to Trevor's Den or to accept the quest. " +
-            "§eRequires the relevant above settings to be toggled"
+            "§eRequires the relevant above settings to be toggled",
     )
     @ConfigEditorKeyMapping
     var keyBind = InputConstants.UNKNOWN
@@ -129,7 +140,7 @@ class TrevorTheTrapperConfig {
     @Expose
     @ConfigOption(
         name = "Trapper Ready Title",
-        desc = "Show a title and play a sound when the cooldown is over and Trapper is ready for the next quest."
+        desc = "Show a title and play a sound when the cooldown is over and Trapper is ready for the next quest.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -138,7 +149,7 @@ class TrevorTheTrapperConfig {
     @Expose
     @ConfigOption(
         name = "Trapper Cooldown GUI",
-        desc = "Show the cooldown on screen in an overlay (intended for Abiphone users)."
+        desc = "Show the cooldown on screen in an overlay (intended for Abiphone users).",
     )
     @ConfigEditorBoolean
     var cooldownGui: Boolean = false
