@@ -40,9 +40,7 @@ import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.command
 import at.hannibal2.skyhanni.utils.getLorenzVec
-import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
-import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -286,6 +284,11 @@ object TrevorFeatures {
         if (event.entity == trevorEntity) trevorEntity = null
     }
 
+    @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+        if (config.cooldown) event.renderCooldown()
+    }
+
     private fun SkyHanniRenderWorldEvent.renderCooldown() {
         val entity = trevorEntity ?: return
 
@@ -297,29 +300,6 @@ object TrevorFeatures {
                 drawString(it.up(2.23), currentLabel)
             }
         }
-    }
-
-    private fun SkyHanniRenderWorldEvent.findMob(): Boolean {
-        if (!config.solver) return false
-        if (TrevorSolver.mobLocation == TrapperMobArea.NONE) return false
-
-        var location = TrevorSolver.mobLocation.coordinates
-        if (TrevorSolver.averageHeight != 0.0) {
-            location = LorenzVec(location.x, TrevorSolver.averageHeight, location.z)
-        }
-
-        val found = TrevorSolver.mobLocation == TrapperMobArea.FOUND
-        if (found) {
-            val displayName = TrevorSolver.currentMob?.mobName ?: "Mob Location"
-            location = TrevorSolver.mobCoordinates
-            drawWaypointFilled(location.down(2), LorenzColor.GREEN.toColor(), seeThroughBlocks = true, beacon = true)
-            drawDynamicText(location.up(), displayName, 1.5)
-        } else {
-            drawWaypointFilled(location, LorenzColor.GOLD.toColor(), seeThroughBlocks = true, beacon = true)
-            drawDynamicText(location.up(), TrevorSolver.mobLocation.location, 1.5)
-        }
-
-        return found
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
