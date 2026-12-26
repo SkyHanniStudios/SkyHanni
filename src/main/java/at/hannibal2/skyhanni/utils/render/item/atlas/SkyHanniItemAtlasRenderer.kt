@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.utils.render.item.atlas
 
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
+import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.systems.RenderSystem
@@ -85,7 +85,7 @@ internal class SkyHanniItemAtlasRenderer(
                 u, u1, v, v1,
                 ((shState.alpha * 255).roundToInt() shl 24) or 0x00FFFFFF,
                 shState.scissorArea(),
-            )
+            ),
         )
     }
 
@@ -94,7 +94,7 @@ internal class SkyHanniItemAtlasRenderer(
             colorTexture,
             GuiRenderer.CLEAR_COLOR,
             depthTexture,
-            RenderCompat.CLEAR_DEPTH,
+            SkyHanniAbstractItemTexture.CLEAR_DEPTH,
             x,
             sizePixels - y - size,
             size,
