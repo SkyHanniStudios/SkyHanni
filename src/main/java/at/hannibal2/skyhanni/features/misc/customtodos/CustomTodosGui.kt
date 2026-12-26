@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.misc.customtodos
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -26,7 +25,7 @@ object CustomTodosGui {
 
     private val config get() = SkyHanniMod.feature.misc.customTodos
 
-    @Suppress("ReturnCount")
+    @Suppress("ReturnCount", "CyclomaticComplexMethod")
     private fun matchString(todo: CustomTodo, text: String): MatchType {
         if (!todo.isValid()) return MatchType.NO_MATCH
         val cleanedText = if (todo.ignoreColorCodes) text.removeColor() else text
@@ -55,48 +54,68 @@ object CustomTodosGui {
         return MatchType.NO_MATCH
     }
 
+    private inline fun updateTodos(update: (CustomTodo) -> Boolean) {
+        var changed = false
+        for (todo in todos) {
+            try {
+                if (update(todo)) changed = true
+            } catch (e: Exception) {
+                SkyHanniMod.logger.error("Failed to update todo: '${todo.label}'", e)
+            }
+        }
+        if (changed) CustomTodos.save()
+    }
+
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTabListUpdate(event: TabListUpdateEvent) {
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.TAB_LIST) return@forEach
-            event.tabList.forEach { line ->
-                if (matchString(todo, line.formattedTextCompat()) == MatchType.MATCH) todo.setDoneNow()
+    private fun onTabListUpdate(event: TabListUpdateEvent) {
+        updateTodos { todo ->
+            if (todo.triggerTarget != TAB_LIST) return@updateTodos false
+            event.tabList.fold(false) { changed, line ->
+                val matched = matchString(todo, line.formattedTextCompat()) == MATCH
+                val updated = matched && todo.setDoneNow()
+                updated || changed
             }
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.SIDEBAR) return@forEach
-            event.new.forEach { line ->
-                if (matchString(todo, line) == MatchType.MATCH) todo.setDoneNow()
+    private fun onScoreboardUpdate(event: ScoreboardUpdateEvent) {
+        updateTodos { todo ->
+            if (todo.triggerTarget != SIDEBAR) return@updateTodos false
+            event.new.fold(false) { changed, line ->
+                val matched = matchString(todo, line) == MATCH
+                val updated = matched && todo.setDoneNow()
+                updated || changed
             }
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onActionBarUpdate(event: ActionBarUpdateEvent) {
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.ACTION_BAR) return@forEach
-            val matchType = matchString(todo, event.actionBar)
-            if (matchType == MatchType.MATCH) todo.setDoneNow()
-            if (matchType == MatchType.ANTI_MATCH) todo.antiTriggered()
+    private fun onActionBarUpdate(event: ActionBarUpdateEvent) {
+        updateTodos { todo ->
+            if (todo.triggerTarget != ACTION_BAR) return@updateTodos false
+            when (matchString(todo, event.actionBar)) {
+                MATCH -> todo.setDoneNow()
+                ANTI_MATCH -> todo.antiTriggered()
+                else -> false
+            }
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
-        todos.forEach { todo ->
-            if (todo.triggerTarget != CustomTodo.TriggerTarget.CHAT) return@forEach
-            val matchType = matchString(todo, event.message)
-            if (matchType == MatchType.MATCH) todo.setDoneNow()
-            if (matchType == MatchType.ANTI_MATCH) todo.antiTriggered()
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        updateTodos { todo ->
+            if (todo.triggerTarget != CHAT) return@updateTodos false
+            when (matchString(todo, event.message)) {
+                MATCH -> todo.setDoneNow()
+                ANTI_MATCH -> todo.antiTriggered()
+                else -> false
+            }
         }
     }
 
     @HandleEvent
-    fun onRender(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    private fun onGuiRenderOverlay() {
         if (!config.enabled) return
         if (todos.isEmpty()) return
         val display = mutableListOf<Renderable>()
@@ -104,7 +123,7 @@ object CustomTodosGui {
             val renderable: Renderable
             try {
                 renderable = todo.getRenderable() ?: continue
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 continue
             }
             if (config.separateGuis) {
