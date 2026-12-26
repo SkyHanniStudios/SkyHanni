@@ -78,11 +78,6 @@ class MiscConfig {
     @Expose
     val teleportPad: TeleportPadConfig = TeleportPadConfig()
 
-    @ConfigOption(name = "Quick Mod Menu Switch", desc = "")
-    @Accordion
-    @Expose
-    val quickModMenuSwitch: QuickModMenuSwitchConfig = QuickModMenuSwitchConfig()
-
     @Expose
     @ConfigOption(name = "Highlight Party Members", desc = "")
     @Accordion
