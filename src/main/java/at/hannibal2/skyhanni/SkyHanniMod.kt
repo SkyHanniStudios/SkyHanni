@@ -57,10 +57,8 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     CoroutineScope(CoroutineName("SkyHanni") + SupervisorJob(Job(null))),
 ) {
     fun preInit() {
-        LoadedModules.modules.forEach { SkyHanniModLoader.loadModule(it) }
-
-        SkyHanniEvents.init(modules)
-
+        val loadedModules = LoadedModules.modules
+        SkyHanniEvents.init(loadedModules)
         PreInitFinishedEvent.post()
     }
 
