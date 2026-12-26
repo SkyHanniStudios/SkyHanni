@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.createSound
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
@@ -41,7 +42,7 @@ object PestSpawnSound {
         if (lastPestSpawnSound.passedSince() < 5.seconds) return
         with(config.sound) {
             SoundUtils.repeatSound(
-                repeatFrequency.toLong(),
+                repeatFrequency.milliseconds,
                 repeatAmount,
                 createSound(name, pitch, isWarning = true)
             )
