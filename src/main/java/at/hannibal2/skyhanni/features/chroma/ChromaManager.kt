@@ -139,23 +139,16 @@ object ChromaManager {
     fun setChromaColorStyle(style: Style, @Suppress("unused") text: String, colorCode: Char): Style {
         if (!isEnabled()) return style
         if (colorCode.lowercaseChar() == 'z' || colorCode == CHROMA_PREVIEW_COLOR_CODE) {
-            return style.withTextShader(ChromaShaderBridge)
+            return style.withChroma()
         }
         return style
     }
 
-    fun Style.hasChroma(): Boolean {
-        return this.textShader() == ChromaShaderBridge
-    }
+    fun Style.hasChroma(): Boolean = textShader() == ChromaShaderBridge
 
-    fun Style.withChroma(): Style {
-        return this.withTextShader(ChromaShaderBridge)
-    }
+    fun Style.withChroma(): Style = withTextShader(ChromaShaderBridge)
 
-    fun MutableComponent.withChroma(): MutableComponent {
-        this.textShader = ChromaShaderBridge
-        return this
-    }
+    fun MutableComponent.withChroma(): MutableComponent = withTextShader(ChromaShaderBridge)
 
     fun MutableComponent.appendWithChroma(text: String, init: MutableComponent.() -> Unit = {}): MutableComponent {
         return this.append(Component.literal(text).apply { withChroma() }.apply(init))
