@@ -41,6 +41,8 @@ dependencies {
     }
 }
 
+apply(from = "../gradle/source-change-guard.gradle.kts")
+
 tasks.withType<KotlinCompile> {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget("25"))

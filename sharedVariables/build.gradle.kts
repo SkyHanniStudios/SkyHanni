@@ -26,6 +26,8 @@ sourceSets.main {
     kotlin.srcDir(file("src"))
 }
 
+apply(from = "../gradle/source-change-guard.gradle.kts")
+
 gradlePlugin {
     plugins {
         create("simplePlugin") {
