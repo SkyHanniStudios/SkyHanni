@@ -145,12 +145,12 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
                 val prevSerializeNulls = out.serializeNulls
                 out.serializeNulls = true
                 out.beginObject()
-                for ((name, paramInfo) in parameterInfos) {
+                for ([name, paramInfo] in parameterInfos) {
                     out.name(name)
                     paramInfo.adapter.write(out, paramInfo.field.get(value))
                 }
                 if (extraDataParam != null) {
-                    for ((extraName, extraValue) in extraDataParam.second.get(value)) {
+                    for ([extraName, extraValue] in extraDataParam.second.get(value)) {
                         out.name(extraName)
                         jsonElementAdapter.write(out, extraValue)
                     }
@@ -186,7 +186,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
                     val errorString = buildString {
                         appendLine("Failed to invoke constructor for ${kotlinClass.simpleName}")
                         appendLine("  Reason: ${e.message}")
-                        args.forEach { (param, value) ->
+                        args.forEach { [param, value] ->
                             appendLine("  - ${param.name} : expected=${param.type} value=$value actualType=${value?.javaClass}")
                         }
                     }
