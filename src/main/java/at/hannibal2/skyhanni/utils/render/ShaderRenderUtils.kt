@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.utils.render.states.SkyHanniRadialGradientCircleRen
 import at.hannibal2.skyhanni.utils.render.states.SkyHanniRoundedRectOutlineRenderState
 import at.hannibal2.skyhanni.utils.render.states.SkyHanniRoundedRectRenderState
 import at.hannibal2.skyhanni.utils.render.states.SkyHanniRoundedTexturedRectRenderState
+import at.hannibal2.skyhanni.utils.render.states.SkyHanniSegmentedCircleRenderState
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.resources.Identifier
@@ -187,6 +188,28 @@ object ShaderRenderUtils {
         reverse: Boolean = false,
     ) {
         drawRadialGradientFilledCircleDeferred(x, y, radius, startColor, endColor, angle, progress, phaseOffset, smoothness, reverse)
+    }
+
+    fun drawSegmentedCircularGradient(
+        x: Int,
+        y: Int,
+        radius: Int = 10,
+        colors: List<ChromaColour>,
+        smoothness: Float = 1.5f,
+        startAngle: Float = 90f,
+    ) {
+        require(colors.isNotEmpty()) { "Colors cannot be empty" }
+
+        val state = buildSegmentedCircleState(
+            x = x,
+            y = y,
+            radius = radius,
+            colors = colors.map { it.destructToFloatArray() },
+            smoothness = smoothness,
+            startAngle = startAngle,
+        )
+
+        DrawContextUtils.addGuiElement(state)
     }
 
     private fun buildRoundedStateParams(x: Int, y: Int, width: Int, height: Int, radius: Int): RoundedRenderStateParams {
@@ -414,6 +437,30 @@ object ShaderRenderUtils {
             x, y, diameter, diameter, params,
             smoothness, angle, progress, phaseOffset, reverse,
             startColor, endColor,
+            DrawContextUtils.drawContext.scissorStack.peek(),
+        )
+    }
+
+    private fun buildSegmentedCircleState(
+        x: Int,
+        y: Int,
+        radius: Int,
+        colors: List<FloatArray>,
+        smoothness: Float,
+        startAngle: Float,
+    ): SkyHanniSegmentedCircleRenderState {
+        val diameter = radius * 2
+        val params = buildRoundedStateParams(x, y, diameter, diameter, radius)
+
+        return SkyHanniSegmentedCircleRenderState(
+            x,
+            y,
+            diameter,
+            diameter,
+            colors,
+            smoothness,
+            startAngle - Math.PI.toFloat(),
+            params,
             DrawContextUtils.drawContext.scissorStack.peek(),
         )
     }
