@@ -8,10 +8,13 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils
+import net.minecraft.network.chat.ClickEvent
+import net.minecraft.network.chat.Style
 
 @SkyHanniModule
 object ChatClickActionManager {
 
+    const val COMMAND = "shaction"
     private val actions = mutableMapOf<String, ClickableAction>()
 
     fun createAction(onClick: () -> Any, expiresAt: SimpleTimeMark, oneTime: Boolean = true): String {
@@ -41,7 +44,7 @@ object ChatClickActionManager {
 
     @HandleEvent
     fun onCommandRegistration(event: CommandRegistrationEvent) {
-        event.registerBrigadier("shaction") {
+        event.registerBrigadier(COMMAND) {
             description = "Internal command for chat click actions"
             category = CommandCategory.INTERNAL
             argCallback("id", BrigadierArguments.string()) {
@@ -51,5 +54,11 @@ object ChatClickActionManager {
                 ChatUtils.userError("This command is an internal command. There is no need to manually run this command")
             }
         }
+    }
+
+    @JvmStatic
+    fun shouldBeClickable(style: Style): Boolean {
+        val clickEvent = style.clickEvent
+        return clickEvent is ClickEvent.RunCommand && clickEvent.command.startsWith("/$COMMAND ")
     }
 }
