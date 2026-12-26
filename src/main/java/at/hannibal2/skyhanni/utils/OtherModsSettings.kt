@@ -1,49 +1,48 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.ReflectionUtils.getPublicMethod
 import java.lang.reflect.Field
 import java.util.concurrent.ConcurrentHashMap
+import java.util.function.Consumer
 
-class OtherModsSettings private constructor(private val modConfigPath: String) {
+abstract class OtherModsSettings protected constructor(protected val modConfigPath: String) {
 
     companion object {
-        private val classCache = ConcurrentHashMap<String, Class<*>>()
-        private val fieldCache = ConcurrentHashMap<Triple<String, Class<*>, String>, Field>()
-
-        fun aaron() = OtherModsSettings("net.azureaaron.mod.config.AaronModConfigManager")
-
-        internal fun loadClass(path: String): Class<*>? =
-            runCatching { classCache.getOrPut(path) { Class.forName(path) } }
-                .getOrNull()
-
-        internal fun getField(modPath: String, clazz: Class<*>, name: String): Field =
-            fieldCache.getOrPut(Triple(modPath, clazz, name)) {
-                runCatching {
-                    clazz.getField(name).apply { isAccessible = true }
-                }.getOrElse {
-                    clazz.getDeclaredField(name).apply { isAccessible = true }
-                }
-            }
-
-        fun clearCaches() {
-            classCache.clear()
-            fieldCache.clear()
-        }
+        val aaron: OtherModsSettings = AaronModSettings()
     }
 
-    fun isLoaded(): Boolean = loadClass(modConfigPath) != null
-
-    private val chainCache = ConcurrentHashMap<Pair<String, String>, List<Field>>()
-
     fun isEnabled(path: String): Boolean = getBoolean(path) ?: false
-    fun getBoolean(path: String): Boolean? = getNestedValue<Boolean>(path)
-    fun setBoolean(path: String, value: Boolean) = setNestedValue(path, value)
-    fun getConfigValue(path: String): Any? = getNestedValue<Any>(path)
-    fun setConfigValue(path: String, value: Any) = setNestedValue(path, value)
+    fun getBoolean(path: String): Boolean? = getConfigValue(path) as? Boolean
+    fun setBoolean(path: String, value: Boolean): Boolean = setConfigValue(path, value)
+    abstract fun getConfigValue(path: String): Any?
+    abstract fun setConfigValue(path: String, value: Any): Boolean
 
-    private inline fun <reified T> getNestedValue(path: String): T? {
+    protected val classCache = ConcurrentHashMap<String, Class<*>>()
+
+    protected fun loadClass(path: String = modConfigPath): Class<*>? =
+        runCatching {
+            classCache.getOrPut(path) {
+                Class.forName(path)
+            }
+        }.onFailure {
+            ErrorManager.logErrorWithData(
+                it,
+                "Failed to load class at '$path'",
+                "path" to path,
+            )
+        }.getOrNull()
+
+    open fun clearCaches() {
+        classCache.clear()
+    }
+}
+
+open class ChainedSettings(modConfigPath: String) : OtherModsSettings(modConfigPath) {
+
+    override fun getConfigValue(path: String): Any? {
         loadClass(modConfigPath) ?: return null
-        val key = modConfigPath to path
-        val chain = chainCache.computeIfAbsent(key) { buildFieldChain(path) }
+        val chain = getChain(path)
         if (chain.isEmpty()) return null
 
         val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return null
@@ -52,23 +51,29 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         for (field in chain.drop(1)) {
             current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return null
         }
-        return current as? T
+
+        return current
     }
 
-    private fun setNestedValue(path: String, value: Any) {
-        loadClass(modConfigPath) ?: return
-        val key = modConfigPath to path
-        val chain = chainCache.computeIfAbsent(key) { buildFieldChain(path) }
-        if (chain.size < 2) return
+    override fun setConfigValue(path: String, value: Any): Boolean {
+        loadClass(modConfigPath) ?: return false
+        val chain = getChain(path)
+        if (chain.size < 2) return false
 
-        val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return
+        val [rootInstance, firstField] = getOptionPair(chain[0].name) ?: return false
         var current: Any? = runCatching { firstField.get(rootInstance) }.getOrNull()
 
         for (field in chain.drop(1).dropLast(1)) {
-            current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return
+            current = current?.let { runCatching { field.get(it) }.getOrNull() } ?: return false
         }
-        val _ = runCatching { chain.last().set(current, value) }
+
+        return runCatching {
+            chain.last().set(current, value)
+        }.isSuccess
     }
+
+    protected fun getChain(path: String): List<Field> =
+        chainCache.computeIfAbsent(modConfigPath to path) { buildFieldChain(path) }
 
     private fun buildFieldChain(path: String): List<Field> {
         val segments = path.split('.')
@@ -83,7 +88,7 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         return fields
     }
 
-    private fun getOptionPair(rootName: String): Pair<Any?, Field>? {
+    protected fun getOptionPair(rootName: String): Pair<Any?, Field>? {
         val cfgClass = loadClass(modConfigPath) ?: return null
         val _ = runCatching {
             val field = getField(modConfigPath, cfgClass, rootName)
@@ -96,8 +101,85 @@ class OtherModsSettings private constructor(private val modConfigPath: String) {
         }.getOrNull()
     }
 
-    fun clearCaches() {
-        Companion.clearCaches()
+    protected val chainCache = ConcurrentHashMap<Pair<String, String>, List<Field>>()
+    protected val fieldCache = ConcurrentHashMap<Triple<String, Class<*>, String>, Field>()
+
+    protected fun getField(modPath: String, clazz: Class<*>, name: String): Field =
+        fieldCache.getOrPut(Triple(modPath, clazz, name)) {
+            runCatching {
+                clazz.getField(name).apply { isAccessible = true }
+            }.getOrElse {
+                clazz.getDeclaredField(name).apply { isAccessible = true }
+            }
+        }
+
+    override fun clearCaches() {
+        super.clearCaches()
         chainCache.clear()
+        fieldCache.clear()
+    }
+}
+
+// https://github.com/AzureAaron/aaron-mod/blob/master/src/main/java/net/azureaaron/mod/config/AaronModConfigManager.java
+private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.AaronModConfigManager") {
+
+    override fun setConfigValue(path: String, value: Any): Boolean {
+        val managerClass = loadClass(modConfigPath) ?: return false
+        val chain = getChain(path)
+        if (chain.size < 2) return false
+
+        val updateMethod = managerClass.getPublicMethod(
+            "update",
+            arrayOf(Consumer::class.java),
+        ) ?: run {
+            ErrorManager.logErrorStateWithData(
+                "Could not resolve Aaron's Mod's config updater",
+                "No method named 'update' was found in Aaron's Mod's config class",
+                "path" to path,
+                "value" to value,
+                "modConfigPath" to modConfigPath,
+            )
+            return false
+        }
+
+        var updated = false
+
+        runCatching {
+            updateMethod.invoke(
+                null,
+                Consumer<Any> { config ->
+                    var current: Any? = config
+
+                    for (field in chain.dropLast(1)) {
+                        current = current?.let { field.get(it) } ?: return@Consumer
+                    }
+
+                    chain.last().set(current, value)
+                    updated = true
+                }
+            )
+        }.onFailure {
+            ErrorManager.logErrorWithData(
+                it,
+                "Failed to update Aaron's Mod's config value at '$path'",
+                "path" to path,
+                "value" to value,
+                "modConfigPath" to modConfigPath,
+            )
+            return false
+        }
+
+        if (!updated) {
+            ErrorManager.logErrorStateWithData(
+                "Could not resolve Aaron's Mod's config at '$path'",
+                "Aaron's Mod's config did not update",
+                "path" to path,
+                "value" to value,
+                "modConfigPath" to modConfigPath,
+            )
+            return false
+        }
+
+        return true
     }
 }
