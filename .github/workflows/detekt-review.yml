@@ -60,6 +60,10 @@ jobs:
                     echo "Skipping: ${{ github.event.workflow_run.head_sha }} is no longer PR HEAD (current: $CURRENT_SHA)"
                     echo "current=false" >> "$GITHUB_OUTPUT"
                     fi
+            -   uses: ./.github/actions/setup-maven-central-mirror
+                with:
+                    maven-cache-dependency-path: .github/scripts/pr_review.main.kts
+
             -   name: Cache Kotlin compiler
                 uses: actions/cache@v6
                 with:
