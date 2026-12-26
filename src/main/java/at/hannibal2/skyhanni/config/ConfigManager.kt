@@ -57,7 +57,7 @@ class ConfigManager {
 
     private val logger = SkyHanniLogger("config_manager")
 
-    private val jsonHolder: Map<ConfigFileType, Any> = enumMapOf()
+    private val jsonHolder = enumMapOf<ConfigFileType, Any>()
 
     lateinit var processor: BlockingMoulConfigProcessor
     private var disableSaving = false
@@ -67,7 +67,7 @@ class ConfigManager {
         require(value.javaClass == type.clazz)
         @Suppress("UNCHECKED_CAST")
         (type.property as KMutableProperty0<Any>).set(value)
-        (jsonHolder as MutableMap<ConfigFileType, Any>)[type] = value
+        jsonHolder[type] = value
         if (type == FEATURES) {
             ConfigLoadEvent.post()
         } else {
