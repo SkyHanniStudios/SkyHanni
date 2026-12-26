@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.misc.items.enchants
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
+import at.hannibal2.skyhanni.features.chroma.ChromaManager.withChroma
 import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemUtils.extraAttributes
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -67,14 +68,14 @@ open class Enchant : Comparable<Enchant> {
 
         if (colorProperty.get() is LorenzColor &&
             colorProperty.get() == LorenzColor.CHROMA && // If enchant color is chroma
-            !(ChromaManager.config.enabled.get() || EnchantParser.isSbaLoaded)
+            !(ChromaManager.isEnabled() || EnchantParser.isSbaLoaded)
         ) { // and chroma is disabled
             return Style.EMPTY.withColor(ChatFormatting.GOLD).withBold(true) // return bold gold color
         }
 
         var style = if (colorProperty.get() is LorenzColor) {
             if (colorProperty.get() == LorenzColor.CHROMA)
-                Style.EMPTY.withColor(TextColor(0xFFFFFF, "chroma"))
+                Style.EMPTY.withChroma();
             else
                 Style.EMPTY.withColor(TextColor.fromRgb((colorProperty.get() as LorenzColor).toColor().rgb))
         } else {
@@ -112,7 +113,7 @@ open class Enchant : Comparable<Enchant> {
                             withColor(advanced.advancedPerfectColor.get().getEffectiveColourRGB())
                         } else {
                             if (config.perfectEnchantColor.get() == LorenzColor.CHROMA)
-                                withColor(TextColor(0xFFFFFF, "chroma"))
+                                withChroma()
                             else
                                 withColor(config.perfectEnchantColor.get().toChromaColor().getEffectiveColourRGB())
                         }
@@ -143,7 +144,7 @@ open class Enchant : Comparable<Enchant> {
                 Style.EMPTY.withColor(advanced.advancedUltimateColor.get().getEffectiveColourRGB()).withBold(true)
             } else {
                 if (config.ultimateEnchantColor.get() == LorenzColor.CHROMA)
-                    Style.EMPTY.withColor(TextColor(0xFFFFFF, "chroma")).withBold(true)
+                    Style.EMPTY.withChroma().withBold(true)
                 else
                     Style.EMPTY.withColor(config.ultimateEnchantColor.get().toColor().rgb).withBold(true)
             }
