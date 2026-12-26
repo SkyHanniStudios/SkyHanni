@@ -198,8 +198,12 @@ object ConfigUpdaterMigrator {
         return count
     }
 
+    private fun lastVersion(config: JsonObject): Int = (config["lastVersion"] as? JsonPrimitive)?.asIntOrNull ?: -1
+
+    fun needsMigration(config: JsonObject): Boolean = lastVersion(config) < CONFIG_VERSION
+
     fun fixConfig(config: JsonObject): JsonObject {
-        val lastVersion = (config["lastVersion"] as? JsonPrimitive)?.asIntOrNull ?: -1
+        val lastVersion = lastVersion(config)
         if (lastVersion > CONFIG_VERSION) {
             logger.log("Attempted to downgrade config version")
             config.add("lastVersion", JsonPrimitive(CONFIG_VERSION))

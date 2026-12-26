@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.features.misc.massconfiguration
 
+import at.hannibal2.skyhanni.config.EnforcedConfigValues
 import at.hannibal2.skyhanni.config.FeatureToggle
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -12,6 +13,7 @@ import java.util.Stack
 class FeatureToggleProcessor : ConfigStructureReader {
 
     private var latestCategory: Category? = null
+    private var parentCategoryPath: String? = null
     private val pathStack = Stack<String>()
     private val accordionStack = Stack<String>()
 
@@ -22,6 +24,11 @@ class FeatureToggleProcessor : ConfigStructureReader {
 
     override fun beginCategory(baseObject: Any?, field: Field?, name: String, description: String) {
         latestCategory = Category(name, description)
+        parentCategoryPath = null
+    }
+
+    override fun setCategoryParent(field: Field) {
+        parentCategoryPath = field.name
     }
 
     override fun endCategory() = Unit
@@ -74,6 +81,11 @@ class FeatureToggleProcessor : ConfigStructureReader {
             name = accordionStack.peek()
         }
 
+        val path = pathStack.joinToString(".") + "." + field.name
+        // path stays without the parent category, as that is what known_features.json already stores
+        val configPath = listOfNotNull(parentCategoryPath, path).joinToString(".")
+        if (EnforcedConfigValues.isBlockedFromEditing(configPath) != null) return
+
         allOptions.add(
             FeatureToggleableOption(
                 name,
@@ -82,7 +94,7 @@ class FeatureToggleProcessor : ConfigStructureReader {
                 featureToggle.trueIsEnabled,
                 latestCategory!!,
                 setter,
-                pathStack.joinToString(".") + "." + field.name,
+                path,
             ),
         )
     }
