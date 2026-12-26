@@ -4,8 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.render.atlas.SkyHanniAbstractAtlas
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderContext
-import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.renderer.ProjectionMatrixBuffer
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.resources.Identifier
 
@@ -49,26 +47,23 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
     fun SkyHanniItemRenderContext.renderAndBlit(
         state: SkyHanniGuiItemRenderState,
         guiRenderState: GuiRenderState,
-        projectionBuffer: ProjectionMatrixBuffer,
     ): Boolean {
         ensureAllocated()
         val renderer = renderer ?: return false
         val key = state.atlasKey
-        val neededPixels = (GuiRenderer.DEFAULT_ITEM_SIZE * guiScale * state.adjustedScale).toInt()
+        val neededPixels = pixelSizeOf(state)
         val existing = entries[key]
         val entry = if (existing != null && existing.pixelSize >= neededPixels) {
             if (key is SkyHanniAnimatedAtlasKey) key.clearPreviousFrame()
             existing
         } else {
             val node = tryInsert(neededPixels) ?: return false
-            renderer.render(projectionBuffer) {
-                renderer.renderItemToAtlas(state, node.x, node.y, neededPixels, submitNodeStorage, featureRenderDispatcher)
-            }
+            renderer.renderItemToAtlas(this, state, node.x, node.y, neededPixels)
             recordPosition(key, node.x, node.y, neededPixels)
             entries.getValue(key)
         }
         if (entry is SkyHanniAnimatedItemAtlasEntry) {
-            entries[key] = SkyHanniAnimatedItemAtlasEntry(entry.x, entry.y, entry.u, entry.v, entry.pixelSize, frameNumber)
+            entries[key] = entry.copy(lastRenderedFrame = frameNumber)
         }
         renderer.submitBlitForState(state, guiRenderState, entry)
         return true

@@ -34,8 +34,12 @@ abstract class SkyHanniAbstractItemTexture : AbstractTexture(), AutoCloseable {
         this.target = target
         texture = target.getColorTexture()
         textureView = target.getColorTextureView()
+        clearTextures()
+    }
+
+    protected fun clearTextures() {
         val color = texture ?: return
-        val depth = target.getDepthTexture() ?: return
+        val depth = depthTexture ?: return
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
             color,
             GuiRenderer.CLEAR_COLOR,

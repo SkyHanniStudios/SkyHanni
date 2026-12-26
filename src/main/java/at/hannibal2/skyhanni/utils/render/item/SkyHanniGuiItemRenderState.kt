@@ -9,14 +9,20 @@ import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniAtlasKey
 import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.navigation.ScreenRectangle
-import net.minecraft.client.renderer.SubmitNodeStorage
+import net.minecraft.client.gui.render.GuiRenderer
+import net.minecraft.client.gui.render.TextureSetup
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
+import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
+import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix3x2f
@@ -68,17 +74,18 @@ data class SkyHanniGuiItemRenderState(
         else baseKey
     }
 
+    private val scaledSize = scale * GuiRenderer.DEFAULT_ITEM_SIZE
     private val x0 = x.toInt()
-    private val x1 = (x + (scale * 16)).toInt()
+    private val x1 = (x + scaledSize).toInt()
     private val y0 = y.toInt()
-    private val y1 = (y + (scale * 16)).toInt()
+    private val y1 = (y + scaledSize).toInt()
 
     override fun x0() = x0
     override fun x1() = x1
     override fun y0() = y0
     override fun y1() = y1
 
-    override fun scale() = scale * 16
+    override fun scale() = scaledSize
     override fun pose(): Matrix3x2f {
         val base = guiItemRenderState.pose()
         if (translationVec.y == 0.0 && translationVec.x == 0.0) return base
@@ -98,9 +105,27 @@ data class SkyHanniGuiItemRenderState(
     fun isAnimated(): Boolean = trackingState.isAnimated
     private fun setAnimated() = trackingState.setAnimated()
 
+    internal fun submitBlit(
+        guiRenderState: GuiRenderState,
+        textureView: GpuTextureView,
+        u0: Float,
+        u1: Float,
+        v0: Float,
+        v1: Float,
+    ) = guiRenderState.addBlitToCurrentLayer(
+        BlitRenderState(
+            RenderPipelines.GUI_TEXTURED,
+            TextureSetup.singleTexture(textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
+            pose(),
+            x0, y0, x1, y1,
+            u0, u1, v0, v1,
+            ARGB.white(alpha),
+            scissorArea(),
+        ),
+    )
+
     internal fun renderItemToTexture(
-        submitNodeStorage: SubmitNodeStorage,
-        featureRenderDispatcher: FeatureRenderDispatcher,
+        context: SkyHanniItemRenderContext,
         colorTextureView: GpuTextureView,
         depthTextureView: GpuTextureView,
         centerX: Float,
@@ -126,6 +151,8 @@ data class SkyHanniGuiItemRenderState(
         RenderSystem.outputDepthTextureOverride = depthTextureView
         *///?}
 
+        val submitNodeStorage = context.submitNodeStorage
+        val featureRenderDispatcher = context.featureRenderDispatcher
         trackingState.submit(ps, submitNodeStorage, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0)
         //? if >= 26.3 {
         featureRenderDispatcher.prepareFrame(submitNodeStorage).use { frame ->

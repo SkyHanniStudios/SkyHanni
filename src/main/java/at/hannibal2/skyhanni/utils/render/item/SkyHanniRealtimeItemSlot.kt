@@ -1,16 +1,6 @@
 package at.hannibal2.skyhanni.utils.render.item
 
-import com.mojang.blaze3d.ProjectionType
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.textures.FilterMode
-import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.Projection
-import net.minecraft.client.renderer.ProjectionMatrixBuffer
-import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
-import kotlin.math.roundToInt
 
 internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractItemTexture() {
     // Frame the pool last handed this slot out; used for idle eviction
@@ -24,29 +14,16 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
         context: SkyHanniItemRenderContext,
         state: SkyHanniGuiItemRenderState,
         guiRenderState: GuiRenderState,
-        projectionBuffer: ProjectionMatrixBuffer,
     ) {
-        val colorTexture = texture ?: return
         val colorTextureView = textureView ?: return
-        val depthTexture = depthTexture ?: return
         val depthTextureView = depthTextureView ?: return
 
         // Clear before rendering
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
-            colorTexture,
-            GuiRenderer.CLEAR_COLOR,
-            depthTexture,
-            CLEAR_DEPTH,
-        )
-
-        val size = slotSize.toFloat()
-        val bufferSlice = projectionBuffer.getBuffer(Projection().apply { setupOrtho(-1000f, 1000f, size, size, true) })
-
-        RenderSystem.setProjectionMatrix(bufferSlice, ProjectionType.ORTHOGRAPHIC)
+        clearTextures()
+        context.setOrthoProjection(slotSize)
 
         state.renderItemToTexture(
-            context.submitNodeStorage,
-            context.featureRenderDispatcher,
+            context,
             colorTextureView,
             depthTextureView,
             centerX = slotSize / 2.0f,
@@ -55,31 +32,7 @@ internal class SkyHanniRealtimeItemSlot(val slotSize: Int) : SkyHanniAbstractIte
         )
 
         // renderItemToTexture leaves no output override behind, so the blit lands in the GUI target
-        submitBlit(state, guiRenderState)
-    }
-
-    private fun submitBlit(
-        state: SkyHanniGuiItemRenderState,
-        guiRenderState: GuiRenderState,
-    ) {
-        val colorTextureView = textureView ?: return
         // u/v: full slot occupies [0,1] x [0,1] in the per-item texture
-        guiRenderState.addBlitToCurrentLayer(
-            BlitRenderState(
-                RenderPipelines.GUI_TEXTURED,
-                TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
-                state.pose(),
-                state.x0(),
-                state.y0(),
-                state.x1(),
-                state.y1(),
-                0f,
-                1f,
-                1f,
-                0f,
-                ((state.alpha * 255).roundToInt() shl 24) or 0x00FFFFFF,
-                state.scissorArea(),
-            ),
-        )
+        state.submitBlit(guiRenderState, colorTextureView, u0 = 0f, u1 = 1f, v0 = 1f, v1 = 0f)
     }
 }

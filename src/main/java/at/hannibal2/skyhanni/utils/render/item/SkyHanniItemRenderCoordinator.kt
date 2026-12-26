@@ -1,11 +1,11 @@
 package at.hannibal2.skyhanni.utils.render.item
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.VectorUtils.isEqualTo
 import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniItemAtlas
-import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.renderer.ProjectionMatrixBuffer
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
@@ -20,8 +20,8 @@ internal object SkyHanniItemRenderCoordinator {
         event.title("Item Atlas")
         event.addIrrelevant {
             atlas.atlasDebugInfo().forEach(::add)
-            add("Realtime slot pools: ${slotPools.size} sizes, ${slotPools.values.sumOf { it.slots.size }} slots")
-            add("Settle tracker entries: ${settleTracker.size}")
+            add("Realtime slot pools: ${state.slotPools.size} sizes, ${state.slotPools.values.sumOf { it.slots.size }} slots")
+            add("Settle tracker entries: ${state.settleTracker.size}")
         }
     }
 
@@ -40,50 +40,55 @@ internal object SkyHanniItemRenderCoordinator {
         var cursor = 0
     }
 
-    // Slot size -> Pool
-    private val slotPools = HashMap<Int, RealtimeSlotPool>()
-    // Keyed by stableId, NOT by atlasKey
-    private val settleTracker = HashMap<Int, SettleEntry>()
-    private var frameNumber = 0
-    private var preparedThisFrame = false
+    private class CoordinatorState : Resettable {
+        // Slot size -> Pool
+        val slotPools = HashMap<Int, RealtimeSlotPool>()
+        // Keyed by stableId, NOT by atlasKey
+        val settleTracker = HashMap<Int, SettleEntry>()
+        var frameNumber = 0
+        var preparedThisFrame = false
+    }
+
+    private val state = CoordinatorState()
 
     fun invalidateAtlas() {
         atlas.invalidate()
-        settleTracker.clear()
-        closeRealtimeSlots()
+        resetState()
     }
 
     fun closeAtlas() {
         atlas.close()
         projectionBuffer.close()
-        closeRealtimeSlots()
+        resetState()
     }
 
     fun prepare(
-        state: SkyHanniGuiItemRenderState,
+        itemState: SkyHanniGuiItemRenderState,
         guiRenderState: GuiRenderState,
         featureRenderDispatcher: FeatureRenderDispatcher,
         guiScale: Int,
     ) {
-        if (!preparedThisFrame) {
-            preparedThisFrame = true
-            slotPools.values.forEach { it.cursor = 0 }
+        if (!state.preparedThisFrame) {
+            state.preparedThisFrame = true
+            state.slotPools.values.forEach { it.cursor = 0 }
         }
-        val context = SkyHanniItemRenderContext(submitNodeStorage, featureRenderDispatcher, frameNumber, guiScale)
-        if (isSettled(state)) {
-            val hit = with(atlas) { context.renderAndBlit(state, guiRenderState, projectionBuffer) }
+        val context = SkyHanniItemRenderContext(
+            submitNodeStorage, featureRenderDispatcher, projectionBuffer, state.frameNumber, guiScale,
+        )
+        if (isSettled(itemState)) {
+            val hit = with(atlas) { context.renderAndBlit(itemState, guiRenderState) }
             if (hit) return
         }
-        val slotSize = (GuiRenderer.DEFAULT_ITEM_SIZE * guiScale * state.adjustedScale).toInt()
-        acquireRealtimeSlot(slotSize).render(context, state, guiRenderState, projectionBuffer)
+        acquireRealtimeSlot(context.pixelSizeOf(itemState)).render(context, itemState, guiRenderState)
     }
 
     @JvmStatic
     fun endFrame() {
+        val frameNumber = state.frameNumber
         if (frameNumber % IDLE_EVICT_FRAMES == 0) {
-            settleTracker.values.removeIf { frameNumber - it.lastSeenFrame > IDLE_EVICT_FRAMES }
+            state.settleTracker.values.removeIf { frameNumber - it.lastSeenFrame > IDLE_EVICT_FRAMES }
         }
-        slotPools.values.removeIf { pool ->
+        state.slotPools.values.removeIf { pool ->
             // Slots are acquired front-to-back, so the stalest slot is always last
             while (pool.slots.isNotEmpty() && frameNumber - pool.slots.last().lastUsedFrame > IDLE_EVICT_FRAMES) {
                 pool.slots.removeLast().close()
@@ -91,38 +96,39 @@ internal object SkyHanniItemRenderCoordinator {
             pool.slots.isEmpty()
         }
         atlas.pruneFrames(frameNumber)
-        preparedThisFrame = false
-        frameNumber++
+        state.preparedThisFrame = false
+        state.frameNumber++
     }
 
-    private fun isSettled(state: SkyHanniGuiItemRenderState): Boolean {
-        val settle = settleTracker.getOrPut(state.stableId) {
-            SettleEntry(state.rotationVector, state.adjustedScale, 0, frameNumber)
+    private fun isSettled(itemState: SkyHanniGuiItemRenderState): Boolean {
+        val frameNumber = state.frameNumber
+        val settle = state.settleTracker.getOrPut(itemState.stableId) {
+            SettleEntry(itemState.rotationVector, itemState.adjustedScale, 0, frameNumber)
         }
         settle.lastSeenFrame = frameNumber
-        val stable = settle.rotationVec.isEqualTo(state.rotationVector) &&
-            abs(settle.lastScale - state.adjustedScale) < SCALE_EPSILON
+        val stable = settle.rotationVec.isEqualTo(itemState.rotationVector) &&
+            abs(settle.lastScale - itemState.adjustedScale) < SCALE_EPSILON
         if (stable) {
             settle.framesStable++
         } else {
-            settle.rotationVec = state.rotationVector
-            settle.lastScale = state.adjustedScale
+            settle.rotationVec = itemState.rotationVector
+            settle.lastScale = itemState.adjustedScale
             settle.framesStable = 0
         }
-        return settle.framesStable >= SETTLE_FRAMES || (stable && !state.isAnimated())
+        return settle.framesStable >= SETTLE_FRAMES || (stable && !itemState.isAnimated())
     }
 
     private fun acquireRealtimeSlot(slotSize: Int): SkyHanniRealtimeItemSlot {
-        val pool = slotPools.getOrPut(slotSize) { RealtimeSlotPool() }
+        val pool = state.slotPools.getOrPut(slotSize) { RealtimeSlotPool() }
         val slot = pool.slots.getOrNull(pool.cursor) ?: SkyHanniRealtimeItemSlot(slotSize).also(pool.slots::add)
         pool.cursor++
-        slot.lastUsedFrame = frameNumber
+        slot.lastUsedFrame = state.frameNumber
         return slot
     }
 
-    private fun closeRealtimeSlots() {
-        slotPools.values.forEach { pool -> pool.slots.forEach { it.close() } }
-        slotPools.clear()
+    private fun resetState() {
+        state.slotPools.values.forEach { pool -> pool.slots.forEach { it.close() } }
+        state.reset()
     }
 
     private data class SettleEntry(

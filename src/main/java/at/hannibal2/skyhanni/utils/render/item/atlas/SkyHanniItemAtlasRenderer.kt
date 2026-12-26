@@ -2,21 +2,12 @@ package at.hannibal2.skyhanni.utils.render.item.atlas
 
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
-import com.mojang.blaze3d.ProjectionType
+import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderContext
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.Projection
-import net.minecraft.client.renderer.ProjectionMatrixBuffer
-import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.renderer.SubmitNodeStorage
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
-import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
-import kotlin.math.roundToInt
 
 internal class SkyHanniItemAtlasRenderer(
     private val sizePixels: Int,
@@ -25,31 +16,19 @@ internal class SkyHanniItemAtlasRenderer(
     private val colorTexture: GpuTexture,
     private val depthTexture: GpuTexture,
 ) {
-    fun render(
-        projectionBuffer: ProjectionMatrixBuffer,
-        block: () -> Unit,
-    ) {
-        val size = sizePixels.toFloat()
-        val bufferSlice = projectionBuffer.getBuffer(Projection().apply { setupOrtho(-1000f, 1000f, size, size, true) })
-        RenderSystem.setProjectionMatrix(bufferSlice, ProjectionType.ORTHOGRAPHIC)
-
-        block()
-    }
-
     fun renderItemToAtlas(
+        context: SkyHanniItemRenderContext,
         shState: SkyHanniGuiItemRenderState,
         slotX: Int,
         slotY: Int,
         pixelSize: Int,
-        submitNodeStorage: SubmitNodeStorage,
-        featureRenderDispatcher: FeatureRenderDispatcher,
     ) {
+        context.setOrthoProjection(sizePixels)
         RenderSystem.enableScissorForRenderTypeDraws(
             slotX, sizePixels - slotY - pixelSize, pixelSize, pixelSize,
         )
         shState.renderItemToTexture(
-            submitNodeStorage,
-            featureRenderDispatcher,
+            context,
             colorTextureView = colorTextureView,
             depthTextureView = depthTextureView,
             centerX = slotX.toFloat() + pixelSize / 2.0f,
@@ -63,30 +42,9 @@ internal class SkyHanniItemAtlasRenderer(
         state: SkyHanniGuiItemRenderState,
         guiRenderState: GuiRenderState,
         entry: SkyHanniItemAtlasEntry,
-    ) = submitBlitRenderState(state, entry.u, entry.v, entry.pixelSize, guiRenderState)
-
-    private fun submitBlitRenderState(
-        shState: SkyHanniGuiItemRenderState,
-        u: Float,
-        v: Float,
-        pixelSize: Int,
-        guiRenderState: GuiRenderState,
     ) {
-        val size = sizePixels.toFloat()
-        val slotF = pixelSize.toFloat()
-        val u1 = u + slotF / size
-        val v1 = v + (-slotF) / size
-        guiRenderState.addBlitToCurrentLayer(
-            BlitRenderState(
-                RenderPipelines.GUI_TEXTURED,
-                TextureSetup.singleTexture(colorTextureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
-                shState.pose(),
-                shState.x0(), shState.y0(), shState.x1(), shState.y1(),
-                u, u1, v, v1,
-                ((shState.alpha * 255).roundToInt() shl 24) or 0x00FFFFFF,
-                shState.scissorArea(),
-            ),
-        )
+        val span = entry.pixelSize.toFloat() / sizePixels
+        state.submitBlit(guiRenderState, colorTextureView, u0 = entry.u, u1 = entry.u + span, v0 = entry.v, v1 = entry.v - span)
     }
 
     fun clearSlot(x: Int, y: Int, size: Int) {
