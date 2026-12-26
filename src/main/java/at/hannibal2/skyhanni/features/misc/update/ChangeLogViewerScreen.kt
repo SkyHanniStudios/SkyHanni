@@ -127,7 +127,7 @@ class ChangeLogViewerScreen : SkyHanniBaseScreen() {
         width: Int,
         height: Int,
     ): Renderable = Renderable.scrollList(
-        changelogList.filter { ChangelogViewer.shouldShowBeta || !it.key.isBeta }.map { (version, body) ->
+        changelogList.filter { ChangelogViewer.shouldShowBeta || !it.key.isBeta }.map { [version, body] ->
             listOf(
                 Renderable.text("§l§9Version $version", horizontalAlign = RenderUtils.HorizontalAlignment.CENTER),
             ) + makeChangeLogToRenderable(body, width) + listOf(

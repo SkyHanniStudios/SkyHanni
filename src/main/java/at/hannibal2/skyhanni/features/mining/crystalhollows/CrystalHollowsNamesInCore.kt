@@ -43,7 +43,7 @@ object CrystalHollowsNamesInCore {
     @HandleEvent
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled() || !showWaypoints) return
-        for ((location, name) in coreLocations) {
+        for ([location, name] in coreLocations) {
             if (location.distanceSqToPlayer() > 50) {
                 event.drawDynamicText(location, name, 2.5)
             }
