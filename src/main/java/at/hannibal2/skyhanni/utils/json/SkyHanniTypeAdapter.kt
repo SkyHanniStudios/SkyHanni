@@ -39,6 +39,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import com.google.gson.TypeAdapter
 import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.serialization.JsonOps
@@ -61,6 +62,8 @@ interface SkyHanniAdaptable<T : Any> {
     fun toJsonString(): String
 
     interface Factory<T : Any> {
+        val acceptsJsonObject: Boolean get() = false
+
         fun fromJsonString(json: String): T
     }
 
@@ -77,10 +80,9 @@ interface SkyHanniAdaptable<T : Any> {
                 }
 
                 override fun read(reader: JsonReader): Any = factory.fromJsonString(
-                    when (reader.peek()) {
-                        BEGIN_OBJECT -> JsonParser.parseReader(reader).toString()
-                        else -> reader.nextString()
-                    },
+                    if (factory.acceptsJsonObject && reader.peek() == JsonToken.BEGIN_OBJECT) {
+                        JsonParser.parseReader(reader).toString()
+                    } else reader.nextString(),
                 )
             }
         }
