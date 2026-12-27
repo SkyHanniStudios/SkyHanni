@@ -1,9 +1,14 @@
 package at.hannibal2.skyhanni.data.model.graph
 
+import at.hannibal2.skyhanni.utils.ColorUtils.getFirstColorCode
 import at.hannibal2.skyhanni.utils.GraphUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
+import at.hannibal2.skyhanni.utils.LorenzColor
+import at.hannibal2.skyhanni.utils.LorenzColor.Companion.toLorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullKeys
 import at.hannibal2.skyhanni.utils.json.fromJson
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -65,6 +70,25 @@ value class Graph(
     override fun <T> toArray(generator: IntFunction<Array<T>>): Array<T> =
         (nodes as Collection<GraphNode>).toArray(generator)
 
+    data class GraphRoute(
+        val displayName: String,
+        val nodes: List<GraphNode>,
+    ) {
+        val cleanName: String = displayName.removeColor()
+        val color: LorenzColor =
+            displayName.getFirstColorCode()?.toLorenzColor() ?: LorenzColor.WHITE
+    }
+
+    fun getRoutes(): List<GraphRoute> =
+        groupBy { it.route }
+            .filterNotNullKeys()
+            .map { [route, nodes] ->
+                GraphRoute(
+                    displayName = route,
+                    nodes = nodes.sortedBy { it.routeIndex },
+                )
+            }
+
     companion object {
         /** Exposed so [at.hannibal2.skyhanni.utils.json.SkyHanniTypeAdapters] can register it without
          *  pulling in the full base GsonBuilder. */
@@ -95,6 +119,8 @@ value class Graph(
                     out.endArray()
                 }
                 if (node.extraWeight != 0) out.name("ExtraWeight").value(node.extraWeight)
+                node.route?.let { out.name("Route").value(it) }
+                node.routeIndex?.let { out.name("RouteIndex").value(it) }
                 // JSON key intentionally kept as "Neighbours" for backward compatibility
                 out.name("Neighbours").beginObject()
 
@@ -134,7 +160,7 @@ value class Graph(
                 val nodeData = parseNodeData(reader)
                 reader.endObject()
                 nodeData.position?.let { pos ->
-                    val node = GraphNode(id, pos, nodeData.name, nodeData.tags, nodeData.extraWeight)
+                    val node = GraphNode(id, pos, nodeData.name, nodeData.tags, nodeData.extraWeight, nodeData.route, nodeData.routeIndex)
                     list.add(node)
                     neighborMap[node] = nodeData.neighbors
                 }
@@ -148,6 +174,8 @@ value class Graph(
             var tags: List<String> = emptyList(),
             val neighbors: MutableList<Pair<Int, Double>> = mutableListOf(),
             var extraWeight: Int = 0,
+            var route: String? = null,
+            var routeIndex: Int? = null,
         )
 
         private fun parseNodeData(reader: JsonReader): NodeData {
@@ -166,6 +194,8 @@ value class Graph(
                     "Neighbours" -> parseNeighbors(reader, data.neighbors)
                     "Name" -> data.name = reader.nextString()
                     "Tags" -> data.tags = parseTags(reader)
+                    "Route" -> data.route = reader.nextString()
+                    "RouteIndex" -> data.routeIndex = reader.nextInt()
                 }
             }
             return data
