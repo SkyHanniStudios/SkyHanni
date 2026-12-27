@@ -224,8 +224,8 @@ object GardenPlotApi {
     init {
         val list = mutableListOf<GardenPlot>()
         var slot = 2
-        for ((y, rows) in plotMap.withIndex()) {
-            for ((x, id) in rows.withIndex()) {
+        for ([y, rows] in plotMap.withIndex()) {
+            for ([x, id] in rows.withIndex()) {
                 val minX = ((x - 2) * 96 - 48).toDouble()
                 val minY = ((y - 2) * 96 - 48).toDouble()
                 val maxX = ((x - 2) * 96 + 48).toDouble()

@@ -180,7 +180,7 @@ object EnoughUpdatesManager {
                 null
             }
         }
-        parsedItems.forEach { (internalName, item) ->
+        parsedItems.forEach { [internalName, item] ->
             tempItemMap[internalName] = item
             // Crafting type recipe
             item.recipe?.loadAndRegister(item)
@@ -188,7 +188,7 @@ object EnoughUpdatesManager {
             item.recipes.forEach { recipe -> recipe.loadAndRegister(item) }
             // Title word map
             item.displayName?.let { displayName ->
-                for ((index, str) in displayName.split(" ").withIndex()) {
+                for ([index, str] in displayName.split(" ").withIndex()) {
                     val cleanedStr = str.cleanString()
                     val internalMap = titleWordMap.getOrPut(cleanedStr) { TreeMap() }
                     val indexList = internalMap.getOrPut(internalName.asString()) { mutableListOf() }
@@ -401,7 +401,7 @@ object EnoughUpdatesManager {
             this[i.toString()] = "$start${otherNumsMin[i]}➡${otherNumsMax[i]}"
         }
 
-        for ((stat, statMax) in nums.max.statNums) {
+        for ([stat, statMax] in nums.max.statNums) {
             val statMin = nums.min.statNums[stat] ?: continue
             val start = "${if (addZero) "0➡" else ""}${if (statMin > 0) "+" else ""}"
             this[stat.name] = "$start$statMin➡$statMax"
@@ -433,7 +433,7 @@ object EnoughUpdatesManager {
             else (floor(num * 10) / 10f).removeUnusedDecimal()
         }
 
-        for ((stat, statMax) in nums.max.statNums) {
+        for ([stat, statMax] in nums.max.statNums) {
             this[stat.name] = if (statLevellingType == 1 && level < minStatLevel) "0"
             else {
                 val statMin = nums.min.statNums[stat] ?: continue

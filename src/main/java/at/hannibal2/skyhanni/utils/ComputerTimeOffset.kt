@@ -151,7 +151,9 @@ object ComputerTimeOffset {
     }
 
     @HandleEvent
-    private fun onProfileJoin() = DelayedRun.runDelayed(5.seconds, ::tryCheckOffset)
+    private fun onProfileJoin() {
+        DelayedRun.runDelayed(5.seconds, ::tryCheckOffset)
+    }
 
     @HandleEvent
     fun onDebugDataCollect(event: DebugDataCollectEvent) {

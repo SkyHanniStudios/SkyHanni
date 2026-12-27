@@ -1,7 +1,10 @@
-package at.hannibal2.skyhanni.data
+package at.hannibal2.skyhanni.data.slayer
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.data.ProfileStorageData
+import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -268,7 +271,7 @@ object SlayerApi {
     private fun updateSlayerState() {
         if (ProfileStorageData.profileSpecific == null) return
 
-        val (lines, source) = getSlayerLines()
+        val [lines, source] = getSlayerLines()
         val parsed = try {
             getParsedSlayerOrNull(lines)
         } catch (e: SlayerParseException) {
@@ -354,7 +357,7 @@ object SlayerApi {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.SLAYER)) return
+        if (!event.isWidget(SLAYER)) return
         updateSlayerState()
     }
 
