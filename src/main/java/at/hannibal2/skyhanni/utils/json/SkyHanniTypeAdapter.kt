@@ -77,7 +77,12 @@ interface SkyHanniAdaptable<T : Any> {
                     writer.value((value as SkyHanniAdaptable<*>).toJsonString())
                 }
 
-                override fun read(reader: JsonReader): Any = factory.fromJsonString(reader.nextString())
+                override fun read(reader: JsonReader): Any = factory.fromJsonString(
+                    when (reader.peek()) {
+                        BEGIN_OBJECT -> JsonParser.parseReader(reader).toString()
+                        else -> reader.nextString()
+                    },
+                )
             }
         }
     }
