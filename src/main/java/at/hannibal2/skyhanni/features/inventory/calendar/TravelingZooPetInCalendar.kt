@@ -20,7 +20,7 @@ object TravelingZooPetInCalendar {
 
         if (CalendarApi.inCalendar) {
             val skyblockEvents = CalendarApi.parseCalendarItem(event.itemStack) ?: return
-            for ((val name, val startTime) in skyblockEvents) {
+            for ((name, startTime) in skyblockEvents) {
                 if (name == "Traveling Zoo") {
                     event.toolTip.add("")
                     event.toolTip.addAll(getZooPets(startTime))
@@ -29,7 +29,7 @@ object TravelingZooPetInCalendar {
         }
 
         if (CalendarApi.inMainCalendar) {
-            (val name, val startTime) = CalendarApi.parseMainCalendarItem(event.itemStack) ?: return
+            val (name, startTime) = CalendarApi.parseMainCalendarItem(event.itemStack) ?: return
             if (name == "Traveling Zoo") {
                 val approximateTime = SkyBlockTime.fromTimeMark(startTime)
                 event.toolTip.add("")
