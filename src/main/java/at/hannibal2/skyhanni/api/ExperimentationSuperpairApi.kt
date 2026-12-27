@@ -102,14 +102,14 @@ object ExperimentationSuperpairApi {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!ExperimentationTableApi.inSuperpairs) return
         val tier = ExperimentationTableApi.currentExperimentTier ?: return
         if (event.slotId in tier.slotRange) lastClickedSlot = event.slotId
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!ExperimentationTableApi.inSuperpairs) return
         if (ExperimentationTableApi.expOverInventoryPattern.matches(event.inventoryName)) return
         val tier = ExperimentationTableApi.currentExperimentTier ?: return

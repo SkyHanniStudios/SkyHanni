@@ -37,7 +37,7 @@ object ExperimentationXPOverlay {
     )
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onRenderItemOverlayPost(event: GuiRenderItemEvent.RenderOverlayEvent.GuiRenderItemPost) {
+    private fun onRenderItemOverlayPost(event: GuiRenderItemEvent.RenderOverlayEvent.GuiRenderItemPost) {
         if (!isEnabled()) return
         event.stack ?: return
         if (!event.stack.isDye()) return

@@ -24,7 +24,7 @@ object GuardianReminder {
     private var lastErrorSound = SimpleTimeMark.farPast()
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.guardianReminder) return
         if (event.inventoryName != "Experimentation Table") return
         lastInventoryOpen = SimpleTimeMark.now()
@@ -44,7 +44,7 @@ object GuardianReminder {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.guardianReminder) return
         if (InventoryUtils.openInventoryName() != "Experimentation Table") return
         if (lastInventoryOpen.passedSince() > 2.seconds) return

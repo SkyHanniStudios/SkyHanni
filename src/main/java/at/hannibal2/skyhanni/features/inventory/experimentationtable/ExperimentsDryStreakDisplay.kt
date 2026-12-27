@@ -51,7 +51,7 @@ object ExperimentsDryStreakDisplay {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    private fun onChestGuiRender() {
         if (!isEnabled() || !ExperimentationTableApi.inTable) return
 
         val display = display.takeIfNotEmpty() ?: drawDisplay().takeIfNotEmpty() ?: return
@@ -59,7 +59,7 @@ object ExperimentsDryStreakDisplay {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onTableRareUncover(event: TableRareUncoverEvent) {
+    private fun onTableRareUncover() {
         if (!isEnabled()) return
         val storage = storage ?: return
         val attemptsFormat = "attempt".pluralize(storage.attemptsSince)
@@ -87,7 +87,7 @@ object ExperimentsDryStreakDisplay {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
+    private fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
         if (ignoreNextFinish) {
             ignoreNextFinish = false
             return

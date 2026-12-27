@@ -15,7 +15,7 @@ object SuperPairsItemVisibility {
     private val config get() = SkyHanniMod.feature.inventory.experimentationTable.superpairs.clickedItemsVisible
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onReplaceItem(event: ReplaceItemEvent) {
+    private fun onReplaceItem(event: ReplaceItemEvent) {
         if (!config.enabled) return
         if (!ExperimentationTableApi.inSuperpairs) return
         val replacementItem = ExperimentationSuperpairApi.uncoveredItemStacks[event.slot] ?: return

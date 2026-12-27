@@ -197,7 +197,7 @@ object ExperimentsAddonsHelper {
 
     // <editor-fold desc="Next click highlighting">
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onReplaceItem(event: ReplaceItemEvent) {
+    private fun onReplaceItem(event: ReplaceItemEvent) {
         if (!config.enabled) return
         if (!ExperimentationTableApi.inAddon || !config.highlightNextClick || currentAddonPhase != HelperPhase.REPLICATE) return
 
@@ -331,8 +331,8 @@ object ExperimentsAddonsHelper {
             inventory = ExperimentationTableApi.experimentationTableInventory,
             condition = {
                 IslandTypeTag.HAS_EXPERIMENT_TABLE.isInIsland() &&
-                ExperimentationTableApi.inAddon &&
-                debugConfig.addonsDebug
+                    ExperimentationTableApi.inAddon &&
+                    debugConfig.addonsDebug
             },
             onRender = {
                 val renderable = Renderable.vertical {

@@ -30,13 +30,13 @@ object SuperpairDataDisplay {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onSuperpairDataUpdated(event: TableSuperpairDataUpdatedEvent) {
+    private fun onTableSuperpairDataUpdated() {
         if (!config.superpairs.display) return
         display = drawDisplay()
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    private fun onChestGuiRender() {
         if (!config.superpairs.display || !ExperimentationTableApi.inTable) return
 
         val display = display.takeIfNotEmpty()

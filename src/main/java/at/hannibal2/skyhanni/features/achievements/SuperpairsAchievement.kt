@@ -24,7 +24,7 @@ object SuperpairsAchievement {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onInventoryFullyOpened(event: InventoryUpdatedEvent) {
+    private fun onInventoryUpdated() {
         if (AchievementManager.isCompleted(CHRONOMATRON_ACHIEVEMENT)) return
         if (!ExperimentationTableApi.inChronomatron) return
         if (ExperimentsAddonsHelper.currentChronomatronRound >= 20) {

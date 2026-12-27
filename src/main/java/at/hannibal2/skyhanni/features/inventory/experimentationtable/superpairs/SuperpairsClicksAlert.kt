@@ -22,7 +22,7 @@ object SuperpairsClicksAlert {
     private val roundsNeededRegex = Regex("""(?:Chain|Series) of (\d+):""")
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onInventoryOpen(event: InventoryOpenEvent) {
+    private fun onInventoryOpen(event: InventoryOpenEvent) {
         if (!config.addons.maxSequenceAlert) return
         if (!event.inventoryName.endsWith("Stakes")) return
 
@@ -41,7 +41,7 @@ object SuperpairsClicksAlert {
     }
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    private fun onInventoryUpdated() {
         if (!config.addons.maxSequenceAlert) return
         if (!ExperimentationTableApi.inAddon || roundsNeeded == -1) return
 

@@ -16,7 +16,7 @@ object SuperpairHighlight {
     private val config get() = SkyHanniMod.feature.inventory.experimentationTable.superpairs
 
     @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
-    fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
+    private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
         if (!config.highlightPairs) return
         if (!ExperimentationTableApi.inSuperpairs) return
 
