@@ -64,7 +64,7 @@ object MiningEventTracker {
      */
     private val eventStartedPattern by patternGroup.pattern(
         "started.colorless",
-        "\\s+(?<event>(?!.*SLAYER).+) STARTED!",
+        "\\s+(?!.*SLAYER)(?<event>.+) STARTED!",
     )
 
     /**
@@ -200,7 +200,7 @@ object MiningEventTracker {
     }
 
     @HandleEvent
-    fun onIslandJoin() {
+    private fun onIslandJoin() {
         if (apiError) canRequestAt = SimpleTimeMark.now()
     }
 
