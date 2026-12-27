@@ -10,16 +10,18 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
-import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
-import at.hannibal2.skyhanni.utils.NeuInternalName
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
 @SkyHanniModule
 object TrophyFrogManager {
+
+    typealias FrogMap = MutableMap<TrophyFrog, MutableMap<TrophyRarity, Int>>
+
+    private val storage get() = ProfileStorageData.profileSpecific?.lotusAtoll
 
     private val patternGroup = RepoPattern.group("fishing.trophyfrog")
 
@@ -59,71 +61,52 @@ object TrophyFrogManager {
         "How to Catch",
     )
 
-    val frog: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>>?
-        get() = ProfileStorageData.profileSpecific?.lotusAtoll?.trophyFrogs
+    val caughtTrophyFrogs: FrogMap?
+        get() = storage?.trophyFrog
 
-    val frogDescriptions: MutableMap<NeuInternalName, String>?
-        get() = ProfileStorageData.profileSpecific?.lotusAtoll?.trophyFrogDescriptions
-
-    // Frogs are real NEU items (e.g. COMMON_FROG_BRONZE), so icon/name/rarity come from the repo.
-    // Bronze always exists and shares the frog's item rarity across all trophy tiers.
-    fun getInternalName(cleanName: String): NeuInternalName =
-        "${cleanName.uppercase().replace(" ", "_")}_BRONZE".toInternalName()
-
-    fun getDisplayName(internalName: NeuInternalName): String =
-        internalName.repoItemName.split(" ").dropLast(1).joinToString(" ")
+    val howToCatch: MutableMap<TrophyFrog, String>?
+        get() = storage?.trophyFrogHowToCatch
 
     // Fetch when talking with Researcher Ribery
     @HandleEvent(onlyOnSkyblock = true)
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!riberyInventoryNamePattern.matches(event.inventoryName)) return
 
-        val savedFrogs = frog ?: return
-        val savedDescriptions = frogDescriptions ?: return
-        var updatedFrogs = 0
+        val savedStorage = caughtTrophyFrogs ?: return
+        val savedHowToCatch = howToCatch ?: return
 
-        for (stack in event.inventoryItems.values) {
-            val cleanName = stack.cleanName
+        val updatedFrogs = event.inventoryItems.values.count { stack ->
+            val frog = TrophyFrog.getByDisplayNameOrNull(stack.cleanName) ?: return@count false
             val lore = stack.getCleanLore()
+            readDescription(lore)?.let { savedHowToCatch[frog] = it }
 
-            fun getRarity(rawRarity: String, line: String): TrophyRarity =
-                TrophyRarity.getByName(rawRarity) ?: ErrorManager.skyHanniError(
-                    "unknown trophy frog rarity in Ribery inventory",
-                    "rawRarity" to rawRarity,
-                    "line" to line,
-                    "stack.name" to cleanName,
-                )
-
-            val parsed = mutableMapOf<TrophyRarity, Int>()
-            for (line in lore) {
-                val (rarity, amount) = riberyRankPattern.matchMatcher(line) {
-                    getRarity(group("rarity"), line) to group("amount").formatInt()
-                } ?: riberyRankEmptyPattern.matchMatcher(line) {
-                    getRarity(group("rarity"), line) to 0
-                } ?: continue
-                parsed[rarity] = amount
+            val riberyCounts = lore.mapNotNull { readRiberyLine(it, frog) }.toMap()
+            val savedCounts = savedStorage.getOrPut(frog, ::enumMapOf)
+            riberyCounts.any { [rarity, amount] -> savedCounts[rarity] != amount }.also {
+                savedCounts.putAll(riberyCounts)
             }
-            // not a frog item (empty slot, filler, decoration)
-            if (parsed.isEmpty()) continue
-
-            val internalName = getInternalName(cleanName)
-            readDescription(lore)?.let { savedDescriptions[internalName] = it }
-
-            val counts = savedFrogs.getOrPut(internalName) { mutableMapOf() }
-            var updated = false
-            for ((rarity, amount) in parsed) {
-                if (counts[rarity] != amount) {
-                    counts[rarity] = amount
-                    updated = true
-                }
-            }
-            if (updated) updatedFrogs++
         }
 
         if (updatedFrogs > 0) {
             ChatUtils.chat("Updated $updatedFrogs Trophy Frogs from Researcher Ribery.")
         }
         TrophyFrogDisplay.update()
+    }
+
+    private fun readRiberyLine(line: String, frog: TrophyFrog): Pair<TrophyRarity, Int>? {
+        val [rawRarity, amount] = riberyRankPattern.matchMatcher(line) {
+            group("rarity") to group("amount").formatInt()
+        } ?: riberyRankEmptyPattern.matchMatcher(line) {
+            group("rarity") to 0
+        } ?: return null
+
+        val rarity = TrophyRarity.getByName(rawRarity) ?: ErrorManager.skyHanniError(
+            "unknown trophy frog rarity in Ribery inventory",
+            "rawRarity" to rawRarity,
+            "line" to line,
+            "trophyFrog" to frog,
+        )
+        return rarity to amount
     }
 
     // Grabs the "How to Catch" description: the lines after that header until the next blank line.

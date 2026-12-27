@@ -8,7 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
-class TrackCommandConfig {
+class RecordCommandConfig {
     @Expose
     @NoConfigLink
     val position: Position = Position(0, 0)
@@ -24,7 +24,7 @@ class TrackCommandConfig {
     var maxListLength: Int = 10
 
     @Expose
-    @ConfigOption(name = "Keybind", desc = "Press this keybind to start/stop tracking.")
+    @ConfigOption(name = "Keybind", desc = "Press this keybind to start/stop recording.")
     @ConfigEditorKeyMapping
     var toggleKeybind = InputConstants.UNKNOWN
 }

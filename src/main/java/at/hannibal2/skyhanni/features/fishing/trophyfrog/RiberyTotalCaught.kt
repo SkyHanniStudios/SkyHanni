@@ -33,7 +33,8 @@ object RiberyTotalCaught : TrophyTotalCaught() {
 
     override fun isInInventory() = TrophyFrogManager.riberyInventory.isInside()
     override fun isEnabled() = config.totalFrogsCaught
-    override fun countsFor(cleanName: String) = TrophyFrogManager.frog?.get(TrophyFrogManager.getInternalName(cleanName))
+    override fun countsFor(cleanName: String) =
+        TrophyFrog.getByDisplayNameOrNull(cleanName)?.let { TrophyFrogManager.caughtTrophyFrogs?.get(it) }
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onToolTipEvent(event: ToolTipTextEvent) {

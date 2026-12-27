@@ -7,20 +7,18 @@ import at.hannibal2.skyhanni.events.fishing.TrophyFrogCaughtEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyCollectionDisplay
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.NeuInternalName
 
 @SkyHanniModule
-object TrophyFrogDisplay : TrophyCollectionDisplay<NeuInternalName>() {
+object TrophyFrogDisplay : TrophyCollectionDisplay<TrophyFrog>() {
     override val config get() = SkyHanniMod.feature.fishing.trophyFrogs.display
-    override val data get() = TrophyFrogManager.frog
+    override val trophies get() = TrophyFrog.entries
+    override val data get() = TrophyFrogManager.caughtTrophyFrogs
     override val header = "§e§lTrophy Frog Display"
     override val posLabel = "Trophy Frog Display"
     override val collectionName = "Trophy Frogs"
     override val dataSourceName = "Researcher Ribery"
 
-    override fun getInternalName(key: NeuInternalName) = key
-    override fun getDisplayName(key: NeuInternalName) = TrophyFrogManager.getDisplayName(key)
-    override fun hoverInfo(key: NeuInternalName) = TrophyFrogApi.hoverInfo(key)
+    override fun hoverInfo(trophy: TrophyFrog) = TrophyFrogApi.hoverInfo(trophy)
     override fun isOnIsland() = IslandType.LOTUS_ATOLL.isInIsland()
     override fun holdingRod() = FishingApi.holdingWaterRod
     override fun passesGearCheck() = FishingApi.isWearingAnyTrophyArmor()
@@ -31,8 +29,8 @@ object TrophyFrogDisplay : TrophyCollectionDisplay<NeuInternalName>() {
     }
 
     @HandleEvent
-    private fun onTrophyFrogCaught(event: TrophyFrogCaughtEvent) {
-        onCaught(event.internalName, event.rarity)
+    private fun onTrophyFrogCaught(event: TrophyFrogCaughtEvent<*>) {
+        onCaught(event.virtual.entry, event.rarity)
     }
 
     @HandleEvent

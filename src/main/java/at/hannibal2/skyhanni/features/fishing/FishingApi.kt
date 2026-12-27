@@ -17,9 +17,6 @@ import at.hannibal2.skyhanni.events.fishing.FishingBobberInLiquidEvent
 import at.hannibal2.skyhanni.events.fishing.FishingCatchEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getFilletValue
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.features.skillprogress.SkillType
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -349,16 +346,6 @@ object FishingApi {
 
     private fun getAllowedBlocks() = if (holdingLavaRod) lavaBlocks else waterBlocks
 
-    fun getFilletPerTrophy(internalName: NeuInternalName): Int {
-        val internal = internalName.asString()
-        val trophyFishName = internal.substringBeforeLast("_")
-            .replace("_", "").lowercase()
-        val trophyRarityName = internal.substringAfterLast("_")
-        val info = TrophyFishManager.getInfo(trophyFishName)
-        val rarity = TrophyRarity.getByName(trophyRarityName) ?: TrophyRarity.BRONZE
-        return info?.getFilletValue(rarity) ?: 0
-    }
-
     fun isFishing(checkRodInHand: Boolean = true) =
         (IsFishingDetection.isFishing || (checkRodInHand && holdingRod)) && !DungeonApi.inDungeon()
 
@@ -401,7 +388,7 @@ object FishingApi {
             }
             .groupingBy { it }
             .eachCount()
-            .any { (_, count) -> count >= 2 }
+            .any { (value) -> value >= 2 }
 
     // Unlike isWearingTrophyArmor(), this counts pieces across all tiers (mixed tiers allowed).
     fun isWearingAnyTrophyArmor(): Boolean =

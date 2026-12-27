@@ -92,6 +92,6 @@ class PetConfig {
         ;
 
         private val displayName: String = "$icon §ffor $itemDisplayName"
-        override fun toString() = "$icon §ffor $displayName"
+        override fun toString() = displayName
     }
 }

@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
@@ -36,40 +37,40 @@ object TrophyFrogMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity) = trophyFrogPattern.matchMatcher(event.message) {
+        val [displayName, displayRarity] = trophyFrogPattern.matchMatcher(event.message) {
             group("displayName") to group("displayRarity")
         } ?: return
 
-        val internalName = TrophyFrogManager.getInternalName(displayName.removeColor())
+        val frog = TrophyFrog.getByDisplayNameOrNull(displayName.removeColor()) ?: return
         val rarity = TrophyRarity.getByName(displayRarity.lowercase().removeColor()) ?: return
 
-        val trophyFrogs = TrophyFrogManager.frog ?: return
-        val counts = trophyFrogs.getOrPut(internalName) { mutableMapOf() }
+        val trophyFrogs = TrophyFrogManager.caughtTrophyFrogs ?: return
+        val counts = trophyFrogs.getOrPut(frog, ::enumMapOf)
         val amount = counts.addOrPut(rarity, 1)
-        TrophyFrogCaughtEvent(internalName, rarity).post()
+        TrophyFrogCaughtEvent(TrophyFrog.Type.of(frog), rarity).post()
 
         if (shouldBlock(rarity, amount)) {
             event.blockedReason = "low_trophy_frog"
             return
         }
 
-        if (config.duplicateHider) event.chatLineId = (internalName.asString() + rarity).hashCode()
+        if (config.duplicateHider) event.chatLineId = (frog.name + rarity).hashCode()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (prefix, displayName, displayRarity) = trophyFrogPattern.matchMatcher(event.message) {
+        val [prefix, displayName, displayRarity] = trophyFrogPattern.matchMatcher(event.message) {
             Triple(group("prefix"), group("displayName"), group("displayRarity"))
         } ?: return
 
-        val internalName = TrophyFrogManager.getInternalName(displayName.removeColor())
+        val frog = TrophyFrog.getByDisplayNameOrNull(displayName.removeColor()) ?: return
         val rarity = TrophyRarity.getByName(displayRarity.lowercase().removeColor()) ?: return
 
-        val trophyFrogs = TrophyFrogManager.frog ?: return
-        val counts = trophyFrogs.getOrPut(internalName) { mutableMapOf() }
+        val trophyFrogs = TrophyFrogManager.caughtTrophyFrogs ?: return
+        val counts = trophyFrogs.getOrPut(frog, ::enumMapOf)
         val amount = counts[rarity] ?: 1
 
-        val coloredName = TrophyFrogManager.getDisplayName(internalName)
+        val coloredName = frog.coloredName
         val rarityDisplay = "${rarity.formatCode}§l${rarity.name}"
 
         if (config.goldAlert && rarity == GOLD) {
@@ -99,7 +100,7 @@ object TrophyFrogMessages {
         }
 
         if (config.tooltip) {
-            TrophyFrogApi.getTooltip(internalName)?.let {
+            TrophyFrogApi.getTooltip(frog)?.let {
                 edited.toFlatList(it)
             }
         }

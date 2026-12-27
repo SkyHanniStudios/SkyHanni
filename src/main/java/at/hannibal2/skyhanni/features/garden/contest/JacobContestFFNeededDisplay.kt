@@ -71,7 +71,7 @@ object JacobContestFFNeededDisplay {
         }
         addString("")
 
-        val (size, averages) = FarmingContestApi.calculateAverages(crop)
+        val [size, averages] = FarmingContestApi.calculateAverages(crop)
         addLine {
             addString("§7For the last §e$size ")
             addItemStack(crop.icon)

@@ -13,7 +13,7 @@ import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.SackDataUpdateEvent
 import at.hannibal2.skyhanni.events.SackOpenEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.features.fishing.FishingApi
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -239,7 +239,7 @@ object SackApi {
                     ?: return@matchAll,
             ) ?: return@matchAll
 
-            val (multiplier, priceUpdater) = when (quality) {
+            val [multiplier, priceUpdater] = when (quality) {
                 ROUGH -> Pair(1) { price: Long ->
                     gem.roughPrice = price
                     gem.rough = stored
@@ -308,7 +308,8 @@ object SackApi {
             if (savingSacks) setSackItem(item.internalName, item.stored)
 
             item.price = if (isTrophySack) {
-                val filletValue = FishingApi.getFilletPerTrophy(internalName) * stored
+                val [resolvedFish, resolvedRarity] = TrophyFish.getByInternalNameOrNull(internalName) ?: return@firstMatcher
+                val filletValue = resolvedFish.getFilletPer(resolvedRarity) * stored
                 item.magmaFish = filletValue
                 "MAGMA_FISH".toInternalName().getSackPrice(filletValue)
             } else {

@@ -7,61 +7,19 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
-import at.hannibal2.skyhanni.utils.NeuInternalName
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 
 @SkyHanniModule
-object TrophyFishDisplay : TrophyCollectionDisplay<String>() {
+object TrophyFishDisplay : TrophyCollectionDisplay<TrophyFish>() {
     override val config get() = SkyHanniMod.feature.fishing.trophyFishing.display
-    override val data get() = TrophyFishManager.fish
+    override val trophies get() = TrophyFish.entries
+    override val data get() = TrophyFishManager.caughtTrophyFish
     override val header = "§e§lTrophy Fish Display"
     override val posLabel = "Trophy Fishing Display"
-    override val collectionName = "Trophy Fish"
+    override val collectionName = "Trophy Fishes"
     override val dataSourceName = "Odger"
 
-    private val itemNameCache = mutableMapOf<String, NeuInternalName>()
-
-    override fun getDisplayName(key: String): String {
-        val name = getInternalName(key).repoItemName
-        return name.split(" ").dropLast(1).joinToString(" ")
-    }
-
-    override fun getInternalName(key: String): NeuInternalName {
-        itemNameCache[key]?.let {
-            return it
-        }
-        // getOrPut does not support our null check
-        readInternalName(key)?.let {
-            itemNameCache[key] = it
-            return it
-        }
-
-        ErrorManager.skyHanniError(
-            "No Trophy Fishing name found",
-            "name" to key,
-        )
-    }
-
-    private fun readInternalName(rawName: String): NeuInternalName? {
-        for ((name, internalName) in NeuItems.allItemsCache) {
-            val test = name.removeColor().replace(" ", "").replace("-", "")
-            if (test.startsWith(rawName)) {
-                return internalName
-            }
-        }
-        if (rawName.endsWith("1")) return "OBFUSCATED_FISH_1_BRONZE".toInternalName()
-        if (rawName.endsWith("2")) return "OBFUSCATED_FISH_2_BRONZE".toInternalName()
-        if (rawName.endsWith("3")) return "OBFUSCATED_FISH_3_BRONZE".toInternalName()
-
-        return null
-    }
-
-    override fun hoverInfo(key: String) = TrophyFishApi.hoverInfo(key)
+    override fun hoverInfo(trophy: TrophyFish) = TrophyFishApi.hoverInfo(trophy)
     override fun isOnIsland() = IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.isStrandedProfile
     override fun holdingRod() = FishingApi.holdingLavaRod
     override fun passesGearCheck() = FishingApi.isTrophyFishing()
@@ -76,8 +34,8 @@ object TrophyFishDisplay : TrophyCollectionDisplay<String>() {
     }
 
     @HandleEvent
-    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent) {
-        onCaught(event.trophyFishName, event.rarity)
+    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent<*>) {
+        onCaught(event.virtual.entry, event.rarity)
     }
 
     @HandleEvent

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.config.UpdateKeybinds
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardTypeAdapter
+import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelApiTrophyFish
 import at.hannibal2.skyhanni.data.jsonobjects.other.NbtBoolean
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NEURaritySpecificPetNums
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuPetNums
@@ -24,7 +25,6 @@ import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NeuInternalName
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -48,6 +48,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.ComponentSerialization
 import java.time.LocalDate
 import java.util.UUID
+import kotlin.reflect.full.companionObjectInstance
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -55,24 +56,53 @@ import kotlin.time.Duration.Companion.milliseconds
 private typealias J_UUID = UUID
 
 /**
+ * Implement on types used as [SkyHanniTypeAdapter] entries via the `(Class<out SkyHanniAdaptable<*>>)` constructor.
+ * The companion object must implement [Factory] to provide the deserialization half.
+ */
+interface SkyHanniAdaptable<T : Any> {
+    fun toJsonString(): String
+
+    interface Factory<T : Any> {
+        val acceptsJsonObject: Boolean get() = false
+
+        fun fromJsonString(json: String): T
+    }
+
+    companion object {
+
+        // Not in the companion of SkyHanniTypeAdapter, which is still null while the enum entries are created
+        @Suppress("UNCHECKED_CAST")
+        internal fun createAdapter(clazz: Class<out SkyHanniAdaptable<*>>): TypeAdapter<*> {
+            val factory = clazz.kotlin.companionObjectInstance as? Factory<Any>
+                ?: error("${clazz.simpleName} companion must implement SkyHanniAdaptable.Factory")
+            return object : TypeAdapter<Any>() {
+                override fun write(writer: JsonWriter, value: Any) {
+                    writer.value((value as SkyHanniAdaptable<*>).toJsonString())
+                }
+
+                override fun read(reader: JsonReader): Any = factory.fromJsonString(
+                    if (factory.acceptsJsonObject && reader.peek() == JsonToken.BEGIN_OBJECT) {
+                        JsonParser.parseReader(reader).toString()
+                    } else reader.nextString(),
+                )
+            }
+        }
+    }
+}
+
+/**
  * All entries are automatically registered in [BaseGsonBuilder.gson] via [GsonBuilder.registerSkyHanniAdapters]
  */
-enum class SkyHanniTypeAdapters(
+enum class SkyHanniTypeAdapter(
     val clazz: Class<*>,
     val adapter: TypeAdapter<*>,
 ) {
     UUID(
         J_UUID::class.java,
-        SimpleStringTypeAdapter({ this.toString() }, { StringUtils.parseUUID(this) }),
+        SimpleStringTypeAdapter(J_UUID::toString, StringUtils::parseUUID),
     ),
-    NBT_BOOLEAN(
-        NbtBoolean::class.java,
-        SimpleStringTypeAdapter({ this.asString() }, { NbtBoolean.fromString(this) }),
-    ),
-    VEC(
-        LorenzVec::class.java,
-        SimpleStringTypeAdapter(LorenzVec::asStoredString, LorenzVec::decodeFromString),
-    ),
+    NBT_BOOLEAN(NbtBoolean::class.java),
+    VEC(LorenzVec::class.java),
     TROPHY_RARITY(
         TrophyRarity::class.java,
         SimpleStringTypeAdapter(
@@ -80,13 +110,8 @@ enum class SkyHanniTypeAdapters(
             { TrophyRarity.getByName(this) ?: error("Could not parse TrophyRarity from '$this'") },
         ),
     ),
-    NEU_RECIPE_COMPONENT(
-        NeuRecipeComponent::class.java,
-        SimpleStringTypeAdapter(
-            { this.toJsonString() },
-            { NeuRecipeComponent.fromJsonStringOrNull(this) ?: NeuRecipeComponent.EMPTY },
-        ),
-    ),
+    HYPIXEL_TROPHY_FISH(HypixelApiTrophyFish::class.java),
+    NEU_RECIPE_COMPONENT(NeuRecipeComponent::class.java),
     NEU_ABSTRACT_RECIPE(
         NeuAbstractRecipe::class.java,
         object : TypeAdapter<NeuAbstractRecipe>() {
@@ -104,10 +129,7 @@ enum class SkyHanniTypeAdapters(
     ),
     NEU_RECIPE_TYPE(
         NeuRecipeType::class.java,
-        SimpleStringTypeAdapter(
-            { neuRepoId.orEmpty() },
-            { NeuRecipeType.fromNeuId(this) },
-        ),
+        SimpleStringTypeAdapter(NeuRecipeType::repoIdOrEmpty, NeuRecipeType::fromNeuId),
     ),
     NEU_RARITY_SPECIFIC_PET_NUMS(
         NEURaritySpecificPetNums::class.java,
@@ -131,22 +153,7 @@ enum class SkyHanniTypeAdapters(
         SafeItemStack::class.java,
         SimpleStringTypeAdapter(NeuItems::saveNBTData, NeuItems::loadNBTData),
     ),
-    INTERNAL_NAME(
-        NeuInternalName::class.java,
-        object : TypeAdapter<NeuInternalName>() {
-            override fun write(writer: JsonWriter, value: NeuInternalName?) {
-                if (value == null) writer.nullValue() else writer.value(value.asString())
-            }
-
-            override fun read(reader: JsonReader): NeuInternalName? {
-                if (reader.peek() == JsonToken.NULL) {
-                    reader.nextNull()
-                    return null
-                }
-                return reader.nextString().toInternalName()
-            }
-        },
-    ),
+    INTERNAL_NAME(NeuInternalName::class.java),
     RARITY(
         LorenzRarity::class.java,
         SimpleStringTypeAdapter(
@@ -154,22 +161,10 @@ enum class SkyHanniTypeAdapters(
             deserializer = { LorenzRarity.getByNameOrError(replace(" ", "_")) },
         ),
     ),
-    ISLAND_TYPE(
-        IslandType::class.java,
-        SimpleStringTypeAdapter.forEnum<IslandType>(IslandType.UNKNOWN),
-    ),
-    CROP_TYPE(
-        CropType::class.java,
-        SimpleStringTypeAdapter.forEnum<CropType>(CropType.WHEAT),
-    ),
-    PEST_TYPE(
-        PestType::class.java,
-        SimpleStringTypeAdapter.forEnum<PestType>(PestType.UNKNOWN),
-    ),
-    MOD_VERSION(
-        ModVersion::class.java,
-        SimpleStringTypeAdapter(ModVersion::asString, ModVersion::fromString),
-    ),
+    ISLAND_TYPE(IslandType::class.java, IslandType.UNKNOWN),
+    CROP_TYPE(CropType::class.java, CropType.WHEAT),
+    PEST_TYPE(PestType::class.java, PestType.UNKNOWN),
+    MOD_VERSION(ModVersion::class.java),
     MC_VERSION(
         MCVersion::class.java,
         SimpleStringTypeAdapter(MCVersion::asString, MCVersion::fromString),
@@ -178,49 +173,19 @@ enum class SkyHanniTypeAdapters(
         EliteLeaderboardType::class.java,
         EliteLeaderboardTypeAdapter(),
     ),
-    TRACKER_DISPLAY_MODE(
-        SkyHanniTracker.DefaultDisplayMode::class.java,
-        SimpleStringTypeAdapter.forEnum<SkyHanniTracker.DefaultDisplayMode>(),
-    ),
+    TRACKER_DISPLAY_MODE(SkyHanniTracker.DefaultDisplayMode::class.java),
     TIME_MARK(
         SimpleTimeMark::class.java,
-        object : TypeAdapter<SimpleTimeMark>() {
-            override fun write(out: JsonWriter, value: SimpleTimeMark) {
-                out.value(value.toMillis())
-            }
-
-            override fun read(reader: JsonReader) = reader.nextLong().asTimeMark()
-        },
+        SimpleLongTypeAdapter(SimpleTimeMark::toMillis) { asTimeMark() },
     ),
     DURATION(
         Duration::class.java,
-        object : TypeAdapter<Duration>() {
-            override fun write(out: JsonWriter, value: Duration) {
-                out.value(value.inWholeMilliseconds)
-            }
-
-            override fun read(reader: JsonReader) = reader.nextLong().milliseconds
-        },
+        SimpleLongTypeAdapter(Duration::inWholeMilliseconds) { milliseconds },
     ),
-    STOPWATCH(
-        Stopwatch::class.java,
-        SimpleStringTypeAdapter(
-            { this.getDuration().inWholeMilliseconds.toString() },
-            {
-                this.toLongOrNull()?.milliseconds?.let { Stopwatch(it) }
-                    ?: error("Could not parse Stopwatch duration from '$this'")
-            },
-        ),
-    ),
+    STOPWATCH(Stopwatch::class.java),
     LOCALE_DATE(
         LocalDate::class.java,
-        object : TypeAdapter<LocalDate>() {
-            override fun write(out: JsonWriter, value: LocalDate) {
-                out.value(value.toString())
-            }
-
-            override fun read(reader: JsonReader): LocalDate = LocalDate.parse(reader.nextString())
-        },
+        SimpleStringTypeAdapter(LocalDate::toString, LocalDate::parse),
     ),
     SESSION_UPTIME(SessionUptime::class.java, SessionUptimeTypeAdapter()),
     INPUT_CONSTANTS_KEY(
@@ -248,6 +213,7 @@ enum class SkyHanniTypeAdapters(
                             "key.keyboard.unknown"
                         }
                     }
+
                     else -> throw IllegalArgumentException("Expected STRING or INT but got $token")
                 }
 
@@ -262,7 +228,7 @@ enum class SkyHanniTypeAdapters(
 
                 return InputKeys.identifier(newIdentifier)
             }
-        }
+        },
     ),
     COMPONENT(
         Component::class.java,
@@ -314,17 +280,27 @@ enum class SkyHanniTypeAdapters(
         },
     ),
     GRAPH(Graph::class.java, Graph.typeAdapter),
-    MODRINTH_VERSION_TYPE(
-        ModrinthVersionType::class.java,
-        SimpleStringTypeAdapter.forEnum<ModrinthVersionType>(),
-    ),
+    MODRINTH_VERSION_TYPE(ModrinthVersionType::class.java),
+    ;
+
+    constructor(enumClass: Class<out Enum<*>>, default: Enum<*>? = null) :
+        this(enumClass, SimpleStringTypeAdapter.forEnum(enumClass, default))
+
+    constructor(adaptableClass: Class<out SkyHanniAdaptable<*>>) :
+        this(adaptableClass, SkyHanniAdaptable.createAdapter(adaptableClass))
+
+    @Suppress("UNCHECKED_CAST")
+    @Throws(ClassCastException::class)
+    inline fun <reified T> typed(): TypeAdapter<T> = if (clazz.isAssignableFrom(T::class.java)) {
+        adapter as TypeAdapter<T>
+    } else throw ClassCastException("Class of adapter \"${clazz.canonicalName}\" is not a ${T::class.qualifiedName}")
 }
 
 @Suppress("UNCHECKED_CAST")
 fun GsonBuilder.registerSkyHanniAdapters(): GsonBuilder = apply {
-    SkyHanniTypeAdapters.entries.forEach {
+    SkyHanniTypeAdapter.entries.forEach {
         val adapter = (it.adapter as TypeAdapter<Any>).nullSafe()
-        if (it == SkyHanniTypeAdapters.NEU_ITEMSTACK) {
+        if (it == SkyHanniTypeAdapter.NEU_ITEMSTACK) {
             registerTypeHierarchyAdapter(it.clazz, adapter)
         } else {
             registerTypeAdapter(it.clazz, adapter)

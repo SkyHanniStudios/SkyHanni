@@ -29,7 +29,9 @@ import at.hannibal2.skyhanni.features.event.yearoftheseal.BeachBallTracker
 import at.hannibal2.skyhanni.features.fame.UpgradeReminder.CommunityShopUpgrade
 import at.hannibal2.skyhanni.features.fishing.tracker.FishingProfitTracker
 import at.hannibal2.skyhanni.features.fishing.tracker.SeaCreatureTracker
-import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager
+import at.hannibal2.skyhanni.features.fishing.trophyfrog.TrophyFrog
+import at.hannibal2.skyhanni.features.fishing.trophyfrog.TrophyFrogManager
 import at.hannibal2.skyhanni.features.foraging.ForagingTrackerLegacy
 import at.hannibal2.skyhanni.features.garden.CropAccessory
 import at.hannibal2.skyhanni.features.garden.CropType
@@ -411,7 +413,7 @@ class ProfileSpecificStorage(
             it.mealsFound.forEach { (key, value) ->
                 mealsFound.merge(key, value, Int::plus)
             }
-            it.rabbitsFound.forEach { (key, rabbitData) ->
+            it.rabbitsFound.forEach { [key, rabbitData] ->
                 rabbitsFound.merge(key, rabbitData) { existing, new ->
                     RabbitData(
                         uniques = existing.uniques + new.uniques,
@@ -965,7 +967,7 @@ class ProfileSpecificStorage(
         val kuudraTiersDone: MutableList<String> = mutableListOf()
 
         @Expose
-        val trophyFishes: MutableMap<String, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+        val trophyFish: TrophyFishManager.FishMap = mutableMapOf()
 
         @Expose
         val reputation: MutableMap<FactionType, Int> = enumMapOf()
@@ -976,13 +978,12 @@ class ProfileSpecificStorage(
     val lotusAtoll: LotusAtollStorage = LotusAtollStorage()
 
     class LotusAtollStorage {
-        // keyed by the frog's bronze NEU item, e.g. COMMON_FROG_BRONZE
         @Expose
-        val trophyFrogs: MutableMap<NeuInternalName, MutableMap<TrophyRarity, Int>> = mutableMapOf()
+        val trophyFrog: TrophyFrogManager.FrogMap = mutableMapOf()
 
         // "How to Catch" description, populated from Researcher Ribery's menu
         @Expose
-        val trophyFrogDescriptions: MutableMap<NeuInternalName, String> = mutableMapOf()
+        val trophyFrogHowToCatch: MutableMap<TrophyFrog, String> = mutableMapOf()
     }
 
     // - rift

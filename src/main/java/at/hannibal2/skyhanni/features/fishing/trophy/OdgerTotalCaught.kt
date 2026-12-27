@@ -33,7 +33,7 @@ object OdgerTotalCaught : TrophyTotalCaught() {
     override fun isInInventory() = TrophyFishManager.odgerInventory.isInside()
     override fun isEnabled() = config.totalFishCaught
     override fun countsFor(cleanName: String) =
-        TrophyFishManager.fish?.get(TrophyFishApi.getInternalName(cleanName))
+        TrophyFish.getByDisplayNameOrNull(cleanName)?.let { TrophyFishManager.caughtTrophyFish?.get(it) }
 
     // Not island-gated because Odger has an Abiphone contact
     @HandleEvent(onlyOnSkyblock = true)
