@@ -52,6 +52,11 @@ tasks.jar {
     manifest.attributes("Kotlin-Compiler-Plugin-Since-Build" to "263")
 }
 
+tasks.named<KotlinCompile>("compileKotlin") {
+    // Workaround to needing this annotation in both scopes
+    source(layout.projectDirectory.file("../src/main/java/at/hannibal2/skyhanni/skyhannimodule/RegexTest.kt"))
+}
+
 tasks.withType<KotlinCompile> {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget("25"))
