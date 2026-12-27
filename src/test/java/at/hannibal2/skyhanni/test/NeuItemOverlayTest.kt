@@ -248,7 +248,7 @@ class NeuItemOverlayTest {
     private fun repoFileSystem(vararg entries: Pair<String, String>) = RepoFileSystem(
         logger = mockk<RepoLogger>(relaxed = true),
     ).also { fileSystem ->
-        entries.forEach { (path, value) ->
+        entries.forEach { [path, value] ->
             fileSystem.write(path, value.toByteArray(Charsets.UTF_8))
         }
     }
