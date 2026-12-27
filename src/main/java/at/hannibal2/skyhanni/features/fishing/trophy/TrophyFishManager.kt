@@ -97,15 +97,6 @@ object TrophyFishManager {
         }
     }
 
-    private fun onRepoReload(event: RepositoryReloadEvent) {
-        val data = event.getConstant<TrophyFishJson>("TrophyFish")
-        trophyFishInfo = data.trophyFish
-        DelayedRun.runOrNextTick {
-            loadMissingTrophyFish()
-            TrophyFishDisplay.update()
-        }
-    }
-
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedPV || !config.loadFromNeuPV) return
