@@ -5,11 +5,16 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.CalendarApi
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
-import at.hannibal2.skyhanni.events.minecraft.addAll
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyblockSeason.Companion.getSeasonByMonth
+import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
+import at.hannibal2.skyhanni.utils.compat.appendWithColor
+import at.hannibal2.skyhanni.utils.compat.componentBuilder
+import at.hannibal2.skyhanni.utils.compat.withColor
+import net.minecraft.ChatFormatting
+import net.minecraft.network.chat.Component
 import java.util.Random
 
 @SkyHanniModule
@@ -38,16 +43,21 @@ object TravelingZooPetInCalendar {
         }
     }
 
-    private fun getZooPets(time: SkyBlockTime): List<String> {
+    private fun getZooPets(time: SkyBlockTime): List<Component> {
         val stock = getTravelZooStock(time)
 
         return buildList {
-            add("§7Pets available:")
+            add("Pets available:".asComponent().withColor(ChatFormatting.GRAY))
 
             stock.entries
                 .sortedByDescending { it.value.ordinal }
                 .forEach { [pet, rarity] ->
-                    add("${rarity.chatColorCode}$pet §7(${rarity.name})")
+                    add(
+                        componentBuilder {
+                            appendWithColor(pet, rarity.color.toChatFormatting())
+                            appendWithColor(" (${rarity.formattedName})", ChatFormatting.GRAY)
+                        }
+                    )
                 }
         }
     }
