@@ -9,7 +9,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.ServerTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniServerTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -53,7 +53,7 @@ object TpsCounter {
 
     @OptIn(PollingHandler::class)
     @HandleEvent
-    private fun onServerTick(event: ServerTickEvent) {
+    private fun onServerTick(event: SkyHanniServerTickEvent) {
         val now = SimpleTimeMark.now()
         if (!lastServerTick.isFarPast()) {
             msPerTickList[event.tick] = (now - lastServerTick).inPartialMilliseconds

@@ -12,11 +12,11 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
  * Nth tick, or [SecondPassedEvent] for per-second logic. Avoid [repeatSeconds] unless
  * absolutely necessary.
  *
- * Unlike [ServerTickEvent], this event fires on the main thread at the client tick rate,
+ * Unlike [SkyHanniServerTickEvent], this event fires on the main thread at the client tick rate,
  * which can differ from the server tick rate under lag. Do not use this for server-synchronized timing.
  *
  * @param tick total number of client ticks elapsed since the mod was loaded
- * @see ServerTickEvent
+ * @see SkyHanniServerTickEvent
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onTick")
@@ -47,8 +47,13 @@ class SkyHanniTickEvent(private val tick: Int) : PollingEvent() {
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onServerTick")
-class ServerTickEvent(val tick: Int) : PollingEvent() {
+class SkyHanniServerTickEvent(val tick: Int) : PollingEvent() {
     fun isMod(i: Int, offset: Int = 0) = (tick + offset) % i == 0
 
     fun repeatSeconds(i: Int, offset: Int = 0) = isMod(i * 20, offset)
+}
+
+@PrimaryFunction("onSecondPassed")
+class SecondPassedEvent(private val totalSeconds: Int) : PollingEvent() {
+    fun repeatSeconds(i: Int) = totalSeconds % i == 0
 }
