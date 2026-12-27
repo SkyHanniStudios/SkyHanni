@@ -3,6 +3,7 @@ package repo
 import SkyHanniRule
 import dev.detekt.api.Config
 import org.jetbrains.kotlin.psi.KtPropertyDelegate
+import java.io.File
 
 class RepoPatternRegexTestFailed(config: Config, private val ctx: RepoPatternContext) :
     SkyHanniRule(config, "All repo patterns must be accompanied by one or more passing regex test.") {
@@ -19,7 +20,9 @@ class RepoPatternRegexTestFailed(config: Config, private val ctx: RepoPatternCon
         }
 
         if (repoPatternElement.hasTemplate) return
+        val compileStart = System.nanoTime()
         val patterns = repoPatternElement.patterns
+        val matchStart = System.nanoTime()
 
         repoPatternElement.regexTests.forEach { test ->
             if (patterns.none { it.matcher(test).find() }) {
@@ -38,5 +41,12 @@ class RepoPatternRegexTestFailed(config: Config, private val ctx: RepoPatternCon
                 )
             }
         }
+
+        val line = "${delegate.containingKtFile.name}\t$variableName\t${matchStart - compileStart}\t${System.nanoTime() - matchStart}\n"
+        synchronized(timingFile) { timingFile.appendText(line) }
+    }
+
+    private companion object {
+        val timingFile = File(System.getProperty("java.io.tmpdir"), "skyhanni-regex-timing.tsv")
     }
 }
