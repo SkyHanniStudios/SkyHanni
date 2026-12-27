@@ -59,6 +59,9 @@ object NeuItems {
     /** Callers without color codes, e.g. chat messages, must be caught as well. */
     private var ambiguousDisplayNamesColorless = emptySet<String>()
 
+    /** False until the SkyHanni repo has filled [ignoreItemsFilter] and the display name lists above. */
+    private var repoListsLoaded = false
+
     @RegexTest(
         "§7[lvl 1➡100] ",
         "§7[Lvl {LVL}] ",
@@ -114,9 +117,10 @@ object NeuItems {
         ignoredDisplayNames = displayNameData.ignoredInternalNames
         ambiguousDisplayNames = displayNameData.ambiguousDisplayNames.mapTo(mutableSetOf()) { normalizeDisplayName(it) }
         ambiguousDisplayNamesColorless = ambiguousDisplayNames.mapTo(mutableSetOf()) { it.removeColor() }
+        repoListsLoaded = true
 
-        // The neu repo may have loaded first, in which case the name cache was built without the list above.
-        if (allInternalNames.isNotEmpty()) DelayedRun.runOrNextTick(::readAllNeuItems)
+        // The neu repo may have loaded first, in which case the name cache was built without the lists above.
+        DelayedRun.runOrNextTick(::readAllNeuItems)
     }
 
     @HandleEvent
@@ -136,6 +140,9 @@ object NeuItems {
     }
 
     private fun readAllNeuItems() {
+        if (EnoughUpdatesManager.inLoadingState()) return
+        val hadRepoLists = repoListsLoaded
+
         allInternalNames.clear()
         val tempAllItemCache = mutableMapOf<String, NeuInternalName>()
         val tempNoColor = TreeMap<String, NeuInternalName>()
@@ -185,6 +192,7 @@ object NeuItems {
         reportDuplicateDisplayNames(duplicates)
         reportNonPetsWithPetSuffix(nonPetsWithPetSuffix)
         reportLeftoverLevelNames(leftoverLevelNames)
+        if (hadRepoLists) SkyblockCurrency.reportWrongInternalNames()
     }
 
     /**
