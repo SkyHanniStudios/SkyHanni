@@ -74,9 +74,9 @@ object TravelingZooPetInCalendar {
     fun isEnabled() = SkyHanniMod.feature.inventory.oringoPetInCalendar
 }
 
-private enum class TravelingZoo(private val month: Int, private val legendaryCycle: List<String>) {
-    EARLY_SUMMER(4, listOf("Elephant", "Blue Whale", "Lion")),
-    EARLY_WINTER(10, listOf("Giraffe", "Tiger", "Monkey")),
+private enum class TravelingZoo(private val month: Int, private val legendaryCycle: Array<String>) {
+    EARLY_SUMMER(4, arrayOf("Elephant", "Blue Whale", "Lion")),
+    EARLY_WINTER(10, arrayOf("Giraffe", "Tiger", "Monkey")),
     ;
 
     fun predict(year: Int): Map<String, LorenzRarity> {
