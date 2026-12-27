@@ -83,7 +83,7 @@ object MenuReader {
         active = enabled
         queue.drainForEach { (input, clientTick, serverTick) ->
             runCatching {
-                val (next, outputs) = state.reduce(input.toMenuItems(), clientTick, serverTick)
+                val [next, outputs] = state.reduce(input.toMenuItems(), clientTick, serverTick)
                 state = next
                 outputs.forEach { it.toEvent().post() }
             }.onFailure {
