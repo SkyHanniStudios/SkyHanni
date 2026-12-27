@@ -23,7 +23,7 @@ object GuardianReminder {
     private var lastInventoryOpen = SimpleTimeMark.farPast()
     private var lastErrorSound = SimpleTimeMark.farPast()
 
-    @HandleEvent(onlyOnSkyblock = true)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.guardianReminder) return
         if (event.inventoryName != "Experimentation Table") return
@@ -43,7 +43,7 @@ object GuardianReminder {
         )
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onSecondPassed() {
         if (!config.guardianReminder) return
         if (InventoryUtils.openInventoryName() != "Experimentation Table") return

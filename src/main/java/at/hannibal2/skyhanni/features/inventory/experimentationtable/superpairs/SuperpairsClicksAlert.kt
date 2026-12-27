@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.ExperimentationTableApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.features.inventory.experimentationtable.ExperimentsAddonsHelper
@@ -22,7 +21,7 @@ object SuperpairsClicksAlert {
     private var roundsNeeded = -1
     private val roundsNeededRegex = Regex("""(?:Chain|Series) of (\d+):""")
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onInventoryOpen(event: InventoryOpenEvent) {
         if (!config.addons.maxSequenceAlert) return
         if (!event.inventoryName.endsWith("Stakes")) return
@@ -41,7 +40,7 @@ object SuperpairsClicksAlert {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!config.addons.maxSequenceAlert) return
         if (!ExperimentationTableApi.inAddon || roundsNeeded == -1) return

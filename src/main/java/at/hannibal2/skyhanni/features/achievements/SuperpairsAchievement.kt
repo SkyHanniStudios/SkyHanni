@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.achievements
 
 import at.hannibal2.skyhanni.api.ExperimentationTableApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
@@ -24,7 +23,7 @@ object SuperpairsAchievement {
         event.register(achievement, CHRONOMATRON_ACHIEVEMENT)
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onInventoryFullyOpened(event: InventoryUpdatedEvent) {
         if (AchievementManager.isCompleted(CHRONOMATRON_ACHIEVEMENT)) return
         if (!ExperimentationTableApi.inChronomatron) return

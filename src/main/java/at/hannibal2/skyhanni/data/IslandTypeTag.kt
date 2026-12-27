@@ -32,6 +32,7 @@ enum class IslandTypeTag(vararg types: Any) {
     HAS_SHOWCASES(PRIVATE_ISLAND, IslandType.HUB, IslandType.CRIMSON_ISLE),
     CONTESTS_SHOWN(IslandType.GARDEN, IslandType.HUB, IslandType.THE_FARMING_ISLANDS),
     HAS_OWN_PESTS(IslandType.GARDEN, IslandType.TORRHUS_CANYON),
+    HAS_EXPERIMENT_TABLE(PRIVATE_ISLAND, IslandType.DEEP_CAVERNS),
 
     /** Busy islands are islands where a player is doing something considered 'important'. */
     BUSY(IslandType.DARK_AUCTION, IslandType.MINESHAFT, IslandType.THE_RIFT, IslandType.SAFARI, IslandType.NONE, IslandType.UNKNOWN),

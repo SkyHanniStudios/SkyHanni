@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.ExperimentationTableApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
@@ -93,7 +93,7 @@ object ExperimentsAddonsHelper {
     )
     // </editor-fold>
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onInventoryClose() {
         hypixelChronomatronData.clear()
         userChronomatronProgress.clear()
@@ -118,7 +118,7 @@ object ExperimentsAddonsHelper {
     }
 
     // <editor-fold desc="Next click highlighting">
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onBackgroundDrawn() {
         if (!config.enabled) return
         if (!config.highlightNextClick || currentAddonPhase != HelperPhase.REPLICATE) return
@@ -158,7 +158,7 @@ object ExperimentsAddonsHelper {
     // </editor-fold>
 
     // <editor-fold desc="Slot click stuff">
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!config.enabled) return
         if (event.slot == null || event.item == null || !ExperimentationTableApi.inAddon) return
@@ -196,7 +196,7 @@ object ExperimentsAddonsHelper {
     // </editor-fold>
 
     // <editor-fold desc="Next click highlighting">
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onReplaceItem(event: ReplaceItemEvent) {
         if (!config.enabled) return
         if (!ExperimentationTableApi.inAddon || !config.highlightNextClick || currentAddonPhase != HelperPhase.REPLICATE) return
@@ -222,7 +222,7 @@ object ExperimentsAddonsHelper {
     // </editor-fold>
 
     // <editor-fold desc="Inventory Update reading logic">
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onPlaySound(event: PlaySoundEvent) {
         if (!ExperimentationTableApi.inChronomatron) return
         // This sound indicates when the player has finished a round in chronomatron
@@ -230,7 +230,7 @@ object ExperimentsAddonsHelper {
         lastChronomatronSound = SimpleTimeMark.now()
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!ExperimentationTableApi.inAddon) return
 
@@ -329,8 +329,11 @@ object ExperimentsAddonsHelper {
     init {
         RenderDisplayHelper(
             inventory = ExperimentationTableApi.experimentationTableInventory,
-            condition = { ExperimentationTableApi.inAddon && debugConfig.addonsDebug },
-            onlyOnIsland = IslandType.PRIVATE_ISLAND,
+            condition = {
+                IslandTypeTag.HAS_EXPERIMENT_TABLE.isInIsland() &&
+                ExperimentationTableApi.inAddon &&
+                debugConfig.addonsDebug
+            },
             onRender = {
                 val renderable = Renderable.vertical {
                     addString("Current Addon Phase: $currentAddonPhase")

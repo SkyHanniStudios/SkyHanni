@@ -50,7 +50,7 @@ object ExperimentsDryStreakDisplay {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
         if (!isEnabled() || !ExperimentationTableApi.inTable) return
 
@@ -58,7 +58,7 @@ object ExperimentsDryStreakDisplay {
         config.position.renderRenderables(display, posLabel = "Experimentation Table Dry Streak")
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onTableRareUncover(event: TableRareUncoverEvent) {
         if (!isEnabled()) return
         val storage = storage ?: return
@@ -86,7 +86,7 @@ object ExperimentsDryStreakDisplay {
         ignoreNextFinish = true
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
         if (ignoreNextFinish) {
             ignoreNextFinish = false
