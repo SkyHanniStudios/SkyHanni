@@ -76,7 +76,8 @@ object TravelingZooPetInCalendar {
 
 private enum class TravelingZoo(private val month: Int, private val legendaryCycle: List<String>) {
     EARLY_SUMMER(4, listOf("Elephant", "Blue Whale", "Lion")),
-    EARLY_WINTER(10, listOf("Giraffe", "Tiger", "Monkey"));
+    EARLY_WINTER(10, listOf("Giraffe", "Tiger", "Monkey")),
+    ;
 
     fun predict(year: Int): Map<String, LorenzRarity> {
         val yearIndex = year - 1
