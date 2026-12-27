@@ -64,7 +64,7 @@ object MiningEventTracker {
      */
     private val eventStartedPattern by patternGroup.pattern(
         "started.colorless",
-        "\\s++(?!.*SLAYER)(?<event>.+) STARTED!",
+        """\s++(?!.*SLAYER)(?<event>.+) STARTED!""",
     )
 
     /**
