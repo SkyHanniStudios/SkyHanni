@@ -134,7 +134,7 @@ object OrderedWaypoints {
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         currentOrderedWaypointIndex = 0
     }
 
