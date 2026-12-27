@@ -10,15 +10,19 @@ import at.hannibal2.skyhanni.utils.LorenzRarity
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyblockSeason.Companion.getSeasonByMonth
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
+import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import java.util.Random
+import kotlin.time.Duration.Companion.minutes
 
 @SkyHanniModule
 object TravelingZooPetInCalendar {
+    private val cache = TimeLimitedCache<Int, Map<String, LorenzRarity>>(1.minutes)
+
     @HandleEvent
     private fun onTooltip(event: ToolTipTextEvent) {
         if (!isEnabled()) return
@@ -68,7 +72,9 @@ object TravelingZooPetInCalendar {
             AUTUMN, WINTER -> TravelingZoo.EARLY_WINTER
         }
 
-        return zooOfYear.predict(time.year)
+        val year = time.year
+        val zooNumber = 2 * year + zooOfYear.ordinal
+        return cache.getOrPut(zooNumber) { zooOfYear.predict(year) }
     }
 
     fun isEnabled() = SkyHanniMod.feature.inventory.oringoPetInCalendar
