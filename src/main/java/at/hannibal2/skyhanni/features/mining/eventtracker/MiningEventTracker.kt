@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.mining.eventtracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
@@ -8,8 +9,6 @@ import at.hannibal2.skyhanni.data.BossbarData
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BossbarUpdateEvent
-import at.hannibal2.skyhanni.events.IslandChangeEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -18,10 +17,12 @@ import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.api.ApiStaticGetPath
 import at.hannibal2.skyhanni.utils.api.ApiStaticPostPath
 import at.hannibal2.skyhanni.utils.api.ApiUtils
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.json.fromJson
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import com.google.gson.JsonPrimitive
@@ -42,35 +43,36 @@ object MiningEventTracker {
 
     // <editor-fold desc="Patterns">
     /**
-     * REGEX-TEST: §e§lPASSIVE EVENT §b§l§D§LBETTER TOGETHER §e§lRUNNING FOR §a§l06:34§r
+     * REGEX-TEST: PASSIVE EVENT BETTER TOGETHER RUNNING FOR 06:34
      */
     private val bossbarPassivePattern by patternGroup.pattern(
-        "bossbar.passive",
-        "§e§lPASSIVE EVENT (?<event>.+) §e§lRUNNING FOR §a§l(?<time>\\S+)§r",
+        "bossbar.passive.colorless",
+        "PASSIVE EVENT (?<event>.+) RUNNING FOR (?<time>\\S+)",
     )
 
     /**
-     * REGEX-TEST: §e§lEVENT §6§LRAFFLE §e§lACTIVE IN §b§lFAR RESERVE §e§lfor §a§l01:03§r
+     * REGEX-TEST: EVENT RAFFLE ACTIVE IN FAR RESERVE for 01:03
      */
     private val bossbarActivePattern by patternGroup.pattern(
-        "bossbar.active",
-        "§e§lEVENT (?<event>.+) §e§lACTIVE IN (?<area>.+) §e§lfor §a§l(?<time>\\S+)§r",
+        "bossbar.active.colorless",
+        "EVENT (?<event>.+) ACTIVE IN (?<area>.+) for (?<time>\\S+)",
     )
 
     /**
-     * REGEX-TEST: §f                    §r§d§lBETTER TOGETHER STARTED!
+     * WRAPPED-REGEX-TEST: "                    BETTER TOGETHER STARTED!"
+     * WRAPPED-REGEX-FAIL: "  SLAYER QUEST STARTED!"
      */
     private val eventStartedPattern by patternGroup.pattern(
-        "started",
-        "(?:§.)*\\s+(?:§.)+§l(?<event>.+) STARTED!",
+        "started.colorless",
+        "\\s+(?<event>(?!.*SLAYER).+) STARTED!",
     )
 
     /**
-     * REGEX-TEST: §f                      §r§d§lBETTER TOGETHER ENDED!
+     * WRAPPED-REGEX-TEST: "                      BETTER TOGETHER ENDED!"
      */
     private val eventEndedPattern by patternGroup.pattern(
-        "ended",
-        "(?:§.)*\\s+(?:§.)+§l(?<event>.+) ENDED!",
+        "ended.colorless",
+        "\\s+(?<event>.+) ENDED!",
     )
     // </editor-fold>
 
@@ -97,11 +99,12 @@ object MiningEventTracker {
         if (!eventEndTime.isInPast()) {
             return
         }
+        val cleanBossBar = event.bossbar.removeColor()
 
-        bossbarPassivePattern.matchMatcher(event.bossbar) {
+        bossbarPassivePattern.matchMatcher(cleanBossBar) {
             sendData(group("event"), group("time"))
         }
-        bossbarActivePattern.matchMatcher(event.bossbar) {
+        bossbarActivePattern.matchMatcher(cleanBossBar) {
             sendData(group("event"), group("time"))
         }
     }
@@ -110,21 +113,23 @@ object MiningEventTracker {
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isMiningIsland()) return
 
-        eventStartedPattern.matchMatcher(event.message) {
+        eventStartedPattern.matchMatcher(event.cleanMessage) {
             sendData(group("event"), null)
         }
-        eventEndedPattern.matchMatcher(event.message) {
+        eventEndedPattern.matchMatcher(event.cleanMessage) {
             lastSentEvent = null
         }
     }
 
+    private val fetchDataCoroutine = CoroutineSettings("mining event tracker fetch data").withIOContext()
+
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed() {
         if (!config.enabled) return
         if (!config.outsideMining && !isMiningIsland()) return
         if (!canRequestAt.isInPast()) return
 
-        SkyHanniMod.launchIOCoroutine("mining event tracker fetch data") {
+        fetchDataCoroutine.launch {
             fetchData()
         }
     }
@@ -136,8 +141,6 @@ object MiningEventTracker {
 
         // we now ignore mineshaft events.
         if (IslandType.MINESHAFT.isInIsland()) return
-        // TODO fix this via regex
-        if (eventName == "SLAYER QUEST") return
 
         val eventType = MiningEventType.fromEventName(eventName) ?: run {
             if (!config.enabled) return
@@ -197,7 +200,7 @@ object MiningEventTracker {
     }
 
     @HandleEvent
-    fun onIslandChange(event: IslandChangeEvent) {
+    fun onIslandJoin() {
         if (apiError) canRequestAt = SimpleTimeMark.now()
     }
 
