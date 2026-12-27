@@ -1,11 +1,18 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.skyhannimodule.LoadedModules
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
+import at.hannibal2.skyhanni.utils.repopatterns.CommonPatternInfo
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPatternDump
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPatternManager
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import java.io.File
+import java.util.regex.Pattern
+import kotlin.reflect.full.declaredMemberProperties
+import kotlin.reflect.full.findAnnotation
 
 @Suppress("UNUSED_EXPRESSION")
 object RepoPatternTest {
@@ -490,6 +497,53 @@ object RepoPatternTest {
         }
 
         RepoPatternManager.inTestDuplicateUsage = true
+    }
+
+    @Test
+    fun testRegexTests() {
+        check(LoadedModules.modules.isNotEmpty()) { "No modules were loaded" }
+        val byOwner = RepoPatternManager.patternsByOwner()
+        val failures = byOwner.flatMap { [owner, infos] ->
+            val clazz = Class.forName(owner.first)
+            val name = "${sourceLink(owner.first, owner.second)}\n\t${owner.second}"
+            val property = clazz.kotlin.declaredMemberProperties.firstOrNull { it.name == owner.second }
+            val hasOneProperty = byOwner.keys.count { it.first == owner.first } == 1
+            val entryFailures = infos.filter { hasOneProperty && it.owner?.entry?.isNotEmpty() == true }.flatMap { info ->
+                val entry = info.owner?.entry.orEmpty()
+                clazz.getField(entry).getAnnotation(RegexTest::class.java).failures("$name ($entry)", info.patterns())
+            }
+            property?.findAnnotation<RegexTest>().failures(name, infos.flatMap { it.patterns() }) + entryFailures
+        }
+        assert(failures.isEmpty()) { failures.joinToString("\n", prefix = "\n") }
+    }
+
+    private val sourceRoot by lazy {
+        generateSequence(File("").absoluteFile) { it.parentFile }.map { it.resolve("src/main/java") }.firstOrNull { it.isDirectory }
+    }
+
+    private fun sourceLink(ownerClass: String, property: String): String {
+        val path = ownerClass.substringBefore('$').replace('.', '/') + ".kt"
+        val file = sourceRoot?.resolve(path)?.takeIf { it.isFile } ?: return ownerClass
+        val lines = file.readLines()
+        val nested = ownerClass.substringAfterLast('$', "")
+        val nestedDeclaration = Regex("""\b(?:class|object) ${Regex.escape(nested)}\b""")
+        val start = lines.indexOfFirst { nested.isNotEmpty() && nestedDeclaration.containsMatchIn(it) }.coerceAtLeast(0)
+        val declaration = Regex("""\bval ${Regex.escape(property)}\b""")
+        val line = lines.drop(start).indexOfFirst { declaration.containsMatchIn(it) }.takeIf { it >= 0 }?.let { it + start + 1 } ?: 1
+        return "file:///${file.invariantSeparatorsPath}:$line"
+    }
+
+    private fun CommonPatternInfo<*, *>.patterns(): List<Pattern> = when (val current = value) {
+        is Pattern -> listOf(current)
+        is List<*> -> current.filterIsInstance<Pattern>()
+        else -> emptyList()
+    }
+
+    private fun RegexTest?.failures(name: String, patterns: List<Pattern>): List<String> {
+        this ?: return emptyList()
+        val unmatched = matches.filter { test -> patterns.none { it.matcher(test).find() } }.map { "$name did not match `$it`" }
+        val matched = fails.filter { test -> patterns.any { it.matcher(test).find() } }.map { "$name matched `$it`, which is set to fail" }
+        return unmatched + matched
     }
 
 }

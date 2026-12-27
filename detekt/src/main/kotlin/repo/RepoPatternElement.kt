@@ -91,17 +91,22 @@ class RepoPatternElement private constructor(
         }
 
         private fun KtExpression.asPlainStringOrNull(): String? {
+            if (this is KtBinaryExpression) {
+                if (operationToken != KtTokens.PLUS) return null
+                val start = left?.asPlainStringOrNull() ?: return null
+                val rest = right?.asPlainStringOrNull() ?: return null
+                return start + rest
+            }
             val template = this as? KtStringTemplateExpression ?: return null
             if (template.entries.any { it is KtStringTemplateEntryWithExpression }) return null
 
             return template.entries.joinToString("") { entry ->
                 when (entry) {
-                    is KtLiteralStringTemplateEntry -> entry.text
+                    is KtLiteralStringTemplateEntry -> entry.text.replace("\n", "")
                     is KtEscapeStringTemplateEntry -> entry.unescapedValue
                     else -> ""
                 }
             }.removeSurrounding("\"")
-                .replace("\n", "")
         }
 
         private fun KtExpression.asTestStringOrNull(): String? {

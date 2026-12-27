@@ -88,7 +88,7 @@ object MobFilter {
     val slayerNameFilter by patternGroup.pattern(
         "filter.slayer.new",
         "^(?:\\[Lv(?<level>\\d+)\\] +)?(?<mobType>[^\\w\\s✯\\-]+ )?. (?<name>.*)" +
-            "(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood|Packmaster Soul)) \\d+.*",
+            "(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood|Packmaster Soul|Warrior Wolf)) \\d+.*",
     )
 
     @RegexTest(

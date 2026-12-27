@@ -26,8 +26,8 @@ object DungeonCreationCooldown {
     private val config get() = SkyHanniMod.feature.dungeon.creationCooldown
 
     @RegexTest(
-        "§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§aThe Catacombs§r§e, §r§eFloor I§r§e!",
-        "§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§c§lMM§r§c The Catacombs§r§e, §r§eFloor I§r§e!",
+        "\n§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§aThe Catacombs§r§e, §r§eFloor I§r§e!\n",
+        "\n§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§c§lMM§r§c The Catacombs§r§e, §r§eFloor I§r§e!\n",
     )
     private val join by RepoPattern.group("dungeon.join").pattern(
         "dungeon.join",
