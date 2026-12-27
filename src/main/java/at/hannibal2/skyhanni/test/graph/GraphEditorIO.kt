@@ -67,7 +67,7 @@ object GraphEditorIO {
 
     fun createStateFrom(graph: Graph): GraphEditorState {
         val newState = GraphEditorState()
-        val (nodes, edges) = convertToGraphingData(graph) { it.id }
+        val [nodes, edges] = convertToGraphingData(graph) { it.id }
         newState.nodes.addAll(nodes)
         newState.edges.addAll(edges)
         newState.id = newState.nodes.maxOfOrNull { it.id }?.plus(1) ?: 0
@@ -157,7 +157,7 @@ object GraphEditorIO {
         GraphEditorHistory.save("merge from clipboard")
 
         var nextId = state.id
-        val (newNodes, newEdges) = convertToGraphingData(graph) { nextId++ }
+        val [newNodes, newEdges] = convertToGraphingData(graph) { nextId++ }
         nodes.addAll(newNodes)
         edges.addAll(newEdges)
         state.id = nextId
@@ -176,7 +176,7 @@ object GraphEditorIO {
         }
         val translation = graph.zip(importedNodes).toMap()
         val rawEdges = graph.flatMap { node ->
-            node.neighbors.mapNotNull { (neighbor, _) ->
+            node.neighbors.mapNotNull { [neighbor] ->
                 val node1 = translation[node] ?: error("Invalid node in translation: ${node.id}")
                 val node2 = translation[neighbor] ?: error("Invalid neighbor in translation: ${neighbor.id}")
                 GraphingEdge(node1, node2, EdgeDirection.ONE_TO_TWO)
