@@ -28,7 +28,7 @@ object HideIrrelevantMobsInSlayerArea {
     }
 
     @HandleEvent
-    fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
+    private fun onEntityTransparencyTick(event: EntityTransparencyTickEvent<LivingEntity>) {
         val irrelevantMob = irrelevantMob ?: return
         if (event.entity.mob?.name in irrelevantMob.mobNames) {
             event.newTransparency = config.hideIrrelevantMobsTransparency

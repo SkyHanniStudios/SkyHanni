@@ -226,7 +226,7 @@ object DianaProfitTracker {
 
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        migrationMapping.forEach { (old, new) ->
+        migrationMapping.forEach { [old, new] ->
             event.move(70, "#profile.diana.$old", "#profile.diana.$new")
         }
     }

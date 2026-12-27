@@ -74,7 +74,7 @@ object GardenOptimalSpeed {
         val crops = CropType.entries.map { it to it.getOptimalSpeed() }
 
         display = if (config.compactRancherGui) {
-            crops.groupBy({ it.second }, { it.first }).map { (speed, crops) ->
+            crops.groupBy({ it.second }, { it.first }).map { [speed, crops] ->
                 val color = if (lastCrop in crops) LorenzColor.GOLD else LorenzColor.WHITE
                 val renderable = Renderable.horizontal(
                     Renderable.horizontal(crops.map { Renderable.item(it.icon) }),
@@ -84,7 +84,7 @@ object GardenOptimalSpeed {
                 Renderable.link(renderable, underlineColor = color.toColor(), onLeftClick = { SignUtils.setTextIntoSign("$speed") })
             }
         } else {
-            crops.map { (crop, speed) ->
+            crops.map { [crop, speed] ->
                 val color = if (lastCrop == crop) LorenzColor.GOLD else LorenzColor.WHITE
                 val renderable = Renderable.horizontal(
                     Renderable.item(crop.icon),

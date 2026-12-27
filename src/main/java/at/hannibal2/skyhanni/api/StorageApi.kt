@@ -138,7 +138,7 @@ object StorageApi {
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
     fun onMinutePassed(event: SecondPassedEvent) {
         if (!event.repeatSeconds(60) || !isPrivateIslandStorageEnabled()) return
-        mutableIslandChest.removeIf { (_, chest) ->
+        mutableIslandChest.removeIf { [_, chest] ->
             if (chest.primaryCords == null) {
                 ErrorManager.logErrorStateWithData(
                     "Something went wrong during Private Island cleanup",

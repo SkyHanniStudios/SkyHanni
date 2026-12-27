@@ -94,7 +94,7 @@ object GardenCropBreakTracker {
 
         val iterator = cropMap.entries.iterator()
         while (iterator.hasNext()) {
-            val (crop, amount) = iterator.next()
+            val [crop, amount] = iterator.next()
             iterator.remove()
             crop.addCollectionCounter(CropCollectionType.BREAKING_CROPS, amount.toLong())
         }

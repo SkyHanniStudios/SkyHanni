@@ -157,7 +157,7 @@ object InstanceChestProfit {
         if (!config.enabled && !config.croesusAllChestsOverlay && !config.croesusHighlight) return
 
         if (isInCroesusMenu() && (config.croesusAllChestsOverlay || config.croesusHighlight)) {
-            event.inventoryItems.forEach { (slot, item) ->
+            event.inventoryItems.forEach { [slot, item] ->
                 val chestType = CroesusChestType.getByStackName(item.hoverName.formattedTextCompatLeadingWhite())
                 if (chestType != null) {
                     if (!alreadyProcessedChests.contains(chestType)) {

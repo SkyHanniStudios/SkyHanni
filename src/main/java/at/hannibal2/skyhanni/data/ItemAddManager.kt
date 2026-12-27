@@ -157,7 +157,7 @@ object ItemAddManager {
         }
     }
 
-    private fun formattedList() = recentItems.map { (itemAddEvent, time) ->
+    private fun formattedList() = recentItems.map { [itemAddEvent, time] ->
         val itemName = itemAddEvent.internalName.repoItemName
         val amount = itemAddEvent.amount
         val source = itemAddEvent.source.displayName
