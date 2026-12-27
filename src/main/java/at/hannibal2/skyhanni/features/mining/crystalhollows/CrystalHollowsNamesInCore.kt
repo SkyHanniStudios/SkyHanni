@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.mining.crystalhollows
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
@@ -35,6 +36,7 @@ object CrystalHollowsNamesInCore {
         showWaypoints = inNucleus && LocationUtils.playerLocation().y > 65
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed() {
         if (isEnabled()) update()

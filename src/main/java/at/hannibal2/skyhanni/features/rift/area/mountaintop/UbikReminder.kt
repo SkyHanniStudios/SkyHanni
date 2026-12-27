@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.mountaintop
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
@@ -76,8 +77,9 @@ object UbikReminder {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         val storage = storage ?: return
         if (storage.ubikRemindTime.isInFuture()) return
         if (config.ubikReminder) {

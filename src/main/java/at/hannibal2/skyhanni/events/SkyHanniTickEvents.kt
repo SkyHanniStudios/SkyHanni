@@ -1,7 +1,6 @@
-package at.hannibal2.skyhanni.events.minecraft
+package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.api.event.SkyHanniEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.api.event.PollingEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
 /**
@@ -21,7 +20,7 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onTick")
-class SkyHanniTickEvent(private val tick: Int) : SkyHanniEvent() {
+class SkyHanniTickEvent(private val tick: Int) : PollingEvent() {
 
     fun isMod(i: Int, offset: Int = 0) = (tick + offset) % i == 0
 
@@ -48,7 +47,7 @@ class SkyHanniTickEvent(private val tick: Int) : SkyHanniEvent() {
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onServerTick")
-class ServerTickEvent(val tick: Int) : SkyHanniEvent() {
+class ServerTickEvent(val tick: Int) : PollingEvent() {
     fun isMod(i: Int, offset: Int = 0) = (tick + offset) % i == 0
 
     fun repeatSeconds(i: Int, offset: Int = 0) = isMod(i * 20, offset)

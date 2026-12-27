@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.rift.area.mirrorverse
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -45,8 +46,9 @@ object CraftRoomHolographicMob {
 
     private var holograms = emptyMap<Int, Pair<HolographicEntities.HolographicEntity<out LivingEntity>, String?>>()
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick() {
+    private fun onTick() {
         if (!enabled) {
             holograms = emptyMap()
             return

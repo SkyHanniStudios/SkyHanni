@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.data.model
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -461,6 +462,7 @@ enum class TabWidget(
         private val FORCE_UPDATE_DELAY = 2.seconds
         private var lastTabComponents: List<Component> = emptyList()
 
+        @OptIn(PollingHandler::class)
         @HandleEvent(onlyOnSkyblock = true)
         private fun onSecondPassed(event: SecondPassedEvent) {
             if (sentSinceWorldChange) return

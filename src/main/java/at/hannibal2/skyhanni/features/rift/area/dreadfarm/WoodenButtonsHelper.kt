@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.jsonobjects.repo.RiftWoodenButtonsJson
@@ -71,8 +72,9 @@ object WoodenButtonsHelper {
         currentSpot = null
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         findClosestSpot()
         checkBlowgunActivatedButtons()
     }

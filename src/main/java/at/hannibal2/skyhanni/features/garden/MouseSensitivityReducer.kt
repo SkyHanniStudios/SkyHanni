@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.garden
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -115,6 +116,7 @@ object MouseSensitivityReducer {
         autoState = null
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     private fun onTick() {
         updateAutoState()

@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.ElectionCandidate.Companion.getMayorFromPerk
 import at.hannibal2.skyhanni.data.ElectionCandidate.Companion.setAssumeMayorJson
@@ -127,8 +128,9 @@ object ElectionApi {
      */
     fun mayorNameWithColorCode(input: String) = mayorNameToColorCode(input) + input
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!SkyBlockUtils.onHypixel) return
         if (event.repeatSeconds(2)) {
             checkHypixelApi()

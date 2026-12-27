@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.combat.ghosttracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -184,6 +185,7 @@ object GhostTracker {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!isEnabled()) return

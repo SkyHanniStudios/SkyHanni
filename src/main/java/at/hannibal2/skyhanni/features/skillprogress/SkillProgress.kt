@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.api.SkillApi.oldSkillInfoMap
 import at.hannibal2.skyhanni.api.SkillApi.showDisplay
 import at.hannibal2.skyhanni.api.SkillApi.skillXPInfoMap
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.skillprogress.SkillProgressConfig
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -162,6 +163,7 @@ object SkillProgress {
         skillExpPercentage = 0.0
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isDisplayEnabled()) return

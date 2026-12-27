@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.wyldwoods
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
@@ -28,8 +29,9 @@ object RiftOdonata {
     private val ODONATA_SKULL_TEXTURE by SkullTextureHolder.texture("MOB_ODONATA")
     private val emptyBottle = "EMPTY_ODONATA_BOTTLE".toInternalName()
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (isEnabled()) {
             checkHand()
         }

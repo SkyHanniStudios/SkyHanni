@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
@@ -71,6 +72,7 @@ object CFShopPrice {
     private const val MILESTONE_INDEX = 50
     private var chocolateSpent = 0L
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (inInventory) {

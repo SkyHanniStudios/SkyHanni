@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -25,8 +26,9 @@ object RiftAgaricusCap {
     private var location: LorenzVec? = null
     private var inArea: Boolean = false
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
 
         location = updateLocation()

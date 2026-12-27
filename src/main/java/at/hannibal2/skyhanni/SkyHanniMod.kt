@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni
 
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesRepoManager
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.api.event.SkyHanniEvents
 import at.hannibal2.skyhanni.config.ConfigFileType
 import at.hannibal2.skyhanni.config.ConfigGuiManager.openConfigGui
@@ -89,6 +90,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     fun <T> CoroutineSettings.asyncUnScoped(block: suspend () -> T): Deferred<T?> =
         with(SkyHanniMod) { asyncUnScopedCoroutine(block) }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         val screenToOpen = screenToOpen ?: return
@@ -105,6 +107,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
         this.screenToOpen = null
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (event.repeatSeconds(60)) configManager.saveConfig(ConfigFileType.FEATURES, "auto-save-60s")

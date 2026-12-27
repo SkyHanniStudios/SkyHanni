@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.api
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.SackApi
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
@@ -98,6 +99,7 @@ object GetFromSackApi {
     /** Whether a command for this item went out recently, so the inventory does not reflect it yet. */
     fun wasRecentlySent(internalName: NeuInternalName): Boolean = internalName in recentlySent
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         if (queue.isNotEmpty() && lastTimeOfCommand.passedSince() >= minimumDelay) {

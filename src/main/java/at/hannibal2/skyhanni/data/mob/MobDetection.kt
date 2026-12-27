@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.data.mob
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
@@ -104,9 +105,9 @@ object MobDetection {
             this.armorStand?.let { it.level() != world } ?: false
             ) || this.extraEntities.any { it.level() != world }
 
-    @OptIn(AllEntitiesGetter::class)
+    @OptIn(AllEntitiesGetter::class, PollingHandler::class)
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (shouldClear.get()) { // Needs to work outside skyblock since it needs clearing when leaving skyblock and joining limbo
             mobDetectionReset()
             shouldClear.set(false)

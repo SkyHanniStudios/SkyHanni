@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.combat.damageindicator
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.combat.damageindicator.DamageIndicatorConfig.NameVisibility
 import at.hannibal2.skyhanni.data.ScoreboardData
@@ -146,13 +147,6 @@ object DamageIndicatorManager {
 
     fun removeDamageIndicator(type: BossType) {
         data.removeIf { it.value.bossType == type }
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onServerTick() {
-        data.forEach {
-            it.value.serverTicksAlive++
-        }
     }
 
     @HandleEvent
@@ -418,6 +412,7 @@ object DamageIndicatorManager {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         if (!isEnabled()) return

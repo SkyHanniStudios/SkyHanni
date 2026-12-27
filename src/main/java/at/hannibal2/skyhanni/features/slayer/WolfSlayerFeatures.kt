@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
@@ -180,6 +181,7 @@ object WolfSlayerFeatures {
         SoundUtils.playBeepSound()
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         checkBloodfrenzyAlert()

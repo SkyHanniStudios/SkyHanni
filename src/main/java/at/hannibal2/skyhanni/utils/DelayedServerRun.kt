@@ -1,7 +1,8 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
+import at.hannibal2.skyhanni.events.ServerTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun.withErrorHandling
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
@@ -38,6 +39,7 @@ object DelayedServerRun {
     fun runNextTick(label: String? = null, run: () -> Unit) =
         futureTasks.add(run.withErrorHandling("DelayedServerRun.runNextTick", label) to ServerTimeMark.farPast())
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onServerTick() {
         tasks.removeIf { [runnable, time] ->

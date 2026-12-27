@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.mining.powdertracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.mining.nucleus.PowderChestTimerConfig
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
@@ -136,6 +137,7 @@ object PowderChestTimer {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
     private fun onTick() {
         if (!isEnabled()) return

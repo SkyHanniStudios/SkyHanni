@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.IslandGraphs.pathFind
@@ -90,8 +91,9 @@ object FishingHotspotRadar {
         )
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val location = hotspotLocation ?: return
         if (!isUnknown || lastUpdate.passedSince() < 3.seconds) return
         IslandGraphs.reportLocation(

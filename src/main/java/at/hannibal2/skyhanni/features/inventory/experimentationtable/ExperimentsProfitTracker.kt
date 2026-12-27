@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.ExperimentationTableApi
 import at.hannibal2.skyhanni.api.ExperimentationTableApi.experienceBottlePattern
 import at.hannibal2.skyhanni.api.ExperimentationTableApi.experimentRenewPattern
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
@@ -157,6 +158,7 @@ object ExperimentsProfitTracker {
 
     private var lastAddedTimeWasted: SimpleTimeMark = SimpleTimeMark.farPast()
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (ExperimentationTableApi.expOverInventoryPattern.matches(InventoryUtils.openInventoryName())) return

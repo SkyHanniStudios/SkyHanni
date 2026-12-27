@@ -2,13 +2,14 @@ package at.hannibal2.skyhanni.features.misc
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
+import at.hannibal2.skyhanni.events.ServerTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -50,8 +51,9 @@ object TpsCounter {
     private var lastError = SimpleTimeMark.farPast()
     private var pendingTpsCommand = false
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onServerTick(event: ServerTickEvent) {
+    private fun onServerTick(event: ServerTickEvent) {
         val now = SimpleTimeMark.now()
         if (!lastServerTick.isFarPast()) {
             msPerTickList[event.tick] = (now - lastServerTick).inPartialMilliseconds
@@ -59,8 +61,9 @@ object TpsCounter {
         lastServerTick = now
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         display = Renderable.text(getTpsString(compact = true))
 
         if (pendingTpsCommand) {

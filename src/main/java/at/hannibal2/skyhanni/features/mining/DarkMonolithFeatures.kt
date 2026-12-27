@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.mining
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.mining.dwarves.DarkMonolithConfig
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.IslandType
@@ -126,8 +127,9 @@ object DarkMonolithFeatures {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!anyEnabled()) return
         data.knownEggs = BlockUtils.nearbyBlocks(
             LocationUtils.playerLocation(),
@@ -136,8 +138,9 @@ object DarkMonolithFeatures {
         ).keys
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onTick() {
+    private fun onTick() {
         if (!anyEnabled()) return
         data.updateKnownEggs()
         val knownEggVec = data.foundEggVec ?: return

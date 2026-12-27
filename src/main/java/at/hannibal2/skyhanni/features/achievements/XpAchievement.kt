@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.achievements
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandType.Companion.isInAnyIsland
 import at.hannibal2.skyhanni.data.achievements.Achievement
@@ -24,8 +25,9 @@ object XpAchievement {
         event.register(achievement, XP_ACHIEVEMENT)
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (AchievementManager.isCompleted(XP_ACHIEVEMENT)) return
         if (ignoredAreas.isInAnyIsland()) return
         if (MinecraftCompat.localPlayerOrThrow.experienceLevel == 1000) {

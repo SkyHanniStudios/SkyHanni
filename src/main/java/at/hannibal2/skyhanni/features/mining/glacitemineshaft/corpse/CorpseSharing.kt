@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.mining.glacitemineshaft.corpse
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PartyApi
 import at.hannibal2.skyhanni.data.hypixel.chat.event.PartyChatEvent
@@ -35,6 +36,7 @@ object CorpseSharing {
     // They aren't rendered and are only intended to prevent a waypoint from being shared multiple times.
     private val sharedWaypoints = mutableListOf<LorenzVec>()
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     private fun onSecondPassed() {
         if (!config.autoShareCorpses) return

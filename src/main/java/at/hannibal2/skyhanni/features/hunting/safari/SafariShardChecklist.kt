@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.hunting.safari
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.hunting.safari.SafariChecklistConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
@@ -65,6 +66,7 @@ object SafariShardChecklist {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.SAFARI)
     private fun onTick() {
         val biome = SafariBiome.currentArea()

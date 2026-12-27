@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.hotx.HotxPatterns.asPatternId
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -86,8 +87,9 @@ object MiningEventsApi {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIslands = [IslandType.CRYSTAL_HOLLOWS, IslandType.DWARVEN_MINES])
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
 
         if (TabWidget.EVENT.isActive) {
             for (eventType in MiningEventType.entries) {

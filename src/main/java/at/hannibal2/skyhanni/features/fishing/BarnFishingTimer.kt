@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -81,8 +82,9 @@ object BarnFishingTimer {
     @HandleEvent
     fun onSeaCreatureDeSpawn(event: SeaCreatureEvent.DeSpawn) = event.seaCreature.handleDeSpawn()
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() = update()
+    private fun onSecondPassed() = update()
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiRenderOverlay() {

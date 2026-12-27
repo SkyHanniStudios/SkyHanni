@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.fishing.trophy
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.fishing.trophyfishing.GoldenFishTimerConfig
 import at.hannibal2.skyhanni.data.IslandType
@@ -286,8 +287,9 @@ object GoldenFishTimer {
         return "§b${chance.coerceAtMost(1.0).formatPercentage()}"
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         hasLavaRodInInventory = InventoryUtils.containsInLowerInventoryInternalName { it.isLavaRod() }
 
@@ -311,8 +313,9 @@ object GoldenFishTimer {
         SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isActive()) return
         // This makes it only count as the rod being throw into lava if the rod goes down, up, and down again.
         // Not confirmed that this is correct, but it's the best solution found.

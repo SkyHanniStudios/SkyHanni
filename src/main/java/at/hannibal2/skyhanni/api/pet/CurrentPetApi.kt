@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.api.pet
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.PetData
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
@@ -94,8 +95,9 @@ object CurrentPetApi {
     private fun wasRecentlyAsserted(source: PetDataAssertionSource): Boolean =
         lastAssertion[source]?.passedSince()?.let { it <= 5.seconds } ?: false
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val petData = pendingTabPetData ?: return
         if (shouldDelayTabAssertion()) return
         pendingTabPetData = null

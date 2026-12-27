@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.test.graph
 
 import at.hannibal2.skyhanni.SkyHanniMod.launchCoroutine
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.IslandGraphs.pathFind
 import at.hannibal2.skyhanni.data.IslandType
@@ -215,6 +216,7 @@ object GraphEditorErrorFinder {
         return false
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!isEnabled()) return

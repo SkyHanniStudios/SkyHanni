@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.itemabilities
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobData
 import at.hannibal2.skyhanni.events.MobEvent
@@ -153,8 +154,9 @@ object FireFreezeFeatures {
         fireFreezes.clear()
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         fireFreezes.values.removeIf { it.frozen || it.startTime.passedSince() > 2.seconds }
         affectedMobs.removeIf { [mob, time] -> !mob.isAlive || time.isInPast() }
     }

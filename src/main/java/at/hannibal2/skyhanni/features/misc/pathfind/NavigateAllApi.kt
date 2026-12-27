@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.misc.pathfind
 
 import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
@@ -310,6 +311,7 @@ object NavigateAllApi {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!waitingOnCondition) {

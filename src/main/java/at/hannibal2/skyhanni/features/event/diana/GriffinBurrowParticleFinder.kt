@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.event.diana
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
@@ -86,8 +87,9 @@ object GriffinBurrowParticleFinder {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    fun onTick() {
+    private fun onTick() {
         if (GriffinBurrowHelper.shouldBurrowParticlesBeVisible()) {
             for ([location, burrow] in burrows.toMutableMap()) {
                 if (burrow.lastSeen.passedSince() > 0.5.seconds) {

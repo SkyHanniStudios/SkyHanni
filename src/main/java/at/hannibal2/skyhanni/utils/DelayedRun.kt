@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
@@ -102,6 +103,7 @@ object DelayedRun {
         runWithErrorHandling(source, label, this)
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onTick() {
         tasks.removeIf { [block, time] ->

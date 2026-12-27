@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.model.TabWidget
@@ -83,6 +84,7 @@ object TabListData {
         if (event.packet is ClientboundPlayerInfoUpdatePacket) dirty = true
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         if (!dirty) return

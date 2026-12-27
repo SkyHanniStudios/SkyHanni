@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.data.title
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
@@ -298,6 +299,7 @@ object TitleManager {
     }
 
     // Todo get rid of tick handling
+    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         TitleLocation.entries.filter {

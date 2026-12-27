@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.minion
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -300,8 +301,9 @@ object MinionFeatures {
 
     // Todo this calculation should not happen invariably when null.
     //  Use a "dirty" flag or something similar, and handle state management.
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onTick() {
+    private fun onTick() {
         if (display != null) return
 
         if (MinecraftCompat.screen is ContainerScreen && config.hopperProfitDisplay) {

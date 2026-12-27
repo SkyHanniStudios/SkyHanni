@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.SkyHanniMod.launchUnScoped
 import at.hannibal2.skyhanni.api.EliteDevApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -84,8 +85,9 @@ object DiscordRPCManager {
         }
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled() || !isConnected()) return cancelJobs()
         if (presenceJob?.isActive == true) return
         val progress = progressCategory.start("onSecondPassed")
@@ -96,8 +98,9 @@ object DiscordRPCManager {
     @HandleEvent
     fun onClientShutdown() = stop()
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (started || !isEnabled()) return
         val progress = progressCategory.start("auto start in onTick")
         startCoroutine.launchUnScoped { start(progress) }

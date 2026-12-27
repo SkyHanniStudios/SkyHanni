@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.wyldwoods
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -16,8 +17,9 @@ object ShyCruxWarnings {
     private val config get() = RiftApi.config.area.wyldWoods
     private val shyNames = setOf("I'm ugly! :(", "Eek!", "Don't look at me!", "Look away!")
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick() {
+    private fun onTick() {
         if (!config.shyWarning) return
         checkForShy()
     }

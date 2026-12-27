@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.gui
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -78,8 +79,9 @@ object LegionBobbinOverlay {
         display = null
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(bobbersDistance).size
         val players = EntityUtils.getEntitiesNearby<Player>(legionDistance).count {
@@ -89,8 +91,9 @@ object LegionBobbinOverlay {
         nearbyPlayers = modifyValue(nearbyPlayers, players.coerceAtMost(legionLimit))
     }
 
+    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         val armor = InventoryUtils.getArmor()
         var newLegionBuff = 0.0
