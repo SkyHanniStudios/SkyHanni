@@ -140,10 +140,7 @@ object GraphUtils {
 
     fun nearestNodeOnCurrentIsland() = nearestNodeOnCurrentIsland(playerPosition)
 
-    fun nearestNodeOnCurrentIsland(location: LorenzVec): GraphNode {
-        val graph = IslandGraphs.currentIslandGraph ?: error("no island found")
-        return graph.getNearestNode(location)
-    }
+    fun nearestNodeOnCurrentIsland(location: LorenzVec): GraphNode = IslandGraphs.getGraph().getNearestNode(location)
 
     fun findAllShortestDistances(
         start: GraphNode,

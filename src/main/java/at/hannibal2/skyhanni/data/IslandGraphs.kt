@@ -107,11 +107,63 @@ object IslandGraphs {
     private const val DEFAULT_NODE_SEARCH_RADIUS = 100.0
     private val GRAPH_RELOAD_DELAY = 500.milliseconds
     private val CLOSEST_NODE_CACHE_TTL = 1.seconds
+    private val MAX_WORLD_CHANGE_TO_JOIN_DELAY = 5.seconds
 
     var currentIslandGraph: Graph? = null
         private set
     var lastLoadedIslandType = "nothing"
     private var lastLoadedTime = SimpleTimeMark.farPast()
+
+    /**
+     * State of the latest load or clear.
+     * Stays LOADING during a reload that still shows the old graph, [graphState] then reports LOADED.
+     */
+    private var rawGraphState = GraphState.NOT_LOADED
+
+    // bumped to discard the results of older loads, main thread only
+    private var loadId = 0
+
+    // true from a world change until the island join that follows it, island loads are skipped until then
+    private var worldChangedSinceJoin = false
+    private var lastWorldChange = SimpleTimeMark.farPast()
+
+    val graphState: GraphState
+        get() = if (currentIslandGraph != null) GraphState.LOADED else rawGraphState
+
+    enum class GraphState {
+        NOT_LOADED,
+        LOADING,
+        LOADED,
+        // listed in ignoredIslandTypes
+        IGNORED,
+        // no repo file
+        MISSING,
+        // repo file failed to load or parse
+        BROKEN,
+    }
+
+    /**
+     * Player message for when [currentIslandGraph] is null.
+     * Raises an error report when the graph is still NOT_LOADED in SkyBlock longer than [MAX_WORLD_CHANGE_TO_JOIN_DELAY] after a world change.
+     */
+    fun missingGraphMessage(): String {
+        val stuck = graphState == GraphState.NOT_LOADED && SkyBlockUtils.inSkyBlock &&
+            lastWorldChange.passedSince() > MAX_WORLD_CHANGE_TO_JOIN_DELAY
+        if (stuck) {
+            ErrorManager.logErrorStateWithData(
+                "Island graph did not load after the last island switch",
+                "no island join after a world change",
+                "island" to SkyBlockUtils.currentIsland,
+                "last world change" to lastWorldChange.passedSince(),
+            )
+        }
+        val loading = when (graphState) {
+            LOADING -> true
+            NOT_LOADED -> SkyBlockUtils.inSkyBlock && !stuck
+            else -> false
+        }
+        return if (loading) "Graph data for this island is still loading." else "This island has no graph data."
+    }
 
     var disabledNodesReason: String? = null
         private set
@@ -173,25 +225,41 @@ object IslandGraphs {
 
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
+        // read during the event, so a failure counts toward this reload's repo errors
         val data = event.getConstant<IslandGraphSettingsJson>("misc/IslandGraphSettings")
-        ignoredIslandTypes = data.ignoredIslandTypes
-
-        if (SkyBlockUtils.inSkyBlock) {
-            loadIsland(SkyBlockUtils.currentIsland)
+        // the event runs off the main thread
+        DelayedRun.runNextTick {
+            ignoredIslandTypes = data.ignoredIslandTypes
+            if (SkyBlockUtils.inSkyBlock) {
+                loadIsland(SkyBlockUtils.currentIsland)
+            }
         }
     }
 
     @HandleEvent
     private fun onIslandJoin(event: IslandJoinEvent) {
+        if (!worldChangedSinceJoin) {
+            ErrorManager.logErrorStateWithData(
+                "Island graph noticed an island switch in an unexpected order",
+                "island join without a world change before it",
+                "island" to event.island,
+                "previous island" to event.previousIsland,
+                "last world change" to lastWorldChange.passedSince(),
+            )
+        }
+        worldChangedSinceJoin = false
         enableAllNodes()
-        if (currentIslandGraph != null) return
         if (event.island == IslandType.NONE) return
         loadIsland(event.island)
     }
 
     @HandleEvent
     private fun onWorldChange() {
-        currentIslandGraph = null
+        worldChangedSinceJoin = true
+        lastWorldChange = SimpleTimeMark.now()
+        // area changes are skipped during the switch, the next one in the mines has to reload
+        inGlaciteTunnels = null
+        clearGraph(NOT_LOADED)
         if (currentTarget != null) {
             NavigationFeedback.sendPathFindMessage("§e[SkyHanni] Navigation stopped because of world switch!", force = true)
         }
@@ -202,6 +270,8 @@ object IslandGraphs {
 
     @HandleEvent
     private fun onScoreboardAreaChange() {
+        // only the island join loads during a switch, a load started here could outlive a switch that leaves SkyBlock
+        if (worldChangedSinceJoin) return
         if (!IslandType.DWARVEN_MINES.isInIsland()) {
             inGlaciteTunnels = null
             return
@@ -216,6 +286,7 @@ object IslandGraphs {
     }
 
     fun loadLobby(lobby: String) {
+        // not gated, worldChangedSinceJoin stays true for the whole lobby stay
         reloadFromJson(lobby)
     }
 
@@ -229,14 +300,23 @@ object IslandGraphs {
     }
 
     private fun loadIsland(newIsland: IslandType) {
-        if (newIsland == IslandType.DWARVEN_MINES) {
+        // only the island join loads during a switch, a load started here could outlive a switch that leaves SkyBlock
+        if (worldChangedSinceJoin) return
+        if (newIsland == NONE) {
+            clearGraph(NOT_LOADED)
+            return
+        }
+        if (newIsland == DWARVEN_MINES) {
             loadDwarvenMines()
             return
         }
 
         // TODO custom behaviour for mineshaft or catacombs, private island, or garden
 
-        if (newIsland in ignoredIslandTypes) return
+        if (newIsland in ignoredIslandTypes) {
+            clearGraph(IGNORED)
+            return
+        }
 
         reloadFromJson(newIsland.name)
     }
@@ -272,6 +352,7 @@ object IslandGraphs {
 
             add("")
             add("currentIslandGraph is null: ${currentIslandGraph == null}")
+            add("graphState: $graphState (raw: $rawGraphState)")
         }
         if (important) {
             event.addData(list)
@@ -283,28 +364,58 @@ object IslandGraphs {
     private fun reloadFromJson(islandName: String) {
         lastLoadedIslandType = islandName
         lastLoadedTime = SimpleTimeMark.now()
+        val id = ++loadId
+        rawGraphState = LOADING
         CoroutineSettings("load island graph data for $islandName").launchCoroutine {
             try {
-                val graph = SkyHanniRepoManager.getRepoDataAsync<Graph>("constants/island_graphs", islandName, gson = Graph.gson)
-                IslandAreaFeatures.display = null
-                DelayedRun.runNextTick {
-                    setNewGraph(graph)
-                }
+                val graph = SkyHanniRepoManager.getRepoDataOrNullAsync<Graph>("constants/island_graphs", islandName, gson = Graph.gson)
+                DelayedRun.runNextTick { applyLoadResult(id, islandName, graph) }
             } catch (e: Error) {
-                currentIslandGraph = null
-                if (SkyBlockUtils.debug) {
-                    ErrorManager.logErrorWithData(
-                        e,
-                        "failed to load graph data for island $islandName",
-                        "island name" to islandName,
-                    )
-                }
+                DelayedRun.runNextTick { applyLoadFailure(id, islandName, e) }
             }
         }
     }
 
+    private fun applyLoadResult(id: Int, fileName: String, graph: Graph?) {
+        // replaced by a newer load, a cleared graph or an editor graph
+        if (id != loadId) return
+        if (graph == null) {
+            clearGraph(MISSING)
+            SkyHanniRepoManager.logger.warn("Island graph file '$fileName' not found")
+            return
+        }
+        IslandAreaFeatures.display = null
+        applyGraph(graph)
+    }
+
+    private fun applyLoadFailure(id: Int, fileName: String, e: Error) {
+        if (id != loadId) return
+        clearGraph(BROKEN)
+        SkyHanniRepoManager.logger.error("Failed to load island graph '$fileName': ${e.cause ?: e}")
+        if (SkyBlockUtils.debug) {
+            ErrorManager.logErrorWithData(
+                e,
+                "failed to load graph data for island $fileName",
+                "island name" to fileName,
+            )
+        }
+    }
+
+    private fun clearGraph(state: GraphState) {
+        loadId++
+        currentIslandGraph = null
+        rawGraphState = state
+    }
+
+    /** For graphs that do not come from the repo, such as the graph editor. Discards any running load. Main thread only. */
     fun setNewGraph(graph: Graph) {
+        loadId++
+        applyGraph(graph)
+    }
+
+    private fun applyGraph(graph: Graph) {
         currentIslandGraph = graph
+        rawGraphState = LOADED
         if (currentTarget != null) {
             DelayedRun.runDelayed(GRAPH_RELOAD_DELAY) {
                 processNavigation()
@@ -420,7 +531,7 @@ object IslandGraphs {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
         val graph = currentIslandGraph ?: return
         hasMoved = true
 
@@ -538,7 +649,7 @@ object IslandGraphs {
         initNavigation(location, label, color, onFound, onManualCancel, condition)
     }
 
-    private fun getGraph(): Graph = currentIslandGraph ?: error("current island graph is not loaded")
+    fun getGraph(): Graph = currentIslandGraph ?: error("current island graph is not loaded, state: $graphState")
 
     fun nodeOrNull(nodeName: String, nodeTag: GraphNodeTag): GraphNode? =
         getGraph().getClosestNode(nodeName, nodeTag)

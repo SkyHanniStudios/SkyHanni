@@ -66,8 +66,7 @@ object ShulkerFinder {
     }
 
     private fun calculateRoute(shulkerType: ShulkerType): CircularList<LorenzVec> {
-        val graph = IslandGraphs.currentIslandGraph ?: error("Current island graph is null and there is a mistake")
-        val list = graph.getNodesWithTags(shulkerType.nodeTag)
+        val list = IslandGraphs.getGraph().getNodesWithTags(shulkerType.nodeTag)
 
         return CircularList(NavigationUtils.getRouteLocations(list))
     }
