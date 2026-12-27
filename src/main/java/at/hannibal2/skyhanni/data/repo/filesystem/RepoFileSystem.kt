@@ -114,7 +114,7 @@ class RepoFileSystem(private val logger: RepoLogger) {
 
     private fun TarReader.writeToStorage(): Int {
         val fileEntries = generateSequence(::nextEntry).filterNot { it.isDirectory }
-        val (empty, filled) = fileEntries.mapNotNull { entry ->
+        val [empty, filled] = fileEntries.mapNotNull { entry ->
             entry.name.substringAfter('/').takeIfNotEmpty()?.let { it to readBytes() }
         }.partition { [_, data] -> data.isEmpty() }
 
