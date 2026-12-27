@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
+import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayerEye
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import net.minecraft.core.particles.ParticleType
@@ -42,6 +43,7 @@ class ParticleEvent(
     val particleArgs: IntArray? = null,
 ) : CancellableWorldEvent() {
     val distanceToPlayer by lazy { location.distanceToPlayer() }
+    val distanceToPlayerEye by lazy { location.distanceToPlayerEye() }
 
     /**
      * Checks whether the particle's [xSpeed], [ySpeed], and [zSpeed] all equal [speed].

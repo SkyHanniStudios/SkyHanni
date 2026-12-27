@@ -70,7 +70,7 @@ jobs:
                 continue-on-error: true
                 uses: ./.github/actions/gradle-retry
                 with:
-                    gradle-command: ${{ matrix.minecraft_version }}:test
+                    gradle-command: ${{ matrix.minecraft_version }}:test buildSrc:test
             # Same artifact name as the assemble failure above, only one of the two can ever be produced.
             -   name: Save test log on failure
                 if: steps.test.outcome == 'failure'
