@@ -113,7 +113,7 @@ object FishingProfitTracker {
     private fun getCurrentCategories(data: Data): Map<CategoryName, Int> {
         val map = mutableMapOf<CategoryName, Int>()
         map[NAME_ALL] = data.items.size
-        for ((name, items) in itemCategories) {
+        for ([name, items] in itemCategories) {
             val amount = items.count { it in data.items }
             if (amount > 0) {
                 map[name] = amount

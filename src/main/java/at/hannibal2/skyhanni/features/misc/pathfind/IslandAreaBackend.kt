@@ -52,10 +52,10 @@ object IslandAreaBackend {
         val graph = IslandGraphs.currentIslandGraph ?: return
         val closestNode = IslandGraphs.closestNode ?: return
 
-        val (_, map) = GraphUtils.findFastestPaths(graph, closestNode) { it.getAreaTag() != null }
+        val [_, map] = GraphUtils.findFastestPaths(graph, closestNode) { it.getAreaTag() != null }
 
         val seenAreas = mutableSetOf<String>()
-        this.areaNodes = map.sorted().mapNotNull { (node, distance) ->
+        this.areaNodes = map.sorted().mapNotNull { [node, distance] ->
             val name = node.name?.takeIf { it !in seenAreas } ?: return@mapNotNull null
             val tag = node.getAreaTag() ?: return@mapNotNull null
             seenAreas += name

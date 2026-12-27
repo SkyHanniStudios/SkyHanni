@@ -57,7 +57,7 @@ abstract class BucketedItemTrackerData<E : Enum<E>, T : SessionUptime>(clazz: KC
     fun toggleItemHide(bucket: E?, internalName: NeuInternalName, currentlyHidden: Boolean) {
         bucket?.let {
             bucketedItems[bucket]?.get(internalName)?.hidden = !currentlyHidden
-        } ?: bucketedItems.forEach { (_, items) ->
+        } ?: bucketedItems.forEach { [_, items] ->
             items[internalName]?.hidden = !currentlyHidden
         }
     }

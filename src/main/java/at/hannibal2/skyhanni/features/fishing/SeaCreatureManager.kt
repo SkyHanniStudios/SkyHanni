@@ -109,11 +109,11 @@ object SeaCreatureManager {
 
         val variants = mutableMapOf<String, List<String>>()
 
-        for ((variantName, variant) in data) {
+        for ([variantName, variant] in data) {
             val chatColor = variant.chatColor
             val variantFishes = mutableListOf<String>()
             variants[variantName] = variantFishes
-            for ((name, seaCreature) in variant.seaCreatures) {
+            for ([name, seaCreature] in variant.seaCreatures) {
                 val chatMessage = seaCreature.chatMessage
                 val fishingExperience = seaCreature.fishingExperience
                 val rarity = seaCreature.rarity

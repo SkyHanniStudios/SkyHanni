@@ -282,7 +282,7 @@ object CarnivalFruitDigging {
                 if (label.isEmpty()) continue
                 val textPos = pos.toLorenzVec().add(0.5, 1.1, 0.5)
                 val yOffsetStart = -5f * (label.size - 1)
-                label.forEachIndexed { i, (text, color) ->
+                label.forEachIndexed { i, [text, color] ->
                     event.drawString(textPos, text, seeThroughBlocks = true, yOffset = yOffsetStart + i * 10, color = color, scale = .3)
                 }
             }
