@@ -156,7 +156,7 @@ object FireFreezeFeatures {
     @HandleEvent(onlyOnSkyblock = true)
     fun onSecondPassed() {
         fireFreezes.values.removeIf { it.frozen || it.startTime.passedSince() > 2.seconds }
-        affectedMobs.removeIf { (mob, time) -> !mob.isAlive || time.isInPast() }
+        affectedMobs.removeIf { [mob, time] -> !mob.isAlive || time.isInPast() }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -185,7 +185,7 @@ object FireFreezeFeatures {
     }
 
     private fun SkyHanniRenderWorldEvent.renderMobs() {
-        for ((mob, time) in affectedMobs) {
+        for ([mob, time] in affectedMobs) {
             val timeUntil = time.timeUntil()
             if (!mob.isAlive || timeUntil.isNegative()) continue
 

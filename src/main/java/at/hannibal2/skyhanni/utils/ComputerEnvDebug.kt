@@ -51,7 +51,7 @@ object ComputerEnvDebug {
         val launcherBrand = runCatching {
             System.getProperty("minecraft.launcher.brand")
         }.getOrNull().orEmpty()
-        val (launcher, relevant) = findLauncher(firstStack, launcherBrand)
+        val [launcher, relevant] = findLauncher(firstStack, launcherBrand)
 
         launcher?.let {
             if (relevant) addData(it)

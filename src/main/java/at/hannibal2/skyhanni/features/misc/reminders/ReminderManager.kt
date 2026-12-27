@@ -157,7 +157,7 @@ object ReminderManager {
         val remindersToSend = mutableListOf<Component>()
         val firedReasons = mutableListOf<String>()
 
-        for ((id, reminder) in getSortedReminders()) {
+        for ([id, reminder] in getSortedReminders()) {
             if (!reminder.shouldRemind(config.interval.minutes)) continue
             reminder.lastReminder = SimpleTimeMark.now()
             firedReasons.add(reminder.reason)
