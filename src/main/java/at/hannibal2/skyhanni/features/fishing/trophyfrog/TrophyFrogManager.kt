@@ -82,7 +82,7 @@ object TrophyFrogManager {
 
             val riberyCounts = lore.mapNotNull { readRiberyLine(it, frog) }.toMap()
             val savedCounts = savedStorage.getOrPut(frog, ::enumMapOf)
-            riberyCounts.any { (rarity, amount) -> savedCounts[rarity] != amount }.also {
+            riberyCounts.any { [rarity, amount] -> savedCounts[rarity] != amount }.also {
                 savedCounts.putAll(riberyCounts)
             }
         }
@@ -94,7 +94,7 @@ object TrophyFrogManager {
     }
 
     private fun readRiberyLine(line: String, frog: TrophyFrog): Pair<TrophyRarity, Int>? {
-        val (rawRarity, amount) = riberyRankPattern.matchMatcher(line) {
+        val [rawRarity, amount] = riberyRankPattern.matchMatcher(line) {
             group("rarity") to group("amount").formatInt()
         } ?: riberyRankEmptyPattern.matchMatcher(line) {
             group("rarity") to 0

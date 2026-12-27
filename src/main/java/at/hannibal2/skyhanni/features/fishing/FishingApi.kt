@@ -388,7 +388,7 @@ object FishingApi {
             }
             .groupingBy { it }
             .eachCount()
-            .any { (_, count) -> count >= 2 }
+            .any { (value) -> value >= 2 }
 
     // Unlike isWearingTrophyArmor(), this counts pieces across all tiers (mixed tiers allowed).
     fun isWearingAnyTrophyArmor(): Boolean =

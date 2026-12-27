@@ -43,7 +43,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (caughtTrophyFish, caughtTrophyRarity) = getCaughtFishDataOrNull(event.cleanMessage) ?: return
+        val [caughtTrophyFish, caughtTrophyRarity] = getCaughtFishDataOrNull(event.cleanMessage) ?: return
 
         val savedStorage = TrophyFishManager.caughtTrophyFish ?: return
         val trophyFishCounts = savedStorage.getOrPut(caughtTrophyFish, ::enumMapOf)
@@ -63,7 +63,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (caughtTrophyFish, caughtTrophyRarity) = getCaughtFishDataOrNull(event.cleanMessage) ?: return
+        val [caughtTrophyFish, caughtTrophyRarity] = getCaughtFishDataOrNull(event.cleanMessage) ?: return
 
         val savedStorage = TrophyFishManager.caughtTrophyFish ?: return
         val trophyFishCounts = savedStorage.getOrPut(caughtTrophyFish, ::enumMapOf)

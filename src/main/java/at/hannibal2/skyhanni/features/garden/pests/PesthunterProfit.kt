@@ -54,7 +54,7 @@ object PesthunterProfit {
     }
 
     private fun buildRenderables(items: Map<Int, SafeItemStack>) = buildList {
-        val table = items.mapNotNull { (slot, stack) -> readItem(slot, stack) }
+        val table = items.mapNotNull { [slot, stack] -> readItem(slot, stack) }
         addString("§ePesthunter Shop Profit")
         add(RenderableUtils.fillTable(table, padding = 5, itemScale = 0.7))
     }
@@ -66,7 +66,7 @@ object PesthunterProfit {
         val nameString = item.hoverName.formattedTextCompatLeadingWhiteLessResets()
         val costs = lore.readLoreCosts(nameString)
         val totalCost = getFullCost(costs).takeIf { it >= 0 } ?: return null
-        val (name, amount) = ItemUtils.readItemAmount(nameString) ?: return null
+        val [name, amount] = ItemUtils.readItemAmount(nameString) ?: return null
         val fixedDisplayName = name.replace("[Lvl 100]", "[Lvl {LVL}]")
         val internalName = NeuInternalName.fromItemNameOrNull(fixedDisplayName)
             ?: item.getInternalName()

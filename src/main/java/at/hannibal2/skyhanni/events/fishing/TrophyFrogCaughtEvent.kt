@@ -7,7 +7,9 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
 /**
  * Fired when the player catches a trophy frog.
+ * @param frog the [TrophyFrog.Type] of the trophy frog caught.
  * @param rarity The rarity of the caught trophy frog.
+ * @see TrophyFrog.Type
  */
 @PrimaryFunction("onTrophyFrogCaught")
 class TrophyFrogCaughtEvent<F : TrophyFrog.Type>(

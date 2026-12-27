@@ -287,7 +287,7 @@ object WolfSlayerFeatures {
 
     private fun selectPossessed(): Mob? {
         val current = possessed?.takeIf { it in minions && !it.isStunned() && it !in ruledOut }
-        val (best, score) = evidence.filterKeys { it in minions && !it.isStunned() && it !in ruledOut }.maxByOrNull { it.value }
+        val [best, score] = evidence.filterKeys { it in minions && !it.isStunned() && it !in ruledOut }.maxByOrNull { it.value }
             ?.takeIf { it.value > 3.0 } ?: return current
         if (current != null && best !== current && score < evidence.getOrDefault(current, 0.0) + 2.0) return current
         return best

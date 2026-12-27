@@ -190,7 +190,7 @@ object BlockStrengthGuide {
                 this.insert(this.length - 1, '5')
             }
 
-            val (progressBar, percentLine, untilNextLine) = processProgressData(ticks, speed, ore)
+            val [progressBar, percentLine, untilNextLine] = processProgressData(ticks, speed, ore)
 
             return Renderable.hoverTips(
                 Renderable.horizontal(

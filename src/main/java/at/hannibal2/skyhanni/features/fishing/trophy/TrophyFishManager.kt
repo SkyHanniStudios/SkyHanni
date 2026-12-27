@@ -78,7 +78,7 @@ object TrophyFishManager {
         event.move(152, "$storageBase.trophyFishes", "$storageBase.trophyFish")
         event.transform(152, "$storageBase.trophyFish") { element ->
             JsonObject().apply {
-                element.asJsonObject.entrySet().forEach { (oldDisplayName, trophyRarityMap) ->
+                element.asJsonObject.entrySet().forEach { [oldDisplayName, trophyRarityMap] ->
                     val resolvedFish = TrophyFish.getByDisplayNameOrNull(oldDisplayName) ?: run {
                         ErrorManager.crashInDevEnv("Fish not found for \"$oldDisplayName\"")
                         return@forEach
@@ -103,8 +103,8 @@ object TrophyFishManager {
         val caught = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
         loadedPV = true
 
-        val hasNewData = caught.any { (trophyFish, data) ->
-            data.tierCaught.any { (rarity, amount) -> amount > (savedStorage[trophyFish]?.get(rarity) ?: 0) }
+        val hasNewData = caught.any { [trophyFish, data] ->
+            data.tierCaught.any { [rarity, amount] -> amount > (savedStorage[trophyFish]?.get(rarity) ?: 0) }
         }
         if (!hasNewData) return
 
@@ -117,9 +117,9 @@ object TrophyFishManager {
     }
 
     private fun updateFromPv(savedStorage: FishMap, caught: HypixelFishMap) {
-        for ((trophyFish, data) in caught) {
+        for ([trophyFish, data] in caught) {
             val savedCounts = savedStorage.getOrPut(trophyFish, ::enumMapOf)
-            for ((rarity, amount) in data.tierCaught) {
+            for ([rarity, amount] in data.tierCaught) {
                 val current = savedCounts[rarity] ?: 0
                 if (amount <= current) continue
                 savedCounts[rarity] = amount
@@ -141,7 +141,7 @@ object TrophyFishManager {
             val trophyFish = TrophyFish.getByDisplayNameOrNull(stack.cleanName) ?: return@count false
             val odgerCounts = stack.getCleanLore().mapNotNull { readOdgerLine(it, trophyFish) }.toMap()
             val savedCounts = savedStorage.getOrPut(trophyFish, ::enumMapOf)
-            odgerCounts.any { (rarity, amount) -> savedCounts[rarity] != amount }.also {
+            odgerCounts.any { [rarity, amount] -> savedCounts[rarity] != amount }.also {
                 savedCounts.putAll(odgerCounts)
             }
         }
@@ -152,7 +152,7 @@ object TrophyFishManager {
     }
 
     private fun readOdgerLine(line: String, trophyFish: TrophyFish): Pair<TrophyRarity, Int>? {
-        val (rawRarity, amount) = odgerRankPattern.matchMatcher(line) {
+        val [rawRarity, amount] = odgerRankPattern.matchMatcher(line) {
             group("rarity") to group("amount").formatInt()
         } ?: odgerRankEmptyPattern.matchMatcher(line) {
             group("rarity") to 0

@@ -94,7 +94,7 @@ object FishingProfitTracker {
 
         override fun getCustomPricePer(internalName: NeuInternalName, tracker: SkyHanniTracker<*, *>): Double {
             return if (internalName.getItemCategoryOrNull() == ItemCategory.TROPHY_FISH) {
-                val (fish, rarity) = TrophyFish.getByInternalNameOrNull(internalName) ?: return 0.0
+                val [fish, rarity] = TrophyFish.getByInternalNameOrNull(internalName) ?: return 0.0
                 tracker.getPricePer(MAGMA_FISH) * fish.getFilletPer(rarity)
             } else super.getCustomPricePer(internalName, tracker)
         }
@@ -115,7 +115,7 @@ object FishingProfitTracker {
     private fun getCurrentCategories(data: Data): Map<CategoryName, Int> {
         val map = mutableMapOf<CategoryName, Int>()
         map[NAME_ALL] = data.items.size
-        for ((name, items) in itemCategories) {
+        for ([name, items] in itemCategories) {
             val amount = items.count { it in data.items }
             if (amount > 0) {
                 map[name] = amount

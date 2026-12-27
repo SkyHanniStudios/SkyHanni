@@ -27,7 +27,7 @@ object TrophyFishFillet {
         val itemInternalName = event.itemStack.getInternalNameOrNull()?.takeIf {
             it.isTrophyFish()
         } ?: return
-        val (fish, rarity) = TrophyFish.getByInternalNameOrNull(itemInternalName) ?: return
+        val [fish, rarity] = TrophyFish.getByInternalNameOrNull(itemInternalName) ?: return
         val baseFilletValue = fish.getFilletPer(rarity)
 
         val multiplier = if (InputKeys.KEY_LSHIFT.isKeyHeld()) event.itemStack.count else 1

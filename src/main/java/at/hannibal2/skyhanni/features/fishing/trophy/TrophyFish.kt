@@ -88,7 +88,7 @@ enum class TrophyFish(
 
         @HandleEvent
         private fun onRepoReload(event: RepositoryReloadEvent) = repoReloadSettings.launch {
-            event.getConstantAsync<TrophyFishJson>("TrophyFish").trophyFish.forEach { (nameString, info) ->
+            event.getConstantAsync<TrophyFishJson>("TrophyFish").trophyFish.forEach { [nameString, info] ->
                 getByDisplayNameOrNull(nameString)?.apply {
                     description = info.description
                     rate = info.rate

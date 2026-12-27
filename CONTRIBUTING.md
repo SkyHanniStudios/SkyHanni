@@ -692,3 +692,37 @@ of `src/main/resources/skyhanni.classtweaker`.
 Then you need to reload Gradle for the changes to apply.
 
 This requires you to have the Minecraft Development plugin installed as mentioned earlier.
+
+## Virtual Enums
+
+Kotlin Enum classes grant us the capability to define very nice "labels", however the backbone of Enum classes tends to fall apart,
+when we need Class-references to the enum entries themselves. This is where Virtual Enum 'comes in'. Annotating an Enum class with
+@VirtualEnum, will enable a set of features, to make said Enum more usable in the ways that we, in SkyHanni, gain from:
+- `data object` entries will be generated in the file, inside pre-hidden editor folds.
+    - The enum class will have a `Type` class created, which extends `VirtualEnumEntry`.
+    - Each entry within the Enum will have a `data object` created, extending the created `Type`.
+- Gradle will generate the source-tracked entries.
+    - `./gradlew generateVirtualEnums`.
+    -  Also runs during build.
+
+Once a class is labeled with `VirtualEnum`, the 'usage' beyond this depends on the purpose of virtualizing the Enum.
+The driver for getting this going at all, was the ability to "enum-type" events, where we want to be able to pre-filter events,
+that make it to a receiver. As an example, with `TrophyFish.kt`, adding `@VirtualEnum` allows for typing of the event itself:
+```kt
+class TrophyFishCaughtEvent<F : TrophyFish.Type>(
+    fish: F,
+    val rarity: TrophyRarity,
+) : EnumTypedSkyHanniEvent<F>(fish)
+```
+
+Which is, on the 'opposite side', similarly usable within receivers:
+```kt
+    @HandleEvent
+    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent<TrophyFish.GoldenFish>)
+```
+
+For receiving "all types", any event like this, can also be specified as `<*>`:
+```kt
+    @HandleEvent
+    private fun onTrophyFishCaught(event: TrophyFishCaughtEvent<*>)
+```

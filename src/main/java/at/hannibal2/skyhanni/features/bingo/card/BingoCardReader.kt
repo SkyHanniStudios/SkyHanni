@@ -46,7 +46,7 @@ object BingoCardReader {
         if (!config.enabled) return
         if (event.inventoryName != "Bingo Card") return
 
-        for ((slot, stack) in event.inventoryItems) {
+        for ([slot, stack] in event.inventoryItems) {
             val lore = stack.getLore()
             val goalType = when {
                 lore.any { it.endsWith("Personal Goal") } -> GoalType.PERSONAL
@@ -55,7 +55,7 @@ object BingoCardReader {
             }
             val name = stack.cleanName
             val builder = StringBuilder()
-            for ((index, s) in lore.withIndex()) {
+            for ([index, s] in lore.withIndex()) {
                 if (index > 1) {
                     if (s == "") break
                     builder.append(s)

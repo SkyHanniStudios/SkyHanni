@@ -1,16 +1,11 @@
-package at.hannibal2.skyhanni.test.command.track
+package at.hannibal2.skyhanni.test.command.record
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierUtils
 import at.hannibal2.skyhanni.config.commands.brigadier.LiteralCommandBuilder
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
-import at.hannibal2.skyhanni.events.minecraft.ClientDisconnectEvent
-import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -21,9 +16,9 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import net.minecraft.core.registries.BuiltInRegistries
 
 @SkyHanniModule
-object TrackSoundsCommand : TrackWorldCommand<PlaySoundEvent, String>(commonName = "sound") {
+object RecordSoundsCommand : RecordWorldCommand<PlaySoundEvent, String>(commonName = "sound") {
 
-    override val config get() = DevApi.config.debug.trackSound
+    override val config get() = DevApi.config.debug.recordSounds
 
     override val registerIgnoreBlock: LiteralCommandBuilder.() -> Unit = {
         argCallback(
@@ -54,7 +49,7 @@ object TrackSoundsCommand : TrackWorldCommand<PlaySoundEvent, String>(commonName
         return "§7P: §e${pitch.roundTo(2)} §7V: $volumeColor${volume.roundTo(2)}"
     }
 
-    override fun PlaySoundEvent.shouldAcceptTrackableEvent(): Boolean = when {
+    override fun PlaySoundEvent.shouldAcceptRecordableEvent(): Boolean = when {
         soundName == "game.player.hurt" && pitch == 0f && volume == 0f -> false // remove random useless sound
         soundName.isEmpty() -> false // sound with empty name aren't useful
         else -> if (MinecraftCompat.localPlayerExists) {
@@ -71,30 +66,11 @@ object TrackSoundsCommand : TrackWorldCommand<PlaySoundEvent, String>(commonName
     }
 
     @HandleEvent(priority = HandleEvent.LOWEST, receiveCancelled = true)
-    fun onPlaySound(event: PlaySoundEvent) = super.onTrackableEvent(event)
-
-    // TODO for DavidArthurCole, this whole structure seems unnecessary.
-    //  We're defining event handlers that defer to inherits, in the same shape
-    @HandleEvent
-    override fun onKeyPress(event: KeyPressEvent) = super.onKeyPress(event)
+    private fun onPlaySound(event: PlaySoundEvent) = onRecordableEvent(event)
 
     @HandleEvent
-    override fun onRenderWorld(event: SkyHanniRenderWorldEvent) = super.onRenderWorld(event)
-
-    @HandleEvent
-    override fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) = super.onGuiRenderOverlay(event)
-
-    @HandleEvent
-    override fun onTick() = super.onTick()
-
-    @HandleEvent
-    override fun onCommandRegistration(event: CommandRegistrationEvent) = super.onCommandRegistration(event)
-
-    @HandleEvent
-    override fun onDisconnect(event: ClientDisconnectEvent) = super.onDisconnect(event)
-
-    @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(94, "dev.debug.trackSoundPosition", "dev.debug.trackSound.position")
+        event.move(152, "dev.debug.trackSound", "dev.debug.recordSounds")
     }
 }

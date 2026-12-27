@@ -239,7 +239,7 @@ object SackApi {
                     ?: return@matchAll,
             ) ?: return@matchAll
 
-            val (multiplier, priceUpdater) = when (quality) {
+            val [multiplier, priceUpdater] = when (quality) {
                 ROUGH -> Pair(1) { price: Long ->
                     gem.roughPrice = price
                     gem.rough = stored
@@ -308,7 +308,7 @@ object SackApi {
             if (savingSacks) setSackItem(item.internalName, item.stored)
 
             item.price = if (isTrophySack) {
-                val (resolvedFish, resolvedRarity) = TrophyFish.getByInternalNameOrNull(internalName) ?: return@firstMatcher
+                val [resolvedFish, resolvedRarity] = TrophyFish.getByInternalNameOrNull(internalName) ?: return@firstMatcher
                 val filletValue = resolvedFish.getFilletPer(resolvedRarity) * stored
                 item.magmaFish = filletValue
                 "MAGMA_FISH".toInternalName().getSackPrice(filletValue)

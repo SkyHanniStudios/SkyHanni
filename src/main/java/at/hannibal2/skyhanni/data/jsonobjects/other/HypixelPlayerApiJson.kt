@@ -64,6 +64,7 @@ data class HypixelApiTrophyFish(
     // We only use this adapter for loading, never for storage.
     override fun toJsonString(): String = ""
     companion object : SkyHanniAdaptable.Factory<HypixelApiTrophyFish> {
+        override val acceptsJsonObject = true
         /**
          * Returns the hypixel trophy fish on the receiver [JsonObject].
          * Because Hypixel flat-maps all trophy fish keys onto one `trophy_fish` object, we have to manually write an extractor,

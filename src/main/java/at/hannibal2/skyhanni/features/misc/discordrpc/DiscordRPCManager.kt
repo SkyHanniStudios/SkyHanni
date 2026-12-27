@@ -132,13 +132,13 @@ object DiscordRPCManager {
         if (debugError) event.addData {
             add("Error detected!")
             add(debugStatusMessage)
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         } else event.addIrrelevant {
             add("no error detected.")
             add("status: $debugStatusMessage")
             add("lastActivityJson: ${client?.lastActivityJson ?: "none yet"}")
             add("lastDiscordResponse: ${client?.lastDiscordResponse ?: "none yet"}")
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         }
     }
 

@@ -37,7 +37,7 @@ object TrophyFrogMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity) = trophyFrogPattern.matchMatcher(event.message) {
+        val [displayName, displayRarity] = trophyFrogPattern.matchMatcher(event.message) {
             group("displayName") to group("displayRarity")
         } ?: return
 
@@ -59,7 +59,7 @@ object TrophyFrogMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (prefix, displayName, displayRarity) = trophyFrogPattern.matchMatcher(event.message) {
+        val [prefix, displayName, displayRarity] = trophyFrogPattern.matchMatcher(event.message) {
             Triple(group("prefix"), group("displayName"), group("displayRarity"))
         } ?: return
 

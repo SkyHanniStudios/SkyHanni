@@ -19,13 +19,17 @@ enum class TrophyFrog(
     EXPLODING_FROG("Exploding Frog", UNCOMMON),
     LEAP_FROG("Leap Frog", UNCOMMON),
     WETLANDS_FROG("Wetlands Frog", UNCOMMON),
+    REALITY_HOPPER("Reality Hopper", UNCOMMON),
 
     BLESSED_FROG("Blessed Frog", RARE),
     SEA_FROG("Sea Frog", RARE),
+    BULLFROG("Bullfrog", RARE),
 
     CAVE_FROG("Cave Frog", EPIC),
     HIGHLANDS_FROG("Highlands Frog", EPIC),
     TREE_FROG("Tree Frog", EPIC),
+
+    PUDDLE_JUMPER("Puddle Jumper", LEGENDARY),
     ;
 
     override val coloredName: String by lazy { "${rarity.chatColorCode}$displayName" }
@@ -48,10 +52,13 @@ enum class TrophyFrog(
     data object ExplodingFrog : Type()
     data object LeapFrog : Type()
     data object WetlandsFrog : Type()
+    data object RealityHopper : Type()
     data object BlessedFrog : Type()
     data object SeaFrog : Type()
+    data object Bullfrog : Type()
     data object CaveFrog : Type()
     data object HighlandsFrog : Type()
     data object TreeFrog : Type()
+    data object PuddleJumper : Type()
     // </editor-fold>
 }

@@ -64,7 +64,7 @@ object KloonHacking {
         if (event.inventoryName == "Hacking" || event.inventoryName == "Hacking (As seen on CSI)") {
             inTerminalInventory = true
             correctButtons.clear()
-            for ((slot, stack) in event.inventoryItems) {
+            for ([slot, stack] in event.inventoryItems) {
                 if (slot in 2..6) {
                     correctButtons.add(stack.cleanName)
                 }
