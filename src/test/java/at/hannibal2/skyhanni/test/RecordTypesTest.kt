@@ -50,7 +50,7 @@ class RecordTypesTest {
             "MAGMA_LORD_POLAR_LORD" to 19,
             "DOUBLE_GUMBALL_FLUX" to 16,
         )
-        for ((id, count) in expected) {
+        for ([id, count] in expected) {
             assertTrue(skin(id).selectable, id)
             assertEquals(count, skin(id).variantCount, id)
         }
