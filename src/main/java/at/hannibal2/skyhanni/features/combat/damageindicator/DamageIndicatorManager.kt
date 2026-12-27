@@ -8,13 +8,13 @@ import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.mob.Mob.Companion.belongsToPlayer
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.BossHealthChangeEvent
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorDeathEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorDetectedEvent
 import at.hannibal2.skyhanni.events.DamageIndicatorFinalBossEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -424,7 +424,7 @@ object DamageIndicatorManager {
         data.values.forEach(::update)
         // TODO config to define between 100ms and 5 sec
         // TODO fix bug that the time is always 100 ms, even when the config is enabled?
-        data.removeIf { (_, value) ->
+        data.removeIf { [_, value] ->
             val noDeathDisplay = noDeathDisplay(value.bossType)
             val waitForRemoval = if (value.dead && !noDeathDisplay) 4.seconds else 100.milliseconds
             (SimpleTimeMark.now() > value.timeLastTick + waitForRemoval) || (value.dead && noDeathDisplay)
@@ -1009,7 +1009,7 @@ object DamageIndicatorManager {
     private val dummyDamageCache = mutableListOf<UUID>()
 
     @HandleEvent(priority = HandleEvent.HIGH)
-    private fun onCheckRender(event: CheckRenderEntityEvent<ArmorStand>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!isEnabled()) return
         val entity = event.entity
 

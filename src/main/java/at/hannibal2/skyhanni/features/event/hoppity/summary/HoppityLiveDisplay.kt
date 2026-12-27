@@ -84,7 +84,7 @@ object HoppityLiveDisplay {
 
     private val renderableOverridesOperationList by lazy {
         buildMap<HoppityStat, (RenderableOverrideOperation) -> Renderable> {
-            put(HoppityStat.MEAL_EGGS_FOUND) { (_, baseRenderable, stats, year) ->
+            put(HoppityStat.MEAL_EGGS_FOUND) { (baseRenderable, stats, year) ->
                 val hoverTips = stats.buildMealEggHover(year).map { CFApi.partyModeReplace(it) }
                 if (!config.mealEggHover || hoverTips.isEmpty()) baseRenderable
                 else Renderable.hoverTips(baseRenderable, hoverTips)
@@ -221,16 +221,16 @@ object HoppityLiveDisplay {
         val totalSpawnedEggs = spawnedEggs.values.sum()
 
         val totalMealsFound = getMealEggCounts().sumAllValues().toInt()
-        val (totalPercentFormat, totalColor) = getFoundPercentFormat(totalMealsFound, totalSpawnedEggs)
+        val [totalPercentFormat, totalColor] = getFoundPercentFormat(totalMealsFound, totalSpawnedEggs)
         val totalColorFormat = totalColor.getChatColor()
         val totalCountFormat = "$totalColorFormat$totalMealsFound§7/§a$totalSpawnedEggs"
         val totalFinalPercentFormat = "§8(§7$totalPercentFormat§8)"
         add("§7Total: $totalCountFormat $totalFinalPercentFormat")
         add("§8${"▬".repeat(16)}")
 
-        spawnedEggs.filter { it.value > 0 }.forEach { (type, spawnCount) ->
+        spawnedEggs.filter { it.value > 0 }.forEach { [type, spawnCount] ->
             val amountCollected = mealsFound[type] ?: 0
-            val (percentFormat, color) = getFoundPercentFormat(amountCollected, spawnCount)
+            val [percentFormat, color] = getFoundPercentFormat(amountCollected, spawnCount)
             val colorFormat = color.getChatColor()
             val countFormat = "$colorFormat$amountCollected§7/§a$spawnCount"
             val finalPercentFormat = "§8(§7$percentFormat§8)"
@@ -286,7 +286,7 @@ object HoppityLiveDisplay {
         }
         if (!configMatches) return@vertical
 
-        val (timeMarkFormat, timeMarkAbs) = when {
+        val [timeMarkFormat, timeMarkAbs] = when {
             isCurrentEvent || isPastEvent -> eventEnd
             else -> getEventStartMark(HoppityEventSummary.statYear)
         }.formatForHoppity()
@@ -413,7 +413,7 @@ object HoppityLiveDisplay {
     private fun MappedStatStrings.mapToRenderables(
         stats: HoppityEventStats,
         statYear: Int,
-    ): MutableList<Renderable> = map { (stat, statStrings) ->
+    ): MutableList<Renderable> = map { [stat, statStrings] ->
         val baseRenderable = Renderable.vertical(
             statStrings.map { Renderable.text(CFApi.partyModeReplace(it.string)) },
         )

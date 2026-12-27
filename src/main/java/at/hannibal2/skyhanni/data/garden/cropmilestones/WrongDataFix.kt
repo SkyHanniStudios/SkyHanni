@@ -39,7 +39,7 @@ object WrongDataFix {
         if (event.inventoryName != "Crop Milestones") return
 
         clearMilestoneCache()
-        for ((_, stack) in event.inventoryItems) {
+        for (stack in event.inventoryItems.values) {
             val crop = getCropTypeByLore(stack) ?: continue
             totalPattern.firstMatcher(stack.getLore()) {
                 val oldAmount = crop.getMilestoneCounter() ?: 0

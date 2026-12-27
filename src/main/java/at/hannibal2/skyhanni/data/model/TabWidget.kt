@@ -547,7 +547,7 @@ enum class TabWidget(
 
             val removeIndexes = mutableListOf<Int>()
 
-            headers.forEach { (index, header) ->
+            headers.forEach { [index, header] ->
                 if (PLAYER_LIST.pattern.matches(header)) {
                     if (playerListFound) removeIndexes.add(index - removeIndexes.size)
                     else playerListFound = true

@@ -227,7 +227,7 @@ object GardenNextJacobContest {
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled() || !calendarDetector.isInside()) return
-        val (monthGroup, yearGroup) = monthPattern.matchGroups(
+        val [monthGroup, yearGroup] = monthPattern.matchGroups(
             event.inventoryName,
             "month", "year",
         ) ?: return

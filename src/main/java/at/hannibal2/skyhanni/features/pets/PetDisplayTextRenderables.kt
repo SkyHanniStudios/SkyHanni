@@ -61,7 +61,7 @@ internal fun PetData.buildTextRenderableOrNull(
                 formatExpPairByConfigOption(currentXpOverLevel, neededXp, xpFormat) + percentageFormat
             }
         }
-    }.map { (textElement, textElementFormat) ->
+    }.map { [textElement, textElementFormat] ->
         val labelFormat = textElement.getFormattedLabel().takeIf { textConfig.textLabelsProperty().get() }.orEmpty()
         StringRenderable(
             "$labelFormat$textElementFormat",
