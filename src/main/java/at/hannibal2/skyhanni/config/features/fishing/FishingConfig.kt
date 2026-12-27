@@ -211,7 +211,7 @@ class FishingConfig {
     val notice: String = ""
 
     @Expose
-    @ConfigOption(name = "Lily Pads Helper", desc="Settings for the Exploding Lily Pads Helper on Lotus Atoll.")
+    @ConfigOption(name = "Lily Pads Helper", desc = "Settings for the Exploding Lily Pads Helper on Lotus Atoll.")
     @Accordion
     val explodingLilyPadsHelper: ExplodingLilyPadConfig = ExplodingLilyPadConfig()
 }
