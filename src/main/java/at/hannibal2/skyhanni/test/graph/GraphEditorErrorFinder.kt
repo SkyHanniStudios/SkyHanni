@@ -97,7 +97,7 @@ object GraphEditorErrorFinder {
         hasErrors = true
         if (errors.errors.isNotEmpty()) {
             val breakdown = errors.categoryCounts.entries.sortedByDescending { it.value }
-                .joinToString("\n") { (category, count) -> " §7${category.displayName}: §e${count.addSeparators()}" }
+                .joinToString("\n") { [category, count] -> " §7${category.displayName}: §e${count.addSeparators()}" }
             val totalErrorCount = errors.totalErrors.addSeparators()
             val nodeCount = errors.errors.size.addSeparators()
             ChatUtils.chat("§cGraph Editor errors: $totalErrorCount on $nodeCount nodes\n$breakdown")
@@ -233,8 +233,8 @@ object GraphEditorErrorFinder {
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((node, texts) in renderedErrors) {
-            for ((index, text) in texts.withIndex()) {
+        for ([node, texts] in renderedErrors) {
+            for ([index, text] in texts.withIndex()) {
                 event.drawDynamicText(node.position, text, 1.5, yOff = index * ERROR_LINE_HEIGHT)
             }
         }

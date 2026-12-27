@@ -100,7 +100,7 @@ object CustomTodosGui {
         if (!config.enabled) return
         if (todos.isEmpty()) return
         val display = mutableListOf<Renderable>()
-        for ((index, todo) in todos.withIndex()) {
+        for ([index, todo] in todos.withIndex()) {
             val renderable: Renderable
             try {
                 renderable = todo.getRenderable() ?: continue

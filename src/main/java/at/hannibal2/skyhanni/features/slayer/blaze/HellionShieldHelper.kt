@@ -35,7 +35,7 @@ object HellionShieldHelper {
         event.title("Hellion Shield")
         event.addIrrelevant {
             add("hellionShieldMobs: ${hellionShieldMobs.size}")
-            for ((entity, type) in hellionShieldMobs) {
+            for ([entity, type] in hellionShieldMobs) {
                 add("${entity.getLorenzVec()} - $type")
             }
         }
@@ -45,7 +45,7 @@ object HellionShieldHelper {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!SkyBlockUtils.debug || !PlayerUtils.isSneaking()) return
 
-        for ((entity, type) in hellionShieldMobs) {
+        for ([entity, type] in hellionShieldMobs) {
             event.drawDynamicText(entity.getLorenzVec().add(y = 2), type.cleanName, 1.5, seeThroughBlocks = false)
         }
     }

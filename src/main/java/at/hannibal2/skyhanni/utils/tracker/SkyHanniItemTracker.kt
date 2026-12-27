@@ -153,7 +153,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
         var profit = 0.0
         val items = mutableMapOf<NeuInternalName, Long>()
         val dataItems = itemsAccessor.invoke()
-        for ((internalName, itemProfit) in dataItems) {
+        for ([internalName, itemProfit] in dataItems) {
             if (!filter(internalName)) continue
 
             val amount = itemProfit.totalAmount
@@ -171,7 +171,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
 
         val table = mutableMapOf<List<Renderable>, String>()
 
-        for ((internalName, price) in items.sortedDesc()) {
+        for ([internalName, price] in items.sortedDesc()) {
             val itemProfit = dataItems[internalName] ?: error("Item not found for $internalName")
 
             val amount = itemProfit.totalAmount
@@ -359,7 +359,7 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
     }
 
     fun handlePossibleRareDrop(internalName: NeuInternalName, amount: Int, message: Boolean = true) {
-        val (itemName, price) = SlayerApi.getItemNameAndPrice(internalName, amount)
+        val [itemName, price] = SlayerApi.getItemNameAndPrice(internalName, amount)
         if (itemTrackerConfig.warnings.chat && price >= itemTrackerConfig.warnings.minimumChat && message) {
             ChatUtils.chat(
                 componentBuilder {

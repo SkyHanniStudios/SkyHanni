@@ -388,7 +388,7 @@ object FishingApi {
             }
             .groupingBy { it }
             .eachCount()
-            .any { (_, count) -> count >= 2 }
+            .any { (value) -> value >= 2 }
 
     fun isWearingEmberArmor(): Boolean =
         InventoryUtils.getArmor().all {

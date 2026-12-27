@@ -146,7 +146,7 @@ class DefaultConfigOptionGui(
                 (height - ySize) / 2F + barSize - currentScrollOffset,
             )
 
-            for ((cat) in orderedOptions.entries) {
+            for (cat in orderedOptions.keys) {
                 val suggestionState = resetSuggestionState[cat] ?: continue
 
                 GuiRenderUtils.drawRect(0, 0, xSize - padding * 2, 1, 0xFF808080.toInt())

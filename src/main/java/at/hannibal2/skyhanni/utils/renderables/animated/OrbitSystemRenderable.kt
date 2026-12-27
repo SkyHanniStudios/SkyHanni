@@ -60,8 +60,8 @@ class OrbitSystemRenderable private constructor(
 
         if (subBodies.isEmpty()) return
 
-        val centerX = mouseOffsetX + width / 2f
-        val centerY = mouseOffsetY + height / 2f
+        val centerX = width / 2f
+        val centerY = height / 2f
         val orbitRadius = (mainBody.width / 2f) + subBodySpacing + (subBodyW / 2f)
 
         val step = 360f / subBodies.size
@@ -77,7 +77,7 @@ class OrbitSystemRenderable private constructor(
             val drawY = centerY + dy - (subBody.height) / 2f
 
             val mainBodyHovered = mainBody.isHovered((mouseOffsetX + drawX).toInt(), (mouseOffsetY + drawY).toInt())
-            val (fPosX, fPosY) = if (mainBodyHovered) {
+            val [fPosX, fPosY] = if (mainBodyHovered) {
                 subBody.width + 1 to subBody.height + 1
             } else mouseOffsetX to mouseOffsetY
 
