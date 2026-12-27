@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -96,6 +97,15 @@ object TrophyFishManager {
         }
     }
 
+    private fun onRepoReload(event: RepositoryReloadEvent) {
+        val data = event.getConstant<TrophyFishJson>("TrophyFish")
+        trophyFishInfo = data.trophyFish
+        DelayedRun.runOrNextTick {
+            loadMissingTrophyFish()
+            TrophyFishDisplay.update()
+        }
+    }
+
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedPV || !config.loadFromNeuPV) return
@@ -137,18 +147,19 @@ object TrophyFishManager {
         if (!odgerInventoryNamePattern.matches(event.inventoryName)) return
         val savedStorage = caughtTrophyFish ?: return
 
-        val updatedFishes = loadMissingTrophyFish() + event.inventoryItems.values.count { stack ->
-            val trophyFish = TrophyFish.getByDisplayNameOrNull(stack.cleanName) ?: return@count false
-            val odgerCounts = stack.getCleanLore().mapNotNull { readOdgerLine(it, trophyFish) }.toMap()
-            val savedCounts = savedStorage.getOrPut(trophyFish, ::enumMapOf)
-            odgerCounts.any { [rarity, amount] -> savedCounts[rarity] != amount }.also {
-                savedCounts.putAll(odgerCounts)
+        DelayedRun.runOrNextTick {
+            val updatedFishes = loadMissingTrophyFish() + event.inventoryItems.values.count { stack ->
+                val trophyFish = TrophyFish.getByDisplayNameOrNull(stack.cleanName) ?: return@count false
+                val odgerCounts = stack.getCleanLore().mapNotNull { readOdgerLine(it, trophyFish) }.toMap()
+                val savedCounts = savedStorage.getOrPut(trophyFish, ::enumMapOf)
+                odgerCounts.any { [rarity, amount] -> savedCounts[rarity] != amount }.also {
+                    savedCounts.putAll(odgerCounts)
+                }
             }
+            if (updatedFishes == 0) return@runOrNextTick
+            ChatUtils.chat("Updated $updatedFishes Trophy Fishes from Odger.")
+            TrophyFishDisplay.update()
         }
-        if (updatedFishes == 0) return
-
-        ChatUtils.chat("Updated $updatedFishes Trophy Fishes from Odger.")
-        TrophyFishDisplay.update()
     }
 
     private fun readOdgerLine(line: String, trophyFish: TrophyFish): Pair<TrophyRarity, Int>? {

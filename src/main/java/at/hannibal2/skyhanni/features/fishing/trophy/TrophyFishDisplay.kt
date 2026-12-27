@@ -48,7 +48,7 @@ object TrophyFishDisplay {
     @HandleEvent
     private fun onProfileJoin() {
         display = emptyList()
-        loadAndUpdate()
+        DelayedRun.runDelayed(200.milliseconds) { loadAndUpdate() }
     }
 
     private fun loadAndUpdate() {
@@ -82,8 +82,9 @@ object TrophyFishDisplay {
         }
     }
 
-    fun update() {
-        if (!isEnabled()) return
+    // Building the table measures text, which needs the render thread, so the rebuild can finish after this returns.
+    fun update() = DelayedRun.runOrNextTick {
+        if (!isEnabled()) return@runOrNextTick
         display = listOf(
             Renderable.text("§e§lTrophy Fish Display"),
             Renderable.table(createTable(), ySpacing = config.extraSpace.get()),

@@ -18,7 +18,9 @@ object SkyBlockAPIEventWrappers {
         val profileData = ConfigManager.gson.fromJson<HypixelApiProfile>(data)
         val playerData = HypixelPlayerApiJson(listOf(profileData))
 
-        ProfileViewerDataLoadedEvent(playerData).post()
+        DelayedRun.runOrNextTick {
+            ProfileViewerDataLoadedEvent(playerData).post()
+        }
     }.onFailure { error ->
         ErrorManager.logErrorWithData(
             error,
@@ -26,5 +28,4 @@ object SkyBlockAPIEventWrappers {
             "data" to data,
         )
     }
-
 }
