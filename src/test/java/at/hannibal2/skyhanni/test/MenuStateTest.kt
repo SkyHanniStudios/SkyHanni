@@ -17,21 +17,21 @@ class MenuStateTest {
     private val content = MenuInput.Content(7, listOf("a", "b"))
 
     private fun reduceAll(vararg inputs: MenuInput<String>): MenuStep<String> =
-        inputs.foldIndexed(MenuStep(MenuState(), emptyList())) { tick, (val state, val outputs), input ->
+        inputs.foldIndexed(MenuStep(MenuState(), emptyList())) { tick, [state, outputs], input ->
             val [nextState, nextOutputs] = state.reduce(input, clientTick = 1, serverTick = tick)
             MenuStep(nextState, outputs + nextOutputs)
         }
 
     @Test
     fun contentOpensWithWindowSlotsOnly() {
-        val (state, outputs) = reduceAll(open, MenuInput.Content(7, List(45) { "x" }))
+        val [state, outputs] = reduceAll(open, MenuInput.Content(7, List(45) { "x" }))
         assertEquals(9, (outputs.single() as MenuOutput.Opened).snapshot.items.size)
         assertTrue(state.opened)
     }
 
     @Test
     fun openAloneIsSilent() {
-        val (state, outputs) = reduceAll(open)
+        val [state, outputs] = reduceAll(open)
         assertTrue(outputs.isEmpty())
         assertFalse(state.opened)
     }
@@ -47,7 +47,7 @@ class MenuStateTest {
 
     @Test
     fun secondContentRecordsOnlyChangedSlots() {
-        (val outputs) = reduceAll(open, content, MenuInput.Content(7, listOf("a", null, "c")))
+        val [_, outputs] = reduceAll(open, content, MenuInput.Content(7, listOf("a", null, "c")))
         (val full, val changes) = (outputs.last() as MenuOutput.Changed).record
         assertTrue(full)
         assertEquals(listOf(MenuSlotChange(1, "b", null), MenuSlotChange(2, null, "c")), changes)
