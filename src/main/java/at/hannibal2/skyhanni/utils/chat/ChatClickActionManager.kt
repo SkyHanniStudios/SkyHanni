@@ -13,7 +13,7 @@ import net.minecraft.network.chat.ClickEvent
 @SkyHanniModule
 object ChatClickActionManager {
 
-    const val CHAT_ACTION_COMMAND_NAME = "shaction"
+    internal const val CHAT_ACTION_COMMAND_NAME = "shaction"
     private val actions = mutableMapOf<String, ClickableAction>()
 
     fun createAction(onClick: () -> Any, expiresAt: SimpleTimeMark, oneTime: Boolean = true): String {
