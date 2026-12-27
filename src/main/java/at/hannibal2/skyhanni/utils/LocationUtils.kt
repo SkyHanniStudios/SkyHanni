@@ -93,7 +93,7 @@ object LocationUtils {
             if (faceResult && pointFill == null) return true
         }
         return pointFill?.values?.any { facedFill ->
-            facedFill.any { (_, success) -> success }
+            facedFill.any { [_, success] -> success }
         } ?: false
     }
 
@@ -227,7 +227,7 @@ object LocationUtils {
         halfZ: Double,
     ): FaceRayConfig? {
         // The identity vectors for each face
-        val (axis1Iden, axis2Iden) = faceMap[this] ?: return null
+        val [axis1Iden, axis2Iden] = faceMap[this] ?: return null
         return when (this) {
             Direction.UP, Direction.DOWN -> FaceRayConfig(axis1Iden, axis2Iden, halfX, halfZ)
             Direction.NORTH, Direction.SOUTH -> FaceRayConfig(axis1Iden, axis2Iden, halfX, halfY)

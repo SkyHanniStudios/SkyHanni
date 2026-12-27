@@ -167,7 +167,7 @@ object FannCost {
         if (!config.coinsPerXP && !config.xpPerBit) return
         if (currentFannData.trainingType == FannTrainingType.FREE) return
 
-        generatedTooltips.forEach { (pattern, insertionTip) ->
+        generatedTooltips.forEach { [pattern, insertionTip] ->
             event.toolTip.insertLineAfter(pattern, insertionTip)
         }
     }

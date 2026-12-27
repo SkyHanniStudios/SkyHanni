@@ -28,7 +28,7 @@ object MobHighlight {
         val mob = event.mob
         val name = mob.name
 
-        val (color, isEnabled) = when {
+        val [color, isEnabled] = when {
             name == "Boss Corleone" ->
                 LorenzColor.DARK_PURPLE to config::corleoneHighlighter
 
@@ -84,7 +84,7 @@ object MobHighlight {
 
         val heldBlock = entity.getBlockInHand()?.block
 
-        val (color, alpha, isEnabled) = when {
+        val [color, alpha, isEnabled] = when {
             heldBlock == Blocks.END_PORTAL_FRAME ->
                 Triple(LorenzColor.DARK_RED, 50, config::specialZealotHighlighter)
 

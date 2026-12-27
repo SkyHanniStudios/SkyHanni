@@ -195,14 +195,14 @@ object BingoApi {
     }
 
     private suspend fun updateBingoData() {
-        val (_, jsonResponse) = ApiUtils.getJsonResponse(bingoStatic).assertSuccessWithData()
+        val [_, jsonResponse] = ApiUtils.getJsonResponse(bingoStatic).assertSuccessWithData()
             ?: error("Failed to fetch Bingo data from Hypixel API")
-        val response = ConfigManager.gson.fromJson<BingoApiResponseJson>(jsonResponse)
+        val (start, end) = ConfigManager.gson.fromJson<BingoApiResponseJson>(jsonResponse)
         lastFetchTime = SimpleTimeMark.now()
 
-        if (response.start != bingoEventStart || response.end != bingoEventEnd) {
-            bingoEventStart = response.start
-            bingoEventEnd = response.end
+        if (start != bingoEventStart || end != bingoEventEnd) {
+            bingoEventStart = start
+            bingoEventEnd = end
             ChatUtils.debug(
                 "Updated Bingo event time from API (start=$bingoEventStart end=$bingoEventEnd)",
             )

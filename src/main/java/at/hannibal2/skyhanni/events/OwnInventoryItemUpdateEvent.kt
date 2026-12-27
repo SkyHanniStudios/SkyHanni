@@ -10,5 +10,5 @@ data class OwnInventoryArmorUpdateEvent(val itemStack: SafeItemStack, val slot: 
 @PrimaryFunction("onOwnInventoryItemUpdate")
 data class OwnInventoryItemUpdateEvent(val itemStack: SafeItemStack, val slot: Int) : SkyHanniEvent()
 
-@PrimaryFunction("onOwnInventoryItemUpdate")
+@PrimaryFunction("onOwnInventoryMenuUpdate")
 data class OwnInventoryMenuUpdateEvent(val itemStack: SafeItemStack) : SkyHanniEvent()

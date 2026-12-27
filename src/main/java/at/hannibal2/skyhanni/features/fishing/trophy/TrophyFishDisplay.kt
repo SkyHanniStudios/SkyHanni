@@ -115,7 +115,7 @@ object TrophyFishDisplay {
             return table
         }
 
-        for ((rawName, data) in getOrder(trophyFishes)) {
+        for ([rawName, data] in getOrder(trophyFishes)) {
             addRow(rawName, data, table)
         }
         if (table.isNotEmpty()) return table
@@ -250,7 +250,7 @@ object TrophyFishDisplay {
     }
 
     private fun readInternalName(rawName: String): NeuInternalName? {
-        for ((name, internalName) in NeuItems.allItemsCache) {
+        for ([name, internalName] in NeuItems.allItemsCache) {
             val test = name.removeColor().replace(" ", "").replace("-", "")
             if (test.startsWith(rawName)) {
                 return internalName

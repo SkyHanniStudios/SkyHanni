@@ -59,7 +59,7 @@ class ParkourHelper(
                 if (current == locations.size - 1) visible = false
 
                 if (visible) {
-                    for ((index, location) in locations.withIndex()) {
+                    for ([index, location] in locations.withIndex()) {
                         val onGround = PlayerUtils.onGround()
                         val closeEnough = location.offsetCenter().distanceToPlayer() < detectionRange
                         if (!(closeEnough && onGround)) continue
@@ -87,7 +87,7 @@ class ParkourHelper(
             if (locations.size == current + 1) {
                 onEndReach()
             }
-            for ((prev, next) in locations.asSequence().withIndex().zipWithNext().drop(current)
+            for ([prev, next] in locations.asSequence().withIndex().zipWithNext().drop(current)
                 .take(lookAhead - 1) + inProgressVec) {
                 event.draw3DLine(
                     prev.value.offsetCenter(),
@@ -124,7 +124,7 @@ class ParkourHelper(
     private fun SkyHanniRenderWorldEvent.renderSteps(
         inProgressVec: List<Pair<IndexedValue<LorenzVec>, IndexedValue<LorenzVec>>>,
     ) {
-        for ((index, location) in locations.asSequence().withIndex().drop(current)
+        for ([index, location] in locations.asSequence().withIndex().drop(current)
             .take(lookAhead) + inProgressVec.map { it.second }) {
             val isMovingPlatform = location !in locations
             if (isMovingPlatform && showEverything) continue
