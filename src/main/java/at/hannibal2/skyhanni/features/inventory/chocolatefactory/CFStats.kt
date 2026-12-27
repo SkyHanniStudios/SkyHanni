@@ -118,11 +118,11 @@ object CFStats {
         val openSlotsNow = hitmanStats.getOpenSlots()
         val purchasedSlots = hitmanStats.purchasedHitmanSlots
 
-        val (hitmanAllSlotsTime, allSlotsEventInhibited) = hitmanStats.getHitmanTimeToAll()
+        val [hitmanAllSlotsTime, allSlotsEventInhibited] = hitmanStats.getHitmanTimeToAll()
         val hitmanAllClaimString = hitmanAllSlotsTime.takeIf { it > Duration.ZERO }?.format() ?: "§aAll Ready"
         val hitmanAllClaimReady = "${if (allSlotsEventInhibited) "§c" else "§b"}$hitmanAllClaimString"
 
-        val (hitmanFullTime, hitmanFullEventInhibited) = hitmanStats.getTimeToFull()
+        val [hitmanFullTime, hitmanFullEventInhibited] = hitmanStats.getTimeToFull()
         val hitmanFullString = if (openSlotsNow == 0) "§7Cooldown..."
         else hitmanFullTime.takeIf { it > Duration.ZERO }?.format() ?: "§cFull Now"
         val hitmanSlotsFull = "${if (hitmanFullEventInhibited) "§c" else "§b"}$hitmanFullString"
