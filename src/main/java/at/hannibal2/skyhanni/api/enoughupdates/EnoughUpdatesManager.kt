@@ -90,7 +90,10 @@ object EnoughUpdatesManager {
     internal fun loadItemsForTest(items: Map<NeuInternalName, JsonObject>) {
         clearMaps()
         val tempItemMap = TreeMap<NeuInternalName, NeuItemJson>()
-        registerItems(items.mapNotNull { (internalName, json) -> parseItem(json)?.let { internalName to it } }, tempItemMap)
+        val mappedItems = items.mapNotNull { [internalName, json] ->
+            parseItem(json)?.let { internalName to it }
+        }
+        registerItems(mappedItems, tempItemMap)
         itemMap.putAll(tempItemMap)
         internalNameSet.addAll(itemMap.keys)
     }
