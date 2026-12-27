@@ -187,7 +187,7 @@ object TestCopyBestiaryValues {
     private fun findBracket(rawCap: Int, capTier: Int, isCritter: Boolean): Int {
         val map = if (isCritter) critterBrackets else brackets
         val index = capTier - 1
-        for ((bracketNum, arr) in map) {
+        for ([bracketNum, arr] in map) {
             if (index in arr.indices && arr[index] == rawCap) {
                 return bracketNum
             }

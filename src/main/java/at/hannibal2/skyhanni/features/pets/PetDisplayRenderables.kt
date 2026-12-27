@@ -38,6 +38,7 @@ internal fun Renderable.anchorToSelf() = AnchoredRenderable(
 )
 
 internal fun ChromaColour.withOpacity(opacity: Float): ChromaColour {
+    if (opacity >= 1f) return this
     val color = toColor()
     val alpha = (color.alpha * opacity).roundToInt().coerceIn(0, 255)
     return color.toChromaColor(alpha)

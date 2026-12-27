@@ -4,9 +4,9 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.data.ElectionApi
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.model.SkyblockStat
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.slayer.SlayerProgressChangeEvent
 import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
@@ -302,7 +302,7 @@ object RemainingSlayerKills {
     private fun countHabaneroOnArmor(): Double {
         var counter = 0
         for (stack in InventoryUtils.getArmor().filterNotNull()) {
-            for ((enchantment, level) in stack.getHypixelEnchantments().orEmpty()) {
+            for ([enchantment, level] in stack.getHypixelEnchantments().orEmpty()) {
                 if (enchantment != "ultimate_habanero_tactics") continue
                 when (level) {
                     4 -> {

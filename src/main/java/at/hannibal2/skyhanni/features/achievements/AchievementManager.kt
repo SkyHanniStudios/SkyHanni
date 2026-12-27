@@ -47,7 +47,7 @@ object AchievementManager {
     private fun onInitFinished() {
         val event = AchievementRegistrationEvent()
         event.post()
-        for ((id, achievement) in event.getAchievements()) {
+        for ([id, achievement] in event.getAchievements()) {
             val oldAchievement = config[id]
             if (oldAchievement != null) {
                 achievement.data = oldAchievement.data
@@ -249,9 +249,9 @@ object AchievementManager {
     private fun onUserLuck(event: UserLuckCalculateEvent) {
         var luck = 0f
         var hasDoneAllAchievements = true
-        for ((_, achievement) in config) {
-            if (!achievement.data.achieved) hasDoneAllAchievements = false
-            else luck += achievement.userLuckAmount
+        for ((userLuckAmount, data) in config.values) {
+            if (!data.achieved) hasDoneAllAchievements = false
+            else luck += userLuckAmount
         }
         if (hasDoneAllAchievements) luck += 1000
         if (luck == 0f) return
