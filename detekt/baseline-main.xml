@@ -73,7 +73,6 @@
     <ID>MemberNameEqualsClassName:LastServers.kt:LastServers$private val lastServers = mutableMapOf&lt;String, SimpleTimeMark&gt;()</ID>
     <ID>MemberNameEqualsClassName:TestBingo.kt:TestBingo$var testBingo = false</ID>
     <ID>NoNameShadowing:ChatManager.kt:ChatManager$reason</ID>
-    <ID>NoNameShadowing:CommandUtils.kt:CommandUtils$start</ID>
     <ID>NoNameShadowing:FarmingWeightData.kt:FarmingWeightData$type</ID>
     <ID>NoNameShadowing:GuiOptionEditorUpdateCheck.kt:GuiOptionEditorUpdateCheck$width</ID>
     <ID>NoNameShadowing:HoppityCollectionStats.kt:HoppityCollectionStats${ val displayAmount = it.amount.shortFormat() val operationFormat = when (milestoneType) { HoppityEggType.CHOCOLATE_SHOP_MILESTONE -&gt; "spending" HoppityEggType.CHOCOLATE_FACTORY_MILESTONE -&gt; "reaching" else -&gt; "" // Never happens } // List indexing is weird existingLore[replaceIndex - 1] = "§7Obtained by $operationFormat §6$displayAmount" existingLore[replaceIndex] = "§7all-time §6Chocolate." return existingLore }</ID>
@@ -1435,7 +1434,6 @@
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onIslandChange</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onRenderWorld</ID>
     <ID>PrivateEventListener:OrderedWaypoints.kt:OrderedWaypoints$@HandleEvent fun onWorldChange</ID>
-    <ID>PrivateEventListener:OtherPlayersSlayerApi.kt:OtherPlayersSlayerApi$@HandleEvent fun onMobDespawn</ID>
     <ID>PrivateEventListener:OutsideSBFeature.kt:OutsideSBFeature.Companion$@HandleEvent fun onConfigLoad</ID>
     <ID>PrivateEventListener:OwnInventoryData.kt:OwnInventoryData$@HandleEvent fun onChat</ID>
     <ID>PrivateEventListener:OwnInventoryData.kt:OwnInventoryData$@HandleEvent fun onSlotClick</ID>
@@ -1491,9 +1489,6 @@
     <ID>PrivateEventListener:PetStorageApi.kt:PetStorageApi$@HandleEvent(priority = HandleEvent.HIGHEST) fun onChat</ID>
     <ID>PrivateEventListener:PetStorageCommands.kt:PetStorageCommands$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:PetStorageDebug.kt:PetStorageDebug$@HandleEvent fun onDebugDataCollect</ID>
-    <ID>PrivateEventListener:PetUtils.kt:PetUtils$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:PetUtils.kt:PetUtils$@HandleEvent fun onNeuRepoReload</ID>
-    <ID>PrivateEventListener:PetUtils.kt:PetUtils$@HandleEvent fun onRepoReload</ID>
     <ID>PrivateEventListener:PetXpEstimateApi.kt:PetXpEstimateApi$@HandleEvent(onlyOnSkyblock = true) fun onAccessoryBagUpdate</ID>
     <ID>PrivateEventListener:PetXpEstimateApi.kt:PetXpEstimateApi$@HandleEvent(onlyOnSkyblock = true) fun onChat</ID>
     <ID>PrivateEventListener:PetXpEstimateApi.kt:PetXpEstimateApi$@HandleEvent(onlyOnSkyblock = true) fun onSkillExpGain</ID>
@@ -1928,20 +1923,6 @@
     <ID>PrivateEventListener:TpsCounter.kt:TpsCounter$@HandleEvent fun onDebugDataCollect</ID>
     <ID>PrivateEventListener:TpsCounter.kt:TpsCounter$@HandleEvent fun onWorldChange</ID>
     <ID>PrivateEventListener:TpsCounter.kt:TpsCounter$@HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.TPS_DISPLAY]) fun onGuiRenderOverlay</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent override fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent override fun onDisconnect</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent override fun onGuiRenderOverlay</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent override fun onKeyPress</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent override fun onRenderWorld</ID>
-    <ID>PrivateEventListener:TrackParticlesCommand.kt:TrackParticlesCommand$@HandleEvent(priority = HandleEvent.LOWEST, receiveCancelled = true) fun onParticle</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent fun onConfigFix</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent override fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent override fun onDisconnect</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent override fun onGuiRenderOverlay</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent override fun onKeyPress</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent override fun onRenderWorld</ID>
-    <ID>PrivateEventListener:TrackSoundsCommand.kt:TrackSoundsCommand$@HandleEvent(priority = HandleEvent.LOWEST, receiveCancelled = true) fun onPlaySound</ID>
     <ID>PrivateEventListener:TrackerManager.kt:TrackerManager$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:TrackerManager.kt:TrackerManager$@HandleEvent fun onConfigFix</ID>
     <ID>PrivateEventListener:TrackerManager.kt:TrackerManager$@HandleEvent fun onConfigLoad</ID>
@@ -2031,7 +2012,6 @@
     <ID>PrivateEventListener:VisitorListener.kt:VisitorListener$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onCheckRender</ID>
     <ID>PrivateEventListener:VisitorListener.kt:VisitorListener$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onInventoryFullyOpened</ID>
     <ID>PrivateEventListener:VisitorListener.kt:VisitorListener$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onRenderWorld</ID>
-    <ID>PrivateEventListener:VisitorListener.kt:VisitorListener$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onSendEvent</ID>
     <ID>PrivateEventListener:VisitorListener.kt:VisitorListener$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onTooltip</ID>
     <ID>PrivateEventListener:VisitorListener.kt:VisitorListener$@HandleEvent(onlyOnIsland = IslandType.GARDEN) fun onWidgetUpdate</ID>
     <ID>PrivateEventListener:VisitorRewardWarning.kt:VisitorRewardWarning$@HandleEvent fun onForegroundDrawn</ID>
@@ -2210,7 +2190,6 @@
     <ID>UselessCallOnNotNull:EssenceShopHelper.kt:EssenceShopHelper$essenceHeaderStack?.hoverName.formattedTextCompatLeadingWhiteLessResets().orEmpty()</ID>
     <ID>UselessCallOnNotNull:IslandExceptions.kt:IslandExceptions$armorStand?.name.formattedTextCompatLessResets().orEmpty()</ID>
     <ID>UselessCallOnNotNull:ScoreboardData.kt:ScoreboardData$MinecraftCompat.localWorldOrNull?.scoreboard?.getSidebarObjective()?.displayName.formattedTextCompat().orEmpty()</ID>
-    <ID>VarCouldBeVal:CommandBuilder.kt:ComplexCommandBuilder$private var realDescription: String = ""</ID>
     <ID>VarCouldBeVal:RepoPatternGui.kt:RepoPatternGui$private var searchCache = ObservableList(mutableListOf&lt;RepoPatternInfo&gt;())</ID>
     <ID>VarCouldBeVal:RepoPatternManager.kt:RepoPatternManager$/** * Map containing all keys and their repo patterns. Used for filling in new regexes after an update, and for * checking duplicate registrations. */ private var usedKeys: NavigableMap&lt;String, CommonPatternInfo&lt;*, *&gt;&gt; = TreeMap()</ID>
     <ID>VarCouldBeVal:SkyHanniItemTracker.kt:SkyHanniItemTracker$private var scrollValue = ScrollValue()</ID>
