@@ -134,7 +134,7 @@ object GetFromSackApi {
         if (!config.queuedGFS || SkyBlockUtils.isOnAlphaServer) return
         if (event.senderIsSkyhanni()) return
 
-        val (result, stack) = commandValidator(event.splitMessage.drop(1))
+        val [result, stack] = commandValidator(event.splitMessage.drop(1))
 
         when (result) {
             CommandResult.VALID -> getFromSack(stack ?: return)

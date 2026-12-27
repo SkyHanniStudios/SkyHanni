@@ -82,7 +82,7 @@ object JacobContestStatsSummary {
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val oldBase = "garden"
         val newBase = "garden.jacobContest"
-        massMigrationPairs.forEach { (oldPath, newPath) ->
+        massMigrationPairs.forEach { [oldPath, newPath] ->
             event.move(96, "$oldBase.$oldPath", "$newBase.$newPath")
         }
     }

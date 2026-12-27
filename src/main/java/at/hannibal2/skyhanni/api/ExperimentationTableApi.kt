@@ -398,7 +398,7 @@ object ExperimentationTableApi {
     private fun handleXpBottlesUsed() {
         val applicableDeltas = getXpBottleDelta().filter { it.value < 0 }.takeIfNotEmpty() ?: return
         if (!inDistanceToTable(15.0)) return
-        applicableDeltas.forEach { (bottleInternalName, delta) ->
+        applicableDeltas.forEach { [bottleInternalName, delta] ->
             val absDelta = abs(delta)
             TableXPBottleUsedEvent(bottleInternalName, abs(absDelta)).post()
         }
@@ -406,7 +406,7 @@ object ExperimentationTableApi {
 
     private fun handleXpBottlesGained() {
         val applicableDeltas = getXpBottleDelta().filter { it.value > 0 }.takeIfNotEmpty() ?: return
-        applicableDeltas.forEach { (bottleInternalName, delta) ->
+        applicableDeltas.forEach { [bottleInternalName, delta] ->
             currentExperimentData.addReward(bottleInternalName, delta)
         }
     }
@@ -546,7 +546,7 @@ object ExperimentationTableApi {
     private fun InventoryOpenEvent.tryFireRareItemUncovered() {
         if (currentExperimentData.rareFoundFired) return
         if (!inSuperpairs) return
-        for ((_, item) in inventoryItems) {
+        for (item in inventoryItems.values) {
             val internalName = item.getInternalNameOrNull() ?: continue
             if (internalName !in ultraRareMiscItems) continue
             TableRareUncoverEvent(item.cleanName, isBook = false).post()

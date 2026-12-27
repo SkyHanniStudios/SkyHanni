@@ -43,7 +43,7 @@ object MobDebug {
     private fun MobData.MobSet.showName(event: SkyHanniRenderWorldEvent) {
         val map = filter { it.canBeSeen() && it.isNotInvisible() }
             .map { it.boundingBox.getTopCenter() to it.name }
-        for ((location, text) in map) {
+        for ([location, text] in map) {
             event.drawString(location.up(0.5), "§5$text", seeThroughBlocks = true)
         }
     }

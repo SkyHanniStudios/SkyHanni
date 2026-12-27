@@ -37,7 +37,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
+        val [displayName, displayRarity] = trophyFishPattern.matchMatcher(event.message) {
             group("displayName").replace("§k", "") to group("displayRarity")
         } ?: return
 
@@ -59,7 +59,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
+        val [displayName, displayRarity] = trophyFishPattern.matchMatcher(event.message) {
             group("displayName").replace("§k", "") to
                 group("displayRarity")
         } ?: return

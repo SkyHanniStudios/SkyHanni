@@ -104,7 +104,7 @@ object OwnInventoryData {
         dirty = false
 
         val newSnapshot = getCurrentItems()
-        for ((internalName, amount) in calculateAddedItems(inventorySnapshot, newSnapshot)) {
+        for ([internalName, amount] in calculateAddedItems(inventorySnapshot, newSnapshot)) {
             addItem(internalName, amount)
         }
         inventorySnapshot = newSnapshot
@@ -141,7 +141,7 @@ object OwnInventoryData {
         oldSnapshot: InventorySnapshot,
         newSnapshot: InventorySnapshot,
     ): Map<NeuInternalName, Int> = buildMap {
-        for ((internalName, newInventoryAmount) in newSnapshot.inventoryItems) {
+        for ([internalName, newInventoryAmount] in newSnapshot.inventoryItems) {
             val oldInventoryAmount = oldSnapshot.inventoryItems[internalName] ?: 0
             val inventoryDiff = newInventoryAmount - oldInventoryAmount
             if (inventoryDiff <= 0) continue

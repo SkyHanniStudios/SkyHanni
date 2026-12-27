@@ -113,7 +113,7 @@ object LoreCostUtils {
         readCurrencyOrNull(line, rawLine)?.let { return it }
         readAmountFirstOrNull(line, rawLine)?.let { return it }
 
-        val (name, amount) = ItemUtils.readItemAmount(line) ?: run {
+        val [name, amount] = ItemUtils.readItemAmount(line) ?: run {
             logCostLineError("Could not read the amount of a cost line", rawLine, itemName)
             return LoreCostEntry(NeuInternalName.MISSING_ITEM, 1, rawLine)
         }
@@ -144,7 +144,7 @@ object LoreCostUtils {
     }
 
     private fun readCurrencyOrNull(line: String, rawLine: String): LoreCostEntry? =
-        SkyblockCurrency.readCurrencyOrNull(line)?.let { (currency, amount) ->
+        SkyblockCurrency.readCurrencyOrNull(line)?.let { [currency, amount] ->
             LoreCostEntry(currency.internalName, amount, rawLine)
         }
 

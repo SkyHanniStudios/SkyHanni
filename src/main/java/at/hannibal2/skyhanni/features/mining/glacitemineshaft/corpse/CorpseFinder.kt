@@ -63,7 +63,7 @@ object CorpseFinder {
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
-        for ((entity, canBeSeenTicks) in corpseEntities) {
+        for ([entity, canBeSeenTicks] in corpseEntities) {
             if (canBeSeenTicks >= MARK_AS_FOUND_TICKS_THRESHOLD) continue
 
             if (!entity.getLorenzVec().canBeSeen(-1..3)) {
@@ -87,7 +87,7 @@ object CorpseFinder {
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     private fun onEntityClick(event: EntityClickEvent) {
         val clickedEntityUuid = event.entity.uuid
-        val (entity, canBeSeenTicks) = corpseEntities.entries.firstOrNull { it.key.uuid == clickedEntityUuid } ?: return
+        val [entity, canBeSeenTicks] = corpseEntities.entries.firstOrNull { it.key.uuid == clickedEntityUuid } ?: return
 
         if (canBeSeenTicks >= MARK_AS_FOUND_TICKS_THRESHOLD) return
 

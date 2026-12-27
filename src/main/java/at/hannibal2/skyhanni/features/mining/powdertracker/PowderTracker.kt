@@ -273,7 +273,7 @@ object PowderTracker {
         )
 
         addSearchString("")
-        for ((gem, color) in gemstones) {
+        for ([gem, color] in gemstones) {
             var totalGemstone = 0L
 
             for (quality in arrayOf("ROUGH", "FLAWED", "FINE", "FLAWLESS")) {

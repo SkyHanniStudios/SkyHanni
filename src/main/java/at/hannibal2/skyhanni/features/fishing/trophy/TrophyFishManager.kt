@@ -85,7 +85,7 @@ object TrophyFishManager {
         var changed = false
 
         val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
-        for ((fishName, apiAmount) in caughtTrophyFish) {
+        for ([fishName, apiAmount] in caughtTrophyFish) {
             val rarity = TrophyRarity.getByName(fishName) ?: continue
             val name = fishName.split("_").dropLast(1).joinToString("")
 
@@ -133,7 +133,7 @@ object TrophyFishManager {
 
             var updated = false
             for (line in stack.getCleanLore()) {
-                val (rarity, amount) = odgerRankPattern.matchMatcher(line) {
+                val [rarity, amount] = odgerRankPattern.matchMatcher(line) {
                     val rarity = getRarity(group("rarity"), line)
                     val amount = group("amount").formatInt()
                     rarity to amount
@@ -163,7 +163,7 @@ object TrophyFishManager {
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
     ) {
-        for ((name, rarity, newValue) in pvData) {
+        for ([name, rarity, newValue] in pvData) {
             val saved = savedFishes[name] ?: continue
 
             val current = saved[rarity] ?: 0

@@ -97,7 +97,7 @@ object MinionCraftHelper {
 
         if (!event.isMod(3)) return
 
-        val (minions, otherItems) = loadFromInventory(mainInventory)
+        val [minions, otherItems] = loadFromInventory(mainInventory)
 
         display = drawDisplay(minions, otherItems)
     }
@@ -107,7 +107,7 @@ object MinionCraftHelper {
         otherItems: MutableMap<NeuInternalName, Int>,
     ): MutableList<Renderable> {
         val newDisplay = mutableListOf<Renderable>()
-        for ((minionName, minionId) in minions) {
+        for ([minionName, minionId] in minions) {
             minionNamePattern.matchMatcher(minionName) {
                 val cleanName = group("name").removeColor()
                 val number = group("number").romanToDecimalIfNecessary()
@@ -144,7 +144,7 @@ object MinionCraftHelper {
                 if (!allIngredients.contains(rawId)) continue
                 if (!isAllowed(allMinions, rawId)) continue
 
-                val (itemId, multiplier) = NeuItems.getPrimitiveMultiplier(rawId)
+                val [itemId, multiplier] = NeuItems.getPrimitiveMultiplier(rawId)
                 val old = otherItems.getOrDefault(itemId, 0)
                 otherItems[itemId] = old + item.count * multiplier
             }
@@ -222,14 +222,14 @@ object MinionCraftHelper {
             val output = recipe.output ?: continue
             if (!output.internalName.contains("_GENERATOR_")) continue
             val map = mutableMapOf<NeuInternalName, Int>()
-            for ((itemId, count) in recipe.ingredients.toPrimitiveItemStacks()) {
+            for ([itemId, count] in recipe.ingredients.toPrimitiveItemStacks()) {
                 if (minionId != itemId) {
                     map.addOrPut(itemId, count)
                 }
             }
             var allDone = true
-            for ((rawId, need) in map) {
-                val (itemId, multiplier) = NeuItems.getPrimitiveMultiplier(rawId)
+            for ([rawId, need] in map) {
+                val [itemId, multiplier] = NeuItems.getPrimitiveMultiplier(rawId)
                 val needAmount = need * multiplier
                 val have = otherItems.getOrDefault(itemId, 0)
                 val percentage = have.toDouble() / needAmount
@@ -288,7 +288,7 @@ object MinionCraftHelper {
         if (!SkyBlockUtils.isBingoProfile) return
         if (!craftedMinionsInventoryPattern.matches(event.inventoryName)) return
 
-        for ((_, b) in event.inventoryItems) {
+        for (b in event.inventoryItems.values) {
             val name = b.hoverName.formattedTextCompatLeadingWhiteLessResets()
             if (!name.startsWith("§e")) continue
             val internalName = NeuInternalName.fromItemName("$name I")
@@ -300,7 +300,7 @@ object MinionCraftHelper {
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.transform(26, "#player.bingoSessions") { element ->
-            for ((_, data) in element.asJsonObject.entrySet()) {
+            for ([_, data] in element.asJsonObject.entrySet()) {
                 fixTierOneMinions(data.asJsonObject)
             }
             element

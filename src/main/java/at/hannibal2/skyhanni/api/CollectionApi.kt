@@ -114,7 +114,7 @@ object CollectionApi {
         }
 
         if (inventoryName.endsWith("s") && !DungeonApi.bossCollectionsInventoryPattern.matches(event.inventoryName)) {
-            for ((_, stack) in event.inventoryItems) {
+            for (stack in event.inventoryItems.values) {
                 val name = stack.cleanName
                 if ("Collections" in name) continue
 

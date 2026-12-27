@@ -430,7 +430,7 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % maxEnchantsPerLine != maxEnchantsPerLine - 1 && orderedEnchant != lastElement)
 
             component = component.append(
@@ -458,7 +458,7 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % 3 != 2 && orderedEnchant != lastElement)
 
             component = component.append(

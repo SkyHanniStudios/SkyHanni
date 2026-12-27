@@ -223,7 +223,7 @@ object ElectionApi {
         if (assumeMayorConfig.get() != ElectionCandidate.DISABLED) return
 
         SkyHanniMod.launchIOCoroutine("election api fetch", timeout = 1.minutes) {
-            val (_, jsonObject) = ApiUtils.getJsonResponse(hypixelElectionApiStatic).assertSuccessWithData() ?: return@launchIOCoroutine
+            val [_, jsonObject] = ApiUtils.getJsonResponse(hypixelElectionApiStatic).assertSuccessWithData() ?: return@launchIOCoroutine
             rawMayorData = ConfigManager.gson.fromJson<MayorJson>(jsonObject)
             val data = rawMayorData ?: return@launchIOCoroutine
             val mayor = data.mayor ?: error("mayor is null")

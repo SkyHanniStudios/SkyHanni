@@ -43,7 +43,7 @@ object ActiveBeaconEffect {
             return
         }
 
-        slot = event.inventoryItems.filter { (_, stack) ->
+        slot = event.inventoryItems.filterValues { stack ->
             stack.getLore().any { slotPattern.matches(it) }
         }.firstNotNullOfOrNull { it.key }
     }

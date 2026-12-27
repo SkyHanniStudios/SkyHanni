@@ -30,7 +30,7 @@ object SuperCraftFeatures {
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!config.superCraftGFS) return
-        val (internalName, amount) = craftedPattern.matchMatcher(event.message) {
+        val [internalName, amount] = craftedPattern.matchMatcher(event.message) {
             NeuInternalName.fromItemName(group("item")) to (group("amount")?.formatInt() ?: 1)
         } ?: return
         if (!SackApi.sackListInternalNames.contains(internalName.asString())) return

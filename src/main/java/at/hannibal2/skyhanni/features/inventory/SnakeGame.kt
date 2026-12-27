@@ -49,7 +49,7 @@ object SnakeGame {
 
         if (lastClick.passedSince() < 100.milliseconds) return
 
-        for ((key, slot) in keys) {
+        for ([key, slot] in keys) {
             if (!key.isKeyHeld()) continue
             event.cancel()
 

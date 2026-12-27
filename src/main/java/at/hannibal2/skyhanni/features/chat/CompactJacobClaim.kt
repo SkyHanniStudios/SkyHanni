@@ -218,7 +218,7 @@ object CompactJacobClaim {
 
     private fun ContestRewardsClaimedEvent.getBooksFormat() = buildString {
         val books = rewards.books.filter { it.value > 0 }.takeIf { it.isNotEmpty() } ?: return@buildString
-        val bookList = books.map { (crop, amount) ->
+        val bookList = books.map { [crop, amount] ->
             "${crop.cropColor.getChatColor()}$amount ${crop.cropShortName}"
         }.sortedBy { it.removeColor() }
         append("Books: " + bookList.joinToString(separator = "§7, ") { it })
@@ -226,7 +226,7 @@ object CompactJacobClaim {
 
     private fun ContestRewardsClaimedEvent.getMedalsFormat() = buildString {
         val medals = rewards.medals.filter { it.value > 0 }.takeIf { it.isNotEmpty() } ?: return@buildString
-        val medalList = medals.toSortedMap(compareBy { it.ordinal }).map { (medalType, amount) ->
+        val medalList = medals.toSortedMap(compareBy { it.ordinal }).map { [medalType, amount] ->
             "${medalType.color.getChatColor()}$amount"
         }
         append("Medals: " + medalList.joinToString(separator = "§7, ") { it })

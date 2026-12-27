@@ -155,7 +155,7 @@ object CroesusChestTracker {
     }
 
     private fun checkChests(inventory: Map<Int, SafeItemStack?>) {
-        for ((run, item) in inventory.mapNotNull { (key, value) -> runSlots(key, value) }) {
+        for ([run, item] in inventory.mapNotNull { (key, value) -> runSlots(key, value) }) {
             if (item == null) {
                 run.setValuesNull()
                 continue

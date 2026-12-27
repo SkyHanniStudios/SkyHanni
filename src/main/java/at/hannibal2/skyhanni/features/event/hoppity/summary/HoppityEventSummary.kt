@@ -150,7 +150,7 @@ object HoppityEventSummary {
         event.transform(79, "#profile.hoppityEventStats") { element ->
             element.asJsonObject.apply {
                 val empty = ConfigManager.gson.toJsonTree(RabbitData.EMPTY)
-                entrySet().forEach { (_, stats) ->
+                entrySet().forEach { [_, stats] ->
                     stats.asJsonObject.add("typeCountSnapshot", empty)
                     stats.asJsonObject.add("typeCountsSince", empty)
                 }
@@ -262,7 +262,7 @@ object HoppityEventSummary {
 
         getUnsummarizedYearStats().filter {
             it.key < currentSbYear || (it.key == currentSbYear && currentSeason > SkyblockSeason.SPRING)
-        }.forEach { (year, stats) ->
+        }.forEach { [year, stats] ->
             storage?.hoppityEventStats?.get(year)?.let {
                 if (stats.hasParticipated()) {
                     sendStatsMessage(stats, year)
@@ -364,7 +364,7 @@ object HoppityEventSummary {
 
                 val spawnedMealEggs = stats.getSpawnedEggCountsWithInfPossible(year)
                 val collectedEggs = stats.getMealEggCounts()
-                val missedMealEggs = (spawnedMealEggs).map { (type, spawnedCount) ->
+                val missedMealEggs = (spawnedMealEggs).map { [type, spawnedCount] ->
                     val collectedOfType = collectedEggs[type] ?: 0
                     type to (spawnedCount - collectedOfType)
                 }.toMap().sumAllValues().toInt()
@@ -487,7 +487,7 @@ object HoppityEventSummary {
     }.toMap()
 
     fun MappedStatStrings.dropConsecutiveEmpties(): MappedStatStrings =
-        entries.fold(mutableMapOf()) { acc, (stat, list) ->
+        entries.fold(mutableMapOf()) { acc, [stat, list] ->
             val nowEmpty = stat in EMPTY_STATS
             val lastEmpty = acc.keys.lastOrNull()?.let { it in EMPTY_STATS } ?: true
 
@@ -623,7 +623,7 @@ object HoppityEventSummary {
         countTriple: Triple<Int, Int, Int> = Triple(0, 0, 0),
         action: (String) -> Unit,
     ) {
-        val (prevCount, currCount, sinceCount) = countTriple
+        val [prevCount, currCount, sinceCount] = countTriple
         val rabbitsSum = rarityMap.values.sum()
         if (rabbitsSum == 0) return
 

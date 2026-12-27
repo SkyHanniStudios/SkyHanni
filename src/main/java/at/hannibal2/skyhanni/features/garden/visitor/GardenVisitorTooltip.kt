@@ -97,7 +97,7 @@ object GardenVisitorTooltip {
             if (line == "§7Items Required:") continue
             if (line.isEmpty()) break
 
-            val (itemName, amount) = ItemUtils.readItemAmount(line) ?: run {
+            val [itemName, amount] = ItemUtils.readItemAmount(line) ?: run {
                 ErrorManager.logErrorStateWithData(
                     "Could not read Shopping List in Visitor Inventory",
                     "ItemUtils.readItemAmount returns null",
@@ -137,7 +137,7 @@ object GardenVisitorTooltip {
         fun String.removeCharmedSuffix() = removeSuffix(" §d❤")
 
         val itemLine = if (readingShoppingList) formattedLine else formattedLine.removeCharmedSuffix()
-        val (itemName, amount) = ItemUtils.readItemAmount(itemLine) ?: return null
+        val [itemName, amount] = ItemUtils.readItemAmount(itemLine) ?: return null
         val internalName = NeuInternalName.fromItemNameOrNull(itemName.removeColor())
             ?.replace("◆_", "") ?: return null
 
@@ -172,7 +172,7 @@ object GardenVisitorTooltip {
                 readingShoppingList = false
             }
 
-            val (internalName, amount) = readItemLine(formattedLine, readingShoppingList) ?: continue
+            val [internalName, amount] = readItemLine(formattedLine, readingShoppingList) ?: continue
 
             val price = VisitorPriceCalculator.calculateItemPrice(internalName, amount)
 
@@ -198,7 +198,7 @@ object GardenVisitorTooltip {
         val finalList = toolTip.map { it.removePrefix("§5§o") }.toMutableList()
         var offset = 0
 
-        for ((i, formattedLine) in finalList.toMutableList().withIndex()) {
+        for ([i, formattedLine] in finalList.toMutableList().withIndex()) {
             val index = i + offset
 
             if (config.inventory.experiencePrice) {
@@ -218,7 +218,7 @@ object GardenVisitorTooltip {
                 readingShoppingList = false
             }
 
-            val (internalName, parsedAmount) = readItemLine(formattedLine, readingShoppingList) ?: continue
+            val [internalName, parsedAmount] = readItemLine(formattedLine, readingShoppingList) ?: continue
 
             val knownAmounts = if (readingShoppingList) requiredAmounts else rewardAmounts
             val amount = knownAmounts[internalName] ?: parsedAmount

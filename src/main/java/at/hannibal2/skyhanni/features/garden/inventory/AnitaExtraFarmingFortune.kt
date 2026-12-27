@@ -81,7 +81,7 @@ object AnitaExtraFarmingFortune {
 
         var goldMedals = 0
         var jacobTickets = 0
-        for ((level, price) in levelPrice) {
+        for ([level, price] in levelPrice) {
             if (level > anitaUpgrade) {
                 goldMedals += price.goldMedals
                 jacobTickets += price.jacobTickets

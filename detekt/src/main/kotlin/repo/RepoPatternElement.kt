@@ -34,7 +34,10 @@ class RepoPatternElement private constructor(
 
     val displayPattern: String get() = rawPatterns.joinToString(" | ")
 
-    val needsRegexTest: Boolean get() = hasTemplate || rawPatterns.any { regexConstructs.containsMatchIn(it) }
+    val needsRegexTest: Boolean get() = hasTemplate || rawPatterns.any {
+        val stripped = it.replace(exactQuantifier, "")
+        regexConstructs.containsMatchIn(stripped)
+    }
 
     val regex101Url: String by lazy {
         val encodedPattern = URLEncoder.encode(rawPatterns.firstOrNull().orEmpty().replace("\"", "\\\""), "UTF-8")
@@ -54,6 +57,7 @@ class RepoPatternElement private constructor(
         // Must be internal so that it can be accessed from RepoPatternContext.
         internal val SENTINEL_VALUE = RepoPatternElement("SENTINEL", null, emptyList(), false, emptyList(), emptyList(), emptyList())
 
+        private val exactQuantifier = Regex("""\{\d+}""")
         private val regexConstructs = Regex("""(?<!\\)[.*+(){}\[|?]""")
         private val patternFunctions = setOf("pattern", "list")
         private val arrayFunctions = setOf("arrayOf")

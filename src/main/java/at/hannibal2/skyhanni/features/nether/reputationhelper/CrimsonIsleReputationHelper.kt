@@ -175,7 +175,7 @@ object CrimsonIsleReputationHelper {
 
     fun readLocationData(locations: List<Double>): LorenzVec? {
         if (locations.isEmpty()) return null
-        val (x, y, z) = locations
+        val [x, y, z] = locations
         return LorenzVec(x, y, z).add(-1, 0, -1)
     }
 

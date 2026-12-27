@@ -264,7 +264,7 @@ object SlayerApi {
     private fun updateSlayerState() {
         if (ProfileStorageData.profileSpecific == null) return
 
-        val (lines, source) = getSlayerLines()
+        val [lines, source] = getSlayerLines()
         val parsed = try {
             getParsedSlayerOrNull(lines)
         } catch (e: SlayerParseException) {

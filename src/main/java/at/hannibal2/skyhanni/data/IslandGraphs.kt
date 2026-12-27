@@ -393,7 +393,7 @@ object IslandGraphs {
         val goal = goal ?: return
         val closest = closestNode ?: return
 
-        val (path, distance) = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 
@@ -431,7 +431,7 @@ object IslandGraphs {
     }
 
     private fun applyPath(path: Pair<Graph, Double>, setPath: Boolean = true) {
-        val (graph, _) = path.takeIf { it.first.isNotEmpty() } ?: return
+        val [graph] = path.takeIf { it.first.isNotEmpty() } ?: return
         setupPathRenderer(setPath, graph.toList())
     }
 
@@ -664,10 +664,10 @@ object IslandGraphs {
             data["area scoreboard"] = scoreboardArea
         }
 
-        SkyHanniRepoManager.localRepoCommit.let { (hash, time) ->
+        SkyHanniRepoManager.localRepoCommit.let { (sha, time) ->
             data["repo update time"] = time?.toString() ?: "none"
             data["repo update age"] = time?.passedSince() ?: "unknown"
-            data["repo update hash"] = hash ?: "none"
+            data["repo update hash"] = sha ?: "none"
         }
 
         ErrorManager.logErrorStateWithData(

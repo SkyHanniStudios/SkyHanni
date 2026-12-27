@@ -78,7 +78,7 @@ object TabWidgetSettings {
         if (mainPageSettingPattern.matches(inventoryName)) {
             inInventory = true
             val items = event.inventoryItems.filter { mainPageWidgetPattern.anyMatches(it.value.getCleanLore()) }
-            for ((slot, stack) in items) {
+            for ([slot, stack] in items) {
                 highlights[slot] = if (enabledPattern.anyMatches(stack.getCleanLore())) {
                     LorenzColor.GREEN
                 } else {
@@ -93,7 +93,7 @@ object TabWidgetSettings {
                 subPageWidgetPattern.matches(it.value.getCleanLore().lastOrNull())
             }
 
-            for ((slot, stack) in items) {
+            for ([slot, stack] in items) {
                 highlights[slot] = if (clickToDisablePattern.anyMatches(stack.getCleanLore())) {
                     LorenzColor.GREEN
                 } else {
@@ -116,7 +116,7 @@ object TabWidgetSettings {
 
         event.container.slots
             .associateWith { highlights[it.index] }
-            .forEach { (slot, color) ->
+            .forEach { [slot, color] ->
                 color?.let { slot.highlight(it) }
             }
     }
