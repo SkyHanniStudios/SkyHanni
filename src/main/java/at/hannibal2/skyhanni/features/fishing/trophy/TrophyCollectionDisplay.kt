@@ -82,9 +82,9 @@ abstract class TrophyCollectionDisplay<T : Trophy> {
     /** Hook run before every rebuild (e.g. to backfill missing entries). */
     protected open fun beforeUpdate() {}
 
-    fun update() {
-        beforeUpdate()
-        if (!isEnabled()) return
+    // Building the table measures text, which needs the render thread, so the rebuild can finish after this returns.
+    fun update() = DelayedRun.runOrNextTick {
+        if (!isEnabled()) return@runOrNextTick
         display = listOf(
             Renderable.text(header),
             Renderable.table(createTable(), ySpacing = config.extraSpace.get()),

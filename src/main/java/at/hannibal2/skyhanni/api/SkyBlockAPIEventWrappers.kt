@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelPlayerApiJson
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.json.fromJson
 import com.google.gson.JsonObject
 
@@ -18,7 +19,9 @@ object SkyBlockAPIEventWrappers {
         val profileData = ConfigManager.gson.fromJson<HypixelApiProfile>(data)
         val playerData = HypixelPlayerApiJson(listOf(profileData))
 
-        ProfileViewerDataLoadedEvent(playerData).post()
+        DelayedRun.runOrNextTick {
+            ProfileViewerDataLoadedEvent(playerData).post()
+        }
     }.onFailure { error ->
         ErrorManager.logErrorWithData(
             error,
@@ -26,5 +29,4 @@ object SkyBlockAPIEventWrappers {
             "data" to data,
         )
     }
-
 }
