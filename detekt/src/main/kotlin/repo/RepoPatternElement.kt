@@ -1,7 +1,15 @@
 package repo
 
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtAnnotated
+import org.jetbrains.kotlin.psi.KtAnnotationEntry
+import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtClass
+import org.jetbrains.kotlin.psi.KtCollectionLiteralExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtEnumEntry
 import org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry
@@ -9,6 +17,7 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPropertyDelegate
 import org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
+import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import java.net.URLEncoder
 
 class RepoPatternElement private constructor(
@@ -17,7 +26,7 @@ class RepoPatternElement private constructor(
     val rawPattern: String,
     val regexTests: List<String>,
     val failingRegexTests: List<String>,
-    val kDocErrors: List<String>,
+    val testErrors: List<String>,
 ) {
 
     val pattern by lazy { rawPattern.toPattern() }
@@ -29,6 +38,12 @@ class RepoPatternElement private constructor(
         "https://regex101.com/?regex=$encodedPattern&testString=$encodedTests&flavor=java"
     }
 
+    private class ParsedTests {
+        val regexTests = mutableListOf<String>()
+        val failingRegexTests = mutableListOf<String>()
+        val errors = mutableListOf<String>()
+    }
+
     companion object {
         // A sentinel value to indicate that a KtPropertyDelegate has been processed but does not correspond to a valid RepoPatternElement.
         // Must be internal so that it can be accessed from RepoPatternContext.
@@ -36,6 +51,8 @@ class RepoPatternElement private constructor(
 
         private val wrappedRegexTestPattern = "WRAPPED-REGEX-TEST: \"(?<test>.*)\"".toPattern()
         private val wrappedRegexFailPattern = "WRAPPED-REGEX-FAIL: \"(?<test>.*)\"".toPattern()
+        private val annotationName = RegexTest::class.simpleName
+        private val failsName = RegexTest::fails.name
 
         internal fun KtPropertyDelegate.asRepoPatternElement(): RepoPatternElement? {
             val expression = this.expression as? KtDotQualifiedExpression ?: return null
@@ -52,8 +69,10 @@ class RepoPatternElement private constructor(
             val parent = parent as? KtProperty ?: return null
             val variableName = parent.name ?: "unknownPattern"
 
-            val (regexTests, failingRegexTests, kDocErrors) = findRegexTestInKDoc(parent)
-            return RepoPatternElement(variableName, rawKey, rawPattern, regexTests, failingRegexTests, kDocErrors)
+            val tests = ParsedTests()
+            tests.addFromKDoc(parent)
+            tests.addFromAnnotations(parent)
+            return RepoPatternElement(variableName, rawKey, rawPattern, tests.regexTests, tests.failingRegexTests, tests.errors)
         }
 
         private fun KtExpression.asPlainStringOrNull(): String? {
@@ -62,20 +81,63 @@ class RepoPatternElement private constructor(
 
             return template.entries.joinToString("") { entry ->
                 when (entry) {
-                    is KtLiteralStringTemplateEntry -> entry.text
+                    is KtLiteralStringTemplateEntry -> entry.text.replace("\n", "")
                     is KtEscapeStringTemplateEntry -> entry.unescapedValue
                     else -> ""
                 }
             }.removeSurrounding("\"")
-                .replace("\n", "")
         }
 
-        private fun findRegexTestInKDoc(property: KtProperty): Triple<List<String>, List<String>, List<String>> {
-            val kDoc = property.docComment ?: return Triple(emptyList(), emptyList(), emptyList())
+        private fun KtExpression.asTestStringOrNull(): String? {
+            if (this is KtBinaryExpression) {
+                if (operationToken != KtTokens.PLUS) return null
+                val start = left?.asTestStringOrNull() ?: return null
+                val rest = right?.asTestStringOrNull() ?: return null
+                return start + rest
+            }
+            val template = this as? KtStringTemplateExpression ?: return null
+            if (template.entries.any { it is KtStringTemplateEntryWithExpression }) return null
+            return template.entries.joinToString("") { entry ->
+                (entry as? KtEscapeStringTemplateEntry)?.unescapedValue ?: entry.text
+            }
+        }
 
-            val regexTests = mutableListOf<String>()
-            val failingRegexTests = mutableListOf<String>()
-            val kDocErrors = mutableListOf<String>()
+        private fun KtExpression.elements(): List<KtExpression> =
+            (this as? KtCollectionLiteralExpression)?.innerExpressions ?: listOf(this)
+
+        private fun KtAnnotated.regexTestEntries(): List<KtAnnotationEntry> =
+            annotationEntries.filter { it.shortName?.asString() == annotationName }
+
+        private fun ParsedTests.addFromAnnotations(property: KtProperty) {
+            property.regexTestEntries().forEach { addFromAnnotation(it) }
+
+            val enumClass = (property.containingClassOrObject as? KtClass)?.takeIf { it.isEnum() } ?: return
+            if (enumClass.getProperties().singleOrNull { it.hasDelegate() } != property) return
+            enumClass.declarations.filterIsInstance<KtEnumEntry>()
+                .flatMap { it.regexTestEntries() }
+                .forEach { addFromAnnotation(it) }
+        }
+
+        private fun ParsedTests.addFromAnnotation(annotation: KtAnnotationEntry) {
+            if (annotation.valueArguments.isEmpty()) {
+                errors.add("@$annotationName needs at least one test string.")
+            }
+            for (argument in annotation.valueArguments) {
+                val isFail = argument.getArgumentName()?.asName?.asString() == failsName
+                val target = if (isFail) failingRegexTests else regexTests
+                for (element in argument.getArgumentExpression()?.elements().orEmpty()) {
+                    val test = element.asTestStringOrNull()
+                    if (test == null) {
+                        errors.add("@$annotationName arguments must be string literals without templates, found `${element.text}`.")
+                    } else {
+                        target.add(test)
+                    }
+                }
+            }
+        }
+
+        private fun ParsedTests.addFromKDoc(property: KtProperty) {
+            val kDoc = property.docComment ?: return
 
             kDoc.getDefaultSection().getContent().lines().forEach { line ->
                 wrappedRegexTestPattern.matcher(line).let { matcher ->
@@ -93,7 +155,7 @@ class RepoPatternElement private constructor(
                 if (line.contains("REGEX-TEST: ")) {
                     val test = line.substringAfter("REGEX-TEST: ")
                     if (test.trim() != test) {
-                        kDocErrors.add(
+                        errors.add(
                             "Plain REGEX-TEST must not contain leading or trailing whitespace. " +
                                 "If the whitespace is intentional, use WRAPPED-REGEX-TEST instead.",
                         )
@@ -105,7 +167,7 @@ class RepoPatternElement private constructor(
                 if (line.contains("REGEX-FAIL: ")) {
                     val test = line.substringAfter("REGEX-FAIL: ")
                     if (test.trim() != test) {
-                        kDocErrors.add(
+                        errors.add(
                             "Plain REGEX-FAIL must not contain leading or trailing whitespace. " +
                                 "If the whitespace is intentional, use WRAPPED-REGEX-FAIL instead.",
                         )
@@ -115,7 +177,6 @@ class RepoPatternElement private constructor(
                     return@forEach
                 }
             }
-            return Triple(regexTests, failingRegexTests, kDocErrors)
         }
     }
 }

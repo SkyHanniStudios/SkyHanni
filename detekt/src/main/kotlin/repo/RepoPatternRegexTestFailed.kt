@@ -14,7 +14,7 @@ class RepoPatternRegexTestFailed(config: Config, private val ctx: RepoPatternCon
         val variableName = repoPatternElement.variableName
         val rawPattern = repoPatternElement.rawPattern
 
-        repoPatternElement.kDocErrors.forEach { error ->
+        repoPatternElement.testErrors.forEach { error ->
             delegate.reportIssue("Repo pattern `$variableName`: $error")
         }
 
