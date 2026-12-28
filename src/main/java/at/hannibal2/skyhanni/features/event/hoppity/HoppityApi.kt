@@ -201,7 +201,7 @@ object HoppityApi {
         return (month % 2 == 1) == (day % 2 == 0)
     }
 
-    fun filterMayBeStray(items: Map<Int, SafeItemStack>) = items.filter { (slotIndex, stack) ->
+    fun filterMayBeStray(items: Map<Int, SafeItemStack>) = items.filter { [slotIndex, stack] ->
         // Strays can only appear in the first 3 rows of the inventory, excluding the middle slot of the middle row.
         slotIndex != 13 && slotIndex in 0..26 &&
             // Stack must be a skull.
@@ -275,7 +275,7 @@ object HoppityApi {
         // Only process if we're in the Chocolate Factory.
         if (!CFApi.inChocolateFactory) return
 
-        event.inventoryItems.filterStrayProcessable().forEach { (slotNumber, itemStack) ->
+        event.inventoryItems.filterStrayProcessable().forEach { [slotNumber, itemStack] ->
             var processed = false
             CFStrayTracker.strayCaughtPattern.matchMatcher(itemStack.hoverName.formattedTextCompatLeadingWhiteLessResets()) {
                 processed = CFStrayTracker.handleStrayClicked(slotNumber, itemStack)

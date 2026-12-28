@@ -24,7 +24,7 @@ object ProfitPerMineshaftCorpse {
 
         var totalProfit = 0.0
         val map = mutableMapOf<String, Double>()
-        for ((name, amount) in loot) {
+        for ([name, amount] in loot) {
             if (name == "§bGlacite Powder") continue
             val internalName = NeuInternalName.fromItemNameOrNull(name) ?: continue
             val pricePer = internalName.getPriceOrNull() ?: continue
