@@ -57,14 +57,16 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     CoroutineScope(CoroutineName("SkyHanni") + SupervisorJob(Job(null))),
 ) {
     fun preInit() {
-        val loadedModules = LoadedModules.modules
-        SkyHanniEvents.init(loadedModules)
-        configManager = ConfigManager()
-        configManager.firstLoad()
+        LoadedModules.modules.forEach { SkyHanniModLoader.loadModule(it) }
+
+        SkyHanniEvents.init(modules)
+
         PreInitFinishedEvent.post()
     }
 
     fun init() {
+        configManager = ConfigManager()
+        configManager.firstLoad()
         EnoughUpdatesRepoManager.initRepo()
         MinecraftConsoleFilter.initLogging()
         try {
