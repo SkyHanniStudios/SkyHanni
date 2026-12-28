@@ -197,8 +197,8 @@ object TrophyFishMessages {
     ): Component = componentBuilder {
         appendWithColor("You caught your", ChatFormatting.AQUA)
         append(" ")
-        appendWithColor(totalCaught.addSeparators(), ChatFormatting.GRAY)
-        appendWithColor(totalCaught.ordinal(), ChatFormatting.GRAY)
+        appendWithColor(totalCaught.addSeparators(), ChatFormatting.AQUA)
+        appendWithColor(totalCaught.ordinal(), ChatFormatting.AQUA)
         append(" ")
         append(displayRarity)
         append(" ")
