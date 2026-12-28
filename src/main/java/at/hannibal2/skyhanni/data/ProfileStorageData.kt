@@ -72,7 +72,7 @@ object ProfileStorageData {
     }
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    fun onProfileJoin(event: ProfileJoinEvent) {
+    private fun onProfileJoin(event: ProfileJoinEvent) {
         activeProfileName = event.name
         profileJoinAttempt++
 
@@ -103,10 +103,6 @@ object ProfileStorageData {
         }
     }
 
-    /**
-     * Clears only the currently active profile data.
-     * Player-specific storage remains available.
-     */
     private fun resetProfileData() {
         loaded = false
 
@@ -118,11 +114,6 @@ object ProfileStorageData {
         noTabListTime = SimpleTimeMark.farPast()
     }
 
-    /**
-     * Attempts to load all profile-specific storage.
-     *
-     * Returns false if any required player-specific storage is unavailable.
-     */
     private fun tryLoadProfileSpecific(profileName: String): Boolean {
         if (activeProfileName != profileName) return false
 
@@ -146,13 +137,13 @@ object ProfileStorageData {
     }
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.PROFILE)) return
         noTabListTime = if (event.isClear()) SimpleTimeMark.now() else SimpleTimeMark.farPast()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (noTabListTime.isFarPast() || noTabListTime.passedSince() < 10.seconds) return
 
         playerSpecific?.let {
@@ -195,7 +186,6 @@ object ProfileStorageData {
     ) {
         noTabListTime = SimpleTimeMark.farPast()
 
-        // Resolve all profile-specific storage before marking it loaded.
         val newProfileSpecific = playerSpecific.profiles.getOrPut(profileName) { ProfileSpecificStorage() }
         val newSackProfiles = sackPlayer.profiles.getOrPut(profileName) { SackData.ProfileSpecific() }
         val newStorageProfiles = storagePlayer.profiles.getOrPut(profileName) { StorageData.ProfileSpecific() }
@@ -212,8 +202,7 @@ object ProfileStorageData {
     }
 
     @HandleEvent
-    fun onHypixelJoin(event: HypixelJoinEvent) {
-        // Invalidate any pending profile load retries.
+    private fun onHypixelJoin(event: HypixelJoinEvent) {
         profileJoinAttempt++
         activeProfileName = null
         resetProfileData()
@@ -227,7 +216,7 @@ object ProfileStorageData {
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         hypixelDataLoaded = false
     }
 
