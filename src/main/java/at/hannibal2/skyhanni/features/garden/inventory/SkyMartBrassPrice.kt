@@ -35,8 +35,9 @@ object SkyMartBrassPrice {
 
     /**
      * REGEX-TEST: (1/2) SkyMart Farming Essentials
+     * REGEX-TEST: SkyMart Pests
      */
-    private val skymartInventoryPattern by RepoPattern.pattern(
+    private val inventoryPattern by RepoPattern.pattern(
         "garden.inventory.skymart",
         "(?:\\(\\d+/\\d+\\) )?SkyMart .*"
     )
@@ -44,7 +45,7 @@ object SkyMartBrassPrice {
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
-        if (!skymartInventoryPattern.matches(event.inventoryName)) return
+        if (!inventoryPattern.matches(event.inventoryName)) return
 
         DelayedRun.runOrNextTick {
             inInventory = true
