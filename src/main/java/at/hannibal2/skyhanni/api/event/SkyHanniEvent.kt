@@ -32,3 +32,11 @@ abstract class SkyHanniEvent protected constructor() {
         val context: GuiGraphicsExtractor
     }
 }
+
+abstract class CancellableSkyHanniEvent : SkyHanniEvent(), SkyHanniEvent.Cancellable
+
+abstract class GenericSkyHanniEvent<T>(val type: Class<T>) : SkyHanniEvent(), SkyHanniEvent.Cancellable
+
+abstract class RenderingSkyHanniEvent(
+    override val context: GuiGraphicsExtractor,
+) : SkyHanniEvent(), SkyHanniEvent.Rendering

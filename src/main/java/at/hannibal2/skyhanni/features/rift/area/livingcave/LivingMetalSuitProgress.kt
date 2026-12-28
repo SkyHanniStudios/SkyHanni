@@ -49,7 +49,7 @@ object LivingMetalSuitProgress {
 
         if (config.compactWhenMaxed && isMaxed) return@buildList
 
-        for ((stack, progress) in progressMap.entries.reversed()) {
+        for ([stack, progress] in progressMap.entries.reversed()) {
             addLine {
                 addString("§7- ")
                 addItemStack(stack)

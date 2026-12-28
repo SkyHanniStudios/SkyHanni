@@ -39,7 +39,7 @@ class WrappedStringRenderable private constructor(
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         DrawContextUtils.translate(1.0, 1.0)
         DrawContextUtils.scale(scale.toFloat(), scale.toFloat())
-        map.entries.forEachIndexed { index, (text, size) ->
+        map.entries.forEachIndexed { index, [text, size] ->
             GuiRenderUtils.drawString(
                 text,
                 RenderableUtils.calculateAlignmentXOffset(size, rawWidth, internalAlign).toFloat(),

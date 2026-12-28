@@ -155,7 +155,7 @@ object SuperCraftingInventory {
             "Could not resolve internal name",
             "item" to item,
         )
-    }.groupBy { it.internalName }.map { (name, stacks) ->
+    }.groupBy { it.internalName }.map { [name, stacks] ->
         PrimitiveItemStack(name, stacks.sumOf { it.amount })
     }
 
