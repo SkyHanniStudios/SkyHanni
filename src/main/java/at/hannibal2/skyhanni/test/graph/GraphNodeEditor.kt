@@ -37,7 +37,7 @@ object GraphNodeEditor {
     private val tagsToShow: MutableList<GraphNodeTag> = GraphNodeTag.entries.toMutableList()
 
     @HandleEvent
-    fun onGuiRenderTop() {
+    private fun onGuiRenderTop() {
         doRender()
     }
 

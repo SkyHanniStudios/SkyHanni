@@ -295,7 +295,7 @@ object GraphEditorInput {
     private var moveToStart: LorenzVec? = null
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
         val location = moveToStart ?: return
         if (!GraphEditor.isEnabled()) {
             moveToStart = null
