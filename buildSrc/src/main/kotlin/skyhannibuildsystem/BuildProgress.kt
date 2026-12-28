@@ -13,7 +13,6 @@ import org.gradle.process.CommandLineArgumentProvider
 import org.gradle.tooling.events.FinishEvent
 import org.gradle.tooling.events.OperationCompletionListener
 import org.gradle.tooling.events.task.TaskFinishEvent
-import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.JavacProgressPlugin
 import skyhannibuildsystem.progress.KotlinProgressOptions
 import skyhannibuildsystem.progress.PhaseTimer
@@ -34,7 +33,7 @@ class BuildProgressWatcher(
     private val reportFile: File,
     private val progressLogger: ProgressLogger,
     private val timingLogger: Logger?,
-    private val initialStatus: String?,
+    private val fileProperty: String?,
 ) : AutoCloseable {
 
     private val lock = Any()
@@ -44,15 +43,20 @@ class BuildProgressWatcher(
     private var open = true
 
     private val poller = thread(start = false, isDaemon = true, name = "build-progress ${reportFile.nameWithoutExtension}") {
-        var last = ""
+        var status = ""
+        var shown = ""
         while (open) {
-            val status = runCatching { reportFile.takeIf(File::isFile)?.readText() }.getOrNull().orEmpty()
-            if (status.isNotBlank() && status != last) {
-                last = status
-                synchronized(lock) {
-                    if (!open) return@thread
+            val reported = runCatching { reportFile.takeIf(File::isFile)?.readText() }.getOrNull().orEmpty()
+            synchronized(lock) {
+                if (!open) return@thread
+                if (reported.isNotBlank() && reported != status) {
+                    status = reported
                     timer.observe(status)
-                    progressLogger.progress(status)
+                }
+                val line = "[${timer.describePhase(withMemory = fileProperty != null)}] $status"
+                if (line != shown) {
+                    shown = line
+                    progressLogger.progress(line)
                 }
             }
             runCatching { Thread.sleep(POLL_INTERVAL.inWholeMilliseconds) }.onFailure { return@thread }
@@ -61,8 +65,10 @@ class BuildProgressWatcher(
 
     fun start() = apply {
         reportFile.delete()
+        reportFile.parentFile.mkdirs()
+        fileProperty?.let { System.setProperty(it, reportFile.absolutePath) }
         progressLogger.description = reportFile.nameWithoutExtension
-        initialStatus?.let(progressLogger::started) ?: progressLogger.started()
+        progressLogger.started()
         poller.start()
     }
 
@@ -70,6 +76,7 @@ class BuildProgressWatcher(
         synchronized(lock) {
             if (!open) return
             open = false
+            fileProperty?.let(System::clearProperty)
             progressLogger.completed()
             timingLogger?.lifecycle("$taskPath  ${timer.stop()}")
         }
@@ -108,7 +115,8 @@ object BuildProgress {
     const val DIRECTORY = ProgressReport.DIRECTORY
     const val KOTLIN_PLUGIN_ID = KotlinProgressOptions.PLUGIN_ID
     const val KOTLIN_REPORT_FILE_OPTION = KotlinProgressOptions.REPORT_FILE_OPTION
-    const val DETEKT_REPORT_FILE_NAME = DetektProgressListener.REPORT_FILE_NAME
+    const val DETEKT_REPORT_FILE_NAME = "detekt.txt"
+    const val DETEKT_FILE_PROPERTY = "detekt.progressFile"
     const val TIMING_PROPERTY = "build.progress.log"
 
     fun watch(
@@ -117,7 +125,7 @@ object BuildProgress {
         service: Provider<BuildProgressService>,
         objects: ObjectFactory,
         logTimings: Boolean,
-        initialStatus: String? = null,
+        fileProperty: String? = null,
     ) {
         val taskPath = task.path
         task.usesService(service)
@@ -125,7 +133,7 @@ object BuildProgress {
             val factory = objects.newInstance(ProgressLoggerFactoryAccessor::class.java).factory
             val progressLogger = factory.newOperation(BuildProgressWatcher::class.java)
             val timingLogger = logger.takeIf { logTimings }
-            service.get().start(taskPath, BuildProgressWatcher(taskPath, reportFile, progressLogger, timingLogger, initialStatus))
+            service.get().start(taskPath, BuildProgressWatcher(taskPath, reportFile, progressLogger, timingLogger, fileProperty))
         }
         task.doLast { service.get().finish(taskPath) }
     }
