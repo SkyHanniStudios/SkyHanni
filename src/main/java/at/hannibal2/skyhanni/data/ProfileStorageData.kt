@@ -51,7 +51,7 @@ object ProfileStorageData {
 
     private var petPlayers: PetDataStorage.PlayerSpecific? = null
     var petProfiles: PetDataStorage.ProfileSpecific? = null
-        private set
+        internal set
 
     var orderedWaypointsRoutes: OrderedWaypointsRoutes? = null
         private set
