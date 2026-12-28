@@ -281,7 +281,8 @@ object GraphEditorInput {
     }
 
     private fun saveAndExitRouteMode() {
-        val newRoute = textBox.finalText().ifEmpty { null }
+        val routeText = textBox.finalText().trim()
+        val newRoute = routeText.takeIf { it.replace(Regex("§."), "").isNotBlank() }
         state.inRouteMode = false
         if (newRoute == null) {
             GraphNodeEditor.removeRoute()

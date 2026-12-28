@@ -298,7 +298,7 @@ object GraphNodeEditor {
             ChatUtils.userError("No node selected!")
             return
         }
-        if (node.route == route) {
+        if (node.route == route && node.routeIndex != null) {
             GraphEditor.feedback("This node is already on route $route §7#${node.routeIndex}")
             return
         }
