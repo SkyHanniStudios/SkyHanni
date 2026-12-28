@@ -24,9 +24,6 @@ object DungeonsRaceGuide {
 
     private val CANCEL_RACE_ITEM = "CANCEL_RACE_ITEM".toInternalName()
 
-    // Hypixel sends the SkyBlock Menu slot as raw slot 44, which is hotbar index 8
-    private const val SKYBLOCK_MENU_SLOT = 8
-
     /**
      * REGEX-TEST: PRECURSOR RUINS RACE 00:05.443            1577/1577✎ Mana
      */
