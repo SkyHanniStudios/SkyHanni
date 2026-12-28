@@ -28,12 +28,9 @@ object GardenCropSpeed {
     private var blocksBroken = 0
     private var secondsStopped = 0
 
+    // TODO get rid of polling (to and from, Dae)
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (isEnabled()) {
-            checkSpeed()
-        }
-    }
+    private fun onSecondPassed() = checkSpeed()
 
     @HandleEvent
     private fun onProfileJoin(event: ProfileJoinEvent) {
@@ -41,14 +38,8 @@ object GardenCropSpeed {
     }
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onGardenToolChange(event: GardenToolChangeEvent) {
-        if (isEnabled()) {
-            resetSpeed()
-            update()
-        }
-    }
-
-    private fun update() {
+    private fun onGardenToolChange() {
+        resetSpeed()
         GardenCropMilestoneDisplay.update()
     }
 
@@ -110,8 +101,6 @@ object GardenCropSpeed {
         blocksSpeedList = emptyList()
         secondsStopped = 0
     }
-
-    fun isEnabled() = GardenApi.inGarden()
 
     fun CropType.getSpeed() = cropsPerSecond?.get(this)
 
