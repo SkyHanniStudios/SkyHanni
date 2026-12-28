@@ -418,7 +418,6 @@
     <ID>PrivateEventListener:CookieAchievement.kt:CookieAchievement$@HandleEvent(onlyOnSkyblock = true) fun onSecondPassed</ID>
     <ID>PrivateEventListener:CopyActionBarCommand.kt:CopyActionBarCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:CopyBossbarCommand.kt:CopyBossbarCommand$@HandleEvent fun onCommandRegistration</ID>
-    <ID>PrivateEventListener:CopyItemCommand.kt:CopyItemCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:CopyNearbyEntitiesCommand.kt:CopyNearbyEntitiesCommand$@HandleEvent fun onCommandRegistration</ID>
     <ID>PrivateEventListener:CopyPlaytime.kt:CopyPlaytime$@HandleEvent fun onSlotClick</ID>
     <ID>PrivateEventListener:CopyPlaytime.kt:CopyPlaytime$@HandleEvent(priority = HandleEvent.LOWEST) fun onTooltip</ID>
