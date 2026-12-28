@@ -14,19 +14,20 @@ import com.google.gson.JsonObject
 object SkyBlockAPIEventWrappers {
 
     @JvmStatic
-    fun onPvLoad(data: JsonObject) = runCatching {
-        // SbPv only sends the active/selected profile, not all profiles
-        val profileData = ConfigManager.gson.fromJson<HypixelApiProfile>(data)
-        val playerData = HypixelPlayerApiJson(listOf(profileData))
+    fun onPvLoad(data: JsonObject) {
+        try {
+            // SbPv only sends the active/selected profile, not all profiles
+            val profileData = ConfigManager.gson.fromJson<HypixelApiProfile>(data)
+            val playerData = HypixelPlayerApiJson(listOf(profileData))
 
-        DelayedRun.runOrNextTick {
-            ProfileViewerDataLoadedEvent(playerData).post()
+            DelayedRun.runOrNextTick {
+                ProfileViewerDataLoadedEvent(playerData).post()
+            }
+        } catch (e: Exception) {
+            ErrorManager.logErrorWithData(
+                e, "Error reading hypixel player api data",
+                "data" to data,
+            )
         }
-    }.onFailure { error ->
-        ErrorManager.logErrorWithData(
-            error,
-            "Error reading hypixel player api data",
-            "data" to data,
-        )
     }
 }

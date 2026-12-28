@@ -76,8 +76,7 @@ object TrophyFishManager {
     @HandleEvent
     private fun onConfigFix(event: ConfigFixEvent) {
         val storageBase = "#profile.crimsonIsle"
-        event.move(153, "$storageBase.trophyFishes", "$storageBase.trophyFish")
-        event.transform(153, "$storageBase.trophyFish") { element ->
+        event.move(153, "$storageBase.trophyFishes", "$storageBase.trophyFish") { element ->
             JsonObject().apply {
                 element.asJsonObject.entrySet().forEach { [oldDisplayName, trophyRarityMap] ->
                     val resolvedFish = TrophyFish.getByDisplayNameOrNull(oldDisplayName) ?: run {

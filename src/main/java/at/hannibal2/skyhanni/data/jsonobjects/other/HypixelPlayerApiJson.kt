@@ -6,8 +6,10 @@ import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.json.SkyHanniAdaptable
+import at.hannibal2.skyhanni.utils.json.asIntOrNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 
@@ -23,24 +25,24 @@ data class HypixelApiProfile(
 
 @KSerializable
 data class HypixelApiPlayer(
-    @Expose @SerializedName("trophy_fish") val trophyFish: HypixelApiTrophyFish,
-    @Expose val events: HypixelApiEvents,
-    @Expose @SerializedName("nether_island_player_data") val netherData: HypixelApiFactionInfo,
+    @Expose @SerializedName("trophy_fish") val trophyFish: HypixelApiTrophyFish? = null,
+    @Expose val events: HypixelApiEvents? = null,
+    @Expose @SerializedName("nether_island_player_data") val netherData: HypixelApiFactionInfo? = null,
 )
 
 @KSerializable
 data class HypixelApiEvents(
-    @Expose val easter: HypixelApiEasterEvent,
+    @Expose val easter: HypixelApiEasterEvent? = null,
 )
 
 @KSerializable
 data class HypixelApiEasterEvent(
-    @Expose val rabbits: HypixelApiRabbits,
+    @Expose val rabbits: HypixelApiRabbits? = null,
 )
 
 @KSerializable
 data class HypixelApiRabbits(
-    @Expose @SerializedName("collected_locations") val collectedLocations: Map<String, List<String>>,
+    @Expose @SerializedName("collected_locations") val collectedLocations: Map<String, List<String>>? = null,
 )
 
 @KSerializable
@@ -56,9 +58,9 @@ data class HypixelApiTrophyFish(
     @Expose @SerializedName("last_caught") val lastCaught: String? = null,
 ) : SkyHanniAdaptable<HypixelApiTrophyFish> {
     private constructor(json: JsonObject) : this(
-        totalCaught = json.get("total_caught").asInt,
+        totalCaught = (json["total_caught"] as? JsonPrimitive)?.asIntOrNull ?: 0,
         caught = json.readHypixelTrophyFish(),
-        lastCaught = json.get("last_caught").asString,
+        lastCaught = (json["last_caught"] as? JsonPrimitive)?.asString,
     )
 
     // We only use this adapter for loading, never for storage.
@@ -90,7 +92,7 @@ data class HypixelApiTrophyFish(
 
 @KSerializable
 data class HypixelApiFactionInfo(
-    @Expose @SerializedName("barbarians_reputation") val barbarianReputation: Int,
-    @Expose @SerializedName("mages_reputation") val mageReputation: Int,
-    @Expose @SerializedName("selected_faction") val currentFaction: String?,
+    @Expose @SerializedName("barbarians_reputation") val barbarianReputation: Int = 0,
+    @Expose @SerializedName("mages_reputation") val mageReputation: Int = 0,
+    @Expose @SerializedName("selected_faction") val currentFaction: String? = null,
 )

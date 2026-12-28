@@ -168,6 +168,7 @@ object GoldenFishTimer {
         endFish()
         activeFish = fish
         lastGoldenFishTime = ServerTimeMark.now()
+        // This can only find 'our' (the player's) golden fish, since other players' golden fish entities do not appear for 'us'.
         lastSeenEntity?.takeIf { it.isAlive }?.let { fish.attach(it) }
         ChatUtils.debug("Found Golden Fish!")
         updateDisplay()
