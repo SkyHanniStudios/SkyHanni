@@ -56,13 +56,14 @@ object CustomTodosGui {
 
     private inline fun updateTodos(update: (CustomTodo) -> Boolean) {
         var changed = false
-        try {
-            for (todo in todos) {
+        for (todo in todos) {
+            try {
                 if (update(todo)) changed = true
+            } catch (e: Exception) {
+                SkyHanniMod.logger.error("Failed to update todo: '${todo.label}'", e)
             }
-        } finally {
-            if (changed) CustomTodos.save()
         }
+        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
