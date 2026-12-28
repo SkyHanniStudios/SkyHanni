@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.regex.Pattern
 
 /**
@@ -45,7 +46,7 @@ class InventoryDetector(
 
     @SkyHanniModule
     companion object {
-        private val detectors = mutableListOf<InventoryDetector>()
+        private val detectors = CopyOnWriteArrayList<InventoryDetector>()
 
         @HandleEvent(priority = HandleEvent.HIGHEST)
         private fun onInventoryClose(event: InventoryCloseEvent) {
