@@ -113,6 +113,7 @@ A non-exhaustive list of features:
 - `/shnavigateall <target type>`
     - This allows you to navigate in a circle to all waypoints of a given category, e.g., fairy souls, hoppity eggs, fishing
       hotspots/wormholes.
+    - It can also visit an ordered route in its `RouteIndex` order. These routes are created in the Graph Editor.
     - Some categories only exist on some islands, for example Honeyhive and Pangolin on Torrhus Canyon, or Safari Bell in the Safari.
       `GraphNodeTag` in the code holds the full list.
 
@@ -248,6 +249,25 @@ To give a **Named Node** a tag:
 
 The tag does not get automatically removed when you remove the name.
 The **Error Finder** will flag "Named Nodes" without a tag, and "Tagged Nodes" without a name.
+
+#### Routing a Node
+
+A route is a named, ordered list of nodes that `/shnavigateall` visits in order.
+Unlike names and tags, a route node does not need a name or a tag.
+The route name and its index show above the node in the world, like the name.
+
+To add a node to a route:
+
+- Select the node first.
+- Press the **Route Key** (by default `R`) to go into the route mode.
+- Type the route name and press **Exit Key** (by default `Enter`).
+- The node gets the next free index of that route automatically, so the order is the order in which you assign the nodes.
+
+Clear the text and press **Enter** to remove the node from the route again.
+Removing a node in the middle renumbers the remaining nodes of the route, so the indexes stay without gaps.
+
+When you save with the **Save Key**, the route name and index are written into the graph JSON as `Route` and `RouteIndex` of the node.
+Use `/shnavigateall <route name>` to test the route in game.
 
 ### Advanced Editing Tools
 
