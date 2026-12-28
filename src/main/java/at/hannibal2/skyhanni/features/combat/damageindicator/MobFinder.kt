@@ -238,7 +238,7 @@ class MobFinder {
         val entity = mob.baseEntity
         if (entity !is Giant || entity.isInvisible) return null
         if (floor6Giants && entity.position().y > 68) {
-            val (extraDelay, bossType) = checkExtraF6GiantsDelay(entity)
+            val [extraDelay, bossType] = checkExtraF6GiantsDelay(entity)
             return EntityResult(
                 floor6GiantsSpawnTime + extraDelay + 5.seconds,
                 floor6GiantsSpawnTime.passedSince() > extraDelay,

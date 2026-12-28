@@ -116,7 +116,7 @@ object GardenVisitorStatus {
      * Combines inventory + sacks.
      */
     fun hasItems(visitor: VisitorApi.Visitor): Boolean {
-        for ((internalName, required) in visitor.shoppingList) {
+        for ([internalName, required] in visitor.shoppingList) {
             val having = internalName.getAmountInInventory() + internalName.getAmountInSacks()
             if (having < required) {
                 return false
