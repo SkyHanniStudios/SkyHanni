@@ -52,7 +52,7 @@ object ReflectionUtils {
         "Field '$fieldName' on ${this.name} is null"
     }
 
-    fun Class<*>.getPublicMethod(
+    fun Class<*>.getPublicMethodOrNull(
         methodName: String,
         parameterTypes: Array<Class<*>>,
     ): Method? = methods.firstOrNull {

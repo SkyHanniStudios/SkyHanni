@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.ReflectionUtils.getPublicMethod
+import at.hannibal2.skyhanni.utils.ReflectionUtils.getPublicMethodOrNull
 import java.lang.reflect.Field
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
@@ -128,7 +128,7 @@ private class AaronModSettings : ChainedSettings("net.azureaaron.mod.config.Aaro
         val chain = getChain(path)
         if (chain.size < 2) return false
 
-        val updateMethod = managerClass.getPublicMethod(
+        val updateMethod = managerClass.getPublicMethodOrNull(
             "update",
             arrayOf(Consumer::class.java),
         ) ?: run {
