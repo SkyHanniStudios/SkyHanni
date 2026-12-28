@@ -2,12 +2,15 @@ package at.hannibal2.skyhanni.features.misc.pathfind
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
+import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierUtils
-import at.hannibal2.skyhanni.config.commands.brigadier.arguments.EnumArgumentType
 import at.hannibal2.skyhanni.data.IslandGraphs
+import at.hannibal2.skyhanni.data.model.graph.Graph
+import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.StringUtils
 
 @SkyHanniModule
@@ -35,27 +38,55 @@ object NavigateAllCommand {
     )
 
     /**
-     * Navigate to all nodes with the selected [GraphNodeTag]
+     * Navigate to all nodes that belong to the selected [GraphNodeTag] or ordered route
      */
-    private fun startNavigation(nodeType: GraphNodeTag) {
-        if (nodeType !in getValidTagNames()) {
-            ChatUtils.userError("${nodeType.displayName} §cis invalid for navigation on this island!")
+    private fun startNavigation(input: String) {
+        val graph = IslandGraphs.currentIslandGraph ?: run {
+            ChatUtils.userError("Graph data for this island not loaded yet.")
+            return
+        }
+        val target = resolveTarget(input, graph) ?: run {
+            ChatUtils.userError("$input §cis invalid for navigation on this island!")
             return
         }
 
-        val graph = IslandGraphs.currentIslandGraph ?: return
-        val targetNodes = graph.getNodesWithTags(nodeType)
-
         NavigateAllApi.navigateAll(
-            targetNodes,
-            nodeType.displayName,
-            nodeType.color.toColor(),
+            nodes = target.nodes,
+            targetName = target.targetName,
+            color = target.color.toColor(),
             onFinish = {
-                ChatUtils.chat("Reached all ${StringUtils.pluralize(targetNodes.size, nodeType.displayName, withNumber = true)}§e.")
+                ChatUtils.chat("Reached all ${StringUtils.pluralize(target.nodes.size, target.targetName, withNumber = true)}§e.")
             },
             continueNavigationCondition = NavigationCondition.None,
             condition = { true },
+            optimizeRoute = target.optimizeRoute,
         )
+    }
+
+    private fun resolveTarget(input: String, graph: Graph): NavigationTarget? {
+        getValidTags(graph)
+            .firstOrNull { it.cleanName.matchesArgument(input) }
+            ?.let { tag ->
+                return NavigationTarget(
+                    nodes = graph.getNodesWithTags(tag),
+                    targetName = tag.displayName,
+                    color = tag.color,
+                    optimizeRoute = true,
+                )
+            }
+
+        graph.getRoutes()
+            .firstOrNull { it.cleanName.matchesArgument(input) }
+            ?.let { route ->
+                return NavigationTarget(
+                    nodes = route.nodes,
+                    targetName = route.displayName,
+                    color = route.color,
+                    optimizeRoute = false,
+                )
+            }
+
+        return null
     }
 
     @HandleEvent
@@ -65,14 +96,11 @@ object NavigateAllCommand {
             aliases = listOf("shnavall")
 
             argCallback(
-                "nodeType",
-                EnumArgumentType.filtered<GraphNodeTag>(
-                    { it.cleanName.replace(" ", "_") },
-                    isGreedy = true,
-                ) { it in allowedMultiNavigationTags },
-                BrigadierUtils.dynamicSuggestionProvider { getValidTagNames().map { it.cleanName } },
-            ) { nodeType ->
-                startNavigation(nodeType)
+                "target",
+                BrigadierArguments.greedyString(),
+                BrigadierUtils.dynamicSuggestionProvider { getValidTargetNames() },
+            ) { input ->
+                startNavigation(input)
             }
             literalCallback("skip") {
                 NavigateAllApi.handleSkip()
@@ -89,8 +117,30 @@ object NavigateAllCommand {
         }
     }
 
-    private fun getValidTagNames(): Set<GraphNodeTag> {
-        val activeTags = IslandGraphs.currentIslandGraph?.getActiveNodeTags() ?: return emptySet()
-        return activeTags.filter { it in allowedMultiNavigationTags }.toSet()
+    private fun getValidTags(graph: Graph): List<GraphNodeTag> {
+        val activeTags = graph.getActiveNodeTags()
+        return activeTags.filter { it in allowedMultiNavigationTags }
     }
+
+    private fun getValidTargetNames(): List<String> {
+        val graph = IslandGraphs.currentIslandGraph ?: return emptyList()
+
+        val tags = getValidTags(graph).map { it.cleanName }
+        val routes = graph.getRoutes().map { it.cleanName }
+
+        return (tags + routes).distinct()
+    }
+
+    private fun String.matchesArgument(input: String): Boolean =
+        trim().replace(" ", "_").equals(
+            input.trim().replace(" ", "_"),
+            ignoreCase = true,
+        )
+
+    private data class NavigationTarget(
+        val nodes: List<GraphNode>,
+        val targetName: String,
+        val color: LorenzColor,
+        val optimizeRoute: Boolean,
+    )
 }
