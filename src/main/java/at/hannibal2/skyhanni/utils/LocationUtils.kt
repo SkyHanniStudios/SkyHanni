@@ -45,6 +45,8 @@ object LocationUtils {
 
     fun LorenzVec.distanceToPlayer() = distance(playerLocation())
 
+    fun LorenzVec.distanceToPlayerEye() = distance(playerEyeLocation())
+
     fun LorenzVec.distanceToPlayerIgnoreY() = distanceIgnoreY(playerLocation())
 
     fun LorenzVec.distanceSqToPlayer() = distanceSq(playerLocation())

@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesManager
 import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
 import at.hannibal2.skyhanni.api.event.HandleEvent
@@ -57,6 +58,9 @@ object NeuItems {
     /** Callers without color codes, e.g. chat messages, must be caught as well. */
     private var ambiguousDisplayNamesColorless = emptySet<String>()
 
+    /** False until the SkyHanni repo has filled [ignoreItemsFilter] and the display name lists above. */
+    private var repoListsLoaded = false
+
     /**
      * WRAPPED-REGEX-TEST: "§7[lvl 1➡100] "
      * WRAPPED-REGEX-TEST: "§7[Lvl {LVL}] "
@@ -110,9 +114,10 @@ object NeuItems {
         ignoredDisplayNames = displayNameData.ignoredInternalNames
         ambiguousDisplayNames = displayNameData.ambiguousDisplayNames.mapTo(mutableSetOf()) { normalizeDisplayName(it) }
         ambiguousDisplayNamesColorless = ambiguousDisplayNames.mapTo(mutableSetOf()) { it.removeColor() }
+        repoListsLoaded = true
 
-        // The neu repo may have loaded first, in which case the name cache was built without the list above.
-        if (allInternalNames.isNotEmpty()) DelayedRun.runOrNextTick(::readAllNeuItems)
+        // The neu repo may have loaded first, in which case the name cache was built without the lists above.
+        DelayedRun.runOrNextTick(::readAllNeuItems)
     }
 
     @HandleEvent
@@ -132,6 +137,9 @@ object NeuItems {
     }
 
     private fun readAllNeuItems() {
+        if (EnoughUpdatesManager.inLoadingState()) return
+        val hadRepoLists = repoListsLoaded
+
         allInternalNames.clear()
         val tempAllItemCache = mutableMapOf<String, NeuInternalName>()
         val tempNoColor = TreeMap<String, NeuInternalName>()
@@ -181,6 +189,7 @@ object NeuItems {
         reportDuplicateDisplayNames(duplicates)
         reportNonPetsWithPetSuffix(nonPetsWithPetSuffix)
         reportLeftoverLevelNames(leftoverLevelNames)
+        if (hadRepoLists) SkyblockCurrency.reportWrongInternalNames()
     }
 
     /**
@@ -192,7 +201,7 @@ object NeuItems {
         ChatUtils.debug("Found ${duplicates.size} duplicate item display names, see console for details.")
         for ([displayName, internalNames] in duplicates.toSortedMap()) {
             val all = internalNames.joinToString(", ") { it.asString() }
-            println("duplicate item display name '$displayName': $all")
+            SkyHanniMod.logger.warn("Duplicate item display name '$displayName': $all")
         }
     }
 
