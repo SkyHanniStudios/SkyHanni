@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.DungeonHubRacesJson
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
-import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -75,14 +74,6 @@ object DungeonsRaceGuide {
     @HandleEvent(onlyOnIsland = IslandType.DUNGEON_HUB)
     private fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) {
         updateRaceState(event.itemStack.getInternalNameOrNull() == CANCEL_RACE_ITEM)
-    }
-
-    // Only a fallback: the menu slot has its own event, but a normal slot sync can arrive first
-    @HandleEvent(onlyOnIsland = IslandType.DUNGEON_HUB)
-    private fun onOwnInventoryItemUpdate(event: OwnInventoryItemUpdateEvent) {
-        if (event.slot != SKYBLOCK_MENU_SLOT) return
-        val menuStack = event.itemStack
-        updateRaceState(menuStack.getInternalNameOrNull() == CANCEL_RACE_ITEM)
     }
 
     private fun updateRaceState(nowInRace: Boolean) {
