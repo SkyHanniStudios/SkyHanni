@@ -608,7 +608,7 @@ object AttributeShardsData {
 
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        event.transform(152, "#profile.attributeShards", ::migrateLegacyStorage)
+        event.transform(153, "#profile.attributeShards", ::migrateLegacyStorage)
     }
 
     private fun getOrCreateData(attributeName: NeuInternalName): ProfileSpecificStorage.AttributeShardData? =
