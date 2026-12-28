@@ -146,7 +146,7 @@ object TrophyFishMessages {
         displayRarity: Component,
         totalCaught: Int,
         amountCaught: Int,
-    ): Component = if (totalCaught == 1) componentBuilder {
+    ): Component = if (totalCaught == amountCaught) componentBuilder {
         appendWithColor("FIRST", ChatFormatting.RED) {
             bold = true
         }
