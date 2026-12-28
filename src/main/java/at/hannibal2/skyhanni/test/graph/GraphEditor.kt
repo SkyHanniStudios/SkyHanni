@@ -31,6 +31,9 @@ object GraphEditor {
             if (field.inTextMode) {
                 field.inTextMode = false
             }
+            if (field.inRouteMode) {
+                field.inRouteMode = false
+            }
             field = value
             updateRender()
             GraphNodeEditor.updateNodeNames()

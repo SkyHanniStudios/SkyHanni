@@ -293,5 +293,50 @@ object GraphNodeEditor {
         ChatUtils.chat("Set extra weight to §e$weight§e.")
     }
 
+    fun setRoute(route: String) {
+        val node = state.activeNode ?: run {
+            ChatUtils.userError("No node selected!")
+            return
+        }
+        if (node.route == route) {
+            GraphEditor.feedback("This node is already on route $route §7#${node.routeIndex}")
+            return
+        }
+        GraphEditorHistory.save("set route ${node.id}")
+        val oldRoute = node.route
+        val nextIndex = state.nodes
+            .filter { it.route == route }
+            .mapNotNull { it.routeIndex }
+            .maxOrNull()
+            ?.plus(1) ?: 1
+        node.route = route
+        node.routeIndex = nextIndex
+        oldRoute?.let { normalizeRouteIndexes(it) }
+        GraphEditor.feedback("Added node to route $route §7#${node.routeIndex}")
+    }
+
+    fun removeRoute() {
+        val node = state.activeNode ?: run {
+            ChatUtils.userError("No node selected!")
+            return
+        }
+        val route = node.route ?: run {
+            GraphEditor.feedback("This node is not on a route.")
+            return
+        }
+        GraphEditorHistory.save("removed route ${node.id}")
+        node.route = null
+        node.routeIndex = null
+        normalizeRouteIndexes(route)
+        GraphEditor.feedback("Removed node from route $route")
+    }
+
+    private fun normalizeRouteIndexes(route: String) {
+        state.nodes
+            .filter { it.route == route }
+            .sortedBy { it.routeIndex ?: Int.MAX_VALUE }
+            .forEachIndexed { index, node -> node.routeIndex = index + 1 }
+    }
+
     private fun isEnabled() = GraphEditor.isEnabled()
 }

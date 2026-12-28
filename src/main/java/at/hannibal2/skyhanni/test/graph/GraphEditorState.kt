@@ -41,6 +41,18 @@ class GraphEditorState {
             }
         }
 
+    var inRouteMode = false
+        set(value) {
+            field = value
+            if (value) {
+                activeNode?.route?.let { textBox.textBox = it }
+                textBox.makeActive()
+            } else {
+                textBox.clear()
+                textBox.disable()
+            }
+        }
+
     var cachedNearbyNodes = emptyList<GraphingNode>()
     var lastCacheUpdate = SimpleTimeMark.farPast()
 

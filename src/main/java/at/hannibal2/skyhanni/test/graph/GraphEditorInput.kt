@@ -51,6 +51,7 @@ object GraphEditorInput {
         if (handleExit()) return
         if (handleTextMode()) return
         if (handleText()) return
+        if (handleRoute()) return
         if (state.inNodeMoveMode) {
             nodeMoveClicks()
             state.inNodeMoveMode = false
@@ -104,6 +105,15 @@ object GraphEditorInput {
         if (state.activeNode != null && config.textKey.isKeyClicked()) {
             state.inTextMode = true
             GraphEditor.feedback("Entered Text Mode.")
+            return true
+        }
+        return false
+    }
+
+    private fun handleRoute(): Boolean {
+        if (state.activeNode != null && config.routeKey.isKeyClicked()) {
+            state.inRouteMode = true
+            GraphEditor.feedback("Entered Route Mode.")
             return true
         }
         return false
@@ -224,9 +234,13 @@ object GraphEditorInput {
     }
 
     private fun handleTextMode(): Boolean {
-        if (!state.inTextMode) return false
+        if (!state.inTextMode && !state.inRouteMode) return false
         if (!textBox.isActive) {
-            saveAndExitTextMode()
+            if (state.inRouteMode) {
+                saveAndExitRouteMode()
+            } else {
+                saveAndExitTextMode()
+            }
             return true
         }
         textBox.handle()
@@ -237,6 +251,10 @@ object GraphEditorInput {
         if (!config.exitKey.isKeyClicked()) return false
         if (state.inTextMode) {
             saveAndExitTextMode()
+            return true
+        }
+        if (state.inRouteMode) {
+            saveAndExitRouteMode()
             return true
         }
         GraphEditor.disable()
@@ -260,6 +278,17 @@ object GraphEditorInput {
                 it.name = name
             }
         }
+    }
+
+    private fun saveAndExitRouteMode() {
+        val newRoute = textBox.finalText().ifEmpty { null }
+        state.inRouteMode = false
+        if (newRoute == null) {
+            GraphNodeEditor.removeRoute()
+        } else {
+            GraphNodeEditor.setRoute(newRoute)
+        }
+        GraphEditor.feedback("Exited Route Mode.")
     }
 
     private var moveToStart: LorenzVec? = null

@@ -30,6 +30,7 @@ object GraphEditorRenderer {
     private val closestNode get() = state.closestNode
     private val inNodeMoveMode get() = state.inNodeMoveMode
     private val inTextMode get() = state.inTextMode
+    private val inRouteMode get() = state.inRouteMode
     private val activeNode get() = state.activeNode
     private val dissolvePossible get() = state.dissolvePossible
     private val selectedEdge get() = state.selectedEdge
@@ -65,12 +66,12 @@ object GraphEditorRenderer {
         }
 
         val config = GraphEditor.config
-        if (inTextMode) {
-            add("§eExit Text Mode: §6${config.exitKey.fullDisplayName}")
+        if (inTextMode || inRouteMode) {
+            add("§eExit Text/Route Mode: §6${config.exitKey.fullDisplayName}")
         } else {
             add("§eExit Graph Editor: §6${config.exitKey.fullDisplayName}")
         }
-        if (!inNodeMoveMode && !inTextMode) {
+        if (!inNodeMoveMode && !inTextMode && !inRouteMode) {
             add("§ePlace: §6${config.placeKey.fullDisplayName}")
             add("§eSelect Nearest: §6${config.selectKey.fullDisplayName}")
             add("§eSelect Looking at: §6${config.selectRaycastKey.fullDisplayName}")
@@ -85,6 +86,7 @@ object GraphEditorRenderer {
             add(" ")
             if (activeNode != null) {
                 add("§eText Mode: §6${config.textKey.fullDisplayName}")
+                add("§eRoute Mode: §6${config.routeKey.fullDisplayName}")
                 if (dissolvePossible) add("§eDissolve: §6${config.dissolveKey.fullDisplayName}")
                 if (selectedEdge != null) {
                     add("§eSplit: §6${config.splitKey.fullDisplayName}")
@@ -93,7 +95,7 @@ object GraphEditorRenderer {
             }
         }
 
-        if (!inTextMode && activeNode != null) {
+        if (!inTextMode && !inRouteMode && activeNode != null) {
             add("§eMove Node: §6${config.editKey.fullDisplayName}")
         }
 
@@ -105,7 +107,7 @@ object GraphEditorRenderer {
             add("§ey+ §6${Wasd.up.displayName}")
             add("§ey- §6${Wasd.down.displayName}")
         }
-        if (inTextMode) {
+        if (inTextMode || inRouteMode) {
             add("§eFormat: ${textBox.finalText()}")
             add("§eRaw:     ${textBox.editText(textColor = LorenzColor.YELLOW)}")
         }
@@ -153,6 +155,17 @@ object GraphEditorRenderer {
         }
         if (nodeName != null) {
             draw(nodeName, yOff = -15f)
+        }
+
+        val editingRoute = inRouteMode && node == activeNode
+        val routeName = if (editingRoute) {
+            textBox.finalText().ifEmpty { null }
+        } else {
+            node.route
+        }
+        routeName?.let { route ->
+            val routeText = if (editingRoute) route else node.routeIndex?.let { "$route §7#$it" } ?: route
+            draw(routeText, yOff = -60f)
         }
 
         val tags = node.tags

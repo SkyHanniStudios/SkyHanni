@@ -76,6 +76,11 @@ class GraphEditorConfig {
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_Y)
     var textKey = InputKeys.KEY_Y
 
+    @Expose
+    @ConfigOption(name = "Route Key", desc = "Start route mode, which allows setting the route of a node.")
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_R)
+    var routeKey = InputKeys.KEY_R
+
     // TODO rename to navigateToNodeKey
     @Expose
     @ConfigOption(
