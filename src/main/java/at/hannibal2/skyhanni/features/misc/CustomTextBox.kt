@@ -16,7 +16,7 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 object CustomTextBox {
 
     private val config get() = SkyHanniMod.feature.gui.customTextBox
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     @HandleEvent
     fun onConfigLoad(event: ConfigLoadEvent) {

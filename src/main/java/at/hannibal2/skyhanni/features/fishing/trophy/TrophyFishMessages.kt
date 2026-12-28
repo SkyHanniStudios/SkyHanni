@@ -31,12 +31,12 @@ object TrophyFishMessages {
     @Suppress("MaxLineLength")
     val trophyFishPattern by RepoPattern.pattern(
         "fishing.trophy.trophyfish",
-        "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught §r(?<displayName>§[0-9a-f](?:§k)?[\\w -]+) §r(?<displayRarity>§[0-9a-f]§l\\w+)§r§f!",
+        "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught (?:§.)*(?:a )?(?:§.)*(?<displayName>§[0-9a-f](?:§k)?[\\w -]+) §r(?<displayRarity>§[0-9a-f]§l\\w+)§r§f!",
     )
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
+        val [displayName, displayRarity] = trophyFishPattern.matchMatcher(event.message) {
             group("displayName").replace("§k", "") to group("displayRarity")
         } ?: return
 
@@ -58,7 +58,7 @@ object TrophyFishMessages {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Modify) {
-        val (displayName, displayRarity) = trophyFishPattern.matchMatcher(event.message) {
+        val [displayName, displayRarity] = trophyFishPattern.matchMatcher(event.message) {
             group("displayName").replace("§k", "") to
                 group("displayRarity")
         } ?: return
@@ -96,11 +96,7 @@ object TrophyFishMessages {
             edited.append((" §7(${total.addSeparators()}${total.ordinal()} total)"))
         }
 
-        if (config.tooltip) {
-            getTooltip(internalName)?.let {
-                edited.toFlatList(it)
-            }
-        }
+        if (config.tooltip) getTooltip(internalName)?.let { edited.withStyle(it::applyTo) }
 
         event.replaceComponent(edited, "TROPHY_FISH")
     }

@@ -4,9 +4,8 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
-import at.hannibal2.skyhanni.data.entity.EntityTransparencyManager
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.mixins.hooks.activeHolographicEntities
+import at.hannibal2.skyhanni.mixins.hooks.EntityTransparencyHook
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.TimeUtils.inWholeTicks
@@ -131,8 +130,8 @@ object HolographicEntities {
         }
     }
 
-    private var _internalEntityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>>? = null
-    val entityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>> get() = _internalEntityHoloBases ?: run {
+    private var _entityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>>? = null
+    val entityHoloBases: Map<KClass<out LivingEntity>, HolographicBase<out LivingEntity>> get() = _entityHoloBases ?: run {
         val level = Minecraft.getInstance().level ?: return@run emptyMap()
         BuiltInRegistries.ENTITY_TYPE.associateNotNull type@{ entityType ->
             // Create a throwaway instance only to determine the KClass key.
@@ -143,7 +142,7 @@ object HolographicEntities {
             }.getOrNull() as? LivingEntity ?: return@type null
             @Suppress("UNCHECKED_CAST")
             testEntity::class to HolographicBase(entityType as EntityType<LivingEntity>)
-        }.also { _internalEntityHoloBases = it }
+        }.also { _entityHoloBases = it }
     }
 
     fun <T : LivingEntity> getFilteredEntityHoloBases(
@@ -188,26 +187,20 @@ object HolographicEntities {
         val cameraPos = cameraRenderState.pos
         renderer.extractRenderState(entity, entityRenderState, partialTicks)
         entityRenderState.`skyhanni$setEntity`(entity)
+        EntityTransparencyHook.setAlpha(entityRenderState, (opacity * 255).toInt().coerceIn(0, 255))
         (entityRenderState as? LivingEntityRenderState)?.isBaby = holographicEntity.isChild
         client.level?.let { level ->
             entityRenderState.lightCoords = LightCoordsUtil.getLightCoords(level, mobPosition.toBlockPos())
         }
 
-        activeHolographicEntities.add(entity)
-        try {
-            EntityTransparencyManager.withHolographicTransparency(entity, opacity) {
-                client.entityRenderDispatcher.submit(
-                    entityRenderState,
-                    cameraRenderState,
-                    mobPosition.x - cameraPos.x,
-                    mobPosition.y - cameraPos.y,
-                    mobPosition.z - cameraPos.z,
-                    matrices,
-                    submitNodeCollector,
-                )
-            }
-        } finally {
-            activeHolographicEntities.remove(entity)
-        }
+        client.entityRenderDispatcher.submit(
+            entityRenderState,
+            cameraRenderState,
+            mobPosition.x - cameraPos.x,
+            mobPosition.y - cameraPos.y,
+            mobPosition.z - cameraPos.z,
+            matrices,
+            submitNodeCollector,
+        )
     }
 }

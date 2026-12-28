@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.jsonobjects.repo.TreeGiftBonusDropsJson
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
-import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SackChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -99,7 +98,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
             val preambleFormat = "Whole $baseFormat"
             val wholeRenderable = Renderable.hoverTips(
                 Renderable.text("§e$preambleFormat ${wholeTreesFelled.addSeparators()}"),
-                tips = bucketData.wholeTreesCut.mapNotNull { (treeType, count) ->
+                tips = bucketData.wholeTreesCut.mapNotNull { [treeType, count] ->
                     if (count <= 0.0) return@mapNotNull null
                     "§7Whole $treeType Trees cut: §a${count.addSeparators()}"
                 },
@@ -109,7 +108,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
 
         val totalRenderable = Renderable.hoverTips(
             Renderable.text("§e$baseFormat ${treesContributedTo.addSeparators()}"),
-            tips = bucketData.treesCut.mapNotNull { (treeType, count) ->
+            tips = bucketData.treesCut.mapNotNull { [treeType, count] ->
                 if (count <= 0) return@mapNotNull null
                 "$treeType Tree contributions: §a${count.addSeparators()}"
             },
@@ -139,7 +138,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         val deltaEnchanted: Int,
     )
 
-    private fun SackChangeEvent.addLogs() = extractLogs().groupBy { it.treeType }.mapValues { (_, changes) ->
+    private fun SackChangeEvent.addLogs() = extractLogs().groupBy { it.treeType }.mapValues { [_, changes] ->
         changes.fold(LogSackChange(changes.first().treeType, 0, 0)) { acc, change ->
             LogSackChange(
                 change.treeType,
@@ -189,8 +188,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private val STRETCHING_STICKS = "STRETCHING_STICKS".toInternalName()
     private var currentStretchingSticks = 0
 
-    @HandleEvent(OwnInventoryItemUpdateEvent::class)
-    fun onOwnInventoryItemUpdate() {
+    @HandleEvent
+    private fun onOwnInventoryItemUpdate() {
         if (!isInIsland()) return
         val treeType = treeType ?: return
 
@@ -237,7 +236,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
             } else {
                 sendTreeGiftStats()
                 val treeType = treeType ?: ForagingTrackerLegacy.TreeType.FIG
-                loot.forEach { (item, count) ->
+                loot.forEach { [item, count] ->
                     addItem(treeType, item, count, command = false)
                 }
                 loot.clear()
@@ -267,7 +266,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         ForagingTrackerLegacy.rewardsGainedPattern.matchMatcher(message) {
             group("count").formatIntOrNull()?.let { lastRewardCount = it }
             val dataSibling = chatComponent.siblings.firstOrNull() ?: return@matchMatcher
-            dataSibling.getHoverLootPairs().forEach { (item, amount) ->
+            dataSibling.getHoverLootPairs().forEach { [item, amount] ->
                 loot.addOrPut(item, amount)
             }
         }
@@ -289,11 +288,9 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
             NeuInternalName.fromItemNameOrNull("$book $tier")
         } ?: NeuInternalName.fromItemNameOrNull(item) ?: return
 
-        /**
-         * this is a failsafe in the event of runes lacking sufficient NEU repo data to automagically
-         * fetch their correct internal names, and thus translating their in-game names into internal
-         * names literally
-         */
+        // this is a failsafe in the event of runes lacking sufficient NEU repo data to automagically
+        // fetch their correct internal names, and thus translating their in-game names into internal
+        // names literally
         if (itemInternalName.startsWith(("◆_")))
             itemInternalName = itemInternalName.replace("◆_", "AXE_")
 
@@ -317,7 +314,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         val lootLines = hover?.formattedTextCompat()?.split("\n")?.takeIfNotEmpty() ?: return this
         ChatUtils.debug("found loot lines:\n${lootLines.joinToString("\n").replace("§", "&")}")
         lootLines.forEach { line ->
-            val (item, amountString) = ForagingTrackerLegacy.hoverRewardPattern.matchMatcher(line) {
+            val [item, amountString] = ForagingTrackerLegacy.hoverRewardPattern.matchMatcher(line) {
                 val amountString = if (groupOrNull("percentage") != null) "1" else group("amount")
                 group("item") to amountString
             } ?: return@forEach

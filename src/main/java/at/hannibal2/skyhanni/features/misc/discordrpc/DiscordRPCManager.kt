@@ -69,7 +69,7 @@ object DiscordRPCManager {
     internal var stackingEnchants: Map<String, Enchant.Stacking> = emptyMap()
         private set
 
-    private fun isConnected() = client?.isConnected == true
+    private fun isConnected() = client?.connected == true
     private fun isEnabled() = config.enabled.get()
 
     @HandleEvent
@@ -132,13 +132,13 @@ object DiscordRPCManager {
         if (debugError) event.addData {
             add("Error detected!")
             add(debugStatusMessage)
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         } else event.addIrrelevant {
             add("no error detected.")
             add("status: $debugStatusMessage")
             add("lastActivityJson: ${client?.lastActivityJson ?: "none yet"}")
             add("lastDiscordResponse: ${client?.lastDiscordResponse ?: "none yet"}")
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         }
     }
 

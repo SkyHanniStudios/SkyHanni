@@ -1,8 +1,8 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
 import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
-import net.fabricmc.loom.api.fabricapi.FabricApiExtension
 import net.fabricmc.loom.task.RemapSourcesJarTask
 import net.fabricmc.loom.task.ValidateAccessWidenerTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
@@ -33,7 +33,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("dev.detekt")
+    id("io.github.davidarthurcole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -88,6 +88,8 @@ val buildProgressTimings = System.getenv("CI") != null || findProperty(BuildProg
 val kspProcessorCount = rootProject.layout.projectDirectory
     .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
     .asFile.readLines().count(String::isNotBlank)
+
+val virtualEnums = ":${VirtualEnumWriter.TASK}"
 
 val buildProgressPlugin = configurations.create("buildProgressPlugin") {
     isCanBeConsumed = false
@@ -165,7 +167,6 @@ dependencies {
 
     compileOnly(libs.jbAnnotations)
     ksp(buildSrcJar)
-    compileOnly(buildSrcJar)
     buildProgressPlugin(buildSrcJar)
     buildProgressJavacPlugin(libs.kotlin.stdlib)
     detektPlugins(buildSrcJar)
@@ -279,6 +280,7 @@ afterEvaluate {
 }
 
 tasks.withType<KspAATask> {
+    dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
     BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
 }
@@ -318,12 +320,13 @@ val mixinTest = tasks.register<Test>("mixinTest") {
 tasks.test {
     dependsOn(mixinTest)
     exclude("at/hannibal2/skyhanni/test/MixinTest.class")
+    exclude("at/hannibal2/skyhanni/test/RepoPatternDumpTest.class")
 }
 
 kotlin {
     sourceSets.all {
         languageSettings {
-            languageVersion = "2.4"
+            languageVersion = "2.5"
         }
     }
 }
@@ -355,29 +358,19 @@ tasks.processResources {
     }
 }
 
-@Suppress("UnstableApiUsage")
 if (target == primaryTarget) {
-    configure<FabricApiExtension> {
-        configureTests {
-            modId = "skyhanni"
-            enableGameTests = false // Server game tests
-            enableClientGameTests = true
-            eula = true
+    tasks.register<Test>("generateRepoPatterns") {
+        description = "Dumps RepoPatterns to build/regexes/constants.json without launching a client"
+        testClassesDirs = sourceSets.test.get().output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        val outputFile = layout.buildDirectory.file("regexes/constants.json")
+        outputs.file(outputFile)
+        systemProperty("skyhanni.regexDump.label", SHVersionInfo.gitHash)
+        systemProperty("skyhanni.regexDump.file", outputFile.get().asFile.absolutePath)
+        filter {
+            includeTestsMatching("at.hannibal2.skyhanni.test.RepoPatternDumpTest")
         }
     }
-    tasks.register("generateRepoPatterns", ArgFileClientProductionRunTask::class.java) {
-        description = "Runs an MC client, and dumps RepoPatterns to build/regexes/constants.json"
-    }.configure {
-        javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
-        dependsOn(tasks.named("configureLaunch"))
-        val outputFile = project.file("build/regexes/constants.json")
-
-        jvmArgs.add("-DSkyHanniDumpRegex.enabled=true")
-        jvmArgs.add("-DSkyHanniDumpRegex=${SHVersionInfo.gitHash}:${outputFile.absolutePath}")
-        jvmArgs.add("-Dfabric.client.gametest=true")
-        useXVFB = System.getProperty("os.name").startsWith("Linux", ignoreCase = true)
-    }
-    loom.runs.removeIf { it.name == "clientGameTest" }
 }
 
 fun excludeBuildPaths(buildPathsFile: File, sourceSet: Provider<SourceSet>) {
@@ -396,6 +389,7 @@ excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.main)
 excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.test)
 
 tasks.withType<KotlinCompile> {
+    dependsOn(virtualEnums)
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     val reportFileOption = InternalSubpluginOption(BuildProgress.KOTLIN_REPORT_FILE_OPTION, reportFile.absolutePath)
     pluginClasspath.from(buildProgressPlugin)
@@ -411,14 +405,14 @@ tasks.withType<KotlinCompile> {
             "kotlin.time.ExperimentalTime"
         )
         freeCompilerArgs.addAll(
-            // 0 (all cores) triggers a race condition in JvmIrCodegenFactory's parallel codegen on Kotlin 2.4.x,
-            // leaving corrupt .class files that break subsequent incremental builds.
-            // see: https://youtrack.jetbrains.com/issue/KT-85498/
+            // TODO: When Kotlin 2.5.10+ releases, update and set this back to 0
+            //  https://youtrack.jetbrains.com/issue/KT-83578 was meant to be fixed in 2.5.0,
+            //  but the fix didn't get merged in time (sound familiar? 🥺)
             "-Xbackend-threads=1",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xintrinsic-const-evaluation",
-            "-Xcontext-sensitive-resolution"
+            "-Xcontext-sensitive-resolution",
+            "-Xname-based-destructuring=complete"
         )
     }
 }
@@ -519,7 +513,7 @@ tasks.withType<Detekt>().configureEach {
     if (target != primaryTarget) {
         enabled = false
         setSource(files())
-        classpath.setFrom()
+        libraries.setFrom()
         friendPaths.setFrom()
         return@configureEach
     }
@@ -561,6 +555,10 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
+}
+
+tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
+    dependsOn(virtualEnums)
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {

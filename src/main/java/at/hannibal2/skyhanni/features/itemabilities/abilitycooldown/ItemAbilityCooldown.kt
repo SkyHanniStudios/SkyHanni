@@ -62,8 +62,8 @@ object ItemAbilityCooldown {
     )
 
     private var lastAbility = ""
-    private var items = mapOf<String, List<ItemText>>()
-    private var abilityItems = mapOf<SafeItemStack, MutableList<ItemAbility>>()
+    private var items = emptyMap<String, List<ItemText>>()
+    private var abilityItems = emptyMap<SafeItemStack, MutableList<ItemAbility>>()
     private val WEIRD_TUBA = "WEIRD_TUBA".toInternalName()
     private val WEIRDER_TUBA = "WEIRDER_TUBA".toInternalName()
     private val VOODOO_DOLL = "VOODOO_DOLL".toInternalName()
@@ -72,6 +72,7 @@ object ItemAbilityCooldown {
     private val ALERT_FLARE = "ALERT_FLARE".toInternalName()
     private val SOS_FLARE = "SOS_FLARE".toInternalName()
     private val TOTEM_OF_CORRUPTION = "TOTEM_OF_CORRUPTION".toInternalName()
+    private val wolfSounds = setOf("hypixel_skyblock:mob.wolf_howl1", "hypixel_skyblock:mob.wolf_howl2")
 
     @HandleEvent
     fun onPlaySound(event: PlaySoundEvent) {
@@ -161,7 +162,7 @@ object ItemAbilityCooldown {
                 }
             }
             // Weird Tuba & Weirder Tuba
-            event.soundName == "entity.wolf.death" && event.volume == 0.5f -> {
+            event.soundName in wolfSounds && event.volume == 0.5f -> {
                 if (WEIRD_TUBA.recentlyHeld()) {
                     ItemAbility.WEIRD_TUBA.sound()
                 }

@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteFeastData
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteFeastJson
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
@@ -148,7 +147,7 @@ object HarvestFeastManager {
         readAllCrops(event.inventoryItems)
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         currentFeastData = profileStorage.storedHarvestFeastData.takeUnless { isOutdated(it) }
         lastSubmit = profileStorage.lastHarvestFeastSubmitYear
@@ -245,7 +244,7 @@ object HarvestFeastManager {
     private fun readCropTimestamps(items: Map<Int, SafeItemStack>): Map<CropType, SimpleTimeMark?> {
         val outputMap = CropType.entries.associateWith { null }.toMutableMap<CropType, SimpleTimeMark?>()
 
-        items.filterKeys { it in ALL_CROPS_SLOTS }.forEach { (_, stack) ->
+        items.filterKeys { it in ALL_CROPS_SLOTS }.forEach { [_, stack] ->
             val crop = CropType.getByNameOrNull(stack.cleanName)
             val lore = stack.getCleanLore()
             willBeInSeasonPattern.firstMatcher(lore) {

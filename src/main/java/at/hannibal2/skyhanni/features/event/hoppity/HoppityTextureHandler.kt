@@ -6,19 +6,20 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.HoppityRabbitTexturesJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzRarity
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 
 @SkyHanniModule
 object HoppityTextureHandler {
 
-    private var hoppityRabbitTextures = mutableMapOf<LorenzRarity, List<HoppityRabbitTextureEntry>>()
+    private var hoppityRabbitTextures: Map<LorenzRarity, List<HoppityRabbitTextureEntry>> = enumMapOf()
 
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<HoppityRabbitTexturesJson>("HoppityRabbitTextures")
-        hoppityRabbitTextures = data.textures.mapNotNull { (key, entries) ->
+        hoppityRabbitTextures = data.textures.mapNotNull { [key, entries] ->
             val rarity = LorenzRarity.getByName(key) ?: return@mapNotNull null
             rarity to entries
-        }.toMap().toMutableMap()
+        }.toMap()
     }
 
     /**
@@ -27,7 +28,7 @@ object HoppityTextureHandler {
      * @return The rarity or null if no rabbit was found.
      */
     fun getRarityBySkullId(skullId: String): LorenzRarity? {
-        return hoppityRabbitTextures.entries.firstOrNull { (_, entries) ->
+        return hoppityRabbitTextures.entries.firstOrNull { [_, entries] ->
             entries.any { it.skullId == skullId }
         }?.key
     }

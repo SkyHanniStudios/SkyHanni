@@ -170,7 +170,7 @@ object SackApi {
 
     private var uniqueSackItems: Set<NeuInternalName> = emptySet()
 
-    var sacks = mapOf<String, List<NeuInternalName>>()
+    var sacks = emptyMap<String, List<NeuInternalName>>()
         private set
 
     @HandleEvent
@@ -239,7 +239,7 @@ object SackApi {
                     ?: return@matchAll,
             ) ?: return@matchAll
 
-            val (multiplier, priceUpdater) = when (quality) {
+            val [multiplier, priceUpdater] = when (quality) {
                 ROUGH -> Pair(1) { price: Long ->
                     gem.roughPrice = price
                     gem.rough = stored
@@ -339,7 +339,7 @@ object SackApi {
         if (savingSacks) saveSackData()
     }
 
-    var sackData = mapOf<NeuInternalName, SackItem>()
+    var sackData = emptyMap<NeuInternalName, SackItem>()
         private set
 
     data class SackChange(val delta: Int, val internalName: NeuInternalName, val sacks: List<String>)
