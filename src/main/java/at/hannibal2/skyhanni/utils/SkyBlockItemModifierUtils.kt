@@ -312,7 +312,6 @@ object SkyBlockItemModifierUtils {
                     if (tier == 1 && !type.equals("hunting_wisdom", ignoreCase = true)) {
                         add("${type}_BOOSTER".toInternalName())
                     } else {
-                        // TODO: verify/fix for special & very special rarity
                         val rarity = LorenzRarity.fromNeuPetIndex(tier - 1) ?: continue
                         add("${type}_BOOSTER_${rarity.name}".toInternalName())
                     }
