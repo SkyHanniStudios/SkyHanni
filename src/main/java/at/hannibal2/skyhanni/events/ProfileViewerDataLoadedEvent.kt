@@ -12,11 +12,17 @@ import at.hannibal2.skyhanni.utils.PlayerUtils
  * @param playerData The loaded API data, it only contains the selected profile.
  */
 @PrimaryFunction("onProfileViewerDataLoaded")
-class ProfileViewerDataLoadedEvent(val playerData: HypixelPlayerApiJson) : SkyHanniEvent() {
+class ProfileViewerDataLoadedEvent(val playerData: HypixelPlayerApiJson, val modid: String, val reason: Reason) : SkyHanniEvent() {
     fun getCurrentProfileData() =
         playerData.profiles.firstOrNull { it.profileName.equals(HypixelData.profileName, ignoreCase = true) }
 
     fun getCurrentPlayerData() = getCurrentProfileData()?.members?.get(PlayerUtils.getUuid())
+
+    enum class Reason {
+        OPEN,
+        BACKGROUND_SYNC,
+        OTHER,
+    }
 }
 
 @PrimaryFunction("onProfileDataReady")

@@ -84,6 +84,7 @@ object TrophyFishManager {
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedPV || !config.loadFromNeuPV) return
+        if (event.reason != OPEN) return
 
         val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
 

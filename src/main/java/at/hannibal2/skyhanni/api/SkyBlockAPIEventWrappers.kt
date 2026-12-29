@@ -56,15 +56,18 @@ object SkyBlockAPIEventWrappers {
             .create()
     }
 
+    // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
     @JvmStatic
-    fun onPvLoad(data: JsonObject) {
+    fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) {
+        val reason = ProfileViewerDataLoadedEvent.Reason.entries.find { it.name == reasonStr.uppercase() } ?: OTHER
+
         try {
-            // SbPv only sends the active/selected profile, not all profiles
+            // Only sends the active/selected profile, not all profiles
             val profileData = hypixelApiGson.fromJson<HypixelApiProfile>(data)
             val playerData = HypixelPlayerApiJson(listOf(profileData))
 
             DelayedRun.runOrNextTick {
-                ProfileViewerDataLoadedEvent(playerData).post()
+                ProfileViewerDataLoadedEvent(playerData, modid, reason).post()
             }
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
