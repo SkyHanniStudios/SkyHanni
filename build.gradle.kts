@@ -1,3 +1,4 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
 import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
@@ -88,6 +89,8 @@ val kspProcessorCount = rootProject.layout.projectDirectory
     .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
     .asFile.readLines().count(String::isNotBlank)
 
+val virtualEnums = ":${VirtualEnumWriter.TASK}"
+
 val buildProgressPlugin = configurations.create("buildProgressPlugin") {
     isCanBeConsumed = false
     isTransitive = false
@@ -166,7 +169,6 @@ dependencies {
 
     compileOnly(libs.jbAnnotations)
     ksp(buildSrcJar)
-    compileOnly(buildSrcJar)
     buildProgressPlugin(buildSrcJar)
     buildProgressJavacPlugin(libs.kotlin.stdlib)
     detektPlugins(buildSrcJar)
@@ -280,6 +282,7 @@ afterEvaluate {
 }
 
 tasks.withType<KspAATask> {
+    dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
     BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
 }
@@ -388,6 +391,7 @@ excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.main)
 excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.test)
 
 tasks.withType<KotlinCompile> {
+    dependsOn(virtualEnums)
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     val reportFileOption = InternalSubpluginOption(BuildProgress.KOTLIN_REPORT_FILE_OPTION, reportFile.absolutePath)
     pluginClasspath.from(buildProgressPlugin)
@@ -409,7 +413,8 @@ tasks.withType<KotlinCompile> {
             "-Xbackend-threads=1",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xcontext-sensitive-resolution"
+            "-Xcontext-sensitive-resolution",
+            "-Xname-based-destructuring=complete"
         )
     }
 }
@@ -552,6 +557,10 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
+}
+
+tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
+    dependsOn(virtualEnums)
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {

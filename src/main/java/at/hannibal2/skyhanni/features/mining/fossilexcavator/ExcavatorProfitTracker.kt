@@ -160,7 +160,7 @@ object ExcavatorProfitTracker {
     @HandleEvent
     fun onFossilExcavation(event: FossilExcavationEvent) {
         if (!isEnabled()) return
-        for ((name, amount) in event.loot) {
+        for ([name, amount] in event.loot) {
             addItem(name, amount)
         }
         tracker.modify {

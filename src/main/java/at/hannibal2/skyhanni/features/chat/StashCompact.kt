@@ -154,7 +154,7 @@ object StashCompact {
         val currentType = currentType ?: return
 
         val typeNameFormat = StringUtils.pluralize(materialCount, currentType.displayName)
-        val (mainColor, accentColor) = currentType.colorCodePair
+        val [mainColor, accentColor] = currentType.colorCodePair
 
         val typeStringExtra = differingMaterialsCount?.let {
             ", ${mainColor}totalling $accentColor$it ${StringUtils.pluralize(it, "type")}$mainColor"

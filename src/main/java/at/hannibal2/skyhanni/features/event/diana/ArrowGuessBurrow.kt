@@ -120,8 +120,8 @@ object ArrowGuessBurrow {
 
         val diff = endPoint.minus(ray.origin).toDoubleArray()
         val axisIndex = diff.withIndex()
-            .filter { (_, value) -> abs(value) > 0.9 } // only if the axis isn't the same block
-            .minByOrNull { (_, value) -> abs(value) } // find the axis with the least change
+            .filter { [_, value] -> abs(value) > 0.9 } // only if the axis isn't the same block
+            .minByOrNull { [_, value] -> abs(value) } // find the axis with the least change
             ?.index
             ?: run {
                 GriffinBurrowHelper.addDebug("couldn't find axis index")

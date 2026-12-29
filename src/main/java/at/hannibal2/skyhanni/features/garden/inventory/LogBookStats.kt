@@ -60,7 +60,7 @@ object LogBookStats {
 
         inInventory = true
 
-        for ((_, item) in event.inventoryItems) {
+        for (item in event.inventoryItems.values) {
             val visitorName = item.hoverName.string.takeIf { it.isNotEmpty() } ?: continue
             var timesVisited = 0L
             var timesAccepted = 0L
