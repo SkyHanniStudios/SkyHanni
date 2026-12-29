@@ -453,10 +453,10 @@ object MiningApi {
         updateLocation()
     }
 
-    // Resets cold the moment the player leaves a cold area, without waiting for the scoreboard to catch up.
     @HandleEvent
     private fun onAreaChange() {
         if (IslandTypeTag.ADVANCED_MINING.isInIsland()) updateLocation()
+        // Resets cold the moment the player leaves a cold area, without waiting for the scoreboard to catch up.
         if (!inColdArea()) resetCold()
     }
 
