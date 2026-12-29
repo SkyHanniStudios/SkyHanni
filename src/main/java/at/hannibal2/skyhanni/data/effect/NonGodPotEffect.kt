@@ -54,7 +54,7 @@ enum class NonGodPotEffect(
 
     INVISIBILITY(
         "Invisibility I",
-        displayName = "§8Invisibility I",
+        displayName = "§8Invisibility",
     ), // when wearing sorrow armor
 
     REV(
@@ -90,7 +90,7 @@ enum class NonGodPotEffect(
     HOT_CHOCOLATE(
         "Hot Chocolate Mixin I",
         isMixin = true,
-        displayName = "§6Hot Chocolate Mixin I",
+        displayName = "§6Hot Chocolate Mixin",
     ),
     MASON_JAR(
         "Celestial Mason Jar I",
@@ -106,6 +106,11 @@ enum class NonGodPotEffect(
         "Melon Juice Mixin I",
         isMixin = true,
         displayName = "§fMelon Juice Mixin",
+    ),
+    BLIZZARD_IN_A_BOTTLE(
+        "Blizzard in a Bottle I",
+        isMixin = true,
+        displayName = "§1Blizzard in a Bottle",
     ),
 
     DEEP_TERROR(
@@ -156,7 +161,7 @@ enum class NonGodPotEffect(
 
     CURSE_OF_GREED(
         "Curse of Greed I",
-        displayName = "§4Curse of Greed I",
+        displayName = "§4Curse of Greed",
     ),
 
     COLD_RESISTANCE_4(
@@ -166,23 +171,24 @@ enum class NonGodPotEffect(
 
     POWDER_PUMPKIN(
         "Powder Pumpkin I",
-        displayName = "§fPowder Pumpkin I",
+        displayName = "§fPowder Pumpkin",
     ),
     FILET_O_FORTUNE(
         "Filet O' Fortune I",
-        displayName = "§fFilet O' Fortune I",
+        displayName = "§fFilet O' Fortune",
     ),
     CHILLED_PRISTINE_POTATO(
         "Chilled Pristine Potato I",
-        displayName = "§fChilled Pristine Potato I",
+        displayName = "§fChilled Pristine Potato",
     ),
     FIESTA_FLASK(
         "Fiesta Flask I",
-        displayName = "§6Fiesta Flask I",
+        displayName = "§6Fiesta Flask",
     ),
     SCATHA_IN_A_BOTTLE(
         "Scatha-in-a-Bottle I",
-        displayName = "§dScatha-in-a-Bottle I",
+        isMixin = true,
+        displayName = "§dScatha-in-a-Bottle",
     ),
 
     LUSHLILAC_BONBON(
