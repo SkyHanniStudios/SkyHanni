@@ -41,7 +41,7 @@ object QuickModMenuSwitch {
     fun onRepoReload(event: RepositoryReloadEvent) = reloadRepoCoroutine.launch {
         mods = event.getConstantAsync<ModGuiSwitcherJson>("ModGuiSwitcher").mods.filter { mod ->
             mod.value.guiPath.any { runCatching { Class.forName(it) }.isSuccess }
-        }.map { (name, mod) ->
+        }.map { [name, mod] ->
             Mod(name, mod.description, mod.command, mod.guiPath)
         }
     }

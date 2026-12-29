@@ -25,7 +25,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
     }
 
     private fun pruneFrames(currentFrame: Int, olderThanLastRenderedFrames: Int = 2) {
-        entries.entries.removeIf { (key, pos) ->
+        entries.entries.removeIf { [key, pos] ->
             key is SkyHanniAnimatedAtlasKey && pos is SkyHanniAnimatedItemAtlasEntry &&
                 currentFrame - pos.lastRenderedFrame > olderThanLastRenderedFrames
         }
@@ -37,7 +37,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
     }
 
     private fun recordPosition(key: SkyHanniAtlasKey, slotX: Int, slotY: Int, pixelSize: Int) {
-        val (u, v) = uvForSlot(slotX, slotY)
+        val [u, v] = uvForSlot(slotX, slotY)
         entries[key] = if (key is SkyHanniAnimatedAtlasKey) {
             SkyHanniAnimatedItemAtlasEntry(slotX, slotY, u, v, pixelSize, key.frameNumber)
         } else {
@@ -66,7 +66,7 @@ internal class SkyHanniItemAtlas : SkyHanniAbstractAtlas<SkyHanniAtlasKey, SkyHa
 
         val renderJobs = mutableListOf<AtlasRenderJob>()
 
-        for ((key, states) in groups) {
+        for ([key, states] in groups) {
             val neededPixels = states.maxOf { (16 * guiScale * it.adjustedScale).toInt() }
             val existing = entries[key]
 

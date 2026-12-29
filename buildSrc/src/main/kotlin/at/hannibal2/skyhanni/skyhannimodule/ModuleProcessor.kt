@@ -19,7 +19,7 @@ import java.io.OutputStreamWriter
 
 // These annotations live in the main source set rather than here, so they can only be matched by name.
 private const val HANDLE_EVENT = "at.hannibal2.skyhanni.api.event.HandleEvent"
-private const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
+internal const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
 private const val SKYHANNI_MODULE = "at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule"
 
 class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
@@ -40,7 +40,7 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         val symbols = processBuildPaths(
             resolver.getSymbolsWithAnnotation(SKYHANNI_MODULE).toList(),
         )
-        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PrimaryFunction::class.qualifiedName!!)
+        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PRIMARY_FUNCTION)
             .filterIsInstance<KSClassDeclaration>()
             .mapNotNull { symbol ->
                 val annotation = symbol.annotations.firstOrNull { it.getQualifiedName() == PRIMARY_FUNCTION }
@@ -187,9 +187,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         function.containingFile?.filePath?.let(failedFilePaths::add)
         logger.error(message, function)
     }
-
-    private fun KSAnnotation.getQualifiedName(): String? =
-        annotationType.resolve().declaration.qualifiedName?.asString()
 
     private fun KSAnnotation.hasExplicitEventSpec(): Boolean {
         val annotationFilePath = (location as? FileLocation)?.filePath ?: return false

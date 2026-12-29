@@ -205,7 +205,7 @@ object SkyBlockItemModifierUtils {
         val runesMap = getExtraAttributes()?.getCompoundOrDefault("runes") ?: return null
         val runesList = runesMap.keySet().associateWith { runesMap.getIntOrDefault(it) }.toList()
         if (runesList.isEmpty()) return null
-        val (name, tier) = runesList.first()
+        val [name, tier] = runesList.first()
         return "${name.uppercase()}_RUNE;$tier".toInternalName()
     }
 
