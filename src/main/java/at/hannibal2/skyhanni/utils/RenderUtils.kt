@@ -145,7 +145,7 @@ object RenderUtils {
         val longestX = renderables.maxOf { it.width }
         renderables.forEach { line ->
             DrawContextUtils.pushPop {
-                val (x, y) = transform()
+                val [x, y] = transform()
                 DrawContextUtils.translate(0f, longestY.toFloat())
                 Renderable.withMousePosition(x, y) {
                     line.renderXAligned(0, longestY, longestX)
@@ -167,7 +167,7 @@ object RenderUtils {
         // cause crashes and errors on purpose
         DrawContextUtils.drawContext
         DrawContextUtils.pushPop {
-            val (x, y) = transform()
+            val [x, y] = transform()
             Renderable.withMousePosition(x, y) {
                 renderable.render(0, 0)
             }

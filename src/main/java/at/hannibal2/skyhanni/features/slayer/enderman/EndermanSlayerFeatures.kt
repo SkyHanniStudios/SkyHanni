@@ -160,7 +160,7 @@ object EndermanSlayerFeatures {
     }
 
     private fun drawSittingBeacon(event: SkyHanniRenderWorldEvent) {
-        for ((location, time) in sittingBeacon) {
+        for ([location, time] in sittingBeacon) {
             if (location.distanceToPlayer() > 20) continue
             if (beaconConfig.showLine) {
                 event.drawLineToCrosshair(
