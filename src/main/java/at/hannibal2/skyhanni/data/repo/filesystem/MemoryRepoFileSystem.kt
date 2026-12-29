@@ -131,7 +131,7 @@ class MemoryRepoFileSystem(
     ) = group.startSuspendBlock("saveToDisk") { progress ->
         progress.update("resolve paths")
         // Resolve every entry first, so one invalid path fails the flush before anything is written
-        val entries = storage.entries.map { (relativePath, bytes) ->
+        val entries = storage.entries.map { [relativePath, bytes] ->
             RepoFileSystem.resolveRepoPath(root, relativePath) to bytes
         }
         progress.update("createDirectoriesFor")
@@ -141,7 +141,7 @@ class MemoryRepoFileSystem(
         progress.update("writing entries")
 
         coroutineScope {
-            for ((target, bytes) in entries) {
+            for ([target, bytes] in entries) {
                 launch {
                     Files.write(target, bytes)
                     progress.innerProgressStep()

@@ -182,7 +182,7 @@ object MobDetection {
     }
 
     /** Handles some mobs that have default health of the entity, specially using the [EntityHealthUpdateEvent] */
-    private fun handleMobsFromPacket() = entityFromPacket.drainForEach { (type, id) ->
+    private fun handleMobsFromPacket() = entityFromPacket.drainForEach { [type, id] ->
         when (type) {
             EntityPacketType.SPIRIT_BAT -> {
                 val entity = EntityUtils.getEntityByID(id) as? Bat ?: return@drainForEach
@@ -267,7 +267,7 @@ object MobDetection {
     private fun handleRetries() {
         val iterator = MobData.retries.iterator()
         while (iterator.hasNext()) {
-            val (_, retry) = iterator.next()
+            val [_, retry] = iterator.next()
 
             if (MobData.externRemoveOfRetryAmount > 0) {
                 iterator.remove()
