@@ -237,7 +237,7 @@ object SkillProgress {
     }
 
     @HandleEvent(priority = HandleEvent.LOW)
-    private fun onActionBar(event: ActionBarUpdateEvent) {
+    private fun onActionBarUpdate(event: ActionBarUpdateEvent) {
         if (!config.hideInActionBar || !isDisplayEnabled()) return
         var msg = event.actionBar
         for (line in hideInActionBar) {
