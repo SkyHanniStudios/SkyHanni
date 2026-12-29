@@ -7,16 +7,22 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel
 import net.minecraft.world.level.block.state.BlockState
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
+private val isReplacing = ThreadLocal.withInitial { false }
+
 fun modifyGetModelFromBlockState(
     modelSet: BlockStateModelSet,
     state: BlockState?,
     cir: CallbackInfoReturnable<BlockStateModel>,
 ) {
-    if (!SkyBlockUtils.inSkyBlock) return
+    if (!SkyBlockUtils.inSkyBlock || isReplacing.get()) return
     val returnState = MiningCommissionsBlocksColor.processState(state) ?: return
 
     if (returnState != state) {
-        cir.returnValue =
-            modelSet.get(returnState)
+        isReplacing.set(true)
+        try {
+            cir.returnValue = modelSet.get(returnState)
+        } finally {
+            isReplacing.set(false)
+        }
     }
 }
