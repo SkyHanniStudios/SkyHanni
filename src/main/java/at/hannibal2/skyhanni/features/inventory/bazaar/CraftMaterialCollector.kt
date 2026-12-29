@@ -149,7 +149,7 @@ object CraftMaterialCollector {
 
     private fun MutableList<Renderable>.addMultipliers() {
         val customMultiplier = config.customCraftMaterialsMultiplier.get().toInt()
-        for ((i, m) in multiplierList.withIndex()) {
+        for ([i, m] in multiplierList.withIndex()) {
             val isThisMultiply = m == multiplier
             val isThisCustomMultiplier = (m == customMultiplier) && i == multiplierList.size - 1
             val nameColor = if (isThisMultiply) "§a" else "§e"
