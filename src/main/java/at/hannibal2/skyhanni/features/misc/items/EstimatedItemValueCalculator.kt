@@ -642,8 +642,7 @@ object EstimatedItemValueCalculator {
     }
 
     private fun addBoosters(stack: SafeItemStack, list: MutableList<String>): Double {
-        val boosters = stack.getForagingBoosters()
-        if (boosters.isEmpty()) return 0.0
+        val boosters = stack.getForagingBoosters() ?: return 0.0
 
         val [totalPrice, names] = getTotalAndNames(boosters)
 
@@ -653,7 +652,6 @@ object EstimatedItemValueCalculator {
         }
 
         return totalPrice
-
     }
 
     private fun SafeItemStack.getEnchantmentItems(): Pair<Double, List<String>>? {
