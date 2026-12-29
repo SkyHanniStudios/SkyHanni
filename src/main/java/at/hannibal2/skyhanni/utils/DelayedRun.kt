@@ -64,10 +64,16 @@ object DelayedRun {
 
     /**
      * Runs [runnable] now if we are on the main thread, otherwise schedules it for the start of the
-     * next game tick, same as [runNextTick].
+     * next game tick, same as [runNextTick]. If Minecraft is not initialized, runs it at the end of a later game tick.
      */
-    fun runOrNextTick(label: String?, runnable: Runnable) =
-        Minecraft.getInstance().execute(runnable.withErrorHandling("DelayedRun.runOrNextTick", label))
+    fun runOrNextTick(label: String?, runnable: Runnable) {
+        val task = runnable.withErrorHandling("DelayedRun.runOrNextTick", label)
+        try {
+            Minecraft.getInstance().execute(task)
+        } catch (_: NullPointerException) {
+            futureTasks.add((task::run) to SimpleTimeMark.farPast())
+        }
+    }
 
     fun runOrNextTick(runnable: Runnable) = runOrNextTick(null, runnable)
 
