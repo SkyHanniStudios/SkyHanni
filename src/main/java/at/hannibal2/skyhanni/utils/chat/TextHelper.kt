@@ -168,7 +168,7 @@ object TextHelper {
 
     fun Component.onClick(expiresAt: SimpleTimeMark = SimpleTimeMark.farFuture(), oneTime: Boolean = true, onClick: () -> Any) {
         val token = ChatClickActionManager.createAction(onClick, expiresAt, oneTime)
-        this.command = "/shaction $token"
+        this.command = "/${ChatClickActionManager.CHAT_ACTION_COMMAND_NAME} $token"
     }
 
     fun Component.onHover(tip: String) {
