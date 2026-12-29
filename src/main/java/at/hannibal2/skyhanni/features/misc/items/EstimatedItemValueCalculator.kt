@@ -48,6 +48,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getDungeonStarCount
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getEnrichment
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getFarmingForDummiesCount
+import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getForagingBoosters
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getFreeWill
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getGemstones
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHelmetSkin
@@ -86,8 +87,6 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessRes
 import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import io.github.notenoughupdates.moulconfig.observer.Property
 import java.util.Locale
-import kotlin.jvm.optionals.getOrElse
-import kotlin.jvm.optionals.getOrNull
 
 // TODO split into smaller sub classes
 @Suppress("LargeClass")
@@ -643,7 +642,7 @@ object EstimatedItemValueCalculator {
     }
 
     private fun addBoosters(stack: SafeItemStack, list: MutableList<String>): Double {
-        val boosters = stack.readBoosters()
+        val boosters = stack.getForagingBoosters()
         if (boosters.isEmpty()) return 0.0
 
         val [totalPrice, names] = getTotalAndNames(boosters)
@@ -928,28 +927,6 @@ object EstimatedItemValueCalculator {
         }
 
         return unlockedSlots
-    }
-
-    // Credit to SkyblockAPI
-    private fun SafeItemStack.readBoosters(): List<NeuInternalName> {
-        val boosters = extraAttributes.getCompound("booster_tiers").getOrNull()?.entrySet()?.associate { (key, value) ->
-            key to value.asInt().getOrElse { 0 }
-        }.orEmpty()
-        if (boosters.isEmpty()) return emptyList()
-
-        return buildList {
-            for ([type, maxTier] in boosters) {
-                for (tier in 1..maxTier) {
-                    if (tier == 1 && !type.equals("hunting_wisdom", true)) {
-                        add("${type}_BOOSTER".toInternalName())
-                    } else {
-                        // TODO: verify/fix for special & very special rarity
-                        val rarity = LorenzRarity.fromNeuPetIndex(tier - 1) ?: continue
-                        add("${type}_BOOSTER_${rarity.name}".toInternalName())
-                    }
-                }
-            }
-        }
     }
 
     private fun NeuInternalName.getPrice(): Double = getPrice(config.priceSource.get())
