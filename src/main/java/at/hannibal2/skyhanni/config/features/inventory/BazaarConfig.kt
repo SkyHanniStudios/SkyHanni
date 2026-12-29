@@ -99,7 +99,7 @@ class BazaarConfig {
         desc = "Add a custom multiplying option."
     )
     @ConfigEditorSlider(minValue = 2f, maxValue = 2048f, minStep = 1f)
-    var customCraftMaterialsMultiplier: Property<Float> = Property.of(1f)
+    var customCraftMaterialsMultiplier: Property<Float> = Property.of(2f)
 
     @Expose
     @ConfigLink(owner = BazaarConfig::class, field = "craftMaterialsFromBazaar")
