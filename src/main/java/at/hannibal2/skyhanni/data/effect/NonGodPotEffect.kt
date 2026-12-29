@@ -24,28 +24,28 @@ enum class NonGodPotEffect(
 ) {
     SMOLDERING(
         "Smoldering Polarization I",
-        displayName = "§aSmoldering Polarization I",
+        displayName = "§aSmoldering Polarization",
         effectGainedMessage = "You ate a Re-heated Gummy Polar Bear!",
         effectDuration = 1.hours,
         effectChangeType = EffectDurationChangeType.ADD,
     ),
     GLOWY(
         "Mushed Glowy Tonic I",
-        displayName = "§2Mushed Glowy Tonic I",
+        displayName = "§2Mushed Glowy Tonic",
         effectGainedMessage = "BUFF! You have gained Mushed Glowy Tonic I!",
         effectDuration = 1.hours,
         effectChangeType = EffectDurationChangeType.SET,
     ),
     WISP(
         "Wisp's Ice-Flavored Water I",
-        displayName = "§bWisp's Ice-Flavored Water I",
+        displayName = "§bWisp's Ice-Flavored Water",
         effectGainedMessage = "BUFF! You splashed yourself with Wisp's Ice-Flavored Water I!",
         effectDuration = 5.minutes,
         effectChangeType = EffectDurationChangeType.SET,
     ),
     GOBLIN(
         "King's Scent I",
-        displayName = "§2King's Scent I",
+        displayName = "§2King's Scent",
         effectGainedMessage = "[NPC] King Yolkar: This egg will help me stomach my pain.",
         effectRemovedMessage = "The Goblin King's foul stench has dissipated!",
         effectDuration = 20.minutes,
@@ -122,7 +122,7 @@ enum class NonGodPotEffect(
     GREAT_SPOOK(
         "Great Spook I",
         inventoryItemName = ".*Great Spook Potion.*",
-        displayName = "Great Spook I",
+        displayName = "Great Spook",
         effectGainedMessage = "You consumed a Great Spook Potion!",
         effectDuration = 24.hours,
         effectChangeType = EffectDurationChangeType.SET,
@@ -130,7 +130,7 @@ enum class NonGodPotEffect(
 
     DOUCE_PLUIE_DE_STINKY_CHEESE(
         "Douce Pluie de Stinky Cheese I",
-        displayName = "§eDouce Pluie de Stinky Cheese I",
+        displayName = "§eDouce Pluie de Stinky Cheese",
         effectGainedMessage = "BUFF! You have gained Douce Pluie de Stinky Cheese I!",
         effectDuration = 1.hours,
         effectChangeType = EffectDurationChangeType.SET,
