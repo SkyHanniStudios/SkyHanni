@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -18,17 +17,18 @@ import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi.INFO_SLOT
 import at.hannibal2.skyhanni.features.garden.visitor.VisitorApi.lastClickedNpc
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
-import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
+import at.hannibal2.skyhanni.utils.RegexUtils.matchGroup
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactLocation
-import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ServerboundAttackPacket
 import net.minecraft.network.protocol.game.ServerboundInteractPacket
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -36,10 +36,8 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object VisitorListener {
-    private val offersAcceptedPattern by RepoPattern.pattern(
-        "garden.visitor.offersaccepted",
-        "§7Offers Accepted: §a(?<offersAccepted>\\d+)",
-    )
+
+
 
     private val config get() = VisitorApi.config
 
@@ -51,7 +49,7 @@ object VisitorListener {
     }
 
     // TODO make event
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    @HandleEvent(onlyOnIsland = GARDEN)
     private fun onPacketSent(event: PacketSentEvent) {
         val packetEntityId = when (val packet = event.packet) {
             is ServerboundInteractPacket -> packet.entityId
@@ -65,13 +63,15 @@ object VisitorListener {
         lastClickedNpc = entityId
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.VISITORS)) return
-
         if (event.isClear()) return
+        onWidgetLines(event.lines)
+    }
 
-        val visitorsInTab = VisitorApi.visitorsInTabList(event.lines)
+    internal fun onWidgetLines(lines: List<Component>) {
+        val visitorsInTab = VisitorApi.visitorsInTabList(lines)
 
         if (SkyBlockUtils.lastWorldSwitch.passedSince() > 2.seconds) {
             for (visitor in VisitorApi.getVisitors()) {
@@ -89,10 +89,10 @@ object VisitorListener {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         val npcItem = event.inventoryItems[INFO_SLOT] ?: return
-        val lore = npcItem.getLore()
+        val lore = npcItem.getCleanLore()
         if (!VisitorApi.isVisitorInfo(lore)) return
 
         val offerItem = event.inventoryItems[ACCEPT_SLOT] ?: return
@@ -109,26 +109,26 @@ object VisitorListener {
 
         val visitor = VisitorApi.getOrCreateVisitor(name) ?: return
 
-        visitor.offersAccepted = offersAcceptedPattern.matchMatcher(lore[3]) { group("offersAccepted").toInt() }
+        visitor.offersAccepted = VisitorApi.offersAcceptedPattern.matchGroup(lore[3], "offersAccepted")?.formatInt()
         visitor.entityId = lastClickedNpc
         visitor.offer = visitorOffer
         VisitorOpenEvent(visitor).post()
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = GARDEN)
     private fun onInventoryClose() {
         VisitorApi.inInventory = false
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = GARDEN)
     private fun onGuiKeyPress() {
         if (!VisitorApi.inInventory) return
         if (!config.acceptHotkey.isKeyHeld()) return
         InventoryUtils.mouseClickSlot(29)
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onTooltip(event: ToolTipEvent) {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onTooltip(event: ToolTipEvent) {
         if (!GardenApi.onBarnPlot) return
         if (!VisitorApi.inInventory) return
         val visitor = VisitorApi.getVisitor(lastClickedNpc) ?: return
@@ -136,8 +136,8 @@ object VisitorListener {
         GardenVisitorTooltip.onTooltip(visitor, event.itemStack, event.toolTip)
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!GardenApi.onBarnPlot) return
         if (config.highlightStatus != VisitorConfig.HighlightMode.NAME && config.highlightStatus != VisitorConfig.HighlightMode.BOTH) return
 
@@ -147,8 +147,8 @@ object VisitorListener {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!GardenApi.onBarnPlot) return
         if (config.highlightStatus != VisitorConfig.HighlightMode.NAME && config.highlightStatus != VisitorConfig.HighlightMode.BOTH) return
 

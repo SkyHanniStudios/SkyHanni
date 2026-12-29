@@ -3,9 +3,9 @@ package at.hannibal2.skyhanni.features.misc
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.AbiphoneContactInfo
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
-import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.chat.TabCompletionEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -27,19 +27,21 @@ object AbiphoneFeatures {
     private var acceptUUID: String? = null
 
     /**
-     * REGEX-TEST: §a✆ RING... §r §r§2§l[PICK UP]
-     * REGEX-TEST: §a✆ RING... RING... §r §r§2§l[PICK UP]
-     * REGEX-TEST: §a✆ RING... RING... RING... §r §r§2§l[PICK UP]
-     * REGEX-TEST: §a✆ RING... RING... RING...
+     * REGEX-TEST: ✆ RING...  [PICK UP]
+     * REGEX-TEST: ✆ RING... RING...  [PICK UP]
+     * REGEX-TEST: ✆ RING... RING... RING...  [PICK UP]
+     * REGEX-TEST: ✆ RING... RING... RING...
      */
     private val callRingPattern by patternGroup.pattern(
-        "call.ring",
-        "§a✆ (?:RING\\.{3} ?){1,3}(?:§r §r§2§l\\[PICK UP])?",
+        "call.ring.colorless",
+        "✆ (?:RING\\.{3} ?){1,3}(?: \\[PICK UP])?",
     )
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    private fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (callRingPattern.matches(event.message) && acceptUUID == null) event.readPickupUuid()
+    private fun onSystemMessage(event: SystemMessageEvent.Allow) {
+        if (callRingPattern.matches(event.cleanMessage) && acceptUUID == null) {
+            event.readPickupUuid()
+        }
     }
 
     @HandleEvent
@@ -78,7 +80,7 @@ object AbiphoneFeatures {
         event.move(76, "event.hoppityEggs.hoppityCallWarning.acceptHotkey", "misc.abiphoneAcceptKey")
     }
 
-    private fun SkyHanniChatEvent.Allow.readPickupUuid() {
+    private fun SystemMessageEvent.Allow.readPickupUuid() {
         val siblings = this.chatComponent.siblings.takeIf { it.size >= 3 } ?: return
         val clickEvent = siblings[2].style.clickEvent ?: return
         if (clickEvent.action().name.lowercase() != "run_command" || !clickEvent.value().lowercase().startsWith("/cb")) return
