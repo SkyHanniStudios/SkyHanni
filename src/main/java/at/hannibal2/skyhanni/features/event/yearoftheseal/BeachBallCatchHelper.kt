@@ -70,7 +70,7 @@ object BeachBallCatchHelper {
             bounceCount = group("count").replace(",", "").toInt()
         }
     }
-    
+
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityEnterWorld(event: EntityEnterWorldEvent<ArmorStand>) {
         if (!isEnabled()) return
