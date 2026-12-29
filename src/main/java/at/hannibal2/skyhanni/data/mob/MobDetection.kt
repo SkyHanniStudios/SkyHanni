@@ -6,8 +6,7 @@ import at.hannibal2.skyhanni.data.mob.MobFilter.isDisplayNpc
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.mob.MobFilter.isSkyBlockMob
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.entity.EntityHealthUpdateEvent
-import at.hannibal2.skyhanni.events.minecraft.ClientDisconnectEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
@@ -36,10 +35,10 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
-import at.hannibal2.skyhanni.events.MobEvent.Spawn as SpawnEvent
 import at.hannibal2.skyhanni.events.MobEvent.DeSpawn as DeSpawnEvent
 import at.hannibal2.skyhanni.events.MobEvent.FirstSeen as FirstSeenEvent
 import at.hannibal2.skyhanni.events.MobEvent.Hurt as HurtEvent
+import at.hannibal2.skyhanni.events.MobEvent.Spawn as SpawnEvent
 
 @SkyHanniModule
 object MobDetection {
@@ -220,7 +219,7 @@ object MobDetection {
     }
 
     /** Handles some mobs that have default health of the entity, specially using the [EntityHealthUpdateEvent] */
-    private fun handleMobsFromPacket() = entityFromPacket.drainForEach { (type, id) ->
+    private fun handleMobsFromPacket() = entityFromPacket.drainForEach { [type, id] ->
         when (type) {
             EntityPacketType.SPIRIT_BAT -> {
                 val entity = EntityUtils.getEntityByID(id) as? Bat ?: return@drainForEach
@@ -305,7 +304,7 @@ object MobDetection {
     private fun handleRetries() {
         val iterator = MobData.retries.iterator()
         while (iterator.hasNext()) {
-            val (_, retry) = iterator.next()
+            val [_, retry] = iterator.next()
 
             if (MobData.externRemoveOfRetryAmount > 0) {
                 iterator.remove()
@@ -384,12 +383,12 @@ object MobDetection {
     }
 
     @HandleEvent
-    fun onDisconnect(event: ClientDisconnectEvent) {
+    fun onDisconnect() {
         shouldClear.set(true)
     }
 
     @HandleEvent
-    fun onDebug(event: DebugDataCollectEvent) {
+    fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Mob Detection")
         if (!mainToggle) {
             event.addData("Mob Detection is manually disabled!")

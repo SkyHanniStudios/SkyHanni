@@ -11,10 +11,11 @@ import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
 import at.hannibal2.skyhanni.utils.LorenzRarity
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.PetUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -29,37 +30,42 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 object GeorgeHelper {
 
     private val config get() = SkyHanniMod.feature.misc.pets.tamingSixty
-    private val useIndependentWiki get() = SkyHanniMod.feature.misc.commands.betterWiki.useIndependent
     private const val SPAWN_EGG_SLOT = 41
 
     private val patternGroup = RepoPattern.group("george.taming-sixty")
 
     /**
-     * REGEX-TEST:   §dMythic Enderman
-     * REGEX-TEST:   §6Legendary Black Cat
-     * REGEX-TEST:   §5Epic Rift Ferret
-     * REGEX-TEST:   §5Epic Jellyfish
-     * REGEX-TEST:   §9Rare Frost Wisp
+     * WRAPPED-REGEX-TEST: "  §dMythic Enderman"
+     * WRAPPED-REGEX-TEST: "  §6Legendary Black Cat"
+     * WRAPPED-REGEX-TEST: "  §5Epic Rift Ferret"
+     * WRAPPED-REGEX-TEST: "  §5Epic Jellyfish"
+     * WRAPPED-REGEX-TEST: "  §9Rare Frost Wisp"
      */
     private val neededPetPattern by patternGroup.pattern(
         "needed-pet.loreline",
         "(?i) *(?<fullThing>(?<tierColorCodes>§.)*(?<tier>(?:un)?common|rare|epic|legendary|mythic) (?<pet>[\\S ]+))",
     )
 
+    /**
+     * REGEX-TEST: Offer Pets
+     */
+    private val offerPetsInventoryMenuPattern by patternGroup.pattern(
+        "offer-pets.inventory-menu",
+        "Offer Pets",
+    )
+
     init {
         InventoryDetector(
             onOpenInventory = { DelayedRun.runNextTick { checkInventoryItems() } },
-        ) { name ->
-            name == "Offer Pets"
-        }
+        ) { offerPetsInventoryMenuPattern }
     }
 
     private var display = emptyList<Renderable>()
 
     private fun checkInventoryItems() {
-        val items = InventoryUtils.getItemsAtSlots(SPAWN_EGG_SLOT)
+        val item = InventoryUtils.getItemAtSlotIndex(SPAWN_EGG_SLOT)?.takeUnlessEmpty() ?: return
 
-        constructDisplay(items[0].getLore())
+        constructDisplay(item.getLore())
     }
 
     private fun constructDisplay(lore: List<String>) {
@@ -68,7 +74,7 @@ object GeorgeHelper {
             addString("§dTaming 60 Helper")
             lore.forEach { line ->
                 neededPetPattern.matchMatcher(line) {
-                    val petInfo = findCheapestPet(group("tier"), group("pet"), group("tierColorCodes"))
+                    val petInfo = findCheapestPet(group("tier"), group("pet"))
                     if (petInfo.petPrice > 0) totalCost += petInfo.petPrice
                     add(petInfo.renderableInfo)
                 }
@@ -77,24 +83,22 @@ object GeorgeHelper {
         }
     }
 
-    private fun findCheapestPet(tierName: String, petName: String, tierColorCodes: String): PetInfo {
-        val colorlessPetName = petName.removeColor().uppercase().replace(" ", "_")
-        val tierNumber = LorenzRarity.getByName(tierName.uppercase().replace(" ", "_"))?.id ?: 0
+    private fun findCheapestPet(tierName: String, petName: String): PetInfo {
+        val colorlessPetName = petName.removeColor()
+        val rarity = LorenzRarity.getByName(tierName.uppercase().replace(" ", "_")) ?: LorenzRarity.COMMON
 
-        val (cheapestTier, cheapestPrice) = findCheapestTier(colorlessPetName, tierNumber)
+        val [cheapestRarity, cheapestPrice] = findCheapestTier(colorlessPetName, rarity)
 
-        val stackRenderableInternalName = petInternalName(colorlessPetName, tierNumber).toInternalName()
-        val stack = Renderable.item(stackRenderableInternalName)
+        val stack = Renderable.item(PetUtils.petWithRarityToInternalName(colorlessPetName, rarity))
 
-        val rarityColorCode = LorenzRarity.getById(cheapestTier)?.chatColorCode ?: tierColorCodes
-        val formattedPet = "${rarityColorCode}${LorenzRarity.getById(cheapestTier)?.formattedName} $petName"
+        val formattedPet = "${cheapestRarity.chatColorCode}${cheapestRarity.formattedName} $petName"
 
         val clickableRenderable = if (cheapestPrice > 0) {
             val tips = mutableListOf(
                 "§eClick to find a $formattedPet §eon the AH!",
                 "§7(Make sure to adjust the rarity filter.)",
             )
-            if (cheapestTier < tierNumber) tips.add(
+            if (cheapestRarity < rarity) tips.add(
                 "§7(Does not include costs to upgrade via Kat.)",
             )
             Renderable.clickable(
@@ -103,12 +107,12 @@ object GeorgeHelper {
                 onLeftClick = { HypixelCommands.auctionSearch("] $petName") },
             )
         } else {
-            val wiki = if (useIndependentWiki) WikiManager.data.unofficial else WikiManager.data.official
+            val wiki = WikiManager.wiki
             Renderable.clickable(
                 text = " §7- $formattedPet: §cNo price found. §eSee the ${wiki.name}.",
                 tips = listOf("§eView the ${wiki.name} article for $formattedPet§e."),
                 onLeftClick = {
-                    OSUtils.openBrowser(WikiManager.getSearchUrl("$petName Pet", useIndependent = useIndependentWiki))
+                    OSUtils.openBrowser(WikiManager.getSearchUrl("$petName Pet"))
                 },
             )
         }
@@ -116,17 +120,15 @@ object GeorgeHelper {
         return PetInfo(cheapestPrice, Renderable.horizontal(stack, clickableRenderable))
     }
 
-    private fun findCheapestTier(pet: String, originalTier: Int) = buildList {
-        this.add(originalTier to petInternalName(pet, originalTier).getPetPrice())
+    private fun findCheapestTier(petName: String, originalRarity: LorenzRarity): Pair<LorenzRarity, Double> = buildList {
+        add(originalRarity)
         if (config.otherTiers) {
-            this.add(originalTier - 1 to petInternalName(pet, originalTier - 1).getPetPrice(otherRarity = true))
-            if (originalTier != 5) this.add(
-                originalTier + 1 to petInternalName(pet, originalTier + 1).getPetPrice(
-                    otherRarity = true,
-                ),
-            )
+            originalRarity.oneBelow(logError = false)?.let { add(it) }
+            if (originalRarity != LorenzRarity.MYTHIC) originalRarity.oneAbove(logError = false)?.let { add(it) }
         }
-    }.minBy { it.second }
+    }.mapNotNull { rarity ->
+        PetUtils.petWithRarityToInternalName(petName, rarity).getPriceOrNull()?.let { rarity to it }
+    }.minByOrNull { it.second } ?: (originalRarity to -1.0)
 
     private data class PetInfo(
         var petPrice: Double,
@@ -144,9 +146,4 @@ object GeorgeHelper {
     fun onInventoryClose() {
         display = emptyList()
     }
-
-    private fun petInternalName(pet: String, tier: Int) = "$pet;$tier"
-    private fun String.getPetPrice(otherRarity: Boolean = false): Double =
-        this.toInternalName().getPriceOrNull() ?: if (otherRarity) Double.MAX_VALUE else -1.0
-
 }

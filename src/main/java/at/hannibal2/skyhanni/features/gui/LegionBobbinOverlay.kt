@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -14,9 +13,14 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemUuid
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
+import at.hannibal2.skyhanni.utils.compat.append
+import at.hannibal2.skyhanni.utils.compat.appendWithColor
+import at.hannibal2.skyhanni.utils.compat.bold
+import at.hannibal2.skyhanni.utils.compat.componentBuilder
+import at.hannibal2.skyhanni.utils.compat.withColor
 import at.hannibal2.skyhanni.utils.renderables.Renderable
-import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
-import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import at.hannibal2.skyhanni.utils.renderables.toRenderables
+import net.minecraft.ChatFormatting
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.projectile.FishingHook
 import kotlin.time.Duration.Companion.seconds
@@ -26,13 +30,13 @@ object LegionBobbinOverlay {
 
     private val config get() = SkyHanniMod.feature.gui.legionBobbinOverlay
 
-    private var BOBBERS_DISTANCE = 30.0
-    private var BOBBERS_LIMIT = 5
-    private var BOBBIN_MULT = 0.2
+    private var bobbersDistance = 30.0
+    private var bobbersLimit = 5
+    private var bobbersMult = 0.2
 
-    private var LEGION_DISTANCE = 30.0
-    private var LEGION_LIMIT = 20
-    private var LEGION_MULT = 0.07
+    private var legionDistance = 30.0
+    private var legionLimit = 20
+    private var legionMult = 0.07
 
     @Suppress("VarCouldBeVal")
     private var nearbyBobbers: Int = 0
@@ -62,14 +66,14 @@ object LegionBobbinOverlay {
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<ItemsJson>("Items").distanceEnchantData
         val legion = data["LEGION"]
-        LEGION_DISTANCE = legion?.distance ?: 30.0
-        LEGION_LIMIT = legion?.maxAmount ?: 20
-        LEGION_MULT = legion?.perStackMultiplier ?: 0.07
+        legionDistance = legion?.distance ?: 30.0
+        legionLimit = legion?.maxAmount ?: 20
+        legionMult = legion?.perStackMultiplier ?: 0.07
 
         val bobbin = data["BOBBIN"]
-        BOBBERS_DISTANCE = bobbin?.distance ?: 30.0
-        BOBBERS_LIMIT = bobbin?.maxAmount ?: 5
-        BOBBIN_MULT = bobbin?.perStackMultiplier ?: 0.2
+        bobbersDistance = bobbin?.distance ?: 30.0
+        bobbersLimit = bobbin?.maxAmount ?: 5
+        bobbersMult = bobbin?.perStackMultiplier ?: 0.2
 
         display = null
     }
@@ -77,12 +81,12 @@ object LegionBobbinOverlay {
     @HandleEvent(onlyOnSkyblock = true)
     fun onTick() {
         if (!isEnabled()) return
-        val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(BOBBERS_DISTANCE).size
-        val players = EntityUtils.getEntitiesNearby<Player>(LEGION_DISTANCE).count {
+        val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(bobbersDistance).size
+        val players = EntityUtils.getEntitiesNearby<Player>(legionDistance).count {
             !it.isLocalPlayer && it.isRealPlayer()
         }
-        nearbyBobbers = modifyValue(nearbyBobbers, bobbers.coerceAtMost(BOBBERS_LIMIT))
-        nearbyPlayers = modifyValue(nearbyPlayers, players.coerceAtMost(LEGION_LIMIT))
+        nearbyBobbers = modifyValue(nearbyBobbers, bobbers.coerceAtMost(bobbersLimit))
+        nearbyPlayers = modifyValue(nearbyPlayers, players.coerceAtMost(legionLimit))
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -100,8 +104,8 @@ object LegionBobbinOverlay {
                 val bobbin = enchants["ultimate_bobbin_time"] ?: 0
                 ArmorData(legion, bobbin)
             }
-            newLegionBuff += data.legion * LEGION_MULT
-            newBobbinBuff += data.bobbin * BOBBIN_MULT
+            newLegionBuff += data.legion * legionMult
+            newBobbinBuff += data.bobbin * bobbersMult
         }
         armorLegionBuff = modifyValue(armorLegionBuff, newLegionBuff)
         armorBobbinBuff = modifyValue(armorBobbinBuff, newBobbinBuff)
@@ -113,32 +117,44 @@ object LegionBobbinOverlay {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onGuiRender(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         val renderables = display ?: createRenderable().also { display = it }
         config.position.renderRenderables(renderables, posLabel = "Legion Bobbin Display")
     }
 
-    private fun createRenderable(): List<Renderable> {
-        return buildList {
-            if (!config.hideWithoutEnchant || wearingLegion) add(
-                Renderable.horizontal(
-                    listOf(
-                        Renderable.text("§d§lLegion: "),
-                        Renderable.text("§b$nearbyPlayers §7(${(armorLegionBuff * nearbyPlayers).roundTo(2)}%)"),
-                    ),
-                ),
-            )
-            if (!config.hideWithoutEnchant || wearingBobbin) add(
-                Renderable.horizontal(
-                    listOf(
-                        Renderable.text("§3§lBobbin': "),
-                        Renderable.text("§b$nearbyBobbers §7(${(armorBobbinBuff * nearbyBobbers).roundTo(2)}%)"),
-                    ),
-                ),
+    private fun createRenderable() = buildList {
+        if (!config.hideWithoutEnchant || wearingLegion) {
+            add(
+                componentBuilder {
+                    append("Legion: ") {
+                        withColor(ChatFormatting.LIGHT_PURPLE)
+                        bold = true
+                    }
+                    appendWithColor("$nearbyPlayers ", ChatFormatting.AQUA)
+                    appendWithColor(
+                        "(${(armorLegionBuff * nearbyPlayers).roundTo(2)}%)",
+                        ChatFormatting.GRAY,
+                    )
+                }
             )
         }
-    }
+        if (!config.hideWithoutEnchant || wearingBobbin) {
+            add(
+                componentBuilder {
+                    append("Bobbin': ") {
+                        withColor(ChatFormatting.DARK_AQUA)
+                        bold = true
+                    }
+                    appendWithColor("$nearbyBobbers ", ChatFormatting.AQUA)
+                    appendWithColor(
+                        "(${(armorBobbinBuff * nearbyBobbers).roundTo(2)}%)",
+                        ChatFormatting.GRAY,
+                    )
+                }
+            )
+        }
+    }.toRenderables()
 
     private fun isEnabled() = config.enabled
 }

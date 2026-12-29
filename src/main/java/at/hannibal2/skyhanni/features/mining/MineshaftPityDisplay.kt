@@ -31,10 +31,10 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper
-import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.compat.BlockCompat
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
@@ -49,7 +49,6 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import com.google.gson.annotations.Expose
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Blocks
 
 @SkyHanniModule
@@ -58,25 +57,21 @@ object MineshaftPityDisplay {
 
     private val profileStorage get() = ProfileStorageData.profileSpecific?.mining?.mineshaft
 
-    private var minedBlocks: MutableList<PityData>
-        get() = profileStorage?.blocksBroken ?: mutableListOf()
-        set(value) {
-            profileStorage?.blocksBroken = value
-        }
+    private val minedBlocks get() = profileStorage?.blocksBroken
 
     private var PityBlock.spreadBlocksBroken: Int
-        get() = minedBlocks.firstOrNull { it.pityBlock == this }?.spreadBlocksBroken ?: 0
+        get() = minedBlocks?.firstOrNull { it.pityBlock == this }?.spreadBlocksBroken ?: 0
         set(value) {
-            minedBlocks.firstOrNull { it.pityBlock == this }?.let { it.spreadBlocksBroken = value } ?: run {
-                minedBlocks.add(PityData(this, spreadBlocksBroken = value))
+            minedBlocks?.firstOrNull { it.pityBlock == this }?.let { it.spreadBlocksBroken = value } ?: run {
+                minedBlocks?.add(PityData(this, spreadBlocksBroken = value))
             }
         }
 
     private var PityBlock.blocksBroken: Int
-        get() = minedBlocks.firstOrNull { it.pityBlock == this }?.blocksBroken ?: 0
+        get() = minedBlocks?.firstOrNull { it.pityBlock == this }?.blocksBroken ?: 0
         set(value) {
-            minedBlocks.firstOrNull { it.pityBlock == this }?.let { it.blocksBroken = value } ?: run {
-                minedBlocks.add(PityData(this, blocksBroken = value))
+            minedBlocks?.firstOrNull { it.pityBlock == this }?.let { it.blocksBroken = value } ?: run {
+                minedBlocks?.add(PityData(this, blocksBroken = value))
             }
         }
 
@@ -96,17 +91,16 @@ object MineshaftPityDisplay {
 
     var lastMineshaftSpawn = SimpleTimeMark.farPast()
 
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     private const val MAX_COUNTER = 2000
 
-    private val group = RepoPattern.group("mineshaft.pity")
-
+    private val patternGroup = RepoPattern.group("mineshaft.pity")
 
     /**
-     * REGEX-TEST:  Glacite Mineshafts: 124/2,000
+     * WRAPPED-REGEX-TEST: " Glacite Mineshafts: 124/2,000"
      */
-    private val tabPityPattern by group.pattern(
+    private val tabPityPattern by patternGroup.pattern(
         "tablist",
         " Glacite Mineshafts: (?<pity>[\\d,]+)/2,000",
     )
@@ -121,7 +115,7 @@ object MineshaftPityDisplay {
             .apply {
                 if (originalOre != null) addOrPut(originalOre, -1)
             }
-            .map { (block, amount) ->
+            .forEach { [block, amount] ->
                 block.getPityBlock()?.let { it.spreadBlocksBroken += amount }
             }
 
@@ -133,9 +127,9 @@ object MineshaftPityDisplay {
     @HandleEvent
     fun onAchievementRegistration(event: AchievementRegistrationEvent) {
         val achievement = Achievement(
-            "Quick Shafter".asComponent(),
-            "Spawn a Mineshaft in under 100 Pity".asComponent(),
-            10f,
+            name = "Quick Shafter",
+            description = "Spawn a Mineshaft in under 100 Pity",
+            userLuckAmount = 10f,
         )
         event.register(achievement, SHAFT_ACHIEVEMENT)
     }
@@ -167,7 +161,7 @@ object MineshaftPityDisplay {
                         "§e1§6/§e${chance.roundTo(1)} " +
                         "§7(§b${((1.0 / chance) * 100).addSeparators()}%§7)",
                 )
-                minedBlocks.forEach {
+                minedBlocks?.forEach {
                     add(
                         "    §7${it.pityBlock.displayName} mined: " +
                             "§e${it.blocksBroken.addSeparators()} [+${it.spreadBlocksBroken.addSeparators()} spread]" +
@@ -206,14 +200,14 @@ object MineshaftPityDisplay {
     private var tablistPity = MAX_COUNTER
     private var everFoundPityWidget = false
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
     fun onPityWidget(event: WidgetUpdateEvent) {
-        if (!MiningApi.inGlacialTunnels() && !MiningApi.inDwarvenBaseCamp()) return
         if (!event.isWidget(TabWidget.PITY)) return
         for (line in event.lines) {
             tabPityPattern.matchMatcher(line) {
                 everFoundPityWidget = true
                 tablistPity = MAX_COUNTER - group("pity").formatInt()
+                update()
             }
         }
     }
@@ -320,7 +314,7 @@ object MineshaftPityDisplay {
     }
 
     private fun resetCounter() {
-        minedBlocks = mutableListOf()
+        minedBlocks?.clear()
         lastMineshaftSpawn = SimpleTimeMark.now()
         update()
     }
@@ -382,13 +376,13 @@ object MineshaftPityDisplay {
         val displayName: String,
         val oreTypes: List<OreType>,
         val multiplier: Int,
-        val displayItem: ItemStack,
+        private val displayItemProvider: () -> SafeItemStack,
     ) {
         MITHRIL(
             "Mithril",
             listOf(OreType.MITHRIL),
             2,
-            ColoredBlockCompat.LIGHT_BLUE.createWoolStack(),
+            { ColoredBlockCompat.LIGHT_BLUE.createWoolStack() },
         ),
 
         // can't rename enum because config explodes
@@ -396,40 +390,42 @@ object MineshaftPityDisplay {
             "Low Tier Gemstone",
             OreType.entries.filter { it.isLowTierGemstone() },
             8,
-            ColoredBlockCompat.RED.createGlassStack(),
+            { ColoredBlockCompat.RED.createGlassStack() },
         ),
         HIGH_TIER_GEMSTONE(
             "High Tier Gemstone",
             OreType.entries.filter { it.isHighTierGemstone() },
             10,
-            ColoredBlockCompat.BLUE.createGlassStack(),
+            { ColoredBlockCompat.BLUE.createGlassStack() },
         ),
         GLACITE(
             "Glacite",
             listOf(OreType.GLACITE),
             4,
-            ItemStack(Blocks.PACKED_ICE),
+            { SafeItemStack(Blocks.PACKED_ICE) },
         ),
         TUNGSTEN(
             "Tungsten",
             listOf(OreType.TUNGSTEN),
             4,
-            ItemStack(Blocks.CLAY),
+            { SafeItemStack(Blocks.CLAY) },
         ),
         UMBER(
             "Umber",
             listOf(OreType.UMBER),
             4,
-            ItemStack(Blocks.RED_SANDSTONE),
+            { SafeItemStack(Blocks.RED_SANDSTONE) },
         ),
 
         TITANIUM(
             "Titanium",
             listOf(OreType.TITANIUM),
             8,
-            BlockCompat.createSmoothDiorite(),
+            { BlockCompat.createSmoothDiorite() },
         ),
         ;
+
+        val displayItem: SafeItemStack by lazy { displayItemProvider() }
 
         companion object {
 

@@ -2,9 +2,6 @@ package at.hannibal2.skyhanni.utils.collection
 
 import at.hannibal2.skyhanni.utils.MinMaxNumber
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import java.util.Collections
 import java.util.EnumMap
 import java.util.PriorityQueue
@@ -15,6 +12,9 @@ import kotlin.collections.filterNot
 import kotlin.math.ceil
 import kotlin.reflect.KClass
 import kotlin.time.Duration
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 @Suppress("TooManyFunctions")
 object CollectionUtils {
@@ -116,7 +116,7 @@ object CollectionUtils {
     }
 
     fun <K, V : Number> List<Map<K, V>>.sumByKey(): Map<K, Double> =
-        flatMap { it.entries }.groupBy({ it.key }, { it.value.toDouble() }).mapValues { (_, values) -> values.sum() }
+        flatMap { it.entries }.groupBy({ it.key }, { it.value.toDouble() }).mapValues { [_, values] -> values.sum() }
 
     fun <T, R> Sequence<IndexedValue<T>>.runningIndexedFold(initial: R, operation: (R, T) -> R): Sequence<IndexedValue<R>> =
         map { it.value }.runningFold(initial, operation).zip(map { it.index }) { value, index -> IndexedValue(index, value) }
@@ -238,15 +238,15 @@ object CollectionUtils {
     operator fun IntRange.contains(range: IntRange): Boolean = range.first in this && range.last in this
 
     fun <K, V : Comparable<V>> List<Pair<K, V>>.sorted(): List<Pair<K, V>> {
-        return sortedBy { (_, value) -> value }
+        return sortedBy { [_, value] -> value }
     }
 
     fun <K, V : Comparable<V>> Map<K, V>.sorted(): Map<K, V> {
-        return asSequence().sortedBy { (_, value) -> value }.associate { it.toPair() }
+        return asSequence().sortedBy { (value) -> value }.associate { it.toPair() }
     }
 
     fun <K, V : Comparable<V>> Map<K, V>.sortedDesc(): Map<K, V> {
-        return asSequence().sortedByDescending { (_, value) -> value }.associate { it.toPair() }
+        return asSequence().sortedByDescending { (value) -> value }.associate { it.toPair() }
     }
 
     fun <T> Sequence<T>.takeWhileInclusive(predicate: (T) -> Boolean) = sequence {
@@ -336,7 +336,7 @@ object CollectionUtils {
 
     fun <T, C : Collection<T>> C.takeIfNotEmpty(): C? = takeIf { it.isNotEmpty() }
 
-    fun <K, V> Map<K, V>.takeIfNotEmpty(): Map<K, V>? = takeIf { it.isNotEmpty() }
+    fun <K, V, M : Map<K, V>> M.takeIfNotEmpty(): M? = takeIf { it.isNotEmpty() }
 
     fun <T> List<T>.toPair(): Pair<T, T>? = if (size == 2) this[0] to this[1] else null
 
@@ -381,7 +381,7 @@ object CollectionUtils {
         var sumSecond = 0.0
 
         for (element in this) {
-            val (c, d) = selector(element)
+            val [c, d] = selector(element)
             sumFirst += c.toDouble()
             sumSecond += d.toDouble()
         }
@@ -414,11 +414,6 @@ object CollectionUtils {
 
     inline fun <reified C : Collection<T>, T : Collection<T2>, T2> C.filterNotEmpty(): C =
         filter { it.isNotEmpty() } as C
-
-    fun <K, V : Any> Map<K?, V>.filterNotNullKeys(): Map<K, V> {
-        @Suppress("UNCHECKED_CAST")
-        return filterKeys { it != null } as Map<K, V>
-    }
 
     fun <K, V> Map<K, V>.containsKeys(vararg keys: K) = keys.all { this.keys.contains(it) }
 
@@ -462,7 +457,7 @@ object CollectionUtils {
         val entries = LinkedHashMap<K, V>()
         var currentIndex = 0
 
-        for ((existingKey, existingValue) in this) {
+        for ([existingKey, existingValue] in this) {
             if (currentIndex == index) {
                 entries[key] = value // Insert at the specified index
             }
@@ -568,12 +563,21 @@ object CollectionUtils {
 
     fun <T> Collection<T>.filterNotClass(clazz: KClass<*>): List<T> = filterNot { clazz.isInstance(it) }
 
-    @Suppress("UNCHECKED_CAST")
-    fun <K, V> Map<K, V?>.filterValuesNotNull(): Map<K, V> = filterValues { it != null } as Map<K, V>
+    fun <K, V> Map<out K, V>.filterNotNull(): Map<K & Any, V & Any> = buildMap {
+        for ((key, value) in this@filterNotNull) {
+            if (key != null && value != null) put(key, value)
+        }
+    }
 
-    fun <T> List<T>.allIdentical(): Boolean {
-        if (isEmpty()) return true
-        val first = first()
-        return all { it == first }
+    fun <K, V> Map<out K, V>.filterNotNullKeys(): Map<K & Any, V> = buildMap {
+        for ((key, value) in this@filterNotNullKeys) {
+            if (key != null) put(key, value)
+        }
+    }
+
+    fun <K, V> Map<out K, V>.filterNotNullValues(): Map<K, V & Any> = buildMap {
+        for ((key, value) in this@filterNotNullValues) {
+            if (value != null) put(key, value)
+        }
     }
 }

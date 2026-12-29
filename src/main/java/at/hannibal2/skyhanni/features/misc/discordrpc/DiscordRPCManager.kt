@@ -32,10 +32,10 @@ import at.hannibal2.skyhanni.utils.StringUtils.addSkyHanniUtm
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 
 @SkyHanniModule
 object DiscordRPCManager {
@@ -69,7 +69,7 @@ object DiscordRPCManager {
     internal var stackingEnchants: Map<String, Enchant.Stacking> = emptyMap()
         private set
 
-    private fun isConnected() = client?.isConnected == true
+    private fun isConnected() = client?.connected == true
     private fun isEnabled() = config.enabled.get()
 
     @HandleEvent
@@ -132,13 +132,13 @@ object DiscordRPCManager {
         if (debugError) event.addData {
             add("Error detected!")
             add(debugStatusMessage)
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         } else event.addIrrelevant {
             add("no error detected.")
             add("status: $debugStatusMessage")
             add("lastActivityJson: ${client?.lastActivityJson ?: "none yet"}")
             add("lastDiscordResponse: ${client?.lastDiscordResponse ?: "none yet"}")
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         }
     }
 
@@ -191,7 +191,7 @@ object DiscordRPCManager {
     private fun start(progress: ChatProgressUpdates, fromCommand: Boolean = false) {
         progress.update("call start")
         if (isConnected()) {
-            progress.end("alr connected")
+            progress.end("already connected")
             return
         }
         updateDebugStatus("Starting...")

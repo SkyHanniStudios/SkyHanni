@@ -1,8 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
+import at.hannibal2.skyhanni.utils.collection.WeakIdentityCache
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.world.item.ItemStack
 import kotlin.time.Duration.Companion.minutes
 
 data class CachedItemData(
@@ -28,14 +27,6 @@ data class CachedItemData(
 
     var itemCategory: ItemCategory? = null,
 
-    var lastInternalName: NeuInternalName? = null,
-
-    var lastInternalNameFetchTime: SimpleTimeMark = SimpleTimeMark.farPast(),
-
-    var lastLore: List<String> = listOf(),
-
-    var lastLoreFetchTime: SimpleTimeMark = SimpleTimeMark.farPast(),
-
     var lastExtraAttributes: CompoundTag? = null,
 
     var lastExtraAttributesFetchTime: SimpleTimeMark = SimpleTimeMark.farPast(),
@@ -45,11 +36,9 @@ data class CachedItemData(
     var identifier: String? = null,
 ) {
     companion object {
-        private val cache = TimeLimitedCache<IdentityCharacteristics<ItemStack>, CachedItemData>(expireAfterWrite = 2.minutes)
-        val ItemStack.cachedData: CachedItemData get() = cache.getOrPut(IdentityCharacteristics(this)) { CachedItemData() }
+        private val cache = WeakIdentityCache<SafeItemStack, CachedItemData>(2.minutes) { CachedItemData() }
+        val SafeItemStack.cachedData: CachedItemData get() = cache[this]
 
-        fun forEachValue(action: (CachedItemData) -> Unit) {
-            cache.map { action(it.value) }
-        }
+        fun forEachValue(action: (CachedItemData) -> Unit) = cache.values.forEach(action)
     }
 }

@@ -101,20 +101,36 @@ object RareCropTracker {
         RAREFINDER_CHIP("§9Rarefinder Chip"),
         BURROWING_SPORES("§9Burrowing Spores"),
         WARTY("§5Warty"),
+        // These intentionally do not match drops from pests, since those are not "RARE CROP".
+        COMPOST("§aCompost"),
+        PLANT_MATTER("§aPlant Matter"),
+        DUNG("§aDung"),
+        HONEY_JAR("§aHoney Jar"),
+        // TODO why does this not match?
+        CHEESE_FUEL("§aTasty Cheese"),
+        JELLY("§aJelly"),
         ;
+
+        val cleanName = dropName.removeColor()
 
         val canDropFromPests: Boolean = pestType != null
 
+        /**
+         * REGEX-TEST: RARE CROP! Cropie (+97)
+         * REGEX-TEST: RARE CROP! Cane Knot (+137.6)
+         * REGEX-TEST: RARE CROP! Seasoning (+115) (automatically donated)
+         * REGEX-TEST: VERY RARE CROP! Burrowing Spores
+         */
         val chatPattern by patternGroup.pattern(
-            name.lowercase().replace('_', '-'),
-            "(?:§.)*(?:VERY )?RARE CROP! (?:§.)*${dropName.removeColor()}.*",
+            "${name.lowercase().replace('_', '-')}.colorless",
+            "(?:VERY )?RARE CROP! $cleanName(?: .*)?",
         )
     }
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         for (dropType in RareCropDropType.entries) {
-            if (!dropType.chatPattern.matches(event.message)) continue
+            if (!dropType.chatPattern.matches(event.cleanMessage)) continue
             addDrop(dropType)
             PestProfitTracker.addRareCropDrop(dropType)
             if (config.hideChat) {
@@ -133,7 +149,7 @@ object RareCropTracker {
         addSearchString("§7Rare Crop Tracker:")
         val sorted = data.drops.sortedDesc().entries
         val maxLines = config.maxDisplayLines
-        for ((drop, amount) in if (maxLines > 0) sorted.take(maxLines) else sorted) {
+        for ([drop, amount] in if (maxLines > 0) sorted.take(maxLines) else sorted) {
             val dropName = drop.dropName
             addSearchString(" §7- §e${amount.addSeparators()}x $dropName", dropName)
         }
@@ -158,7 +174,7 @@ object RareCropTracker {
         rareCropDropInfo = data.specialCrops
     }
 
-    private var rareCropDropInfo = mapOf<String, RareCropDropInfo>()
+    private var rareCropDropInfo = emptyMap<String, RareCropDropInfo>()
     private var currentRareCropDropChance = 0.0
     private var lastCalculationTime = SimpleTimeMark.farPast()
 

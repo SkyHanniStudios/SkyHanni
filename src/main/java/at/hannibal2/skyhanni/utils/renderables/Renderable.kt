@@ -15,21 +15,22 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ColorUtils.toInt
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
-import at.hannibal2.skyhanni.utils.KeyboardManager.RIGHT_MOUSE
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
 import at.hannibal2.skyhanni.utils.LorenzColor
-import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.contains
+import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullValues
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
-import at.hannibal2.skyhanni.utils.guide.GuideGui
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
+import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.clickableAndScrollable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderYAligned
@@ -38,14 +39,15 @@ import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollT
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
-import net.minecraft.world.item.ItemStack
 import java.awt.Color
+import kotlin.math.floor
 import kotlin.math.max
 
 @Suppress("TooManyFunctions")
@@ -57,12 +59,12 @@ interface Renderable {
     val horizontalAlign: HorizontalAlignment
     val verticalAlign: VerticalAlignment
 
-    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { (x, y) ->
-        x in (mouseOffsetX..mouseOffsetX + width) && y in (mouseOffsetY..mouseOffsetY + height)
+    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { [x, y] ->
+        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
     } ?: false
 
-    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { (x, y) ->
-        x in (mouseOffsetX..mouseOffsetX + width) && y in (mouseOffsetY..mouseOffsetY + height)
+    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { [x, y] ->
+        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
     } ?: false
 
     /**
@@ -98,7 +100,7 @@ interface Renderable {
             is Renderable -> any
             is String -> text(any)
             is Component -> text(any)
-            is ItemStack -> item(any) { scale = itemScale }
+            is SafeItemStack -> item(any) { scale = itemScale }
             else -> null
         }
 
@@ -143,7 +145,7 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(text(text), onLeftClick, bypassChecks, condition, tips, onHover)
 
         fun clickable(
@@ -152,40 +154,38 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
-        ) = clickable(render, mapOf(LEFT_MOUSE to onLeftClick), bypassChecks, condition, tips, onHover)
+            onHover: (() -> Unit)? = null,
+        ) = clickable(render, mapOf(InputKeys.MOUSE_BUTTON_LEFT to onLeftClick), bypassChecks, condition, tips, onHover)
 
         fun clickable(
             text: String,
             /**
-             * This should be a direct map of key code int, to the unit that should be invoked.
-             * For mouse buttons, use [LEFT_MOUSE] and [RIGHT_MOUSE] from [at.hannibal2.skyhanni.utils.KeyboardManager].
-             * For keyboard codes, use the [org.lwjgl.glfw.GLFW] enums.
+             * This should be a direct map of key constant to the unit that should be invoked.
+             * Use [at.hannibal2.skyhanni.utils.InputKeys].
              */
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = clickable(text(text), onAnyClick, bypassChecks, condition, tips, onHover)
 
         fun clickable(
             render: Renderable,
             /**
-             * This should be a direct map of key code int, to the unit that should be invoked.
-             * For mouse buttons, use [LEFT_MOUSE] and [RIGHT_MOUSE] from [at.hannibal2.skyhanni.utils.KeyboardManager].
-             * For keyboard codes, use the [org.lwjgl.glfw.GLFW] enums.
+             * This should be a direct map of key constant to the unit that should be invoked.
+             * Use [at.hannibal2.skyhanni.utils.InputKeys].
              */
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
-            onHover: () -> Unit = {},
+            onHover: (() -> Unit)? = null,
         ) = multiClickable(
             tips?.let {
-                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover)
-            } ?: onHover.takeIf { it != {} }?.let {
-                hoverable(render, render, bypassChecks = bypassChecks, onHover = onHover)
+                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover ?: {})
+            } ?: onHover?.let {
+                hoverable(render, render, bypassChecks = bypassChecks, onHover = it)
             } ?: render,
             onAnyClick,
             bypassChecks,
@@ -194,7 +194,7 @@ interface Renderable {
 
         private fun multiClickable(
             render: Renderable,
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             /**
@@ -205,8 +205,8 @@ interface Renderable {
              */
             nonStandardClick: () -> Unit = {},
         ) = object : Renderable {
-            override val width = render.width
-            override val height = render.height
+            override val width get() = render.width
+            override val height get() = render.height
             override val horizontalAlign = render.horizontalAlign
             override val verticalAlign = render.verticalAlign
 
@@ -219,7 +219,7 @@ interface Renderable {
 
             private fun handleClickChecks() {
                 var processed = false
-                for ((key, onKeyClicked) in onAnyClick) {
+                for ([key, onKeyClicked] in onAnyClick) {
                     if (key.isKeyClicked()) {
                         onKeyClicked()
                         processed = true
@@ -231,7 +231,7 @@ interface Renderable {
 
         fun clickableAndScrollable(
             render: Renderable,
-            onAnyClick: Map<Int, () -> Unit>,
+            onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             scrollValue: ScrollValue = ScrollValue(),
@@ -246,8 +246,8 @@ interface Renderable {
                 nonStandardClick = {
                     pureScrollInput.update(true)
                     when (pureScrollInput.asDirection()) {
-                        ScrollInput.ScrollDirection.UP -> onAnyClick[RIGHT_MOUSE]?.invoke()
-                        ScrollInput.ScrollDirection.DOWN -> onAnyClick[LEFT_MOUSE]?.invoke()
+                        ScrollInput.ScrollDirection.UP -> onAnyClick[InputKeys.MOUSE_BUTTON_RIGHT]?.invoke()
+                        ScrollInput.ScrollDirection.DOWN -> onAnyClick[InputKeys.MOUSE_BUTTON_LEFT]?.invoke()
                         else -> {}
                     }
                     pureScrollInput.dispose()
@@ -258,8 +258,8 @@ interface Renderable {
         fun hoverTips(
             content: Any,
             tips: List<Any>,
-            highlightsOnHoverSlots: List<Int> = listOf(),
-            stack: ItemStack? = null,
+            highlightsOnHoverSlots: List<Int> = emptyList(),
+            stack: SafeItemStack? = null,
             color: LorenzColor? = null,
             spacedTitle: Boolean = false,
             bypassChecks: Boolean = false,
@@ -270,8 +270,8 @@ interface Renderable {
 
             val render = fromAny(content) ?: text("Error")
             return object : Renderable {
-                override val width = render.width
-                override val height = render.height
+                override val width get() = render.width
+                override val height get() = render.height
                 override val horizontalAlign = render.horizontalAlign
                 override val verticalAlign = render.verticalAlign
 
@@ -302,16 +302,16 @@ interface Renderable {
         }
 
         internal fun shouldAllowLink(debug: Boolean = false, bypassChecks: Boolean): Boolean {
-            val guiScreen = Minecraft.getInstance().screen.takeIf { it != null } ?: return false
+            val guiScreen = MinecraftCompat.screen ?: return false
 
             // Never support grayed out inventories
             if (RenderData.outsideInventory) return false
 
             if (bypassChecks) return true
 
-            val inMenu = Minecraft.getInstance().screen !is PauseScreen
+            val inMenu = MinecraftCompat.screen !is PauseScreen
             val isGuiPositionEditor = guiScreen !is GuiPositionEditor
-            val isNotInSignAndOnSlot = if (guiScreen !is SignEditScreen && guiScreen !is GuideGui<*>) {
+            val isNotInSignAndOnSlot = if (guiScreen !is SignEditScreen) {
                 ToolTipData.lastSlot == null
                     || GuiData.preDrawEventCancelled
             } else true
@@ -393,8 +393,6 @@ interface Renderable {
             }
         }
 
-        /** Bottom Layer must be bigger then the top layer */
-
         /**
          * Render two renderables, one on top of the other.
          * The {bottomLayer} must be bigger then the {topLayer}.
@@ -418,13 +416,13 @@ interface Renderable {
             override val verticalAlign = bottomLayer.verticalAlign
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val (x, y) = if (forceBottomRenderFirst) {
+                val [x, y] = if (forceBottomRenderFirst) {
                     RenderableUtils.calculateAlignmentXOffset(topLayer, width) to
                         RenderableUtils.calculateAlignmentYOffset(topLayer, height)
                 } else topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
 
                 val topLayerHovered = topLayer.isHovered(mouseOffsetX + x, mouseOffsetY + y)
-                val (nMouseOffsetX, nMouseOffsetY) = if (topLayerHovered && blockBottomHover) {
+                val [nMouseOffsetX, nMouseOffsetY] = if (topLayerHovered && blockBottomHover) {
                     bottomLayer.width + 1 to bottomLayer.height + 1
                 } else {
                     mouseOffsetX to mouseOffsetY
@@ -524,7 +522,9 @@ interface Renderable {
                     textInput.makeActive()
                     textInput.handle()
                     val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
-                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) && RIGHT_MOUSE.isKeyClicked()) {
+                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) &&
+                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClicked()
+                    ) {
                         textInput.clear()
                     }
                 } else {
@@ -641,57 +641,11 @@ interface Renderable {
 
         }
 
-        fun rectButton(
-            content: Renderable,
-            activeColor: Color,
-            inActiveColor: Color = activeColor.darker(0.4),
-            hoveredColor: (Color) -> Color = { it.darker(0.5) },
-            onClick: (Boolean) -> Unit,
-            onHover: (Boolean) -> Unit = {},
-            button: Int = LEFT_MOUSE,
-            bypassChecks: Boolean = false,
-            condition: (Boolean) -> Boolean = { true },
-            startState: Boolean = false,
-            padding: Int = 2,
-            radius: Int = 10,
-            smoothness: Int = 2,
-            horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-            verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-
-            var state = startState
-
-            val color get() = if (state) activeColor else inActiveColor
-
-            override val width = content.width + padding * 2
-            override val height = content.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val realColor: Color
-                if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClicked()) {
-                        state = !state
-                        onClick(state)
-                    }
-                    onHover(state)
-                    realColor = hoveredColor(color)
-                } else {
-                    realColor = color
-                }
-                ShaderRenderUtils.drawRoundRect(0, 0, width, height, realColor.rgb, radius, smoothness.toFloat())
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                content.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
-        }
-
         fun darkRectButton(
             content: Renderable,
             onClick: (Boolean) -> Unit,
             onHover: (Boolean) -> Unit = {},
-            button: Int = LEFT_MOUSE,
+            button: InputConstants.Key = InputKeys.MOUSE_BUTTON_LEFT,
             bypassChecks: Boolean = false,
             condition: (Boolean) -> Boolean = { true },
             startState: Boolean = false,
@@ -799,7 +753,7 @@ interface Renderable {
             height: Int,
             scrollValue: ScrollValue = ScrollValue(),
             velocity: Double = 2.0,
-            button: Int? = null,
+            button: InputConstants.Key? = null,
             bypassChecks: Boolean = false,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
@@ -854,7 +808,7 @@ interface Renderable {
             height: Int,
             scrollValue: ScrollValue = ScrollValue(),
             velocity: Double = 2.0,
-            button: Int? = null,
+            button: InputConstants.Key? = null,
             textInput: TextInput,
             key: Int,
             bypassChecks: Boolean = false,
@@ -874,8 +828,9 @@ interface Renderable {
             override val horizontalAlign = horizontalAlign
             override val verticalAlign = verticalAlign
             private val virtualHeight get() = list.sumOf { it.height }
-            override val width get() = maxOf(list.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) +
-                if (showScrollbar && virtualHeight > height) 7 else 0
+            override val width
+                get() = maxOf(list.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) +
+                    if (showScrollbar && virtualHeight > height) 7 else 0
 
             private var scroll = createScroll()
 
@@ -933,59 +888,45 @@ interface Renderable {
             scrollbarTrackColor: ChromaColour = Companion.scrollbarTrackColor,
             scrollbarThumbColor: ChromaColour = Companion.scrollbarThumbColor,
         ) {
-            val end = scroll.asInt() + height + 1
+            val topTipHeight = if (showScrollableTipsInList && !scroll.atMinimum()) scrollUpTip.height else 0
+            val bottomTipHeight = if (showScrollableTipsInList && !scroll.atMaximum()) scrollDownTip.height else 0
+            val contentBottom = (height - bottomTipHeight).coerceAtLeast(topTipHeight)
+            val contentHeight = contentBottom - topTipHeight
 
-            var renderY = 0
-            var virtualY = 0
-            var found = false
+            if (topTipHeight > 0) renderAtY(scrollUpTip, mouseOffsetX, mouseOffsetY, width, 0.0)
 
-            var negativeSpace1 = 0
-            var negativeSpace2 = 0
+            if (contentHeight > 0) {
+                GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)
+                try {
+                    val scrollOffset = scroll.asDouble()
+                    val visibleEnd = scrollOffset + contentHeight
+                    var virtualY = 0
 
-            // If showScrollableTipsInList is true, and we are scrolled 'down', display a tip indicating
-            // there are more items above
-            if (showScrollableTipsInList && !scroll.atMinimum()) {
-                scrollUpTip.renderXAligned(mouseOffsetX, mouseOffsetY, width)
-                DrawContextUtils.translate(0f, scrollUpTip.height.toFloat())
-                renderY += scrollUpTip.height
-                negativeSpace1 -= scrollUpTip.height
-            }
-
-            val atScrollEnd = scroll.atMaximum()
-            if (!atScrollEnd) {
-                negativeSpace2 -= scrollDownTip.height
-            }
-
-            val window = scroll.asInt()..(end + negativeSpace1 + negativeSpace2)
-
-            for (renderable in list) {
-                if ((virtualY..virtualY + renderable.height) in window) {
-                    renderable.renderXAligned(mouseOffsetX, mouseOffsetY + renderY, width)
-                    DrawContextUtils.translate(0f, renderable.height.toFloat())
-                    renderY += renderable.height
-                    found = true
-                } else if (found) {
-                    if (renderY + renderable.height <= height + negativeSpace2) {
-                        renderable.renderXAligned(mouseOffsetX, mouseOffsetY + renderY, width)
-                        DrawContextUtils.translate(0f, renderable.height.toFloat())
-                        renderY += renderable.height
+                    for (renderable in list) {
+                        val renderableEnd = virtualY + renderable.height
+                        if (renderableEnd >= scrollOffset && virtualY <= visibleEnd) {
+                            val renderY = topTipHeight + virtualY - scrollOffset
+                            renderAtY(renderable, mouseOffsetX, mouseOffsetY, width, renderY)
+                        }
+                        if (virtualY > visibleEnd) {
+                            break
+                        }
+                        virtualY = renderableEnd
                     }
-                    break
+                } finally {
+                    GuiRenderUtils.disableScissor()
                 }
-                virtualY += renderable.height
             }
 
-            // If showScrollableTipsInList is true, and we are scrolled 'up', display a tip indicating
-            // there are more items below
-            if (showScrollableTipsInList && !atScrollEnd) {
-                scrollDownTip.renderXAligned(mouseOffsetX, mouseOffsetY + height - scrollDownTip.height, width)
+            if (bottomTipHeight > 0) {
+                renderAtY(scrollDownTip, mouseOffsetX, mouseOffsetY, width, (height - bottomTipHeight).toDouble())
             }
-
-            DrawContextUtils.translate(0f, -renderY.toFloat())
 
             if (showScrollbar && virtualHeight > height) {
                 val barX = width - 4
-                val maxScroll = (virtualHeight - height).coerceAtLeast(1).toFloat()
+                val maxScroll = (virtualHeight - height + if (showScrollableTipsInList) scrollUpTip.height else 0)
+                    .coerceAtLeast(1)
+                    .toFloat()
                 val thumbRatio = height.toFloat() / virtualHeight
                 val thumbHeight = (thumbRatio * height).toInt().coerceAtLeast(8)
                 val thumbY = ((scroll.asDouble() / maxScroll) * (height - thumbHeight)).toInt()
@@ -994,6 +935,18 @@ interface Renderable {
                 ShaderRenderUtils.drawRoundRectDeferred(barX, 0, 4, height, trackRgb, 2, 1f)
                 ShaderRenderUtils.drawRoundRectDeferred(barX, thumbY, 4, thumbHeight, thumbRgb, 2, 1f)
             }
+        }
+
+        private fun renderAtY(
+            renderable: Renderable,
+            mouseOffsetX: Int,
+            mouseOffsetY: Int,
+            width: Int,
+            y: Double,
+        ) {
+            DrawContextUtils.translate(0f, y.toFloat())
+            renderable.renderXAligned(mouseOffsetX, mouseOffsetY + floor(y).toInt(), width)
+            DrawContextUtils.translate(0f, -y.toFloat())
         }
 
         fun filterList(content: Map<Renderable, String?>, textBox: String) =
@@ -1005,7 +958,7 @@ interface Renderable {
         private fun <T> filterListBase(content: Map<T, String?>, textBox: String, empty: T): Set<T> {
             val map = content.filter { it.value?.contains(textBox, ignoreCase = true) != false }
             val set = map.keys.toMutableSet()
-            if (map.filter { it.value != null }.isEmpty()) {
+            if (map.filterNotNullValues().isEmpty()) {
                 if (textBox.isNotEmpty()) {
                     set.add(empty)
                 }

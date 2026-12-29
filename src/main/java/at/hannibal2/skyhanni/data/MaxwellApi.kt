@@ -6,25 +6,24 @@ import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
-import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboard
-import at.hannibal2.skyhanni.features.gui.customscoreboard.ScoreboardConfigElement
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.trimWhiteSpace
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import com.google.gson.annotations.Expose
-import net.minecraft.world.item.ItemStack
 import java.util.regex.Pattern
 
 @SkyHanniModule
@@ -57,7 +56,7 @@ object MaxwellApi {
         }
 
     private val NO_POWER by lazy { getPowerByNameOrNull("No Power") }
-    private var powers = mutableListOf<String>()
+    private val powers = mutableListOf<String>()
 
     private val patternGroup = RepoPattern.group("data.maxwell")
 
@@ -86,15 +85,20 @@ object MaxwellApi {
     )
 
     /**
-     * REGEX-TEST: §7Magical Power: §6419
+     * REGEX-TEST: §7Accessory Power: §6419
      */
     private val inventoryMPPattern by patternGroup.pattern(
         "inventory.magicalpower",
-        "§7Magical Power: §6(?<mp>[\\d,]+)",
+        "§7Accessory Power: §6(?<mp>[\\d,]+)",
     )
+
+    /**
+     * REGEX-TEST: (1/2) Accessory Bag Thaumaturgy
+     * REGEX-TEST: Accessory Bag Thaumaturgy
+     */
     private val thaumaturgyGuiPattern by patternGroup.pattern(
         "gui.thaumaturgy",
-        "Accessory Bag Thaumaturgy",
+        "(?:\\(\\d/\\d\\) )?Accessory Bag Thaumaturgy",
     )
     private val thaumaturgyStartPattern by patternGroup.pattern(
         "gui.thaumaturgy.start",
@@ -106,11 +110,11 @@ object MaxwellApi {
     )
 
     /**
-     * REGEX-TEST: §7Total: §6419 Magical Power
+     * REGEX-TEST: §7Total: §6419 Accessory Power
      */
     private val thaumaturgyMagicalPowerPattern by patternGroup.pattern(
         "gui.thaumaturgy.magicalpower",
-        "§7Total: §6(?<mp>[\\d.,]+) Magical Power",
+        "§7Total: §6(?<mp>[\\d.,]+) Accessory Power",
     )
     private val statsTuningGuiPattern by patternGroup.pattern(
         "gui.thaumaturgy.statstuning",
@@ -158,10 +162,25 @@ object MaxwellApi {
         "(?:§.)*Requires (?:§.)*Redstone Collection I+(?:§.)*\\.",
     )
 
+    /**
+     * REGEX-TEST: ❤ Health
+     * REGEX-TEST: ❈ Defense
+     * REGEX-TEST: ✦ Speed
+     * REGEX-TEST: ❁ Strength
+     * REGEX-TEST: ☠ Crit Damage
+     * REGEX-TEST: ☣ Crit Chance
+     * REGEX-TEST: ⚔ Attack Speed
+     * REGEX-TEST: ✎ Intelligence
+     */
+    private val tuningNamePattern by patternGroup.pattern(
+        "tuning.name",
+        ". (?<name>.+)",
+    )
+
     fun isThaumaturgyInventory(inventoryName: String) = thaumaturgyGuiPattern.matches(inventoryName)
 
     @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
         val message = event.message.trimWhiteSpace().removeResets()
 
@@ -169,10 +188,6 @@ object MaxwellApi {
         chatPowerUnlockedPattern.tryReadPower(message)
         if (!tuningAutoAssignedPattern.matches(event.message)) return
         if (tunings.isNullOrEmpty()) return
-        with(CustomScoreboard.config) {
-            if (!enabled.get() || ScoreboardConfigElement.TUNING !in scoreboardEntries.get()) return
-            ChatUtils.chat("Talk to Maxwell and open the Tuning Page again to update the tuning data in scoreboard.")
-        }
     }
 
     private fun Pattern.tryReadPower(message: String) {
@@ -192,7 +207,7 @@ object MaxwellApi {
 
     // load earlier, so that other features can already use the api in this event
     @HandleEvent(priority = HandleEvent.HIGH)
-    fun onInventoryOpen(event: InventoryOpenEvent) {
+    private fun onInventoryOpen(event: InventoryOpenEvent) {
         if (!isEnabled()) return
 
         if (isThaumaturgyInventory(event.inventoryName)) {
@@ -211,16 +226,17 @@ object MaxwellApi {
         }
     }
 
-    private fun loadThaumaturgyTuningsFromTuning(inventoryItems: Map<Int, ItemStack>) {
+    private fun loadThaumaturgyTuningsFromTuning(inventoryItems: Map<Int, SafeItemStack>) {
         val map = mutableListOf<ThaumaturgyPowerTuning>()
         for (stack in inventoryItems.values) {
+            val stackName = stack.takeUnlessEmpty()?.cleanName ?: continue
             for (line in stack.getLore()) {
                 statsTuningDataPattern.readTuningFromLine(line)?.let {
-                    it.name = "§.. (?<name>.+)".toPattern().matchMatcher(stack.hoverName.formattedTextCompatLeadingWhiteLessResets()) {
+                    it.name = tuningNamePattern.matchMatcher(stackName) {
                         group("name")
                     } ?: ErrorManager.skyHanniError(
                         "found no name in thaumaturgy",
-                        "stack name" to stack.hoverName.formattedTextCompatLeadingWhiteLessResets(),
+                        "stack name" to stackName,
                         "line" to line,
                     )
                     map.add(it)
@@ -240,12 +256,16 @@ object MaxwellApi {
         }
     }
 
-    private fun loadThaumaturgyCurrentPower(inventoryItems: Map<Int, ItemStack>) {
+    fun readTuningFromLine(line: String): ThaumaturgyPowerTuning? {
+        return thaumaturgyDataPattern.readTuningFromLine(line) ?: statsTuningDataPattern.readTuningFromLine(line)
+    }
+
+    private fun loadThaumaturgyCurrentPower(inventoryItems: Map<Int, SafeItemStack>) {
         val selectedPowerStack =
             inventoryItems.values.find {
                 powerSelectedPattern.matches(it.getLore().lastOrNull())
             } ?: return
-        val displayName = selectedPowerStack.hoverName.string.removeColor().trim()
+        val displayName = selectedPowerStack.cleanName.trim()
 
         currentPower = getPowerByNameOrNull(displayName) ?: run {
             ErrorManager.logErrorWithData(
@@ -258,7 +278,7 @@ object MaxwellApi {
         }
     }
 
-    private fun loadThaumaturgyTunings(inventoryItems: Map<Int, ItemStack>) {
+    private fun loadThaumaturgyTunings(inventoryItems: Map<Int, SafeItemStack>) {
         val tunings = tunings ?: return
 
         // Only load those rounded values if we don't have any values at all
@@ -281,14 +301,14 @@ object MaxwellApi {
         this.tunings = map
     }
 
-    private fun loadThaumaturgyMagicalPower(inventoryItems: Map<Int, ItemStack>) {
+    private fun loadThaumaturgyMagicalPower(inventoryItems: Map<Int, SafeItemStack>) {
         val item = inventoryItems[48] ?: return
         thaumaturgyMagicalPowerPattern.firstMatcher(item.getLore()) {
             magicalPower = group("mp").formatInt()
         }
     }
 
-    private fun processStack(stack: ItemStack) {
+    private fun processStack(stack: SafeItemStack) {
         var foundMagicalPower = false
         for (line in stack.getLore()) {
             redstoneCollectionRequirementPattern.matchMatcher(line) {
@@ -299,7 +319,7 @@ object MaxwellApi {
                 )
                 currentPower = NO_POWER
                 magicalPower = 0
-                tunings = listOf()
+                tunings = emptyList()
                 return
             }
 
@@ -329,7 +349,7 @@ object MaxwellApi {
         // If Magical Power isn't in the lore
         if (!foundMagicalPower) {
             magicalPower = 0
-            tunings = listOf()
+            tunings = emptyList()
         }
     }
 
@@ -339,9 +359,10 @@ object MaxwellApi {
 
     // Load powers from repo
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<MaxwellPowersJson>("MaxwellPowers")
-        powers = data.powers
+        powers.clear()
+        data.powers.let(powers::addAll)
     }
 
     class UnknownMaxwellPower(message: String) : Exception(message)

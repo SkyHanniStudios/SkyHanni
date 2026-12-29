@@ -1,22 +1,22 @@
 package at.hannibal2.skyhanni.config.features.garden.pests
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class PestFinderConfig {
     @Expose
     @ConfigOption(name = "Display", desc = "Show a display with all known pest locations.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var showDisplay: Boolean = true
+    var showDisplay: Boolean = false
 
     @Expose
     @ConfigOption(name = "Show Plot in World", desc = "Mark infested plots in the world.")
@@ -41,7 +41,7 @@ class PestFinderConfig {
     @Expose
     @ConfigOption(name = "When to Show", desc = "Change when the pest display and plot markers should be visible in the Garden.")
     @ConfigEditorDropdown
-    var whenToShow: WhenToShow = WhenToShow.ALWAYS
+    var whenToShow: WhenToShow = WhenToShow.BOTH
 
     enum class WhenToShow(private val displayName: String) {
         ALWAYS("Always"),
@@ -76,8 +76,8 @@ class PestFinderConfig {
 
     @Expose
     @ConfigOption(name = "Teleport Hotkey", desc = "Press this key to warp to the nearest plot with pests on it.")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var teleportHotkey: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    var teleportHotkey = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(
@@ -94,4 +94,13 @@ class PestFinderConfig {
     )
     @ConfigEditorBoolean
     var backToGarden: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Ignore Single Pest Plots",
+        desc = "Make the Teleport Hotkey ignore plots with exactly one Pest. " +
+            "Useful when leaving one Pest alive for Infiltration.",
+    )
+    @ConfigEditorBoolean
+    var ignoreSinglePestPlots: Boolean = false
 }

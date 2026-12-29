@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.summonings
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -25,13 +24,13 @@ import kotlin.time.Duration.Companion.minutes
 @SkyHanniModule
 object SummoningSoulsName {
 
-    private val SUMMONING_SOUL_TEXTURE by lazy { SkullTextureHolder.getTexture("SUMMONING_SOUL") }
+    private val SUMMONING_SOUL_TEXTURE by SkullTextureHolder.texture("SUMMONING_SOUL")
     private val souls = mutableMapOf<ArmorStand, String>()
     private val mobsLastLocation = TimeLimitedCache<Int, LorenzVec>(6.minutes)
     private val mobsName = TimeLimitedCache<Int, String>(6.minutes)
 
-    @HandleEvent(SkyHanniTickEvent::class)
-    fun onTick() {
+    @HandleEvent
+    private fun onTick() {
         if (!isEnabled()) return
 
         // TODO use packets instead of this
@@ -48,7 +47,7 @@ object SummoningSoulsName {
             val soulLocation = entity.getLorenzVec()
 
             val map = mutableMapOf<Int, Double>()
-            for ((mob, loc) in mobsLastLocation) {
+            for ([mob, loc] in mobsLastLocation) {
                 val distance = loc.distance(soulLocation)
                 map[mob] = distance
             }
@@ -77,7 +76,7 @@ object SummoningSoulsName {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((entity, name) in souls) {
+        for ([entity, name] in souls) {
             val vec = entity.getLorenzVec()
             event.drawString(vec.up(2.5), name)
         }

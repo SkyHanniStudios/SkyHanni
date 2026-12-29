@@ -72,7 +72,7 @@ object PlayerNameFormatter {
         val privateIslandGuest = event.privateIslandGuest
 
         val shouldFilter = config.chatFilter && PlayerChatFilter.shouldChatFilter(message.intoComponent())
-        val chatColor = if (shouldFilter) "§7" else if (config.sameChatColor) "§f" else event.chatColor
+        val chatColor = if (shouldFilter) "§7" else event.chatColor
 
         val name = nameFormat(
             authorComponent,
@@ -85,7 +85,10 @@ object PlayerNameFormatter {
         all.append(name)
         all.append(": ")
         all.append(chatColor.asComponent())
-        all.append(message.intoComponent())
+        all.append(
+            if (config.sameChatColor) message.intoComponent().changeColor(LorenzColor.WHITE)
+            else message.intoComponent(),
+        )
         val component = StringUtils.replaceIfNeeded(event.chatComponent, all) ?: return
         event.replaceComponent(component, "player_chat_formatting")
     }
@@ -141,7 +144,10 @@ object PlayerNameFormatter {
                 append(" ")
                 append(nameFormat(event.authorComponent))
                 append("§f: ")
-                append(event.messageComponent.intoComponent())
+                append(
+                    if (config.sameChatColor) event.messageComponent.intoComponent().changeColor(LorenzColor.WHITE)
+                    else event.messageComponent.intoComponent(),
+                )
             },
         ) ?: return
         event.replaceComponent(component, "private_chat_formatting")
@@ -194,7 +200,7 @@ object PlayerNameFormatter {
         val privateIslandGuestFormat = privateIslandGuest?.intoComponent()
 
         val cleanName = cleanAuthor.getText().cleanPlayerName()
-        val (faction, ironman, bingo) = AdvancedPlayerList.tabPlayerData[cleanName]?.let {
+        val [faction, ironman, bingo] = AdvancedPlayerList.tabPlayerData[cleanName]?.let {
             val faction = it.faction.icon?.trim()?.asComponent()
             val ironman = if (it.ironman) "§7♲".asComponent() else null
             val bingo = it.bingoLevel?.let { level -> BingoApi.getBingoIcon(level).asComponent() }
@@ -245,7 +251,7 @@ object PlayerNameFormatter {
     private fun formatAuthor(author: ComponentSpan, levelColor: String?): ComponentSpan {
         if (author.getText().contains("ADMIN")) return author
         if (config.ignoreYouTube && author.getText().contains("YOUTUBE")) return author
-        val (rank, name) = author.splitPlayerNameAndExtras()
+        val [rank, name] = author.splitPlayerNameAndExtras()
         val rankColor =
             if (rank != null && rank.sampleAtStart() === name.sampleAtStart()) StringUtils.getFormatFromString(rank.getText()) else ""
         val coloredName = createColoredName(name, levelColor, name.getText().removeColor(), rankColor)
@@ -258,7 +264,7 @@ object PlayerNameFormatter {
         removeColor: String,
         rankColor: String,
     ): ComponentSpan {
-        val style = name.sampleStyleAtStart() ?: error("style is null")
+        val style = name.sampleStyleAtStart()
         return when {
             MarkedPlayerManager.isMarkedPlayer(removeColor) && MarkedPlayerManager.config.highlightInChat ->
                 (MarkedPlayerManager.replaceInChat(rankColor + removeColor)).asComponent()

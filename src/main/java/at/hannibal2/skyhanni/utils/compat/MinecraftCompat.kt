@@ -1,30 +1,122 @@
 package at.hannibal2.skyhanni.utils.compat
 
-import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
+import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import net.minecraft.client.Minecraft
+import net.minecraft.client.User
+import net.minecraft.client.gui.Hud
+import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket
 import net.minecraft.world.entity.Entity
 
 /**
- * This is a compatibility layer that helps with multiple minecraft versions and mixins.
+ * This is a compatibility layer that helps with multiple Minecraft versions and mixins.
  * This class should be used in utils/data/api classes and not in feature classes.
  */
+@SkyHanniModule
 object MinecraftCompat {
 
-    val localPlayer get(): LocalPlayer = localPlayerOrNull ?: ErrorManager.skyHanniError("player is null")
+    // This needs to be a getter (or lazy, if so chosen) for Regex Generation to not crash -Dae
+    private val mc get() = Minecraft.getInstance()
 
-    val localPlayerOrNull get(): LocalPlayer? = Minecraft.getInstance().player
+    // <editor-fold desc="World">
+    /**
+     * Returns the active [ClientLevel] or throws an exception if it doesn't exist.
+     *
+     * Prefer [localWorldOrNull]. Only use this in situations where you're confident that the world has to exist.
+     *
+     * Do not use `if (localWorldExists) { localWorldOrThrow }`. Instead, use `localWorldOrNull?.let { ... }`.
+     */
+    val localWorldOrThrow get(): ClientLevel = localWorldOrNull ?: error("level is null")
 
-    val Entity?.isLocalPlayer get(): Boolean = this == localPlayerOrNull && this != null
+    /**
+     * Returns the active [ClientLevel] or null if it doesn't exist.
+     */
+    val localWorldOrNull get(): ClientLevel? = mc.level
 
+    /**
+     * Returns whether there is an active [ClientLevel].
+     *
+     * Do not use `if (localWorldExists) { localWorldOrThrow }`. Instead, use `localWorldOrNull?.let { ... }`.
+     */
+    @JvmStatic
+    val localWorldExists get(): Boolean = localWorldOrNull != null
+    // </editor-fold>
+
+    // <editor-fold desc="User">
+    /**
+     * The local user's information, such as the username and UUID.
+     * This is always non-null, even if the player is not in a world / singleplayer.
+     */
+    val localUser get(): User = mc.user
+    // </editor-fold>
+
+
+    // <editor-fold desc="Player">
+    /**
+     * Returns the active [LocalPlayer] or throws an exception if it doesn't exist.
+     *
+     * Prefer [localPlayerOrNull]. Only use this in situations where you're confident that the player has to exist.
+     *
+     * Do not use `if (localPlayerExists) { localPlayerOrThrow }`. Instead, use `localPlayerOrNull?.let { ... }`.
+     */
+    val localPlayerOrThrow get(): LocalPlayer = localPlayerOrNull ?: error("player is null")
+
+    /**
+     * Returns the active [LocalPlayer] or null if it doesn't exist.
+     */
+    val localPlayerOrNull get(): LocalPlayer? = mc.player
+
+    /**
+     * Returns whether there is an active [LocalPlayer].
+     *
+     * Do not use `if (localPlayerExists) { localPlayerOrThrow }`. Instead, use `localPlayerOrNull?.let { ... }`.
+     */
+    @JvmStatic
     val localPlayerExists get(): Boolean = localPlayerOrNull != null
 
-    val localWorld get(): ClientLevel = localWorldOrNull ?: ErrorManager.skyHanniError("level is null")
+    /**
+     * Returns whether the specified [Entity] is a [LocalPlayer].
+     */
+    val Entity?.isLocalPlayer get(): Boolean = this is LocalPlayer
+    // </editor-fold>
 
-    val localWorldOrNull get(): ClientLevel? = Minecraft.getInstance().level
 
-    val localWorldExists get(): Boolean = localWorldOrNull != null
+    // <editor-fold desc="World Time">
+    val clientTime get(): Long = localWorldOrNull?.defaultClockTime ?: 0L
 
-    val showDebugHud get(): Boolean = Minecraft.getInstance().debugEntries.isOverlayVisible
+    @JvmStatic
+    var serverTime: Long = 0L
+        private set
+
+    @HandleEvent
+    internal fun onPacketReceived(event: PacketReceivedEvent) {
+        val packet = event.packet as? ClientboundSetTimePacket ?: return
+        val defaultClock = localWorldOrNull?.dimensionType()?.defaultClock()?.orElse(null) ?: return
+        serverTime = packet.clockUpdates[defaultClock]?.totalTicks() ?: serverTime
+    }
+    // </editor-fold>
+
+    // <editor-fold desc="Miscellaneous">
+    @JvmStatic
+    var screen: Screen?
+        get() = mc.gui.screen()
+        set(value) {
+            mc.gui.setScreen(value)
+        }
+
+    val hud get(): Hud = mc.gui.hud
+
+    val hideGui get(): Boolean = hud.isHidden
+
+    val showDebugHud get(): Boolean = mc.debugEntries.isOverlayVisible
+
+    fun reloadChunks() = DelayedRun.runOrNextTick {
+        mc.levelExtractor.allChanged()
+    }
+    // </editor-fold>
 }

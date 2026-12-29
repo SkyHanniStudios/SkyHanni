@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.summary.HoppityEventSummary
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
@@ -34,8 +33,8 @@ object CFStats {
 
     private var display: Renderable? = null
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onSecondPassed() {
         if (!CFApi.chocolateFactoryPaused) return
         updateDisplay()
     }
@@ -110,7 +109,7 @@ object CFStats {
     private fun SimpleTimeMark?.formatIfFuture(): String? = this?.takeIf { it.isInFuture() }?.timeUntil()?.format()
 
     private fun MutableMap<CFStat, String>.addHitman() {
-        val profileStorage = CFStats.profileStorage ?: return
+        val profileStorage = profileStorage ?: return
 
         val hitmanStats = profileStorage.hitmanStats
         val availableHitmanEggs = hitmanStats.availableHitmanEggs.takeIf { it > 0 }?.toString() ?: "§7None"
@@ -119,11 +118,11 @@ object CFStats {
         val openSlotsNow = hitmanStats.getOpenSlots()
         val purchasedSlots = hitmanStats.purchasedHitmanSlots
 
-        val (hitmanAllSlotsTime, allSlotsEventInhibited) = hitmanStats.getHitmanTimeToAll()
+        val [hitmanAllSlotsTime, allSlotsEventInhibited] = hitmanStats.getHitmanTimeToAll()
         val hitmanAllClaimString = hitmanAllSlotsTime.takeIf { it > Duration.ZERO }?.format() ?: "§aAll Ready"
         val hitmanAllClaimReady = "${if (allSlotsEventInhibited) "§c" else "§b"}$hitmanAllClaimString"
 
-        val (hitmanFullTime, hitmanFullEventInhibited) = hitmanStats.getTimeToFull()
+        val [hitmanFullTime, hitmanFullEventInhibited] = hitmanStats.getTimeToFull()
         val hitmanFullString = if (openSlotsNow == 0) "§7Cooldown..."
         else hitmanFullTime.takeIf { it > Duration.ZERO }?.format() ?: "§cFull Now"
         val hitmanSlotsFull = "${if (hitmanFullEventInhibited) "§c" else "§b"}$hitmanFullString"

@@ -52,6 +52,13 @@ object ReflectionUtils {
         "Field '$fieldName' on ${this.name} is null"
     }
 
+    fun Class<*>.getPublicMethodOrNull(
+        methodName: String,
+        parameterTypes: Array<Class<*>>,
+    ): Method? = methods.firstOrNull {
+        it.name == methodName && it.parameterTypes.contentEquals(parameterTypes)
+    }
+
     fun Field.makeAccessible() = also { isAccessible = true }
 
     fun <T> Constructor<T>.makeAccessible() = also { isAccessible = true }
@@ -84,7 +91,7 @@ object ReflectionUtils {
         when (type) {
             is ParameterizedType -> {
                 val rawType = type.rawType as? Class<*> ?: return
-                rawType.typeParameters.zip(type.actualTypeArguments).associateTo(universe) { (k, v) -> k.key to v }
+                rawType.typeParameters.zip(type.actualTypeArguments).associateTo(universe) { [k, v] -> k.key to v }
                 findSuperClassTypeParameters(rawType.genericSuperclass, universe)
             }
 
@@ -123,9 +130,10 @@ object ReflectionUtils {
         samMethodType: MethodType,
         instantiatedMethodType: MethodType,
     ): T = runCatching {
-        val handle = MethodHandles.lookup().unreflect(method)
+        val lookup = MethodHandles.privateLookupIn(method.declaringClass, MethodHandles.lookup())
+        val handle = lookup.unreflect(method)
         LambdaMetafactory.metafactory(
-            MethodHandles.lookup(),
+            lookup,
             samName,
             MethodType.methodType(functionalClass, instance::class.java),
             samMethodType,

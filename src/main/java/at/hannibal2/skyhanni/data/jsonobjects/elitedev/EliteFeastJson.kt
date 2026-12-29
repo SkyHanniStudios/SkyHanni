@@ -17,7 +17,7 @@ data class EliteFeastJson(
 ) {
     val next: Map<String, SimpleTimeMark?> = _next.mapValues { it.value?.let(SimpleTimeMark::fromUnixSeconds) }
 
-    val isComplete = current.size == 3
+    val isComplete = current.size == 4
 
     fun getBody(): String = ApiUtils.serializeNullsGson.toJson(this)
 
@@ -53,17 +53,16 @@ data class EliteFeastData(
 ) {
     val next: Map<String, SimpleTimeMark?> = _next.mapValues { it.value?.let(SimpleTimeMark::fromUnixSeconds) }
 
-    private val feastEndTime: SimpleTimeMark
-        get() = if (isGrandFeast) {
-            SkyBlockTime(year, GRAND_FEAST_END_MONTH, GRAND_FEAST_END_DAY).toTimeMark()
-        } else {
-            SkyBlockTime(year, HARVEST_FEAST_END_MONTH, HARVEST_FEAST_END_DAY).toTimeMark()
+    private val currentMonthEndTime: SimpleTimeMark
+        get() {
+            val now = SkyBlockTime.now()
+            return SkyBlockTime(now.year, now.month + 1, 1).toTimeMark()
         }
 
     fun getBody(): String = ApiUtils.serializeNullsGson.toJson(this)
 
     private fun getDurations(): List<Duration> {
-        return next.map { it.value?.timeUntil() ?: Duration.INFINITE }
+        return next.mapNotNull { it.value?.takeIfInitialized()?.timeUntil() }
     }
 
     private fun getDuration(): Duration {
@@ -72,9 +71,13 @@ data class EliteFeastData(
     }
 
     fun getActiveDuration(): Duration {
-        if (next.values.all { it == null }) return feastEndTime.timeUntil()
-		return getDurations().filter { it.isPositive() }.minByOrNull { it.inWholeMilliseconds } ?: Duration.ZERO
-	}
+        if (next.values.all { it == null }) return currentMonthEndTime.timeUntil()
+
+        return getDurations()
+            .filter(Duration::isPositive)
+            .minByOrNull { it.inWholeMilliseconds }
+            ?: currentMonthEndTime.timeUntil()
+    }
 
     fun getCurrentCrops(): List<CropType> {
         val fromCurrent = current.toCropTypes()
@@ -83,7 +86,7 @@ data class EliteFeastData(
             val groups = next.entries.groupBy { it.value }
             val activeGroup = groups.filter { it.key?.passedSince()?.isPositive() == true }
                 .minByOrNull { it.key ?: SimpleTimeMark.farFuture() }
-                ?.takeIf { it.value.size == 3 }
+                ?.takeIf { it.value.size == 4 }
                 ?.value
                 ?.map { it.key } ?: return fromCurrent
             return activeGroup.toCropTypes()
@@ -93,11 +96,6 @@ data class EliteFeastData(
     private fun List<String>.toCropTypes(): List<CropType> = map { CropType.getByName(it) }
 
     companion object {
-        private const val HARVEST_FEAST_END_MONTH = 10
-        private const val HARVEST_FEAST_END_DAY = 1
-        private const val GRAND_FEAST_END_MONTH = 3
-        private const val GRAND_FEAST_END_DAY = 27
-
         fun of(
             year: Int,
             month: Int,

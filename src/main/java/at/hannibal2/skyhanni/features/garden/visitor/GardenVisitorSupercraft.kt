@@ -2,8 +2,8 @@ package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacks
+import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.recipe.NeuRecipeType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorOpenEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -39,8 +39,8 @@ object GardenVisitorSupercraft {
         )
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
-    fun onInventoryClose() {
+    @HandleEvent
+    private fun onInventoryClose() {
         if (hasIngredients) {
             hasIngredients = false
         }
@@ -51,7 +51,7 @@ object GardenVisitorSupercraft {
     fun onVisitorOpen(event: VisitorOpenEvent) {
         val visitor = event.visitor
         visitor.offer?.offerItem ?: return
-        for ((internalName, amount) in visitor.shoppingList) {
+        for ([internalName, amount] in visitor.shoppingList) {
             if (isSupercraftEnabled) {
                 try {
                     getSupercraftForSacks(internalName, amount)
@@ -74,11 +74,10 @@ object GardenVisitorSupercraft {
         if (amountInSacks >= amount) return
 
         val ingredients = NeuItems.getRecipes(internalName)
-            // TODO describe what this line does
-            .firstOrNull { !it.ingredients.first().internalName.contains("PEST") }
+            .firstOrNull { it.recipeType == NeuRecipeType.CRAFTING }
             ?.ingredients ?: return
         val requiredIngredients = mutableMapOf<NeuInternalName, Int>()
-        for ((key, count) in ingredients.toPrimitiveItemStacks()) {
+        for ([key, count] in ingredients.toPrimitiveItemStacks()) {
             requiredIngredients.addOrPut(key, count)
         }
         hasIngredients = true

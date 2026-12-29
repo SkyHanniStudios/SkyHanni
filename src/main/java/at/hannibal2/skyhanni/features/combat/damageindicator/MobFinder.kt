@@ -28,12 +28,12 @@ import net.minecraft.world.entity.animal.wolf.Wolf
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.boss.wither.WitherBoss
 import net.minecraft.world.entity.monster.Blaze
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.entity.monster.Ghast
 import net.minecraft.world.entity.monster.Giant
 import net.minecraft.world.entity.monster.Guardian
-import net.minecraft.world.entity.monster.MagmaCube
 import net.minecraft.world.entity.monster.Silverfish
+import net.minecraft.world.entity.monster.cubemob.MagmaCube
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton
 import net.minecraft.world.entity.monster.spider.Spider
 import net.minecraft.world.entity.monster.zombie.Zombie
@@ -44,7 +44,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class MobFinder {
-
     // F1
     private var floor1bonzo1 = false
     private var floor1bonzo1SpawnTime = SimpleTimeMark.farPast()
@@ -87,35 +86,32 @@ class MobFinder {
         DungeonApi.inDungeon() -> tryAddDungeon(mob)
         RiftApi.inRift() -> tryAddRift(mob)
         GardenApi.inGarden() -> tryAddGarden(mob)
-        else -> {
-            if (mob.name == "Dummy") {
-                EntityResult(bossType = BossType.DUMMY)
-            } else {
-                when (val entity = mob.baseEntity) {
-                    /*
-                     * Note that the order does matter here.
-                     * For example, if you put EntityZombie before EntityPigZombie,
-                     * EntityPigZombie will never be reached because EntityPigZombie extends EntityZombie.
-                     * Please take this into consideration if you are to modify this.
-                     */
-                    is RemotePlayer -> tryAddEntityOtherPlayerMP(mob)
-                    is IronGolem -> tryAddEntityIronGolem(mob)
-                    is ZombifiedPiglin -> tryAddEntityPigZombie(mob)
-                    is MagmaCube -> tryAddEntityMagmaCube(mob)
-                    is EnderMan -> tryAddEntityEnderman(mob)
-                    is AbstractSkeleton -> tryAddEntitySkeleton(mob)
-                    is Guardian -> tryAddEntityGuardian(mob)
-                    is Zombie -> tryAddEntityZombie(mob)
-                    is WitherBoss -> tryAddEntityWither(mob)
-                    is EnderDragon -> tryAddEntityDragon(mob)
-                    is Spider -> tryAddEntitySpider(mob)
-                    is Horse -> tryAddEntityHorse(mob)
-                    is Blaze -> tryAddEntityBlaze(mob)
-                    is Wolf -> tryAddEntityWolf(mob)
-                    else -> null
-                }
-            }
-        }
+        IslandType.PRIVATE_ISLAND.isInIsland() && mob.name == "Dummy" -> EntityResult(bossType = BossType.DUMMY)
+        else -> tryAddByEntityType(mob)
+    }
+
+    /**
+     * Note that the order does matter here.
+     * For example, if you put [Zombie] before [ZombifiedPiglin],
+     * [ZombifiedPiglin] will never be reached because it extends [Zombie].
+     * Please take this into consideration if you are to modify this.
+     */
+    private fun tryAddByEntityType(mob: Mob): EntityResult? = when (mob.baseEntity) {
+        is RemotePlayer -> tryAddEntityOtherPlayerMP(mob)
+        is IronGolem -> tryAddEntityIronGolem(mob)
+        is ZombifiedPiglin -> tryAddEntityPigZombie(mob)
+        is MagmaCube -> tryAddEntityMagmaCube(mob)
+        is Enderman -> tryAddEntityEnderman(mob)
+        is AbstractSkeleton -> tryAddEntitySkeleton(mob)
+        is Guardian -> tryAddEntityGuardian(mob)
+        is Zombie -> tryAddEntityZombie(mob)
+        is WitherBoss -> tryAddEntityWither(mob)
+        is EnderDragon -> tryAddEntityDragon(mob)
+        is Spider -> tryAddEntitySpider(mob)
+        is Horse -> tryAddEntityHorse(mob)
+        is Blaze -> tryAddEntityBlaze(mob)
+        is Wolf -> tryAddEntityWolf(mob)
+        else -> null
     }
 
     private fun tryAddGarden(mob: Mob): EntityResult? {
@@ -242,7 +238,7 @@ class MobFinder {
         val entity = mob.baseEntity
         if (entity !is Giant || entity.isInvisible) return null
         if (floor6Giants && entity.position().y > 68) {
-            val (extraDelay, bossType) = checkExtraF6GiantsDelay(entity)
+            val [extraDelay, bossType] = checkExtraF6GiantsDelay(entity)
             return EntityResult(
                 floor6GiantsSpawnTime + extraDelay + 5.seconds,
                 floor6GiantsSpawnTime.passedSince() > extraDelay,
@@ -358,7 +354,8 @@ class MobFinder {
             EntityResult(bossType = BossType.GAIA_CONSTRUCT)
         }
         // TODO use Lord Jawbus Name
-        mob.baseEntity.hasMaxHealth(100_000_000) -> {
+        IslandType.CRIMSON_ISLE.isInIsland() &&
+            mob.baseEntity.hasMaxHealth(100_000_000) -> {
             EntityResult(bossType = BossType.LORD_JAWBUS)
         }
 
@@ -428,21 +425,25 @@ class MobFinder {
     private fun checkArachne(mob: Mob): EntityResult? {
         if (mob.name != "Arachne") return null
         return when (mob.levelOrTier) {
-            300 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
-            500 -> EntityResult(bossType = BossType.ARACHNE_BIG)
+            87 -> EntityResult(bossType = BossType.ARACHNE_SMALL)
+            143 -> EntityResult(bossType = BossType.ARACHNE_BIG)
             else -> null
         }
     }
 
-    private fun tryAddEntityWolf(mob: Mob) = if (mob.name == "Sven Packmaster") {
-        when (mob.levelOrTier) {
-            1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
-            2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
-            3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
-            4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+    // TODO clean it up somehow (idk)
+    private fun tryAddEntityWolf(mob: Mob) =
+        when (mob.name) {
+            "Packmaster Soul" -> EntityResult(bossType = BossType.SLAYER_WOLF_5)
+            "Sven Packmaster" -> when (mob.levelOrTier) {
+                1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
+                2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
+                3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
+                4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+                else -> null
+            }
             else -> null
         }
-    } else null
 
     private fun tryAddEntityGuardian(mob: Mob) = if (mob.baseEntity.hasMaxHealth(35_000_000)) {
         EntityResult(bossType = BossType.THUNDER)

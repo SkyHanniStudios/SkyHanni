@@ -1,13 +1,17 @@
 package at.hannibal2.skyhanni.features.misc.massconfiguration
 
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.StringUtils.splitLines
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
 import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
 import at.hannibal2.skyhanni.utils.renderables.RenderableTooltips
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
+import net.minecraft.client.Minecraft
 import kotlin.math.max
 import kotlin.math.min
 
@@ -47,12 +51,13 @@ class DefaultConfigOptionGui(
         GuiRenderUtils.drawFloatingRectDark((width - xSize) / 2, (height - ySize) / 2, xSize, ySize)
         var hoveringTextToDraw: List<String>? = null
         val x = mouseX - ((width - xSize) / 2) - padding
-        val isMouseDown = MouseCompat.isButtonDown(0)
+        val isMouseDown = InputKeys.MOUSE_BUTTON_LEFT.isKeyHeld()
         val shouldClick = isMouseDown && !wasMouseDown
         wasMouseDown = isMouseDown
         val isMouseInScrollArea =
             x in 0..xSize && mouseY in ((height - ySize) / 2) + barSize..((height + ySize) / 2 - barSize)
         var y = mouseY - ((height - ySize) / 2 + barSize) + currentScrollOffset
+        val font = Minecraft.getInstance().font
 
         DrawContextUtils.pushPop {
             DrawContextUtils.translate(width / 2F, (height - ySize) / 2F)
@@ -62,7 +67,7 @@ class DefaultConfigOptionGui(
             GuiRenderUtils.drawStringCenteredScaledMaxWidth(
                 guiTitle,
                 0F,
-                mc.font.lineHeight.toFloat(),
+                font.lineHeight.toFloat(),
                 false,
                 xSize / 2 - padding,
                 -1,
@@ -71,11 +76,11 @@ class DefaultConfigOptionGui(
 
         DrawContextUtils.translatedPushPopResult(
             x = (width - xSize) / 2F + padding,
-            y = (height + ySize) / 2F - mc.font.lineHeight * 2,
+            y = (height + ySize) / 2F - font.lineHeight * 2,
         ) {
             var i = 0
             fun button(title: String, tooltip: List<String>, func: () -> Unit) {
-                val width = mc.font.width(title)
+                val width = font.width(title)
                 var overMouse = false
                 if (mouseX - ((this.width - xSize) / 2 + padding) in i..(i + width) &&
                     mouseY - (height + ySize) / 2 in -barSize..0
@@ -96,11 +101,11 @@ class DefaultConfigOptionGui(
                 )
                 i += width + 12
             }
-            button("Apply choices", listOf()) {
+            button("Apply choices", emptyList()) {
                 DefaultConfigFeatures.applyCategorySelections(resetSuggestionState, orderedOptions)
-                mc.setScreen(null)
+                MinecraftCompat.screen = null
             }
-            button("Turn all on", listOf()) {
+            button("Turn all on", emptyList()) {
                 for (entry in resetSuggestionState.entries) {
                     entry.setValue(ResetSuggestionState.TURN_ALL_ON)
                     orderedOptions[entry.key]?.let { opts ->
@@ -108,7 +113,7 @@ class DefaultConfigOptionGui(
                     }
                 }
             }
-            button("Turn all off", listOf()) {
+            button("Turn all off", emptyList()) {
                 for (entry in resetSuggestionState.entries) {
                     entry.setValue(ResetSuggestionState.TURN_ALL_OFF)
                     orderedOptions[entry.key]?.let { opts ->
@@ -116,7 +121,7 @@ class DefaultConfigOptionGui(
                     }
                 }
             }
-            button("Leave all untouched", listOf()) {
+            button("Leave all untouched", emptyList()) {
                 for (entry in resetSuggestionState.entries) {
                     entry.setValue(ResetSuggestionState.LEAVE_DEFAULTS)
                     orderedOptions[entry.key]?.let { opts ->
@@ -124,8 +129,8 @@ class DefaultConfigOptionGui(
                     }
                 }
             }
-            button("Cancel", listOf()) {
-                mc.setScreen(null)
+            button("Cancel", emptyList()) {
+                MinecraftCompat.screen = null
             }
         }
 
@@ -141,8 +146,8 @@ class DefaultConfigOptionGui(
                 (height - ySize) / 2F + barSize - currentScrollOffset,
             )
 
-            for ((cat) in orderedOptions.entries) {
-                val suggestionState = resetSuggestionState[cat]!!
+            for (cat in orderedOptions.keys) {
+                val suggestionState = resetSuggestionState[cat] ?: continue
 
                 GuiRenderUtils.drawRect(0, 0, xSize - padding * 2, 1, 0xFF808080.toInt())
                 GuiRenderUtils.drawRect(0, 30, xSize - padding * 2, cardHeight + 1, 0xFF808080.toInt())
@@ -150,23 +155,23 @@ class DefaultConfigOptionGui(
                 GuiRenderUtils.drawRect(xSize - padding * 2 - 1, 0, xSize - padding * 2, cardHeight, 0xFF808080.toInt())
 
                 GuiRenderUtils.drawString("§e${cat.name} ${suggestionState.label}", 4, 4)
-                GuiRenderUtils.drawStrings("§7${cat.description}".splitLines(xSize - padding * 2 - 8), 4, 14, -1)
+                GuiRenderUtils.drawStrings("§r${cat.description}".splitLines(xSize - padding * 2 - 8), 4, 14, -1)
 
                 if (isMouseInScrollArea && y in 0..cardHeight) {
                     hoveringTextToDraw = listOf(
                         "§e${cat.name}",
-                        "§7${cat.description}",
-                        "§7Current plan: ${suggestionState.label}",
+                        "§r${cat.description}",
+                        "§rCurrent plan: ${suggestionState.label}",
                         "§aClick to toggle!",
-                        "§7Hold shift to show all options",
+                        "§rHold shift to show all options",
                     )
 
                     if (KeyboardManager.isShiftKeyDown()) {
                         hoveringTextToDraw = listOf(
                             "§e${cat.name}",
-                            "§7${cat.description}",
+                            "§r${cat.description}",
                         ) + orderedOptions[cat]?.let { opts ->
-                            opts.map { "§7 - §a" + it.name }
+                            opts.map { "§r - §a" + it.name }
                         }.orEmpty()
                     }
 

@@ -15,8 +15,8 @@ import at.hannibal2.skyhanni.features.garden.GardenApi.getCropType
 import at.hannibal2.skyhanni.features.garden.GardenApi.lastBrokenCropType
 import at.hannibal2.skyhanni.features.garden.GardenApi.readCounter
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemUuid
-import net.minecraft.world.item.ItemStack
 import kotlin.math.floor
 import kotlin.random.Random
 
@@ -26,7 +26,7 @@ object GardenCropBreakTracker {
     private val counterData: MutableMap<String, Long>? get() = storage?.toolCounterData
     private val cropMap: MutableMap<CropType, Int> = mutableMapOf()
 
-    private var heldItem: ItemStack? = null
+    private var heldItem: SafeItemStack? = null
     private var itemHasCounter: Boolean = false
     private var mooshroomCowCrops: Int = 0
 
@@ -93,7 +93,7 @@ object GardenCropBreakTracker {
 
         val iterator = cropMap.entries.iterator()
         while (iterator.hasNext()) {
-            val (crop, amount) = iterator.next()
+            val [crop, amount] = iterator.next()
             iterator.remove()
             crop.addCollectionCounter(CropCollectionType.BREAKING_CROPS, amount.toLong())
         }

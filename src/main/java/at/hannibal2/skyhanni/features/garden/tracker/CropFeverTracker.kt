@@ -267,7 +267,7 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
         lineMap[CropFeverTrackerTextEntry.FEVER_DURATION] =
             Renderable.text("§7Crop Fever Duration: §b${feverUptime.format()}").toSearchable()
 
-        val (totalDuring, totalOutside) =
+        val [totalDuring, totalOutside] =
             if (bucketData.selectedBucket == null) {
                 bucketData.getTotalDuringCount() to bucketData.getTotalOutsideCount()
             } else {
@@ -294,7 +294,7 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
             data.rngDrops.values
                 .flatMap { it.entries }
                 .groupBy({ it.key }, { it.value })
-                .mapValues { (_, values) -> values.sum() }
+                .mapValues { [_, values] -> values.sum() }
                 .toMutableMap()
         } else {
             data.rngDrops[data.selectedBucket] ?: mutableMapOf()
@@ -324,15 +324,24 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
         val profit = drawItems(bucketData, { true }, mutableListOf())
         config.text.get().forEach { line ->
             when (line) {
-                CropFeverTrackerTextEntry.ITEM_DROPS -> { drawItems(bucketData, { true }, this) }
-                CropFeverTrackerTextEntry.RNG_DROPS -> { addAll(rngDropList) }
+                CropFeverTrackerTextEntry.ITEM_DROPS -> {
+                    drawItems(bucketData, { true }, this)
+                }
+
+                CropFeverTrackerTextEntry.RNG_DROPS -> {
+                    addAll(rngDropList)
+                }
+
                 CropFeverTrackerTextEntry.TOTAL_PROFIT -> {
                     val duration = bucketData.getTotalUptime()
                     addAll(
                         addTotalProfit(profit, bucketData.getTotalFeverCount(), "fever", duration, "Fevers"),
                     )
                 }
-                else -> { lineMap[line]?.let { add(it) } }
+
+                else -> {
+                    lineMap[line]?.let { add(it) }
+                }
             }
         }
         addPriceFromButton(this)

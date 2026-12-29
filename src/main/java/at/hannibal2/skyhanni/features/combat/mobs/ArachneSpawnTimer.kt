@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.combat.mobs
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.ReceiveParticleEvent
+import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -20,7 +20,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object ArachneSpawnTimer {
-
     private val config get() = SkyHanniMod.feature.combat.mobs
 
     private val patternGroup = RepoPattern.group("combat.mobs.spawntime.arachne")
@@ -83,7 +82,7 @@ object ArachneSpawnTimer {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN, priority = HandleEvent.LOW, receiveCancelled = true)
-    fun onReceiveParticle(event: ReceiveParticleEvent) {
+    fun onParticle(event: ParticleEvent) {
         if (!saveNextTickParticles) return
         if (searchTime.passedSince() < 3.seconds) return
 
@@ -101,7 +100,7 @@ object ArachneSpawnTimer {
 
         val location = event.location.roundTo(2)
         if (arachneAltarLocation.distance(location) > 30) return
-        if (event.type == ParticleTypes.DUST && event.speed == 1f) {
+        if (event.type == ParticleTypes.DUST && event.isSpeed(1f)) {
             particleCounter += 1
         }
     }

@@ -67,7 +67,7 @@ object NumberUtil {
 
         if (value < 1000) return value.toString() // deal with small numbers
 
-        val (divideBy, suffix) = suffixes.floorEntry(value)
+        val [divideBy, suffix] = suffixes.floorEntry(value)
 
         val truncated = value / (divideBy / 10) // the number part of the output times 10
 
@@ -116,7 +116,7 @@ object NumberUtil {
     }
 
     fun String.romanToDecimalIfNecessary(): Int =
-        toIntOrNull()
+        formatIntOrNull()
             ?: romanToDecimalOrNull()
             ?: throw IllegalArgumentException("Failed to parse input string as either Arabic or Roman numerals: '$this'")
 

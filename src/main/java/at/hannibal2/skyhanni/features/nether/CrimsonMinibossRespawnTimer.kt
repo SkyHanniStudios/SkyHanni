@@ -5,8 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.MobData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.nether.CrimsonMinibossRespawnTimer.MiniBoss.Companion.isSpawned
 import at.hannibal2.skyhanni.features.nether.CrimsonMinibossRespawnTimer.MiniBoss.Companion.isSpawningSoon
@@ -82,14 +80,14 @@ object CrimsonMinibossRespawnTimer {
     }
 
     @HandleEvent
-    fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
+    fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         val renderable = display ?: drawDisplay()
         config.minibossTimerPosition.renderRenderable(renderable, posLabel = "Miniboss Timer")
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    fun onSecondPassed() {
         if (!isEnabled()) return
         updateArea()
         update()
@@ -160,7 +158,7 @@ object CrimsonMinibossRespawnTimer {
                         it.isSpawningSoon() -> append("§6Soon!")
                         it.isTimerKnown() -> append("§e${timer?.timeUntil()?.format()}")
                         possibleTimer != null -> {
-                            val (start, end) = possibleTimer
+                            val [start, end] = possibleTimer
                             if (start.timeUntil().isNegative()) append("§e~Now - ")
                             else append("§e~${start.timeUntil().format()} - ")
                             if (end.timeUntil().isNegative()) append("§eNow")
@@ -188,7 +186,7 @@ object CrimsonMinibossRespawnTimer {
     }
 
     @HandleEvent
-    fun onDebug(event: DebugDataCollectEvent) {
+    fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Crimson Isle Miniboss")
         event.addIrrelevant {
             if (!isEnabled()) {
@@ -246,7 +244,7 @@ object CrimsonMinibossRespawnTimer {
         override fun toString() = displayName
 
         companion object {
-            fun fromName(spawnName: String) = entries.firstOrNull {
+            fun fromName(spawnName: String): MiniBoss? = entries.firstOrNull {
                 it.displayName.removeColor().equals(spawnName, ignoreCase = true)
             }
 

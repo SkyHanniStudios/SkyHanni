@@ -14,12 +14,12 @@ import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
+import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
-import net.minecraft.world.item.ItemStack
 
 @SkyHanniModule
 object EssenceUtils {
-    var itemPrices = mapOf<NeuInternalName, Map<Int, EssenceUpgradePrice>>()
+    var itemPrices = emptyMap<NeuInternalName, Map<Int, EssenceUpgradePrice>>()
 
     @HandleEvent
     fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
@@ -31,14 +31,14 @@ object EssenceUtils {
 
     private fun reformatData(unformattedData: Map<String, NeuEssenceCostJson>): MutableMap<NeuInternalName, Map<Int, EssenceUpgradePrice>> {
         val itemPrices = mutableMapOf<NeuInternalName, Map<Int, EssenceUpgradePrice>>()
-        for ((name, data) in unformattedData) {
+        for ([name, data] in unformattedData) {
 
             val essencePrices = loadEssencePrices(data)
             val extraItems = data.extraItems.orEmpty()
-            val (coinPrices, iemPrices) = loadCoinAndItemPrices(extraItems)
+            val [coinPrices, iemPrices] = loadCoinAndItemPrices(extraItems)
 
             val upgradePrices = mutableMapOf<Int, EssenceUpgradePrice>()
-            for ((tier, essencePrice) in essencePrices) {
+            for ([tier, essencePrice] in essencePrices) {
                 val coinPrice = coinPrices[tier]
                 val itemPrice = iemPrices[tier].orEmpty()
                 upgradePrices[tier] = EssenceUpgradePrice(essencePrice, coinPrice, itemPrice)
@@ -57,10 +57,10 @@ object EssenceUtils {
         val collectCoinPrices = mutableMapOf<Int, Long>()
         val collectItemPrices = mutableMapOf<Int, Map<NeuInternalName, Int>>()
 
-        for ((tier, rawItems) in extraItems.mapKeys { it.key.toInt() }) {
+        for ([tier, rawItems] in extraItems.mapKeys { it.key.toInt() }) {
             val itemPrices = mutableMapOf<NeuInternalName, Int>()
 
-            for ((itemName, amount) in rawItems.map { split(it) }) {
+            for ([itemName, amount] in rawItems.map { split(it) }) {
                 if (itemName == NeuInternalName.SKYBLOCK_COIN) {
                     collectCoinPrices[tier] = amount
                 } else {
@@ -106,7 +106,7 @@ object EssenceUtils {
 
         operator fun plus(other: EssenceUpgradePrice): EssenceUpgradePrice {
             if (other.essencePrice.essenceType != essencePrice.essenceType) ErrorManager.skyHanniError(
-                "Trying to add non compatible EssenceUpgradePrices!",
+                "Trying to add incompatible EssenceUpgradePrices!",
                 "essencePrice.essenceType" to essencePrice.essenceType,
                 "other.essencePrice.essenceType" to other.essencePrice.essenceType,
             )
@@ -127,7 +127,7 @@ object EssenceUtils {
 
         operator fun plus(other: EssencePrice): EssencePrice {
             if (other.essenceType != essenceType) ErrorManager.skyHanniError(
-                "Trying to add non compatible essence prices!",
+                "Trying to add incompatible essence prices!",
                 "essenceType" to essenceType,
                 "other.essenceType" to other.essenceType,
             )
@@ -137,13 +137,13 @@ object EssenceUtils {
     }
 
     fun extractPurchasedUpgrades(
-        inventoryItems: Map<Int, ItemStack>,
+        inventoryItems: Map<Int, SafeItemStack>,
         keyRange: IntRange,
     ) = extractPurchasedUpgrades(
-        inventoryItems.filter { it.key in keyRange && it.value.item != null },
+        inventoryItems.filter { it.key in keyRange && it.value.isNotEmpty() },
     )
 
-    private fun extractPurchasedUpgrades(inventoryItems: Map<Int, ItemStack>) = buildMap {
+    private fun extractPurchasedUpgrades(inventoryItems: Map<Int, SafeItemStack>) = buildMap {
         for (value in inventoryItems.values) {
             // Right now Carnival and Essence Upgrade patterns are 'in-sync'
             // This may change in the future, and this would then need its own pattern

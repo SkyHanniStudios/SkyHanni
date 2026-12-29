@@ -23,14 +23,19 @@ object InfernoMinionFeatures {
     private val config get() = SkyHanniMod.feature.misc.minions
 
     /**
+     * REGEX-TEST: Inferno Minion I
      * REGEX-TEST: Inferno Minion II
      * REGEX-TEST: Inferno Minion IX
+     * REGEX-TEST: Inferno Minion VIII
+     * REGEX-TEST: Inferno Minion 1
+     * REGEX-FAIL: Inferno Minion Recipes
+     * REGEX-FAIL: Inferno Minion -> Capsaicin Eyed
      */
     val infernoMinionTitlePattern by RepoPattern.pattern(
         "minion.infernominiontitle",
-        "Inferno Minion .*",
+        "Inferno Minion (?:[IVX]{1,4}|\\d+)$",
     )
-    var fuelItemIds = setOf<NeuInternalName>()
+    var fuelItemIds = emptySet<NeuInternalName>()
         private set
     private var inInventory = false
 

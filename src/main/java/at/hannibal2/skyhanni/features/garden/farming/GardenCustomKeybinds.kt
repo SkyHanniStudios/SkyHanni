@@ -2,42 +2,33 @@ package at.hannibal2.skyhanni.features.garden.farming
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.features.fishing.FishingApi.isFishingRod
+import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.garden.GardenApi
-import at.hannibal2.skyhanni.features.garden.GardenApi.isFarmingTool
-import at.hannibal2.skyhanni.features.inventory.EquipmentApi
-import at.hannibal2.skyhanni.features.inventory.EquipmentSlot
+import at.hannibal2.skyhanni.features.garden.pests.PestApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
-import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
-import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.observer.Property
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.ToggleKeyMapping
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
-import net.minecraft.world.item.Items
-import org.lwjgl.glfw.GLFW
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object GardenCustomKeybinds {
 
-    private val SQUEAKY_MOUSEMAT = "SQUEAKY_MOUSEMAT".toInternalName()
-    private val SUNS_GRASP = "SUNS_GRASP".toInternalName()
-
     private val config get() = GardenApi.config.keyBind
     private val mcSettings get() = Minecraft.getInstance().options
 
-    private var map: Map<KeyMapping, Int> = emptyMap()
-    private val pressedToggleKeys = mutableMapOf<KeyMapping, Int>()
+    private var map: Map<KeyMapping, InputConstants.Key> = emptyMap()
+    private val pressedToggleKeys = mutableMapOf<KeyMapping, InputConstants.Key>()
     private var lastWindowOpenTime = SimpleTimeMark.farPast()
     private var wasActive = false
 
@@ -45,7 +36,7 @@ object GardenCustomKeybinds {
     fun isKeyDown(keyBinding: KeyMapping, isDown: Boolean, cir: CallbackInfoReturnable<Boolean>) {
         if (!updateActiveState()) return
         val override = map[keyBinding] ?: run {
-            if (map.containsValue(keyBinding.key.value)) {
+            if (map.isUsedAsOverride(keyBinding)) {
                 cir.returnValue = false
             }
             return
@@ -62,7 +53,7 @@ object GardenCustomKeybinds {
     fun isKeyPressed(keyBinding: KeyMapping, cir: CallbackInfoReturnable<Boolean>) {
         if (!updateActiveState()) return
         val override = map[keyBinding] ?: run {
-            if (map.containsValue(keyBinding.key.value)) {
+            if (map.isUsedAsOverride(keyBinding)) {
                 cir.returnValue = false
             }
             return
@@ -75,15 +66,15 @@ object GardenCustomKeybinds {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
-        val screen = Minecraft.getInstance().screen ?: return
+        val screen = MinecraftCompat.screen ?: return
         if (screen !is SignEditScreen) return
         lastWindowOpenTime = SimpleTimeMark.now()
     }
 
     @HandleEvent
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         with(config) {
             ConditionalUtils.onToggle(attack, useItem, left, right, forward, back, jump, sneak) {
                 update()
@@ -98,7 +89,7 @@ object GardenCustomKeybinds {
         with(config) {
             with(mcSettings) {
                 map = buildMap {
-                    fun add(keyBinding: KeyMapping, property: Property<Int>) {
+                    fun add(keyBinding: KeyMapping, property: Property<InputConstants.Key>) {
                         put(keyBinding, property.get())
                     }
                     add(keyAttack, attack)
@@ -126,7 +117,7 @@ object GardenCustomKeybinds {
     }
 
     private fun primePressedToggleKeys() {
-        for ((keyBinding, override) in map) {
+        for ([keyBinding, override] in map) {
             if (keyBinding.isToggle() && keyBinding.isRemappedFrom(override) && override.isKeyHeld()) {
                 pressedToggleKeys[keyBinding] = override
             }
@@ -134,12 +125,12 @@ object GardenCustomKeybinds {
     }
 
     private fun KeyMapping.isToggle(): Boolean =
-        this is ToggleKeyMapping && needsToggle.getAsBoolean()
+        this is ToggleKeyMapping && needsToggle.asBoolean
 
-    private fun KeyMapping.isRemappedFrom(override: Int): Boolean =
-        key.value != override
+    private fun KeyMapping.isRemappedFrom(override: InputConstants.Key): Boolean =
+        key != override
 
-    private fun KeyMapping.updateToggleState(override: Int, isDown: Boolean): Boolean {
+    private fun KeyMapping.updateToggleState(override: InputConstants.Key, isDown: Boolean): Boolean {
         if (!override.isKeyHeld()) {
             pressedToggleKeys.remove(this, override)
             return isDown
@@ -151,7 +142,7 @@ object GardenCustomKeybinds {
         return !isDown
     }
 
-    private fun KeyMapping.consumeToggleClick(override: Int): Boolean {
+    private fun KeyMapping.consumeToggleClick(override: InputConstants.Key): Boolean {
         if (!override.isKeyHeld()) {
             pressedToggleKeys.remove(this, override)
             return false
@@ -159,7 +150,7 @@ object GardenCustomKeybinds {
         if (pressedToggleKeys[this] == override) return false
 
         pressedToggleKeys[this] = override
-        setDown(true)
+        isDown = true
         return true
     }
 
@@ -168,16 +159,12 @@ object GardenCustomKeybinds {
             config.enabled &&
             !(GardenApi.onUnfarmablePlot && config.excludeBarn)
 
-    private fun isHoldingTool(): Boolean = InventoryUtils.getItemInHand()?.let { heldItem ->
-        val internalName = heldItem.getInternalName()
-
-        val wearingSunsGrasp = EquipmentApi.getEquipment(EquipmentSlot.GLOVES)?.getInternalName() == SUNS_GRASP
-
-        return internalName.isFarmingTool() ||
-            (config.mousemat && internalName == SQUEAKY_MOUSEMAT) ||
-            (config.fishingRod && internalName.isFishingRod()) ||
-            (config.sunsGrasp && wearingSunsGrasp && heldItem.item == Items.AIR)
-    } ?: false
+    private fun isHoldingTool(): Boolean =
+        GardenApi.hasFarmingToolInHand() ||
+            (config.mousemat && GardenApi.hasMousematInHand()) ||
+            (config.vacuum && PestApi.hasVacuumInHand()) ||
+            (config.fishingRod && FishingApi.holdingRod) ||
+            (config.sunsGrasp && GardenApi.hasActiveSunsGrasp())
 
     private fun isActive(): Boolean =
         isEnabled() &&
@@ -185,38 +172,41 @@ object GardenCustomKeybinds {
             !hasGuiOpen() &&
             lastWindowOpenTime.passedSince() > 300.milliseconds
 
-    private fun hasGuiOpen() = Minecraft.getInstance().screen != null
+    private fun hasGuiOpen() = MinecraftCompat.screen != null
+
+    private fun Map<KeyMapping, InputConstants.Key>.isUsedAsOverride(value: KeyMapping): Boolean =
+        values.any { it == value.key }
 
     @JvmStatic
     fun disableAll() {
         with(config) {
-            attack.set(GLFW.GLFW_KEY_UNKNOWN)
-            useItem.set(GLFW.GLFW_KEY_UNKNOWN)
-            left.set(GLFW.GLFW_KEY_UNKNOWN)
-            right.set(GLFW.GLFW_KEY_UNKNOWN)
-            forward.set(GLFW.GLFW_KEY_UNKNOWN)
-            back.set(GLFW.GLFW_KEY_UNKNOWN)
-            jump.set(GLFW.GLFW_KEY_UNKNOWN)
-            sneak.set(GLFW.GLFW_KEY_UNKNOWN)
+            attack.set(InputConstants.UNKNOWN)
+            useItem.set(InputConstants.UNKNOWN)
+            left.set(InputConstants.UNKNOWN)
+            right.set(InputConstants.UNKNOWN)
+            forward.set(InputConstants.UNKNOWN)
+            back.set(InputConstants.UNKNOWN)
+            jump.set(InputConstants.UNKNOWN)
+            sneak.set(InputConstants.UNKNOWN)
         }
     }
 
     @JvmStatic
     fun defaultAll() {
         with(config) {
-            attack.set(KeyboardManager.LEFT_MOUSE)
-            useItem.set(KeyboardManager.RIGHT_MOUSE)
-            left.set(GLFW.GLFW_KEY_A)
-            right.set(GLFW.GLFW_KEY_D)
-            forward.set(GLFW.GLFW_KEY_W)
-            back.set(GLFW.GLFW_KEY_S)
-            jump.set(GLFW.GLFW_KEY_SPACE)
-            sneak.set(GLFW.GLFW_KEY_LEFT_SHIFT)
+            attack.set(InputKeys.MOUSE_BUTTON_LEFT)
+            useItem.set(InputKeys.MOUSE_BUTTON_RIGHT)
+            left.set(InputKeys.KEY_A)
+            right.set(InputKeys.KEY_D)
+            forward.set(InputKeys.KEY_W)
+            back.set(InputKeys.KEY_S)
+            jump.set(InputKeys.KEY_SPACE)
+            sneak.set(InputKeys.KEY_LSHIFT)
         }
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(3, "garden.keyBindEnabled", "garden.keyBind.enabled")
         event.move(3, "garden.keyBindAttack", "garden.keyBind.attack")
         event.move(3, "garden.keyBindUseItem", "garden.keyBind.useItem")

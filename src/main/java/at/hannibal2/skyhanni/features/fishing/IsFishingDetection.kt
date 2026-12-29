@@ -6,8 +6,10 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
+import at.hannibal2.skyhanni.utils.LootshareUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.getLorenzVec
 import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -36,8 +38,10 @@ object IsFishingDetection {
         }
 
         if (lastInAreaTime.passedSince() < 5.seconds) {
-            if (EntityUtils.getEntitiesNearby<ArmorStand>(5.0).any { FishingApi.seaCreatureCount(it) > 0 }
-            ) {
+            val nearbyEntities = EntityUtils.getEntitiesNearby<ArmorStand>(5.0).filter {
+                FishingApi.seaCreatureCount(it) > 0
+            }
+            if (nearbyEntities.any()) {
                 lastSeaCreatureKillArea = LocationUtils.playerLocation()
                 lastSeaCreatureKillAreaTime = SimpleTimeMark.now()
             }
@@ -53,6 +57,7 @@ object IsFishingDetection {
 
         if (inKillArea()) return true
 
+        if (inLootshareOrHasOwn()) return true
 
         return false
     }
@@ -80,4 +85,10 @@ object IsFishingDetection {
 
         return false
     }
+
+    private fun inLootshareOrHasOwn(): Boolean =
+        SeaCreatureDetectionApi.getSeaCreatures().any { seaCreatureData ->
+            val entity = seaCreatureData.entity
+            if (entity != null) LootshareUtils.isInRange(entity.getLorenzVec()) else seaCreatureData.isOwn
+        }
 }

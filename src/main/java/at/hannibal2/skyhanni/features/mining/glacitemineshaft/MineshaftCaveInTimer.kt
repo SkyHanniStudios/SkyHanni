@@ -4,10 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ColdUpdateEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
-import at.hannibal2.skyhanni.events.mining.GlaciteMineshaftDetectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -36,30 +32,31 @@ object MineshaftCaveInTimer {
     private var firstColdTime = SimpleTimeMark.farPast()
     private var lastColdValue: Int? = null
     private var totalColdGained: Int = 0
+    private var estimatedMaxTime: SimpleTimeMark? = null
 
     private var display: List<Renderable> = emptyList()
 
-    @HandleEvent(WorldChangeEvent::class)
-    fun onWorldChange() {
+    @HandleEvent
+    private fun onWorldChange() {
         caveInTimerStart = SimpleTimeMark.farPast()
         firstColdTime = SimpleTimeMark.farPast()
-        lastColdValue = 0
+        lastColdValue = null
         totalColdGained = 0
+        estimatedMaxTime = null
         display = emptyList()
     }
 
-    @HandleEvent(GlaciteMineshaftDetectEvent::class)
-    fun onMineshaftDetect() {
+    @HandleEvent
+    private fun onMineshaftDetect() {
         caveInTimerStart = SimpleTimeMark.now()
         firstColdTime = SimpleTimeMark.farPast()
-        lastColdValue = 0
+        lastColdValue = null
         totalColdGained = 0
+        estimatedMaxTime = null
     }
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     fun onColdUpdate(event: ColdUpdateEvent) {
-        if (event.cold == 0) return
-
         val prev = lastColdValue
         lastColdValue = event.cold
 
@@ -70,10 +67,12 @@ object MineshaftCaveInTimer {
 
         val delta = event.cold - prev
         if (delta > 0) totalColdGained += delta
+
+        estimatedMaxTime = computeEstimatedMaxTime()
     }
 
-    @HandleEvent(SecondPassedEvent::class, onlyOnIsland = IslandType.MINESHAFT)
-    fun onSecondPassed() {
+    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
+    private fun onSecondPassed() {
         if (!config.enabled || caveInTimerStart.isFarPast()) {
             display = emptyList()
             return
@@ -96,7 +95,7 @@ object MineshaftCaveInTimer {
             }
 
             if (config.showEstimatedTimeLeft) {
-                val estimatedTime = estimateMaxTimeLeft()
+                val estimatedTime = estimatedMaxTime?.timeUntil()?.coerceAtLeast(Duration.ZERO)
                 val estimatedTimeText = estimatedTime?.format() ?: "§7Calculating..."
                 add("§fEstimated time left: §e$estimatedTimeText".let(Renderable::text))
             }
@@ -124,18 +123,18 @@ object MineshaftCaveInTimer {
         }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class, onlyOnIsland = IslandType.MINESHAFT)
-    fun onGuiRenderOverlay() {
+    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
+    private fun onGuiRenderOverlay() {
         if (display.isEmpty()) return
         config.position.renderRenderables(display, posLabel = "Mineshaft Cave-in Timer")
     }
 
-    private fun estimateMaxTimeLeft(): Duration? {
+    private fun computeEstimatedMaxTime(): SimpleTimeMark? {
         val current = lastColdValue ?: return null
         if (firstColdTime.isFarPast()) return null
         val elapsed = firstColdTime.passedSince().inPartialSeconds
         if (totalColdGained <= 0 || elapsed <= 0) return null
         val ratePerSecond = totalColdGained / elapsed
-        return ((100 - current) / ratePerSecond).seconds
+        return SimpleTimeMark.now() + ((100 - current) / ratePerSecond).seconds
     }
 }

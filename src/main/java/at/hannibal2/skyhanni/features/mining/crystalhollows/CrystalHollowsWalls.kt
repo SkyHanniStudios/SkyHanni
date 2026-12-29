@@ -45,7 +45,7 @@ object CrystalHollowsWalls {
     private const val MIDDLE_Z = 513.0
     private const val MAX_Z = 1024.0
 
-    private val yViewOffset get() = -MinecraftCompat.localPlayer.eyeHeight.toDouble()
+    private val yViewOffset get() = -MinecraftCompat.localPlayerOrThrow.eyeHeight.toDouble()
 
     // Yes Hypixel has misaligned the nucleus
     private val nucleusBB = AABB(
@@ -128,9 +128,9 @@ object CrystalHollowsWalls {
     }
 
     private fun drawNucleus(event: SkyHanniRenderWorldEvent) {
-        val (southEastCorner, southWestCorner, northWestCorner, northEastCorner) =
+        val [southEastCorner, southWestCorner, northWestCorner, northEastCorner] =
             nucleusBBInflate.getCornersAtHeight(nucleusBBInflate.minY)
-        val (southEastTopCorner, southWestTopCorner, northWestTopCorner, northEastTopCorner) =
+        val [southEastTopCorner, southWestTopCorner, northWestTopCorner, northEastTopCorner] =
             nucleusBBInflate.getCornersAtHeight(nucleusBBInflate.maxY)
 
         QuadDrawer.draw3D(event) {

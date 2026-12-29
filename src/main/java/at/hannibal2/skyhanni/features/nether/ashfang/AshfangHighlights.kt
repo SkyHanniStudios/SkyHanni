@@ -3,8 +3,8 @@ package at.hannibal2.skyhanni.features.nether.ashfang
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent
-import at.hannibal2.skyhanni.events.entity.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils
@@ -28,8 +28,8 @@ object AshfangHighlights {
 
     private val config get() = AshfangManager.config
 
-    private val BLAZING_SOUL by lazy { SkullTextureHolder.getTexture("ASHFANG_BLAZING_SOUL") }
-    private val GRAVITY_ORB by lazy { SkullTextureHolder.getTexture("ASHFANG_GRAVITY_ORB") }
+    private val BLAZING_SOUL by SkullTextureHolder.texture("ASHFANG_BLAZING_SOUL")
+    private val GRAVITY_ORB by SkullTextureHolder.texture("ASHFANG_GRAVITY_ORB")
     private val blazingSouls = mutableSetOf<ArmorStand>()
     private val gravityOrbs = mutableSetOf<ArmorStand>()
     private const val MAX_DISTANCE = 15.0

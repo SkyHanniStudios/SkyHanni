@@ -3,89 +3,85 @@ package at.hannibal2.skyhanni.mixins.hooks
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.GlobalRender
 import at.hannibal2.skyhanni.events.RenderEntityOutlineEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIfKey
-import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
-import at.hannibal2.skyhanni.utils.compat.deceased
+import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.EntityUtils.hasVisibleEquipment
+import com.mojang.blaze3d.systems.RenderSystem
+import net.azureaaron.renderchest.api.CustomGlowCallback
+import net.azureaaron.renderchest.api.GlowConstants
+import net.minecraft.util.ARGB
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import java.awt.Color
-import java.util.concurrent.ConcurrentHashMap
 
 @SkyHanniModule
 object RenderLivingEntityHelper {
+    private data class EntityGlowData(val rgb: Int, val condition: () -> Boolean)
 
-    private val entityColorMap = mutableMapOf<LivingEntity, Color>()
-    private val entityColorCondition = ConcurrentHashMap<LivingEntity, () -> Boolean>()
-
-    @JvmStatic
-    var areMobsHighlighted = false
-        private set
-
-    @JvmStatic
-    var currentGlowEvent: RenderEntityOutlineEvent? = null
-
-    private fun isEntityInGlowEvent(entity: Entity): Int {
-        return currentGlowEvent?.entitiesToOutline?.get(entity)?.rgb ?: 0
-    }
-
-    @JvmStatic
-    fun check() {
-        areMobsHighlighted = entityColorCondition.values.any { it() } || currentGlowEvent?.entitiesToOutline?.isNotEmpty() == true
-    }
-
-    @JvmStatic
-    fun getEntityGlowColor(entity: Entity): Int? {
-        val livingEntity = entity as? LivingEntity ?: return null
-        if (livingEntity.isInvisible && !livingEntity.hasVisibleEquipment()) return null
-        val color = internalSetColorMultiplier(livingEntity, 0)
-        if (color == 0) {
-            val eventColor = isEntityInGlowEvent(entity)
-            if (eventColor == 0) {
-                return null
-            }
-            return eventColor
+    // Must be only accessed from the render thread, will throw otherwise.
+    private val entityGlowMap = mutableMapOf<Int, EntityGlowData>()
+        get() {
+            RenderSystem.assertOnRenderThread()
+            return field
         }
-        return color
+
+    private var currentGlowEvent: RenderEntityOutlineEvent? = null
+
+    init {
+        CustomGlowCallback.EVENT.register { entity, _ ->
+            // Minecraft already renders all glow as opaque, and non-opaque values are reserved by Render Chest.
+            getEntityGlowColor(entity)?.let(ARGB::opaque) ?: GlowConstants.NO_GLOW
+        }
     }
 
-    private fun LivingEntity.hasVisibleEquipment() =
-        EquipmentSlot.entries.any { getItemBySlot(it).isNotEmpty() }
+    @JvmStatic
+    fun postNoXrayOutlineEvent() {
+        val event = RenderEntityOutlineEvent()
+        currentGlowEvent = event
+        event.post()
+    }
+
+    fun getEntityGlowColor(entity: Entity): Int? {
+        if (GlobalRender.renderDisabled) return null
+        if (entity is LivingEntity) {
+            if (entity.isInvisible && !entity.hasVisibleEquipment()) return null
+            getLivingEntityGlowColor(entity)?.let { return it }
+        }
+        return getEntityGlowEventColor(entity)
+    }
+
+    private fun getEntityGlowEventColor(entity: Entity): Int? =
+        currentGlowEvent?.entitiesToOutline?.get(entity)
+
+    private fun getLivingEntityGlowColor(entity: LivingEntity): Int? {
+        val entityGlowData = entityGlowMap[entity.id] ?: return null
+        if (!entityGlowData.condition()) return null
+        return entityGlowData.rgb
+    }
 
     @HandleEvent
-    fun onWorldChange() {
-        entityColorMap.clear()
-        entityColorCondition.clear()
+    private fun onWorldChange() {
+        entityGlowMap.clear()
     }
 
-    @HandleEvent(SkyHanniTickEvent::class)
-    fun onTick() {
-        entityColorMap.removeIfKey { it.deceased }
-        entityColorCondition.removeIfKey { it.deceased }
+    @HandleEvent
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<LivingEntity>) {
+        entityGlowMap.remove(event.entity.id)
     }
 
     fun <T : LivingEntity> removeEntityColor(entity: T) {
-        entityColorMap.remove(entity)
-        entityColorCondition.remove(entity)
+        val entityId = entity.id
+        DelayedRun.runOrNextTick {
+            entityGlowMap.remove(entityId)
+        }
     }
 
     fun <T : LivingEntity> setEntityColor(entity: T, color: Color, condition: () -> Boolean) {
-        if (color.rgb == 0) return
-        entityColorMap[entity] = color
-        entityColorCondition[entity] = condition
-    }
-
-    @JvmStatic
-    fun <T : LivingEntity> internalSetColorMultiplier(entity: T, default: Int): Int {
-        if (GlobalRender.renderDisabled) return default
-        if (entityColorMap.containsKey(entity)) {
-            val condition = entityColorCondition[entity] ?: return default
-            if (condition.invoke()) {
-                return entityColorMap[entity]?.rgb ?: return default
-            }
+        val rgb = color.rgb.takeUnless { it == 0 } ?: return
+        val entityId = entity.id
+        DelayedRun.runOrNextTick {
+            entityGlowMap[entityId] = EntityGlowData(rgb, condition)
         }
-        return default
     }
 }

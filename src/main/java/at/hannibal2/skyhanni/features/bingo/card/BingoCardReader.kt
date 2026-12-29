@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.features.bingo.card.goals.GoalType
 import at.hannibal2.skyhanni.features.bingo.card.goals.HiddenGoalData
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -45,16 +46,16 @@ object BingoCardReader {
         if (!config.enabled) return
         if (event.inventoryName != "Bingo Card") return
 
-        for ((slot, stack) in event.inventoryItems) {
+        for ([slot, stack] in event.inventoryItems) {
             val lore = stack.getLore()
             val goalType = when {
                 lore.any { it.endsWith("Personal Goal") } -> GoalType.PERSONAL
                 lore.any { it.endsWith("Community Goal") } -> GoalType.COMMUNITY
                 else -> continue
             }
-            val name = stack.hoverName.string.removeColor()
+            val name = stack.cleanName
             val builder = StringBuilder()
-            for ((index, s) in lore.withIndex()) {
+            for ([index, s] in lore.withIndex()) {
                 if (index > 1) {
                     if (s == "") break
                     builder.append(s)

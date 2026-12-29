@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.ClickType
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.jsonobjects.repo.RiftWoodenButtonsJson
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
@@ -46,8 +46,8 @@ object WoodenButtonsHelper {
         "§eYou have hit §r§b\\d+/56 §r§eof the wooden buttons!",
     )
 
-    private var buttonLocations = mapOf<String, List<LorenzVec>>()
-    private var hitButtons = mutableSetOf<LorenzVec>()
+    private var buttonLocations = emptyMap<String, List<LorenzVec>>()
+    private val hitButtons = mutableSetOf<LorenzVec>()
     private var lastHitButton: LorenzVec? = null
     private var currentSpot: GraphNode? = null
     private var lastBlowgunFire = SimpleTimeMark.farPast()
@@ -56,7 +56,7 @@ object WoodenButtonsHelper {
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<RiftWoodenButtonsJson>("rift/RiftWoodenButtons")
         buttonLocations = mutableMapOf<String, List<LorenzVec>>().apply {
-            data.houses.forEach { (houseName, spots) ->
+            data.houses.forEach { [houseName, spots] ->
                 spots.forEach { spot ->
                     this["$houseName House:${spot.position}"] = spot.buttons
                 }
@@ -113,7 +113,7 @@ object WoodenButtonsHelper {
     @HandleEvent
     fun onItemClick(event: ItemClickEvent) {
         if (!checkButtons()) return
-        if (event.clickType != ClickType.RIGHT_CLICK) return
+        if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (!event.itemInHand.isBlowgun) return
         lastBlowgunFire = SimpleTimeMark.now()
     }
@@ -150,7 +150,8 @@ object WoodenButtonsHelper {
 
         if (event.message != "§eYou've hit all §r§b56 §r§ewooden buttons!") return
         RiftApi.allButtonsHit = true
-        hitButtons = buttonLocations.values.flatten().toMutableSet()
+        hitButtons.clear()
+        buttonLocations.values.flatten().let(hitButtons::addAll)
         soulLocations["Dreadfarm"]?.get("Buttons")?.let {
             IslandGraphs.pathFind(
                 it,

@@ -39,7 +39,7 @@ object WrongDataFix {
         if (event.inventoryName != "Crop Milestones") return
 
         clearMilestoneCache()
-        for ((_, stack) in event.inventoryItems) {
+        for (stack in event.inventoryItems.values) {
             val crop = getCropTypeByLore(stack) ?: continue
             totalPattern.firstMatcher(stack.getLore()) {
                 val oldAmount = crop.getMilestoneCounter() ?: 0
@@ -66,7 +66,7 @@ object WrongDataFix {
     }
 
     @HandleEvent
-    fun onTabListUpdate(event: WidgetUpdateEvent) {
+    fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.CROP_MILESTONE)) return
         tabListPercentPattern.firstMatcher(event.lines.map { it.string }) {
             val tier = group("tier").toInt()

@@ -3,13 +3,13 @@ package at.hannibal2.skyhanni.utils.renderables.interactables
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.decorators.RenderableDecoratorOnlyRender
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Blocks
 
 @SkyHanniModule
@@ -19,9 +19,11 @@ object DragNDrop {
 
     private var isInvalidDrop = false
 
-    private const val BUTTON_MAPPED = KeyboardManager.LEFT_MOUSE
+    private val BUTTON_MAPPED = InputKeys.MOUSE_BUTTON_LEFT
 
-    private val invalidItem = Renderable.item(ItemStack(Blocks.BARRIER)) { scale = 1.0 }
+    private val invalidItem by lazy {
+        Renderable.item(SafeItemStack(Blocks.BARRIER)) { scale = 1.0 }
+    }
 
     @HandleEvent
     fun onGuiContainerBeforeDraw(event: GuiContainerEvent.PreDraw) {
@@ -85,14 +87,14 @@ object DragNDrop {
     }
 }
 
-fun ItemStack.toDragItem(scale: Double = 1.0) = object : DragItem<ItemStack> {
+fun SafeItemStack.toDragItem(scale: Double = 1.0) = object : DragItem<SafeItemStack> {
 
     val render = Renderable.item(this@toDragItem) {
         this.scale = scale
         xSpacing = 0
     }
 
-    override fun get(): ItemStack = this@toDragItem
+    override fun get(): SafeItemStack = this@toDragItem
 
     override fun onRender(mouseX: Int, mouseY: Int) = render.render(mouseX, mouseY)
 }

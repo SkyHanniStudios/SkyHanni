@@ -33,7 +33,12 @@ class AttributeShardsConfig {
     var includeHuntingBox: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Only Current Inventory", desc = "Only show the shards that are in the current inventory you have open.")
+    @ConfigOption(name = "Include Bazaar Orders", desc = "Accounts for the shards you currently have on order in the bazaar.")
+    @ConfigEditorBoolean
+    var includeBazaarOrders: Boolean = true
+
+    @Expose
+    @ConfigOption(name = "Only Current Inventory", desc = "Only show the shards that are in the inventory you currently have open.")
     @ConfigEditorBoolean
     var onlyCurrentInventory: Boolean = false
 
@@ -54,7 +59,7 @@ class AttributeShardsConfig {
     var tierAsStackSize: Boolean = true
 
     @Expose
-    @ConfigOption(name = "Highlight Disabled Attributes", desc = "Highlight disabled attributes in §e/attributemenu§7.")
+    @ConfigOption(name = "Highlight Disabled Attributes", desc = "Highlight disabled attributes in §e/attributemenu§r.")
     @ConfigEditorBoolean
     @FeatureToggle
     var highlightDisabledAttributes: Boolean = true

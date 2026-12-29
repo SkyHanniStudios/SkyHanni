@@ -3,13 +3,9 @@ package at.hannibal2.skyhanni.features.garden.inventory.plots
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.PlotMenuHighlightingConfig.PlotStatusType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
-import at.hannibal2.skyhanni.features.garden.GardenPlotApi
-import at.hannibal2.skyhanni.features.garden.GardenPlotApi.currentSpray
-import at.hannibal2.skyhanni.features.garden.GardenPlotApi.isBeingPasted
-import at.hannibal2.skyhanni.features.garden.GardenPlotApi.locked
-import at.hannibal2.skyhanni.features.garden.GardenPlotApi.pests
+import at.hannibal2.skyhanni.features.garden.plot.GardenPlot
+import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
@@ -19,17 +15,17 @@ object GardenPlotMenuHighlighting {
 
     private val config get() = GardenApi.config.plotMenuHighlighting
 
-    private val highlightedPlots = mutableMapOf<GardenPlotApi.Plot, PlotStatusType>()
+    private val highlightedPlots = mutableMapOf<GardenPlot, PlotStatusType>()
 
     @HandleEvent
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    fun onInventoryUpdated() {
         if (!isEnabled()) return
 
         for (slot in InventoryUtils.getItemsInOpenChest()) {
             val list = mutableListOf<PlotStatusType>()
             val plot = GardenPlotApi.plots.find { it.inventorySlot == slot.containerSlot } ?: continue
 
-            val (pestsEnabled, spraysEnabled, locksEnabled, currentEnabled, pastesEnabled) =
+            val [pestsEnabled, spraysEnabled, locksEnabled, currentEnabled, pastesEnabled] =
                 PlotStatusType.entries.map { it in config.deskPlotStatusTypes }
 
             if (plot.pests >= 1 && pestsEnabled) list.add(PlotStatusType.PESTS)
@@ -49,25 +45,25 @@ object GardenPlotMenuHighlighting {
     fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
         if (!isEnabled() || highlightedPlots.isEmpty()) return
 
-        for (plot in highlightedPlots) {
+        for ((key, value) in highlightedPlots) {
             val items = InventoryUtils.getItemsInOpenChest()
-            if (plot.key.inventorySlot in items.indices) {
-                val slot = items[plot.key.inventorySlot]
-                slot.item.count = handleStackSize(plot.key, plot.value)
-                slot.highlight(plot.value.highlightColor)
+            if (key.inventorySlot in items.indices) {
+                val slot = items[key.inventorySlot]
+                slot.item.count = handleStackSize(key, value)
+                slot.highlight(value.highlightColor)
             }
         }
     }
 
-    private fun handleStackSize(plot: GardenPlotApi.Plot, status: PlotStatusType): Int {
+    private fun handleStackSize(plot: GardenPlot, status: PlotStatusType): Int {
         return when (status.name) {
-            "§cPests" -> return plot.pests
-            "§eSprays" -> return plot.currentSpray?.expiry?.timeUntil()?.inWholeMinutes?.toInt() ?: 1
+            "§cPests" -> plot.pests
+            "§eSprays" -> plot.currentSpray?.expiry?.timeUntil()?.inWholeMinutes?.toInt() ?: 1
             else -> 1
         }
     }
 
-    private fun handleCurrent(plot: GardenPlotApi.Plot, status: PlotStatusType) {
+    private fun handleCurrent(plot: GardenPlot, status: PlotStatusType) {
         val isHighlighted = highlightedPlots.containsKey(plot)
         val isCurrent = highlightedPlots[plot] == status
         if (!isHighlighted || isCurrent) {

@@ -17,7 +17,7 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
@@ -25,11 +25,11 @@ import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sorted
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.google.gson.JsonArray
-import net.minecraft.client.Minecraft
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -62,9 +62,8 @@ object BurrowWarpHelper {
         if (GriffinBurrowHelper.mobAlive) return
 
         val text = "§bWarp to " + warp.displayName
-        val keybindSuffix = if (config.keyBindWarp != GLFW.GLFW_KEY_UNKNOWN) {
-            val keyName = KeyboardManager.getKeyName(config.keyBindWarp)
-            " §7(§ePress $keyName§7)"
+        val keybindSuffix = if (config.keyBindWarp != InputConstants.UNKNOWN) {
+            " §7(§ePress ${config.keyBindWarp.fullDisplayName}§7)"
         } else ""
 
         val warpText = Renderable.text(text + keybindSuffix, horizontalAlign = RenderUtils.HorizontalAlignment.CENTER)
@@ -74,7 +73,7 @@ object BurrowWarpHelper {
 
     @HandleEvent
     fun onKeyPress(event: KeyPressEvent) {
-        if (event.keyCode != config.keyBindWarp) return
+        if (event.key != config.keyBindWarp) return
         if (warpQueued) return
 
         if (cannotWarpUntil.isInFuture()) {
@@ -88,7 +87,7 @@ object BurrowWarpHelper {
         warpQueued = false
         if (!DianaApi.isDoingDiana()) return
         if (!config.burrowNearestWarp) return
-        if (Minecraft.getInstance().screen != null) return
+        if (MinecraftCompat.screen != null) return
         val warp = currentWarp ?: return
         if (lastWarpTime.passedSince() < 1.seconds) return
 
@@ -231,35 +230,38 @@ object BurrowWarpHelper {
         TAYLOR,
         ;
 
-        val displayName: String get() {
-            val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
-            for (entry in locationData) {
-                if (entry.key.equals(this.name, true)) {
-                    return entry.value.displayName
+        val displayName: String
+            get() {
+                val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
+                for (entry in locationData) {
+                    if (entry.key.equals(this.name, true)) {
+                        return entry.value.displayName
+                    }
                 }
+                ErrorManager.skyHanniError("repo invalid for diana warp")
             }
-            ErrorManager.skyHanniError("repo invalid for diana warp")
-        }
 
-        val location: LorenzVec get() {
-            val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
-            for (entry in locationData) {
-                if (entry.key.equals(this.name, true)) {
-                    return LorenzVec(entry.value.x, entry.value.y, entry.value.z)
+        val location: LorenzVec
+            get() {
+                val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
+                for (entry in locationData) {
+                    if (entry.key.equals(this.name, true)) {
+                        return LorenzVec(entry.value.x, entry.value.y, entry.value.z)
+                    }
                 }
+                ErrorManager.skyHanniError("repo invalid for diana warp")
             }
-            ErrorManager.skyHanniError("repo invalid for diana warp")
-        }
 
-        private val extraBlocks: Int get() {
-            val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
-            for (entry in locationData) {
-                if (entry.key.equals(this.name, true)) {
-                    return entry.value.extraDianaWarpBlocks
+        private val extraBlocks: Int
+            get() {
+                val locationData = warpLocationData ?: ErrorManager.skyHanniError("repo invalid for diana warp")
+                for (entry in locationData) {
+                    if (entry.key.equals(this.name, true)) {
+                        return entry.value.extraDianaWarpBlocks
+                    }
                 }
+                ErrorManager.skyHanniError("repo invalid for diana warp")
             }
-            ErrorManager.skyHanniError("repo invalid for diana warp")
-        }
 
         fun distance(other: LorenzVec): Double = other.distance(location) + extraBlocks
 

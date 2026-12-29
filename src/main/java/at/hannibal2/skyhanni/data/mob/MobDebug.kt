@@ -43,7 +43,7 @@ object MobDebug {
     private fun MobData.MobSet.showName(event: SkyHanniRenderWorldEvent) {
         val map = filter { it.canBeSeen() && it.isNotInvisible() }
             .map { it.boundingBox.getTopCenter() to it.name }
-        for ((location, text) in map) {
+        for ([location, text] in map) {
             event.drawString(location.up(0.5), "§5$text", seeThroughBlocks = true)
         }
     }
@@ -51,7 +51,7 @@ object MobDebug {
     @HandleEvent
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (config.showRayHit || config.showInvisible) {
-            lastRayHit = MobUtils.raycastForMobs(MinecraftCompat.localPlayer, event.partialTicks)
+            lastRayHit = MobUtils.raycastForMobs(MinecraftCompat.localPlayerOrThrow, event.partialTicks)
                 ?.firstOrNull { it.canBeSeen() && (!config.showInvisible || !it.isInvisible()) }
         }
 

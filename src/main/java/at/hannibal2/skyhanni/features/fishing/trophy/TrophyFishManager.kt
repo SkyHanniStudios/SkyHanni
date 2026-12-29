@@ -11,55 +11,69 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.InventoryDetector
+import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
+import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.defaultStyleConstructor
-import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.compat.setHoverShowText
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.chat.Style
 
 @SkyHanniModule
 object TrophyFishManager {
+
     private val config get() = SkyHanniMod.feature.fishing.trophyFishing
 
     private val patternGroup = RepoPattern.group("fishing.trophyfish")
 
     /**
-     * REGEX-TEST: §6Gold §a✔§7 (1)
+     * REGEX-TEST: Gold ✔ (1)
      */
     private val odgerRankPattern by patternGroup.pattern(
-        "odger.rank",
-        "§.(?<rarity>.*) §a✔§7 \\((?<amount>.*)\\)",
+        "odger.rank.colorless",
+        "(?: +)?(?<rarity>.*) ✔ \\((?<amount>.*)\\)",
     )
 
     /**
-     * REGEX-TEST: §bDiamond §c✖
+     * REGEX-TEST: Diamond ✖
      */
     private val odgerRankEmptyPattern by patternGroup.pattern(
-        "odger.rank.empty",
-        "§.(?<rarity>.*) §c✖",
+        "odger.rank.empty.colorless",
+        "(?: +)?(?<rarity>.*) ✖",
     )
+
+    /**
+     * REGEX-TEST: Trophy Fish
+     */
+    private val odgerInventoryNamePattern by patternGroup.pattern(
+        "odger.inventory",
+        "Trophy Fish",
+    )
+
+    val odgerInventory = InventoryDetector { odgerInventoryNamePattern }
 
     fun loadMissingTrophyFish(): Int {
         val savedFishes = fish ?: return 0
         var updatedFishes = 0
         for (internalName in trophyFishInfo.keys) {
-            savedFishes.getOrPut(internalName) {
-                updatedFishes += 1
-                mutableMapOf()
-            }
+            if (savedFishes[internalName] != null) continue
+            savedFishes[internalName] = mutableMapOf()
+            updatedFishes += 1
         }
         return updatedFishes
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<TrophyFishJson>("TrophyFish")
         trophyFishInfo = data.trophyFish
-        loadMissingTrophyFish()
-        TrophyFishDisplay.update()
+        DelayedRun.runOrNextTick {
+            loadMissingTrophyFish()
+            TrophyFishDisplay.update()
+        }
     }
 
     val fish: MutableMap<String, MutableMap<TrophyRarity, Int>>?
@@ -68,7 +82,7 @@ object TrophyFishManager {
     private var loadedPV = false
 
     @HandleEvent
-    fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
+    private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedPV || !config.loadFromNeuPV) return
 
         val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
@@ -79,7 +93,7 @@ object TrophyFishManager {
         var changed = false
 
         val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
-        for ((fishName, apiAmount) in caughtTrophyFish) {
+        for ([fishName, apiAmount] in caughtTrophyFish) {
             val rarity = TrophyRarity.getByName(fishName) ?: continue
             val name = fishName.split("_").dropLast(1).joinToString("")
 
@@ -106,49 +120,52 @@ object TrophyFishManager {
     }
 
     // Fetch when talking with Odger
-    @HandleEvent
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (event.inventoryName != "Trophy Fishing") return
+    // Not island-gated because Odger has an Abiphone contact
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+        if (event.inventoryName != "Trophy Fish") return
 
-        var updatedFishes = loadMissingTrophyFish()
-        val savedFishes = fish ?: return
-        for (stack in event.inventoryItems.values) {
-            val internalName = TrophyFishApi.getInternalName(stack.hoverName.string.replace("§k", ""))
+        DelayedRun.runOrNextTick {
+            var updatedFishes = loadMissingTrophyFish()
+            val savedFishes = fish ?: return@runOrNextTick
+            for (stack in event.inventoryItems.values) {
+                val internalName = TrophyFishApi.getInternalName(stack.cleanName)
 
-            fun getRarity(rawRarity: String, line: String): TrophyRarity =
-                TrophyRarity.getByName(rawRarity) ?: ErrorManager.skyHanniError(
-                    "unknown trophy fish rarity in odger inventory",
-                    "rawRarity" to rawRarity,
-                    "line" to line,
-                    "stack.name" to stack.hoverName.formattedTextCompatLeadingWhiteLessResets(),
-                    "internalName" to internalName,
-                )
+                fun getRarity(rawRarity: String, line: String): TrophyRarity =
+                    TrophyRarity.getByName(rawRarity) ?: ErrorManager.skyHanniError(
+                        "unknown trophy fish rarity in odger inventory",
+                        "rawRarity" to rawRarity,
+                        "line" to line,
+                        "stack.name" to stack.cleanName,
+                        "internalName" to internalName,
+                    )
 
-            var updated = false
-            for (line in stack.getLore()) {
-                val (rarity, amount) = odgerRankPattern.matchMatcher(line) {
-                    val rarity = getRarity(group("rarity"), line)
-                    val amount = group("amount").formatInt()
-                    rarity to amount
-                } ?: odgerRankEmptyPattern.matchMatcher(line) {
-                    val rarity = getRarity(group("rarity"), line)
-                    rarity to 0
-                } ?: continue
+                var updated = false
+                for (line in stack.getCleanLore()) {
+                    val [rarity, amount] = odgerRankPattern.matchMatcher(line) {
+                        val rarity = getRarity(group("rarity"), line)
+                        val amount = group("amount").formatInt()
+                        rarity to amount
+                    } ?: odgerRankEmptyPattern.matchMatcher(line) {
+                        val rarity = getRarity(group("rarity"), line)
+                        rarity to 0
+                    } ?: continue
 
-                val stored = savedFishes[internalName]?.get(rarity) ?: -1
-                if (amount != stored) {
-                    updated = true
-                    savedFishes.getOrPut(internalName) { mutableMapOf() }[rarity] = amount
+                    val stored = savedFishes[internalName]?.get(rarity) ?: -1
+                    if (amount != stored) {
+                        updated = true
+                        savedFishes.getOrPut(internalName) { mutableMapOf() }[rarity] = amount
+                    }
+                }
+                if (updated) {
+                    updatedFishes++
                 }
             }
-            if (updated) {
-                updatedFishes++
-            }
-        }
 
-        if (updatedFishes > 0) {
-            ChatUtils.chat("Updated $updatedFishes Trophy Fishes from Odger.")
-            TrophyFishDisplay.update()
+            if (updatedFishes > 0) {
+                ChatUtils.chat("Updated $updatedFishes Trophy Fishes from Odger.")
+                TrophyFishDisplay.update()
+            }
         }
     }
 
@@ -156,7 +173,7 @@ object TrophyFishManager {
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
     ) {
-        for ((name, rarity, newValue) in pvData) {
+        for ([name, rarity, newValue] in pvData) {
             val saved = savedFishes[name] ?: continue
 
             val current = saved[rarity] ?: 0
@@ -171,7 +188,7 @@ object TrophyFishManager {
         ChatUtils.chat(message)
     }
 
-    private var trophyFishInfo = mapOf<String, TrophyFishInfo>()
+    private var trophyFishInfo = emptyMap<String, TrophyFishInfo>()
 
     fun getInfo(internalName: String): TrophyFishInfo? = trophyFishInfo[internalName]
 

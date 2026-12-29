@@ -7,12 +7,12 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import net.minecraft.client.Minecraft
-import org.lwjgl.glfw.GLFW
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -30,13 +30,13 @@ object NotificationManager {
     fun onKeyPress(event: KeyPressEvent) {
         currentNotification ?: return
         if (lastNotificationClosed.passedSince() < 200.milliseconds) return
-        if (event.keyCode != GLFW.GLFW_KEY_X) return
+        if (event.key != InputKeys.KEY_X) return
         currentNotification = null
         lastNotificationClosed = SimpleTimeMark.now()
     }
 
     @HandleEvent
-    fun onGuiRender() {
+    fun onGuiRenderOverlay() {
         val notification = getCurrentNotification() ?: return
 
         if (InventoryUtils.inInventory() && !notification.showOverInventory) return

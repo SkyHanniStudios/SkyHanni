@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.carnival
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -14,11 +13,13 @@ import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.findHealthReal
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getEntityHelmet
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
+import at.hannibal2.skyhanni.utils.itemType
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawHitbox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
@@ -31,7 +32,6 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.monster.zombie.Zombie
 import net.minecraft.world.item.Item
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -49,7 +49,7 @@ object CarnivalZombieShootout {
     private data class ShootoutZombie(val entity: Zombie, val type: ZombieType)
 
     private var content = Renderable.empty()
-    private var drawZombies = listOf<ShootoutZombie>()
+    private var drawZombies = emptyList<ShootoutZombie>()
     private val zombieTimes = mutableMapOf<ShootoutZombie, SimpleTimeMark>()
     private var maxType = ZombieType.LEATHER
     private var lamp: ShootoutLamp? = null
@@ -77,7 +77,7 @@ object CarnivalZombieShootout {
         LEATHER(30, Items.LEATHER_HELMET, Color(165, 42, 42), 8.seconds), // Brown
         IRON(50, Items.IRON_HELMET, Color(192, 192, 192), 7.seconds), // Silver
         GOLD(80, Items.GOLDEN_HELMET, Color(255, 215, 0), 6.seconds), // Gold
-        DIAMOND(120, Items.DIAMOND_HELMET, Color(44, 214, 250), 5.seconds) // Diamond
+        DIAMOND(120, Items.DIAMOND_HELMET, Color(44, 214, 250), 5.seconds), // Diamond
     }
 
     @HandleEvent
@@ -92,7 +92,7 @@ object CarnivalZombieShootout {
     private fun SkyHanniRenderWorldEvent.renderZombieTimer() {
         val zombiesToRemove = mutableListOf<ShootoutZombie>()
 
-        for ((zombie, time) in zombieTimes) {
+        for ([zombie, time] in zombieTimes) {
             val lifetime = zombie.type.lifetime
             val timer = lifetime - time.passedSince()
 
@@ -126,8 +126,8 @@ object CarnivalZombieShootout {
             drawWaypointFilled(it.pos, Color.RED, minimumAlpha = 1.0f)
         }
 
-        for ((zombie, type) in drawZombies) {
-            val entity = EntityUtils.getEntityByID(zombie.id) ?: continue
+        for ((entity, type) in drawZombies) {
+            val entity = EntityUtils.getEntityByID(entity.id) ?: continue
 
             val boundingBox = entity.boundingBox
 
@@ -149,15 +149,15 @@ object CarnivalZombieShootout {
         )
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isEnabled() || !config.lampTimer) return
 
         config.lampPosition.renderRenderable(content, posLabel = "Lantern Timer")
     }
 
-    @HandleEvent(ServerBlockChangeEvent::class)
-    fun onBlockChange(event: ServerBlockChangeEvent) {
+    @HandleEvent
+    private fun onServerBlockChange(event: ServerBlockChangeEvent) {
         if (!isEnabled()) return
 
         val blockOld = event.old
@@ -220,7 +220,7 @@ object CarnivalZombieShootout {
     }
 
     private fun updateContent(time: SimpleTimeMark): Renderable {
-        val lamp = ItemStack(Blocks.REDSTONE_LAMP)
+        val lamp = SafeItemStack(Blocks.REDSTONE_LAMP)
         val timer = 6.seconds - time.passedSince()
         val prefix = determinePrefix(timer, 6.seconds, 4.seconds, 2.seconds)
 
@@ -236,15 +236,15 @@ object CarnivalZombieShootout {
         EntityUtils.getEntitiesNearby<Zombie>(50.0).mapNotNull { zombie ->
             if (zombie.findHealthReal() <= 0) return@mapNotNull null
             val helmet = zombie.getEntityHelmet() ?: return@mapNotNull null
-            if (helmet.item == Items.AIR) return@mapNotNull null
+            if (helmet.isEmpty) return@mapNotNull null
             val type = toType(helmet) ?: run {
                 ErrorManager.logErrorStateWithData(
                     "Could not identify Zombie Shootout type",
                     "zombie type for zombie entity helmet is null",
                     "helmet" to helmet,
                     "helmet.displayName" to helmet.hoverName.formattedTextCompatLeadingWhiteLessResets(),
-                    "helmet.item" to helmet.item,
-                    "helmet.unlocalizedName" to helmet.item.descriptionId,
+                    "helmet.item" to helmet.itemType,
+                    "helmet.unlocalizedName" to helmet.itemType.descriptionId,
                 )
                 return@mapNotNull null
             }
@@ -258,7 +258,7 @@ object CarnivalZombieShootout {
             else -> "§c"
         }
 
-    private fun toType(item: ItemStack) = ZombieType.entries.find { it.helmet == item.item }
+    private fun toType(item: SafeItemStack) = ZombieType.entries.find { item.`is`(it.helmet) }
 
     private fun isEnabled() = config.enabled && CarnivalAPI.inCarnivalArea && started
 }

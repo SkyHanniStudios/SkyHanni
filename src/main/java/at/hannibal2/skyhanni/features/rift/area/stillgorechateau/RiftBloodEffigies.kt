@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.RiftEffigiesJson
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RawScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -90,7 +89,7 @@ object RiftBloodEffigies {
     }
 
     @HandleEvent
-    fun onDebug(event: DebugDataCollectEvent) {
+    fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Rift Blood Effigies")
 
         if (!isEnabled()) {
@@ -98,7 +97,7 @@ object RiftBloodEffigies {
             return
         }
         event.addData {
-            for ((i, effigy) in effigies) {
+            for ([i, effigy] in effigies) {
                 val time = effigy.respawnTime.timeUntil().format()
                 add("${i + 1}: ${effigy.state} - $time (${effigy.respawnTime})")
             }
@@ -125,7 +124,7 @@ object RiftBloodEffigies {
         } ?: return
 
         val split = hearts.split("§").drop(1)
-        for ((index, s) in split.withIndex()) {
+        for ([index, s] in split.withIndex()) {
             val effigy = effigies[index] ?: continue
 
             val oldState = effigy.state
@@ -145,7 +144,7 @@ object RiftBloodEffigies {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    fun onSecondPassed() {
         if (!isEnabled()) return
 
         eLoop@for (entity in LocationUtils.playerLocation().getEntitiesNearby<ArmorStand>(15.0)) {
@@ -171,7 +170,7 @@ object RiftBloodEffigies {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((index, location) in locations.withIndex()) {
+        for ([index, location] in locations.withIndex()) {
             val name = "Effigy #${index + 1}"
             val effigy = effigies[index] ?: continue
 

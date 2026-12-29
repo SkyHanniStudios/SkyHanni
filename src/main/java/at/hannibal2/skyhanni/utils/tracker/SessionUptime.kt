@@ -17,6 +17,7 @@ sealed class SessionUptime {
 enum class NormalSession(val displayName: String) {
     NORMAL("All"),
     ;
+
     override fun toString() = displayName
 }
 
@@ -24,7 +25,7 @@ enum class GardenSession(val displayName: String) {
     PEST("Pest Killing"),
     VISITOR("Accepting Visitors"),
     CROP("Breaking Crops"),
-    UNKNOWN("Unknown")
+    UNKNOWN("Unknown"),
     ;
 
     override fun toString() = displayName

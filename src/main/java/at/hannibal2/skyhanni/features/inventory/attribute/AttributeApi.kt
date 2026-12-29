@@ -7,16 +7,16 @@ import at.hannibal2.skyhanni.features.inventory.attribute.AttributeApi.Attribute
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getAttributes
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.equalsIgnoreOrder
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.toPair
-import net.minecraft.world.item.ItemStack
 import java.util.regex.Pattern
 
 @SkyHanniModule
 object AttributeApi {
 
-    private var goodRolls = listOf<GoodRollItem>()
+    private var goodRolls = emptyList<GoodRollItem>()
 
     enum class AttributeType(val displayName: String, val internalName: String, val shortName: String) {
         ARACHNO("Arachno", "arachno", "AR"),
@@ -85,8 +85,8 @@ object AttributeApi {
         }
     }
 
-    fun ItemStack.getAttributesLevels(): Pair<Attribute, Attribute>? =
-        getAttributes()?.takeIf { it.isNotEmpty() }?.mapNotNull { (name, level) ->
+    fun SafeItemStack.getAttributesLevels(): Pair<Attribute, Attribute>? =
+        getAttributes()?.takeIf { it.isNotEmpty() }?.mapNotNull { [name, level] ->
             AttributeType.getByInternalNameOrNull(name.lowercase())?.let { Attribute(it, level) }
         }?.toPair()
 
@@ -106,7 +106,7 @@ object AttributeApi {
         var partialRoll = false
         for (combination in rolls.attributes) {
             if (pair.equalsIgnoreOrder(combination)) return RollType.GOOD_ROLL
-            val (attr1, attr2) = combination
+            val [attr1, attr2] = combination
             if (attr1 == firstType || attr1 == secondType || attr2 == firstType || attr2 == secondType) {
                 partialRoll = true
             }

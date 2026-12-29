@@ -40,7 +40,7 @@ object RepoPatternManager {
      */
     private val remotePattern: NavigableMap<String, String>
         get() = TreeMap(
-            if (localLoading) mapOf()
+            if (localLoading) emptyMap()
             else regexes?.regexes.orEmpty(),
         )
 
@@ -57,8 +57,7 @@ object RepoPatternManager {
 
     private var wasPreInitialized = false
 
-    // idk what this is for
-    private const val insideTest = false
+    private val insideTest = runCatching { Class.forName("org.junit.jupiter.api.Test") }.isSuccess
 
     var inTestDuplicateUsage = true
 
@@ -80,7 +79,7 @@ object RepoPatternManager {
      * Crash if in a development environment.
      */
     private fun crash(reason: String) {
-        if (PlatformUtils.isDevEnvironment) throw RuntimeException(reason)
+        if (insideTest || PlatformUtils.isDevEnvironment) throw RuntimeException(reason)
     }
 
     /**
@@ -171,7 +170,7 @@ object RepoPatternManager {
      */
     private fun reloadPatterns() {
         val remotePatterns = remotePattern
-        for (it in usedKeys.values) {
+        for (it: CommonPatternInfo<*, *> in usedKeys.values) {
             when (it) {
                 is RepoPatternListImpl -> loadArrayPatterns(remotePatterns, it)
                 is RepoPatternImpl -> loadStandalonePattern(remotePatterns, it)
@@ -300,7 +299,7 @@ object RepoPatternManager {
      *
      * @param prefix the prefix to search without the dot at the end (the match includes the .)
      * @return returns any pattern on the [prefix] key space (including list or any other complex structure, but as a simple pattern
-     * */
+     */
     internal fun getUnusedPatterns(prefix: String): List<Pattern> {
         if (localLoading) return emptyList()
         try {

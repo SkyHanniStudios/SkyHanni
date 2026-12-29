@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sortedDesc
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
@@ -197,7 +196,7 @@ object GraphNodeEditor {
     )
 
     private fun drawNodeNames(): List<Searchable> = buildList {
-        for ((node, distance: Double) in state.nodes.map {
+        for ([node, distance] in state.nodes.map {
             it to it.distanceSqToPlayer()
         }.sortedBy { it.second }) {
             if (node.tags.isNotEmpty()) {
@@ -256,7 +255,7 @@ object GraphNodeEditor {
         },
     ).toSearchable(name)
 
-    private var disabledLocations = setOf<LorenzVec>()
+    private var disabledLocations = emptySet<LorenzVec>()
 
     fun handleDisabled(graph: Graph) {
         val newDisabled = mutableSetOf<LorenzVec>()

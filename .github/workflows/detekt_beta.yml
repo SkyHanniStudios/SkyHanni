@@ -1,0 +1,42 @@
+# Execution context: base branch code (push to beta)
+
+name: Run detekt on push
+
+on:
+    push:
+        branches:
+            - "beta"
+        paths-ignore:
+            - ".gitignore"
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    detekt:
+        name: Run detekt
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            -   name: Checkout PR code
+                uses: actions/checkout@v6
+            -   uses: ./.github/actions/setup-normal-workspace
+            -   name: Run detekt main (w/ typing analysis) w/gradle retry
+                uses: ./.github/actions/gradle-retry
+                with:
+                    gradle-command: :26.3:detektMain --stacktrace
+            -   name: Check if SARIF file exists
+                id: check_sarif
+                run: |
+                    if [ -f "build/reports/detekt/main.sarif" ]; then
+                        echo "exists=true" >> $GITHUB_OUTPUT
+                    else
+                        echo "exists=false" >> $GITHUB_OUTPUT
+                    fi
+            -   name: Annotate detekt failures
+                if: ${{ !cancelled() && steps.check_sarif.outputs.exists == 'true' }}
+                run: |
+                    chmod +x .github/scripts/process_detekt_sarif.sh
+                    ./.github/scripts/process_detekt_sarif.sh build/reports/detekt/main.sarif

@@ -5,8 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.hoppity.EggFoundEvent
 import at.hannibal2.skyhanni.events.hoppity.EggSpawnedEvent
@@ -40,8 +38,8 @@ object HoppityEggsManager {
     private val unclaimedEggsConfig get() = config.unclaimedEggs
     private val waypointsConfig get() = config.waypoints
     private val profileStorage get() = ProfileStorageData.profileSpecific?.chocolateFactory
-    private val nextEggMessageId = ChatUtils.getUniqueCustomMessageId()
-    private val nextHuntMessageId = ChatUtils.getUniqueCustomMessageId()
+    private val nextEggMessageId = ChatUtils.getUniqueMessageId()
+    private val nextHuntMessageId = ChatUtils.getUniqueMessageId()
 
     // <editor-fold desc="Patterns">
     /**
@@ -142,28 +140,32 @@ object HoppityEggsManager {
     private var lastMeal: HoppityEggType? = null
     private var lastNote: String? = null
 
-    // has claimed all eggs at least once
+    // Prevents warnings from firing on unknown startup state before any claim or observed rollover.
     private var warningActive = false
     private var lastWarnTime = SimpleTimeMark.farPast()
+    private val observedSpawnedEggs = mutableSetOf<HoppityEggType>()
 
     private var latestWaypointOnclick: () -> Unit = {}
     private var syncedFromConfig: Boolean = false
 
-    @HandleEvent(ProfileJoinEvent::class)
-    fun onProfileJoin() {
+    @HandleEvent
+    private fun onProfileJoin() {
+        warningActive = false
+        lastWarnTime = SimpleTimeMark.farPast()
+        observedSpawnedEggs.clear()
         if (!HoppityApi.isHoppityEvent()) return
         resettingEntries.forEach {
             val lastFound = profileStorage?.mealLastFound?.get(it) ?: SimpleTimeMark.farFuture()
             if (lastFound.isInPast()) it.markClaimed(lastFound)
 
             val nextSpawn = profileStorage?.mealNextSpawn?.get(it) ?: SimpleTimeMark.farFuture()
-            if (nextSpawn.isInPast() && it.hasRemainingSpawns() && !it.hasNotFirstSpawnedYet()) it.markSpawned()
+            if (nextSpawn.isInPast() && it.hasRemainingSpawns() && !it.hasNotFirstSpawnedYet()) markObservedSpawned(it)
         }
     }
 
     @HandleEvent
     fun onEggSpawned(event: EggSpawnedEvent) {
-        event.eggType.markSpawned(setLastReset = true)
+        markObservedSpawned(event.eggType, setLastReset = true)
     }
 
     @HandleEvent
@@ -178,9 +180,16 @@ object HoppityEggsManager {
         profileStorage?.mealNextSpawn?.filter {
             it.value.isInPast()
         }?.keys?.forEach {
-            if (HoppityApi.isHoppityEvent()) it.markSpawned()
+            if (HoppityApi.isHoppityEvent()) markObservedSpawned(it)
         }
         syncedFromConfig = true
+    }
+
+    private fun markObservedSpawned(eggType: HoppityEggType, setLastReset: Boolean = false) {
+        if (HoppityApi.isHoppityEvent() && eggType.isResetting) {
+            observedSpawnedEggs.add(eggType)
+        }
+        eggType.markSpawned(setLastReset)
     }
 
     @HandleEvent
@@ -267,7 +276,7 @@ object HoppityEggsManager {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         checkSpawned()
         if (!isActive()) return
@@ -282,7 +291,9 @@ object HoppityEggsManager {
 
     private fun checkWarn() {
         val allEggsRemaining = HoppityEggType.allEggsUnclaimed()
-        if (!warningActive) warningActive = !allEggsRemaining
+        if (!warningActive) {
+            warningActive = !allEggsRemaining || observedSpawnedEggs.containsAll(resettingEntries)
+        }
 
         if (warningActive && allEggsRemaining) warn()
     }
@@ -306,14 +317,14 @@ object HoppityEggsManager {
         val amount = HoppityEggType.resettingEntries.size
         val message = "All $amount Hoppity Eggs are ready to be found!"
         if (unclaimedEggsConfig.warpClickEnabled) {
-            val (action, actionName) = warpClickAction
+            val [action, actionName] = warpClickAction
             ChatUtils.clickToActionOrDisable(
                 message,
                 unclaimedEggsConfig::warpClickEnabled,
                 actionName = actionName,
                 action = action,
             )
-        } else ChatUtils.chat(message, replaceSameMessage = true)
+        } else ChatUtils.notifyOrDisable(message, unclaimedEggsConfig::warningsEnabled)
         TitleManager.sendTitle("§e$amount Hoppity Eggs!")
         SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
     }
@@ -366,7 +377,7 @@ object HoppityEggsManager {
         event.move(62, "event.hoppityEggs.uniquesWarpMenuHideMax", "event.hoppityEggs.warpMenu.hideWhenMaxed")
 
         val baseConfig = "event.hoppityEggs"
-        massMigrationMap.forEach { (oldKey, newKey) ->
+        massMigrationMap.forEach { [oldKey, newKey] ->
             event.move(79, "$baseConfig.$oldKey", "$baseConfig.$newKey")
         }
     }

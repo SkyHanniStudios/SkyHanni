@@ -27,11 +27,11 @@ import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import kotlin.time.Duration.Companion.seconds
 
@@ -57,14 +57,14 @@ object EssenceShopHelper {
      */
     private val SLOT_RANGE = 10..33
 
-    private var essenceShops = mutableListOf<EssenceShop>()
+    private val essenceShops = mutableListOf<EssenceShop>()
     private var currentProgress: EssenceShopProgress? = null
     private var currentEssenceType: String = ""
     private var currentEssenceItem: NeuInternalName? = null
     private var essenceOwned: Int = 0
     private var essenceNeeded: Int = 0
     private var lastClick = SimpleTimeMark.farPast()
-    private var infoItemStack: ItemStack? = null
+    private var infoItemStack: SafeItemStack? = null
 
     private val patternGroup = RepoPattern.group("inventory.essence-shop-helper")
 
@@ -149,9 +149,10 @@ object EssenceShopHelper {
     @HandleEvent
     fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         val repoEssenceShops = event.getConstant<Map<String, Map<String, NeuEssenceShopJson>>>("essenceshops")
-        essenceShops = repoEssenceShops.map { (key, value) ->
+        essenceShops.clear()
+        repoEssenceShops.map { (key, value) ->
             EssenceShop(key, value.values.toMutableList())
-        }.toMutableList()
+        }.let(essenceShops::addAll)
     }
 
     @HandleEvent
@@ -231,7 +232,7 @@ object EssenceShopHelper {
             currentEssenceType = groupOrNull("essence") ?: return
             val essenceName = "ESSENCE_${currentEssenceType.uppercase()}"
             currentEssenceItem = essenceName.toInternalName()
-            essenceShops.find { it.shopName == essenceName } ?: return
+            if (essenceShops.none { it.shopName == essenceName }) return
             processEssenceShopUpgrades(essenceName, event.inventoryItems)
             processEssenceShopHeader(event)
             regenerateItemStack()
@@ -260,7 +261,7 @@ object EssenceShopHelper {
         }
     }
 
-    private fun processEssenceShopUpgrades(essenceName: String, inventoryItems: Map<Int, ItemStack>) {
+    private fun processEssenceShopUpgrades(essenceName: String, inventoryItems: Map<Int, SafeItemStack>) {
         val purchasedUpgrades = EssenceUtils.extractPurchasedUpgrades(inventoryItems, SLOT_RANGE)
         currentProgress = EssenceShopProgress(essenceName, purchasedUpgrades)
     }

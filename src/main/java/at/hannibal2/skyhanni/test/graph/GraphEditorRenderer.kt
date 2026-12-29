@@ -1,12 +1,11 @@
 package at.hannibal2.skyhanni.test.graph
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.GraphUtils.distanceSqToPlayer
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
@@ -29,7 +28,7 @@ object GraphEditorRenderer {
     private val nodes get() = state.nodes
     private val edges get() = state.edges
     private val closestNode get() = state.closestNode
-    private val inEditMode get() = state.inEditMode
+    private val inNodeMoveMode get() = state.inNodeMoveMode
     private val inTextMode get() = state.inTextMode
     private val activeNode get() = state.activeNode
     private val dissolvePossible get() = state.dissolvePossible
@@ -51,55 +50,60 @@ object GraphEditorRenderer {
         edges.forEach { event.drawEdge(it) }
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         GraphEditor.config.infoDisplay.renderRenderables(buildDisplay(), posLabel = "Graph Info")
     }
 
     private fun buildDisplay(): List<Renderable> = buildList {
+        add("§e§lGraph Editor")
         if (GraphEditor.hideDisabled) {
+            add("")
             add("§cDisabled nodes are hidden!")
+            add("")
         }
 
         val config = GraphEditor.config
-        add("§eExit: §6${config.exitKey.name()}")
-        if (!inEditMode && !inTextMode) {
-            add("§ePlace: §6${config.placeKey.name()}")
-            add("§eSelect: §6${config.selectKey.name()}")
-            add("§eSelect (Look): §6${config.selectRaycastKey.name()}")
-            add("§eConnect: §6${config.connectKey.name()}")
-            add("§eTest Dijkstra: §6${config.dijkstraKey.name()}")
-            add("§eVision: §6${config.throughBlocksKey.name()}")
-            add("§eSave: §6${config.saveKey.name()}")
-            add("§eLoad: §6${config.loadKey.name()}")
-            add("§eClear: §6${config.clearKey.name()}")
-            add("§eTutorial: §6${config.tutorialKey.name()}")
+        if (inTextMode) {
+            add("§eExit Text Mode: §6${config.exitKey.fullDisplayName}")
+        } else {
+            add("§eExit Graph Editor: §6${config.exitKey.fullDisplayName}")
+        }
+        if (!inNodeMoveMode && !inTextMode) {
+            add("§ePlace: §6${config.placeKey.fullDisplayName}")
+            add("§eSelect Nearest: §6${config.selectKey.fullDisplayName}")
+            add("§eSelect Looking at: §6${config.selectRaycastKey.fullDisplayName}")
+            add("§eConnect Nodes: §6${config.connectKey.fullDisplayName}")
+            add("§eNavigate to Node: §6${config.dijkstraKey.fullDisplayName}")
+            add("§eVision: §6${config.throughBlocksKey.fullDisplayName}")
+            add("§eSave: §6${config.saveKey.fullDisplayName}")
+            add("§eLoad: §6${config.loadKey.fullDisplayName}")
+            add("§eClear: §6${config.clearKey.fullDisplayName}")
+            add("§eFeedback Mode: §6${config.tutorialKey.fullDisplayName}")
             GraphEditorHistory.addDisplayLines(this)
             add(" ")
             if (activeNode != null) {
-                add("§eText: §6${config.textKey.name()}")
-                if (dissolvePossible) add("§eDissolve: §6${config.dissolveKey.name()}")
+                add("§eText Mode: §6${config.textKey.fullDisplayName}")
+                if (dissolvePossible) add("§eDissolve: §6${config.dissolveKey.fullDisplayName}")
                 if (selectedEdge != null) {
-                    add("§eSplit: §6${config.splitKey.name()}")
-                    add("§eCycle Direction: §6${config.edgeCycle.name()}")
+                    add("§eSplit: §6${config.splitKey.fullDisplayName}")
+                    add("§eCycle Direction: §6${config.edgeCycle.fullDisplayName}")
                 }
             }
         }
 
-        if (!inTextMode) {
-            if (activeNode != null) {
-                add("§eEdit active node: §6${config.editKey.name()}")
-            }
+        if (!inTextMode && activeNode != null) {
+            add("§eMove Node: §6${config.editKey.fullDisplayName}")
         }
 
-        if (inEditMode) {
-            add("§ex+ §6${Wasd.w.name()}")
-            add("§ex- §6${Wasd.s.name()}")
-            add("§ez+ §6${Wasd.a.name()}")
-            add("§ez- §6${Wasd.d.name()}")
-            add("§ey+ §6${Wasd.up.name()}")
-            add("§ey- §6${Wasd.down.name()}")
+        if (inNodeMoveMode) {
+            add("§ex+ §6${Wasd.w.displayName}")
+            add("§ex- §6${Wasd.s.displayName}")
+            add("§ez+ §6${Wasd.a.displayName}")
+            add("§ez- §6${Wasd.d.displayName}")
+            add("§ey+ §6${Wasd.up.displayName}")
+            add("§ey- §6${Wasd.down.displayName}")
         }
         if (inTextMode) {
             add("§eFormat: ${textBox.finalText()}")
@@ -209,9 +213,7 @@ object GraphEditorRenderer {
         else -> nodeColor
     }
 
-    private fun Int.name() = KeyboardManager.getKeyName(this)
-
-    private fun KeyMapping.name() = key.value.name()
+    private val KeyMapping.displayName get() = key.fullDisplayName
 
     private fun isEnabled() = GraphEditor.isEnabled()
 }

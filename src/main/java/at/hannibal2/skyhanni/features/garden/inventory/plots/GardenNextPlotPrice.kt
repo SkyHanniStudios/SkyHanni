@@ -24,7 +24,7 @@ object GardenNextPlotPrice {
 
         if (InventoryUtils.openInventoryName() != "Configure Plots") return
 
-        if (!event.itemStack.cleanName().startsWith("Plot")) return
+        if (!event.itemStack.cleanName.startsWith("Plot")) return
 
         var next = false
         val list = event.toolTip
@@ -39,7 +39,7 @@ object GardenNextPlotPrice {
             if (next) {
                 val readItemAmount = ItemUtils.readItemAmount(line.formattedTextCompat())
                 readItemAmount?.let {
-                    val (itemName, amount) = it
+                    val [itemName, amount] = it
                     val lowestBin = NeuInternalName.fromItemName(itemName).getPrice()
                     val price = lowestBin * amount
                     val format = price.shortFormat()

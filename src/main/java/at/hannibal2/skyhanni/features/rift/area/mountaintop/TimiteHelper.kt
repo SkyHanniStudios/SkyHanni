@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.rift.area.mountaintop
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.ClickType
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
@@ -48,7 +48,7 @@ object TimiteHelper {
     fun onBlockHit(event: BlockClickEvent) {
         if (!isEnabled() || !config.evolutionTimer) return
         if (InventoryUtils.itemInHandId != TIME_GUN) return
-        if (event.clickType != ClickType.RIGHT_CLICK) return
+        if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (event.position != currentPos || currentBlockState != event.blockState) {
             lastClick = SimpleTimeMark.farPast()
 
@@ -108,13 +108,13 @@ object TimiteHelper {
             condition = { it.isStainedGlassPane() },
         )
 
-        for ((loc, state) in map) {
+        for ([loc, state] in map) {
             val color = state.getBlockColor()
             if (color != LorenzColor.BLUE && color != LorenzColor.AQUA) continue
             if (locations[loc] == null) locations[loc] = SimpleTimeMark.now()
         }
 
-        locations.entries.removeIf { (location, _) ->
+        locations.entries.removeIf { [location] ->
             val state = location.getBlockStateAt()
             state.block == Blocks.AIR || state.isStainedGlassPane(ColoredBlockCompat.LIGHT_BLUE)
         }

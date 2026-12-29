@@ -35,8 +35,8 @@ object CraftMaterialCollector {
 
     private var inRecipeInventory = false
     private var purchasing = false
-    private var display = listOf<Renderable>()
-    private var neededMaterials = listOf<PrimitiveItemStack>()
+    private var display = emptyList<Renderable>()
+    private var neededMaterials = emptyList<PrimitiveItemStack>()
     private var multiplier = 1
 
     private val constantMultipliers = listOf(1, 5, 16, 32, 64, 512)
@@ -89,7 +89,7 @@ object CraftMaterialCollector {
                 add(
                     Renderable.clickable(
                         "§eAdd to craft material collector!",
-                        tips = listOf("§eClick here to help purchasing the items!"),
+                        tips = listOf("§eClick here to get help purchasing the items!"),
                         onLeftClick = {
                             addToPurchasing(neededMaterials)
                         },
@@ -119,7 +119,7 @@ object CraftMaterialCollector {
     private fun updateDisplay() {
         display = buildList {
             addString("§7Buy items:")
-            for ((material, amount) in neededMaterials) {
+            for ([material, amount] in neededMaterials) {
                 val priceMultiplier = amount * multiplier
                 val itemName = material.repoItemName
                 val text = "§8${priceMultiplier.addSeparators()}x " + itemName + " §6${

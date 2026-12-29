@@ -5,8 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.config.features.inventory.ChestValueConfig.SortingTypeEntry
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
-import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
@@ -24,7 +22,9 @@ import at.hannibal2.skyhanni.utils.ItemUtils.repoItemNameCompact
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getPetLevel
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -35,23 +35,58 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.addRenderableButton
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import at.hannibal2.skyhanni.utils.renderables.addLine
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
-import net.minecraft.world.item.ItemStack
 
 @SkyHanniModule
 object ChestValue {
 
     private val config get() = SkyHanniMod.feature.inventory.chestValueConfig
     private var display = emptyList<Renderable>()
-    private var chestItems = mapOf<String, ChestItem>()
+    private var chestItems = emptyMap<String, ChestItem>()
     private val inInventory get() = isValidStorage()
     private var inOwnInventory = false
     private val scrollValue = ScrollValue()
 
+    private val patternGroup = RepoPattern.group("inventory.chestvalue")
+
+    /**
+     * REGEX-TEST: Personal Vault
+     * REGEX-TEST: Chest Storage
+     * REGEX-TEST: Wood Chest+
+     */
+    private val relevantChestValuePattern by patternGroup.pattern(
+        "relevant",
+        "Personal Vault|Chest Storage|Wood Chest\\+"
+    )
+
+    /**
+     * REGEX-TEST: Redstone Minion XII
+     * REGEX-FAIL: Inferno Minion Recipes
+     */
+    private val minionInventoryPattern by patternGroup.pattern(
+        "minion",
+        ".* Minion (?:[IVX]{1,4}|\\d+)$"
+    )
+
+    /**
+     * REGEX-TEST: Ender Chest (1/4)
+     * REGEX-TEST: Small Backpack (Slot #1)
+     * REGEX-TEST: Small Backpack ✦ (Slot #9)
+     * REGEX-TEST: Rift Storage (1/2)
+     */
+    // TODO: StorageApi
+    private val storagesPattern by patternGroup.list(
+        "storages",
+        "Ender Chest \\((?<page>\\d+)/\\d+\\)",
+        ".* Backpack (?:✦ )?\\(Slot #(?<page>\\d+)\\)",
+        "Rift Storage(?: \\((?<page>\\d+)/\\d+\\))?"
+    )
+
     @HandleEvent
-    fun onChestGuiRender() {
+    private fun onChestGuiRender() {
         if (!isEnabled()) return
         if (DungeonApi.inDungeon() && !config.enableInDungeons) return
         if (!inOwnInventory) {
@@ -72,17 +107,17 @@ object ChestValue {
     private fun featureName() = if (inOwnInventory) "Estimated Inventory Value" else "Estimated Chest Value"
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return
         if (!event.isMod(5)) return
-        val inInv = Minecraft.getInstance().screen is InventoryScreen
+        val inInv = MinecraftCompat.screen is InventoryScreen
         inOwnInventory = inInv && config.enableInOwnInventory
         if (!inInventory) return
         update()
     }
 
-    @HandleEvent(InventoryOpenEvent::class)
-    fun onInventoryOpen() {
+    @HandleEvent
+    private fun onInventoryOpen() {
         if (!isEnabled()) return
         if (inInventory) {
             DelayedRun.runOrNextTick {
@@ -91,8 +126,8 @@ object ChestValue {
         }
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
-    fun onInventoryClose() {
+    @HandleEvent
+    private fun onInventoryClose() {
         chestItems = emptyMap()
     }
 
@@ -189,9 +224,9 @@ object ChestValue {
         val slots = if (inOwnInventory) {
             InventoryUtils.getSlotsInOwnInventory()
         } else {
-            val isMinion = InventoryUtils.openInventoryName().contains(" Minion ")
+            val isMinion = minionInventoryPattern.matches(InventoryUtils.openInventoryName())
             InventoryUtils.getItemsInOpenChest().filter {
-                it.hasItem() && it.container != MinecraftCompat.localPlayer.inventory && (!isMinion || it.index % 9 != 1)
+                it.hasItem() && it.container != MinecraftCompat.localPlayerOrThrow.inventory && (!isMinion || it.index % 9 != 1)
             }
         }
         val stacks = buildMap {
@@ -202,8 +237,8 @@ object ChestValue {
         chestItems = createItems(stacks)
     }
 
-    fun createItems(stacks: Map<Int, ItemStack>) = buildMap<String, ChestItem> {
-        for ((i, stack) in stacks) {
+    fun createItems(stacks: Map<Int, SafeItemStack>) = buildMap {
+        for ([i, stack] in stacks) {
             val internalName = stack.getInternalNameOrNull() ?: continue
             if (internalName.getItemStackOrNull() == null) continue
             val list = mutableListOf<String>()
@@ -232,31 +267,27 @@ object ChestValue {
     private fun isValidStorage(): Boolean {
         if (inOwnInventory) return true
         val name = InventoryUtils.openInventoryName().removeColor()
-        if (Minecraft.getInstance().screen !is ContainerScreen) return false
+        if (MinecraftCompat.screen !is ContainerScreen) return false
         if (BazaarApi.inBazaarInventory) return false
         if (MinionFeatures.minionInventoryOpen) return false
         if (MinionFeatures.minionStorageInventoryOpen) return false
 
-        if ((name.contains("Backpack") && name.contains("Slot #") || name.startsWith("Ender Chest ("))
-        ) {
-            return true
-        }
+        if (storagesPattern.matches(name)) return true
 
-        val inMinion = name.contains("Minion") && !name.contains("Recipe") && IslandType.PRIVATE_ISLAND.isInIsland()
-        // TODO: Use repo for this
-        return InventoryUtils.isInNormalChest() || inMinion || name == "Personal Vault" || name == "Chest Storage" || name == "Wood Chest+"
+        val inMinion = minionInventoryPattern.matches(name) && IslandType.PRIVATE_ISLAND.isInIsland()
+        return InventoryUtils.isInNormalChest() || inMinion || relevantChestValuePattern.matches(name)
     }
 
     private fun String.reduceStringLength(targetLength: Int, char: Char): String {
-        val mc = Minecraft.getInstance()
-        val spaceWidth = mc.font.width(char.toString())
+        val font = Minecraft.getInstance().font
+        val spaceWidth = font.width(char.toString())
 
         var currentString = this
-        var currentLength = mc.font.width(currentString)
+        var currentLength = font.width(currentString)
 
         while (currentLength > targetLength) {
             currentString = currentString.dropLast(1)
-            currentLength = mc.font.width(currentString)
+            currentLength = font.width(currentString)
         }
 
         val difference = targetLength - currentLength
@@ -273,7 +304,7 @@ object ChestValue {
     data class ChestItem(
         val index: MutableList<Int>,
         var amount: Int,
-        val stack: ItemStack,
+        val stack: SafeItemStack,
         var total: Double,
         val tips: List<String>,
     )

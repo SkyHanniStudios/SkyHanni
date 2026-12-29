@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.ReceiveParticleEvent
+import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.diana.BurrowDetectEvent
 import at.hannibal2.skyhanni.events.diana.BurrowDugEvent
@@ -19,7 +19,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object GriffinBurrowParticleFinder {
-
     private val config get() = SkyHanniMod.feature.event.diana
 
     private val burrows = mutableMapOf<LorenzVec, Burrow>()
@@ -37,7 +36,7 @@ object GriffinBurrowParticleFinder {
     )
 
     @HandleEvent
-    fun onDebug(event: DebugDataCollectEvent) {
+    fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Griffin Burrow Particle Finder")
 
         if (!DianaApi.isDoingDiana()) {
@@ -59,7 +58,7 @@ object GriffinBurrowParticleFinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.HUB, priority = HandleEvent.LOW, receiveCancelled = true)
-    fun onReceiveParticle(event: ReceiveParticleEvent) {
+    fun onParticle(event: ParticleEvent) {
         if (!isEnabled()) return
         if (!config.guess) return
 
@@ -90,7 +89,7 @@ object GriffinBurrowParticleFinder {
     @HandleEvent(onlyOnIsland = IslandType.HUB)
     fun onTick() {
         if (GriffinBurrowHelper.shouldBurrowParticlesBeVisible()) {
-            for ((location, burrow) in burrows.toMutableMap()) {
+            for ([location, burrow] in burrows.toMutableMap()) {
                 if (burrow.lastSeen.passedSince() > 0.5.seconds) {
                     burrows.remove(location)
                 }
@@ -100,22 +99,22 @@ object GriffinBurrowParticleFinder {
 
     // TODO move to ParticleUtils or similar
     // TODO remove the roundTo calls as they are only workarounds
-    private enum class ParticleType(val check: ReceiveParticleEvent.() -> Boolean) {
+    private enum class ParticleType(val check: ParticleEvent.() -> Boolean) {
         EMPTY(
-            { type == ParticleTypes.ENCHANTED_HIT && count == 4 && speed == 0.01f && offset.roundTo(2) == LorenzVec(0.5, 0.1, 0.5) },
+            { type == ParticleTypes.ENCHANTED_HIT && count == 4 && isSpeed(0.01f) && offset.roundTo(2) == LorenzVec(0.5, 0.1, 0.5) },
         ),
         MOB(
-            { type == ParticleTypes.CRIT && count == 3 && speed == 0.01f && offset.roundTo(2) == LorenzVec(0.5, 0.1, 0.5) },
+            { type == ParticleTypes.CRIT && count == 3 && isSpeed(0.01f) && offset.roundTo(2) == LorenzVec(0.5, 0.1, 0.5) },
         ),
         TREASURE(
-            { type == ParticleTypes.DRIPPING_LAVA && count == 2 && speed == 0.01f && offset.roundTo(2) == LorenzVec(0.35, 0.1, 0.35) },
+            { type == ParticleTypes.DRIPPING_LAVA && count == 2 && isSpeed(0.01f) && offset.roundTo(2) == LorenzVec(0.35, 0.1, 0.35) },
         ),
         ENCHANT(
             {
-                type == ParticleTypes.ENCHANT && count == 5 && speed == 0.05f && offset.roundTo(2) ==
+                type == ParticleTypes.ENCHANT && count == 5 && isSpeed(0.05f) && offset.roundTo(2) ==
                     LorenzVec(0.5, 0.4, 0.5)
             },
-        )
+        ),
     }
 
     @HandleEvent
@@ -155,7 +154,6 @@ object GriffinBurrowParticleFinder {
         var found: Boolean = false,
         var lastSeen: SimpleTimeMark = SimpleTimeMark.now(),
     ) {
-
         fun getType(): BurrowType = when (this.type) {
             0 -> BurrowType.START
             1 -> BurrowType.MOB

@@ -75,7 +75,7 @@ object HoppityEventSummary {
     private var lastSnapshotServer: String? = null
     var statYear: Int = currentSbYear
 
-    private fun MutableList<StatString>.chromafyHoppityStats(): MutableList<StatString> = map {
+    private fun MutableList<StatString>.applyPartyMode(): MutableList<StatString> = map {
         if (CFApi.config.partyMode.get()) it.copy(string = CFApi.partyModeReplace(it.string))
         else it
     }.toMutableList()
@@ -87,7 +87,7 @@ object HoppityEventSummary {
     private fun MutableList<StatString>.addEmptyLine() = this.addStr("", false)
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shresethoppityeventstats") {
             description = "Reset Hoppity Event stats for all years."
             category = CommandCategory.USERS_RESET
@@ -105,12 +105,12 @@ object HoppityEventSummary {
     }
 
     @HandleEvent
-    fun onEggSpawned() {
+    private fun onEggSpawned() {
         yearSpawnCache.remove(currentSbYear)
     }
 
     @HandleEvent
-    fun onRabbitFound(event: RabbitFoundEvent) {
+    private fun onRabbitFound(event: RabbitFoundEvent) {
         yearSpawnCache.remove(currentSbYear)
         val stats = getYearStats() ?: return
         if (!HoppityApi.isHoppityEvent()) {
@@ -134,7 +134,7 @@ object HoppityEventSummary {
     }
 
     @HandleEvent
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!HoppityApi.isHoppityEvent()) return
         val stats = getYearStats() ?: return
 
@@ -144,14 +144,14 @@ object HoppityEventSummary {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(64, "event.hoppity.preventMissingFish", "event.hoppity.preventMissingRabbitTheFish")
         event.move(65, "hoppityStatLiveDisplayToggled", "hoppityStatLiveDisplayToggledOff")
 
         event.transform(79, "#profile.hoppityEventStats") { element ->
             element.asJsonObject.apply {
                 val empty = ConfigManager.gson.toJsonTree(RabbitData.EMPTY)
-                entrySet().forEach { (_, stats) ->
+                entrySet().forEach { [_, stats] ->
                     stats.asJsonObject.add("typeCountSnapshot", empty)
                     stats.asJsonObject.add("typeCountsSince", empty)
                 }
@@ -160,7 +160,7 @@ object HoppityEventSummary {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         checkStatsTypeCountInit()
         checkLbUpdateWarning()
         checkEnded()
@@ -169,7 +169,7 @@ object HoppityEventSummary {
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         lastSnapshotServer = null
         checkEnded()
     }
@@ -263,13 +263,23 @@ object HoppityEventSummary {
 
         getUnsummarizedYearStats().filter {
             it.key < currentSbYear || (it.key == currentSbYear && currentSeason > SkyblockSeason.SPRING)
-        }.forEach { (year, stats) ->
+        }.forEach { [year, stats] ->
             storage?.hoppityEventStats?.get(year)?.let {
-                // Only send the message if we're going to be able to set the stats as summarized
-                sendStatsMessage(stats, year)
+                if (stats.hasParticipated()) {
+                    sendStatsMessage(stats, year)
+                }
                 it.summarized = true
             }
         }
+    }
+
+    private fun HoppityEventStats.hasParticipated(): Boolean {
+        if (mealsFound.isNotEmpty()) return true
+        if (rabbitsFound.isNotEmpty()) return true
+
+        if (millisInCf != Duration.ZERO) return true
+
+        return false
     }
 
     private fun inSameServer(): Boolean {
@@ -350,12 +360,12 @@ object HoppityEventSummary {
 
             put(HoppityStat.HITMAN_EGGS) { statList, stats, year ->
                 // We only want to show events after hitman was added (Hunt #41)
-                getHoppityEventNumber(year).takeIf { it > 41 } ?: return@put
+                if (getHoppityEventNumber(year) <= 41) return@put
                 val hitmanCount = stats.mealsFound[HoppityEggType.HITMAN]?.takeIf { it > 0 } ?: return@put
 
                 val spawnedMealEggs = stats.getSpawnedEggCountsWithInfPossible(year)
                 val collectedEggs = stats.getMealEggCounts()
-                val missedMealEggs = (spawnedMealEggs).map { (type, spawnedCount) ->
+                val missedMealEggs = (spawnedMealEggs).map { [type, spawnedCount] ->
                     val collectedOfType = collectedEggs[type] ?: 0
                     type to (spawnedCount - collectedOfType)
                 }.toMap().sumAllValues().toInt()
@@ -478,7 +488,7 @@ object HoppityEventSummary {
     }.toMap()
 
     fun MappedStatStrings.dropConsecutiveEmpties(): MappedStatStrings =
-        entries.fold(mutableMapOf()) { acc, (stat, list) ->
+        entries.fold(mutableMapOf()) { acc, [stat, list] ->
             val nowEmpty = stat in EMPTY_STATS
             val lastEmpty = acc.keys.lastOrNull()?.let { it in EMPTY_STATS } ?: true
 
@@ -508,7 +518,7 @@ object HoppityEventSummary {
             ).toMutableList()
         } else statList
 
-        return finalStatList.chromafyHoppityStats()
+        return finalStatList.applyPartyMode()
     }
 
     private fun sendStatsMessage(stats: HoppityEventStats, eventYear: Int?) {
@@ -553,7 +563,7 @@ object HoppityEventSummary {
 
     fun getSpawnedEggCounts(year: Int): Map<HoppityEggType, Int> = when {
         (year in yearSpawnCache.keys) -> yearSpawnCache[year].orEmpty()
-        (year > SkyBlockTime.now().year) -> mapOf()
+        (year > SkyBlockTime.now().year) -> emptyMap()
         // Hoppity Event #41 was the first event with the new egg types
         (getHoppityEventNumber(year) < 41) -> mapOf(
             HoppityEggType.BREAKFAST to 93,
@@ -614,7 +624,7 @@ object HoppityEventSummary {
         countTriple: Triple<Int, Int, Int> = Triple(0, 0, 0),
         action: (String) -> Unit,
     ) {
-        val (prevCount, currCount, sinceCount) = countTriple
+        val [prevCount, currCount, sinceCount] = countTriple
         val rabbitsSum = rarityMap.values.sum()
         if (rabbitsSum == 0) return
 

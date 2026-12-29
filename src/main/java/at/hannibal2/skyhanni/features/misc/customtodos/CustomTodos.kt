@@ -73,7 +73,10 @@ class CustomTodos(
     }
 
     fun save() {
-        SkyHanniMod.customTodos.customTodos = todos.map { it.into() }.toMutableList()
+        SkyHanniMod.customTodos.customTodos.let { storedTodos ->
+            storedTodos.clear()
+            todos.map { it.into() }.let(storedTodos::addAll)
+        }
         SkyHanniMod.configManager.saveConfig(ConfigFileType.CUSTOM_TODOS, "Save file")
     }
 
@@ -84,6 +87,7 @@ class CustomTodos(
                 CustomTodo(
                     "Custom Todo # ${todos.size + 1}",
                     0,
+                    "",
                     "",
                     "",
                     false,

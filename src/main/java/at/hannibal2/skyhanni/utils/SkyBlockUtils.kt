@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.hypixelapi.HypixelLocationApi
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaBackend
@@ -9,19 +10,20 @@ import at.hannibal2.skyhanni.test.TestBingo
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 
 object SkyBlockUtils {
-
     val onHypixel get() = HypixelData.connectedToHypixel && MinecraftCompat.localPlayerExists
 
     val isOnAlphaServer get() = onHypixel && HypixelData.hypixelAlpha
 
-    val inSkyBlock get() = onHypixel && HypixelData.skyBlock
+    @JvmStatic
+    @get:JvmName("isInSkyBlock")
+    val inSkyBlock get() = onHypixel && HypixelLocationApi.inSkyblock
 
     val inHypixelLobby get() = onHypixel && HypixelData.inLobby
 
     /**
      * Consider using [IslandType.isInIsland] instead
      */
-    val currentIsland get() = SkyBlockIslandTest.testIsland ?: HypixelData.skyBlockIsland
+    val currentIsland get() = SkyBlockIslandTest.testIsland ?: HypixelLocationApi.island
 
     // almost always prefer this over scoreboardArea
     val graphArea get() = if (inSkyBlock) IslandAreaBackend.currentArea else null

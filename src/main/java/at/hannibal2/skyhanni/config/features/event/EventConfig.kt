@@ -38,6 +38,11 @@ class EventConfig {
     @Category(name = "Hoppity Eggs", desc = "Features for the Hoppity event that happens every SkyBlock spring.")
     val hoppityEggs: HoppityEggsConfig = HoppityEggsConfig()
 
+    @ConfigOption(name = "Event Timings", desc = "")
+    @Accordion
+    @Expose
+    val timing: EventTimingConfig = EventTimingConfig()
+
     @ConfigOption(name = "City Project", desc = "")
     @Accordion
     @Expose
@@ -54,7 +59,7 @@ class EventConfig {
     val spook: GreatSpookConfig = GreatSpookConfig()
 
     @Expose
-    @Category(name = "The Carnival", desc = "Features for games at §eThe Carnival §7when §bFoxy §7is Mayor.")
+    @Category(name = "The Carnival", desc = "Features for games at §eThe Carnival §rwhen §bFoxy §ris Mayor.")
     val carnival: CarnivalConfig = CarnivalConfig()
 
     @Expose
@@ -62,13 +67,7 @@ class EventConfig {
     @Category(name = "Harvest Feast", desc = "Features for the Harvest Feast yearly farming event.")
     val feast: HarvestFeastConfig = HarvestFeastConfig()
 
-    // comment in if the event is needed again
-    //    @ConfigOption(name = "300þ Anniversary Celebration", desc = "Features for the 300þ year of SkyBlock")
-    @Accordion
-    @Expose
-    val century: CenturyConfig = CenturyConfig()
-
-    // TODO remove 400
+    // TODO rename to centuryCelebration
     @ConfigOption(name = "Century Celebration", desc = "Features for the Century Celebration Event in SkyBlock.")
     @Accordion
     @Expose
@@ -88,6 +87,10 @@ class EventConfig {
     @Accordion
     @Expose
     val yearOfTheWitch: YearOfTheWitchConfig = YearOfTheWitchConfig()
+
+    @Category(name = "Stonks Auction", desc = "Features for the Stonks Auction while the Stock Exchange perk is active.")
+    @Expose
+    val stonksAuction: StonksAuctionConfig = StonksAuctionConfig()
 
     @Category(name = "Lobby Waypoints", desc = "Lobby Event Waypoint settings")
     @Expose

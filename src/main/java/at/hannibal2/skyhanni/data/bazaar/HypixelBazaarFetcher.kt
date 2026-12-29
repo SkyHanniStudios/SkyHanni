@@ -37,7 +37,7 @@ object HypixelBazaarFetcher {
 
     private val bazaarFetchCoroutine = CoroutineSettings("bazaar api fetch", timeout = 1.minutes)
 
-    var latestProductInformation = mapOf<NeuInternalName, BazaarData>()
+    var latestProductInformation = emptyMap<NeuInternalName, BazaarData>()
     private val isFetching = AtomicBoolean(false)
     private var lastSuccessfulFetch = SimpleTimeMark.farPast()
     private var nextFetchTime = SimpleTimeMark.farPast()
@@ -75,13 +75,16 @@ object HypixelBazaarFetcher {
         val fetchType = if (nextFetchIsManual) "manual" else "automatic"
         nextFetchIsManual = false
         try {
-            val (_, jsonResponse) = ApiUtils.getJsonResponse(bzStatic).assertSuccessWithData()
+            val [_, jsonResponse] = ApiUtils.getJsonResponse(bzStatic).assertSuccessWithData()
                 ?: return onError(fetchType, Exception("Failed to fetch bazaar data from Hypixel API"))
             val response = ConfigManager.gson.fromJson<BazaarApiResponseJson>(jsonResponse)
             if (response.success) {
                 latestProductInformation = process(response.products)
                 failedAttempts = 0
                 lastSuccessfulFetch = SimpleTimeMark.now()
+                if (fetchType == "manual") {
+                    ChatUtils.chat("§aSuccessfully updated the bazaar prices.")
+                }
             } else {
                 val rawResponse = jsonResponse.toString()
                 onError(fetchType, Exception("success=false, cause=${response.cause}"), rawResponse)
@@ -93,7 +96,7 @@ object HypixelBazaarFetcher {
         }
     }
 
-    private fun process(products: Map<String, BazaarProduct>) = products.mapNotNull { (key, product) ->
+    private fun process(products: Map<String, BazaarProduct>) = products.mapNotNull { [key, product] ->
         val internalName = NeuItems.transHypixelNameToInternalName(key)
         val instantBuyPrice = product.buySummary.minOfOrNull { it.pricePerUnit } ?: 0.0
         val instantSellPrice = product.sellSummary.maxOfOrNull { it.pricePerUnit } ?: 0.0
@@ -172,7 +175,7 @@ object HypixelBazaarFetcher {
                 failedAttempts = 0
                 nextFetchIsManual = true
                 nextFetchTime = SimpleTimeMark.now()
-                ChatUtils.chat("Manually updating the bazaar prices right now..")
+                ChatUtils.chat("Manually updating the bazaar prices right now...")
             }
         }
     }

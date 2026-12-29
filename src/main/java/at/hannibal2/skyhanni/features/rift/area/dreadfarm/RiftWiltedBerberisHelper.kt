@@ -2,12 +2,12 @@ package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.ClickType
+import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.WiltedBerberisLocationsJson
 import at.hannibal2.skyhanni.events.BlockClickEvent
+import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
-import at.hannibal2.skyhanni.events.ReceiveParticleEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -32,6 +32,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.expandBlock
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.world.level.block.Blocks
 import java.awt.Color
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,14 +44,14 @@ object RiftWiltedBerberisHelper {
     private val berberisSounds = setOf("entity.donkey.death", "entity.donkey.hurt")
 
     // NOTE: Do not make this a set, it breaks identity checks
-    private val list = mutableListOf<WiltedBerberis>()
+    private val list = CopyOnWriteArrayList<WiltedBerberis>()
 
     private var isOnFarmland = false
     private var hasFarmingToolInHand = false
 
     // Maps each field's center position to the number of Wilted Berberis in that field.
-    private var fieldCenters = mapOf<LorenzVec, Int>()
-    private var fieldSequences = mapOf<LorenzVec, BerberisSequence>()
+    private var fieldCenters = emptyMap<LorenzVec, Int>()
+    private var fieldSequences = emptyMap<LorenzVec, BerberisSequence>()
 
     data class WiltedBerberis(var currentParticles: LorenzVec) {
         var previous: LorenzVec? = null
@@ -132,7 +133,7 @@ object RiftWiltedBerberisHelper {
         // TODO: when warping back into the lobby after only seeing a partial sequence and the first being broken, the sequence is stuck
         //  with invalid renders, could not recreate
         if (!config.respawnSequence) return
-        for ((center, seq) in fieldSequences) {
+        for ([center, seq] in fieldSequences) {
             if (seq.sequence.isEmpty()) continue
             updateFieldProximity(center, seq)
         }
@@ -159,8 +160,8 @@ object RiftWiltedBerberisHelper {
             .filter { it.distanceIgnoreY(location) < maxDistance }
             .minByOrNull { it.distanceIgnoreY(location) }
 
-    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onReceiveParticle(event: ReceiveParticleEvent) {
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT, receiveCancelled = true)
+    fun onParticle(event: ParticleEvent) {
         if (!isEnabled()) return
         if (!hasFarmingToolInHand) return
 
@@ -247,7 +248,7 @@ object RiftWiltedBerberisHelper {
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onBlockClick(event: BlockClickEvent) {
         if (!isEnabled() || !config.respawnSequence) return
-        if (event.clickType != ClickType.LEFT_CLICK) return
+        if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (event.blockState.block != Blocks.DEAD_BUSH) return
 
         for (seq in fieldSequences.values) {
@@ -385,7 +386,7 @@ object RiftWiltedBerberisHelper {
     // TODO: It might be possible to not instantly invalidate but instead check if there is a start point in the sequence
     //  which works and skip forward to that
     private fun validateSequence(seq: BerberisSequence) {
-        for ((index, location) in seq.sequence.withIndex()) {
+        for ([index, location] in seq.sequence.withIndex()) {
             val block = location.getBlockAt()
             val expectDeadBush = index >= seq.currentIndex
 

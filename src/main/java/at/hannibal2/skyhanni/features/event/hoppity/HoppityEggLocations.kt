@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.HoppityEggLocationsJson
-import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -29,7 +28,7 @@ object HoppityEggLocations {
     private val collectedEggStorage: MutableMap<IslandType, MutableSet<LorenzVec>>
         get() = CFApi.profileStorage?.collectedEggLocations ?: mutableMapOf()
 
-    var apiEggLocations: Map<IslandType, Map<String, LorenzVec>> = mapOf()
+    var apiEggLocations: Map<IslandType, Map<String, LorenzVec>> = emptyMap()
 
     val islandLocations
         get() = apiEggLocations[SkyBlockUtils.currentIsland]?.values?.toSet().orEmpty()
@@ -49,7 +48,7 @@ object HoppityEggLocations {
     }
 
     @HandleEvent
-    fun onWorldChange(event: IslandChangeEvent) {
+    fun onIslandChange() {
         foundAllOnThisIsland = false
     }
 
@@ -100,7 +99,7 @@ object HoppityEggLocations {
 
         val collectedEggsApiData = mutableMapOf<IslandType, MutableSet<LorenzVec>>()
 
-        for ((island, locationNameToCoords) in apiEggLocations) {
+        for ([island, locationNameToCoords] in apiEggLocations) {
             val coords = apiCollectedLocations.mapNotNull { locationNameToCoords[it] }
             collectedEggsApiData[island] = coords.toMutableSet()
         }
@@ -124,7 +123,7 @@ object HoppityEggLocations {
     }
 
     private fun loadApiCollectedEggs(locations: Map<IslandType, Set<LorenzVec>>) {
-        for ((island, coordinates) in locations.entries) {
+        for ([island, coordinates] in locations.entries) {
             coordinates.forEach { saveEggLocation(island, it) }
         }
     }
@@ -143,7 +142,7 @@ object HoppityEggLocations {
         if (!showEggLocationsDebug) return
         val apiLocations = apiEggLocations[SkyBlockUtils.currentIsland] ?: return
         val collectedLocations = islandCollectedLocations
-        for ((name, location) in apiLocations) {
+        for ([name, location] in apiLocations) {
             val isCollected = collectedLocations.contains(location)
             val color = if (isCollected) LorenzColor.GREEN.toChromaColor() else LorenzColor.RED.toChromaColor()
 

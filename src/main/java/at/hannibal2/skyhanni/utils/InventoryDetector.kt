@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.regex.Pattern
 
 /**
@@ -17,18 +18,19 @@ import java.util.regex.Pattern
  * @property checkInventoryName Define what inventory name or names we are looking for.
  */
 class InventoryDetector(
+    val checkInventoryName: (String) -> Boolean,
     val onOpenInventory: (InventoryFullyOpenedEvent) -> Unit = {},
     val onCloseInventory: (InventoryCloseEvent) -> Unit = {},
-    val checkInventoryName: (String) -> Boolean,
 ) {
+
     constructor(
-        pattern: Pattern,
         onOpenInventory: (InventoryFullyOpenedEvent) -> Unit = {},
         onCloseInventory: (InventoryCloseEvent) -> Unit = {},
+        repoPattern: () -> Pattern,
     ) : this(
-        onOpenInventory,
-        onCloseInventory,
-        checkInventoryName = { name -> pattern.matches(name) }
+        checkInventoryName = { name -> repoPattern().matches(name) },
+        onOpenInventory = onOpenInventory,
+        onCloseInventory = onCloseInventory,
     )
 
     init {
@@ -44,10 +46,10 @@ class InventoryDetector(
 
     @SkyHanniModule
     companion object {
-        private val detectors = mutableListOf<InventoryDetector>()
+        private val detectors = CopyOnWriteArrayList<InventoryDetector>()
 
         @HandleEvent(priority = HandleEvent.HIGHEST)
-        fun onInventoryClose(event: InventoryCloseEvent) {
+        private fun onInventoryClose(event: InventoryCloseEvent) {
             detectors.forEach {
                 it.inInventory = false
                 it.onCloseInventory(event)
@@ -55,7 +57,7 @@ class InventoryDetector(
         }
 
         @HandleEvent(priority = HandleEvent.HIGHEST)
-        fun onInventoryOpen(event: InventoryFullyOpenedEvent) {
+        private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
             detectors.forEach { it.updateInventoryState(event) }
         }
     }

@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
+import at.hannibal2.skyhanni.features.inventory.CurrentEquipmentApi
 import at.hannibal2.skyhanni.features.nether.kuudra.KuudraApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -26,6 +27,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.fractionOf
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -48,7 +50,6 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Co
 import at.hannibal2.skyhanni.utils.renderables.primitives.WrappedStringRenderable.Companion.wrappedText
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Blocks
 import java.awt.Color
 import kotlin.math.ceil
@@ -58,9 +59,9 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object BlockStrengthGuide {
 
-    private enum class DisplayOres(private val iconDel: () -> ItemStack, val oreBlocks: Set<OreBlock>) {
+    private enum class DisplayOres(private val iconDel: () -> SafeItemStack, val oreBlocks: Set<OreBlock>) {
         VANILLA_ORES(
-            { ItemStack(Blocks.REDSTONE_BLOCK) },
+            { SafeItemStack(Blocks.REDSTONE_BLOCK) },
             setOf(
                 OreBlock.COAL_ORE,
                 OreBlock.IRON_ORE,
@@ -73,7 +74,7 @@ object BlockStrengthGuide {
             ),
         ),
         PURE_ORES(
-            { ItemStack(Blocks.GOLD_BLOCK) },
+            { SafeItemStack(Blocks.GOLD_BLOCK) },
             setOf(
                 OreBlock.PURE_COAL,
                 OreBlock.PURE_IRON,
@@ -94,7 +95,7 @@ object BlockStrengthGuide {
             setOf(OreBlock.LOW_TIER_MITHRIL),
         ),
         GREEN_MITHRIL(
-            { ItemStack(Blocks.PRISMARINE) },
+            { SafeItemStack(Blocks.PRISMARINE) },
             setOf(OreBlock.MID_TIER_MITHRIL),
         ),
         BLUE_MITHRIL(
@@ -102,7 +103,7 @@ object BlockStrengthGuide {
             setOf(OreBlock.HIGH_TIER_MITHRIL),
         ),
         TUNGSTEN_UMBER(
-            { ItemStack(Blocks.CLAY) },
+            { SafeItemStack(Blocks.CLAY) },
             setOf(
                 OreBlock.LOW_TIER_UMBER,
                 OreBlock.MID_TIER_UMBER,
@@ -113,11 +114,11 @@ object BlockStrengthGuide {
             ),
         ),
         GLACITE(
-            { ItemStack(Blocks.PACKED_ICE) },
+            { SafeItemStack(Blocks.PACKED_ICE) },
             setOf(OreBlock.GLACITE),
         ),
         OBSIDIAN(
-            { ItemStack(Blocks.OBSIDIAN) },
+            { SafeItemStack(Blocks.OBSIDIAN) },
             setOf(OreBlock.OBSIDIAN),
         ),
         RUBY(
@@ -145,29 +146,30 @@ object BlockStrengthGuide {
             setOf(OreBlock.ONYX, OreBlock.PERIDOT, OreBlock.CITRINE, OreBlock.AQUAMARINE),
         ),
         HARD_STONE(
-            { ItemStack(Blocks.STONE) },
+            { SafeItemStack(Blocks.STONE) },
             setOf(OreBlock.HARD_STONE_HOLLOWS, OreBlock.HARD_STONE_TUNNELS, OreBlock.HARD_STONE_MINESHAFT),
         ),
         COBBLE_STONE(
-            { ItemStack(Blocks.COBBLESTONE) },
+            { SafeItemStack(Blocks.COBBLESTONE) },
             setOf(OreBlock.COBBLESTONE),
         ),
         STONE(
-            { ItemStack(Blocks.STONE) },
+            { SafeItemStack(Blocks.STONE) },
             setOf(OreBlock.STONE),
         ),
         SULPHUR(
-            { ItemStack(Blocks.SPONGE) },
+            { SafeItemStack(Blocks.SPONGE) },
             setOf(OreBlock.SULPHUR),
         ),
         NETHERRACK(
-            { ItemStack(Blocks.NETHERRACK) },
+            { SafeItemStack(Blocks.NETHERRACK) },
             setOf(OreBlock.NETHERRACK),
         ),
         END_STONE(
-            { ItemStack(Blocks.END_STONE) },
+            { SafeItemStack(Blocks.END_STONE) },
             setOf(OreBlock.END_STONE),
-        );
+        ),
+        ;
 
         val icon by lazy(this.iconDel)
 
@@ -188,7 +190,7 @@ object BlockStrengthGuide {
                 this.insert(this.length - 1, '5')
             }
 
-            val (progressBar, percentLine, untilNextLine) = processProgressData(ticks, speed, ore)
+            val [progressBar, percentLine, untilNextLine] = processProgressData(ticks, speed, ore)
 
             return Renderable.hoverTips(
                 Renderable.horizontal(
@@ -446,7 +448,7 @@ object BlockStrengthGuide {
     }
 
     @HandleEvent
-    fun onGuiContainerPreDraw(event: GuiContainerEvent.PreDraw) {
+    private fun onGuiContainerPreDraw(event: GuiContainerEvent.PreDraw) {
         if (!shouldBlockSHMenu) return
 
         if (waitingForStats) {
@@ -498,8 +500,8 @@ object BlockStrengthGuide {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (event.inventoryName != "Your Equipment and Stats") return
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+        if (!CurrentEquipmentApi.inventory.isInside()) return
         if (waitingForStats && lastRunCommand.passedSince() < 3.seconds) {
             statsMenuOpened = true
         }
@@ -511,27 +513,27 @@ object BlockStrengthGuide {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         val now = KeyboardManager.isModifierKeyDown()
-        if (showExtraInfos != now) {
-            showExtraInfos = now
-            display = createDisplay()
-        }
+        if (showExtraInfos == now) return
+        showExtraInfos = now
+        // display only exists while the guide is shown
+        if (display != null) display = createDisplay()
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         if (!statsOpened) return
         shouldBlockSHMenu = false
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         shouldBlockSHMenu = false
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shblockstrength") {
             description = "Shows how many ticks you need to break any block with your mining speed."
             category = CommandCategory.MAIN

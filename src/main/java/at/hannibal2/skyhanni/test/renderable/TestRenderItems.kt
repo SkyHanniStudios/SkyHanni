@@ -6,12 +6,13 @@ import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItemStackProvider
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.renderables.ItemStackDirectProvider.Companion.asProvider
 import at.hannibal2.skyhanni.utils.renderables.ItemStackProvider
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.renderBounds
-import at.hannibal2.skyhanni.utils.renderables.animated.bounce.AnimatedBounceDefinition
 import at.hannibal2.skyhanni.utils.renderables.animated.AnimatedItemStackRenderable.Companion.animatedItemStack
+import at.hannibal2.skyhanni.utils.renderables.animated.bounce.AnimatedBounceDefinition
 import at.hannibal2.skyhanni.utils.renderables.animated.bounce.AnimatedBounceLocalStorage
 import at.hannibal2.skyhanni.utils.renderables.animated.bounce.AxisBounceDefinition
 import at.hannibal2.skyhanni.utils.renderables.animated.framed.AnimatedFrameLocalStorage
@@ -24,7 +25,6 @@ import at.hannibal2.skyhanni.utils.renderables.container.table.TableRenderable.C
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import net.minecraft.core.Direction.Axis
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 
@@ -34,9 +34,9 @@ object TestRenderItems : RenderableTestSuite.TestRenderableFor<GameOverlayRender
     eventClass = GameOverlayRenderPostEvent::class,
 ) {
     private val scaleList = generateSequence(0.1) { it + 0.1 }.take(25).toList()
-    private val boxOfSeedsProvider = NeuItemStackProvider("BOX_OF_SEEDS".toInternalName())
+    private val skullItemProvider = NeuItemStackProvider("ESSENCE_WITHER".toInternalName())
     private val bambooProvider = NeuItemStackProvider("BAMBOO".toInternalName())
-    private val animationFrames = listOf(ItemStackAnimatedFrame(boxOfSeedsProvider, ticks = 0))
+    private val animationFrames = listOf(ItemStackAnimatedFrame(skullItemProvider, ticks = 0))
 
     private val poleBounceDef = Axis.Y to AxisBounceDefinition(25.0, 8.0)
     private val animatedBounceStorage = AnimatedBounceLocalStorage(AnimatedBounceDefinition(poleBounceDef))
@@ -45,13 +45,15 @@ object TestRenderItems : RenderableTestSuite.TestRenderableFor<GameOverlayRender
     private val multiBounceDef = AnimatedBounceLocalStorage(
         AnimatedBounceDefinition(poleBounceDef, sideBounceDef)
     )
-    private val itemProviders: List<ItemStackProvider> = listOf(
-        ItemStack(Blocks.GLASS_PANE).asProvider(),
-        ItemStack(Items.DIAMOND_SWORD).asProvider(),
-        ItemStack(Items.PLAYER_HEAD).asProvider(),
-        ItemStack(Blocks.MELON).asProvider(),
-        bambooProvider
-    )
+    private val itemProviders: List<ItemStackProvider> by lazy {
+        listOf(
+            SafeItemStack(Blocks.GLASS_PANE).asProvider(),
+            SafeItemStack(Items.DIAMOND_SWORD).asProvider(),
+            SafeItemStack(Items.PLAYER_HEAD).asProvider(),
+            SafeItemStack(Blocks.MELON).asProvider(),
+            bambooProvider
+        )
+    }
     private val spinningStacks by lazy {
         Axis.entries.map {
             "${it.name.uppercase()} Axis" to Renderable.animatedItemStack {
@@ -107,12 +109,12 @@ object TestRenderItems : RenderableTestSuite.TestRenderableFor<GameOverlayRender
                 table(tableContent),
                 horizontal(
                     text("Default:").renderBounds(),
-                    item(ItemStack(Items.DIAMOND_SWORD)).renderBounds(),
+                    item(SafeItemStack(Items.DIAMOND_SWORD)).renderBounds(),
                     spacing = 1,
                 ),
             ),
             horizontal(
-                spinningStacks.map { (axisLabel, renderable) ->
+                spinningStacks.map { [axisLabel, renderable] ->
                     vertical(
                         text(axisLabel),
                         text("(#${renderable.stableRenderId})"),

@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.features.rift.area.mirrorverse
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -20,7 +20,7 @@ import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.monster.Slime
+import net.minecraft.world.entity.monster.cubemob.Slime
 import net.minecraft.world.entity.monster.spider.CaveSpider
 import net.minecraft.world.entity.monster.zombie.Zombie
 import net.minecraft.world.entity.player.Player
@@ -43,7 +43,7 @@ object CraftRoomHolographicMob {
         CaveSpider::class,
     )
 
-    private var holograms = mapOf<Int, Pair<HolographicEntities.HolographicEntity<out LivingEntity>, String?>>()
+    private var holograms = emptyMap<Int, Pair<HolographicEntities.HolographicEntity<out LivingEntity>, String?>>()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onTick() {
@@ -90,14 +90,14 @@ object CraftRoomHolographicMob {
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!enabled) return
-        holograms.values.forEach { (mob, string) ->
+        holograms.values.forEach { [mob, string] ->
             event.renderHolographicEntity(mob)
             event.drawString(mob.position.add(y = mob.entity.eyeHeight + .5), string.orEmpty())
         }
     }
 
     @HandleEvent(receiveCancelled = true, onlyOnIsland = IslandType.THE_RIFT)
-    fun onPlayerRender(event: CheckRenderEntityEvent<RemotePlayer>) {
+    fun onPlayerRender(event: EntityRenderCheckEvent<RemotePlayer>) {
         if (!enabled || !config.hidePlayers) return
         event.cancel()
     }

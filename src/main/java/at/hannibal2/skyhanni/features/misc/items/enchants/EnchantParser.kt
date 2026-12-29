@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.inventory.EnchantParsingConfig
 import at.hannibal2.skyhanni.events.ChatHoverEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
@@ -18,6 +17,7 @@ import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
 import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.OtherModsSettings
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -29,11 +29,13 @@ import at.hannibal2.skyhanni.utils.compat.value
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.mojang.blaze3d.systems.RenderSystem
+import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.contents.PlainTextContents
-import net.minecraft.world.item.ItemStack
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import java.util.TreeSet
 
 /**
@@ -52,22 +54,32 @@ object EnchantParser {
      * from running `formattedTextCompat()` on a lore line, which is what is used against the regex)
      *
      * REGEX-TEST: §5§r§d§l§r§d§lUltimate Wise V, §r§9Champion X, §r§9Cleave V
+     * REGEX-TEST: §d§l§d§lFatal Tempo I, §9Chance IV, §9Cubism V
+     * REGEX-TEST: §9Drain IV, Ender Slayer VI, Execute V
+     * REGEX-TEST: §9Toxophilite VIII §82.1M
+     * REGEX-TEST: §9Cultivating VII §81,625,381
+     * REGEX-FAIL: §c§7by §c10% §7per hit, capped at §c200% §7for 3
      */
     val enchantmentExclusivePattern by patternGroup.pattern(
         "exclusive",
-        "^(?:(?:§.)+[A-Za-z][A-Za-z '-]+ (?:[IVXLCDM]+|[0-9]+)(?:(?:§r)?, |\$| §r§8\\d{1,3}(?:[,.]\\d{1,3})*)[kKmMbB]?)+\$",
+        "^(?:(?:§.)*[A-Za-z][A-Za-z '-]+ (?:[IVXLCDM]+|[0-9]+)(?:(?:§r)?, |\$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*)[kKmMbB]?)+\$",
     )
 
     /**
      * REGEX-TEST: §5§r§d§l§r§d§lUltimate Wise V, §r§9Champion X, §r§9Cleave V
+     * REGEX-TEST: §d§l§d§lFatal Tempo I, §9Chance IV, §9Cubism V
+     * REGEX-TEST: §9Drain IV, Ender Slayer VI, Execute V
+     * REGEX-TEST: §9Toxophilite VIII §82.1M
+     * REGEX-TEST: §9Cultivating VII §81,625,381
+     * REGEX-FAIL: §c§7by §c10% §7per hit, capped at §c200% §7for 3
      */
     @Suppress("MaxLineLength")
     val enchantmentPattern by patternGroup.pattern(
         "enchants.new",
-        "(?:§7§l|§d§l|§9|§7)(?<enchant>[A-Za-z][A-Za-z '-]+) (?<levelNumeral>[IVXLCDM]+|[0-9]+)(?<stacking>(?:§r)?, |\$| §r§8\\d{1,3}(?:[,.]\\d{1,3})*[kKmMbB]?)",
+        "(?<=^|, )(?:§.)*(?<enchant>[A-Za-z][A-Za-z '-]+) (?<levelNumeral>[IVXLCDM]+|[0-9]+)(?<stacking>(?:§r)?, |\$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*[kKmMbB]?)",
     )
 
-    private var currentItem: ItemStack? = null
+    private var currentItem: SafeItemStack? = null
 
     private var startEnchant = -1
     private var endEnchant = -1
@@ -81,7 +93,7 @@ object EnchantParser {
     // Used to determine how many enchants are used on each line
     // for this particular item, since consistency is not Hypixel's strong point
     private var maxEnchantsPerLine = 0
-    private var loreLines: MutableList<Component> = mutableListOf()
+    private val loreLines: MutableList<Component> = mutableListOf()
     private var orderedEnchants: TreeSet<FormattedEnchant> = TreeSet()
 
     private val loreCache: EnchantCache = EnchantCache()
@@ -96,7 +108,7 @@ object EnchantParser {
         this.enchants = event.getConstant<EnchantsJson>("Enchants")
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         // Add observers to config options that would need us to mark cache dirty
         ConditionalUtils.onToggle(
@@ -155,12 +167,12 @@ object EnchantParser {
 
         // Since we don't get given an item stack from /show, we pass an empty enchants map and
         // use all enchants from the Enchants class instead
-        parseEnchants(lore, mapOf(), event.get().value())
+        parseEnchants(lore, emptyMap(), event.get().value())
     }
 
     private fun warnAaronMaxEnchant() {
         if (!PlatformUtils.isModInstalled("aaron-mod")) return
-        val aaron = OtherModsSettings.aaron()
+        val aaron = OtherModsSettings.aaron
 
         if (aaron.isEnabled("skyblock.enchantments.rainbowMaxEnchants")) {
             if (config.colorParsing.get()) {
@@ -168,7 +180,7 @@ object EnchantParser {
                     "SkyHanni's enchant parsing breaks with Aaron's Mod's 'Rainbow Max Enchants'",
                     config::colorParsing,
                     "turn off Aaron's Mod's Rainbow Max Enchants",
-                    { removeAaronMaxEnchant() }
+                    { removeAaronMaxEnchant() },
                 )
             }
             if (config.hideEnchantDescriptions.get()) {
@@ -176,14 +188,14 @@ object EnchantParser {
                     "SkyHanni's hide enchant descriptions breaks with Aaron's Mod's 'Rainbow Max Enchants'",
                     config::hideEnchantDescriptions,
                     "turn off Aaron's Mod's Rainbow Max Enchants",
-                    { removeAaronMaxEnchant() }
+                    { removeAaronMaxEnchant() },
                 )
             }
         }
     }
 
     private fun removeAaronMaxEnchant() {
-        val aaron = OtherModsSettings.aaron()
+        val aaron = OtherModsSettings.aaron
         if (aaron.isEnabled("skyblock.enchantments.rainbowMaxEnchants")) {
             aaron.setBoolean("skyblock.enchantments.rainbowMaxEnchants", false)
             ChatUtils.chat("§aDisabled Aaron's Mod's Rainbow Max Enchants!")
@@ -221,7 +233,7 @@ object EnchantParser {
 
         stackingEnchants.clear()
         shouldBeSingleColumn = false
-        loreLines = mutableListOf()
+        loreLines.clear()
         orderedEnchants = TreeSet()
         maxEnchantsPerLine = 0
 
@@ -386,7 +398,9 @@ object EnchantParser {
             }
 
             if (fromChatComponent) {
-                if (!(loreList[i].contents as PlainTextContents.LiteralContents).text.contains("\n")) {
+                // Only the component's own text matters here, siblings are separate tooltip lines
+                val ownText = (loreList[i].contents as? PlainTextContents)?.text().orEmpty()
+                if (!ownText.contains("\n")) {
                     maxComponentEnchantsPerLine++
                 } else {
                     maxEnchantsPerLine =
@@ -414,11 +428,11 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % maxEnchantsPerLine != maxEnchantsPerLine - 1 && orderedEnchant != lastElement)
 
             component = component.append(
-                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent)
+                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent),
             )
 
             if (notLastEnchantOnLine) {
@@ -442,11 +456,11 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % 3 != 2 && orderedEnchant != lastElement)
 
             component = component.append(
-                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent)
+                orderedEnchant.getComponent(currentItem, !notLastEnchantOnLine && fromChatComponent),
             )
 
             if (itemIsBook() && maxEnchantsPerLine == 1) {
@@ -503,5 +517,14 @@ object EnchantParser {
 
     fun openConfigLink() {
         SkyHanniMod.feature.gui.chroma::enabled.jumpToEditor()
+    }
+
+    fun blockVanillaEnchants(ci: CallbackInfo, componentType: DataComponentType<*>) {
+        if (SkyBlockUtils.inSkyBlock &&
+            config.hideVanillaEnchants.get() &&
+            componentType === DataComponents.ENCHANTMENTS
+        ) {
+            ci.cancel()
+        }
     }
 }
