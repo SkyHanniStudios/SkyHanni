@@ -32,7 +32,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("io.github.davidarthurcole.daetekt")
+    id("me.daecole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!

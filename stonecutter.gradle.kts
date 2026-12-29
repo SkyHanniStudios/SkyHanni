@@ -124,7 +124,7 @@ allprojects {
                 repositories.maven("https://repo1.maven.org/maven2"),
             )
             filter {
-                includeGroupAndSubgroups("io.github.davidarthurcole.daetekt")
+                includeGroupAndSubgroups("me.daecole.daetekt")
             }
         }
     }
