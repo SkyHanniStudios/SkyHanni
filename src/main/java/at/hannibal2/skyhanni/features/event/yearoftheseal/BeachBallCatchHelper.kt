@@ -46,7 +46,7 @@ object BeachBallCatchHelper {
      * REGEX-TEST: 62,085/1,710     Bounces: 8     297/297 Mana
      */
     private val bouncePattern by RepoPattern.pattern(
-        "event.yearoftheseal.beachball.actionbar.bounces",
+        "event.year-of-the-seal.beachball.actionbar.bounces",
         "Bounces: (?<count>[\\d,]+)",
     )
 
