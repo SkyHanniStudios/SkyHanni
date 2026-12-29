@@ -1,9 +1,11 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import at.hannibal2.skyhanni.events.TabListLineRenderEvent
+import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import net.minecraft.client.gui.components.PlayerTabOverlay
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
+import net.minecraft.network.chat.Component
 import kotlin.reflect.KProperty
 
 fun <T> tabListGuarded(block: (PlayerTabOverlay) -> T): T {
@@ -29,13 +31,9 @@ operator fun <T> ThreadLocal<T>.getValue(t: Any?, property: KProperty<*>): T {
     return get()
 }
 
-fun getPlayerName(original: String, cir: CallbackInfoReturnable<String>) {
-    if (tabListGuard) return
-
-    val event = TabListLineRenderEvent(original)
-    event.post()
-    val newText = event.text
-    if (original != newText) {
-        cir.returnValue = newText
-    }
+fun getPlayerName(original: Component): Component {
+    if (tabListGuard) return original
+    val text = original.formattedTextCompat()
+    val newText = TabListLineRenderEvent(text).apply { post() }.text
+    return if (newText == text) original else newText.asComponent()
 }

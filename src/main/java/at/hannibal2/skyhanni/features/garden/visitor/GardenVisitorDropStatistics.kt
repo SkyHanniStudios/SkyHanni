@@ -9,12 +9,9 @@ import at.hannibal2.skyhanni.config.features.garden.visitor.DropsStatisticsConfi
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptEvent
-import at.hannibal2.skyhanni.events.garden.visitor.VisitorAcceptedEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -122,13 +119,13 @@ object GardenVisitorDropStatistics {
         gemstonePowderPattern to { storage, amount -> storage.gemstonePowder += amount },
     )
 
-    @HandleEvent(VisitorAcceptedEvent::class, onlyOnIsland = IslandType.GARDEN)
-    fun onVisitorAccepted() {
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onVisitorAccepted() {
         lastAccept = SimpleTimeMark.now()
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
-    fun onProfileJoin() {
+    @HandleEvent
+    private fun onProfileJoin() {
         display = emptyList()
     }
 
@@ -154,7 +151,7 @@ object GardenVisitorDropStatistics {
         val message = event.cleanMessage.trim()
         val storage = GardenApi.storage?.visitorDrops ?: return
 
-        patternStorageAccessorMap.forEach { (pattern, accessor) ->
+        patternStorageAccessorMap.forEach { [pattern, accessor] ->
             pattern.matchMatcher(message) {
                 val amount = group("amount").formatInt()
                 accessor.invoke(storage, amount)
@@ -274,7 +271,7 @@ object GardenVisitorDropStatistics {
         )
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         saveAndUpdate()
         ConditionalUtils.onToggle(
@@ -322,7 +319,7 @@ object GardenVisitorDropStatistics {
             }
 
             val map = mutableMapOf<LorenzRarity, Long>()
-            for ((index, rarity) in visitorRarityEntries.withIndex()) {
+            for ([index, rarity] in visitorRarityEntries.withIndex()) {
                 map[rarity] = list[index]
             }
 

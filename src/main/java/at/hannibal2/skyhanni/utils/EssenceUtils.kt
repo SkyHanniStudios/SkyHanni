@@ -31,14 +31,14 @@ object EssenceUtils {
 
     private fun reformatData(unformattedData: Map<String, NeuEssenceCostJson>): MutableMap<NeuInternalName, Map<Int, EssenceUpgradePrice>> {
         val itemPrices = mutableMapOf<NeuInternalName, Map<Int, EssenceUpgradePrice>>()
-        for ((name, data) in unformattedData) {
+        for ([name, data] in unformattedData) {
 
             val essencePrices = loadEssencePrices(data)
             val extraItems = data.extraItems.orEmpty()
-            val (coinPrices, iemPrices) = loadCoinAndItemPrices(extraItems)
+            val [coinPrices, iemPrices] = loadCoinAndItemPrices(extraItems)
 
             val upgradePrices = mutableMapOf<Int, EssenceUpgradePrice>()
-            for ((tier, essencePrice) in essencePrices) {
+            for ([tier, essencePrice] in essencePrices) {
                 val coinPrice = coinPrices[tier]
                 val itemPrice = iemPrices[tier].orEmpty()
                 upgradePrices[tier] = EssenceUpgradePrice(essencePrice, coinPrice, itemPrice)
@@ -57,10 +57,10 @@ object EssenceUtils {
         val collectCoinPrices = mutableMapOf<Int, Long>()
         val collectItemPrices = mutableMapOf<Int, Map<NeuInternalName, Int>>()
 
-        for ((tier, rawItems) in extraItems.mapKeys { it.key.toInt() }) {
+        for ([tier, rawItems] in extraItems.mapKeys { it.key.toInt() }) {
             val itemPrices = mutableMapOf<NeuInternalName, Int>()
 
-            for ((itemName, amount) in rawItems.map { split(it) }) {
+            for ([itemName, amount] in rawItems.map { split(it) }) {
                 if (itemName == NeuInternalName.SKYBLOCK_COIN) {
                     collectCoinPrices[tier] = amount
                 } else {
