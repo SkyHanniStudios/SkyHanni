@@ -62,9 +62,9 @@ object CustomTodosGui {
                 if (update(todo)) changed = true
             } catch (e: Exception) {
                 ErrorManager.logErrorWithData(
-										e, "Failed to update todo: '${todo.label}'",
-										"todo" to todo,
-								)
+                    e, "Failed to update todo: '${todo.label}'",
+                    "todo" to todo,
+                )
             }
         }
         if (changed) CustomTodos.save()
