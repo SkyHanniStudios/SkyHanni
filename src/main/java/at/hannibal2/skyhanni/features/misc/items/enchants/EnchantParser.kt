@@ -172,7 +172,7 @@ object EnchantParser {
 
     private fun warnAaronMaxEnchant() {
         if (!PlatformUtils.isModInstalled("aaron-mod")) return
-        val aaron = OtherModsSettings.aaron()
+        val aaron = OtherModsSettings.aaron
 
         if (aaron.isEnabled("skyblock.enchantments.rainbowMaxEnchants")) {
             if (config.colorParsing.get()) {
@@ -195,7 +195,7 @@ object EnchantParser {
     }
 
     private fun removeAaronMaxEnchant() {
-        val aaron = OtherModsSettings.aaron()
+        val aaron = OtherModsSettings.aaron
         if (aaron.isEnabled("skyblock.enchantments.rainbowMaxEnchants")) {
             aaron.setBoolean("skyblock.enchantments.rainbowMaxEnchants", false)
             ChatUtils.chat("§aDisabled Aaron's Mod's Rainbow Max Enchants!")

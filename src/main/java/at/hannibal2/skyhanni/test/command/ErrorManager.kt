@@ -247,7 +247,7 @@ object ErrorManager {
             cache.add(cachedError)
         }
 
-        Error(message, throwable).printStackTrace()
+        SkyHanniMod.logger.error(message, throwable)
 
         val fullStackTrace: String
         val stackTrace: String
@@ -379,7 +379,7 @@ object ErrorManager {
                     "Probably a JSON error in ChangedChatErrorsJson. Please report this on the discord.",
             )
             // can not use error manager inside error manager
-            Error("Failed to format error message", e).printStackTrace()
+            SkyHanniMod.logger.error("Failed to format error message", e)
         }
 
         if (finalMessage.last() !in ".?!") {
