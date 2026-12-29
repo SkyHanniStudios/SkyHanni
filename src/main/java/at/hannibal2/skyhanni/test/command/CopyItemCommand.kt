@@ -37,7 +37,6 @@ object CopyItemCommand {
     /**
      * [internalName] is a parameter because resolving it can depend on the currently open menu.
      * [skipEmpty] leaves out everything that has no value, only the minecraft id is always present.
-     * [shortenByteArrays] shows only the size of byte arrays in the attributes.
      */
     fun getItemInfo(
         itemStack: SafeItemStack,
