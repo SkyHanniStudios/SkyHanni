@@ -107,12 +107,24 @@ allprojects {
             }
         }
 
+        // RenderChest
         exclusiveContent {
             forRepositories(
                 repositories.maven("https://maven.azureaaron.net/releases"),
             )
             filter {
                 includeGroupAndSubgroups("net.azureaaron")
+            }
+        }
+
+        // Daetekt
+        exclusiveContent {
+            forRepositories(
+                repositories.mavenLocal(),
+                repositories.maven("https://repo1.maven.org/maven2"),
+            )
+            filter {
+                includeGroupAndSubgroups("io.github.davidarthurcole.daetekt")
             }
         }
     }
