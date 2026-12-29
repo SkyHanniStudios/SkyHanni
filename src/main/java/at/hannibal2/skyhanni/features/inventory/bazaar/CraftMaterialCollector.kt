@@ -40,14 +40,15 @@ object CraftMaterialCollector {
     private var multiplier = 1
 
     @HandleEvent
-    fun onConfigLoad(event: ConfigLoadEvent) {
-        config.customCraftMaterialsMultiplier.whenChanged { _, _ ->
+    private fun onConfigLoad(event: ConfigLoadEvent) {
+        config.customCraftMaterialsMultiplier.whenChanged { old, new ->
+            if (old == multiplier) multiplier = new
             updateDisplay()
         }
     }
 
     @HandleEvent
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
         val items = event.inventoryItems
         val correctItem = items[23]?.hoverName?.string == "Crafting Table"
