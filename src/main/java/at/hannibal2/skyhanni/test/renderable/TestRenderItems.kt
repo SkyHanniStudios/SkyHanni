@@ -114,7 +114,7 @@ object TestRenderItems : RenderableTestSuite.TestRenderableFor<GameOverlayRender
                 ),
             ),
             horizontal(
-                spinningStacks.map { (axisLabel, renderable) ->
+                spinningStacks.map { [axisLabel, renderable] ->
                     vertical(
                         text(axisLabel),
                         text("(#${renderable.stableRenderId})"),
