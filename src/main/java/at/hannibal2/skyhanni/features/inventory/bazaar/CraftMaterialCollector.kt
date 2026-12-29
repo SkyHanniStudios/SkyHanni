@@ -48,7 +48,7 @@ object CraftMaterialCollector {
     @HandleEvent
     private fun onConfigLoad(event: ConfigLoadEvent) {
         config.customCraftMaterialsMultiplier.whenChanged { old, new ->
-            if (old == multiplier) multiplier = new
+            if (old.toInt() == multiplier) multiplier = new.toInt()
             updateDisplay()
         }
     }
