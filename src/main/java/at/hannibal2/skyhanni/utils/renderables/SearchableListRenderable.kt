@@ -50,6 +50,7 @@ fun Renderable.Companion.searchableList(
             val query = searchInput.textBox
             if (query != previousQuery) {
                 scrollListRenderable = createScrollListRenderable(getFilteredItems())
+                previousQuery = query
             }
             scrollListRenderable.render(mouseOffsetX, mouseOffsetY)
         }
