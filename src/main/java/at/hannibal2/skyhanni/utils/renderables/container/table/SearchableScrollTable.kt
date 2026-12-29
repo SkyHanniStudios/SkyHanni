@@ -77,7 +77,7 @@ class SearchableScrollTable private constructor(
     override fun renderRow(mouseOffsetX: Int, mouseOffsetY: Int, rowIndex: Int, row: List<Renderable>) {
         var offset = 0
         val yShift = yOffsets[row] ?: 0
-        for ((index, renderable) in row.withIndex()) {
+        for ([index, renderable] in row.withIndex()) {
             renderable.renderXYAligned(
                 mouseOffsetX + offset,
                 mouseOffsetY + renderY,

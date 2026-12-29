@@ -27,7 +27,7 @@ sealed class LorenzVecArgumentType : ArgumentType<LorenzVec> {
     private fun consumeMatch(reader: StringReader): String {
         val remaining = reader.remaining
         for (pattern in patterns) {
-            val (coords, end) = pattern.findMatcher(remaining) { group() to end() } ?: continue
+            val [coords, end] = pattern.findMatcher(remaining) { group() to end() } ?: continue
             repeat(end) { reader.skip() }
             return coords
         }

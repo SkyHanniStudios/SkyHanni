@@ -307,7 +307,7 @@ class SkyblockStatList : LinkedHashMap<SkyblockStat, Double>(), Map<SkyblockStat
 
     companion object {
         fun mapOf(vararg list: Pair<SkyblockStat, Double>) = SkyblockStatList().apply {
-            for ((key, value) in list) {
+            for ([key, value] in list) {
                 this[key] = value
             }
         }

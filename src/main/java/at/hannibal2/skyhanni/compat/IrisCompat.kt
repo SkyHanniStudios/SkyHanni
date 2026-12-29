@@ -1,16 +1,16 @@
 package at.hannibal2.skyhanni.compat
 
 //? if iris_compat {
-/*import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
-*///?}
+//?}
 
 //? if iris_compat
-//@SkyHanniModule
+@SkyHanniModule
 object IrisCompat {
 
     enum class IrisProgram {
@@ -20,7 +20,7 @@ object IrisCompat {
     }
 
     //? if iris_compat {
-    /*private const val IRIS_BASE_PATH = "net.irisshaders.iris.api.v0"
+    private const val IRIS_BASE_PATH = "net.irisshaders.iris.api.v0"
     private const val IRIS_PROGRAM_PATH = "$IRIS_BASE_PATH.IrisProgram"
     private const val IRIS_API_PATH = "$IRIS_BASE_PATH.IrisApi"
 
@@ -58,5 +58,5 @@ object IrisCompat {
             ErrorManager.logErrorWithData(exception, "Failed to initialize Iris compat!")
         }
     }
-    *///?}
+    //?}
 }

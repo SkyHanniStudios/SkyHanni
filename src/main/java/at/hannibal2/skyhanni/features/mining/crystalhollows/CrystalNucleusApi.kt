@@ -101,7 +101,7 @@ object CrystalNucleusApi {
         if (!inLootLoop) return
 
         // Add the loot to the map.
-        event.getLoot()?.let { (item, amount) ->
+        event.getLoot()?.let { [item, amount] ->
             loot.addOrPut(item, amount)
         }
 
@@ -124,7 +124,7 @@ object CrystalNucleusApi {
         val lootMessage = message.substring(4)
 
         // Read the item and amount from the message.
-        val (itemName, amount) = ItemUtils.readItemAmount(lootMessage) ?: return null
+        val [itemName, amount] = ItemUtils.readItemAmount(lootMessage) ?: return null
 
         // Ignore Mithril and Gemstone Powder
         if (itemName.contains(" Powder")) return null

@@ -91,7 +91,7 @@ class PathRenderer(val path: Graph, private val color: Color, private val target
             return
         }
 
-        val (startPos, nextPathIdx) = projectOntoPath(eyePos)
+        val [startPos, nextPathIdx] = projectOntoPath(eyePos)
         val walkPositions: List<LorenzVec> = listOf(startPos) + pathPoints.drop(nextPathIdx).map { it.pos }
         val curveEnd = findBezierEnd(walkPositions, nextPathIdx) ?: return
 

@@ -279,7 +279,7 @@ object TabListReader {
 
         val titleColumn = Component.literal("§2§lOther")
         return TabColumn(titleColumn).apply {
-            for ((index, lineComponent) in lines.withIndex()) {
+            for ([index, lineComponent] in lines.withIndex()) {
                 val previousComponent = lines.getOrNull(index - 1)
                 matchFooterTabComponent(lineComponent, previousComponent, godPotTimer, effectCount)
             }
