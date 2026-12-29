@@ -39,6 +39,12 @@ object CraftMaterialCollector {
     private var neededMaterials = listOf<PrimitiveItemStack>()
     private var multiplier = 1
 
+    private val constantMultipliers = listOf(1, 5, 16, 32, 64, 512)
+    private val multiplierList: List<Int> get() {
+        val customMultiplier = config.customCraftMaterialsMultiplier.get().toInt()
+        return constantMultipliers + listOfNotNull(customMultiplier.takeIf { it > 1 })
+    }
+
     @HandleEvent
     private fun onConfigLoad(event: ConfigLoadEvent) {
         config.customCraftMaterialsMultiplier.whenChanged { old, new ->
@@ -143,7 +149,6 @@ object CraftMaterialCollector {
 
     private fun MutableList<Renderable>.addMultipliers() {
         val customMultiplier = config.customCraftMaterialsMultiplier.get().toInt()
-        val multiplierList = listOf(1, 5, 16, 32, 64, 512) + listOfNotNull(customMultiplier.takeIf { it != 1 })
         for ((i, m) in multiplierList.withIndex()) {
             val isThisMultiply = m == multiplier
             val isThisCustomMultiplier = (m == customMultiplier) && i == multiplierList.size - 1
