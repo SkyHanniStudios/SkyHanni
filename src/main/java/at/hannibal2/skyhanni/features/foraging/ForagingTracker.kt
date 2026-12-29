@@ -34,6 +34,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimal
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
@@ -61,7 +62,7 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     private val config get() = SkyHanniMod.feature.foraging.tracker
 
     init {
-        initRenderer({ config.position }) { isInIsland() && heldItemEnabled() && config.enabled }
+        initRenderer({ config.position }) { isForagingActive() && heldItemEnabled() && config.enabled }
     }
 
     private fun heldItemEnabled() = !config.onlyHoldingAxe ||
@@ -122,13 +123,13 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
 
     @HandleEvent
     fun onItemAdd(event: ItemAddEvent) {
-        if (!isInIsland() || event.source != ItemAddManager.Source.COMMAND) return
+        if (!isForagingActive() || event.source != ItemAddManager.Source.COMMAND) return
         event.addItemFromEvent()
     }
 
     @HandleEvent
     private fun onSackChange(event: SackChangeEvent) {
-        if (!isInIsland()) return
+        if (!isForagingActive()) return
         event.addLogs()
     }
 
@@ -181,6 +182,14 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isInIsland()) return
+        if (!isForagingActive()) {
+            openLootLoop = false
+            openBonusGiftLoop = false
+            loot.clear()
+            rareDrops.clear()
+            lastHover = null
+            return
+        }
         event.tryReadLoot()
         event.tryBlock()
     }
@@ -191,7 +200,6 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     @HandleEvent
     private fun onOwnInventoryItemUpdate() {
         if (!isInIsland()) return
-        val treeType = treeType ?: return
 
         val stretchingSticksNow = InventoryUtils.getItemsInOwnInventory().filter {
             it.getInternalNameOrNull() == STRETCHING_STICKS
@@ -199,7 +207,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
 
         val change = stretchingSticksNow - currentStretchingSticks
         currentStretchingSticks = stretchingSticksNow
-        if (change <= 0) return
+        if (change <= 0 || !isForagingActive()) return
+        val treeType = treeType ?: return
         addItem(treeType, STRETCHING_STICKS, change, command = false)
     }
 
@@ -369,6 +378,10 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
     }
 
     private fun isInIsland() = IslandTypeTag.FORAGING_CUSTOM_TREES.isInIsland()
+
+    private fun isInRestlessCave() = SkyBlockUtils.graphArea == "Restless Cave"
+
+    private fun isForagingActive() = isInIsland() && !isInRestlessCave()
 
     @HandleEvent
     fun onCommandRegistration(event: CommandRegistrationEvent) {
