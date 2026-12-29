@@ -1981,6 +1981,9 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
    + Send a warning reminder in chat when the narrator is enabled, but in a muted state.
    + Narrator destroys performance in SkyBlock.
 + Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
++ Added Hide Close Particles option. - vNikki (https://github.com/SkyHanniStudios/SkyHanni/pull/6810)
+   + Hides particles within 1.5 blocks of you while in first person, such as those from some dyes.
++ Added Magic Jellybean Hider. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6423)
 
 </details>
 <details open><summary>
