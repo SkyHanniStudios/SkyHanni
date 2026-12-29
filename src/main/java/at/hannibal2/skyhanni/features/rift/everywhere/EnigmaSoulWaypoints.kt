@@ -197,7 +197,7 @@ object EnigmaSoulWaypoints {
         val area = getSelectedArea() ?: return
         val tracked = trackedSouls[area] ?: return
 
-        for ((slot, stack) in chest.getAllItems()) {
+        for ([slot, stack] in chest.getAllItems()) {
             enigmaTitlePattern.matchMatcher(stack.cleanName) {
                 if (group("name") in tracked) {
                     slot.highlight(LorenzColor.DARK_PURPLE)
@@ -212,7 +212,7 @@ object EnigmaSoulWaypoints {
     @HandleEvent
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
-        for ((area, souls) in trackedSouls) {
+        for ([area, souls] in trackedSouls) {
             for (name in souls) {
                 soulLocations[area]?.get(name)?.let { position ->
                     event.drawWaypointFilled(position, config.color.toColor(), seeThroughBlocks = true, beacon = true)
@@ -227,7 +227,7 @@ object EnigmaSoulWaypoints {
         val data = event.getConstant<EnigmaSoulsJson>("EnigmaSouls")
         val areas = data.areas
         soulLocations = buildMap {
-            for ((area, souls) in areas) {
+            for ([area, souls] in areas) {
                 this[area] = buildMap {
                     for (soul in souls) {
                         this[soul.name] = soul.position
@@ -256,8 +256,8 @@ object EnigmaSoulWaypoints {
         var closestArea = ""
         var closestDistance = 8.0
 
-        for ((area, souls) in soulLocations) {
-            for ((name, position) in souls) {
+        for ([area, souls] in soulLocations) {
+            for ([name, position] in souls) {
                 if (position.distanceToPlayer() < closestDistance) {
                     closestSoul = name
                     closestArea = area

@@ -43,9 +43,8 @@ import at.hannibal2.skyhanni.utils.system.ModVersion
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.resources.Identifier
-import org.apache.logging.log4j.Level
-import org.apache.logging.log4j.LogManager
-import org.apache.logging.log4j.Logger
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.io.File
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -164,7 +163,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     lateinit var seenContributorStorage: SeenContributorStorage
 
     lateinit var configManager: ConfigManager
-    val logger: Logger = LogManager.getLogger("SkyHanni")
+    val logger: Logger = LoggerFactory.getLogger("SkyHanni")
 
     val dataDir: File by lazy {
         PlatformUtils.gameDir.resolve(MODID).toFile()
@@ -183,9 +182,6 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     var screenToOpen: Screen? = null
     var shouldCloseScreen: Boolean = true
     private var screenTicks = 0
-    fun consoleLog(message: String) {
-        logger.log(Level.INFO, message)
-    }
 
     @HandleEvent
     private fun onCommandRegistration(event: CommandRegistrationEvent) {

@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.farming
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -26,28 +25,23 @@ object GardenCropSpeed {
     private var blocksBroken = 0
     private var secondsStopped = 0
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    private fun onSecondPassed() {
-        checkSpeed()
-    }
+    // TODO get rid of polling (to and from, Dae)
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onSecondPassed() = checkSpeed()
 
     @HandleEvent
     private fun onProfileJoin() {
         lastBrokenCrop = null
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    @HandleEvent(onlyOnIsland = GARDEN)
     private fun onGardenToolChange() {
         resetSpeed()
-        update()
-    }
-
-    private fun update() {
         GardenCropMilestoneDisplay.update()
     }
 
     @HandleEvent
-    fun onCropClick(event: CropClickEvent) {
+    private fun onCropClick(event: CropClickEvent) {
         lastBrokenCrop = event.crop
         lastBrokenTime = SimpleTimeMark.now()
         blocksBroken++
@@ -116,7 +110,7 @@ object GardenCropSpeed {
     fun isSpeedDataEmpty() = cropsPerSecond?.values?.sum()?.let { it == 0 } ?: true
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(3, "garden.blocksBrokenResetTime", "garden.cropMilestones.blocksBrokenResetTime")
     }
 }

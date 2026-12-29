@@ -1535,6 +1535,12 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
 + Added option to prevent player interactions during the Kuudra boss fight. - ksndq (https://github.com/hannibal002/SkyHanni/pull/3683)
     + Added option to disable Profile Viewer on right-click.
 + Added Option to highlight runic mobs. - SuperClash (https://github.com/hannibal002/SkyHanni/pull/3467)
++ Added a Solver for the Wolf Slayer Tier 5 boss. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6707)
+   + Highlights the boss, or the wolf it currently possesses.
+   + Optionally draws a line to it.
+   + Shows the current Bloodfrenzy stacks in a GUI element.
+   + Optionally alerts you once the boss reaches a set number of Bloodfrenzy stacks.
++ Added an option to mute the Wolf Repellent sound. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6707)
 
 </details>
 <details open><summary>
@@ -1975,6 +1981,9 @@ Use `/sh` or `/skyhanni` to open the SkyHanni config in game.
    + Send a warning reminder in chat when the narrator is enabled, but in a muted state.
    + Narrator destroys performance in SkyBlock.
 + Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
++ Added Hide Close Particles option. - vNikki (https://github.com/SkyHanniStudios/SkyHanni/pull/6810)
+   + Hides particles within 1.5 blocks of you while in first person, such as those from some dyes.
++ Added Magic Jellybean Hider. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6423)
 
 </details>
 <details open><summary>

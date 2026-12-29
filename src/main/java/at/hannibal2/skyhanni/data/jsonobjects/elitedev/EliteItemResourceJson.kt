@@ -267,11 +267,11 @@ data class EliteItem(
         ChromaColour.fromStaticRGB(red, green, blue, 255)
     }
     val category: ItemCategory? = itemCategory?.let { ItemCategory.valueOf(it) }
-    val stats: Map<SkyblockStat, Double>? = eliteStats?.mapNotNull { (statKey, value) ->
+    val stats: Map<SkyblockStat, Double>? = eliteStats?.mapNotNull { [statKey, value] ->
         val skyblockStat = SkyblockStat.getValueOrNull(statKey) ?: return@mapNotNull null
         skyblockStat to value
     }?.associate { it }
-    val tieredStats: Map<SkyblockStat, List<Double>>? = eliteTieredStats?.mapNotNull { (statKey, values) ->
+    val tieredStats: Map<SkyblockStat, List<Double>>? = eliteTieredStats?.mapNotNull { [statKey, values] ->
         val skyblockStat = SkyblockStat.getValueOrNull(statKey) ?: return@mapNotNull null
         skyblockStat to values
     }?.associate { it }
