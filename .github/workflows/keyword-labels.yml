@@ -61,6 +61,10 @@ jobs:
                     ref: ${{ github.event.pull_request.base.ref }}
                     persist-credentials: false
 
+            -   uses: ./.github/actions/setup-maven-central-mirror
+                with:
+                    maven-cache-dependency-path: .github/scripts/pr_review.main.kts
+
             -   name: Evaluate description keywords
                 env:
                     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
