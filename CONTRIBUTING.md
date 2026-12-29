@@ -374,6 +374,11 @@ not known to be protected as unprotected.
 Because of that, a "crash" means the client actually terminated, while a caught exception shown as a red chat message is an "error". Keep
 the two apart in pull request titles, changelog entries and issues, since calling an error a crash overstates how bad it is.
 
+## Hypixel API Usage
+
+Features that use Hypixel API data must follow the [Hypixel Public API policy](https://developer.hypixel.net/policies/). Only call
+endpoints that work without an API key, since SkyHanni does not have one.
+
 ## Additional Useful Development Tools
 
 ### DevAuth
