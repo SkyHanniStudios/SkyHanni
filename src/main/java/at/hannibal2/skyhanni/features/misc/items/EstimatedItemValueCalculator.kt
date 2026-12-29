@@ -938,7 +938,7 @@ object EstimatedItemValueCalculator {
         if (boosters.isEmpty()) return emptyList()
 
         return buildList {
-            for ((type, maxTier) in boosters) {
+            for ([type, maxTier] in boosters) {
                 for (tier in 1..maxTier) {
                     if (tier == 1 && !type.equals("hunting_wisdom", true)) {
                         add("${type}_BOOSTER".toInternalName())
