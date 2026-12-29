@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -60,7 +61,10 @@ object CustomTodosGui {
             try {
                 if (update(todo)) changed = true
             } catch (e: Exception) {
-                SkyHanniMod.logger.error("Failed to update todo: '${todo.label}'", e)
+                ErrorManager.logErrorWithData(
+										e, "Failed to update todo: '${todo.label}'",
+										"todo" to todo,
+								)
             }
         }
         if (changed) CustomTodos.save()
