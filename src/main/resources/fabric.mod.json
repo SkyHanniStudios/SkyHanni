@@ -1,7 +1,6 @@
 {
     "schemaVersion": 1,
     "custom": {
-        "//": "IMPORTANT: If you change this file, make sure to also update it for all other versions as applicable.",
         "modmenu": {
             "update_checker": true,
             "links": {
