@@ -270,7 +270,7 @@ object OrderedWaypoints {
                 "§cSupported Formats: ${WaypointFormats.names().joinToString(", ")}",
         )
 
-        val (loadedRoute, formatName) = result
+        val [loadedRoute, formatName] = result
         orderedWaypointsList = loadedRoute.deepCopy()
         currentOrderedWaypointIndex = orderedWaypointsList.minBy { waypoint -> waypoint.location.distanceSqToPlayer() }.number - 1
         renderWaypoints.clear()

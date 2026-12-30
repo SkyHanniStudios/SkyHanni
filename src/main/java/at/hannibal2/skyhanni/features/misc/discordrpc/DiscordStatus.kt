@@ -268,7 +268,7 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
             if (extraAttributes != null) {
                 val enchantments = extraAttributes.getCompoundOrDefault("enchantments")
                 var stackingEnchant = ""
-                for ((name, enchant) in DiscordRPCManager.stackingEnchants) {
+                for ([name, enchant] in DiscordRPCManager.stackingEnchants) {
                     if (enchant.nbtNum in extraAttributes) {
                         stackingEnchant = name
                         break

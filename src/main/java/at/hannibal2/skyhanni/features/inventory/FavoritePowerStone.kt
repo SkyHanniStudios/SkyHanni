@@ -61,7 +61,7 @@ object FavoritePowerStone {
         if (!isEnabled() || !inInventory) return
 
         highlightedSlots = event.inventoryItems
-            .filter { (_, item) -> item.cleanName in MaxwellApi.favoritePowers }
+            .filterValues { item -> item.cleanName in MaxwellApi.favoritePowers }
             .keys
     }
 

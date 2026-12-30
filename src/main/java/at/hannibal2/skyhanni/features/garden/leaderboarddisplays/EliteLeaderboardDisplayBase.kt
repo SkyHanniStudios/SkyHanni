@@ -159,20 +159,20 @@ abstract class EliteLeaderboardDisplayBase<E : Enum<E>, T : EliteLeaderboardType
         val useRankGoal = useEtaGoalRank() && rankGoal != null
         if (useRankGoal && getLastPlayer) return Renderable.empty()
 
-        val (playerName, amountUntil, playerRank) = playerInfo ?: return nullNextPlayerRenderable(leaderboardType)
-        var nextName = playerName
+        val (name, amountUntil, rank) = playerInfo ?: return nullNextPlayerRenderable(leaderboardType)
+        var nextName = name
 
         val currentRank = leaderboardPos
-        val shouldShowRank = playerRank != null && currentRank != null && (
+        val shouldShowRank = rank != null && currentRank != null && (
             useRankGoal || // Always show when using rank goal
-                (!getLastPlayer && playerRank != currentRank - 1) || // Show for next player if non-sequential
-                (getLastPlayer && playerRank != currentRank + 1) // Show for last player if non-sequential
+                (!getLastPlayer && rank != currentRank - 1) || // Show for next player if non-sequential
+                (getLastPlayer && rank != currentRank + 1) // Show for last player if non-sequential
             )
 
         if (useRankGoal) {
             nextName += " §7[§b#${rankGoal.addSeparators()}§7]"
         } else if (shouldShowRank) {
-            nextName += " §7[#${playerRank.addSeparators()}]"
+            nextName += " §7[#${rank.addSeparators()}]"
         }
 
         val behindOrAhead = if (getLastPlayer) "ahead of" else "behind"
@@ -180,8 +180,8 @@ abstract class EliteLeaderboardDisplayBase<E : Enum<E>, T : EliteLeaderboardType
         val text = "§e${amountUntil.roundTo(2).addSeparators()}$overtakeETA §7$behindOrAhead §b$nextName"
         return Renderable.clickable(
             text,
-            tips = listOf("§eClick to open the Farming Profile of §b$playerName."),
-            onLeftClick = { openWebsite(playerName) },
+            tips = listOf("§eClick to open the Farming Profile of §b$name."),
+            onLeftClick = { openWebsite(name) },
         )
     }
 

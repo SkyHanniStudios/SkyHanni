@@ -172,7 +172,7 @@ object EnchantParser {
 
     private fun warnAaronMaxEnchant() {
         if (!PlatformUtils.isModInstalled("aaron-mod")) return
-        val aaron = OtherModsSettings.aaron()
+        val aaron = OtherModsSettings.aaron
 
         if (aaron.isEnabled("skyblock.enchantments.rainbowMaxEnchants")) {
             if (config.colorParsing.get()) {
@@ -195,7 +195,7 @@ object EnchantParser {
     }
 
     private fun removeAaronMaxEnchant() {
-        val aaron = OtherModsSettings.aaron()
+        val aaron = OtherModsSettings.aaron
         if (aaron.isEnabled("skyblock.enchantments.rainbowMaxEnchants")) {
             aaron.setBoolean("skyblock.enchantments.rainbowMaxEnchants", false)
             ChatUtils.chat("§aDisabled Aaron's Mod's Rainbow Max Enchants!")
@@ -428,7 +428,7 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % maxEnchantsPerLine != maxEnchantsPerLine - 1 && orderedEnchant != lastElement)
 
             component = component.append(
@@ -456,7 +456,7 @@ object EnchantParser {
         var component = Component.empty()
 
         val lastElement = orderedEnchants.last
-        for ((i, orderedEnchant: FormattedEnchant) in orderedEnchants.withIndex()) {
+        for ([i, orderedEnchant] in orderedEnchants.withIndex()) {
             val notLastEnchantOnLine = (i % 3 != 2 && orderedEnchant != lastElement)
 
             component = component.append(

@@ -75,7 +75,7 @@ object HypixelBazaarFetcher {
         val fetchType = if (nextFetchIsManual) "manual" else "automatic"
         nextFetchIsManual = false
         try {
-            val (_, jsonResponse) = ApiUtils.getJsonResponse(bzStatic).assertSuccessWithData()
+            val [_, jsonResponse] = ApiUtils.getJsonResponse(bzStatic).assertSuccessWithData()
                 ?: return onError(fetchType, Exception("Failed to fetch bazaar data from Hypixel API"))
             val response = ConfigManager.gson.fromJson<BazaarApiResponseJson>(jsonResponse)
             if (response.success) {
@@ -96,7 +96,7 @@ object HypixelBazaarFetcher {
         }
     }
 
-    private fun process(products: Map<String, BazaarProduct>) = products.mapNotNull { (key, product) ->
+    private fun process(products: Map<String, BazaarProduct>) = products.mapNotNull { [key, product] ->
         val internalName = NeuItems.transHypixelNameToInternalName(key)
         val instantBuyPrice = product.buySummary.minOfOrNull { it.pricePerUnit } ?: 0.0
         val instantSellPrice = product.sellSummary.maxOfOrNull { it.pricePerUnit } ?: 0.0
