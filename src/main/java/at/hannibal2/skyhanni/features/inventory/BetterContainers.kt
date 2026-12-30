@@ -162,8 +162,7 @@ object BetterContainers {
     private fun onSlotPre(event: GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPre) {
         if (!isOverriding) return
         val slot = event.slot
-        val slotType = slot.item.slotType
-        when (slotType) {
+        when (val slotType = slot.item.slotType) {
             BLANK, TOGGLE_ON, TOGGLE_OFF -> event.cancel()
             else -> {}
         }
