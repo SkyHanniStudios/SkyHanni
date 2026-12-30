@@ -111,7 +111,7 @@ object OtherInventoryData {
         }
 
         if (packet is ClientboundContainerSetContentPacket) {
-            MenuReader.enqueue(MenuInput.Content(packet.containerId, packet.items.map { it.orNull() }))
+            MenuReader.enqueue(MenuInput.Content(packet.containerId, packet.items.map { it.orNull()?.copy() }))
             if (!acceptItems) {
                 currentInventory?.let {
                     if (it.windowId != packet.containerId) return
@@ -137,7 +137,7 @@ object OtherInventoryData {
         }
 
         if (packet is ClientboundContainerSetSlotPacket) {
-            MenuReader.enqueue(MenuInput.Slot(packet.containerId, packet.slot, packet.item.orNull()))
+            MenuReader.enqueue(MenuInput.Slot(packet.containerId, packet.slot, packet.item.orNull()?.copy()))
             if (!acceptItems) {
                 currentInventory?.let {
                     if (it.windowId != packet.containerId) return
