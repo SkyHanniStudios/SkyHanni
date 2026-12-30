@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.EnumUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.isInt
 import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.json.fromJson
@@ -59,7 +60,9 @@ object SkyBlockAPIEventWrappers {
     // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
     @JvmStatic
     fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) {
-        val reason = ProfileViewerDataLoadedEvent.Reason.entries.find { it.name == reasonStr.uppercase() } ?: OTHER
+        val reason = EnumUtils.enumValueOfOrNull<ProfileViewerDataLoadedEvent.Reason>(
+            reasonStr.uppercase()
+        ) ?: OTHER
 
         try {
             // Only sends the active/selected profile, not all profiles
