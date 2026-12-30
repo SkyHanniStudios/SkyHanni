@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.utils.ItemBlink.checkBlinkItem
 import at.hannibal2.skyhanni.utils.ItemUtils.isSkull
+import at.hannibal2.skyhanni.utils.ItemUtils.withLoadedItemModel
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
@@ -276,13 +277,13 @@ object GuiRenderUtils {
         frameNumber: Int? = null,
         alpha: Float = 1f,
     ): Int? {
-        val item = checkBlinkItem()
+        val item = checkBlinkItem().withLoadedItemModel()
         val isItemSkull = rescaleSkulls && item.isSkull()
 
         val baseItemScale = if (isItemSkull) SKULL_SCALE else 1f
         val finalItemScale = (baseItemScale * scale)
 
-        val (translateX, translateY) = if (isItemSkull) {
+        val [translateX, translateY] = if (isItemSkull) {
             val skullDiff = (scale.toFloat() * 2.5f)
             x - skullDiff to y - skullDiff
         } else x to y
@@ -332,7 +333,6 @@ object GuiRenderUtils {
             frameNumber = frameNumber,
             alpha = alpha,
         )
-        //~ if < 26.2 'gameRenderState()' -> 'gameRenderState'
         Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState.addPicturesInPictureState(newRenderState)
 
         return newRenderState.stableId

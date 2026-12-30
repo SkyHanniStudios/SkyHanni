@@ -15,7 +15,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.IslandGraphReloadEvent
 import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaBackend
@@ -132,7 +132,7 @@ object IslandGraphs {
     var closestNode: GraphNode? = null
         private set
 
-    private var cachedNearbyNodes = listOf<GraphNode>()
+    private var cachedNearbyNodes = emptyList<GraphNode>()
     private var lastCacheUpdate = SimpleTimeMark.farPast()
 
     private var currentTarget: LorenzVec? = null
@@ -157,7 +157,7 @@ object IslandGraphs {
     private var pathRenderer: PathRenderer? = null
     private var activeCondition: () -> Boolean = { true }
     private var inGlaciteTunnels: Boolean? = null
-    private var ignoredIslandTypes = setOf<IslandType>()
+    private var ignoredIslandTypes = emptySet<IslandType>()
 
     private val patternGroup = RepoPattern.group("data.island.navigation")
 
@@ -392,7 +392,7 @@ object IslandGraphs {
         val goal = goal ?: return
         val closest = closestNode ?: return
 
-        val (path, distance) = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 
@@ -430,7 +430,7 @@ object IslandGraphs {
     }
 
     private fun applyPath(path: Pair<Graph, Double>, setPath: Boolean = true) {
-        val (graph, _) = path.takeIf { it.first.isNotEmpty() } ?: return
+        val [graph] = path.takeIf { it.first.isNotEmpty() } ?: return
         setupPathRenderer(setPath, graph.toList())
     }
 
@@ -663,10 +663,10 @@ object IslandGraphs {
             data["area scoreboard"] = scoreboardArea
         }
 
-        SkyHanniRepoManager.localRepoCommit.let { (hash, time) ->
+        SkyHanniRepoManager.localRepoCommit.let { (sha, time) ->
             data["repo update time"] = time?.toString() ?: "none"
             data["repo update age"] = time?.passedSince() ?: "unknown"
-            data["repo update hash"] = hash ?: "none"
+            data["repo update hash"] = sha ?: "none"
         }
 
         ErrorManager.logErrorStateWithData(

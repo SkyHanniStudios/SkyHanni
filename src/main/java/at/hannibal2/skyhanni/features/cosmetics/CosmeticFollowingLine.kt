@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactLocation
 import net.minecraft.client.player.LocalPlayer
 import java.awt.Color
+import java.util.LinkedHashMap
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -25,14 +26,14 @@ object CosmeticFollowingLine {
 
     private val config get() = SkyHanniMod.feature.gui.cosmetic.followingLine
 
-    private var locations = LinkedHashMap<LorenzVec, LocationSpot>()
+    private val locations = LinkedHashMap<LorenzVec, LocationSpot>()
     private val latestLocations = LinkedHashMap<LorenzVec, LocationSpot>()
 
     class LocationSpot(val time: SimpleTimeMark, val onGround: Boolean)
 
     @HandleEvent
     private fun onWorldChange() {
-        locations = LinkedHashMap()
+        locations.clear()
     }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.FOLLOWING_LINE])
@@ -52,7 +53,7 @@ object CosmeticFollowingLine {
         val last7 = locations.keys.toList().takeLast(7)
         val last2 = locations.keys.toList().takeLast(2)
 
-        locations.keys.zipWithNext { a, b ->
+        locations.keys.zipWithNext().forEach { [a, b] ->
             locations[b]?.let {
                 if (firstPerson && !it.onGround && b in last7) return
                 if (b in last2 && it.time.passedSince() < 400.milliseconds) return
@@ -70,7 +71,7 @@ object CosmeticFollowingLine {
     private fun renderClose(event: SkyHanniRenderWorldEvent, firstPerson: Boolean, color: Color) {
         if (firstPerson && latestLocations.any { !it.value.onGround }) return
 
-        latestLocations.keys.zipWithNext { a, b ->
+        locations.keys.zipWithNext().forEach { [a, b] ->
             latestLocations[b]?.let {
                 event.draw3DLine(a, b, color, it.getWidth(), !config.behindBlocks)
             }

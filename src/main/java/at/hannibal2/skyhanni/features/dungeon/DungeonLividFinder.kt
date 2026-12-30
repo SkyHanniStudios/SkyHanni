@@ -4,14 +4,12 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.LividSolverJson
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonBossRoomEnterEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -59,7 +57,7 @@ object DungeonLividFinder {
     var livid: RemotePlayer? = null
         private set
 
-    private var fakeLivids = mutableSetOf<RemotePlayer>()
+    private val fakeLivids = mutableSetOf<RemotePlayer>()
 
     // This only happens when in f5/m5 bossfight, so the performance impact is minimal
     @OptIn(AllEntitiesGetter::class)
@@ -111,7 +109,7 @@ object DungeonLividFinder {
         lividTextureToColor.clear()
         val data = event.getConstant<LividSolverJson>("dungeons/LividSolver")
         val names = mutableMapOf<String, LorenzColor>()
-        for ((color, lividInfo) in data.livids) {
+        for ([color, lividInfo] in data.livids) {
             val colorCode = color.getOrNull(1) ?: continue
             val repoColor = LorenzColor.entries.firstOrNull { it.chatColorCode == colorCode } ?: continue
             lividTextureToColor[lividInfo.skin] = repoColor
@@ -122,7 +120,7 @@ object DungeonLividFinder {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!config.enabled.get()) return
         if (!inLividBossRoom()) return
@@ -182,14 +180,14 @@ object DungeonLividFinder {
         }
     }
 
-    @HandleEvent(DungeonBossRoomEnterEvent::class)
-    fun onBossStart() {
+    @HandleEvent
+    private fun onBossStart(event: DungeonBossRoomEnterEvent) {
         if (DungeonApi.getCurrentBoss() != DungeonFloor.F5) return
         color = LorenzColor.RED
     }
 
-    @HandleEvent(DungeonCompleteEvent::class)
-    fun onBossEnd() {
+    @HandleEvent
+    private fun onBossEnd(event: DungeonCompleteEvent) {
         color = null
         livid = null
         fakeLivids.clear()
@@ -202,7 +200,7 @@ object DungeonLividFinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
-    fun onCheckRender(event: CheckRenderEntityEvent<Entity>) {
+    fun onCheckRender(event: EntityRenderCheckEvent<Entity>) {
         if (!inLividBossRoom() || !config.hideWrong) return
         if (livid == null) return // in case livid detection fails, don't hide anything
         if (event.entity is RemotePlayer && event.entity in fakeLivids) event.cancel()
@@ -264,7 +262,7 @@ object DungeonLividFinder {
         )
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         config.enabled.onToggle {
             reloadHighlight()
@@ -309,7 +307,6 @@ object DungeonLividFinder {
         ;
 
         override fun toString() = prettyName
-
     }
 
     @HandleEvent

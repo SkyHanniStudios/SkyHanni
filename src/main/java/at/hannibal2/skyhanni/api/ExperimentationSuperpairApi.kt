@@ -75,9 +75,8 @@ object ExperimentationSuperpairApi {
 
     private const val CLICKS_SLOT = 4
 
-    private val superpairsSlotMap: MutableMap<Int, SafeItemStack> = mutableMapOf()
     private var lastClickedSlot = -1
-    private var currentFoundData = mapOf<FoundType, List<FoundData>>()
+    private var currentFoundData = emptyMap<FoundType, List<FoundData>>()
 
     // True from the second consecutive "Remaining Clicks: 0" reading onward, skipping the
     // round-end reveal of leftover cards while still processing the genuine final click.
@@ -87,7 +86,8 @@ object ExperimentationSuperpairApi {
     val foundData: Map<FoundType, List<FoundData>> get() = currentFoundData
     fun found(type: FoundType): List<FoundData> = currentFoundData[type].orEmpty()
 
-    val uncoveredItemStacks: Map<Int, SafeItemStack> get() = superpairsSlotMap
+    val uncoveredItemStacks: Map<Int, SafeItemStack>
+        field: MutableMap<Int, SafeItemStack> = mutableMapOf()
 
     @HandleEvent
     fun onInventoryClose() = reset()
@@ -96,7 +96,7 @@ object ExperimentationSuperpairApi {
     fun onTableTaskStarted(event: TableTaskStartedEvent) = reset()
 
     private fun reset() {
-        superpairsSlotMap.clear()
+        uncoveredItemStacks.clear()
         currentFoundData = emptyMap()
         lastClickedSlot = -1
         frozen = false
@@ -133,16 +133,16 @@ object ExperimentationSuperpairApi {
             if (stack.isHiddenCard()) hiddenSlots.add(slot)
             else {
                 revealed[slot] = stack
-                superpairsSlotMap[slot] = stack
+                uncoveredItemStacks[slot] = stack
             }
         }
 
-        val powerups = revealed.filterValues { it.isPowerup() }.map { (slot, stack) -> stack.toSuperpairItem(slot) }
+        val powerups = revealed.filterValues { it.isPowerup() }.map { [slot, stack] -> stack.toSuperpairItem(slot) }
 
         // Collected pairs stay face-up permanently. A freshly clicked card is also face-up,
         // so with an odd count per reward the last clicked slot is excluded to not pair a
         // fresh reveal with an identical already collected pair.
-        val revealedCards = revealed.filterValues { !it.isPowerup() }.map { (slot, stack) -> stack.toSuperpairItem(slot) }
+        val revealedCards = revealed.filterValues { !it.isPowerup() }.map { [slot, stack] -> stack.toSuperpairItem(slot) }
         val pairs = mutableListOf<FoundData>()
         for (group in revealedCards.groupBy { it.reward to it.damage }.values) {
             val cards = if (group.size % 2 == 1) group.filterNot { it.slotId == lastClickedSlot } else group
@@ -151,7 +151,7 @@ object ExperimentationSuperpairApi {
 
         // Face-down cards remembered from earlier reveals: full pairs are known matches,
         // leftovers are cards seen once whose partner is still unknown
-        val rememberedHidden = hiddenSlots.mapNotNull { slot -> superpairsSlotMap[slot]?.toSuperpairItem(slot) }
+        val rememberedHidden = hiddenSlots.mapNotNull { slot -> uncoveredItemStacks[slot]?.toSuperpairItem(slot) }
         val matches = mutableListOf<FoundData>()
         val normals = mutableListOf<FoundData>()
         for (group in rememberedHidden.groupBy { it.reward to it.damage }.values) {

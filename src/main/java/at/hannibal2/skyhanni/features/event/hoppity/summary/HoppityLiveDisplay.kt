@@ -4,12 +4,9 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.event.hoppity.summary.HoppityEventSummaryConfig.HoppityStat
 import at.hannibal2.skyhanni.config.features.event.hoppity.summary.HoppityLiveDisplayConfig
-import at.hannibal2.skyhanni.config.features.event.hoppity.summary.HoppityLiveDisplayConfig.HoppityDateTimeFormat.RELATIVE
 import at.hannibal2.skyhanni.config.features.event.hoppity.summary.HoppityLiveDisplayConfig.HoppityLiveDisplayInventoryType
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage.HoppityEventStats
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
-import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi.getEventEndMark
@@ -49,9 +46,9 @@ import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRend
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
-import org.lwjgl.glfw.GLFW
 import java.time.LocalDateTime
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
@@ -87,7 +84,7 @@ object HoppityLiveDisplay {
 
     private val renderableOverridesOperationList by lazy {
         buildMap<HoppityStat, (RenderableOverrideOperation) -> Renderable> {
-            put(HoppityStat.MEAL_EGGS_FOUND) { (_, baseRenderable, stats, year) ->
+            put(HoppityStat.MEAL_EGGS_FOUND) { (baseRenderable, stats, year) ->
                 val hoverTips = stats.buildMealEggHover(year).map { CFApi.partyModeReplace(it) }
                 if (!config.mealEggHover || hoverTips.isEmpty()) baseRenderable
                 else Renderable.hoverTips(baseRenderable, hoverTips)
@@ -101,8 +98,13 @@ object HoppityLiveDisplay {
     private var displayCardRenderables: List<Renderable> = emptyList()
     private var lastToggleMark: SimpleTimeMark = SimpleTimeMark.farPast()
 
-    @HandleEvent(onlyOnSkyblock = true, eventTypes = [InventoryCloseEvent::class, InventoryFullyOpenedEvent::class])
-    fun reCheckInventoryState() {
+    @HandleEvent
+    private fun onInventoryClose() = reCheckInventoryState()
+
+    @HandleEvent
+    private fun onInventoryFullyOpened() = reCheckInventoryState()
+
+    private fun reCheckInventoryState() {
         if (isInInventory() != lastKnownInInvState) {
             lastKnownInInvState = !lastKnownInInvState
             lastKnownStatHash = 0
@@ -130,7 +132,7 @@ object HoppityLiveDisplay {
     fun onKeyPress(event: KeyPressEvent) {
         reCheckInventoryState()
         if (!config.enabled) return
-        if (config.toggleKeybind == GLFW.GLFW_KEY_UNKNOWN || config.toggleKeybind != event.keyCode) return
+        if (config.toggleKeybind == InputConstants.UNKNOWN || event.key != config.toggleKeybind) return
         // Only toggle from inventory if the user is in the Chocolate Factory
         if (MinecraftCompat.screen != null && !CFApi.inChocolateFactory) return
         if (lastToggleMark.passedSince() < 250.milliseconds) return
@@ -219,16 +221,16 @@ object HoppityLiveDisplay {
         val totalSpawnedEggs = spawnedEggs.values.sum()
 
         val totalMealsFound = getMealEggCounts().sumAllValues().toInt()
-        val (totalPercentFormat, totalColor) = getFoundPercentFormat(totalMealsFound, totalSpawnedEggs)
+        val [totalPercentFormat, totalColor] = getFoundPercentFormat(totalMealsFound, totalSpawnedEggs)
         val totalColorFormat = totalColor.getChatColor()
         val totalCountFormat = "$totalColorFormat$totalMealsFound§7/§a$totalSpawnedEggs"
         val totalFinalPercentFormat = "§8(§7$totalPercentFormat§8)"
         add("§7Total: $totalCountFormat $totalFinalPercentFormat")
         add("§8${"▬".repeat(16)}")
 
-        spawnedEggs.filter { it.value > 0 }.forEach { (type, spawnCount) ->
+        spawnedEggs.filter { it.value > 0 }.forEach { [type, spawnCount] ->
             val amountCollected = mealsFound[type] ?: 0
-            val (percentFormat, color) = getFoundPercentFormat(amountCollected, spawnCount)
+            val [percentFormat, color] = getFoundPercentFormat(amountCollected, spawnCount)
             val colorFormat = color.getChatColor()
             val countFormat = "$colorFormat$amountCollected§7/§a$spawnCount"
             val finalPercentFormat = "§8(§7$percentFormat§8)"
@@ -284,7 +286,7 @@ object HoppityLiveDisplay {
         }
         if (!configMatches) return@vertical
 
-        val (timeMarkFormat, timeMarkAbs) = when {
+        val [timeMarkFormat, timeMarkAbs] = when {
             isCurrentEvent || isPastEvent -> eventEnd
             else -> getEventStartMark(HoppityEventSummary.statYear)
         }.formatForHoppity()
@@ -411,7 +413,7 @@ object HoppityLiveDisplay {
     private fun MappedStatStrings.mapToRenderables(
         stats: HoppityEventStats,
         statYear: Int,
-    ): MutableList<Renderable> = map { (stat, statStrings) ->
+    ): MutableList<Renderable> = map { [stat, statStrings] ->
         val baseRenderable = Renderable.vertical(
             statStrings.map { Renderable.text(CFApi.partyModeReplace(it.string)) },
         )

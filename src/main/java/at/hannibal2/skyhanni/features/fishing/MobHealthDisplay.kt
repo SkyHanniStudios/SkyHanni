@@ -59,7 +59,7 @@ object MobHealthDisplay {
         if (!config.enabled) return
         if (healthMap.isEmpty()) return
         val strings = buildList {
-            for ((seaCreature, health) in healthMap) {
+            for ([seaCreature, health] in healthMap) {
                 if (health == -1) continue
                 val mob = seaCreature.mob ?: continue
                 val color = if (seaCreature.isOwn) ChatFormatting.GREEN else ChatFormatting.RED

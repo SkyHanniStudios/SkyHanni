@@ -41,7 +41,7 @@ class GraphEditorState {
             }
         }
 
-    var cachedNearbyNodes = listOf<GraphingNode>()
+    var cachedNearbyNodes = emptyList<GraphingNode>()
     var lastCacheUpdate = SimpleTimeMark.farPast()
 
     fun findEdgeBetweenActiveAndClosest(): GraphingEdge? =
@@ -81,6 +81,8 @@ class GraphEditorState {
                 oldNode.name,
                 ArrayList(oldNode.tags),
                 oldNode.extraWeight,
+                oldNode.route,
+                oldNode.routeIndex,
             )
             newState.nodes.add(newNode)
             nodeMap[oldNode] = newNode

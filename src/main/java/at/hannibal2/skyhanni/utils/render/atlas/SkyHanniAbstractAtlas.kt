@@ -6,18 +6,14 @@ import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniAbstractItemTexture
 import com.mojang.blaze3d.platform.TextureUtil
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.textures.GpuTexture
+import com.mojang.renderpearl.api.GpuFormat
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.Dumpable
 import net.minecraft.resources.Identifier
 import java.nio.file.Path
 
-//? if >= 26.2 {
-import com.mojang.blaze3d.GpuFormat
-//?}
 
 abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : SkyHanniAbstractItemTexture(), Dumpable {
-
     protected abstract val identifier: Identifier
 
     init {
@@ -32,20 +28,13 @@ abstract class SkyHanniAbstractAtlas<K : Any, E : SkyHanniAbstractAtlasEntry> : 
     protected val entries = HashMap<K, E>()
     private var packer: SkyHanniAtlasBinPacker? = null
 
-    protected abstract val colorLabel: String
-    protected abstract val depthLabel: String
-
-    private val textureUsage = GpuTexture.USAGE_RENDER_ATTACHMENT or
-        GpuTexture.USAGE_TEXTURE_BINDING or
-        GpuTexture.USAGE_COPY_SRC or
-        GpuTexture.USAGE_COPY_DST
+    protected abstract val label: String
 
     protected fun ensureAllocated() {
         if (texture != null) return
-        //~ if < 26.2 'getDeviceInfo().limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM)' -> 'maxTextureSize'
-        val size = 512.coerceAtMost(RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
+        val size = 512.coerceAtMost(RenderSystem.getDevice().deviceInfo.limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
         sizePixels = size
-        allocateTextures(size, colorLabel, depthLabel, textureUsage)
+        allocateTextures(size, label)
         packer = SkyHanniAtlasBinPacker(size)
         onAllocated()
     }

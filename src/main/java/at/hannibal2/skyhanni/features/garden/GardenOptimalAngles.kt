@@ -23,7 +23,7 @@ object GardenOptimalAngles {
 
     private var cropInHand: CropType? = null
     private var lastCrop: CropType? = null
-    private var display = listOf<Renderable>()
+    private var display = emptyList<Renderable>()
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     fun onGuiOpen(event: GuiScreenOpenEvent) {
@@ -34,7 +34,7 @@ object GardenOptimalAngles {
         val crops = CropType.entries.map { it to it.getAngles() }
 
         display = if (config.compactMousematGui) {
-            crops.groupBy({ it.second }, { it.first }).map { (angles, crops) ->
+            crops.groupBy({ it.second }, { it.first }).map { [angles, crops] ->
                 val stacks = Renderable.horizontal(crops.map { Renderable.item(it.icon) })
                 val clickable = Renderable.clickable(
                     " §7- §e${angles.first}§7/§e${angles.second}",
@@ -51,7 +51,7 @@ object GardenOptimalAngles {
                 )
             }
         } else {
-            crops.map { (crop, angles) ->
+            crops.map { [crop, angles] ->
                 val color = if (lastCrop == crop) LorenzColor.GOLD else LorenzColor.GREEN
                 val stack = Renderable.item(crop.icon)
                 val clickable = Renderable.clickable(

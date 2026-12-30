@@ -94,7 +94,7 @@ object MineshaftWaypointManager {
     @HandleEvent
     private fun onKeyPress(event: KeyPressEvent) {
         if (MinecraftCompat.screen != null) return
-        if (event.keyCode != config.shareCorpseKeybind) return
+        if (event.key != config.shareCorpseKeybind) return
         if (timeLastShared.passedSince() < 500.milliseconds) return
 
         val closestWaypoint = waypoints.filter { it.location.distanceToPlayer() <= 5 }
@@ -102,7 +102,7 @@ object MineshaftWaypointManager {
 
         timeLastShared = SimpleTimeMark.now()
         val location = closestWaypoint.location.toChatFormat()
-        val type = closestWaypoint.type.label
+        val type = closestWaypoint.label
         val message = "$location | ($type)"
 
         if (PartyApi.partyMembers.isNotEmpty()) {
