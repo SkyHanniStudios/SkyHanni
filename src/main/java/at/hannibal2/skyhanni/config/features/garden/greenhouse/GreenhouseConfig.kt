@@ -59,8 +59,8 @@ class GreenhouseConfig {
 
     @Expose
     @ConfigOption(
-        name = "Hide Magic Jelly Beans",
-        desc = "Hides the Magic Jelly Beans in the Greenhouse.",
+        name = "Hide Magic Jellybeans",
+        desc = "Hide the Magic Jellybeans in the Greenhouse.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
