@@ -134,7 +134,7 @@ object BetterContainers {
     @JvmStatic
     fun slotCanBeHighlighted(slot: Slot, original: Boolean): Boolean {
         return if (!isOverriding) original
-        else !isBlankStack(slot.item)
+        else !slot.item.isSlotType(BLANK)
     }
 
     fun reset() {
@@ -150,8 +150,9 @@ object BetterContainers {
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isOverriding) return
         val slot = event.slot ?: return
-        val isBlankStack = isBlankStack(slot.item)
-        val isButtonStack = isButtonStack(slot.item)
+        val slotType = slot.item.slotType
+        val isBlankStack = slotType == BLANK
+        val isButtonStack = slotType == BUTTON
         if (!(isBlankStack || isButtonStack)) return
         clickSlot(event.slotId)
         slotTypeCache.clear()
@@ -161,8 +162,7 @@ object BetterContainers {
     @HandleEvent
     private fun onSlotPre(event: GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPre) {
         if (!isOverriding) return
-        val slot = event.slot
-        when (val slotType = slot.item.slotType) {
+        when (event.slot.item.slotType) {
             BLANK, TOGGLE_ON, TOGGLE_OFF -> event.cancel()
             else -> {}
         }
@@ -182,7 +182,7 @@ object BetterContainers {
         }
         hasNullPane = (0 until inventory.containerSize).any { slotIndex ->
             val stack = inventory.getItem(slotIndex)
-            isBlankStack(stack)
+            stack.isSlotType(BLANK)
         }
     }
 
@@ -229,19 +229,14 @@ object BetterContainers {
 
     private val SafeItemStack.slotType get() = slotTypeCache[this]
 
+    private fun SafeItemStack.isSlotType(type: SlotType) = slotType == type
+
     fun clickSlot(slot: Int) {
         clickedSlotAt = SimpleTimeMark.now()
         clickedSlot = slot
     }
 
     private fun getClickedSlot(): Int = if (clickedSlotAt.passedSince() <= 500.milliseconds) clickedSlot else -1
-
-    private fun isBlankStack(stack: SafeItemStack): Boolean = stack.slotType == BLANK
-
-    private fun isButtonStack(stack: SafeItemStack): Boolean = stack.slotType == BUTTON
-
-    private fun isToggleOn(stack: SafeItemStack): Boolean = stack.slotType == TOGGLE_ON
-    private fun isToggleOff(stack: SafeItemStack): Boolean = stack.slotType == TOGGLE_OFF
 
     fun getTextureIdentifier(original: Identifier): Identifier {
         if (!chestOpen) return original
@@ -309,12 +304,12 @@ object BetterContainers {
             val superpairsOverride = isSuperpairs && index > 9 && index < size - 9
             isButton[cI][rI] = when {
                 ultraSequencerOverride || superpairsOverride -> false
-                else -> isButtonStack(stack)
+                else -> stack.isSlotType(BUTTON)
             }
 
             // This is weird, but it was a logical flip of a no-op from NEU's code :shrug:
             if (!isButton[cI][rI] || lastClickedSlot != index) {
-                isSlot[cI][rI] = !isBlankStack(stack) && !isButton[cI][rI]
+                isSlot[cI][rI] = !stack.isSlotType(BLANK) && !isButton[cI][rI]
             }
         }
 
@@ -331,8 +326,9 @@ object BetterContainers {
             val x = 7 * horizontalTexMult + xi * 18 * horizontalTexMult
             val y = 17 * verticalTexMult + yi * 18 * verticalTexMult
 
-            val on: Boolean = isToggleOn(stack)
-            val off: Boolean = isToggleOff(stack)
+            val slotType = stack.slotType
+            val on: Boolean = slotType == TOGGLE_ON
+            val off: Boolean = slotType == TOGGLE_OFF
 
             if (on || off) {
                 for (x2 in 0..17) {
