@@ -22,6 +22,7 @@ object CompactSweepDetails {
 
     private val config get() = SkyHanniMod.feature.foraging.trees.compactSweep
     private val patternGroup = RepoPattern.group("foraging.sweep-details")
+    private const val SWEEP_BASE_HEX: Int = 0x53485357
 
     /**
      * REGEX-TEST: §6Sweep Details: §r§2442∮ Sweep
@@ -188,7 +189,7 @@ object CompactSweepDetails {
             },
         )
         count += 1
-        val id = 0x53485357 + (count % config.compactSweepAmount)
+        val id = SWEEP_BASE_HEX + (count % config.compactSweepAmount)
         chatComponent.send(id)
         resetSweepDetailsVariables()
     }
