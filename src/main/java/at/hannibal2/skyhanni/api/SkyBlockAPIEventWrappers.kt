@@ -61,7 +61,7 @@ object SkyBlockAPIEventWrappers {
             .create()
     }
 
-    // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
+    // Called from fabric.mod.json via skyblockapi:imc/pv-profile
     // TODO: Remove in mc 27.1
     @JvmStatic
     fun onPvLoad(data: JsonObject) {
