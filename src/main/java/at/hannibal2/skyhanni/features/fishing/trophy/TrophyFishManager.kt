@@ -73,7 +73,6 @@ object TrophyFishManager {
     private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<TrophyFishJson>("TrophyFish")
         trophyFishInfo = data.trophyFish
-        // The repo reload runs on a coroutine, the counts map is only changed on the game thread.
         DelayedRun.runOrNextTick {
             loadMissingTrophyFish()
             TrophyFishDisplay.update()
@@ -87,47 +86,39 @@ object TrophyFishManager {
 
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
-        // The thread of this event is not known, the counts map is only changed on the game thread.
-        DelayedRun.runOrNextTick {
-            if (loadedPV || !config.loadFromNeuPV) return@runOrNextTick
+        if (loadedPV || !config.loadFromNeuPV) return
 
-            val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return@runOrNextTick
+        val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
 
-            loadedPV = true
+        loadedPV = true
 
-            val savedFishes = fish ?: return@runOrNextTick
-            var changed = false
-            var newFish = 0
+        val savedFishes = fish ?: return
+        var changed = false
 
-            val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
-            for ([fishName, apiAmount] in caughtTrophyFish) {
-                val rarity = TrophyRarity.getByName(fishName) ?: continue
-                val name = fishName.split("_").dropLast(1).joinToString("")
+        val pvData = mutableListOf<Triple<String, TrophyRarity, Int>>()
+        for ([fishName, apiAmount] in caughtTrophyFish) {
+            val rarity = TrophyRarity.getByName(fishName) ?: continue
+            val name = fishName.split("_").dropLast(1).joinToString("")
 
-                val savedFishData = savedFishes.getOrPut(name) {
-                    newFish++
-                    mutableMapOf()
-                }
+            val savedFishData = savedFishes.getOrPut(name) { mutableMapOf() }
 
-                val currentSavedAmount = savedFishData[rarity] ?: 0
-                pvData.add(Triple(name, rarity, apiAmount))
-                if (apiAmount > currentSavedAmount) {
-                    changed = true
-                }
+            val currentSavedAmount = savedFishData[rarity] ?: 0
+            pvData.add(Triple(name, rarity, apiAmount))
+            if (apiAmount > currentSavedAmount) {
+                changed = true
             }
-            if (changed) {
-                val message = "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!"
-                val newFishCount = newFish
+        }
+        if (changed) {
+            val message = "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!"
 
-                ChatUtils.clickableChat(
-                    message,
-                    onClick = {
-                        updateFromPv(savedFishes, pvData, newFishCount)
-                    },
-                    "§eClick to load!",
-                    oneTimeClick = true,
-                )
-            }
+            ChatUtils.clickableChat(
+                message,
+                onClick = {
+                    updateFromPv(savedFishes, pvData)
+                },
+                "§eClick to load!",
+                oneTimeClick = true,
+            )
         }
     }
 
@@ -137,12 +128,9 @@ object TrophyFishManager {
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (event.inventoryName != "Trophy Fish") return
 
-        // This event can run on the Netty thread, the counts map is only changed on the game thread.
         DelayedRun.runOrNextTick {
             val updates = CountUpdates()
-            val newFish = loadMissingTrophyFish()
-            updates.addNewFish(newFish)
-            var updatedFishes = newFish
+            var updatedFishes = loadMissingTrophyFish()
             val savedFishes = fish ?: return@runOrNextTick
             for (stack in event.inventoryItems.values) {
                 val internalName = TrophyFishApi.getInternalName(stack.cleanName)
@@ -189,10 +177,8 @@ object TrophyFishManager {
     private fun updateFromPv(
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
-        newFish: Int,
     ) {
         val updates = CountUpdates()
-        updates.addNewFish(newFish)
         for ([name, rarity, newValue] in pvData) {
             val saved = savedFishes[name] ?: continue
 
@@ -214,40 +200,32 @@ object TrophyFishManager {
         }
 
         private val changes = mutableListOf<Change>()
-        private var newFishCount = 0
-
-        fun addNewFish(count: Int) {
-            newFishCount += count
-        }
 
         fun addChange(internalName: String, rarity: TrophyRarity, old: Int?, new: Int) {
             changes.add(Change(internalName, rarity, old, new))
         }
 
         fun send(message: String) {
-            val clipboard = buildList {
-                newFishLine()?.let(::add)
-                for (change in changes) {
-                    val name = change.name.removeColor()
-                    val rarity = change.rarity.formattedString.removeColor()
-                    val old = change.old?.addSeparators() ?: "none"
-                    val new = change.new.addSeparators()
-                    add("$name $rarity: $old -> $new")
-                }
-            }.joinToString("\n")
+            // A missing count becoming 0 says nothing to the player.
+            val shown = changes.filterNot { it.old == null && it.new == 0 }
+            if (shown.isEmpty()) {
+                ChatUtils.chat(message)
+                return
+            }
+            val clipboard = changes.joinToString("\n") { change ->
+                val name = change.name.removeColor()
+                val rarity = change.rarity.formattedString.removeColor()
+                val old = change.old?.addSeparators() ?: "none"
+                "$name $rarity: $old -> ${change.new.addSeparators()}"
+            }
             ChatUtils.clickableChat(
                 message,
                 onClick = { ClipboardUtils.copyToClipboardAsync(clipboard) },
-                hover = hoverLines().joinToString("\n"),
+                hover = hoverLines(shown).joinToString("\n"),
             )
         }
 
-        private fun newFishLine(): String? = "Found $newFishCount new fish types".takeIf { newFishCount > 0 }
-
-        private fun hoverLines(): List<String> = buildList {
-            newFishLine()?.let { add("§7$it") }
-            // A missing count becoming 0 says nothing, the clipboard still lists it.
-            val shown = changes.filterNot { it.old == null && it.new == 0 }
+        private fun hoverLines(shown: List<Change>): List<String> = buildList {
             val listed = if (shown.size > MAX_HOVER_CHANGES) shown.take(MAX_HOVER_CHANGES - 1) else shown
             for (change in listed) {
                 val old = change.old?.let { "§c${it.addSeparators()}" } ?: "§8none"
