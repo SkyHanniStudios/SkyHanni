@@ -36,7 +36,7 @@ open class BezierFitter(private val degree: Int) {
     fun addPoint(point: LorenzVec) {
         require(point.x.isFinite() && point.y.isFinite() && point.z.isFinite()) { "Points may not contain NaN!" }
         val locationArray = point.toDoubleArray()
-        for ((i, fitter) in fitters.withIndex()) {
+        for ([i, fitter] in fitters.withIndex()) {
             fitter.addPoint(points.size.toDouble(), locationArray[i])
         }
         points.add(point)
@@ -135,7 +135,7 @@ class BezierCurve(private val coefficients: List<DoubleArray>) {
     fun derivativeAt(t: Double): LorenzVec = coefficients.map {
         var result = 0.0
         val reversed = it.reversedArray().dropLast(1)
-        for ((i, coefficient) in reversed.withIndex()) {
+        for ([i, coefficient] in reversed.withIndex()) {
             result = result * t + coefficient * (reversed.size - i)
         }
         result

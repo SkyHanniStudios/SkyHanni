@@ -46,7 +46,7 @@ object EventCounter {
     private fun print(map: MutableMap<String, Int>) {
         println("")
         var total = 0
-        for ((name, amount) in map.entries.sortedBy { it.value }) {
+        for ([name, amount] in map.entries.sortedBy { it.value }) {
             println("$name (${amount.addSeparators()} times)")
             total += amount
         }

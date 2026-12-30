@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.recipe.NeuRecipeType
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
-import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.ItemNameResolver
@@ -48,7 +47,7 @@ object ViewRecipeCommand {
         val args = input.split(" ")
         val endsWithPageNumber = args.last().isInt()
 
-        val (item, page) = if (endsWithPageNumber) {
+        val [item, page] = if (endsWithPageNumber) {
             val testItem = args.joinToString(" ").toInternalName().getItemStackOrNull()
             if (testItem == null) {
                 args.dropLast(1).joinToString("_") to args.last().toInt()
@@ -63,11 +62,11 @@ object ViewRecipeCommand {
         HypixelCommands.viewRecipe(item.toInternalName(), page)
     }
 
-    @HandleEvent(NeuRepositoryReloadEvent::class)
-    fun onNeuRepoReload() {
-        list = NeuItems.allNeuRepoItems().asSequence().filter { (_, json) ->
+    @HandleEvent
+    private fun onNeuRepoReload() {
+        list = NeuItems.allNeuRepoItems().asSequence().filter { [_, json] ->
             json.recipe != null || json.recipes.any { it.type == NeuRecipeType.CRAFTING }
-        }.map { (key, json) -> key.asString().toSkyblockCommandId(json) }.toList()
+        }.map { [key, json] -> key.asString().toSkyblockCommandId(json) }.toList()
     }
 
     private fun String.toSkyblockCommandId(itemData: NeuItemJson): String = when {

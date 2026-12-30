@@ -169,7 +169,7 @@ object TextHelper {
 
     fun Component.onClick(expiresAt: SimpleTimeMark = SimpleTimeMark.farFuture(), oneTime: Boolean = true, onClick: () -> Any) {
         val token = ChatClickActionManager.createAction(onClick, expiresAt, oneTime)
-        this.command = "/shaction $token"
+        this.command = "/${ChatClickActionManager.CHAT_ACTION_COMMAND_NAME} $token"
     }
 
     fun Component.onHover(tip: String) {
@@ -219,7 +219,7 @@ object TextHelper {
     fun createGradientText(start: Color, end: Color, string: String): Component {
         val length = string.length
         val text = componentBuilder {
-            for ((index, char) in string.withIndex()) {
+            for ([index, char] in string.withIndex()) {
                 val color = ColorUtils.blendRGB(start, end, index, length).rgb
                 append(char.toString()) {
                     withColor(color)
@@ -277,7 +277,7 @@ object TextHelper {
                 currentComponent.append(split.first().toStyledComponent())
                 if (currentComponent.string.isNotEmpty()) newComponents.add(currentComponent)
                 currentComponent = Component.empty()
-                for ((index, str) in split.withIndex()) {
+                for ([index, str] in split.withIndex()) {
                     if (index == 0) continue
                     currentComponent.append(str.toStyledComponent())
                     if (currentComponent.string.isNotEmpty()) newComponents.add(currentComponent)
@@ -313,7 +313,7 @@ object TextHelper {
 
     fun List<Component>.merge(): MutableComponent {
         val component = "".asComponent()
-        for ((index, item) in withIndex()) {
+        for ([index, item] in withIndex()) {
             component.append(item)
             if (index < size - 1) component.append(" ")
         }

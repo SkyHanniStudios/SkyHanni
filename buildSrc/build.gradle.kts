@@ -39,6 +39,17 @@ dependencies {
     compileOnly(libs.detekt.api) {
         exclude(group = "org.jetbrains.kotlin")
     }
+    testImplementation(libs.kotlin.compiler.embeddable)
+    testImplementation(libs.junit)
+    testRuntimeOnly(libs.junit.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.jar {
+    manifest.attributes("Kotlin-Compiler-Plugin-Since-Build" to "263")
 }
 
 tasks.withType<KotlinCompile> {

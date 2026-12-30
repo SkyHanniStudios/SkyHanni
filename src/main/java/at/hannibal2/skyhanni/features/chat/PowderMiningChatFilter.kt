@@ -331,7 +331,7 @@ object PowderMiningChatFilter {
     }
 
     private fun blockSimpleRewards(ssMessage: String): String? {
-        for ((patternToReward, returnReason) in rewardPatterns) {
+        for ([patternToReward, returnReason] in rewardPatterns) {
             if (patternToReward.first.matches(ssMessage)) {
                 return if (config.simplePowderMiningTypes.contains(patternToReward.second)) returnReason
                 else "no_filter"
