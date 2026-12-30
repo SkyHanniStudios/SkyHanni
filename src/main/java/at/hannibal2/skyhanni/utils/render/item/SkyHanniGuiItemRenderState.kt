@@ -49,6 +49,9 @@ data class SkyHanniGuiItemRenderState(
         // and including it here prevents cache hits for static items across frames.
         frameNumber?.let { appendModelIdentityElement(it) }
     }
+
+    // This rotation is used in the model identity, so settled rotated items can reuse their atlas slots without a redraw.
+    // While it still moves, SkyHanniItemRenderCoordinator.prepare calls setAnimated() so the atlas redraws it every frame.
     private val animated = rotationVector != Vec3.ZERO || frameNumber != null || itemStackRenderState.isAnimated
 
     private val scaledSize = scale * GuiRenderer.DEFAULT_ITEM_SIZE

@@ -53,6 +53,8 @@ tasks.jar {
     manifest.attributes("Kotlin-Compiler-Plugin-Since-Build" to "263")
 }
 
+apply(from = "../gradle/source-change-guard.gradle.kts")
+
 tasks.withType<KotlinCompile> {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget("25"))
