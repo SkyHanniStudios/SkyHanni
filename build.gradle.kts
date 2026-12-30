@@ -18,6 +18,7 @@ import skyhannibuildsystem.BuildProgressService
 import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
+import skyhannibuildsystem.NestedJarsFilter
 import skyhannibuildsystem.PublishToModrinth
 import skyhannibuildsystem.progress.KspProgressProbe
 import com.google.devtools.ksp.gradle.KspAATask
@@ -142,11 +143,13 @@ abstract class ArgFileClientProductionRunTask : ClientProductionRunTask() {
     }
 }
 
+@Suppress("UnstableApiUsage")
 tasks.register<ArgFileClientProductionRunTask>("prodClient") {
     description = "Interactive Minecraft client"
     notCompatibleWithConfigurationCache("Interactive client launches must start a new process every time.")
     outputs.upToDateWhen { false }
     runDir = file("run")
+    mods.setFrom(tasks.shadowJar, configurations.named("productionRuntimeMods"))
 }
 
 if (target == primaryTarget) {
@@ -447,16 +450,23 @@ tasks.shadowJar {
     relocate("io.github.notenoughupdates.moulconfig", "at.hannibal2.skyhanni.deps.moulconfig")
     relocate("moe.nea.libautoupdate", "at.hannibal2.skyhanni.deps.libautoupdate")
     relocate("com.notkamui.keval", "at.hannibal2.skyhanni.deps.keval")
+
+    val nestedJars = files(tasks.named("processIncludeJars")).asFileTree
+    from(nestedJars) {
+        into("META-INF/jars")
+    }
+    filesMatching("fabric.mod.json") {
+        filter<NestedJarsFilter>("nestedJars" to nestedJars.files)
+    }
 }
-// Loom only nests `include`d jars into the default jar task; wire them into the final jar too
-@Suppress("UnstableApiUsage")
-loom.nestJars(tasks.shadowJar, configurations.named("include"))
 tasks.jar {
     archiveClassifier.set("nodeps")
     destinationDirectory.set(layout.buildDirectory.dir("badjars"))
+    // Tests still run this task. This drops Loom's ManifestModificationAction and NestJarsAction, which rewrite the finished jar
+    actions = actions.take(1)
 }
 
-tasks.assemble.get().dependsOn(tasks.shadowJar)
+tasks.assemble.get().setDependsOn(listOf(tasks.shadowJar))
 
 val sourcesJar = tasks.register<Jar>("sourcesJar") {
     description = "Assemble main source set into a jar, for Maven publication"
