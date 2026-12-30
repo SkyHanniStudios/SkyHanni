@@ -95,6 +95,16 @@ interface Renderable {
             }
         }
 
+        internal fun withHoverSuppressed(suppressed: Boolean, block: () -> Unit) {
+            val last = hoverSuppressed
+            hoverSuppressed = last || suppressed
+            try {
+                block()
+            } finally {
+                hoverSuppressed = last
+            }
+        }
+
         fun fromAny(any: Any?, itemScale: Double = NeuItems.ITEM_FONT_SIZE): Renderable? = when (any) {
             null -> placeholder(12)
             is Renderable -> any
