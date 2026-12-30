@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.foraging
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
@@ -86,7 +87,7 @@ object CompactSweepDetails {
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!isInIsland() || !config.compactSweepDetails) return
+        if (!isInIsland() || !config.enabled) return
         sweepDetailsPattern.matchMatcher(event.message) {
             if (sweepDetails.penalties.isNotEmpty()) {
                 sendCompactedResults()
@@ -150,6 +151,10 @@ object CompactSweepDetails {
         resetSweepDetailsVariables()
     }
 
+    @HandleEvent
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+        event.move(153, "foraging.trees.compactSweepDetails", "foraging.trees.compactSweep.compactSweepDetails")
+    }
     private fun sendCompactedResults() {
         sweepDetails.penalties.add(
             "§6Final Logs: §a${sweepDetails.logs} " +
