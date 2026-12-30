@@ -53,15 +53,6 @@ object BeachBallCatchHelper {
         "Bounces: (?<count>[\\d,]+)",
     )
 
-    /**
-     * REGEX-TEST: AW MAN! You kept the Bouncy Beach Ball in the air for 0 bounces and earned 1 Fishy Treat!
-     * REGEX-TEST: INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!
-     */
-    private val normalResultPattern by RepoPattern.pattern(
-        "event.year-of-the-seal.beach-ball-tracker.result.normal",
-        ".*You kept the Bouncy Beach Ball in the air for \\d+ bounces and earned (?<treats>\\d+) Fishy Treat.*",
-    )
-
     private var bounceCount = 0
 
     private fun check(entity: ArmorStand) {
@@ -104,7 +95,7 @@ object BeachBallCatchHelper {
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
         val message = event.cleanMessage
-        if (normalResultPattern.matches(message)) {
+        if (BeachBallTracker.normalResultPattern.matches(message)) {
             bounceCount = 0
         }
     }
@@ -130,7 +121,7 @@ object BeachBallCatchHelper {
             val entity = e ?: continue
             val location = WorldRenderUtils.exactLocation(entity, partialTicks).copy(y = player.y)
             renderBlock(location, player, predictor)
-            renderString(location)
+            if (predictor.isOwn) renderString(location)
         }
     }
 
@@ -199,6 +190,9 @@ object BeachBallCatchHelper {
 
         private var updated = 0
 
+        var isOwn = false
+            private set
+
         init {
             newData(start)
         }
@@ -206,6 +200,7 @@ object BeachBallCatchHelper {
         fun newData(new: LorenzVec) {
             data.add(new)
             if (new.distanceToPlayer() < 2.1) {
+                isOwn = true
                 startIndex = data.lastIndex
                 minY = new.y
             }
