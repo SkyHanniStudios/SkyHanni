@@ -2,14 +2,17 @@ package at.hannibal2.skyhanni.utils.api
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addAll
+import java.io.IOException
 import java.io.InputStream
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration
-import kotlin.time.toJavaDuration
 
 /**
  * One API request in flight. Builds the request for [path], keeps the response, and lists both for error logging.
@@ -18,11 +21,10 @@ import kotlin.time.toJavaDuration
 internal class ApiIntentionContext(
     val path: ApiStaticPath,
     private val requestBody: String? = null,
-    timeout: Duration = ApiInternalUtils.requestTimeout,
+    private val timeout: Duration = ApiInternalUtils.requestTimeout,
 ) {
     // TODO I'm gonna come back to this, because we're doing this setup a lot all over the place. -Dae
     private val request: HttpRequest = HttpRequest.newBuilder(URI.create(path.url))
-        .timeout(timeout.toJavaDuration())
         .header("User-Agent", SkyHanniMod.userAgent)
         .header("Pragma", "no-cache")
         .header("Cache-Control", "no-cache")
@@ -37,8 +39,20 @@ internal class ApiIntentionContext(
 
     private var response: HttpResponse<InputStream>? = null
 
-    fun send(client: HttpClient): HttpResponse<InputStream> =
-        client.send(request, HttpResponse.BodyHandlers.ofInputStream()).also { response = it }
+    /** Returns once the whole body has arrived, so that [timeout] covers the download and not only the headers. */
+    fun send(client: HttpClient): HttpResponse<InputStream> {
+        val future = client.sendAsync<InputStream>(request) {
+            HttpResponse.BodySubscribers.mapping(HttpResponse.BodySubscribers.ofByteArray()) { bytes -> bytes.inputStream() }
+        }
+        return try {
+            future.get(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS).also { response = it }
+        } catch (e: TimeoutException) {
+            future.cancel(true)
+            throw IOException("Request timed out after $timeout", e)
+        } catch (e: ExecutionException) {
+            throw e.cause ?: e
+        }
+    }
 
     /**
      * Collects "interesting" fields related to an API request, for use in error logging.

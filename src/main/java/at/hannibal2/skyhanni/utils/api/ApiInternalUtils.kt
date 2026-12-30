@@ -26,8 +26,8 @@ object ApiInternalUtils {
     private val connectTimeout = 10.seconds
     internal val requestTimeout = 30.seconds
 
-    /** Binary downloads are whole repository archives, which take far longer than a single API call. */
-    private val binaryRequestTimeout = 5.minutes
+    /** Fits a whole repository archive, and leaves time to load the backup repo before the repo coroutine times out. */
+    private val binaryRequestTimeout = 1.minutes
 
     private val httpClient: HttpClient = HttpClient.newBuilder()
         .connectTimeout(connectTimeout.toJavaDuration())
