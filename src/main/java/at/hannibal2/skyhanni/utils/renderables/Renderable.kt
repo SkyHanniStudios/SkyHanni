@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.ColorUtils.darker
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
-import at.hannibal2.skyhanni.utils.ColorUtils.toInt
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.InputKeys
@@ -36,6 +35,7 @@ import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderYAligned
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTable.Companion.searchableScrollTable
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
@@ -1004,6 +1004,14 @@ interface Renderable {
             }
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.padding = padding; this.radius = radius; this.smoothness = smoothness; " +
+                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; fill(color) }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideRoundedRect(
             input: Renderable,
             color: Color,
@@ -1012,20 +1020,24 @@ interface Renderable {
             smoothness: Int = 2,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundRectDeferred(0, 0, width, height, color.rgb, radius, smoothness.toFloat())
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.smoothness = smoothness
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            fill(color)
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.padding = padding; this.radius = radius; this.smoothness = smoothness; " +
+                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
+                    "fill(backgroundColor); outline(lightColor, darkColor, borderThickness, blur) }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideFloatingRectWithBorder(
             input: Renderable,
             backgroundColor: ChromaColour,
@@ -1038,47 +1050,45 @@ interface Renderable {
             blur: Float = 0.7f,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundRectDeferred(0, 0, width, height, backgroundColor.toInt(), radius, smoothness.toFloat())
-                ShaderRenderUtils.drawRoundRectOutlineDeferred(
-                    0, 0, width, height,
-                    lightColor.toInt(),
-                    darkColor.toInt(),
-                    borderThickness,
-                    radius,
-                    blur,
-                )
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.smoothness = smoothness
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            fill(backgroundColor)
+            outline(lightColor, darkColor, borderThickness, blur)
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.padding = padding; " +
+                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; darkRect() }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideDarkRect(
             input: Renderable,
             padding: Int = 2,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                GuiRenderUtils.drawFloatingRectDark(0, 0, width, height)
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            darkRect()
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.padding = padding; this.radius = radius; " +
+                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
+                    "outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur, aboveContent = true) }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideRoundedRectOutline(
             input: Renderable,
             padding: Int = 2,
@@ -1089,31 +1099,22 @@ interface Renderable {
             blur: Float = 0.7f,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-
-                ShaderRenderUtils.drawRoundRectOutline(
-                    0,
-                    0,
-                    width,
-                    height,
-                    topOutlineColor,
-                    bottomOutlineColor,
-                    borderOutlineThickness,
-                    radius,
-                    blur,
-                )
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur, aboveContent = true)
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.padding = padding; this.horizontalAlign = horizontalAlign; " +
+                    "this.verticalAlign = verticalAlign; image(texture, alpha, radius, smoothness) }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideImage(
             input: Renderable,
             texture: Identifier,
@@ -1123,30 +1124,22 @@ interface Renderable {
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
             radius: Int = 0,
             smoothness: Float = 0f,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundTexturedRect(
-                    0,
-                    0,
-                    width,
-                    height,
-                    radius,
-                    smoothness,
-                    texture = texture,
-                    alpha = alpha / 255f,
-                )
-
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            image(texture, alpha, radius, smoothness)
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.fixedWidth = width; this.fixedHeight = height; this.padding = padding; " +
+                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
+                    "image(texture, uMin, uMax, vMin, vMax, alpha) }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideFixedSizedImage(
             input: Renderable,
             texture: Identifier,
@@ -1160,21 +1153,24 @@ interface Renderable {
             vMax: Float = height.toFloat(),
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = width
-            override val height = height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                GuiRenderUtils.drawTexturedRect(0, 0, width, height, uMin, uMax, vMin, vMax, texture, alpha / 255f)
-
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            fixedWidth = width
+            fixedHeight = height
+            this.padding = padding
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            image(texture, uMin, uMax, vMin, vMax, alpha)
         }
 
+        @Deprecated(
+            "Use Renderable.background instead",
+            ReplaceWith(
+                "Renderable.background(input) { this.padding = padding; this.radius = radius; this.smoothness = smoothness; " +
+                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
+                    "fill(color); outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur) }",
+                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
+            ),
+        )
         fun drawInsideRoundedRectWithOutline(
             input: Renderable,
             color: Color,
@@ -1187,29 +1183,14 @@ interface Renderable {
             blur: Float = 0.7f,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundRectDeferred(0, 0, width, height, color.rgb, radius, smoothness.toFloat())
-                ShaderRenderUtils.drawRoundRectOutlineDeferred(
-                    0,
-                    0,
-                    width,
-                    height,
-                    topOutlineColor,
-                    bottomOutlineColor,
-                    borderOutlineThickness,
-                    radius,
-                    blur,
-                )
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.smoothness = smoothness
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            fill(color)
+            outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur)
         }
     }
 }
