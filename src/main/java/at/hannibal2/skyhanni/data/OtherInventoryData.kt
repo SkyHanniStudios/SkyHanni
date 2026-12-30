@@ -1,6 +1,8 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.menu.MenuInput
+import at.hannibal2.skyhanni.data.menu.MenuReader
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
@@ -11,7 +13,9 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
+import at.hannibal2.skyhanni.utils.compat.InventoryCompat.orNull
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
@@ -46,6 +50,7 @@ object OtherInventoryData {
         lateEvent = null
         InventoryCloseEvent(title, reopenSameName).post()
         currentInventory = null
+        MenuReader.enqueue(MenuInput.Close)
     }
 
     @HandleEvent
@@ -56,7 +61,7 @@ object OtherInventoryData {
         }
     }
 
-    val slotCountMap = mapOf(
+    private val slotCountMap = mapOf(
         MenuType.ANVIL to 3,
         MenuType.BEACON to 1,
         MenuType.BLAST_FURNACE to 3,
@@ -101,9 +106,12 @@ object OtherInventoryData {
 
             currentInventory = Inventory(windowId, title, slotCount)
             acceptItems = true
+            val menuType = BuiltInRegistries.MENU.getKey(handlerType)?.path.orEmpty()
+            MenuReader.enqueue(MenuInput.Open(windowId, title, menuType, slotCount))
         }
 
         if (packet is ClientboundContainerSetContentPacket) {
+            MenuReader.enqueue(MenuInput.Content(packet.containerId, packet.items.map { it.orNull() }))
             if (!acceptItems) {
                 currentInventory?.let {
                     if (it.windowId != packet.containerId) return
@@ -129,6 +137,7 @@ object OtherInventoryData {
         }
 
         if (packet is ClientboundContainerSetSlotPacket) {
+            MenuReader.enqueue(MenuInput.Slot(packet.containerId, packet.slot, packet.item.orNull()))
             if (!acceptItems) {
                 currentInventory?.let {
                     if (it.windowId != packet.containerId) return

@@ -4,13 +4,13 @@ import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
+import at.hannibal2.skyhanni.data.menu.InventorySnapshot
+import at.hannibal2.skyhanni.data.menu.SnapshotItem
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
-import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.StringUtils
@@ -85,11 +85,8 @@ object CopyInventoryCommand {
         sendRecordingMessage()
     }
 
-    private fun Map<Int, SafeItemStack>.toSnapshotItems(): List<SnapshotItem> = toSortedMap().map { [slot, stack] ->
-        // The internal name cache works per stack object and can hold a name resolved before the screen was open
-        val copy = stack.copy()
-        SnapshotItem(slot, copy, copy.getInternalName())
-    }
+    private fun Map<Int, SafeItemStack>.toSnapshotItems(): Map<Int, SnapshotItem> =
+        toSortedMap().mapValues { [slot, stack] -> SnapshotItem.from(slot, stack) }
 
     private fun showList() {
         val ownItemCount = InventoryUtils.getItemsInOwnInventory().size
@@ -133,7 +130,7 @@ object CopyInventoryCommand {
         copyToClipboard(InventorySnapshot("Own Inventory", slots.size, items))
     }
 
-    private fun copyToClipboard(snapshot: InventorySnapshot) {
+    private fun copyToClipboard(snapshot: InventorySnapshot<SnapshotItem>) {
         copyCoroutine.launch {
             val copied = OSUtils.copyToClipboardAsync(snapshot.toText()) ?: false
             if (copied) {
@@ -155,46 +152,38 @@ object CopyInventoryCommand {
         }
     }
 
-    private class SnapshotItem(val slot: Int, val stack: SafeItemStack, val internalName: NeuInternalName) {
-        fun toLines(): List<String> = buildList {
-            if (stack.count != 1) add("amount: ${stack.count}")
-            addAll(CopyItemCommand.getItemInfo(stack, internalName, skipEmpty = true))
-        }
+    private fun SnapshotItem.toLines(): List<String> = buildList {
+        if (stack.count != 1) add("amount: ${stack.count}")
+        addAll(CopyItemCommand.getItemInfo(stack, internalName, skipEmpty = true))
     }
 
-    private class InventorySnapshot(
-        val title: String,
-        val slotCount: Int,
-        val items: List<SnapshotItem>,
-    ) {
-        fun toText(): String = buildList {
-            add("inventory title: '$title'")
-            add("inventory size: $slotCount")
-            add("items: ${items.size}")
-            // Items with the same text share one block
-            for ([lines, sameItems] in items.groupBy { it.toLines() }) {
-                add("")
-                add(formatSlots(sameItems.map { it.slot }))
-                addAll(lines)
-            }
-        }.joinToString("\n")
-
-        private fun formatSlots(slots: List<Int>): String {
-            val ranges = mutableListOf<IntRange>()
-            for (slot in slots) {
-                val previous = ranges.lastOrNull()
-                if (previous != null && previous.last + 1 == slot) {
-                    ranges[ranges.lastIndex] = previous.first..slot
-                } else {
-                    ranges.add(slot..slot)
-                }
-            }
-            val label = if (slots.size == 1) "slot" else "slots"
-            return "$label: " + ranges.joinToString { if (it.first == it.last) "${it.first}" else "${it.first}-${it.last}" }
+    private fun InventorySnapshot<SnapshotItem>.toText(): String = buildList {
+        add("inventory title: '$title'")
+        add("inventory size: $slotCount")
+        add("items: ${items.size}")
+        // Items with the same text share one block
+        for ([lines, sameItems] in items.values.groupBy { it.toLines() }) {
+            add("")
+            add(formatSlots(sameItems.map { it.slot }))
+            addAll(lines)
         }
+    }.joinToString("\n")
+
+    private fun formatSlots(slots: List<Int>): String {
+        val ranges = mutableListOf<IntRange>()
+        for (slot in slots) {
+            val previous = ranges.lastOrNull()
+            if (previous != null && previous.last + 1 == slot) {
+                ranges[ranges.lastIndex] = previous.first..slot
+            } else {
+                ranges.add(slot..slot)
+            }
+        }
+        val label = if (slots.size == 1) "slot" else "slots"
+        return "$label: " + ranges.joinToString { if (it.first == it.last) "${it.first}" else "${it.first}-${it.last}" }
     }
 
-    private class RecordedInventory(val id: Int, val snapshot: InventorySnapshot)
+    private class RecordedInventory(val id: Int, val snapshot: InventorySnapshot<SnapshotItem>)
 
     private class ListEntry(val text: String, val copyAction: () -> Unit)
 }

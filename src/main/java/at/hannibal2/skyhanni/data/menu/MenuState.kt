@@ -24,16 +24,22 @@ data class MenuChangeRecord<T>(
     val changes: List<MenuSlotChange<T>>,
 )
 
+data class InventorySnapshot<T>(val title: String, val slotCount: Int, val items: Map<Int, T>)
+
 data class MenuSnapshot<T>(
+    val inventory: InventorySnapshot<T>,
     val windowId: Int,
-    val title: String,
     val menuType: String,
-    val slotCount: Int,
-    val items: Map<Int, T>,
     val sequence: Int,
     val serverTick: Int,
 ) {
+    val title: String get() = inventory.title
+    val slotCount: Int get() = inventory.slotCount
+    val items: Map<Int, T> get() = inventory.items
     val orderedItems: List<T> get() = items.entries.sortedBy { it.key }.map { it.value }
+
+    fun next(items: Map<Int, T>, serverTick: Int): MenuSnapshot<T> =
+        copy(inventory = inventory.copy(items = items), sequence = sequence + 1, serverTick = serverTick)
 }
 
 sealed interface MenuOutput<out T> {
@@ -60,14 +66,15 @@ data class MenuState<T>(val snapshot: MenuSnapshot<T>? = null, val opened: Boole
         if (opened) listOfNotNull(snapshot?.let { MenuOutput.Closed(it) }) else emptyList()
 
     private fun open(input: MenuInput.Open, serverTick: Int): MenuStep<T> {
-        val next = MenuSnapshot<T>(input.windowId, input.title, input.menuType, input.slotCount, emptyMap(), 0, serverTick)
+        val inventory = InventorySnapshot<T>(input.title, input.slotCount, emptyMap())
+        val next = MenuSnapshot(inventory, input.windowId, input.menuType, sequence = 0, serverTick)
         return MenuStep(MenuState(next), closedOutputs())
     }
 
     private fun content(input: MenuInput.Content<T>, clientTick: Int, serverTick: Int): MenuStep<T> {
         val current = snapshot?.takeIf { it.windowId == input.windowId } ?: return unchanged()
         val items = input.items.take(current.slotCount).mapIndexedNotNull { slot, item -> item?.let { slot to it } }.toMap()
-        val next = current.copy(items = items, sequence = current.sequence + 1, serverTick = serverTick)
+        val next = current.next(items, serverTick)
         if (!opened) return MenuStep(MenuState(next, opened = true), listOf(MenuOutput.Opened(next)))
         val changes = (0 until current.slotCount).map { MenuSlotChange(it, current.items[it], items[it]) }.filter { it.old != it.new }
         return changed(next, MenuChangeRecord(next.sequence, clientTick, serverTick, full = true, changes))
@@ -78,7 +85,7 @@ data class MenuState<T>(val snapshot: MenuSnapshot<T>? = null, val opened: Boole
         if (input.slot !in 0 until current.slotCount) return unchanged()
         val change = MenuSlotChange(input.slot, current.items[input.slot], input.item)
         val items = if (input.item == null) current.items - input.slot else current.items + (input.slot to input.item)
-        val next = current.copy(items = items, sequence = current.sequence + 1, serverTick = serverTick)
+        val next = current.next(items, serverTick)
         if (!opened) return MenuStep(MenuState(next), emptyList())
         val changes = if (change.old == change.new) emptyList() else listOf(change)
         return changed(next, MenuChangeRecord(next.sequence, clientTick, serverTick, full = false, changes))
