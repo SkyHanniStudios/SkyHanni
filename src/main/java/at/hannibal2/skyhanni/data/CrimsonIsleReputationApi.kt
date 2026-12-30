@@ -50,12 +50,12 @@ object CrimsonIsleReputationApi {
     }
 
     @HandleEvent
-    fun onProfileViewerLoad(event: ProfileViewerDataLoadedEvent) {
-        val faction = event.getCurrentPlayerData()?.netherData ?: return
-        factionType = FactionType.fromAPIName(faction.currentFaction)
-        crimsonStorage?.reputation[FactionType.MAGE] = faction.mageReputation
+    private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
+        (val barbarianReputation, val mageReputation, val currentFaction) = event.getCurrentPlayerData()?.netherData ?: return
+        factionType = FactionType.fromAPIName(currentFaction)
+        crimsonStorage?.reputation[FactionType.MAGE] = mageReputation
         ChatUtils.debug(REPUTATION, "Set Mage Reputation to ${faction.mageReputation}")
-        crimsonStorage?.reputation[FactionType.BARBARIAN] = faction.barbarianReputation
+        crimsonStorage?.reputation[FactionType.BARBARIAN] = barbarianReputation
         ChatUtils.debug(REPUTATION, "Set Barbarian Reputation to ${faction.barbarianReputation}")
     }
 }
