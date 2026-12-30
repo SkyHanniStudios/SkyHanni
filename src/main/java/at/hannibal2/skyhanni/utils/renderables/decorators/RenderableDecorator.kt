@@ -20,8 +20,6 @@ interface RenderableDecoratorOnlyRender : RenderableDecorator {
 
 class UnderlinedRenderable internal constructor(override val root: Renderable, private val color: Color) : RenderableDecoratorOnlyRender {
     override val height get() = root.height + 1
-    override val horizontalAlign = root.horizontalAlign
-    override val verticalAlign = root.verticalAlign
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         GuiRenderUtils.drawRect(0, height, width, 11, color.rgb)
@@ -33,12 +31,7 @@ class UnderlinedRenderable internal constructor(override val root: Renderable, p
     }
 }
 
-class BoundsRenderable internal constructor(override val root: Renderable, private val color: Color) : RenderableDecorator {
-    override val width = root.width
-    override val height = root.height
-    override val horizontalAlign = root.horizontalAlign
-    override val verticalAlign = root.verticalAlign
-
+class BoundsRenderable internal constructor(override val root: Renderable, private val color: Color) : RenderableDecoratorOnlyRender {
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         GuiRenderUtils.drawRect(0, 0, width, height, color.rgb)
         root.render(mouseOffsetX, mouseOffsetY)

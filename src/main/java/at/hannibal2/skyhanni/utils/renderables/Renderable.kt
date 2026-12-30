@@ -11,31 +11,39 @@ import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullValues
-import at.hannibal2.skyhanni.utils.renderables.container.DoubleLayeredRenderable.Companion.doubleLayered
-import at.hannibal2.skyhanni.utils.renderables.container.FixedSizeRenderable.Companion.fixedSizeColumn
-import at.hannibal2.skyhanni.utils.renderables.container.FixedSizeRenderable.Companion.fixedSizeLine
+import at.hannibal2.skyhanni.utils.renderables.container.DoubleLayeredRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.DoubleLayeredRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.FixedHeightRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.FixedScrollList
+import at.hannibal2.skyhanni.utils.renderables.container.FixedSizeRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.FixedWidthRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.FixedWidthRow
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
-import at.hannibal2.skyhanni.utils.renderables.container.ScrollListRenderable.Companion.scrollList
-import at.hannibal2.skyhanni.utils.renderables.container.ScrollListRenderable.Companion.searchableScrollList
 import at.hannibal2.skyhanni.utils.renderables.container.ScrollListRenderableConfig
-import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderable.Companion.searchBox
+import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.SearchableScrollList
 import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTable.Companion.searchableScrollTable
 import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.decorators.BoundsRenderable
 import at.hannibal2.skyhanni.utils.renderables.decorators.UnderlinedRenderable.Companion.underlined
-import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderable.Companion.clickable
-import at.hannibal2.skyhanni.utils.renderables.interactables.DarkRectButtonRenderable.Companion.darkRectButton
-import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderable.Companion.hoverTips
-import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderable.Companion.hoverable
+import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.DarkRectButtonRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.DarkRectButtonRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.interactables.RenderableInteraction
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
-import at.hannibal2.skyhanni.utils.renderables.primitives.ProgressBarRenderable.Companion.progressBar
+import at.hannibal2.skyhanni.utils.renderables.primitives.ProgressBarRenderable
+import at.hannibal2.skyhanni.utils.renderables.primitives.ProgressBarRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
 import java.awt.Color
 
 @Suppress("TooManyFunctions")
@@ -117,13 +125,10 @@ interface Renderable {
             highlightsOnHoverSlots: List<Int> = emptyList(),
             condition: () -> Boolean = { true },
             underlineColor: Color = Color.WHITE,
-        ): Renderable = Renderable.clickable(renderable) {
-            this.onLeftClick(onLeftClick)
-            this.bypassChecks = bypassChecks
-            this.highlightsOnHoverSlots = highlightsOnHoverSlots
-            this.condition = condition
-            this.underlineColor = underlineColor
-        }
+        ): Renderable = ClickableRenderableConfig(
+            mutableMapOf(InputKeys.MOUSE_BUTTON_LEFT to onLeftClick), bypassChecks, condition,
+            underlineColor = underlineColor, highlightsOnHoverSlots = highlightsOnHoverSlots,
+        ).let { ClickableRenderable(renderable, it) }
 
         @Deprecated("Use Renderable.clickable with a config block instead")
         fun clickable(
@@ -171,13 +176,8 @@ interface Renderable {
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
             onHover: (() -> Unit)? = null,
-        ): Renderable = Renderable.clickable(render) {
-            for ([key, action] in onAnyClick) onClick(key, action)
-            this.bypassChecks = bypassChecks
-            this.condition = condition
-            this.tips = tips
-            this.onHover = onHover
-        }
+        ): Renderable =
+            ClickableRenderable(render, ClickableRenderableConfig(onAnyClick.toMutableMap(), bypassChecks, condition, tips, onHover))
 
         @Deprecated("Use Renderable.clickable with a config block and scrollValue instead")
         fun clickableAndScrollable(
@@ -186,12 +186,10 @@ interface Renderable {
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             scrollValue: ScrollValue = ScrollValue(),
-        ): Renderable = Renderable.clickable(render) {
-            for ([key, action] in onAnyClick) onClick(key, action)
-            this.bypassChecks = bypassChecks
-            this.condition = condition
-            this.scrollValue = scrollValue
-        }
+        ): Renderable = ClickableRenderable(
+            render,
+            ClickableRenderableConfig(onAnyClick.toMutableMap(), bypassChecks, condition, scrollValue = scrollValue),
+        )
 
         @Deprecated("Use Renderable.hoverTips with a config block instead")
         fun hoverTips(
@@ -205,17 +203,9 @@ interface Renderable {
             snapsToTopIfToLong: Boolean = true,
             condition: () -> Boolean = { true },
             onHover: () -> Unit = {},
-        ): Renderable = Renderable.hoverTips(content) {
-            this.tips = tips
-            this.highlightsOnHoverSlots = highlightsOnHoverSlots
-            this.stack = stack
-            this.color = color
-            this.spacedTitle = spacedTitle
-            this.bypassChecks = bypassChecks
-            this.snapsToTopIfToLong = snapsToTopIfToLong
-            this.condition = condition
-            this.onHover = onHover
-        }
+        ): Renderable = HoverTipsRenderableConfig(
+            tips, highlightsOnHoverSlots, stack, color, spacedTitle, bypassChecks, snapsToTopIfToLong, condition, onHover,
+        ).let { HoverTipsRenderable(fromAny(content) ?: text("Error"), it) }
 
         @Deprecated("Use RenderableInteraction.shouldAllowLink instead")
         internal fun shouldAllowLink(debug: Boolean = false, bypassChecks: Boolean): Boolean =
@@ -232,13 +222,8 @@ interface Renderable {
             condition: () -> Boolean = { true },
             highlightsOnHoverSlots: List<Int> = emptyList(),
             onHover: () -> Unit = {},
-        ): Renderable = Renderable.hoverable(unHovered) {
-            this.hovered = hovered
-            this.bypassChecks = bypassChecks
-            this.condition = condition
-            this.highlightsOnHoverSlots = highlightsOnHoverSlots
-            this.onHover = onHover
-        }
+        ): Renderable =
+            HoverableRenderable(unHovered, HoverableRenderableConfig(hovered, bypassChecks, condition, highlightsOnHoverSlots, onHover))
 
         @Deprecated("Use Renderable.doubleLayered with a config block instead")
         fun doubleLayered(
@@ -246,10 +231,8 @@ interface Renderable {
             topLayer: Renderable,
             blockBottomHover: Boolean = true,
             forceBottomRenderFirst: Boolean = false,
-        ): Renderable = Renderable.doubleLayered(bottomLayer, topLayer) {
-            this.blockBottomHover = blockBottomHover
-            this.forceBottomRenderFirst = forceBottomRenderFirst
-        }
+        ): Renderable =
+            DoubleLayeredRenderable(bottomLayer, topLayer, DoubleLayeredRenderableConfig(blockBottomHover, forceBottomRenderFirst))
 
         @Deprecated("Use Renderable.searchBox with a config block instead")
         fun searchBox(
@@ -266,19 +249,10 @@ interface Renderable {
             scale: Double = 1.0,
             color: Color = Color.WHITE,
             key: Int = 0,
-        ): Renderable = Renderable.searchBox(content, searchPrefix) {
-            this.onUpdateSize = onUpdateSize
-            this.textInput = textInput
-            this.renderOnTop = shouldRenderTopElseBottom
-            this.hideIfNoText = hideIfNoText
-            this.ySpacing = ySpacing
-            this.onHover = onHover
-            this.bypassChecks = bypassChecks
-            this.condition = condition
-            this.scale = scale
-            this.color = color
-            this.key = key
-        }
+        ): Renderable = SearchBoxRenderableConfig(
+            onUpdateSize, textInput, shouldRenderTopElseBottom, hideIfNoText, ySpacing, onHover,
+            bypassChecks, condition, scale, color, key,
+        ).let { SearchBoxRenderable(content, searchPrefix, it) }
 
         @Deprecated("Use Renderable.progressBar with a config block instead")
         fun progressBar(
@@ -291,16 +265,9 @@ interface Renderable {
             height: Int = 5,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ): Renderable = Renderable.progressBar(percent) {
-            this.startColor = startColor
-            this.endColor = endColor
-            this.useChroma = useChroma
-            this.texture = texture
-            this.width = width
-            this.height = height
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-        }
+        ): Renderable = ProgressBarRenderableConfig(
+            startColor, endColor, useChroma, texture, width, height, DefaultAlignment(horizontalAlign, verticalAlign),
+        ).let { ProgressBarRenderable(percent, it) }
 
         @Deprecated("Use renderBounds from BoundsRenderable instead")
         fun Renderable.renderBounds(color: Color = LorenzColor.GREEN.toColor().addAlpha(100)): Renderable = BoundsRenderable(this, color)
@@ -317,17 +284,9 @@ interface Renderable {
             padding: Int = 2,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ): Renderable = Renderable.darkRectButton(content) {
-            this.onClick = onClick
-            this.onHover = onHover
-            this.button = button
-            this.bypassChecks = bypassChecks
-            this.condition = condition
-            this.startState = startState
-            this.padding = padding
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-        }
+        ): Renderable = DarkRectButtonRenderableConfig(
+            onClick, onHover, button, bypassChecks, condition, startState, padding, DefaultAlignment(horizontalAlign, verticalAlign),
+        ).let { DarkRectButtonRenderable(content, it) }
 
         @Deprecated("Use Renderable.fixedSizeLine with a config block instead")
         fun fixedSizeLine(
@@ -335,10 +294,7 @@ interface Renderable {
             width: Int,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ): Renderable = Renderable.fixedSizeLine(content, width) {
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-        }
+        ): Renderable = FixedWidthRenderable(content, width, FixedSizeRenderableConfig(DefaultAlignment(horizontalAlign, verticalAlign)))
 
         @Deprecated("Use Renderable.fixedSizeLine with a config block instead")
         fun fixedSizeLine(
@@ -346,10 +302,7 @@ interface Renderable {
             width: Int,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ): Renderable = Renderable.fixedSizeLine(content, width) {
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-        }
+        ): Renderable = FixedWidthRow(content, width, FixedSizeRenderableConfig(DefaultAlignment(horizontalAlign, verticalAlign)))
 
         @Deprecated("Use Renderable.fixedSizeColumn with a config block instead")
         fun fixedSizeColumn(
@@ -357,10 +310,7 @@ interface Renderable {
             height: Int,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ): Renderable = Renderable.fixedSizeColumn(content, height) {
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-        }
+        ): Renderable = FixedHeightRenderable(content, height, FixedSizeRenderableConfig(DefaultAlignment(horizontalAlign, verticalAlign)))
 
         @Deprecated("Use Renderable.scrollList with a config block instead")
         fun scrollList(
@@ -376,18 +326,10 @@ interface Renderable {
             showScrollbar: Boolean = false,
             scrollbarTrackColor: ChromaColour = ScrollListRenderableConfig.defaultTrackColor,
             scrollbarThumbColor: ChromaColour = ScrollListRenderableConfig.defaultThumbColor,
-        ): Renderable = Renderable.scrollList(list, height) {
-            this.scrollValue = scrollValue
-            this.velocity = velocity
-            this.button = button
-            this.bypassChecks = bypassChecks
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-            this.showScrollableTipsInList = showScrollableTipsInList
-            this.showScrollbar = showScrollbar
-            this.scrollbarTrackColor = scrollbarTrackColor
-            this.scrollbarThumbColor = scrollbarThumbColor
-        }
+        ): Renderable = ScrollListRenderableConfig(
+            scrollValue, velocity, button, bypassChecks, { true }, DefaultAlignment(horizontalAlign, verticalAlign),
+            showScrollableTipsInList, showScrollbar, scrollbarTrackColor, scrollbarThumbColor,
+        ).let { FixedScrollList(list, height, it) }
 
         @Deprecated("Use Renderable.searchableScrollList with a config block instead")
         fun searchableScrollList(
@@ -405,18 +347,10 @@ interface Renderable {
             showScrollbar: Boolean = false,
             scrollbarTrackColor: ChromaColour = ScrollListRenderableConfig.defaultTrackColor,
             scrollbarThumbColor: ChromaColour = ScrollListRenderableConfig.defaultThumbColor,
-        ): Renderable = Renderable.searchableScrollList(content, height, textInput, key) {
-            this.scrollValue = scrollValue
-            this.velocity = velocity
-            this.button = button
-            this.bypassChecks = bypassChecks
-            this.showScrollableTipsInList = showScrollableTipsInList
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-            this.showScrollbar = showScrollbar
-            this.scrollbarTrackColor = scrollbarTrackColor
-            this.scrollbarThumbColor = scrollbarThumbColor
-        }
+        ): Renderable = ScrollListRenderableConfig(
+            scrollValue, velocity, button, bypassChecks, { true }, DefaultAlignment(horizontalAlign, verticalAlign),
+            showScrollableTipsInList, showScrollbar, scrollbarTrackColor, scrollbarThumbColor,
+        ).let { SearchableScrollList(content, height, textInput, key, it) }
 
         fun filterList(content: Map<Renderable, String?>, textBox: String) =
             filterListBase(content, textBox, text("§cNo search results!"))
@@ -461,22 +395,12 @@ interface Renderable {
                 @Suppress("USELESS_CAST")
                 val content = table.mapKeys { horizontal(it.key) as Renderable }
                 val height = content.maxOf { it.key.height }
-                Renderable.searchableScrollList(content, lines * height, textInput, key) {
-                    this.velocity = velocity
-                    this.scrollValue = scrollValue
-                    this.showScrollableTipsInList = showScrollableTipsInList
-                }
+                val config = ScrollListRenderableConfig(scrollValue, velocity, showScrollableTipsInList = showScrollableTipsInList)
+                SearchableScrollList(content, lines * height, textInput, key, config)
             }
         }
 
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.padding = padding; this.radius = radius; this.smoothness = smoothness; " +
-                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; fill(color) }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideRoundedRect(
             input: Renderable,
             color: Color,
@@ -494,15 +418,7 @@ interface Renderable {
             fill(color)
         }
 
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.padding = padding; this.radius = radius; this.smoothness = smoothness; " +
-                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
-                    "fill(backgroundColor); outline(lightColor, darkColor, borderThickness, blur) }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideFloatingRectWithBorder(
             input: Renderable,
             backgroundColor: ChromaColour,
@@ -525,14 +441,7 @@ interface Renderable {
             outline(lightColor, darkColor, borderThickness, blur)
         }
 
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.padding = padding; " +
-                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; darkRect() }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideDarkRect(
             input: Renderable,
             padding: Int = 2,
@@ -545,15 +454,7 @@ interface Renderable {
             darkRect()
         }
 
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.padding = padding; this.radius = radius; " +
-                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
-                    "outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur, aboveContent = true) }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideRoundedRectOutline(
             input: Renderable,
             padding: Int = 2,
@@ -572,70 +473,7 @@ interface Renderable {
             outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur, aboveContent = true)
         }
 
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.padding = padding; this.horizontalAlign = horizontalAlign; " +
-                    "this.verticalAlign = verticalAlign; image(texture, alpha, radius, smoothness) }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
-        fun drawInsideImage(
-            input: Renderable,
-            texture: Identifier,
-            alpha: Int = 255,
-            padding: Int = 2,
-            horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-            verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-            radius: Int = 0,
-            smoothness: Float = 0f,
-        ): Renderable = background(input) {
-            this.padding = padding
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-            image(texture, alpha, radius, smoothness)
-        }
-
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.fixedWidth = width; this.fixedHeight = height; this.padding = padding; " +
-                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
-                    "image(texture, uMin, uMax, vMin, vMax, alpha) }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
-        fun drawInsideFixedSizedImage(
-            input: Renderable,
-            texture: Identifier,
-            width: Int = input.width,
-            height: Int = input.height,
-            alpha: Int = 255,
-            padding: Int = 2,
-            uMin: Float = 0f,
-            uMax: Float = width.toFloat(),
-            vMin: Float = 0f,
-            vMax: Float = height.toFloat(),
-            horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-            verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ): Renderable = background(input) {
-            fixedWidth = width
-            fixedHeight = height
-            this.padding = padding
-            this.horizontalAlign = horizontalAlign
-            this.verticalAlign = verticalAlign
-            image(texture, uMin, uMax, vMin, vMax, alpha)
-        }
-
-        @Deprecated(
-            "Use Renderable.background instead",
-            ReplaceWith(
-                "Renderable.background(input) { this.padding = padding; this.radius = radius; this.smoothness = smoothness; " +
-                    "this.horizontalAlign = horizontalAlign; this.verticalAlign = verticalAlign; " +
-                    "fill(color); outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur) }",
-                "at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background",
-            ),
-        )
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideRoundedRectWithOutline(
             input: Renderable,
             color: Color,
@@ -659,3 +497,13 @@ interface Renderable {
         }
     }
 }
+
+interface AlignmentConfig {
+    var horizontalAlign: HorizontalAlignment
+    var verticalAlign: VerticalAlignment
+}
+
+internal class DefaultAlignment(
+    override var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
+    override var verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
+) : AlignmentConfig

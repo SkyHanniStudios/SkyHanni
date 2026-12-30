@@ -80,10 +80,7 @@ object RenderableInteraction {
 /**
  * What every renderable that reacts to the mouse shares.
  */
-open class InteractionConfig {
-    var bypassChecks: Boolean = false
-    var condition: () -> Boolean = { true }
-
+open class InteractionConfig(var bypassChecks: Boolean = false, var condition: () -> Boolean = { true }) {
     internal fun isActive(renderable: Renderable, mouseOffsetX: Int, mouseOffsetY: Int): Boolean =
         renderable.isHovered(mouseOffsetX, mouseOffsetY) && condition() && RenderableInteraction.shouldAllowLink(bypassChecks)
 }

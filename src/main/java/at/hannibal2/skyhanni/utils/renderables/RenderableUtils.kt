@@ -20,6 +20,7 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import net.minecraft.network.chat.Component
 import java.awt.Color
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.reflect.KMutableProperty0
 
@@ -146,26 +147,30 @@ internal object RenderableUtils {
     fun Renderable.renderXYAligned(mouseOffsetX: Int, mouseOffsetY: Int, xSpace: Int, ySpace: Int): Pair<Int, Int> {
         val xOffset = calculateAlignmentXOffset(this, xSpace)
         val yOffset = calculateAlignmentYOffset(this, ySpace)
-        DrawContextUtils.translate(xOffset.toFloat(), yOffset.toFloat())
-        this.render(mouseOffsetX + xOffset, mouseOffsetY + yOffset)
-        DrawContextUtils.translate(-xOffset.toFloat(), -yOffset.toFloat())
+        withOffset(mouseOffsetX, mouseOffsetY, xOffset, yOffset, this::render)
         return xOffset to yOffset
     }
 
     fun Renderable.renderXAligned(mouseOffsetX: Int, mouseOffsetY: Int, xSpace: Int): Int {
         val xOffset = calculateAlignmentXOffset(this, xSpace)
-        DrawContextUtils.translate(xOffset.toFloat(), 0f)
-        this.render(mouseOffsetX + xOffset, mouseOffsetY)
-        DrawContextUtils.translate(-xOffset.toFloat(), 0f)
+        withOffset(mouseOffsetX, mouseOffsetY, x = xOffset, block = this::render)
         return xOffset
     }
 
     fun Renderable.renderYAligned(mouseOffsetX: Int, mouseOffsetY: Int, ySpace: Int): Int {
         val yOffset = calculateAlignmentYOffset(this, ySpace)
-        DrawContextUtils.translate(0f, yOffset.toFloat())
-        this.render(mouseOffsetX, mouseOffsetY + yOffset)
-        DrawContextUtils.translate(0f, -yOffset.toFloat())
+        withOffset(mouseOffsetX, mouseOffsetY, y = yOffset, block = this::render)
         return yOffset
+    }
+
+    inline fun withOffset(
+        mouseOffsetX: Int,
+        mouseOffsetY: Int,
+        x: Number = 0,
+        y: Number = 0,
+        block: (mouseOffsetX: Int, mouseOffsetY: Int) -> Unit,
+    ) = DrawContextUtils.translated(x, y) {
+        block(mouseOffsetX + floor(x.toDouble()).toInt(), mouseOffsetY + floor(y.toDouble()).toInt())
     }
 
     internal fun renderString(

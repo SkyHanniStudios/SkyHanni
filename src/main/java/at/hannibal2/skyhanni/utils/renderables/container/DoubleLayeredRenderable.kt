@@ -43,7 +43,7 @@ class DoubleLayeredRenderable internal constructor(
  * [blockBottomHover] stops the bottom layer from being hovered through the top one. [forceBottomRenderFirst] is needed for items on
  * top of each other, or to see the bottom layer through a transparent top layer.
  */
-class DoubleLayeredRenderableConfig {
-    var blockBottomHover: Boolean = true
-    var forceBottomRenderFirst: Boolean = false
-}
+class DoubleLayeredRenderableConfig(
+    var blockBottomHover: Boolean = true,
+    var forceBottomRenderFirst: Boolean = false,
+)
