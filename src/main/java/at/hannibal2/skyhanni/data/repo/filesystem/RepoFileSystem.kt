@@ -3,15 +3,17 @@ package at.hannibal2.skyhanni.data.repo.filesystem
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.data.repo.RepoLogger
+import at.hannibal2.skyhanni.utils.OSUtils.deleteRecursivelySafe
 import at.hannibal2.skyhanni.utils.StringUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineUtils
 import com.google.gson.JsonElement
 import java.io.File
 import java.io.FileNotFoundException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
-import kotlin.text.endsWith
-import kotlin.text.isEmpty
 
 private const val MAX_EMPTY_TGZ_ENTRIES = 10
 private const val TGZ_BUFFER_SIZE = 1 shl 16
@@ -19,6 +21,7 @@ private const val TGZ_BUFFER_SIZE = 1 shl 16
 /**
  * In-memory repo file store. [loadFromTgz] and [loadFromDirectory] clear and refill it, [dispose] empties it after a reload.
  * [loadFromTgz] aborts at [MAX_EMPTY_TGZ_ENTRIES] empty entries. [readJsonFromSource] reads one file without the store.
+ * [extractTgzTo] is the one exception that writes to disk, only for the `loadRepoFromDisk` dev option.
  */
 class RepoFileSystem(private val logger: RepoLogger) {
     private val storage = ConcurrentHashMap<String, ByteArray>()
@@ -60,10 +63,8 @@ class RepoFileSystem(private val logger: RepoLogger) {
 
     internal suspend fun File.loadFromTgz(progress: ChatProgressUpdates): Boolean = CoroutineUtils.runCoroutineCatching {
         CoroutineUtils.checkIOContext()
-        progress.update("repo memory file system loadFromTgz")
         progress.update("loadFromTgz: clearing repo")
         storage.clear()
-        progress.update("loadFromTgz")
 
         useTgz { tgzInput ->
             progress.update("tar.gz entries stream")
@@ -80,11 +81,36 @@ class RepoFileSystem(private val logger: RepoLogger) {
         progress.update("loadFromTgz end")
     }
 
+    /**
+     * Dev only (`loadRepoFromDisk`): unpacks this tar.gz into [directory] for local editing, replacing everything but `.git`.
+     * A partly written [directory] is removed again, so that the next load retries.
+     */
+    internal suspend fun File.extractTgzTo(directory: File, progress: ChatProgressUpdates): Boolean {
+        if (!loadFromTgz(progress)) return false
+        return CoroutineUtils.runCoroutineCatching {
+            progress.update("extracting ${storage.size} files to '${directory.name}'")
+            // Resolve every entry first, so one invalid path fails before anything is written
+            val targets = storage.map { [path, bytes] -> resolveRepoPath(directory, path) to bytes }
+            directory.deleteRepoFiles()
+            for ([target, bytes] in targets) {
+                Files.createDirectories(target.parent)
+                Files.write(target, bytes)
+            }
+            true
+        }.getOrElse { e ->
+            directory.deleteRepoFiles()
+            directory.delete()
+            loadFailed(progress, "Failed to extract '$name' to '${directory.name}': ${e.message}")
+        }
+    }
+
+    private fun File.deleteRepoFiles() = listFiles { file -> file.name != ".git" }?.forEach { it.deleteRecursivelySafe() }
+
     internal suspend fun File.loadFromDirectory(progress: ChatProgressUpdates): Boolean = CoroutineUtils.runCoroutineCatching {
         CoroutineUtils.checkIOContext()
         progress.update("loadFromDirectory: clearing repo")
         storage.clear()
-        val files = walkTopDown().filter { it.isFile }.associate { file ->
+        val files = walkTopDown().onEnter { !it.name.startsWith(".") }.filter { it.isFile }.associate { file ->
             file.relativeTo(this).invariantSeparatorsPath to file.readBytes()
         }
         check(files.isNotEmpty()) { "No files found in '$absolutePath'" }
@@ -121,5 +147,25 @@ class RepoFileSystem(private val logger: RepoLogger) {
         empty.forEach { [relativePath, _] -> logger.error("Empty tar.gz entry: $relativePath") }
         storage.putAll(filled)
         return empty.size
+    }
+
+    companion object {
+        /**
+         * Resolves the `/`-separated [relativePath] against [root] and returns the absolute, normalized result.
+         * Throws unless that result lies strictly inside [root]. Backslashes and colons are rejected so separators
+         * and drive letters behave the same on every OS.
+         */
+        internal fun resolveRepoPath(root: File, relativePath: String): Path {
+            val base = root.toPath().toAbsolutePath().normalize()
+            val target = relativePath.takeUnless { '\\' in it || ':' in it }
+                ?.let { Paths.get(it) }
+                ?.takeIf { it.root == null }
+                ?.let { base.resolve(it).normalize() }
+                ?.takeIf { it != base && it.startsWith(base) }
+            return target ?: throw RuntimeException(
+                "SkyHanni detected an invalid tar.gz file. This is a potential security risk, " +
+                    "please report this on the SkyHanni discord.",
+            )
+        }
     }
 }

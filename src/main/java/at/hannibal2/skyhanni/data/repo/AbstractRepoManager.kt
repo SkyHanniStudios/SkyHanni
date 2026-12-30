@@ -96,10 +96,10 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         GitRepo(config.location) { SkyHanniMod.feature.dev.debug.logRepoErrors }
     }
     private val repoMutex = Mutex()
-    private val repoInitCoroutineConfig = repoCoroutineConfig("Init", repoMutex)
-    private val repoReloadCoroutineConfig = repoCoroutineConfig("Reload", repoMutex)
-    private val repoUpdateCoroutineConfig = repoCoroutineConfig("Update", repoMutex)
-    private val repoStatusCoroutineConfig = repoCoroutineConfig("Status")
+    private val initCoroutine = repoCoroutineConfig("Init", repoMutex)
+    private val reloadCoroutine = repoCoroutineConfig("Reload", repoMutex)
+    private val updateCoroutine = repoCoroutineConfig("Update", repoMutex)
+    private val statusCoroutine = repoCoroutineConfig("Status")
 
     abstract val updateCommand: String
     abstract val statusCommand: String
@@ -167,7 +167,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         event.registerBrigadier(statusCommand) {
             description = "Shows the status of the $commonName repo"
             category = CommandCategory.USERS_BUG_FIX
-            coroutineSimpleCallback(repoStatusCoroutineConfig) {
+            statusCoroutine.coroutineSimpleCallback {
                 if (repoMutex.isLocked) {
                     logger.chat("$commonName repo is currently loading, try again once it is done.", color = "§e")
                     return@coroutineSimpleCallback
@@ -184,7 +184,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
                 val progress = progressCategory.start("reloading local repo via /$reloadCommand")
                 progress.update("reloadLocalRepo")
                 shouldManuallyReload = true
-                repoReloadCoroutineConfig.launchRepoLoad {
+                reloadCoroutine.launchRepoLoad {
                     if (!loadRepoFiles(progress)) {
                         progress.end("Failed to load local repo files - aborting repository reload.")
                         logger.chatError("Could not load the local $commonName repo files, try /$updateCommand to fix it!")
@@ -233,7 +233,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             resetRepositoryLocation()
         }
 
-        repoUpdateCoroutineConfig.launchRepoLoad {
+        updateCoroutine.launchRepoLoad {
             if (!fetchAndUnpackRepo(progress, command = true, forceReset = forceReset).canContinue) {
                 logger.warn("Failed to fetch & unpack repo - aborting repository reload.")
                 dumpDiagnosticsToLog("operation" to "fetchAndUnpack", "forceReset" to forceReset)
@@ -270,7 +270,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
 
     fun initRepo() = progressCategory.startBlock("auto loading on init") { progress ->
         shouldManuallyReload = true
-        repoInitCoroutineConfig.launchRepoLoad {
+        initCoroutine.launchRepoLoad {
             deleteLegacyFiles()
             readLocalCommit()
             if (config.repoAutoUpdate) {
@@ -324,11 +324,9 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             repoTgzFile.parentFile?.mkdirs()
             Files.copy(inputStream, repoTgzFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
-        with(repoFileSystem) {
-            if (!repoTgzFile.loadFromTgz(progress)) {
-                progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
-                logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
-            }
+        if (!loadRepoFiles(progress, isNewTgz = true)) {
+            progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
+            logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
         }
 
         isUsingBackup = true
@@ -513,7 +511,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             }
         }
 
-        if (!loadRepoFiles(progress)) {
+        if (!loadRepoFiles(progress, isNewTgz = true)) {
             return if (switchToBackupOnFail) switchToBackupRepo(progress)
             else FetchUnpackResult.FAILED
         }
@@ -524,9 +522,14 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         return FetchUnpackResult.SUCCESS
     }
 
-    private suspend fun loadRepoFiles(progress: ChatProgressUpdates): Boolean =
-        if (loadFromDisk) with(repoFileSystem) { repoDirectory.loadFromDirectory(progress) }
-        else loadRepoFromTgz(progress)
+    private suspend fun loadRepoFiles(progress: ChatProgressUpdates, isNewTgz: Boolean = false): Boolean {
+        if (!loadFromDisk) return loadRepoFromTgz(progress)
+        val shouldExtract = isNewTgz || !repoDirectory.exists()
+        return with(repoFileSystem) {
+            if (shouldExtract && !repoTgzFile.extractTgzTo(repoDirectory, progress)) false
+            else repoDirectory.loadFromDirectory(progress)
+        }
+    }
 
     // TODO `loadRepoFromTgz` should take the `switchToBackupOnFail` param, and be the central
     //  handler + dispatcher for doing so, instead of having each caller handle it "themselves".

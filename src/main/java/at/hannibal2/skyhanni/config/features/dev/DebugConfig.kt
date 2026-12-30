@@ -160,7 +160,8 @@ class DebugConfig {
     @ConfigOption(
         name = "Load Repos From Disk",
         desc = "Load the SkyHanni and NEU repo from the folders .minecraft/skyhanni/shrepo and .minecraft/skyhanni/neurepo " +
-            "instead of the downloaded tar.gz. Edit the files, then run /shreloadlocalrepo or /neureloadrepo.",
+            "instead of the downloaded tar.gz. Edit the files, then run /shreloadlocalrepo or /neureloadrepo.\n" +
+            "§cEvery new tar.gz overwrites the folder: auto update, /shupdaterepo, /neuresetrepo and the backup repo.",
     )
     @ConfigEditorBoolean
     var loadRepoFromDisk: Boolean = false
