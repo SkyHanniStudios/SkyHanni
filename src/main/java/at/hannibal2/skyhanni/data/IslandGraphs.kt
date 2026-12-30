@@ -456,7 +456,7 @@ object IslandGraphs {
         val map = GraphUtils.findAllShortestDistances(closest).distances.filter { it.key.sameNameAndTags(target) }
         val newTarget = map.sorted().keys.firstOrNull() ?: return
         if (newTarget != target) {
-            ChatUtils.debug("Rerouting navigation...")
+            ChatUtils.debug(NAVIGATION, "Rerouting navigation...")
             newTarget.pathFind(navigationLabel, pathColor, onFound, allowRerouting = true, condition = activeCondition)
         }
     }

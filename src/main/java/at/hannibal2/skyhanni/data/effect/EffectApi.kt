@@ -262,7 +262,7 @@ object EffectApi {
             val duration = TimeUtils.getDuration(group("time"))
             EffectDurationChangeEvent(nonGodPotEffect, EffectDurationChangeType.PARTIAL_SET, duration).post()
         } catch (_: Exception) {
-            ChatUtils.debug("Error while reading non god pot effects from tab list! line: '$this'")
+            ChatUtils.debug(EFFECTS, "Error while reading non god pot effects from tab list! line: '$this'")
         }
     }
 

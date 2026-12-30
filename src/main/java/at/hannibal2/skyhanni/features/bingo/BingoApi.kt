@@ -204,6 +204,7 @@ object BingoApi {
             bingoEventStart = start
             bingoEventEnd = end
             ChatUtils.debug(
+                BINGO,
                 "Updated Bingo event time from API (start=$bingoEventStart end=$bingoEventEnd)",
             )
             checkBingoNpcs()

@@ -132,7 +132,7 @@ object CocoonAPI {
         val cocoon = CocoonMob(mob, mob.seaCreature, position, SimpleTimeMark.now(), id, entity.canBeSeen(COCOON_SIGHT_DISTANCE), entity)
         existingCocoons.add(cocoon)
         val debug = "${cocoon.mob.name}, CocoonID (${cocoon.cocoonID}) Entered List"
-        ChatUtils.debug(debug)
+        ChatUtils.debug(COMBAT, debug)
         logger.log(debug)
         CocoonSpawnEvent(cocoon).post()
     }

@@ -143,7 +143,7 @@ object GetFromSackApi {
             CommandResult.VALID -> getFromSack(stack ?: return)
             CommandResult.WRONG_ARGUMENT -> ChatUtils.userError("Missing arguments! Usage: /getfromsacks <name/id> [amount]")
             CommandResult.WRONG_IDENTIFIER -> {
-                ChatUtils.debug("Couldn't find an item with this name or identifier! ${event.message}")
+                ChatUtils.debug(SACKS, "Couldn't find an item with this name or identifier! ${event.message}")
                 return
             }
             CommandResult.WRONG_AMOUNT -> ChatUtils.userError("Invalid amount!")

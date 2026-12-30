@@ -65,7 +65,7 @@ object QuestLoader {
             if (green && oldQuest.state != QuestState.READY_TO_COLLECT && oldQuest.state != QuestState.COLLECTED) {
                 oldQuest.state = QuestState.READY_TO_COLLECT
                 DailyQuestHelper.update()
-                ChatUtils.debug("Reputation Helper: Tab-List updated ${oldQuest.internalName} (This should not happen)")
+                ChatUtils.debug(REPUTATION, "Reputation Helper: Tab-List updated ${oldQuest.internalName} (This should not happen)")
             }
             return
         }
@@ -156,7 +156,7 @@ object QuestLoader {
             } ?: continue
             if (storedAmount == realAmount) continue
 
-            ChatUtils.debug("Wrong amount detected! realAmount: $realAmount, storedAmount: $storedAmount")
+            ChatUtils.debug(REPUTATION, "Wrong amount detected! realAmount: $realAmount, storedAmount: $storedAmount")
             val newQuest = MiniBossQuest(quest.miniBoss, quest.state, realAmount)
             newQuest.haveAmount = quest.haveAmount
             DelayedRun.runNextTick {

@@ -44,10 +44,10 @@ class DiscordIPC(
      */
     fun connect() {
         pipe = DiscordIPCPipeManager.open(onDebugInfo)
-        ChatUtils.debug("Discord RPC: pipe opened, sending handshake")
+        ChatUtils.debug(DISCORD_RPC, "Discord RPC: pipe opened, sending handshake")
         sendFrame(Opcode.HANDSHAKE, clientPayload)
         val [opcode, body] = readFrame()
-        ChatUtils.debug("Discord RPC: handshake response opcode=$opcode")
+        ChatUtils.debug(DISCORD_RPC, "Discord RPC: handshake response opcode=$opcode")
         if (opcode != Opcode.FRAME) throw DiscordIPCException("Expected FRAME after handshake, got $opcode. Body: $body")
         validateReadyBody(body)
         connected = true
@@ -98,9 +98,9 @@ class DiscordIPC(
         if (!connected) throw DiscordIPCException("setActivity called while not connected")
         val json = gson.toJson(buildActivityPayload(presence))
         lastActivityJson = json
-        ChatUtils.debug("Discord RPC: sending SET_ACTIVITY (${json.length} bytes)")
+        ChatUtils.debug(DISCORD_RPC, "Discord RPC: sending SET_ACTIVITY (${json.length} bytes)")
         sendFrame(Opcode.FRAME, json)
-        ChatUtils.debug("Discord RPC: SET_ACTIVITY write complete, reading response")
+        ChatUtils.debug(DISCORD_RPC, "Discord RPC: SET_ACTIVITY write complete, reading response")
         readUntilFrame()
     }
 
@@ -117,12 +117,12 @@ class DiscordIPC(
                 Opcode.PING -> sendFrame(Opcode.PONG, body)
                 Opcode.CLOSE -> {
                     connected = false
-                    ChatUtils.debug("Discord RPC: CLOSE frame received: $body")
+                    ChatUtils.debug(DISCORD_RPC, "Discord RPC: CLOSE frame received: $body")
                     return
                 }
                 else -> {
                     lastDiscordResponse = body
-                    ChatUtils.debug("Discord RPC: frame received (opcode=$opcode): $body")
+                    ChatUtils.debug(DISCORD_RPC, "Discord RPC: frame received (opcode=$opcode): $body")
                     return
                 }
             }
@@ -142,7 +142,7 @@ class DiscordIPC(
      * The CLOSE frame itself is optional. Discord handles disconnects gracefully without it.
      */
     override fun close() {
-        ChatUtils.debug("Discord RPC: close() called, was connected=$connected")
+        ChatUtils.debug(DISCORD_RPC, "Discord RPC: close() called, was connected=$connected")
         val _ = runCatching { shutdownHook?.let(Runtime.getRuntime()::removeShutdownHook) }
         shutdownHook = null
         connected = false

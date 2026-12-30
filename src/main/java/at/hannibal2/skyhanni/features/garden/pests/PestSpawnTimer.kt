@@ -137,7 +137,7 @@ object PestSpawnTimer {
         if (!lastPestSpawnTime.isFarPast()) {
             if (longestCropBrokenTime <= config.averagePestSpawnTimeout.seconds) {
                 pestSpawnTimes.add(spawnTime)
-                ChatUtils.debug("Added pest spawn time ${spawnTime.format()}")
+                ChatUtils.debug(GARDEN, "Added pest spawn time ${spawnTime.format()}")
             }
             if (config.pestSpawnChatMessage) ChatUtils.notifyOrDisable(
                 "Pests spawned in §b${spawnTime.format()}",

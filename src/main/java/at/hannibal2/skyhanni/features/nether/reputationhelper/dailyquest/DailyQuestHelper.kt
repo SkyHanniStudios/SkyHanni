@@ -172,7 +172,7 @@ object DailyQuestHelper {
                 update()
             }
 
-            else -> ChatUtils.debug("Unhandled quest completion type: $type")
+            else -> ChatUtils.debug(REPUTATION, "Unhandled quest completion type: $type")
         }
     }
 
@@ -326,6 +326,7 @@ object DailyQuestHelper {
         DelayedRun.runDelayed(5.seconds) {
             if (oldQuest.state == QuestState.ACCEPTED) {
                 ChatUtils.debug(
+                    REPUTATION,
                     "Daily Miniboss Quest is still not ready to accept even though we have one miniboss kill," +
                         "we now assume there are two to kill.",
                 )

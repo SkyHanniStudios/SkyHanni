@@ -162,7 +162,7 @@ object VanquisherApi {
         val spawnEntity = spawnEntity ?: return false
         if (baseEntity.distanceTo(spawnEntity) > 4) return false
         if (lastOwnTime.passedSince() > 7.seconds) return false // TODO: actually get good time
-        ChatUtils.debug("Expected Own Vanquisher Took ${lastOwnTime.passedSince().format()}")
+        ChatUtils.debug(VANQUISHER, "Expected Own Vanquisher Took ${lastOwnTime.passedSince().format()}")
         return true
     }
 

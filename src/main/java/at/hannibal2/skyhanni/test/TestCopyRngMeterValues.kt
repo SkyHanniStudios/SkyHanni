@@ -46,7 +46,7 @@ object TestCopyRngMeterValues {
         if (map.isEmpty()) return
 
         OSUtils.copyToClipboard(ConfigManager.gson.toJson(map))
-        ChatUtils.debug("${map.size} items saved to clipboard.")
+        ChatUtils.chat("${map.size} items saved to clipboard.")
     }
 
     @HandleEvent

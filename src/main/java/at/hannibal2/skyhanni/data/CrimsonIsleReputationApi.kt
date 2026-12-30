@@ -44,7 +44,7 @@ object CrimsonIsleReputationApi {
 
         tablistReputationCountPattern.firstMatcher(event.widget.lines.map { it.string }) {
             val currentRep = group("rep").replace(",", "").toInt()
-            ChatUtils.debug("Tried Setting ${currentFaction.factionName} Reputation to $currentRep")
+            ChatUtils.debug(REPUTATION, "Tried Setting ${currentFaction.factionName} Reputation to $currentRep")
             crimsonStorage?.reputation[currentFaction] = currentRep
         }
     }
@@ -54,8 +54,8 @@ object CrimsonIsleReputationApi {
         (val barbarianReputation, val mageReputation, val currentFaction) = event.getCurrentPlayerData()?.netherData ?: return
         factionType = FactionType.fromAPIName(currentFaction)
         crimsonStorage?.reputation[FactionType.MAGE] = mageReputation
-        ChatUtils.debug("Set Mage Reputation to $mageReputation")
+        ChatUtils.debug(REPUTATION, "Set Mage Reputation to $mageReputation")
         crimsonStorage?.reputation[FactionType.BARBARIAN] = barbarianReputation
-        ChatUtils.debug("Set Barbarian Reputation to $barbarianReputation")
+        ChatUtils.debug(REPUTATION, "Set Barbarian Reputation to $barbarianReputation")
     }
 }

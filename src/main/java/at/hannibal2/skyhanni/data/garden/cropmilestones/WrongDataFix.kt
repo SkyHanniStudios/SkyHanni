@@ -98,7 +98,7 @@ object WrongDataFix {
                 loadedCrops.add(crop)
             }
         } else if (diff <= minDiff) {
-            ChatUtils.debug("Fixed wrong ${crop.cropName} milestone data from $source: ${diff.addSeparators()}")
+            ChatUtils.debug(GARDEN, "Fixed wrong ${crop.cropName} milestone data from $source: ${diff.addSeparators()}")
         }
     }
 
@@ -107,7 +107,7 @@ object WrongDataFix {
 
         val crop = CropType.getByNameOrNull(cropName)
         if (crop == null) {
-            ChatUtils.debug("GardenCropMilestoneFix: crop is null: '$cropName'")
+            ChatUtils.debug(GARDEN, "GardenCropMilestoneFix: crop is null: '$cropName'")
             return
         }
 
@@ -130,7 +130,7 @@ object WrongDataFix {
     private fun setCropToMaxTier(cropName: String, tier: Int) {
         val crop = CropType.getByNameOrNull(cropName)
         if (crop == null) {
-            ChatUtils.debug("GardenCropMilestoneFix: crop is null: '$cropName'")
+            ChatUtils.debug(GARDEN, "GardenCropMilestoneFix: crop is null: '$cropName'")
             return
         }
 
@@ -145,7 +145,7 @@ object WrongDataFix {
 
     private fun forceUpdateMilestone(crop: CropType, amount: Long) {
         if (amount == 0L) return
-        ChatUtils.debug("Force Updating Milestone: Crop: $crop, Amount: ${amount.addSeparators()}")
+        ChatUtils.debug(GARDEN, "Force Updating Milestone: Crop: $crop, Amount: ${amount.addSeparators()}")
         crop.addMilestoneCounter(amount, false)
     }
 }

@@ -106,7 +106,7 @@ object CakeCounterFeatures {
         if (cakesEatenEntityId == null) {
             cakesEatenPattern.matchMatcher(name) {
                 cakesEatenEntityId = entityId
-                ChatUtils.debug("Found \"Cakes Eaten\" entity")
+                ChatUtils.debug(CAKE_COUNTER, "Found \"Cakes Eaten\" entity")
 
                 // -1 means that cakesEaten has never been found before on this profile
                 // stats should therefore not be sent as this likely means the Cake Counter has only just been placed
@@ -123,7 +123,7 @@ object CakeCounterFeatures {
         if (soulsFoundEntityId == null) {
             soulsFoundPattern.matchMatcher(name) {
                 soulsFoundEntityId = entityId
-                ChatUtils.debug("Found \"Souls Found\" entity")
+                ChatUtils.debug(CAKE_COUNTER, "Found \"Souls Found\" entity")
                 updateSoulsFound()
                 sendOfflineStatsMessage()
             }
@@ -143,13 +143,14 @@ object CakeCounterFeatures {
         soulsStandExists = nearbyArmorStands.any { armorStand ->
             soulsFoundPattern.matchMatcher(armorStand.name.formattedTextCompatLessResets()) {
                 soulsFoundEntityId = armorStand.id
-                ChatUtils.debug("Found \"Souls Found\" entity (from \"Cakes Eaten\" location)")
+                ChatUtils.debug(CAKE_COUNTER, "Found \"Souls Found\" entity (from \"Cakes Eaten\" location)")
                 updateSoulsFound()
                 true
             } ?: false
         }
         if (!soulsStandExists) {
             ChatUtils.debug(
+                CAKE_COUNTER,
                 "Couldn't find \"Souls Found\" entity near \"Cakes Eaten\" entity: " + "assuming it doesn't exist",
             )
         }
@@ -160,7 +161,7 @@ object CakeCounterFeatures {
         if (currentCakes > cakesEaten && !(happenedOnIsland && config.offlineTrackingMode == OfflineTrackingMode.SINCE_LAST_JOINED)) {
             cakesDifference = currentCakes - cakesEaten
             cakesEaten = currentCakes
-            ChatUtils.debug("Updated cakesEaten to $cakesEaten")
+            ChatUtils.debug(CAKE_COUNTER, "Updated cakesEaten to $cakesEaten")
         }
     }
 
@@ -170,7 +171,7 @@ object CakeCounterFeatures {
             if (!happenedOnIsland || config.offlineTrackingMode != OfflineTrackingMode.SINCE_LAST_JOINED) {
                 soulsDifference = currentSouls - soulsFound
                 soulsFound = currentSouls
-                ChatUtils.debug("Updated soulsFound to $soulsFound")
+                ChatUtils.debug(CAKE_COUNTER, "Updated soulsFound to $soulsFound")
             }
             if (happenedOnIsland && config.soulFoundAlert && lastSoulFoundBySelf.passedSince() > 1.seconds) {
                 ChatUtils.chat("Someone just found a Cake Soul on your Island!")
@@ -235,13 +236,13 @@ object CakeCounterFeatures {
             cakesEatenEntityId?.let {
                 if (EntityUtils.getEntityByID(it) == null) {
                     cakesEatenEntityId = null
-                    ChatUtils.debug("Discarded stored entityId of \"Cakes Eaten\" armor stand.")
+                    ChatUtils.debug(CAKE_COUNTER, "Discarded stored entityId of \"Cakes Eaten\" armor stand.")
                 }
             }
             soulsFoundEntityId?.let {
                 if (EntityUtils.getEntityByID(it) == null) {
                     soulsFoundEntityId = null
-                    ChatUtils.debug("Discarded stored entityId of \"Souls Found\" armor stand.")
+                    ChatUtils.debug(CAKE_COUNTER, "Discarded stored entityId of \"Souls Found\" armor stand.")
                 }
             }
         }

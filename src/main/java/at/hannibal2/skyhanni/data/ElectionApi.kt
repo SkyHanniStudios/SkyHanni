@@ -190,7 +190,7 @@ object ElectionApi {
             .firstOrNull { it.isInFuture() }
             ?.coerceAtMost(nextMayorTimestamp) ?: return
 
-        ChatUtils.debug("Jerry Mayor found: ${jerryMayor.name} expiring at: ${expireTime.timeUntil()}")
+        ChatUtils.debug(ELECTION, "Jerry Mayor found: ${jerryMayor.name} expiring at: ${expireTime.timeUntil()}")
 
         jerryExtraMayor = jerryMayor to expireTime
     }

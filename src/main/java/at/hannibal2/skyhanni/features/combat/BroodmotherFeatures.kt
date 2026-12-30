@@ -70,7 +70,7 @@ object BroodmotherFeatures {
     }
 
     private fun onStageUpdate() {
-        ChatUtils.debug("New Broodmother stage: $currentStage")
+        ChatUtils.debug(COMBAT, "New Broodmother stage: $currentStage")
 
         if (handleInitialStage()) return
 

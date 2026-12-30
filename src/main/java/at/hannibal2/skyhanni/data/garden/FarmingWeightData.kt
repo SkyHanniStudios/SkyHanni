@@ -68,7 +68,7 @@ object FarmingWeightData {
             // This is intentionally checked inside onEnable, using onlyOnIsland would be wrong here.
             @Suppress("IsInIslandEarlyReturn")
             if (!GardenApi.inGarden()) return@onEnable
-            ChatUtils.debug("Updating EliteSkyBlock collections because leaderboard features were toggled on")
+            ChatUtils.debug(GARDEN, "Updating EliteSkyBlock collections because leaderboard features were toggled on")
             updateCollections()
         }
     }
@@ -81,7 +81,7 @@ object FarmingWeightData {
     @HandleEvent(onlyOnIsland = GARDEN)
     private fun onIslandJoin() {
         if (!isEnabled()) return
-        ChatUtils.debug("Updating EliteSkyBlock collections on Garden join")
+        ChatUtils.debug(GARDEN, "Updating EliteSkyBlock collections on Garden join")
         updateCollections()
     }
 

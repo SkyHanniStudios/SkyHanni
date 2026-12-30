@@ -67,15 +67,15 @@ object OwnInventoryData {
                     when (slot) {
                         in 0..4 -> {} // crafting output+grid
                         in 5..8 -> { // armor
-                            ChatUtils.debug("OwnInventoryArmorUpdateEvent: $slot - $item - $internalName")
+                            ChatUtils.debug(INVENTORY, "OwnInventoryArmorUpdateEvent: $slot - $item - $internalName")
                             OwnInventoryArmorUpdateEvent(item, slot).post()
                         }
                         in 9..43 -> { // normal items
-                            ChatUtils.debug("OwnInventoryItemUpdateEvent: $slot - $item - $internalName")
+                            ChatUtils.debug(INVENTORY, "OwnInventoryItemUpdateEvent: $slot - $item - $internalName")
                             OwnInventoryItemUpdateEvent(item, slot).post()
                         }
                         44 -> { // skyblock menu
-                            ChatUtils.debug("OwnInventoryMenuUpdateEvent: $slot - $item - $internalName")
+                            ChatUtils.debug(INVENTORY, "OwnInventoryMenuUpdateEvent: $slot - $item - $internalName")
                             OwnInventoryMenuUpdateEvent(item).post()
                         }
                         45 -> {} // offhand

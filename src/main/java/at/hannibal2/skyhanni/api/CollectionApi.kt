@@ -161,7 +161,7 @@ object CollectionApi {
 
         // TODO add support for replenish (higher collection than actual items in inv)
         if (internalName.getItemStackOrNull() == null) {
-            ChatUtils.debug("CollectionAPI.addFromInventory: item is null for '$internalName'")
+            ChatUtils.debug(COLLECTIONS, "CollectionAPI.addFromInventory: item is null for '$internalName'")
             return
         }
         collectionValue.addOrPut(internalName, event.amount.toLong())

@@ -25,6 +25,6 @@ object TestCopySackItems {
         if (sackItems.isEmpty()) return
 
         OSUtils.copyToClipboard(ConfigManager.gson.toJson(sackItems))
-        ChatUtils.debug("${sackItems.size} items saved to clipboard.")
+        ChatUtils.chat("${sackItems.size} items saved to clipboard.")
     }
 }

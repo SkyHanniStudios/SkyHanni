@@ -252,7 +252,7 @@ object ItemPickupLog {
         return runCatching {
             if (compact) getInternalName().repoItemName else default
         }.getOrElse {
-            ChatUtils.debug("Could not get dynamic name for ${getItem()} - error:\n$it")
+            ChatUtils.debug(INVENTORY, "Could not get dynamic name for ${getItem()} - error:\n$it")
             default
         }
     }

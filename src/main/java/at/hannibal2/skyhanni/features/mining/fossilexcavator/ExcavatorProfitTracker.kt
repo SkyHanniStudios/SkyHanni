@@ -188,7 +188,7 @@ object ExcavatorProfitTracker {
 
         val internalName = NeuInternalName.fromItemNameOrNull(name)
         if (internalName == null) {
-            ChatUtils.debug("no price for excavator profit: '$name'")
+            ChatUtils.debug(MINING, "no price for excavator profit: '$name'")
             return
         }
         // TODO use primitive item stacks in trackers

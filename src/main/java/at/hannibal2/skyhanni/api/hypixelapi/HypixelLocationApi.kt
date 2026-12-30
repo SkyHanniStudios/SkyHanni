@@ -123,7 +123,7 @@ object HypixelLocationApi {
 
         val newIsland = IslandType.getByIdOrUnknown(mode)
         if (newIsland == IslandType.UNKNOWN) {
-            ChatUtils.debug("Unknown island mode detected: '$mode'")
+            ChatUtils.debug(LOCATION, "Unknown island mode detected: '$mode'")
             logger.log("Unknown island mode detected: '$mode'")
         } else {
             logger.log("Island detected: '$newIsland'")

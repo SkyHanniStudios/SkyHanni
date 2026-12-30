@@ -33,7 +33,7 @@ abstract class GenericIndividualTrackerConfig<out Type : TrackerGenericConfig>(
 
     fun syncSettings() {
         trackerConfig.syncSettings()
-        ChatUtils.debug("Synced tracker!")
+        ChatUtils.debug(TRACKERS, "Synced tracker!")
     }
 
     companion object TrackerSync {
@@ -45,7 +45,7 @@ abstract class GenericIndividualTrackerConfig<out Type : TrackerGenericConfig>(
             for (config in configSet) {
                 config.syncSettings()
             }
-            ChatUtils.debug("Synced All Trackers")
+            ChatUtils.debug(TRACKERS, "Synced All Trackers")
         }
 
         fun setUseUniversalConfig(useUniversalConfig: Boolean) {

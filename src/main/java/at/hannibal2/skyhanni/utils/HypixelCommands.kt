@@ -249,7 +249,7 @@ object HypixelCommands {
 
     private fun send(command: String) {
         if (command.startsWith("/")) {
-            debug("Sending wrong command to server? ($command)")
+            debug(COMMANDS, "Sending wrong command to server? ($command)")
         }
         sendMessageToServer("/$command")
     }

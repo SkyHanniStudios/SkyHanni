@@ -140,7 +140,7 @@ object HypixelBazaarFetcher {
         failedAttempts++
         if (failedAttempts <= HIDDEN_FAILED_ATTEMPTS) {
             nextFetchTime = SimpleTimeMark.now() + 15.seconds
-            ChatUtils.debug("$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
+            ChatUtils.debug(BAZAAR, "$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
             e.printStackTrace()
         } else {
             nextFetchTime = SimpleTimeMark.now() + 15.minutes

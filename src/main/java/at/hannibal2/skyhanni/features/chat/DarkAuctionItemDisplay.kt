@@ -52,12 +52,12 @@ object DarkAuctionItemDisplay {
 
         nextItemPattern.matchMatcher(message) {
             lastItem = group("item")
-            ChatUtils.debug("lastItem set to $lastItem")
+            ChatUtils.debug(DARK_AUCTION, "lastItem set to $lastItem")
             return
         }
 
         highestBidPattern.matchMatcher(message) {
-            ChatUtils.debug("lastItem is $lastItem")
+            ChatUtils.debug(DARK_AUCTION, "lastItem is $lastItem")
             val item = lastItem ?: return@matchMatcher
 
             event.replaceComponent(

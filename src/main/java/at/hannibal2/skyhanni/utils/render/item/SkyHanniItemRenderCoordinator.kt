@@ -48,8 +48,8 @@ internal object SkyHanniItemRenderCoordinator {
         override fun close() = Unit
 
         override fun dumpContents(id: Identifier, path: Path) {
-            ChatUtils.debug("dumping $id to $path")
-            val texture = this.texture ?: return ChatUtils.debug("no texture")
+            ChatUtils.debug(RENDERING, "dumping $id to $path")
+            val texture = this.texture ?: return ChatUtils.debug(RENDERING, "no texture")
             try {
                 TextureUtil.writeAsPNG(path, id.toDebugFileName(), texture, 0) { i -> i }
             } catch (e: Exception) {
@@ -70,7 +70,7 @@ internal object SkyHanniItemRenderCoordinator {
         fun registerDump(view: GpuTextureView) {
             if (dumpRegistered) return
             dumpRegistered = true
-            ChatUtils.debug("Registering item atlas $identifier")
+            ChatUtils.debug(RENDERING, "Registering item atlas $identifier")
             Minecraft.getInstance().textureManager.register(identifier, AtlasDump(view))
         }
 

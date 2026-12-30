@@ -229,7 +229,7 @@ object RareMobWaypointShare {
         if (lastShareTime.passedSince() < 5.seconds) return
 
         if (rareMob == -1) {
-            ChatUtils.debug("Trying to send Rare Diana Mob via chat, but no mob found nearby.")
+            ChatUtils.debug(DIANA, "Trying to send Rare Diana Mob via chat, but no mob found nearby.")
             return
         }
 

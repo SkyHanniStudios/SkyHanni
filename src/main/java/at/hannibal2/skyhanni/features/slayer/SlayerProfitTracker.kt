@@ -100,7 +100,7 @@ object SlayerProfitTracker {
         val coins = event.coins
         if (event.reason == PurseChangeCause.GAIN_MOB_KILL && SlayerApi.isInCorrectArea) {
             if (coins >= 100000) {
-                ChatUtils.debug("Mob kill coin gain too high! Ignoring!")
+                ChatUtils.debug(SLAYER, "Mob kill coin gain too high! Ignoring!")
                 return
             }
             tryAddItem(NeuInternalName.SKYBLOCK_COIN, coins.toInt(), command = false)
@@ -109,7 +109,7 @@ object SlayerProfitTracker {
         if (event.reason == PurseChangeCause.LOSE_SLAYER_QUEST_STARTED) {
             val coinsCap = -350_000
             if (coins < coinsCap || coins > 0) {
-                ChatUtils.debug("Wrong Slayer Spawn Cost! Ignoring!")
+                ChatUtils.debug(SLAYER, "Wrong Slayer Spawn Cost! Ignoring!")
                 return
             }
             addSlayerCosts(coins)
@@ -169,7 +169,7 @@ object SlayerProfitTracker {
 
     private fun tryAddItem(internalName: NeuInternalName, amount: Int, command: Boolean) {
         if (!isAllowedItem(internalName) && internalName != NeuInternalName.SKYBLOCK_COIN) {
-            ChatUtils.debug("Ignored non-slayer item pickup: '$internalName' '$category'")
+            ChatUtils.debug(SLAYER, "Ignored non-slayer item pickup: '$internalName' '$category'")
             return
         }
 

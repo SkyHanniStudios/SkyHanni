@@ -39,7 +39,7 @@ class SkytilsWaypointFormat : WaypointFormat {
             }
             Waypoints(waypoints.toMutableList())
         } catch (e: Exception) {
-            ChatUtils.debug(e.stackTraceToString())
+            ChatUtils.debug(WAYPOINTS, e.stackTraceToString())
             null
         }
     }
@@ -57,7 +57,7 @@ class SkytilsWaypointFormat : WaypointFormat {
         val bytes = Base64.getDecoder().decode(data)
         GZIPInputStream(ByteArrayInputStream(bytes)).bufferedReader().use { it.readText() }
     } catch (e: Exception) {
-        ChatUtils.debug(e.stackTraceToString())
+        ChatUtils.debug(WAYPOINTS, e.stackTraceToString())
         null
     }
 

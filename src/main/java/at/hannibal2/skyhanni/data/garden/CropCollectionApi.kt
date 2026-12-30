@@ -69,7 +69,7 @@ object CropCollectionApi {
         cropCollectionCounter?.getOrPut(this) { CropCollection() }?.setTotal(counter)
         // Some displays update off add events
         CropCollectionAddEvent(this, CropCollectionType.UNKNOWN, 0).post()
-        ChatUtils.debug("Set $this collection to $counter")
+        ChatUtils.debug(GARDEN, "Set $this collection to $counter")
     }
 
     private fun addCollectionCommand(crop: CropType, amount: Long, type: CropCollectionType) {
@@ -97,7 +97,7 @@ object CropCollectionApi {
                 for (entry in CropType.entries) {
                     ChatUtils.chat("$entry collection: ${entry.getCollection()}")
                 }
-                ChatUtils.debug("$cropCollectionCounter")
+                ChatUtils.debug(GARDEN, "$cropCollectionCounter")
             }
         }
     }
