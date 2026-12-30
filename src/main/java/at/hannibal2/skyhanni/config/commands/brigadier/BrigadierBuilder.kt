@@ -217,9 +217,9 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
      * }
      * ```
      */
-    inline fun literalCallback(
+    fun literalCallback(
         vararg names: String,
-        crossinline block: ArgContext.() -> Unit,
+        block: ArgContext.() -> Unit,
     ) = literal(*names) { callback(block) }
 
     /**
