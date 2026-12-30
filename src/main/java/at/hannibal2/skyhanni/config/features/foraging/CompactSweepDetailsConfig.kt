@@ -14,7 +14,7 @@ class CompactSweepDetailsConfig {
     var compactSweepDetails = true
 
     @Expose
-    @ConfigOption(name = "Amount to Retain", desc = "How many of the last Compact Sweep messages to show in chat.")
-    @ConfigEditorSlider(minValue = 1f, maxValue = 30f, minStep = 1f)
+    @ConfigOption(name = "Amount to Retain", desc = "The number of previous sweep messages to persist in your chat. 0 to disable")
+    @ConfigEditorSlider(minValue = 0f, maxValue = 30f, minStep = 1f)
     var compactSweepAmount = 5
 }

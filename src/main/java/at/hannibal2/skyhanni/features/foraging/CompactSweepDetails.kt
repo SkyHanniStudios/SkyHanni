@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.NumberUtil.formatDouble
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrEmpty
@@ -188,9 +189,14 @@ object CompactSweepDetails {
                 HypixelCommands.treeGifts()
             },
         )
+
         count += 1
-        val id = SWEEP_BASE_HEX + (count % config.compactSweepAmount)
-        chatComponent.send(id)
+        if (config.compactSweepAmount != 0) {
+            val id = SWEEP_BASE_HEX + (count % config.compactSweepAmount)
+            chatComponent.send(id)
+        } else {
+            ChatUtils.chat(chatComponent, prefix = false)
+        }
         resetSweepDetailsVariables()
     }
 
