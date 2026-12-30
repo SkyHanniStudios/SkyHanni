@@ -19,8 +19,6 @@ import net.minecraft.util.ARGB
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.phys.Vec3
-import org.joml.Matrix3x2f
-import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
