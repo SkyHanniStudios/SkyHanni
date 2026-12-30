@@ -142,7 +142,7 @@ object RecorderSessions {
         val current = session ?: return
         val previous = openMenu
         val opened = previous?.id != menu.id
-        if (!opened && previous?.items == menu.items) return
+        if (!opened && previous.items == menu.items) return
         openMenu = menu
         if (opened) {
             current.recordOpen(menu.title, menu.slotCount, menu.recordedItems, tick)
