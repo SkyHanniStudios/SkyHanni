@@ -112,7 +112,7 @@ object TrophyFishManager {
             ChatUtils.clickableChat(
                 message,
                 onClick = {
-                    updateFromPv(savedFishes, pvData)
+                    updateFromPv(event.modName, savedFishes, pvData)
                 },
                 "§eClick to load!",
                 oneTimeClick = true,
@@ -171,6 +171,7 @@ object TrophyFishManager {
     }
 
     private fun updateFromPv(
+        modName: String,
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
     ) {
@@ -180,12 +181,12 @@ object TrophyFishManager {
             val current = saved[rarity] ?: 0
             if (newValue > current) {
                 saved[rarity] = newValue
-                val message = "Updated trophy fishing data from your Profile Viewer:  $name $rarity: $current -> $newValue"
+                val message = "Updated trophy fishing data from $modName Profile Viewer:  $name $rarity: $current -> $newValue"
                 ChatUtils.debug(message)
             }
         }
         TrophyFishDisplay.update()
-        val message = "Updated Trophy Fishing data via your Profile Viewer!"
+        val message = "Updated Trophy Fishing data via $modName Profile Viewer!"
         ChatUtils.chat(message)
     }
 
