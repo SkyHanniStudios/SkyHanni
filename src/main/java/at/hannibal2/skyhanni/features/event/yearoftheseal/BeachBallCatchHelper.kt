@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.event.yearoftheseal
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
+import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -14,7 +15,9 @@ import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
@@ -50,6 +53,15 @@ object BeachBallCatchHelper {
         "Bounces: (?<count>[\\d,]+)",
     )
 
+    /**
+     * REGEX-TEST: AW MAN! You kept the Bouncy Beach Ball in the air for 0 bounces and earned 1 Fishy Treat!
+     * REGEX-TEST: INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!
+     */
+    private val normalResultPattern by RepoPattern.pattern(
+        "event.year-of-the-seal.beach-ball-tracker.result.normal",
+        ".*You kept the Bouncy Beach Ball in the air for \\d+ bounces and earned (?<treats>\\d+) Fishy Treat.*",
+    )
+    
     private var bounceCount = 0
 
     private fun check(entity: ArmorStand) {
@@ -66,8 +78,9 @@ object BeachBallCatchHelper {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onActionBarUpdate(event: ActionBarUpdateEvent) {
+        if (!isEnabled()) return
         bouncePattern.findMatcher(event.actionBar.removeColor()) {
-            bounceCount = group("count").replace(",", "").toInt()
+            bounceCount = group("count").formatInt()
         }
     }
 
@@ -85,9 +98,17 @@ object BeachBallCatchHelper {
             predict.newData(entity.getLorenzVec())
             false
         }
-        if (predictors.isEmpty()) bounceCount = 0
     }
 
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!isEnabled()) return
+        val message = event.cleanMessage
+        if (normalResultPattern.matches(message)) {
+            bounceCount = 0
+        }
+    }
+    
     @HandleEvent(onlyOnSkyblock = true)
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
