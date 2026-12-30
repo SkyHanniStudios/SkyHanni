@@ -23,7 +23,7 @@ private const val MAX_EMPTY_TGZ_ENTRIES = 10
 /**
  * In-memory repo file store. [loadFromTgz] and [loadFromDirectory] clear and refill it, [dispose] empties it after a reload.
  * [loadFromTgz] aborts at [MAX_EMPTY_TGZ_ENTRIES] empty entries. [readJsonFromSource] reads one file without the store.
- * [extractTgzTo] also writes the unpacked files to disk.
+ * [extractTgzTo] is the one exception that writes to disk, only for the `loadRepoFromDisk` dev option.
  */
 class RepoFileSystem(private val logger: RepoLogger) {
     private val storage = ConcurrentHashMap<String, ByteArray>()
@@ -86,7 +86,7 @@ class RepoFileSystem(private val logger: RepoLogger) {
     }
 
     /**
-     * Unpacks this tar.gz into [directory], which must not exist yet.
+     * Dev only (`loadRepoFromDisk`): unpacks this tar.gz into [directory] for local editing. [directory] must not exist yet.
      * A partly written [directory] is removed again, so that the next load retries.
      */
     internal suspend fun File.extractTgzTo(directory: File, progress: ChatProgressUpdates): Boolean {
