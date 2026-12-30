@@ -37,15 +37,6 @@ object SkyBlockItemListPlugin : Plugin {
         }
     }
 
-    override fun registerHoveredItems(manager: HoveredItemManager) {
-        manager.addConsumer { screen, stack, _ ->
-            if (screen !is SkyHanniGuiContainer) return@addConsumer false
-            val event = GuiKeyPressEvent.GuiKeyboardKeyPressEvent(screen, stack)
-            event.post()
-            return@addConsumer event.isCancelled
-        }
-    }
-
     override fun registerRecipeButtons(manager: RecipeButtonManager) {
         manager.addProvider { obj, _ ->
             val shopRecipe = obj as? RepoLibShopRecipeAccessor ?: return@addProvider Optional.empty()
