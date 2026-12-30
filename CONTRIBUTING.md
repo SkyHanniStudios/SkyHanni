@@ -478,7 +478,8 @@ the [JsonObjects](src/main/java/at/hannibal2/skyhanni/data/jsonobjects/repo)
 folder for how to properly do this.
 To test repo changes locally, enable the debug option `Load Repos From Disk`. On the next load it extracts the repo into
 `.minecraft\skyhanni\shrepo`, where you can edit the files and apply them with `/shreloadlocalrepo`.
-Delete that folder to get a fresh copy.
+Every new download, `/shupdaterepo` and the backup repo overwrite that folder, so you may have to disable repo auto update in game
+to keep your edits.
 
 If your PR adds or changes data in the repo, open a separate PR on the [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
 repository as well.

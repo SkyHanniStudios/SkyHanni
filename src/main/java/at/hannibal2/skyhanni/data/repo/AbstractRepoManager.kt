@@ -324,7 +324,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             repoTgzFile.parentFile?.mkdirs()
             Files.copy(inputStream, repoTgzFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
-        if (!loadRepoFiles(progress)) {
+        if (!loadRepoFiles(progress, isNewTgz = true)) {
             progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
             logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
         }
@@ -511,7 +511,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             }
         }
 
-        if (!loadRepoFiles(progress)) {
+        if (!loadRepoFiles(progress, isNewTgz = true)) {
             return if (switchToBackupOnFail) switchToBackupRepo(progress)
             else FetchUnpackResult.FAILED
         }
@@ -522,10 +522,11 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         return FetchUnpackResult.SUCCESS
     }
 
-    private suspend fun loadRepoFiles(progress: ChatProgressUpdates): Boolean {
+    private suspend fun loadRepoFiles(progress: ChatProgressUpdates, isNewTgz: Boolean = false): Boolean {
         if (!loadFromDisk) return loadRepoFromTgz(progress)
+        val shouldExtract = isNewTgz || !repoDirectory.exists()
         return with(repoFileSystem) {
-            if (!repoDirectory.exists() && !repoTgzFile.extractTgzTo(repoDirectory, progress)) false
+            if (shouldExtract && !repoTgzFile.extractTgzTo(repoDirectory, progress)) false
             else repoDirectory.loadFromDirectory(progress)
         }
     }

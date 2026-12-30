@@ -82,7 +82,7 @@ class RepoFileSystem(private val logger: RepoLogger) {
     }
 
     /**
-     * Dev only (`loadRepoFromDisk`): unpacks this tar.gz into [directory] for local editing. [directory] must not exist yet.
+     * Dev only (`loadRepoFromDisk`): unpacks this tar.gz into [directory] for local editing, replacing everything but `.git`.
      * A partly written [directory] is removed again, so that the next load retries.
      */
     internal suspend fun File.extractTgzTo(directory: File, progress: ChatProgressUpdates): Boolean {
@@ -91,22 +91,26 @@ class RepoFileSystem(private val logger: RepoLogger) {
             progress.update("extracting ${storage.size} files to '${directory.name}'")
             // Resolve every entry first, so one invalid path fails before anything is written
             val targets = storage.map { [path, bytes] -> resolveRepoPath(directory, path) to bytes }
+            directory.deleteRepoFiles()
             for ([target, bytes] in targets) {
                 Files.createDirectories(target.parent)
                 Files.write(target, bytes)
             }
             true
         }.getOrElse { e ->
-            directory.deleteRecursivelySafe()
+            directory.deleteRepoFiles()
+            directory.delete()
             loadFailed(progress, "Failed to extract '$name' to '${directory.name}': ${e.message}")
         }
     }
+
+    private fun File.deleteRepoFiles() = listFiles { file -> file.name != ".git" }?.forEach { it.deleteRecursivelySafe() }
 
     internal suspend fun File.loadFromDirectory(progress: ChatProgressUpdates): Boolean = CoroutineUtils.runCoroutineCatching {
         CoroutineUtils.checkIOContext()
         progress.update("loadFromDirectory: clearing repo")
         storage.clear()
-        val files = walkTopDown().filter { it.isFile }.associate { file ->
+        val files = walkTopDown().onEnter { !it.name.startsWith(".") }.filter { it.isFile }.associate { file ->
             file.relativeTo(this).invariantSeparatorsPath to file.readBytes()
         }
         check(files.isNotEmpty()) { "No files found in '$absolutePath'" }
