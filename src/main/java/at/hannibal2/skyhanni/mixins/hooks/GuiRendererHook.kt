@@ -13,6 +13,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import com.mojang.renderpearl.api.commands.RenderPass
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.renderpearl.api.textures.GpuTexture
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph.GlyphInstance
 import net.minecraft.client.renderer.state.gui.GlyphRenderState
@@ -43,6 +44,9 @@ object GuiRendererHook {
     }
 
     fun uploadShapeData() = SkyHanniShapeData.upload()
+
+    @JvmStatic
+    fun withCopySource(usage: Int): Int = usage or GpuTexture.USAGE_COPY_SRC
 
     private fun writeChromaUniform(): GpuBufferSlice {
         val config = ChromaManager.config
