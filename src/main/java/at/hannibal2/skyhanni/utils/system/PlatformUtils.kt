@@ -5,9 +5,8 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.MarkdownBuilder
-import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.VersionConstants
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Path
@@ -69,8 +68,7 @@ object PlatformUtils {
                 loadedMods.forEach { (name, version, sourceJar) ->
                     loadedModsMd.append(name, "$sourceJar ($version)")
                 }
-                OSUtils.copyToClipboard(loadedModsMd.toString())
-                ChatUtils.chat("Copied ${loadedMods.size} mods to clipboard!")
+                ClipboardUtils.copyToClipboardWithResponse(loadedModsMd.toString(), info = "${loadedMods.size} mods")
             }
         }
     }

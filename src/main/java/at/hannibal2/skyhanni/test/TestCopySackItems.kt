@@ -1,13 +1,11 @@
 package at.hannibal2.skyhanni.test
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.SackApi
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
-import at.hannibal2.skyhanni.utils.OSUtils
 
 @SkyHanniModule
 object TestCopySackItems {
@@ -24,7 +22,9 @@ object TestCopySackItems {
         }
         if (sackItems.isEmpty()) return
 
-        OSUtils.copyToClipboard(ConfigManager.gson.toJson(sackItems))
-        ChatUtils.debug("${sackItems.size} items saved to clipboard.")
+        ClipboardUtils.copyToClipboardWithResponse(
+            "[${sackItems.joinToString(separator = ", ")}]",
+            info = "${sackItems.size} items",
+        )
     }
 }
