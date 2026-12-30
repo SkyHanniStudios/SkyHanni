@@ -9,14 +9,10 @@ import at.hannibal2.skyhanni.data.MinecraftData
 import at.hannibal2.skyhanni.data.entity.EntityGroup
 import at.hannibal2.skyhanni.data.entity.EntityGroupDetection
 import at.hannibal2.skyhanni.data.entity.EntityGroupKind
-import at.hannibal2.skyhanni.data.menu.MenuReader
-import at.hannibal2.skyhanni.data.menu.RecordedHeadItem
-import at.hannibal2.skyhanni.data.menu.RecordedItem
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.entity.EntityGroupEvent
-import at.hannibal2.skyhanni.events.menu.MenuOpenedEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.features.combat.Deployable
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -470,7 +466,7 @@ object SubjectRecorder {
     @HandleEvent
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!RecordAnimationsCommand.isRecording) return
-        val item = MenuReader.current?.items?.get(event.slotId)?.recorded ?: return
+        val item = RecorderSessions.openMenu?.items?.get(event.slotId)?.recorded ?: return
         if (SkinRecordType.isVariantEntry(item)) {
             if (!SkinRecordType.isSelectedEntry(item)) switchVariant(item.cleanName)
             return
@@ -488,10 +484,9 @@ object SubjectRecorder {
         if (!opensMenu) switchVariant(null)
     }
 
-    @HandleEvent
-    private fun onMenuOpened(event: MenuOpenedEvent) {
+    fun onMenuOpened(items: List<RecordedItem>) {
         val preview = activePreview ?: return
-        val entries = event.snapshot.orderedItems.map { it.recorded }.filter(SkinRecordType::isVariantEntry)
+        val entries = items.filter(SkinRecordType::isVariantEntry)
         if (entries.isEmpty()) return
         preview.variantNames = entries.map { it.cleanName }
         entries.firstOrNull(SkinRecordType::isSelectedEntry)?.let { nameSelected(preview, it.cleanName) }

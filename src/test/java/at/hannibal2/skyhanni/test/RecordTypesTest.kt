@@ -1,11 +1,11 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.data.menu.RecordedItem
 import at.hannibal2.skyhanni.events.MouseClickType
 import at.hannibal2.skyhanni.test.RecordedItemTest.Companion.fixture
 import at.hannibal2.skyhanni.test.recorder.RecordSubject
 import at.hannibal2.skyhanni.test.recorder.RecordTypes
 import at.hannibal2.skyhanni.test.recorder.RecordedFrame
+import at.hannibal2.skyhanni.test.recorder.RecordedItem
 import at.hannibal2.skyhanni.test.recorder.RecordedPart
 import at.hannibal2.skyhanni.test.recorder.SkinRecordType
 import at.hannibal2.skyhanni.utils.SkinVariantAxis

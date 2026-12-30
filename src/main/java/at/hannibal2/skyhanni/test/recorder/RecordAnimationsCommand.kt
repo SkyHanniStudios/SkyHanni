@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.config.commands.brigadier.LiteralCommandBuilder
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
-import at.hannibal2.skyhanni.test.TestExportTools
 import at.hannibal2.skyhanni.test.command.record.RecordCommand
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ClipboardUtils
@@ -51,16 +50,8 @@ object RecordAnimationsCommand : RecordCommand(commonName = "animation") {
     }
 
     private fun LiteralCommandBuilder.registerDumps() {
-        literalCallback("menu") {
-            report(RecorderSessions.dumpMenu(), "Open menu written into the recorder session.", "No menu is open in a running recording.")
-        }
         literalCallback("session") {
             report(RecorderSessions.dumpSession(), "Recorder session saved.", "No recording is running.")
-        }
-        literalCallback("stream") {
-            val stream = RecorderSessions.openStream() ?: return@literalCallback ChatUtils.userError("No menu is open.")
-            ClipboardUtils.copyToClipboardAsync(TestExportTools.toJson(TestExportTools.MenuStreams, stream))
-            ChatUtils.chat("Change stream copied: §b${stream.records.size}§e records after the first content.")
         }
         literalCallback("graph") {
             val session = RecorderSessions.session ?: return@literalCallback ChatUtils.userError("No recording is running.")

@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test.recorder
 
-import at.hannibal2.skyhanni.data.menu.RecordedItem
 import at.hannibal2.skyhanni.events.MouseClickType
 import at.hannibal2.skyhanni.features.combat.Deployable
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule

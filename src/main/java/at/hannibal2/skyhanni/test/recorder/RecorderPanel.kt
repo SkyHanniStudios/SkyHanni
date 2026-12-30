@@ -1,12 +1,7 @@
 package at.hannibal2.skyhanni.test.recorder
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.menu.MenuItem
-import at.hannibal2.skyhanni.data.menu.MenuSnapshot
-import at.hannibal2.skyhanni.data.menu.RecordedItem
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.menu.MenuChangedEvent
-import at.hannibal2.skyhanni.events.menu.MenuOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.DevApi
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -98,20 +93,19 @@ object RecorderPanel {
         cached?.let { config.position.renderRenderable(it, posLabel = "Recorder") }
     }
 
-    @HandleEvent
-    private fun onMenuOpened(event: MenuOpenedEvent) {
-        selectedSlot = null
-        kindFilter = null
-        classify(event.snapshot)
+    fun showMenu(items: Collection<MenuItem>, opened: Boolean) {
+        if (opened) {
+            selectedSlot = null
+            kindFilter = null
+        }
+        rows = items.filter { SkinRecordType.isPreviewable(it.recorded) }.mapNotNull { item ->
+            RecordTypes.classify(item.recorded)?.let { Row(item, it) }
+        }
+        kindFilter = kindFilter.takeIf { kind -> rows.any { it.classification.kind == kind } }
+        dirty = true
     }
 
-    @HandleEvent
-    private fun onMenuChanged(event: MenuChangedEvent) {
-        if (event.record.changes.isNotEmpty()) classify(event.snapshot)
-    }
-
-    @HandleEvent
-    private fun onMenuClosed() {
+    fun clearMenu() {
         rows = emptyList()
         cached = null
         selectedSlot = null
@@ -127,14 +121,6 @@ object RecorderPanel {
         if (event.gui !is RecorderContainerScreen) return
         val slot = selectedSlot ?: return
         event.container.slots.firstOrNull { it.index == slot }?.highlight(LorenzColor.YELLOW)
-    }
-
-    private fun classify(snapshot: MenuSnapshot<MenuItem>) {
-        rows = snapshot.orderedItems.filter { SkinRecordType.isPreviewable(it.recorded) }.mapNotNull { item ->
-            RecordTypes.classify(item.recorded)?.let { Row(item, it) }
-        }
-        kindFilter = kindFilter.takeIf { kind -> rows.any { it.classification.kind == kind } }
-        dirty = true
     }
 
     private fun select(slot: Int) {
@@ -288,11 +274,9 @@ object RecorderPanel {
             "New session",
             listOf("§7Starts a fresh recorder session.", "§cDrops what this session recorded and has not saved to disk."),
         ) { newSession() },
-        actionButton("Dump menu", listOf("§7Writes the open menu and its changes into the session.")) {
-            report(RecorderSessions.dumpMenu(), "Open menu written into the recorder session.")
-        },
         actionButton("Dump session", listOf("§7Saves the menus and clicks of this session to the recorder file now.")) {
-            report(RecorderSessions.dumpSession(), "Recorder session saved.")
+            if (RecorderSessions.dumpSession()) ChatUtils.chat("Recorder session saved.")
+            else ChatUtils.userError("Nothing to dump. A session has to run.")
         },
         confirmButton("Clear disk", listOf("§7Deletes every recording saved on disk.", "§cThis cannot be undone.")) { clearDisk() },
     )
@@ -311,10 +295,6 @@ object RecorderPanel {
 
     private fun clearDisk() {
         ChatUtils.chat("Dropped §b${SubjectRecorder.clearStored()}§e recorded subjects from disk.")
-    }
-
-    private fun report(done: Boolean, message: String) {
-        if (done) ChatUtils.chat(message) else ChatUtils.userError("Nothing to dump. A session has to run, and a menu has to be open.")
     }
 
     private fun newSession() {

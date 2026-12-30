@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.test.recorder
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.data.menu.RecordedItem
 import kotlin.math.roundToInt
 
 object SubjectStatus {

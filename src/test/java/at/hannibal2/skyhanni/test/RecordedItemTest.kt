@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.test
 
-import at.hannibal2.skyhanni.data.menu.RecordedItem
+import at.hannibal2.skyhanni.test.recorder.RecordedItem
 import at.hannibal2.skyhanni.utils.json.fromJson
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

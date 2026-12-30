@@ -12,7 +12,7 @@ object SessionGraphExport {
         appendLine("    node [shape=box];")
         for ([key, node] in session.nodes) {
             val items = node.first.count { !it.filler }
-            val label = "${escape(node.title)}\\n${node.menuType}, $items items, ${node.changeCount} changes"
+            val label = "${escape(node.title)}\\n${node.slotCount} slots, $items items, ${node.changeCount} changes"
             appendLine("    ${ids[key]} [label=\"$label\"];")
         }
         for ((val from, val slot, val clickType, val to, val item) in session.transitions) {

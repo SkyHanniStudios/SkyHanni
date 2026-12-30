@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.test.recorder
 
-import at.hannibal2.skyhanni.data.menu.RecordedItem
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.SkinVariantAxis

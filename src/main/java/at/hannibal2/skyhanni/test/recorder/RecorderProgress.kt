@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.test.recorder
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.menu.MenuReader
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -46,7 +45,7 @@ object RecorderProgress {
     @HandleEvent
     private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
         if (lines.isEmpty()) return
-        val items = MenuReader.current?.items ?: return
+        val items = RecorderSessions.openMenu?.items ?: return
         for (slot in event.container.slots) {
             val entry = items[slot.index]?.recorded ?: continue
             if (SkinRecordType.isVariantEntry(entry)) slot.highlight(variantColor(entry.cleanName))
