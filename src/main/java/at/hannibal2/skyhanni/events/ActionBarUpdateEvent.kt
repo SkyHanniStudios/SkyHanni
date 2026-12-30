@@ -14,7 +14,11 @@ import net.minecraft.network.chat.Component
  * @param chatComponent The component that is shown. Replace it, or pass a string with color codes to [changeActionBar].
  */
 @PrimaryFunction("onActionBarUpdate")
-class ActionBarUpdateEvent(val actionBar: String, var chatComponent: Component) : SkyHanniEvent() {
+class ActionBarUpdateEvent(
+    @Deprecated("Use cleanActionBar unless you really need color codes", ReplaceWith("this.cleanActionBar"))
+    val actionBar: String,
+    var chatComponent: Component,
+) : SkyHanniEvent() {
     /** Plain text of the received component without color codes, not affected by [changeActionBar] or `/shtestactionbar`. */
     val cleanActionBar: String = chatComponent.string.removeColor()
 
