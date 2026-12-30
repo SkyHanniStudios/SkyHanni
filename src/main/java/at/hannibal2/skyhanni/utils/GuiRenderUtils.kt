@@ -4,14 +4,14 @@ import at.hannibal2.skyhanni.utils.ItemBlink.checkBlinkItem
 import at.hannibal2.skyhanni.utils.ItemUtils.isSkull
 import at.hannibal2.skyhanni.utils.ItemUtils.withLoadedItemModel
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.render.item.SkyHanniGuiItemRenderState
+import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemStackRenderState
 import at.hannibal2.skyhanni.utils.renderables.animated.AnimatedItemRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemRenderableConfig
 import com.mojang.blaze3d.platform.Lighting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
-import net.minecraft.client.renderer.item.TrackingItemStackRenderState
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -20,6 +20,7 @@ import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix3x2f
+import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
@@ -148,7 +149,7 @@ object GuiRenderUtils {
         alpha: Float = 1f,
     ) {
         DrawContextUtils.drawContext.blit(
-            RenderCompat.getMinecraftGuiTextured(),
+            RenderPipelines.GUI_TEXTURED,
             texture,
             x.toInt(),
             y.toInt(),
@@ -288,7 +289,7 @@ object GuiRenderUtils {
         val totalItemScale = ((guiScaleX + guiScaleY) * 0.5f) * finalItemScale
 
         // Check if the model uses 3D lighting
-        val trackingState = TrackingItemStackRenderState()
+        val trackingState = SkyHanniItemStackRenderState(rotationVec)
         Minecraft.getInstance().itemModelResolver.updateForTopItem(trackingState, item, ItemDisplayContext.GUI, null, null, 0)
 
         if (rotationVec == Vec3.ZERO && (totalItemScale <= 1 || !trackingState.usesBlockLight()))
@@ -307,7 +308,7 @@ object GuiRenderUtils {
          *  It also will not correctly adhere to other GUI transforms (such as blurring when in a menu).
          */
         val guiItemRenderState = GuiItemRenderState(
-            Matrix3x2f(DrawContextUtils.drawContext.pose()),
+            DrawContextUtils.copyPose(),
             trackingState,
             0,
             0,
@@ -325,7 +326,7 @@ object GuiRenderUtils {
             frameNumber = frameNumber,
             alpha = alpha,
         )
-        Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState.addPicturesInPictureState(newRenderState)
+        DrawContextUtils.submitPip(newRenderState)
 
         return newRenderState.stableId
     }
