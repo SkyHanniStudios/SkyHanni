@@ -41,6 +41,9 @@ jobs:
                 versions/${{ matrix.minecraft_version }}/build/tmp
                 .gradle/*/executionHistory
                 .gradle/*/fileHashes
+            PIN_COMPILER_JARS: >-
+                find "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/modules-2/files-2.1"
+                -path '*/org.jetbrains*' -name '*.jar' -exec touch -d 2000-01-01 {} + || true
         steps:
             -   name: Checkout code
                 uses: actions/checkout@v6
@@ -57,6 +60,23 @@ jobs:
                     path: ${{ env.BUILD_STATE_PATHS }}
                     key: build-state-v1-${{ matrix.minecraft_version }}-${{ github.sha }}
                     restore-keys: build-state-v1-${{ matrix.minecraft_version }}-
+            -   name: Resolve Kotlin daemon cache key
+                id: kotlin_aot
+                run: |
+                    hash=$({
+                        cat "$JAVA_HOME/release"
+                        grep '^kotlin = ' gradle/libs.versions.toml
+                        grep '^kotlin.daemon.jvmargs' gradle.properties
+                    } | sha256sum | cut -c1-16)
+                    echo "key=kotlin-aot-v1-$hash" >> "$GITHUB_OUTPUT"
+            -   name: Restore Kotlin daemon cache
+                id: restore_kotlin_aot
+                uses: actions/cache/restore@v6
+                with:
+                    path: .gradle/kotlin-daemon.aot
+                    key: ${{ steps.kotlin_aot.outputs.key }}
+            -   name: Pin compiler jar timestamps for the Kotlin daemon cache
+                run: ${{ env.PIN_COMPILER_JARS }}
             -   name: Build with Gradle w/retry
                 id: assemble_incremental
                 continue-on-error: true
@@ -142,6 +162,20 @@ jobs:
                 with:
                     path: ${{ env.BUILD_STATE_PATHS }}
                     key: build-state-v1-${{ matrix.minecraft_version }}-${{ github.sha }}
+            -   name: Record Kotlin daemon cache
+                id: record_kotlin_aot
+                if: >-
+                    github.event_name == 'push' && github.ref == 'refs/heads/beta' && matrix.minecraft_version == '26.3' &&
+                    steps.assemble.outputs.outcome == 'success' && steps.restore_kotlin_aot.outputs.cache-hit != 'true'
+                run: |
+                    ${{ env.PIN_COMPILER_JARS }}
+                    ./gradlew 26.3:kotlinAotCache --stacktrace
+            -   name: Save Kotlin daemon cache
+                if: steps.record_kotlin_aot.outcome == 'success'
+                uses: actions/cache/save@v6
+                with:
+                    path: .gradle/kotlin-daemon.aot
+                    key: ${{ steps.kotlin_aot.outputs.key }}
             # Assemble and test are both continue-on-error, so this step is what makes either of them red.
             # A newly added continue-on-error step has to be listed here too.
             -   name: Fail job if assemble or test failed
