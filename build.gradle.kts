@@ -1,6 +1,5 @@
 import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
-import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 import net.fabricmc.loom.task.RemapSourcesJarTask
@@ -374,7 +373,9 @@ if (target == primaryTarget) {
         classpath = sourceSets.test.get().runtimeClasspath
         val outputFile = layout.buildDirectory.file("regexes/constants.json")
         outputs.file(outputFile)
-        systemProperty("skyhanni.regexDump.label", SHVersionInfo.gitHash)
+        val gitHash = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map(String::trim)
+        inputs.property("gitHash", gitHash)
+        doFirst { (this as Test).systemProperty("skyhanni.regexDump.label", gitHash.get()) }
         systemProperty("skyhanni.regexDump.file", outputFile.get().asFile.absolutePath)
         filter {
             includeTestsMatching("at.hannibal2.skyhanni.test.RepoPatternDumpTest")
