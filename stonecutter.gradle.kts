@@ -131,6 +131,7 @@ tasks.register<JavaExec>(VirtualEnumWriter.TASK) {
     val sources = layout.projectDirectory.dir("src/main/java")
     val marker = layout.buildDirectory.file("virtual-enums/state")
     inputs.files(fileTree(sources) { include("**/*.kt") })
+    onlyIf { sources.asFileTree.any { it.extension == "kt" && "@VirtualEnum" in it.readText() } }
     outputs.file(marker)
     mainClass.set(VirtualEnumWriter::class.java.name)
     classpath(files(VirtualEnumWriter::class.java.protectionDomain.codeSource.location.toURI()), virtualEnumWriter)
