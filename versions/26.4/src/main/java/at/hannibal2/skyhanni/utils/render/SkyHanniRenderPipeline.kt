@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.utils.render
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.compat.IrisCompat.IrisProgram
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.DEBUG_FILLED_SNIPPET
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.GUI_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.LINES_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.OIT_DEBUG_FILLED_SNIPPET
@@ -183,15 +182,6 @@ enum class SkyHanniRenderPipeline(
         depthTest = false,
         usesShapeData = true,
     ),
-    GUI_TEXTURED_TRANSLUCENT(
-        snippet = GUI_SNIPPET,
-        vFormat = DefaultVertexFormat.POSITION_TEX_COLOR,
-        blend = BlendFunction.TRANSLUCENT,
-        vertexShaderPath = "gui_textured_translucent",
-        sampler = "Sampler0",
-        depthTest = false,
-        irisProgram = IrisProgram.TEXTURED,
-    ),
     ;
 
     private fun RenderPipeline.Builder.configureCommon(
@@ -312,13 +302,6 @@ private object SkyHanniRenderPipelineUtils {
     val DEBUG_FILLED_SNIPPET: RenderPipeline.Snippet = filledBuilder()
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .withDepthStencilState(DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-        .buildSnippet()
-    val GUI_SNIPPET: RenderPipeline.Snippet = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET, MATRICES_PROJECTION_SNIPPET)
-        .withVertexShader("core/gui")
-        .withFragmentShader("core/gui")
-        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet()
     fun OitStage.oitSnippet(): RenderPipeline.Snippet = when (this) {
         OitStage.DEPTH_BOUNDS -> RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET

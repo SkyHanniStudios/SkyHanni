@@ -1,17 +1,32 @@
 package at.hannibal2.skyhanni.utils.render.item
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.VectorUtils.isEqualTo
-import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniItemAtlas
-import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.renderer.ProjectionMatrixBuffer
-import net.minecraft.client.renderer.SubmitNodeStorage
+import com.mojang.renderpearl.api.textures.GpuTextureView
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.render.GuiItemAtlas
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
 import net.minecraft.client.renderer.state.gui.GuiRenderState
+import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.Vec3
 import kotlin.math.abs
+
+//? if >= 26.4 {
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
+//? } else {
+/*import at.hannibal2.skyhanni.test.command.ErrorManager
+import com.mojang.blaze3d.platform.TextureUtil
+import net.minecraft.client.renderer.texture.AbstractTexture
+import net.minecraft.client.renderer.texture.Dumpable
+import java.nio.file.Path*/
+//? }
 
 @SkyHanniModule
 internal object SkyHanniItemRenderCoordinator {
@@ -19,108 +34,65 @@ internal object SkyHanniItemRenderCoordinator {
     private fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Item Atlas")
         event.addIrrelevant {
-            atlas.atlasDebugInfo().forEach(::add)
-            add("Realtime slot pools: ${slotPools.size} sizes, ${slotPools.values.sumOf { it.slots.size }} slots")
-            add("Settle tracker entries: ${settleTracker.size}")
+            add("Atlases: ${state.atlasesBySlotSize.size}")
+            state.atlasesBySlotSize.values.forEach { sized ->
+                add("identifier: ${sized.identifier}, sizePixels: ${sized.atlas.textureSize()}, last used frame: ${sized.lastUsedFrame}")
+            }
+            add("Settle tracker entries: ${state.settleTracker.size}")
         }
     }
 
-    // Items actively spinning re-render every frame, same as Mojang's isAnimated path.
-    // Items that have been stable for this many frames are committed to the atlas.
     private const val SETTLE_FRAMES = 4
     private const val IDLE_EVICT_FRAMES = 100
     private const val SCALE_EPSILON = 0.01f
 
-    private val submitNodeStorage = SubmitNodeStorage()
-    private val projectionBuffer by lazy { ProjectionMatrixBuffer("SkyHanni items") }
-    private val atlas by lazy { SkyHanniItemAtlas() }
-
-    private class RealtimeSlotPool {
-        val slots = ArrayList<SkyHanniRealtimeItemSlot>()
-        var cursor = 0
-    }
-
-    private val slotPools = HashMap<Int, RealtimeSlotPool>() // slotSize -> pool
-    private val settleTracker = HashMap<Int, SettleEntry>() // keyed by stableId, NOT atlasKey
-    private var frameNumber = 0
-    private var preparedThisFrame = false
-
-    fun invalidateAtlas() {
-        atlas.invalidate()
-        settleTracker.clear()
-        closeRealtimeSlots()
-    }
-
-    fun closeAtlas() {
-        atlas.close()
-        projectionBuffer.close()
-        closeRealtimeSlots()
-    }
-
-    fun prepare(
-        state: SkyHanniGuiItemRenderState,
-        guiRenderState: GuiRenderState,
-        featureRenderDispatcher: FeatureRenderDispatcher,
-        guiScale: Int,
-    ) {
-        if (!preparedThisFrame) {
-            preparedThisFrame = true
-            slotPools.values.forEach { it.cursor = 0 }
+    //? if < 26.4 {
+    /*private class AtlasDump(view: GpuTextureView) : AbstractTexture(), Dumpable {
+        init {
+            texture = view.texture()
+            textureView = view
         }
-        val context = SkyHanniItemRenderContext(submitNodeStorage, featureRenderDispatcher, frameNumber, guiScale)
-        if (isSettled(state)) {
-            val hit = with(atlas) { context.renderAndBlit(state, guiRenderState, projectionBuffer) }
-            if (hit) return
-        }
-        val slotSize = (GuiRenderer.DEFAULT_ITEM_SIZE * guiScale * state.adjustedScale).toInt()
-        acquireRealtimeSlot(slotSize).render(context, state, guiRenderState, projectionBuffer)
-    }
 
-    @JvmStatic
-    fun endFrame() {
-        if (frameNumber % IDLE_EVICT_FRAMES == 0) {
-            settleTracker.values.removeIf { frameNumber - it.lastSeenFrame > IDLE_EVICT_FRAMES }
-        }
-        slotPools.values.removeIf { pool ->
-            // Slots are acquired front-to-back, so the stalest slot is always last
-            while (pool.slots.isNotEmpty() && frameNumber - pool.slots.last().lastUsedFrame > IDLE_EVICT_FRAMES) {
-                pool.slots.removeLast().close()
+        override fun close() = Unit
+
+        override fun dumpContents(id: Identifier, path: Path) {
+            ChatUtils.debug("dumping $id to $path")
+            val texture = this.texture ?: return ChatUtils.debug("no texture")
+            try {
+                TextureUtil.writeAsPNG(path, id.toDebugFileName(), texture, 0) { i -> i }
+            } catch (e: Exception) {
+                ErrorManager.logErrorWithData(
+                    e,
+                    "Failed to dump atlas texture",
+                    "id" to id.toString(),
+                    "path" to path.toString(),
+                )
             }
-            pool.slots.isEmpty()
         }
-        atlas.pruneFrames(frameNumber)
-        preparedThisFrame = false
-        frameNumber++
-    }
+    }*/
+    //? }
 
-    private fun isSettled(state: SkyHanniGuiItemRenderState): Boolean {
-        val settle = settleTracker.getOrPut(state.stableId) {
-            SettleEntry(state.rotationVector, state.adjustedScale, 0, frameNumber)
+    private class SizedAtlas(val atlas: GuiItemAtlas, slotSize: Int, var lastUsedFrame: Int) : AutoCloseable {
+        val identifier: Identifier = SkyHanniMod.id("item_atlas_$slotSize")
+        private var dumpRegistered = false
+
+        fun registerDump(view: GpuTextureView) {
+            if (dumpRegistered) return
+            dumpRegistered = true
+            ChatUtils.debug("Registering item atlas $identifier")
+            val textureManager = Minecraft.getInstance().textureManager
+            //? if >= 26.4 {
+            val resources = TextureResources(view.texture(), view, TextureUtils.repeatSampler())
+            textureManager.registerProvider(identifier, ExternalTextureProvider(resources))
+            //? } else {
+            /*textureManager.register(identifier, AtlasDump(view))*/
+            //? }
         }
-        settle.lastSeenFrame = frameNumber
-        val stable = settle.rotationVec.isEqualTo(state.rotationVector) &&
-            abs(settle.lastScale - state.adjustedScale) < SCALE_EPSILON
-        if (stable) {
-            settle.framesStable++
-        } else {
-            settle.rotationVec = state.rotationVector
-            settle.lastScale = state.adjustedScale
-            settle.framesStable = 0
+
+        override fun close() {
+            if (dumpRegistered) Minecraft.getInstance().textureManager.release(identifier)
+            atlas.close()
         }
-        return settle.framesStable >= SETTLE_FRAMES || (stable && !state.isAnimated())
-    }
-
-    private fun acquireRealtimeSlot(slotSize: Int): SkyHanniRealtimeItemSlot {
-        val pool = slotPools.getOrPut(slotSize) { RealtimeSlotPool() }
-        val slot = pool.slots.getOrNull(pool.cursor) ?: SkyHanniRealtimeItemSlot(slotSize).also(pool.slots::add)
-        pool.cursor++
-        slot.lastUsedFrame = frameNumber
-        return slot
-    }
-
-    private fun closeRealtimeSlots() {
-        slotPools.values.forEach { pool -> pool.slots.forEach { it.close() } }
-        slotPools.clear()
     }
 
     private data class SettleEntry(
@@ -129,4 +101,91 @@ internal object SkyHanniItemRenderCoordinator {
         var framesStable: Int,
         var lastSeenFrame: Int,
     )
+
+    private class CoordinatorState : Resettable {
+        val atlasesBySlotSize = HashMap<Int, SizedAtlas>()
+        val settleTracker = HashMap<Int, SettleEntry>()
+        var frameNumber = 0
+        var preparedThisFrame = false
+    }
+
+    private val state = CoordinatorState()
+
+    fun closeAtlases() {
+        state.atlasesBySlotSize.values.forEach { it.close() }
+        state.reset()
+    }
+
+    fun prepare(
+        itemState: SkyHanniGuiItemRenderState,
+        guiRenderState: GuiRenderState,
+        featureRenderDispatcher: FeatureRenderDispatcher,
+        guiScale: Int,
+    ) {
+        if (!state.preparedThisFrame) {
+            state.preparedThisFrame = true
+            prepareAtlases(guiRenderState, featureRenderDispatcher, guiScale)
+        }
+        if (!isSettled(itemState)) itemState.itemStackRenderState.setAnimated()
+        val sized = state.atlasesBySlotSize[itemState.pixelSize(guiScale)] ?: return
+        val slot = sized.atlas.getOrUpdate(itemState.itemStackRenderState) ?: return
+        sized.registerDump(slot.textureView())
+        itemState.submitBlit(guiRenderState, slot)
+    }
+
+    @JvmStatic
+    fun endFrame() {
+        val frameNumber = state.frameNumber
+        if (frameNumber % IDLE_EVICT_FRAMES == 0) {
+            state.settleTracker.values.removeIf { frameNumber - it.lastSeenFrame > IDLE_EVICT_FRAMES }
+        }
+        state.atlasesBySlotSize.values.removeIf { sized ->
+            sized.atlas.endFrame()
+            (frameNumber - sized.lastUsedFrame > IDLE_EVICT_FRAMES).also { idle -> if (idle) sized.close() }
+        }
+        state.preparedThisFrame = false
+        state.frameNumber++
+    }
+
+    private fun isSettled(itemState: SkyHanniGuiItemRenderState): Boolean {
+        val frameNumber = state.frameNumber
+        val settle = state.settleTracker.getOrPut(itemState.stableId) {
+            SettleEntry(itemState.rotationVector, itemState.adjustedScale, 0, frameNumber)
+        }
+        settle.lastSeenFrame = frameNumber
+        val stable = settle.rotationVec.isEqualTo(itemState.rotationVector) &&
+            abs(settle.lastScale - itemState.adjustedScale) < SCALE_EPSILON
+        if (stable) {
+            settle.framesStable++
+        } else {
+            settle.rotationVec = itemState.rotationVector
+            settle.lastScale = itemState.adjustedScale
+            settle.framesStable = 0
+        }
+        return settle.framesStable >= SETTLE_FRAMES || (stable && !itemState.isAnimated())
+    }
+
+    private fun prepareAtlases(
+        guiRenderState: GuiRenderState,
+        featureRenderDispatcher: FeatureRenderDispatcher,
+        guiScale: Int,
+    ) {
+        val itemsBySlotSize = HashMap<Int, MutableSet<Any>>()
+        guiRenderState.forEachPictureInPicture { pip ->
+            if (pip !is SkyHanniGuiItemRenderState) return@forEachPictureInPicture
+            itemsBySlotSize.getOrPut(pip.pixelSize(guiScale)) { HashSet() }.add(pip.itemStackRenderState.modelIdentity)
+        }
+        itemsBySlotSize.forEach { slotSize, items ->
+            val existing = state.atlasesBySlotSize[slotSize]
+            if (existing != null) {
+                existing.lastUsedFrame = state.frameNumber
+                if (existing.atlas.tryPrepareFor(items)) return@forEach
+            }
+            val textureSize = GuiItemAtlas.computeTextureSizeFor(slotSize, items.size)
+            if (existing?.atlas?.textureSize() == textureSize) return@forEach
+            existing?.close()
+            val atlas = GuiItemAtlas(featureRenderDispatcher, textureSize, slotSize)
+            state.atlasesBySlotSize[slotSize] = SizedAtlas(atlas, slotSize, state.frameNumber)
+        }
+    }
 }

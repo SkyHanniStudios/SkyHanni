@@ -6,7 +6,6 @@ package at.hannibal2.skyhanni.utils.render
 /*import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.compat.IrisCompat.IrisProgram
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.DEBUG_FILLED_SNIPPET
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.GUI_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.LINES_SNIPPET
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET
 //? if 26.3 {
@@ -199,15 +198,6 @@ enum class SkyHanniRenderPipeline(
         depthTest = false,
         usesShapeData = true,
     ),
-    GUI_TEXTURED_TRANSLUCENT(
-        snippet = GUI_SNIPPET,
-        vFormat = DefaultVertexFormat.POSITION_TEX_COLOR,
-        blend = BlendFunction.TRANSLUCENT,
-        vertexShaderPath = "gui_textured_translucent",
-        sampler = "Sampler0",
-        depthTest = false,
-        irisProgram = IrisProgram.TEXTURED,
-    ),
     ;
 
     private fun RenderPipeline.Builder.configureCommon(
@@ -303,7 +293,6 @@ private object SkyHanniRenderPipelineUtils {
 
     val LINES_SNIPPET = RenderPipelines.LINES_SNIPPET
     val DEBUG_FILLED_SNIPPET = RenderPipelines.DEBUG_FILLED_SNIPPET
-    val GUI_SNIPPET = RenderPipelines.GUI_SNIPPET
     //? if 26.3
     //val OIT_LINES_SNIPPET = RenderPipelines.OIT_LINES_SNIPPET
     //? if 26.3

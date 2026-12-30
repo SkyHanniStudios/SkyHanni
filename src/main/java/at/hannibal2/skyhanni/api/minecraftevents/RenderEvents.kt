@@ -35,7 +35,7 @@ object RenderEvents {
 
     @HandleEvent
     private fun onResourcePackReload() {
-        SkyHanniItemRenderCoordinator.invalidateAtlas()
+        SkyHanniItemRenderCoordinator.closeAtlases()
     }
 
     private fun postGui(context: GuiGraphicsExtractor) {
