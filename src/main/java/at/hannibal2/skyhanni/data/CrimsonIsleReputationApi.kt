@@ -54,8 +54,8 @@ object CrimsonIsleReputationApi {
         (val barbarianReputation, val mageReputation, val currentFaction) = event.getCurrentPlayerData()?.netherData ?: return
         factionType = FactionType.fromAPIName(currentFaction)
         crimsonStorage?.reputation[FactionType.MAGE] = mageReputation
-        ChatUtils.debug(REPUTATION, "Set Mage Reputation to ${faction.mageReputation}")
+        ChatUtils.debug(REPUTATION, "Set Mage Reputation to $mageReputation")
         crimsonStorage?.reputation[FactionType.BARBARIAN] = barbarianReputation
-        ChatUtils.debug(REPUTATION, "Set Barbarian Reputation to ${faction.barbarianReputation}")
+        ChatUtils.debug(REPUTATION, "Set Barbarian Reputation to $barbarianReputation")
     }
 }
