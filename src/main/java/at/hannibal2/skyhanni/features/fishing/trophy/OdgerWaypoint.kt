@@ -37,9 +37,16 @@ object OdgerWaypoint {
         lastLocationCheck = SimpleTimeMark.now()
     }
 
-    @HandleEvent
-    private fun onOwnInventoryItemUpdate() {
-        if (!config.odgerLocation) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onIslandJoin() = updateTrophyFishInInventory()
+
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onProfileJoin() = updateTrophyFishInInventory()
+
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onOwnInventoryItemUpdate() = updateTrophyFishInInventory()
+
+    private fun updateTrophyFishInInventory() {
         trophyFishInInventory = InventoryUtils.getItemsInOwnInventory().any {
             it.getItemCategoryOrNull() == ItemCategory.TROPHY_FISH
         }

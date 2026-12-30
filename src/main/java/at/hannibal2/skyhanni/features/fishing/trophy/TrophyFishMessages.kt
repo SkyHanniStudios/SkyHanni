@@ -69,15 +69,15 @@ object TrophyFishMessages {
         val trophyFishCounts = savedStorage.getOrPut(caughtTrophyFish, ::enumMapOf)
         val amount = trophyFishCounts[caughtTrophyRarity] ?: 1
 
-        val displayName = caughtTrophyFish.displayName
-        val displayRarity = caughtTrophyRarity.formattedString.uppercase()
+        val displayName = caughtTrophyFish.coloredName
+        val displayRarity = "${caughtTrophyRarity.formatCode}§l${caughtTrophyRarity.name}"
         val needsTitle = when (caughtTrophyRarity) {
             GOLD -> config.goldAlert
             DIAMOND -> config.diamondAlert
             else -> false
         }
         if (needsTitle) {
-            TitleManager.sendTitle("$displayName ${caughtTrophyRarity.name} §8$amount§c!")
+            TitleManager.sendTitle("$displayName $displayRarity §8$amount§c!")
             if (config.playSound) SoundUtils.playBeepSound()
         }
 
