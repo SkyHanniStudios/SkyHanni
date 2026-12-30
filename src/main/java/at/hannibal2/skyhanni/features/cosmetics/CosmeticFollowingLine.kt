@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -86,7 +86,7 @@ object CosmeticFollowingLine {
     }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.FOLLOWING_LINE])
-    private fun onLocalPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
         if (!config.enabled) return
 
         locations.values.removeIf { it.time.passedSince() > config.secondsAlive.seconds }
