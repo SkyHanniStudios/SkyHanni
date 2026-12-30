@@ -22,7 +22,7 @@ object SkyHanniKeyBindManager {
     private val syncMutex = Mutex()
 
     @HandleEvent
-    private fun onPreInitFinished() = LoadedKeyBinds.keyBinds.forEach { (options, keyBind) ->
+    private fun onPreInitFinished() = LoadedKeyBinds.keyBinds.forEach { [options, keyBind] ->
         val mapping = SkyHanniKeyMapping(options, keyBind, categoryFor(options.category))
         KeyMappingHelper.registerKeyMapping(mapping)
         mappings += mapping
