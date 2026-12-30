@@ -99,11 +99,11 @@ object ChestValue {
     private fun currentContext(): ValueContext {
         val inRift = RiftApi.inRift()
         return when {
-            inOwnInventory -> if (inRift) ValueContext.OWN_INVENTORY_RIFT else ValueContext.OWN_INVENTORY
-            inRift -> ValueContext.RIFT
-            minionMenu.isInside() -> ValueContext.MINION_MENU
-            minionChest.isInside() -> ValueContext.MINION_CHEST
-            else -> ValueContext.CHEST
+            inOwnInventory -> if (inRift) OWN_INVENTORY_RIFT else OWN_INVENTORY
+            inRift -> RIFT
+            minionMenu.isInside() -> MINION_MENU
+            minionChest.isInside() -> MINION_CHEST
+            else -> CHEST
         }
     }
 
@@ -164,7 +164,8 @@ object ChestValue {
         val context = currentContext()
         init(context)
 
-        if (chestItems.isEmpty()) return@buildList
+        // The minion menu buttons have no config option, so they stay reachable without items
+        if (chestItems.isEmpty() && context != MINION_MENU) return@buildList
 
         val values = chestItems.values
         addToList(values, context.displayName, context.useMotes)
