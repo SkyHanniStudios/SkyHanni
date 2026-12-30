@@ -86,6 +86,8 @@ interface Renderable {
         var currentRenderPassMousePosition: Pair<Int, Int>? = null
         private var hoverSuppressed = false
 
+        const val SCROLLBAR_WIDTH = 7
+
         fun <T> withMousePosition(mousePositionX: Int, mousePositionY: Int, block: () -> T): T {
             val last = currentRenderPassMousePosition
             try {
@@ -392,7 +394,7 @@ interface Renderable {
             showScrollableTipsInList, showScrollbar, scrollbarTrackColor, scrollbarThumbColor,
         ).let { FixedScrollList(list, height, it) }
 
-        @Deprecated("Use Renderable.searchableScrollList with a config block instead")
+        @Deprecated("Use Renderable.searchableList with a config block instead")
         fun searchableScrollList(
             content: Map<Renderable, String?>,
             height: Int,

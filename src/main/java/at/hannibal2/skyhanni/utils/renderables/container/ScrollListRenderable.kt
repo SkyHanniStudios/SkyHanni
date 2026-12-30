@@ -34,7 +34,7 @@ abstract class ScrollListRenderable internal constructor(
     private val maxScroll get() = virtualHeight - height + if (config.showScrollableTipsInList && overflows) scrollUpTip.height else 0
 
     protected fun calculateWidth(): Int {
-        val scrollbarWidth = if (config.showScrollbar && overflows) SCROLLBAR_WIDTH else 0
+        val scrollbarWidth = if (config.showScrollbar && overflows) Renderable.SCROLLBAR_WIDTH else 0
         return maxOf(items.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) + scrollbarWidth
     }
 
@@ -52,7 +52,7 @@ abstract class ScrollListRenderable internal constructor(
         if (showsUpTip) scrollUpTip.renderAtY(mouseOffsetX, mouseOffsetY, 0.0)
         if (contentBottom > contentTop) renderItems(mouseOffsetX, mouseOffsetY, contentTop, contentBottom)
         if (showsDownTip) scrollDownTip.renderAtY(mouseOffsetX, mouseOffsetY, downTipTop.toDouble())
-        if (config.showScrollbar && overflows) renderScrollbar()
+        if (config.showScrollbar && overflows) renderScrollbar(mouseOffsetX, mouseOffsetY)
     }
 
     private fun renderItems(mouseOffsetX: Int, mouseOffsetY: Int, contentTop: Int, contentBottom: Int) {
@@ -81,13 +81,26 @@ abstract class ScrollListRenderable internal constructor(
         }
     }
 
-    private fun renderScrollbar() {
+    private fun renderScrollbar(mouseOffsetX: Int, mouseOffsetY: Int) {
         val barX = width - 4
         val thumbHeight = (height.toFloat() / virtualHeight * height).toInt().coerceAtLeast(8)
-        val progress = scroll.asDouble() / maxScroll.coerceAtLeast(1).toFloat()
-        val thumbY = (progress * (height - thumbHeight)).toInt()
+        dragThumb(mouseOffsetX, mouseOffsetY, thumbHeight)
+        val thumbY = calculateThumbY(thumbHeight)
         ShaderRenderUtils.drawRoundRectDeferred(barX, 0, 4, height, config.scrollbarTrackColor.toColor().rgb, 2, 1f)
         ShaderRenderUtils.drawRoundRectDeferred(barX, thumbY, 4, thumbHeight, config.scrollbarThumbColor.toColor().rgb, 2, 1f)
+    }
+
+    private fun dragThumb(mouseOffsetX: Int, mouseOffsetY: Int, thumbHeight: Int) {
+        val mouse = Renderable.currentRenderPassMousePosition
+        val overTrack = mouse?.let { [x, y] ->
+            x - mouseOffsetX in width - Renderable.SCROLLBAR_WIDTH until width && y - mouseOffsetY in 0 until height
+        } ?: false
+        scroll.updateThumbDrag(mouse?.second?.minus(mouseOffsetY), overTrack, calculateThumbY(thumbHeight), thumbHeight, height)
+    }
+
+    private fun calculateThumbY(thumbHeight: Int): Int {
+        val progress = scroll.asDouble() / maxScroll.coerceAtLeast(1).toFloat()
+        return (progress * (height - thumbHeight)).toInt()
     }
 
     private fun Renderable.renderAtY(mouseOffsetX: Int, mouseOffsetY: Int, y: Double) {
@@ -97,24 +110,11 @@ abstract class ScrollListRenderable internal constructor(
     }
 
     companion object {
-        private const val SCROLLBAR_WIDTH = 7
-
         fun Renderable.Companion.scrollList(
             items: List<Renderable>,
             height: Int,
             config: ScrollListRenderableConfig.() -> Unit,
         ): Renderable = FixedScrollList(items, height, ScrollListRenderableConfig().apply(config))
-
-        /**
-         * Entries of [content] without a search text are never filtered out.
-         */
-        fun Renderable.Companion.searchableScrollList(
-            content: Map<Renderable, String?>,
-            height: Int,
-            textInput: TextInput,
-            key: Int,
-            config: ScrollListRenderableConfig.() -> Unit,
-        ): Renderable = SearchableScrollList(content, height, textInput, key, ScrollListRenderableConfig().apply(config))
     }
 }
 
@@ -141,14 +141,14 @@ internal class SearchableScrollList(
     override var scroll = createScroll()
 
     init {
-        textInput.registerToEvent(key) {
-            items = Renderable.filterList(content, textInput.textBox)
+        textInput.onTextChange(key) {
+            items = Renderable.filterList(content, it)
             scroll = createScroll()
         }
     }
 }
 
-class ScrollListRenderableConfig(
+open class ScrollListRenderableConfig(
     var scrollValue: ScrollValue = ScrollValue(),
     var velocity: Double = 2.0,
     var button: InputConstants.Key? = null,

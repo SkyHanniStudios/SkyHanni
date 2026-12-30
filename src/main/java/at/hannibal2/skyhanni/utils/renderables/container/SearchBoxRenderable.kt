@@ -29,37 +29,19 @@ class SearchBoxRenderable internal constructor(
             return (Minecraft.getInstance().font.width(text) * config.scale).toInt() + 1
         }
 
-    override var width = root.width
-        private set
-    override var height = root.height + if (isTextBoxHidden) 0 else textBoxSpace
-        private set
+    override val width get() = if (isTextBoxHidden) root.width else maxOf(root.width, searchWidth)
+    override val height get() = root.height + if (isTextBoxHidden) 0 else textBoxSpace
     override val horizontalAlign = root.horizontalAlign
     override val verticalAlign = root.verticalAlign
 
     init {
-        textInput.registerToEvent(config.key) {
-            val heightChanged = updateHeight()
-            val widthChanged = updateWidth()
-            if (heightChanged || widthChanged) config.onUpdateSize(this)
+        var lastSize = width to height
+        textInput.onTextChange(config.key) {
+            val size = width to height
+            if (size == lastSize) return@onTextChange
+            lastSize = size
+            config.onUpdateSize(this)
         }
-    }
-
-    private fun updateHeight(): Boolean {
-        if (!config.hideIfNoText) return false
-        val isHidden = height == root.height
-        if (isTextBoxHidden == isHidden) return false
-        height = root.height + if (isTextBoxHidden) 0 else textBoxSpace
-        return true
-    }
-
-    private fun updateWidth(): Boolean {
-        val newWidth = searchWidth
-        width = when {
-            newWidth > width -> newWidth
-            width > root.width -> maxOf(root.width, newWidth)
-            else -> return false
-        }
-        return true
     }
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {

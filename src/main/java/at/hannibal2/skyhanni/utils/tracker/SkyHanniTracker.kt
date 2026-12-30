@@ -41,7 +41,6 @@ import at.hannibal2.skyhanni.utils.renderables.buildSearchBox
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.empty
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
-import at.hannibal2.skyhanni.utils.renderables.toRenderable
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import java.time.LocalDate
@@ -156,7 +155,7 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
         val data = it.get(getDisplayMode())
         val displayLines = drawDisplay(data)
         if (config.trackerSearchEnabled.get()) buildFinalDisplay(displayLines.buildSearchBox(textInput))
-        else buildFinalDisplay(Renderable.vertical(displayLines.toRenderable()))
+        else buildFinalDisplay(Renderable.vertical(displayLines))
     }.orEmpty()
 
     protected open fun buildFinalDisplay(searchBox: Renderable) = buildList {
