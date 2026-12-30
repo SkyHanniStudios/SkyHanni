@@ -23,7 +23,9 @@ object ChumBucketHider {
     private val hiddenEntities = TimeLimitedCache<Entity, Boolean>(5.seconds, useWeakKeys = true)
 
     @HandleEvent
-    private fun onWorldChange() = reset()
+    private fun onWorldChange() {
+        reset()
+    }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {

@@ -117,7 +117,7 @@ object GardenCustomKeybinds {
     }
 
     private fun primePressedToggleKeys() {
-        for ((keyBinding, override) in map) {
+        for ([keyBinding, override] in map) {
             if (keyBinding.isToggle() && keyBinding.isRemappedFrom(override) && override.isKeyHeld()) {
                 pressedToggleKeys[keyBinding] = override
             }

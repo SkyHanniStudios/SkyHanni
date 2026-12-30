@@ -1,3 +1,4 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
 import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
@@ -17,6 +18,7 @@ import skyhannibuildsystem.BuildProgressService
 import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
+import skyhannibuildsystem.NestedJarsFilter
 import skyhannibuildsystem.PublishToModrinth
 import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.KspProgressProbe
@@ -88,6 +90,8 @@ val kspProcessorCount = rootProject.layout.projectDirectory
     .file("buildSrc/src/main/resources/META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider")
     .asFile.readLines().count(String::isNotBlank)
 
+val virtualEnums = ":${VirtualEnumWriter.TASK}"
+
 val buildProgressPlugin = configurations.create("buildProgressPlugin") {
     isCanBeConsumed = false
     isTransitive = false
@@ -140,11 +144,13 @@ abstract class ArgFileClientProductionRunTask : ClientProductionRunTask() {
     }
 }
 
+@Suppress("UnstableApiUsage")
 tasks.register<ArgFileClientProductionRunTask>("prodClient") {
     description = "Interactive Minecraft client"
     notCompatibleWithConfigurationCache("Interactive client launches must start a new process every time.")
     outputs.upToDateWhen { false }
     runDir = file("run")
+    mods.setFrom(tasks.shadowJar, configurations.named("productionRuntimeMods"))
 }
 
 if (target == primaryTarget) {
@@ -164,7 +170,6 @@ dependencies {
 
     compileOnly(libs.jbAnnotations)
     ksp(buildSrcJar)
-    compileOnly(buildSrcJar)
     buildProgressPlugin(buildSrcJar)
     buildProgressJavacPlugin(libs.kotlin.stdlib)
     detektPlugins(buildSrcJar)
@@ -278,8 +283,15 @@ afterEvaluate {
 }
 
 tasks.withType<KspAATask> {
+    dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
+    BuildProgress.watch(
+        this,
+        buildProgressDirectory.resolve("$name.txt"),
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+    )
 }
 
 tasks.withType<Test> {
@@ -386,6 +398,7 @@ excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.main)
 excludeBuildPaths(file("buildpaths-excluded.txt"), sourceSets.test)
 
 tasks.withType<KotlinCompile> {
+    dependsOn(virtualEnums)
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     val reportFileOption = InternalSubpluginOption(BuildProgress.KOTLIN_REPORT_FILE_OPTION, reportFile.absolutePath)
     pluginClasspath.from(buildProgressPlugin)
@@ -407,7 +420,8 @@ tasks.withType<KotlinCompile> {
             "-Xbackend-threads=1",
             // This is so that workflows logs look cleaner, IntelliJ shows the warnings in the IDE anyway
             "-Xwarning-level=DEPRECATION:disabled",
-            "-Xcontext-sensitive-resolution"
+            "-Xcontext-sensitive-resolution",
+            "-Xname-based-destructuring=complete"
         )
     }
 }
@@ -442,16 +456,23 @@ tasks.shadowJar {
     relocate("io.github.notenoughupdates.moulconfig", "at.hannibal2.skyhanni.deps.moulconfig")
     relocate("moe.nea.libautoupdate", "at.hannibal2.skyhanni.deps.libautoupdate")
     relocate("com.notkamui.keval", "at.hannibal2.skyhanni.deps.keval")
+
+    val nestedJars = files(tasks.named("processIncludeJars")).asFileTree
+    from(nestedJars) {
+        into("META-INF/jars")
+    }
+    filesMatching("fabric.mod.json") {
+        filter<NestedJarsFilter>("nestedJars" to nestedJars.files)
+    }
 }
-// Loom only nests `include`d jars into the default jar task; wire them into the final jar too
-@Suppress("UnstableApiUsage")
-loom.nestJars(tasks.shadowJar, configurations.named("include"))
 tasks.jar {
     archiveClassifier.set("nodeps")
     destinationDirectory.set(layout.buildDirectory.dir("badjars"))
+    // Tests still run this task. This drops Loom's ManifestModificationAction and NestJarsAction, which rewrite the finished jar
+    actions = actions.take(1)
 }
 
-tasks.assemble.get().dependsOn(tasks.shadowJar)
+tasks.assemble.get().setDependsOn(listOf(tasks.shadowJar))
 
 val sourcesJar = tasks.register<Jar>("sourcesJar") {
     description = "Assemble main source set into a jar, for Maven publication"
@@ -550,6 +571,12 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
+}
+
+apply(from = rootProject.file("gradle/source-change-guard.gradle.kts"))
+
+tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
+    dependsOn(virtualEnums)
 }
 
 tasks.withType<ValidateAccessWidenerTask>().configureEach {

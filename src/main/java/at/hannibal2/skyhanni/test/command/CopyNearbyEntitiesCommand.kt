@@ -108,7 +108,7 @@ object CopyNearbyEntitiesCommand {
                 val armor = entity.getArmorInventory()
                 if (armor != null) {
                     add("armor:")
-                    for ((i, itemStack) in armor.withIndex()) {
+                    for ([i, itemStack] in armor.withIndex()) {
                         val name = itemStack?.hoverName.formattedTextCompatLeadingWhiteLessResets()
                         add("-  at: $i: $name")
                     }
@@ -154,7 +154,7 @@ object CopyNearbyEntitiesCommand {
         add("-  bodyRotation: $bodyRotation")
 
         add("-  inventory equipment:")
-        for ((equipSlot, stack) in entity.getEquipmentSlots()) {
+        for ([equipSlot, stack] in entity.getEquipmentSlots()) {
             val adjustedStack = stack.orNull()
             add("-     ${equipSlot.name} (id ${equipSlot.id}) ($adjustedStack)")
             printItemStackData(adjustedStack)

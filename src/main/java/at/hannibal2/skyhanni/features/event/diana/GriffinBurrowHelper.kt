@@ -20,6 +20,7 @@ import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
+import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.BlockUtils.isInLoadedChunk
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toChromaColor
@@ -46,6 +47,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.toLorenzVec
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.tags.BlockTags
 import net.minecraft.world.level.block.Blocks
 import java.awt.Color
 import java.util.concurrent.ConcurrentLinkedDeque
@@ -60,33 +62,14 @@ object GriffinBurrowHelper {
 
     private val config get() = SkyHanniMod.feature.event.diana
 
-    val allowedBlocksAboveGround = setOf(
+    private val allowedTagsAboveGround = setOf(BlockTags.LEAVES, BlockTags.FLOWERS)
+    private val allowedBlocksAboveGround = setOf(
         Blocks.AIR,
-        Blocks.DANDELION,
         Blocks.SPRUCE_FENCE,
-        Blocks.OAK_LEAVES,
-        Blocks.SPRUCE_LEAVES,
-        Blocks.BIRCH_LEAVES,
-        Blocks.JUNGLE_LEAVES,
-        Blocks.ACACIA_LEAVES,
-        Blocks.DARK_OAK_LEAVES,
         Blocks.SHORT_GRASS,
         Blocks.FERN,
-        Blocks.SUNFLOWER,
-        Blocks.LILAC,
         Blocks.TALL_GRASS,
         Blocks.LARGE_FERN,
-        Blocks.ROSE_BUSH,
-        Blocks.PEONY,
-        Blocks.POPPY,
-        Blocks.BLUE_ORCHID,
-        Blocks.ALLIUM,
-        Blocks.AZURE_BLUET,
-        Blocks.RED_TULIP,
-        Blocks.ORANGE_TULIP,
-        Blocks.WHITE_TULIP,
-        Blocks.PINK_TULIP,
-        Blocks.OXEYE_DAISY,
     )
 
     private val patternGroup = RepoPattern.group("event.diana.mythological.burrows")
@@ -436,7 +419,8 @@ object GriffinBurrowHelper {
             return true
         }
         val isGround = recentClickedBlocks.contains(pos) || pos.getBlockAt() == Blocks.GRASS_BLOCK
-        val isValidBlockAbove = pos.up().getBlockAt() in allowedBlocksAboveGround
+        val stateAbove = pos.up().getBlockStateAt()
+        val isValidBlockAbove = stateAbove.block in allowedBlocksAboveGround || allowedTagsAboveGround.any { stateAbove.`is`(it) }
         return isGround && isValidBlockAbove
     }
 

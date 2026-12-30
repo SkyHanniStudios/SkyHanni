@@ -48,7 +48,7 @@ object AuctionsHighlighter {
         val chest = event.container as ChestMenu
         if (InventoryUtils.openInventoryName() != "Manage Auctions") return
 
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             val lore = stack.getLore()
             if (lore.any { it == "§7Status: §aSold!" }) {
                 slot.highlight(config.soldColor)

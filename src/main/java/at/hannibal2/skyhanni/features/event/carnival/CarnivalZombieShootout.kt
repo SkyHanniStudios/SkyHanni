@@ -92,7 +92,7 @@ object CarnivalZombieShootout {
     private fun SkyHanniRenderWorldEvent.renderZombieTimer() {
         val zombiesToRemove = mutableListOf<ShootoutZombie>()
 
-        for ((zombie, time) in zombieTimes) {
+        for ([zombie, time] in zombieTimes) {
             val lifetime = zombie.type.lifetime
             val timer = lifetime - time.passedSince()
 
@@ -126,8 +126,8 @@ object CarnivalZombieShootout {
             drawWaypointFilled(it.pos, Color.RED, minimumAlpha = 1.0f)
         }
 
-        for ((zombie, type) in drawZombies) {
-            val entity = EntityUtils.getEntityByID(zombie.id) ?: continue
+        for ((entity, type) in drawZombies) {
+            val entity = EntityUtils.getEntityByID(entity.id) ?: continue
 
             val boundingBox = entity.boundingBox
 

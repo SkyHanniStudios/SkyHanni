@@ -10,7 +10,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
+import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -32,7 +32,7 @@ import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRend
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import net.minecraft.world.level.block.Blocks
+import net.minecraft.tags.BlockTags
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -145,36 +145,11 @@ object FrogMaskFeatures {
         }
     }
 
-    private val logTypes = setOf(
-        Blocks.OAK_LOG,
-        Blocks.OAK_WOOD,
-        Blocks.SPRUCE_LOG,
-        Blocks.SPRUCE_WOOD,
-        Blocks.BIRCH_LOG,
-        Blocks.BIRCH_WOOD,
-        Blocks.JUNGLE_LOG,
-        Blocks.JUNGLE_WOOD,
-        Blocks.ACACIA_LOG,
-        Blocks.ACACIA_WOOD,
-        Blocks.DARK_OAK_LOG,
-        Blocks.DARK_OAK_WOOD,
-        Blocks.WARPED_STEM,
-        Blocks.WARPED_HYPHAE,
-        Blocks.CRIMSON_STEM,
-        Blocks.CRIMSON_HYPHAE,
-        Blocks.MANGROVE_LOG,
-        Blocks.MANGROVE_WOOD,
-        Blocks.CHERRY_LOG,
-        Blocks.CHERRY_WOOD,
-        Blocks.PALE_OAK_LOG,
-        Blocks.PALE_OAK_WOOD,
-    )
-
     @HandleEvent(onlyOnIsland = IslandType.THE_PARK)
     fun onBlockClick(event: BlockClickEvent) {
         if (!isEnabled()) return
         if (event.clickType != InteractClickType.LEFT_CLICK) return
-        if (event.position.getBlockAt() !in logTypes) return
+        if (!event.position.getBlockStateAt().`is`(BlockTags.LOGS)) return
 
         lastLogClick = SimpleTimeMark.now()
     }
