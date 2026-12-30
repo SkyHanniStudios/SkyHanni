@@ -17,7 +17,7 @@ object HideArmorHook {
     }
 
     @JvmStatic
-    fun shouldHideArmor(): Boolean = getEntityRenderState()?.getData(hideArmorKey) == true
+    fun shouldHideArmor(): Boolean = EntityRenderDispatcherHook.getEntityRenderState()?.getData(hideArmorKey) == true
 
     @JvmStatic
     fun shouldHideSlot(slot: EquipmentSlot) = shouldHideArmor() && !(HideArmor.config.onlyHelmet && slot != EquipmentSlot.HEAD)
