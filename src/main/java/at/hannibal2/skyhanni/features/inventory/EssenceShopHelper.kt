@@ -232,7 +232,7 @@ object EssenceShopHelper {
             currentEssenceType = groupOrNull("essence") ?: return
             val essenceName = "ESSENCE_${currentEssenceType.uppercase()}"
             currentEssenceItem = essenceName.toInternalName()
-            essenceShops.find { it.shopName == essenceName } ?: return
+            if (essenceShops.none { it.shopName == essenceName }) return
             processEssenceShopUpgrades(essenceName, event.inventoryItems)
             processEssenceShopHeader(event)
             regenerateItemStack()

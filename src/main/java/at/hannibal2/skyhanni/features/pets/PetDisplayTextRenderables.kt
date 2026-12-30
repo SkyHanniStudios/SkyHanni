@@ -61,7 +61,7 @@ internal fun PetData.buildTextRenderableOrNull(
                 formatExpPairByConfigOption(currentXpOverLevel, neededXp, xpFormat) + percentageFormat
             }
         }
-    }.map { (textElement, textElementFormat) ->
+    }.map { [textElement, textElementFormat] ->
         val labelFormat = textElement.getFormattedLabel().takeIf { textConfig.textLabelsProperty().get() }.orEmpty()
         StringRenderable(
             "$labelFormat$textElementFormat",
@@ -168,7 +168,7 @@ internal fun combineMainAndExpShareTextRenderables(
     textConfig: TextPetDisplayConfig,
 ): Renderable? {
     if (expShareTextRenderables.isEmpty()) return mainTextRenderable
-    val renderables = when (textConfig.expSharePets.bundledLocation.get()) {
+    val renderables = when (val _: ESBundledLocation = textConfig.expSharePets.bundledLocation.get()) {
         ESBundledLocation.ABOVE -> expShareTextRenderables + listOfNotNull(mainTextRenderable)
         ESBundledLocation.BELOW -> listOfNotNull(mainTextRenderable) + expShareTextRenderables
         ESBundledLocation.SPLIT -> {

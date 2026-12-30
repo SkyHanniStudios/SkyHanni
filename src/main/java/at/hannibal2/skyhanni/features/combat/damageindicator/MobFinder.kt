@@ -238,7 +238,7 @@ class MobFinder {
         val entity = mob.baseEntity
         if (entity !is Giant || entity.isInvisible) return null
         if (floor6Giants && entity.position().y > 68) {
-            val (extraDelay, bossType) = checkExtraF6GiantsDelay(entity)
+            val [extraDelay, bossType] = checkExtraF6GiantsDelay(entity)
             return EntityResult(
                 floor6GiantsSpawnTime + extraDelay + 5.seconds,
                 floor6GiantsSpawnTime.passedSince() > extraDelay,
@@ -431,15 +431,19 @@ class MobFinder {
         }
     }
 
-    private fun tryAddEntityWolf(mob: Mob) = if (mob.name == "Sven Packmaster") {
-        when (mob.levelOrTier) {
-            1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
-            2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
-            3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
-            4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+    // TODO clean it up somehow (idk)
+    private fun tryAddEntityWolf(mob: Mob) =
+        when (mob.name) {
+            "Packmaster Soul" -> EntityResult(bossType = BossType.SLAYER_WOLF_5)
+            "Sven Packmaster" -> when (mob.levelOrTier) {
+                1 -> EntityResult(bossType = BossType.SLAYER_WOLF_1)
+                2 -> EntityResult(bossType = BossType.SLAYER_WOLF_2)
+                3 -> EntityResult(bossType = BossType.SLAYER_WOLF_3)
+                4 -> EntityResult(bossType = BossType.SLAYER_WOLF_4)
+                else -> null
+            }
             else -> null
         }
-    } else null
 
     private fun tryAddEntityGuardian(mob: Mob) = if (mob.baseEntity.hasMaxHealth(35_000_000)) {
         EntityResult(bossType = BossType.THUNDER)

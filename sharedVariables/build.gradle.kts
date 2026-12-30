@@ -1,6 +1,15 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
-    `kotlin-dsl`
+    alias(libs.plugins.kotlin.jvm)
     `java-gradle-plugin`
+}
+
+kotlin {
+    compilerOptions {
+        languageVersion.set(KotlinVersion.KOTLIN_2_5)
+        apiVersion.set(KotlinVersion.KOTLIN_2_4)
+    }
 }
 
 repositories {
@@ -16,6 +25,8 @@ dependencies {
 sourceSets.main {
     kotlin.srcDir(file("src"))
 }
+
+apply(from = "../gradle/source-change-guard.gradle.kts")
 
 gradlePlugin {
     plugins {

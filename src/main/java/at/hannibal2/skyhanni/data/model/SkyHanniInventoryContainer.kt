@@ -52,6 +52,6 @@ class SkyHanniInventoryContainer(
                     append(", ")
                 }
             }
-        }
+        }.let { add(it) }
     }
 }

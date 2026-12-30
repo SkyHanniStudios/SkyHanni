@@ -42,7 +42,7 @@ abstract class ItemTrackerData<T : SessionUptime>(clazz: KClass<T>) : TrackerDat
         internalName: NeuInternalName,
         amount: Int,
         command: Boolean,
-        removalRunner: (NeuInternalName) -> Unit? = { removeItem(internalName) },
+        removalRunner: (NeuInternalName) -> Unit = { removeItem(internalName) },
     ) = apply {
         if (!command) timesGained++
         totalAmount += amount

@@ -69,8 +69,8 @@ object ComponentMatcherUtils {
         consumer: ComponentMatcher.(Component) -> T,
     ) = list.forEach { componentLine ->
         styledMatcher(componentLine.intoSpan()).let {
-            if (it.find()) return@let run {
-                consumer(it, componentLine)
+            if (it.find()) {
+                val _ = consumer(it, componentLine)
             }
         }
     }
@@ -265,7 +265,7 @@ class ComponentSpan internal constructor(
     fun intoComponent(): Component {
         val parent = "".asComponent()
         parent.style = defaultStyleConstructor
-        for ((component, start, end) in sampleSlicedComponents()) {
+        for ([component, start, end] in sampleSlicedComponents()) {
             val copy = component.unformattedTextForChatCompat().substring(start, end).asComponent()
             copy.style = component.style
             parent.append(copy)

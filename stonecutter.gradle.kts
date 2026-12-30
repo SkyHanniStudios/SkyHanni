@@ -1,3 +1,5 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
+
 plugins {
     alias(libs.plugins.loom) apply false
     alias(libs.plugins.kotlin.jvm) apply false
@@ -116,13 +118,34 @@ allprojects {
     }
 }
 
+val virtualEnumWriter = configurations.create("virtualEnumWriter") {
+    isCanBeConsumed = false
+}
+
+dependencies {
+    virtualEnumWriter(libs.kotlin.compiler.embeddable)
+}
+
+tasks.register<JavaExec>(VirtualEnumWriter.TASK) {
+    description = "Write the nested type and entry objects into every enum annotated with VirtualEnum"
+    val sources = layout.projectDirectory.dir("src/main/java")
+    val marker = layout.buildDirectory.file("virtual-enums/state")
+    inputs.files(fileTree(sources) { include("**/*.kt") })
+    onlyIf { sources.asFileTree.any { it.extension == "kt" && "@VirtualEnum" in it.readText() } }
+    outputs.file(marker)
+    mainClass.set(VirtualEnumWriter::class.java.name)
+    classpath(files(VirtualEnumWriter::class.java.protectionDomain.codeSource.location.toURI()), virtualEnumWriter)
+    args(sources.asFile.absolutePath, marker.get().asFile.absolutePath)
+    if (System.getenv("CI") != null) args(VirtualEnumWriter.CHECK)
+}
+
 stonecutter active "26.3"
 
 stonecutter parameters {
     constants {
-        this["iris_compat"] = eval(current.version, "< 26.3")
+        this["iris_compat"] = eval(current.version, "<= 26.3")
         this["rei_compat"] = eval(current.version, "<= 26.3")
-        this["render_chest"] = eval(current.version, ">= 26.2")
+        this["render_chest"] = eval(current.version, "<= 26.3")
     }
 
     replacements {
@@ -162,6 +185,8 @@ stonecutter parameters {
                 replace("com.mojang.renderpearl.api.$old", "com.mojang.blaze3d.$new")
                 replace("com/mojang/renderpearl/api/${old.descriptor}", "com/mojang/blaze3d/${new.descriptor}")
             }
+
+            replace(": ItemQuads", ": List<BakedQuad>")
         }
 
         string(current.parsed < "26.2") {

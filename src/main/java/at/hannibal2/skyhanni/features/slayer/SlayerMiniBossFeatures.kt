@@ -1,8 +1,8 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.mob.Mob
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.combat.CocoonSpawnEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -21,6 +21,10 @@ object SlayerMiniBossFeatures {
     private val config get() = SlayerApi.config
     private val miniBosses = mutableSetOf<Mob>()
     private val cocoons = mutableSetOf<Entity>()
+
+    init {
+        SlayerMiniBossType.entries.forEach { it.pattern }
+    }
 
     @HandleEvent
     fun onMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
