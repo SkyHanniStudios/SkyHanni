@@ -107,7 +107,7 @@ object TrophyFishManager {
             }
         }
         if (changed) {
-            val message = "Click here to load Trophy Fishing data from your Profile Viewer!"
+            val message = "Click here to load Trophy Fishing data from ${event.modName} Profile Viewer!"
 
             ChatUtils.clickableChat(
                 message,

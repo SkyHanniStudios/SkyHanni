@@ -59,7 +59,6 @@ object SkyBlockAPIEventWrappers {
 
     // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
     @JvmStatic
-    @Suppress("unused")
     fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) {
         val reason = EnumUtils.enumValueOfOrNull<ProfileViewerDataLoadedEvent.Reason>(
             reasonStr.uppercase()
@@ -71,7 +70,7 @@ object SkyBlockAPIEventWrappers {
             val playerData = HypixelPlayerApiJson(listOf(profileData))
 
             DelayedRun.runOrNextTick {
-                ProfileViewerDataLoadedEvent(playerData, reason).post()
+                ProfileViewerDataLoadedEvent(playerData, modid, reason).post()
             }
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
