@@ -76,6 +76,7 @@ object ProfileStorageData {
         activeProfileName = event.name
         profileJoinAttempt++
 
+        // Never keep the previous profile active if the new one fails to load.
         resetProfileData()
 
         val attempt = profileJoinAttempt
@@ -84,6 +85,9 @@ object ProfileStorageData {
         DelayedRun.runDelayed(10.seconds) {
             // Ignore retries belonging to an older profile join.
             if (attempt != profileJoinAttempt) return@runDelayed
+
+            // Already loaded by onHypixelJoin, or the player has left Hypixel.
+            if (loaded || !SkyBlockUtils.onHypixel) return@runDelayed
 
             if (tryLoadProfileSpecific(event.name)) return@runDelayed
 
@@ -203,16 +207,26 @@ object ProfileStorageData {
 
     @HandleEvent
     private fun onHypixelJoin(event: HypixelJoinEvent) {
-        profileJoinAttempt++
-        activeProfileName = null
-        resetProfileData()
-
         val playerUuid = PlayerUtils.getRawUuid()
-        playerSpecific = SkyHanniMod.feature.storage.players.getOrPut(playerUuid) { PlayerSpecificStorage() }
+        val newPlayer = SkyHanniMod.feature.storage.players.getOrPut(playerUuid) { PlayerSpecificStorage() }
+
+        // Rejoining keeps the current profile, as ProfileJoinEvent is not posted again for the same name.
+        if (playerSpecific != null && playerSpecific !== newPlayer) {
+            profileJoinAttempt++
+            activeProfileName = null
+            // Lets HypixelData announce the profile again, even if the new account uses the same name.
+            HypixelData.profileName = ""
+            resetProfileData()
+        }
+
+        playerSpecific = newPlayer
         sackPlayers = SkyHanniMod.sackData.players.getOrPut(playerUuid) { SackData.PlayerSpecific() }
         storagePlayer = SkyHanniMod.storageData.players.getOrPut(playerUuid) { StorageData.PlayerSpecific() }
         petPlayers = SkyHanniMod.petData.players.getOrPut(playerUuid) { PetDataStorage.PlayerSpecific() }
         orderedWaypointsRoutes = SkyHanniMod.orderedWaypointsRoutesData
+
+        // Covers a profile join that arrived before the player data was ready.
+        if (!loaded) activeProfileName?.let { tryLoadProfileSpecific(it) }
     }
 
     @HandleEvent
