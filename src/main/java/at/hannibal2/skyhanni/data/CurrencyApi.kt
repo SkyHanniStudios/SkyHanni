@@ -446,15 +446,15 @@ object CurrencyApi {
         event.title("Currencies")
         event.addIrrelevant {
             add("profile:")
-            for ((currency, amount) in profileStorage.orEmpty()) {
+            for ([currency, amount] in profileStorage.orEmpty()) {
                 add(" - $currency: $amount")
             }
             add("account:")
-            for ((currency, amount) in accountStorage.orEmpty()) {
+            for ([currency, amount] in accountStorage.orEmpty()) {
                 add(" - $currency: $amount")
             }
             add("essence:")
-            for ((internalName, amount) in essenceStorage.orEmpty()) {
+            for ([internalName, amount] in essenceStorage.orEmpty()) {
                 add(" - ${internalName.asString()}: $amount")
             }
         }

@@ -30,7 +30,7 @@ object SkyblockStatMapTypeAdapterFactory : TypeAdapterFactory {
 
         override fun write(writer: JsonWriter, value: Map<SkyblockStat, V>) {
             writer.beginObject()
-            for ((stat, statValue) in value) {
+            for ([stat, statValue] in value) {
                 if (stat == SkyblockStat.UNKNOWN) continue
                 writer.name(stat.name.lowercase())
                 valueAdapter.write(writer, statValue)

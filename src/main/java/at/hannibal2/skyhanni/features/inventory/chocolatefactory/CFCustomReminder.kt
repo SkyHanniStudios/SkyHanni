@@ -101,7 +101,7 @@ object CFCustomReminder {
         CFDataLoader.upgradeTierPattern.matchMatcher(item.cleanName) {
             if (group("upgrade") == "Time Tower" && event.mouseType.isRightClick()) return
         }
-        val (cost, name) = getCostAndName(item) ?: return
+        val [cost, name] = getCostAndName(item) ?: return
         val duration = ChocolateAmount.CURRENT.timeUntilGoal(cost)
 
         // the user has enough chocolate, and just bought something

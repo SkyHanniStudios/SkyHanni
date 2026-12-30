@@ -45,7 +45,7 @@ object SkyHanniEvents {
     fun isDisabledInvoker(invoker: String): Boolean = invoker in disabledHandlerInvokers
 
     private fun registerMethod(method: Method, instance: Any) {
-        val (options, eventTypes) = getEventData(method) ?: return
+        val [options, eventTypes] = getEventData(method) ?: return
         eventTypes.forEach { eventType ->
             listeners.getOrPut(eventType) { EventListeners(eventType) }
                 .addListener(method, instance, options)
@@ -116,7 +116,7 @@ object SkyHanniEvents {
     }
 
     private fun unregisterMethod(method: Method) {
-        val (_, eventTypes) = getEventData(method) ?: return
+        val [_, eventTypes] = getEventData(method) ?: return
         eventTypes.forEach { event ->
             unregisterHandler(event)
             listeners.values.forEach { it.removeListener(method) }
