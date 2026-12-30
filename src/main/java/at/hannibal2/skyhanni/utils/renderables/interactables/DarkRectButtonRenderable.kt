@@ -3,10 +3,10 @@ package at.hannibal2.skyhanni.utils.renderables.interactables
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
-import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
-import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import at.hannibal2.skyhanni.utils.renderables.AlignmentConfig
+import at.hannibal2.skyhanni.utils.renderables.DefaultAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import at.hannibal2.skyhanni.utils.renderables.decorators.RenderableDecorator
 import com.mojang.blaze3d.platform.InputConstants
 
@@ -32,9 +32,7 @@ class DarkRectButtonRenderable internal constructor(
         else GuiRenderUtils.drawFloatingRectDark(0, 0, width, height, shadow = active)
 
         val padding = config.padding
-        DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-        root.render(mouseOffsetX + padding, mouseOffsetY + padding)
-        DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
+        RenderableUtils.withOffset(mouseOffsetX, mouseOffsetY, padding, padding, root::render)
     }
 
     private fun handleHover() {
@@ -51,14 +49,13 @@ class DarkRectButtonRenderable internal constructor(
     }
 }
 
-class DarkRectButtonRenderableConfig {
-    var onClick: (state: Boolean) -> Unit = {}
-    var onHover: (state: Boolean) -> Unit = {}
-    var condition: (state: Boolean) -> Boolean = { true }
-    var button: InputConstants.Key = InputKeys.MOUSE_BUTTON_LEFT
-    var bypassChecks: Boolean = false
-    var startState: Boolean = false
-    var padding: Int = 2
-    var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT
-    var verticalAlign: VerticalAlignment = VerticalAlignment.TOP
-}
+class DarkRectButtonRenderableConfig(
+    var onClick: (state: Boolean) -> Unit = {},
+    var onHover: (state: Boolean) -> Unit = {},
+    var button: InputConstants.Key = InputKeys.MOUSE_BUTTON_LEFT,
+    var bypassChecks: Boolean = false,
+    var condition: (state: Boolean) -> Boolean = { true },
+    var startState: Boolean = false,
+    var padding: Int = 2,
+    alignment: AlignmentConfig = DefaultAlignment(),
+) : AlignmentConfig by alignment

@@ -3,11 +3,11 @@ package at.hannibal2.skyhanni.utils.renderables.container
 import at.hannibal2.skyhanni.data.model.TextInput
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
-import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
+import at.hannibal2.skyhanni.utils.renderables.AlignmentConfig
+import at.hannibal2.skyhanni.utils.renderables.DefaultAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
 import at.hannibal2.skyhanni.utils.renderables.ScrollInput
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
@@ -15,7 +15,6 @@ import at.hannibal2.skyhanni.utils.renderables.interactables.InteractionConfig
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
-import kotlin.math.floor
 
 abstract class ScrollListRenderable internal constructor(
     final override val height: Int,
@@ -92,9 +91,9 @@ abstract class ScrollListRenderable internal constructor(
     }
 
     private fun Renderable.renderAtY(mouseOffsetX: Int, mouseOffsetY: Int, y: Double) {
-        DrawContextUtils.translate(0f, y.toFloat())
-        renderXAligned(mouseOffsetX, mouseOffsetY + floor(y).toInt(), this@ScrollListRenderable.width)
-        DrawContextUtils.translate(0f, -y.toFloat())
+        RenderableUtils.withOffset(mouseOffsetX, mouseOffsetY, y = y) { offsetX, offsetY ->
+            renderXAligned(offsetX, offsetY, this@ScrollListRenderable.width)
+        }
     }
 
     companion object {
@@ -119,7 +118,7 @@ abstract class ScrollListRenderable internal constructor(
     }
 }
 
-private class FixedScrollList(
+internal class FixedScrollList(
     override val items: List<Renderable>,
     height: Int,
     config: ScrollListRenderableConfig,
@@ -129,7 +128,7 @@ private class FixedScrollList(
     override val scroll = createScroll()
 }
 
-private class SearchableScrollList(
+internal class SearchableScrollList(
     content: Map<Renderable, String?>,
     height: Int,
     textInput: TextInput,
@@ -149,17 +148,18 @@ private class SearchableScrollList(
     }
 }
 
-class ScrollListRenderableConfig : InteractionConfig() {
-    var scrollValue: ScrollValue = ScrollValue()
-    var velocity: Double = 2.0
-    var button: InputConstants.Key? = null
-    var showScrollableTipsInList: Boolean = false
-    var showScrollbar: Boolean = false
-    var scrollbarTrackColor: ChromaColour = defaultTrackColor
-    var scrollbarThumbColor: ChromaColour = defaultThumbColor
-    var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT
-    var verticalAlign: VerticalAlignment = VerticalAlignment.TOP
-
+class ScrollListRenderableConfig(
+    var scrollValue: ScrollValue = ScrollValue(),
+    var velocity: Double = 2.0,
+    var button: InputConstants.Key? = null,
+    bypassChecks: Boolean = false,
+    condition: () -> Boolean = { true },
+    alignment: AlignmentConfig = DefaultAlignment(),
+    var showScrollableTipsInList: Boolean = false,
+    var showScrollbar: Boolean = false,
+    var scrollbarTrackColor: ChromaColour = defaultTrackColor,
+    var scrollbarThumbColor: ChromaColour = defaultThumbColor,
+) : InteractionConfig(bypassChecks, condition), AlignmentConfig by alignment {
     companion object {
         internal val defaultTrackColor = ChromaColour.fromStaticRGB(40, 40, 60, 200)
         internal val defaultThumbColor = ChromaColour.fromStaticRGB(100, 100, 200, 200)

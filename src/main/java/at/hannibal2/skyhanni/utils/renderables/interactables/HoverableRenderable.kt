@@ -48,9 +48,6 @@ class HoverTipsRenderable internal constructor(
 ) : RenderableDecoratorOnlyRender {
     private val tips = config.tips.mapNotNull { Renderable.fromAny(it) }
 
-    override val horizontalAlign = root.horizontalAlign
-    override val verticalAlign = root.verticalAlign
-
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         root.render(mouseOffsetX, mouseOffsetY)
         val pair = Pair(mouseOffsetX, mouseOffsetY)
@@ -78,17 +75,22 @@ class HoverTipsRenderable internal constructor(
     }
 }
 
-abstract class HoverConfig : InteractionConfig() {
-    var highlightsOnHoverSlots: List<Int> = emptyList()
-    var onHover: () -> Unit = {}
-}
+class HoverableRenderableConfig(
+    var hovered: Renderable,
+    bypassChecks: Boolean = false,
+    condition: () -> Boolean = { true },
+    var highlightsOnHoverSlots: List<Int> = emptyList(),
+    var onHover: () -> Unit = {},
+) : InteractionConfig(bypassChecks, condition)
 
-class HoverableRenderableConfig internal constructor(var hovered: Renderable) : HoverConfig()
-
-class HoverTipsRenderableConfig : HoverConfig() {
-    var tips: List<Any> = emptyList()
-    var stack: SafeItemStack? = null
-    var color: LorenzColor? = null
-    var spacedTitle: Boolean = false
-    var snapsToTopIfToLong: Boolean = true
-}
+class HoverTipsRenderableConfig(
+    var tips: List<Any> = emptyList(),
+    var highlightsOnHoverSlots: List<Int> = emptyList(),
+    var stack: SafeItemStack? = null,
+    var color: LorenzColor? = null,
+    var spacedTitle: Boolean = false,
+    bypassChecks: Boolean = false,
+    var snapsToTopIfToLong: Boolean = true,
+    condition: () -> Boolean = { true },
+    var onHover: () -> Unit = {},
+) : InteractionConfig(bypassChecks, condition)

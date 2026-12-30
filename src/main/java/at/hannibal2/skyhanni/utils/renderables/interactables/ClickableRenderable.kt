@@ -7,19 +7,15 @@ import at.hannibal2.skyhanni.utils.renderables.ScrollInput
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import at.hannibal2.skyhanni.utils.renderables.decorators.RenderableDecoratorOnlyRender
 import at.hannibal2.skyhanni.utils.renderables.decorators.UnderlinedRenderable.Companion.underlined
-import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderable.Companion.hoverTips
-import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderable.Companion.hoverable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.mojang.blaze3d.platform.InputConstants
 import java.awt.Color
 
 class ClickableRenderable internal constructor(
-    override val root: Renderable,
+    content: Renderable,
     private val config: ClickableRenderableConfig,
 ) : RenderableDecoratorOnlyRender {
-    override val horizontalAlign = root.horizontalAlign
-    override val verticalAlign = root.verticalAlign
-
+    override val root = config.withHover(content)
     private val scrollInput = config.scrollValue?.let { ScrollInput.Companion.PureVertical(it) }
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
@@ -49,10 +45,8 @@ class ClickableRenderable internal constructor(
     }
 
     companion object {
-        fun Renderable.Companion.clickable(content: Renderable, config: ClickableRenderableConfig.() -> Unit): Renderable {
-            val clickConfig = ClickableRenderableConfig().apply(config)
-            return ClickableRenderable(clickConfig.withHover(content), clickConfig)
-        }
+        fun Renderable.Companion.clickable(content: Renderable, config: ClickableRenderableConfig.() -> Unit): Renderable =
+            ClickableRenderable(content, ClickableRenderableConfig().apply(config))
 
         fun Renderable.Companion.clickable(text: String, config: ClickableRenderableConfig.() -> Unit): Renderable =
             clickable(text(text), config)
@@ -62,10 +56,7 @@ class ClickableRenderable internal constructor(
 /**
  * What every renderable that reacts to the mouse shares.
  */
-abstract class InteractionConfig {
-    var bypassChecks: Boolean = false
-    var condition: () -> Boolean = { true }
-
+abstract class InteractionConfig(var bypassChecks: Boolean = false, var condition: () -> Boolean = { true }) {
     internal fun isActive(renderable: Renderable, mouseOffsetX: Int, mouseOffsetY: Int): Boolean =
         renderable.isHovered(mouseOffsetX, mouseOffsetY) && condition() && Renderable.shouldAllowLink(true, bypassChecks)
 }
@@ -74,15 +65,16 @@ abstract class InteractionConfig {
  * With a [scrollValue], scrolling down counts as a left click and scrolling up as a right click. [tips] and [onHover] ignore the
  * [condition], the underline does not.
  */
-class ClickableRenderableConfig : InteractionConfig() {
-    var tips: List<Any>? = null
-    var onHover: (() -> Unit)? = null
-    var underlineColor: Color? = null
-    var highlightsOnHoverSlots: List<Int> = emptyList()
-    var scrollValue: ScrollValue? = null
-
-    internal val clicks = mutableMapOf<InputConstants.Key, () -> Unit>()
-
+class ClickableRenderableConfig(
+    internal val clicks: MutableMap<InputConstants.Key, () -> Unit> = mutableMapOf(),
+    bypassChecks: Boolean = false,
+    condition: () -> Boolean = { true },
+    var tips: List<Any>? = null,
+    var onHover: (() -> Unit)? = null,
+    var underlineColor: Color? = null,
+    var highlightsOnHoverSlots: List<Int> = emptyList(),
+    var scrollValue: ScrollValue? = null,
+) : InteractionConfig(bypassChecks, condition) {
     fun onClick(key: InputConstants.Key, action: () -> Unit) {
         clicks[key] = action
     }
@@ -93,29 +85,19 @@ class ClickableRenderableConfig : InteractionConfig() {
 
     internal fun withHover(content: Renderable): Renderable {
         val underlined = withUnderline(content)
-        tips?.let { return withTips(underlined, it) }
-        val hoverAction = onHover ?: return underlined
-        return Renderable.hoverable(underlined) {
-            bypassChecks = this@ClickableRenderableConfig.bypassChecks
-            highlightsOnHoverSlots = this@ClickableRenderableConfig.highlightsOnHoverSlots
-            onHover = hoverAction
+        val action = onHover ?: {}
+        tips?.let {
+            val config = HoverTipsRenderableConfig(it, highlightsOnHoverSlots, bypassChecks = bypassChecks, onHover = action)
+            return HoverTipsRenderable(underlined, config)
         }
+        if (onHover == null) return underlined
+        val config = HoverableRenderableConfig(underlined, bypassChecks, highlightsOnHoverSlots = highlightsOnHoverSlots, onHover = action)
+        return HoverableRenderable(underlined, config)
     }
 
     private fun withUnderline(content: Renderable): Renderable {
         val color = underlineColor ?: return content
-        return Renderable.hoverable(content) {
-            hovered = content.underlined(color)
-            bypassChecks = this@ClickableRenderableConfig.bypassChecks
-            condition = this@ClickableRenderableConfig.condition
-            highlightsOnHoverSlots = this@ClickableRenderableConfig.highlightsOnHoverSlots
-        }
-    }
-
-    private fun withTips(content: Renderable, lines: List<Any>): Renderable = Renderable.hoverTips(content) {
-        tips = lines
-        bypassChecks = this@ClickableRenderableConfig.bypassChecks
-        highlightsOnHoverSlots = this@ClickableRenderableConfig.highlightsOnHoverSlots
-        this@ClickableRenderableConfig.onHover?.let { onHover = it }
+        val config = HoverableRenderableConfig(content.underlined(color), bypassChecks, condition, highlightsOnHoverSlots)
+        return HoverableRenderable(content, config)
     }
 }
