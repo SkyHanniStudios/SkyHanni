@@ -5,13 +5,12 @@ import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.render.gui.ReplaceItemEvent
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
 import at.hannibal2.skyhanni.features.garden.pests.PestType
+import at.hannibal2.skyhanni.features.garden.pests.stereo.VinylType.Companion.getActiveVinylOrNull
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.addEnchantGlint
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.ItemUtils.setLore
-import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.setCustomItemName
 
@@ -36,7 +35,7 @@ object StereoHarmonyDiscReplacer {
         if (!isEnabled()) return
 
         val items = event.inventoryItemsWithNull
-        val activeVinyl = items[STEREO_SLOT]?.getActiveVinyl()
+        val activeVinyl = items[STEREO_SLOT]?.getActiveVinylOrNull()
         replacements.clear()
         discSlots.mapNotNull { slot ->
             items[slot]?.createIcon(activeVinyl)?.let { slot to it }
@@ -51,11 +50,6 @@ object StereoHarmonyDiscReplacer {
         if (!isEnabled() || !event.hasItem) return
         val replacement = replacements[event.slot] ?: return
         event.replace(replacement.copy())
-    }
-
-    private fun SafeItemStack.getActiveVinyl(): VinylType? = PestApi.stereoPlayingPattern.firstMatcher(getLore()) {
-        val name = group("vinyl").trim()
-        VinylType.entries.find { it.displayName == name }
     }
 
     private fun SafeItemStack.createIcon(activeVinyl: VinylType?): SafeItemStack? {
