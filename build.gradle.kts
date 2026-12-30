@@ -284,7 +284,14 @@ afterEvaluate {
 tasks.withType<KspAATask> {
     dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)}
+    BuildProgress.watch(
+        this,
+        buildProgressDirectory.resolve("$name.txt"),
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+    )
+}
 
 tasks.withType<Test> {
     useJUnitPlatform()
@@ -423,7 +430,8 @@ tasks.withType<JavaCompile> {
     val reportFile = buildProgressDirectory.resolve("$name.txt")
     options.annotationProcessorPath = (options.annotationProcessorPath ?: files()) + buildProgressJavacPlugin
     options.compilerArgumentProviders.add(JavacProgressArgument(reportFile))
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)}
+    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings)
+}
 
 tasks.withType<GradleJar> {
     archiveBaseName.set("SkyHanni")
