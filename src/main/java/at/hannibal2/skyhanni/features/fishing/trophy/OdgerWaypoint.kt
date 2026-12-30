@@ -40,10 +40,10 @@ object OdgerWaypoint {
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onIslandJoin() = updateTrophyFishInInventory()
 
-    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    @HandleEvent
     private fun onProfileJoin() = updateTrophyFishInInventory()
 
-    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    @HandleEvent
     private fun onOwnInventoryItemUpdate() = updateTrophyFishInInventory()
 
     private fun updateTrophyFishInInventory() {
