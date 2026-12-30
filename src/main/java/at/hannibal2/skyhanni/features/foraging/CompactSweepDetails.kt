@@ -7,20 +7,20 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.NumberUtil.formatDouble
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrEmpty
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.chat.TextHelper.onClick
+import at.hannibal2.skyhanni.utils.chat.TextHelper.send
 import at.hannibal2.skyhanni.utils.compat.hover
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
 @SkyHanniModule
 object CompactSweepDetails {
 
-    private val config get() = SkyHanniMod.feature.foraging.trees
+    private val config get() = SkyHanniMod.feature.foraging.trees.compactSweep
     private val patternGroup = RepoPattern.group("foraging.sweep-details")
 
     /**
@@ -80,6 +80,7 @@ object CompactSweepDetails {
     private var sweepDetailsAreDirty = false
     private var isInsideSweepDetails = false
     private var sweepDetails: SweepDetails = SweepDetails()
+    private var count = 0
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -186,8 +187,9 @@ object CompactSweepDetails {
                 HypixelCommands.treeGifts()
             },
         )
-
-        ChatUtils.chat(chatComponent, prefix = false)
+        count += 1
+        val id = 0x53485357 + (count % config.compactSweepAmount)
+        chatComponent.send(id)
         resetSweepDetailsVariables()
     }
 

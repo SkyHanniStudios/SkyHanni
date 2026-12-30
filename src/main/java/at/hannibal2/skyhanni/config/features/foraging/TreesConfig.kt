@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
 
@@ -21,10 +22,9 @@ class TreesConfig {
     val progress = TreeProgressConfig()
 
     @Expose
-    @ConfigOption(name = "Compact Sweep Details", desc = "Compacts messages related to Sweep Details calculations.")
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var compactSweepDetails = true
+    @ConfigOption(name = "Compact Sweep Details", desc = "")
+    @Accordion
+    val compactSweep = CompactSweepDetailsConfig()
 
     @Expose
     @ConfigOption(name = "Mute Tree Breaking", desc = "Mutes the sound of the tree fully breaking.")
