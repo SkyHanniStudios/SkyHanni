@@ -62,6 +62,14 @@ class GuiConfig {
     @ConfigEditorSlider(minValue = 0.1f, maxValue = 10f, minStep = 0.05f)
     var globalScale: Float = 1f
 
+    @Expose
+    @ConfigOption(
+        name = "Smooth Table Scrolling",
+        desc = "Scroll smoothly through tables, for example in item trackers, instead of row by row.",
+    )
+    @ConfigEditorBoolean
+    var smoothTableScrolling: Boolean = false
+
     @ConfigOption(
         name = "Removed Feature",
         desc = "SkyHanni's Custom Scoreboard no longer exists. Please switch to the individual mod for this feature.",

@@ -32,11 +32,16 @@ abstract class ScrollListRenderable internal constructor(
     override val verticalAlign get() = config.verticalAlign
 
     private val overflows get() = virtualHeight > height
-    private val maxScroll get() = virtualHeight - height + if (config.showScrollableTipsInList && overflows) scrollUpTip.height else 0
+    private val maxScroll: Int
+        get() {
+            val upTipSpace = if (config.showScrollableTipsInList && !config.snapToItems) scrollUpTip.height else 0
+            return virtualHeight - height + if (overflows) upTipSpace else 0
+        }
 
-    protected fun calculateWidth(): Int {
+    protected fun calculateWidth(reserveTips: Boolean = true): Int {
         val scrollbarWidth = if (config.showScrollbar && overflows) SCROLLBAR_WIDTH else 0
-        return maxOf(items.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) + scrollbarWidth
+        val tipsWidth = if (reserveTips) maxOf(scrollDownTip.width, scrollUpTip.width) else 0
+        return maxOf(items.maxOfOrNull { it.width } ?: 0, tipsWidth) + scrollbarWidth
     }
 
     protected fun createScroll() = ScrollInput.Companion.Vertical(config.scrollValue, 0, maxScroll, config.velocity, config.button)
@@ -51,27 +56,42 @@ abstract class ScrollListRenderable internal constructor(
         val contentBottom = downTipTop.coerceAtLeast(contentTop)
 
         if (showsUpTip) scrollUpTip.renderAtY(mouseOffsetX, mouseOffsetY, 0.0)
-        if (contentBottom > contentTop) renderItems(mouseOffsetX, mouseOffsetY, contentTop, contentBottom)
-        if (showsDownTip) scrollDownTip.renderAtY(mouseOffsetX, mouseOffsetY, downTipTop.toDouble())
+        if (config.snapToItems) {
+            renderSnapped(mouseOffsetX, mouseOffsetY, contentTop, contentBottom, showsDownTip)
+        } else {
+            if (contentBottom > contentTop) renderItems(mouseOffsetX, mouseOffsetY, contentTop, contentBottom, scroll.asDouble())
+            if (showsDownTip) scrollDownTip.renderAtY(mouseOffsetX, mouseOffsetY, downTipTop.toDouble())
+        }
         if (config.showScrollbar && overflows) renderScrollbar()
     }
 
-    private fun renderItems(mouseOffsetX: Int, mouseOffsetY: Int, contentTop: Int, contentBottom: Int) {
+    private fun renderSnapped(mouseOffsetX: Int, mouseOffsetY: Int, contentTop: Int, contentBottom: Int, showsDownTip: Boolean) {
+        val edges = items.runningFold(0) { edge, item -> edge + item.height }
+        val tops = edges.dropLast(1)
+        val start = tops.firstOrNull { it >= scroll.asInt() + contentTop } ?: tops.lastOrNull() ?: return
+        val cutOffEnd = start + contentBottom - contentTop
+        val end = edges.lastOrNull { it in start + 1..cutOffEnd } ?: cutOffEnd
+        val itemsBottom = contentTop + end - start
+
+        renderItems(mouseOffsetX, mouseOffsetY, contentTop, itemsBottom, start.toDouble())
+        if (showsDownTip && end < edges.last()) scrollDownTip.renderAtY(mouseOffsetX, mouseOffsetY, itemsBottom.toDouble())
+    }
+
+    private fun renderItems(mouseOffsetX: Int, mouseOffsetY: Int, contentTop: Int, contentBottom: Int, scrollOffset: Double) {
         val mouseInContent = Renderable.currentRenderPassMousePosition?.let { [x, y] ->
             x - mouseOffsetX in 0 until width && y - mouseOffsetY in contentTop until contentBottom
         } ?: false
         GuiRenderUtils.enableScissor(0, contentTop, width, contentBottom)
         try {
             Renderable.withHoverSuppressed(!mouseInContent) {
-                renderVisibleItems(mouseOffsetX, mouseOffsetY, contentTop, contentBottom - contentTop)
+                renderVisibleItems(mouseOffsetX, mouseOffsetY, contentTop, contentBottom - contentTop, scrollOffset)
             }
         } finally {
             GuiRenderUtils.disableScissor()
         }
     }
 
-    private fun renderVisibleItems(mouseOffsetX: Int, mouseOffsetY: Int, contentTop: Int, contentHeight: Int) {
-        val scrollOffset = scroll.asDouble()
+    private fun renderVisibleItems(mouseOffsetX: Int, mouseOffsetY: Int, contentTop: Int, contentHeight: Int, scrollOffset: Double) {
         val visibleEnd = scrollOffset + contentHeight
         var virtualY = 0
         for (item in items) {
@@ -149,10 +169,11 @@ private class SearchableScrollList(
     }
 }
 
-class ScrollListRenderableConfig : InteractionConfig() {
+open class ScrollListRenderableConfig : InteractionConfig() {
     var scrollValue: ScrollValue = ScrollValue()
     var velocity: Double = 2.0
     var button: InputConstants.Key? = null
+    var snapToItems: Boolean = false
     var showScrollableTipsInList: Boolean = false
     var showScrollbar: Boolean = false
     var scrollbarTrackColor: ChromaColour = defaultTrackColor
