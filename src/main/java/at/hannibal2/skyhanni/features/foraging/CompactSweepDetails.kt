@@ -155,6 +155,7 @@ object CompactSweepDetails {
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(153, "foraging.trees.compactSweepDetails", "foraging.trees.compactSweep.compactSweepDetails")
     }
+
     private fun sendCompactedResults() {
         sweepDetails.penalties.add(
             "§6Final Logs: §a${sweepDetails.logs} " +
