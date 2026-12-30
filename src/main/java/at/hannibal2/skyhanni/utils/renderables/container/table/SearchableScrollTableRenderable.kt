@@ -7,14 +7,14 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import com.mojang.blaze3d.platform.InputConstants
 
-class SearchableScrollTable internal constructor(
+class SearchableScrollTableRenderable internal constructor(
     rows: TableRows,
     searchTexts: Collection<String?>,
     height: Int,
     textInput: TextInput,
     key: Int,
     config: ScrollTableConfig,
-) : ScrollTable(rows, height, config, reserveTips = true) {
+) : ScrollTableRenderable(rows, height, config, reserveTips = true) {
     init {
         val content = rows.withSearchTexts(searchTexts)
         showRows(Renderable.filterList(content, textInput.textBox))
@@ -31,7 +31,7 @@ class SearchableScrollTable internal constructor(
         ): Renderable {
             val tableConfig = ScrollTableConfig().apply(config)
             val rows = TableRows(content.keys, tableConfig)
-            return SearchableScrollTable(rows, content.values, height, textInput, key, tableConfig).withHeader()
+            return SearchableScrollTableRenderable(rows, content.values, height, textInput, key, tableConfig).withHeader()
         }
 
         @Deprecated("Use Renderable.searchableScrollTable with a config block instead")

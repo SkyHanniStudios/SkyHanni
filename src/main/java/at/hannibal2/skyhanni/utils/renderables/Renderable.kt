@@ -30,7 +30,7 @@ import at.hannibal2.skyhanni.utils.renderables.container.ScrollListRenderableCon
 import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderable
 import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.container.SearchableScrollList
-import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTable.Companion.searchableScrollTable
+import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTableRenderable.Companion.searchableScrollTable
 import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.decorators.BoundsRenderable
 import at.hannibal2.skyhanni.utils.renderables.decorators.UnderlinedRenderable.Companion.underlined

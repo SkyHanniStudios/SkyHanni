@@ -10,7 +10,7 @@ import at.hannibal2.skyhanni.utils.renderables.container.ScrollListRenderableCon
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import com.mojang.blaze3d.platform.InputConstants
 
-open class ScrollTable internal constructor(
+open class ScrollTableRenderable internal constructor(
     rows: TableRows,
     height: Int,
     config: ScrollTableConfig,
@@ -48,7 +48,7 @@ open class ScrollTable internal constructor(
         ): Renderable {
             val tableConfig = ScrollTableConfig().apply(config)
             val rows = TableRows(content, tableConfig)
-            return ScrollTable(rows, height, tableConfig, reserveTips = tableConfig.showScrollableTipsInList).withHeader()
+            return ScrollTableRenderable(rows, height, tableConfig, reserveTips = tableConfig.showScrollableTipsInList).withHeader()
         }
 
         @Deprecated("Use Renderable.scrollTable with a config block instead")

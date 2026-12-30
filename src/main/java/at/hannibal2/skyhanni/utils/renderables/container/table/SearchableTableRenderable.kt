@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 
-class SearchableTable internal constructor(
+class SearchableTableRenderable internal constructor(
     content: Map<List<Renderable>, String?>,
     private val textInput: TextInput,
     key: Int,
@@ -36,7 +36,7 @@ class SearchableTable internal constructor(
             textInput: TextInput,
             key: Int,
             config: TableRenderableConfig.() -> Unit,
-        ): Renderable = SearchableTable(content, textInput, key, TableRenderableConfig().apply(config))
+        ): Renderable = SearchableTableRenderable(content, textInput, key, TableRenderableConfig().apply(config))
 
         @Deprecated("Use Renderable.searchableTable with a config block instead")
         fun Renderable.Companion.searchableTable(

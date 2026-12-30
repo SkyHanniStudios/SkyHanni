@@ -12,7 +12,7 @@ import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addStrin
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.hoverTips
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
-import at.hannibal2.skyhanni.utils.renderables.container.table.ScrollTable.Companion.scrollTable
+import at.hannibal2.skyhanni.utils.renderables.container.table.ScrollTableRenderable.Companion.scrollTable
 import at.hannibal2.skyhanni.utils.renderables.container.table.TableRenderable.Companion.table
 import at.hannibal2.skyhanni.utils.renderables.interactables.CycleButtonRenderable.Companion.cycleButton
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
