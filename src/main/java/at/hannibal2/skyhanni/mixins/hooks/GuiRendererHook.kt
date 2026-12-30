@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.minecraftevents.ClientEvents
 import at.hannibal2.skyhanni.config.features.chroma.ChromaConfig.Direction
 import at.hannibal2.skyhanni.features.chroma.ChromaManager
@@ -67,7 +66,7 @@ object GuiRendererHook {
     }
 
     fun replacePipeline(state: GuiElementRenderState, original: Operation<RenderPipeline>): RenderPipeline {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get() || state !is GlyphRenderState) return original.call(state)
+        if (!ChromaManager.isEnabled() || state !is GlyphRenderState) return original.call(state)
         val glyphColor = (state.renderable as? GlyphInstance)?.style?.color ?: return original.call(state)
         return if (glyphColor.name == "chroma") SkyHanniRenderPipeline.CHROMA_TEXT() else original.call(state)
     }
