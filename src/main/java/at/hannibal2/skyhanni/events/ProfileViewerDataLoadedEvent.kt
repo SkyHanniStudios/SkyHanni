@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.utils.system.PlatformUtils
  * Posted on the game thread when a profile viewer mod has loaded the API data of the selected profile.
  *
  * @param playerData The loaded API data, it only contains the selected profile.
+ * @param modid The mod id of the profile viewer, e.g. `skyblockpv` or `skyblocker`.
  * @param reason Why the data was loaded, only [Reason.OPEN] means that the player opened the profile viewer.
  */
 @PrimaryFunction("onProfileViewerDataLoaded")
