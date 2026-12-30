@@ -14,7 +14,6 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.validate
 import java.io.File
 import java.io.OutputStreamWriter
 
@@ -154,11 +153,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         isDirty: Boolean,
         primaryFunctionNames: Set<String>,
     ): KSClassDeclaration? {
-        if (!symbol.validate(apiFeatures = apiFeatures)) {
-            logger.warn("Symbol is not valid: $symbol")
-            symbol.containingFile?.filePath?.let(failedFilePaths::add)
-            return null
-        }
         if (symbol !is KSClassDeclaration) {
             logger.error("@SkyHanniModule is only valid on class declarations", symbol)
             return null
@@ -190,6 +184,12 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         val hasPrimaryFunction = function.simpleName.asString() in primaryFunctionNames
         val hasExplicitEventSpec = handleEvent.hasExplicitEventSpec()
         val name = (function.qualifiedName ?: function.simpleName).asString()
+
+        if (eventParameterType?.isError == true) {
+            logger.warn("Event type of $name could not be resolved", function)
+            function.containingFile?.filePath?.let(failedFilePaths::add)
+            return
+        }
 
         when (parameterCount) {
             0 -> if (!hasPrimaryFunction && !hasExplicitEventSpec) {
