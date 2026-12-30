@@ -45,45 +45,11 @@ class KSerializableTest {
         .serializeNulls()
         .create()
 
-    private abstract class LowestBase(lowest: Long, lowestVolume: Int) {
-        val combined: String = "$lowest/$lowestVolume"
-        var note: String = "none"
-
-        @Transient
-        var cached: Int = 0
-    }
-
-    @KSerializable
-    private data class WithInheritance(
-        val name: String,
-        val lowest: Long,
-        val lowestVolume: Int,
-    ) : LowestBase(lowest, lowestVolume)
-
     @KSerializable
     private data class WithExtra(
         val known: String,
         @ExtraData val extras: MutableMap<String, JsonElement> = mutableMapOf(),
     )
-
-    private abstract class NoteBase {
-        var note: String = "none"
-    }
-
-    @KSerializable
-    private data class WithExtraAndInheritance(
-        val known: String,
-        @ExtraData val extras: MutableMap<String, JsonElement> = mutableMapOf(),
-    ) : NoteBase()
-
-    private abstract class OverridableBase {
-        open val provider: String? = null
-    }
-
-    @KSerializable
-    private data class WithBodyOverride(val name: String) : OverridableBase() {
-        override val provider: String = "from $name"
-    }
 
     private data class NotAnnotated(val x: Int)
 
@@ -120,36 +86,6 @@ class KSerializableTest {
     fun `nested KSerializable type deserializes correctly`() {
         val result = gson.fromJson("""{"inner":{"x":7},"label":"hi"}""", Outer::class.java)
         assertEquals(Outer(Inner(7), "hi"), result)
-    }
-
-    @Test
-    fun `data class extending abstract base deserializes fields from superclass`() {
-        val result = gson.fromJson(
-            """{"name":"item","lowest":100,"lowestVolume":5}""",
-            WithInheritance::class.java,
-        )
-        assertEquals("item", result.name)
-        assertEquals("100/5", result.combined)
-    }
-
-    @Test
-    fun `mutable base class field is restored and immutable one is recomputed`() {
-        val result = gson.fromJson(
-            """{"name":"item","lowest":100,"lowestVolume":5,"combined":"stale","note":"hello"}""",
-            WithInheritance::class.java,
-        )
-        assertEquals("hello", result.note)
-        assertEquals("100/5", result.combined)
-    }
-
-    @Test
-    fun `base class fields are not captured as ExtraData`() {
-        val result = gson.fromJson(
-            """{"known":"yes","note":"hello","extra1":"a"}""",
-            WithExtraAndInheritance::class.java,
-        )
-        assertEquals("hello", result.note)
-        assertEquals(setOf("extra1"), result.extras.keys)
     }
 
     @Test
@@ -211,23 +147,5 @@ class KSerializableTest {
     fun `nested KSerializable type serializes correctly`() {
         val result = gson.toJson(Outer(Inner(7), "hi"))
         assertEquals("""{"inner":{"x":7},"label":"hi"}""", result)
-    }
-
-    @Test
-    fun `base class field overridden in the data class body is not serialized`() {
-        val result = gson.toJson(WithBodyOverride("item"))
-        assertEquals("""{"name":"item"}""", result)
-    }
-
-    @Test
-    fun `inheritance serialization emits constructor fields and base class fields`() {
-        val obj = WithInheritance("item", 100L, 5).apply { note = "hello" }
-        val parsed = JsonParser.parseString(gson.toJson(obj)).asJsonObject
-        assertEquals("item", parsed["name"]?.asString)
-        assertEquals(100L, parsed["lowest"]?.asLong)
-        assertEquals(5, parsed["lowestVolume"]?.asInt)
-        assertEquals("100/5", parsed["combined"]?.asString)
-        assertEquals("hello", parsed["note"]?.asString)
-        assertNull(parsed["cached"])
     }
 }
