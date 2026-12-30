@@ -41,7 +41,7 @@ fun Renderable.Companion.searchableList(
         override val horizontalAlign = HorizontalAlignment.LEFT
         override val verticalAlign = VerticalAlignment.TOP
 
-        private val previousQuery: String = ""
+        private var previousQuery: String = ""
         private var scrollListRenderable: Renderable by LazyVar {
             createScrollListRenderable(getFilteredItems())
         }
@@ -50,6 +50,7 @@ fun Renderable.Companion.searchableList(
             val query = searchInput.textBox
             if (query != previousQuery) {
                 scrollListRenderable = createScrollListRenderable(getFilteredItems())
+                previousQuery = query
             }
             scrollListRenderable.render(mouseOffsetX, mouseOffsetY)
         }
