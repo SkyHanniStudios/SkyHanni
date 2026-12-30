@@ -17,11 +17,13 @@ import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.core.Vec3i
 import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration.Companion.milliseconds
@@ -30,9 +32,16 @@ import kotlin.time.Duration.Companion.milliseconds
 object MineshaftWaypointManager {
     private val config get() = SkyHanniMod.feature.mining.glaciteMineshaft.waypointsConfig
 
-    private const val EXIT_ARMOR_STAND_NAME = "Exit the Glacite Mineshaft"
     private const val LADDER_BLOCKS_FORWARD = 7
     private const val LADDER_BLOCKS_DOWN = -15
+
+    /**
+     * REGEX-TEST: Exit the Glacite Mineshaft
+     */
+    private val exitArmorStandPattern by RepoPattern.pattern(
+        "mining.glacitemineshaft.exitarmorstand",
+        "Exit the Glacite Mineshaft",
+    )
 
     val waypoints = mutableListOf<MineshaftWaypoint>()
     private var timeLastShared = SimpleTimeMark.farPast()
@@ -44,7 +53,7 @@ object MineshaftWaypointManager {
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
-        if (event.cleanName != EXIT_ARMOR_STAND_NAME) return
+        if (!exitArmorStandPattern.matches(event.cleanName)) return
         if (hasWaypoint(MineshaftWaypoint.Type.ENTRANCE)) return
 
         val location = event.entity.getLorenzVec().roundToBlock()
