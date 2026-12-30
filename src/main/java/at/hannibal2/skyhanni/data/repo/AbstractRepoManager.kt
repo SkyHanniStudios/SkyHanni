@@ -324,11 +324,9 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
             repoTgzFile.parentFile?.mkdirs()
             Files.copy(inputStream, repoTgzFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
-        with(repoFileSystem) {
-            if (!repoTgzFile.loadFromTgz(progress)) {
-                progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
-                logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
-            }
+        if (!loadRepoFiles(progress)) {
+            progress.update("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
+            logger.throwError("Failed to load backup repo from tar.gz file: ${repoTgzFile.absolutePath}")
         }
 
         isUsingBackup = true
@@ -524,9 +522,13 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         return FetchUnpackResult.SUCCESS
     }
 
-    private suspend fun loadRepoFiles(progress: ChatProgressUpdates): Boolean =
-        if (loadFromDisk) with(repoFileSystem) { repoDirectory.loadFromDirectory(progress) }
-        else loadRepoFromTgz(progress)
+    private suspend fun loadRepoFiles(progress: ChatProgressUpdates): Boolean {
+        if (!loadFromDisk) return loadRepoFromTgz(progress)
+        return with(repoFileSystem) {
+            if (!repoDirectory.exists() && !repoTgzFile.extractTgzTo(repoDirectory, progress)) false
+            else repoDirectory.loadFromDirectory(progress)
+        }
+    }
 
     // TODO `loadRepoFromTgz` should take the `switchToBackupOnFail` param, and be the central
     //  handler + dispatcher for doing so, instead of having each caller handle it "themselves".
