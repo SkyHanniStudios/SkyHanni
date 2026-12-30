@@ -10,9 +10,7 @@ import at.hannibal2.skyhanni.utils.MarkdownBuilder
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.VersionConstants
 import net.fabricmc.loader.api.FabricLoader
-import net.fabricmc.loader.api.Version
 import java.nio.file.Path
-import kotlin.jvm.optionals.getOrNull
 import kotlin.system.exitProcess
 
 /**
@@ -112,13 +110,6 @@ object PlatformUtils {
 
     fun isModInstalled(modId: String): Boolean {
         return FabricLoader.getInstance().isModLoaded(modId)
-    }
-
-    fun isModVersionAtLeast(modid: String, version: String): Boolean {
-        val modContainer = FabricLoader.getInstance().getModContainer(modid).getOrNull() ?: return false
-        val modVersion = modContainer.metadata.version
-        val targetVersion = Version.parse(version)
-        return modVersion >= targetVersion
     }
 
     fun isMcAbove(version: String): Boolean {

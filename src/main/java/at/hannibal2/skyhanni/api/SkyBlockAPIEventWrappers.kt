@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.utils.EnumUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.isInt
 import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.json.fromJson
-import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.JsonObject
 import com.google.gson.TypeAdapter
 import com.google.gson.stream.JsonReader
@@ -20,9 +19,6 @@ import com.google.gson.stream.JsonWriter
 
 @SkyHanniModule
 object SkyBlockAPIEventWrappers {
-    private val sbpvV2Avaliable by lazy {
-        PlatformUtils.isModVersionAtLeast("skyblockapi", "4.3.11")
-    }
 
     // Copied from NeuEventWrappers
     private val hypixelApiGson by lazy {
@@ -61,17 +57,9 @@ object SkyBlockAPIEventWrappers {
             .create()
     }
 
-    // Called from fabric.mod.json via skyblockapi:imc/pv-profile
-    // TODO: Remove in mc 27.1
-    @JvmStatic
-    fun onPvLoad(data: JsonObject) {
-        if (sbpvV2Avaliable) return
-        postPvEvent(data, "skyblockpv", OPEN)
-    }
-
     // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
     @JvmStatic
-    fun onPv2Load(data: JsonObject, modid: String, reasonStr: String) {
+    fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) {
         val reason = EnumUtils.enumValueOfOrNull<ProfileViewerDataLoadedEvent.Reason>(
             reasonStr.uppercase()
         ) ?: OTHER
