@@ -18,7 +18,7 @@ class GuiOptionEditorDeprecatedVersion(option: ProcessedOption) : GuiOptionEdito
         context.drawColoredRect(x.toFloat(), y.toFloat(), (x + 2).toFloat(), y + 55f, Color.RED.rgb)
         context.drawColoredRect(x + width.toFloat() - 2, y.toFloat(), (x + width).toFloat(), y + 55f, Color.RED.rgb)
 
-        for ((index, s) in versionData.withIndex()) {
+        for ([index, s] in versionData.withIndex()) {
             context.drawStringScaledMaxWidth(s.asStructuredText(), fr, x + 10, y + 10 + 11 * index, false, width - 20, -1)
         }
 

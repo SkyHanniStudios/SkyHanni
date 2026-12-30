@@ -99,8 +99,8 @@ object ConfigCommand {
 
     // defaultRoot must not outlive the command, its objects end up in the live config
     private fun resolveReset(term: String, defaultRoot: SkyHanniConfig): ResetTarget {
-        val (field, defaultValue, _) = getComplexField(term, defaultRoot)
-        val (_, _, parent) = getComplexField(term, SkyHanniMod.feature)
+        val [field, defaultValue] = getComplexField(term, defaultRoot)
+        val [_, _, parent] = getComplexField(term, SkyHanniMod.feature)
         return ResetTarget(field, defaultValue, parent)
     }
 
@@ -323,8 +323,8 @@ object ConfigCommand {
     }
 
     private fun startSearch(args: Array<String>): String {
-        val (configFilter, configSearchTerm) = createFilter(true) { args[1].lowercase() }
-        val (classFilter, classSearchTerm) = createFilter(args.size == 3) { args[2].lowercase() }
+        val [configFilter, configSearchTerm] = createFilter(true) { args[1].lowercase() }
+        val [classFilter, classSearchTerm] = createFilter(args.size == 3) { args[2].lowercase() }
 
         val elements = findConfigElements(configFilter, classFilter)
         val builder = StringBuilder()
@@ -351,7 +351,7 @@ object ConfigCommand {
     ): MutableList<String> {
         val list = mutableListOf<String>()
 
-        for ((name, obj) in loadAllRootFields()) {
+        for ([name, obj] in loadAllRootFields()) {
             if (name == "config.DISCORD") continue
             if (name == "config.GITHUB") continue
 
@@ -560,7 +560,7 @@ object ConfigCommand {
             ignoreErrorCache = true,
         )
         // ErrorManager takes one throwable, so the other failures go to the log
-        for ((term, e) in failures.entries.drop(1)) {
+        for ([term, e] in failures.entries.drop(1)) {
             SkyHanniMod.logger.warn("Could not reset keybind '$term'", e)
         }
     }
