@@ -52,8 +52,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
      */
     @OptIn(ExperimentalStdlibApi::class)
     @Suppress("UNCHECKED_CAST")
-    context(type: TypeToken<*>)
-    private fun Gson.resolveAdapter(field: KProperty1<Any, Any?>): TypeAdapter<Any?> {
+    private fun Gson.resolveAdapter(field: KProperty1<Any, Any?>, type: TypeToken<*>): TypeAdapter<Any?> {
         val kType = field.returnType
         val javaTypeForAdapter = if (kType.jvmErasure.java.isAnnotationPresent(JvmInline::class.java)) {
             kType.jvmErasure.java
@@ -73,11 +72,11 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
      * @param gson The Gson instance to source type adapters from.
      * @param params The primary constructor parameters to process.
      */
-    context(type: TypeToken<T>)
     private fun <T : Any> buildParameterInfos(
         kotlinClass: KClass<T>,
         gson: Gson,
         params: List<KParameter>,
+        type: TypeToken<T>,
     ): Map<String, ParameterInfo> = params.mapNotNull { param ->
         @Suppress("UNCHECKED_CAST")
         val field = kotlinClass.memberProperties.single { it.name == param.name } as KProperty1<Any, Any?>
@@ -85,7 +84,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
         val name = param.findAnnotation<SerializedName>()?.value
             ?: serializedName(field)
             ?: param.name!!
-        val adapter = gson.resolveAdapter(field)
+        val adapter = gson.resolveAdapter(field, type)
         ParameterInfo(param, adapter, name, field)
     }.associateBy { it.name }
 
@@ -99,7 +98,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
             isAccessible = true
         } ?: return null
 
-        val parameterInfos = context(type) { buildParameterInfos(kotlinClass, gson, primaryConstructor.parameters) }
+        val parameterInfos = buildParameterInfos(kotlinClass, gson, primaryConstructor.parameters, type)
 
         return object : TypeAdapter<T>() {
             override fun write(out: JsonWriter, value: T?) {
