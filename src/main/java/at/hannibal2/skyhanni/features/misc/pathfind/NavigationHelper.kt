@@ -45,7 +45,7 @@ object NavigationHelper {
         GraphNodeTag.CRIMSON_MINIBOSS,
     )
 
-    fun nagivateAsync(searchTerm: String, allowInstant: Boolean = true) {
+    private fun doCommandAsync(searchTerm: String, allowInstant: Boolean = true) {
         commandCoroutine.launch {
             runCommand(searchTerm, allowInstant)
         }
@@ -58,7 +58,7 @@ object NavigationHelper {
         // going back always shows the list, otherwise an exact match would just navigate again
         val goBack = {
             IslandGraphs.stopNavigation()
-            nagivateAsync(searchTerm, allowInstant = false)
+            doCommandAsync(searchTerm, allowInstant = false)
         }
         val title = if (searchTerm.isBlank()) "SkyHanni Navigation Locations" else "SkyHanni Navigation Locations Matching: \"$searchTerm\""
 
@@ -162,13 +162,13 @@ object NavigationHelper {
                 ChatUtils.chat("Started Navigating to custom goal at §f${location.toLocalFormat()}", messageId = messageId)
             }
             argCallback("search", BrigadierArguments.greedyString(), BrigadierUtils.dynamicSuggestionProvider { getNames() }) {
-                nagivateAsync(it.lowercase().removeColor())
+                doCommandAsync(it.lowercase().removeColor())
             }
             literalCallback("stop") {
                 IslandGraphs.manualCancel()
             }
             simpleCallback {
-                nagivateAsync("")
+                doCommandAsync("")
             }
         }
     }

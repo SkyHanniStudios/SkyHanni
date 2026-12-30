@@ -54,7 +54,7 @@ object SkyBlockItemListPlugin : Plugin {
                     npcNamePattern.matchMatcher(shopRecipe.npc().toInternalName().itemNameWithoutColor) {
                         val fixedName = group("name")
                         // TODO: make this support crossisland pathfinding
-                        NavigationHelper.nagivateAsync(fixedName.lowercase())
+                        NavigationHelper.doCommandAsync(fixedName.lowercase())
                     }
                 }.apply {
                     tooltip(Tooltip.create(Component.literal("Pathfind to NPC using SkyHanni.")))
