@@ -136,7 +136,7 @@ object FarmingWeightData {
 
     private fun addWeight(amount: Double, type: EliteLeaderboardMode? = null) {
         if (type == null) {
-            weightMap.forEach { (type, value) -> weightMap[type] = value + amount }
+            weightMap.forEach { [type, value] -> weightMap[type] = value + amount }
         } else {
             weightMap[type] = amount + (weightMap[type] ?: 0.0)
         }
@@ -166,7 +166,7 @@ object FarmingWeightData {
             }
             profileId = apiData.profileId
             // we track this, so we only want elite values if they're higher or significantly different from what we have tracked
-            apiData.crops.forEach { (name, value) ->
+            apiData.crops.forEach { [name, value] ->
                 run {
                     val crop = CropType.getByNameOrNull(name) ?: return@run
                     val storedAmount = crop.getCollection()
@@ -180,7 +180,7 @@ object FarmingWeightData {
 
             }
             // we don't track these so always prefer api data
-            apiData.uncountedCrops.forEach { (name, value) ->
+            apiData.uncountedCrops.forEach { [name, value] ->
                 CropType.getByNameOrNull(name)?.let { ignoredCollection[it] = value.toLong() }
             }
             bonusWeight = apiData.bonusWeight.sumAllValues()

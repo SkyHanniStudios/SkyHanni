@@ -46,7 +46,7 @@ object ToolTipData {
         }
         // TODO need a better way to handle this
         val newTooltip = mutableListOf<Component>()
-        for ((i, line) in tooltip.withIndex()) {
+        for ([i, line] in tooltip.withIndex()) {
             if (tooltipCopy.size > i && tooltipCopy[i] == line) {
                 newTooltip.add(originalToolTip[i])
             } else {

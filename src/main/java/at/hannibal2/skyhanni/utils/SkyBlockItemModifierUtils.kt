@@ -30,6 +30,7 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import java.util.Locale
 import java.util.UUID
+import kotlin.jvm.optionals.getOrElse
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -158,12 +159,13 @@ object SkyBlockItemModifierUtils {
             val added = warnedAboutPetParseFailure.add(colorlessName)
             if (!added || lastWarnedParseFailure.passedSince() <= 1.minutes) return null
             lastWarnedParseFailure = SimpleTimeMark.now()
-            ErrorManager.skyHanniError(
+            ErrorManager.logErrorWithData(
+                e,
                 "Failed to parse pet info for item: $colorlessName",
-                "exception" to e.message,
                 "extraAttributes" to extraAttributes.toString(),
                 "petInfoJson" to petInfoJson,
             )
+            null
         }
     }
 
@@ -204,7 +206,7 @@ object SkyBlockItemModifierUtils {
         val runesMap = getExtraAttributes()?.getCompoundOrDefault("runes") ?: return null
         val runesList = runesMap.keySet().associateWith { runesMap.getIntOrDefault(it) }.toList()
         if (runesList.isEmpty()) return null
-        val (name, tier) = runesList.first()
+        val [name, tier] = runesList.first()
         return "${name.uppercase()}_RUNE;$tier".toInternalName()
     }
 
@@ -296,6 +298,27 @@ object SkyBlockItemModifierUtils {
     fun SafeItemStack.getItemId() = getAttributeString("id")
 
     fun SafeItemStack.getMinecraftId() = BuiltInRegistries.ITEM.getKey(itemType)
+
+    // Credit to SkyblockAPI
+    fun SafeItemStack.getForagingBoosters(): List<NeuInternalName> {
+        val boosters = extraAttributes.getCompoundOrEmpty("booster_tiers").entrySet().associate { (key, value) ->
+            key to value.asInt().getOrElse { 0 }
+        }
+        if (boosters.isEmpty()) return emptyList()
+
+        return buildList {
+            for ([type, maxTier] in boosters) {
+                for (tier in 1..maxTier) {
+                    if (tier == 1 && !type.equals("hunting_wisdom", ignoreCase = true)) {
+                        add("${type}_BOOSTER".toInternalName())
+                    } else {
+                        val rarity = LorenzRarity.fromNeuPetIndex(tier - 1) ?: continue
+                        add("${type}_BOOSTER_${rarity.name}".toInternalName())
+                    }
+                }
+            }
+        }
+    }
 
     private val identifierPattern = "[a-z0-9_\\-.:]+".toRegex()
 

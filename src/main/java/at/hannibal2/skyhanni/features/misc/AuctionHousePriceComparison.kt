@@ -43,7 +43,7 @@ object AuctionHousePriceComparison {
 
         val map = mutableMapOf<Int, Long>()
 
-        for ((slot, stack) in event.inventoryItems) {
+        for ([slot, stack] in event.inventoryItems) {
             for (line in stack.getLore()) {
                 AuctionsHighlighter.buyItNowPattern.matchMatcher(line) {
                     map.add(stack, group("coins").formatLong(), slot)
