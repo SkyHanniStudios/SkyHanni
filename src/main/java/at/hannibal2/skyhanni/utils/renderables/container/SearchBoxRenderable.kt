@@ -63,22 +63,13 @@ class SearchBoxRenderable internal constructor(
     }
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-        if (config.renderOnTop && !isTextBoxHidden) {
-            renderText()
-            DrawContextUtils.translate(0f, textBoxSpace.toFloat())
-        }
+        val hasTextAbove = config.renderOnTop && !isTextBoxHidden
+        if (hasTextAbove) renderText()
         handleInput(mouseOffsetX, mouseOffsetY)
-        if (isTextBoxHidden) {
-            root.render(mouseOffsetX, mouseOffsetY)
-        } else if (config.renderOnTop) {
-            root.render(mouseOffsetX, mouseOffsetY + textBoxSpace)
-            DrawContextUtils.translate(0f, -textBoxSpace.toFloat())
-        } else {
-            root.render(mouseOffsetX, mouseOffsetY)
-            DrawContextUtils.translate(0f, config.ySpacing.toFloat())
-            renderText()
-            DrawContextUtils.translate(0f, -config.ySpacing.toFloat())
-        }
+        val hasTextBelow = !config.renderOnTop && !isTextBoxHidden
+        val rootY = if (hasTextAbove) textBoxSpace else 0
+        RenderableUtils.withOffset(mouseOffsetX, mouseOffsetY, y = rootY, block = root::render)
+        if (hasTextBelow) DrawContextUtils.translated(y = config.ySpacing) { renderText() }
     }
 
     private fun renderText() = RenderableUtils.renderString(searchPrefix + textInput.editText(), config.scale, config.color)
@@ -105,14 +96,16 @@ class SearchBoxRenderable internal constructor(
 /**
  * [onUpdateSize] runs when the search text makes the box bigger or smaller. A shared [textInput] needs its own [key] per listener.
  */
-class SearchBoxRenderableConfig : InteractionConfig() {
-    var textInput: TextInput = TextInput()
-    var key: Int = 0
-    var onUpdateSize: (Renderable) -> Unit = {}
-    var onHover: (TextInput) -> Unit = {}
-    var renderOnTop: Boolean = true
-    var hideIfNoText: Boolean = true
-    var ySpacing: Int = 0
-    var scale: Double = 1.0
-    var color: Color = Color.WHITE
-}
+class SearchBoxRenderableConfig(
+    var onUpdateSize: (Renderable) -> Unit = {},
+    var textInput: TextInput = TextInput(),
+    var renderOnTop: Boolean = true,
+    var hideIfNoText: Boolean = true,
+    var ySpacing: Int = 0,
+    var onHover: (TextInput) -> Unit = {},
+    bypassChecks: Boolean = false,
+    condition: () -> Boolean = { true },
+    var scale: Double = 1.0,
+    var color: Color = Color.WHITE,
+    var key: Int = 0,
+) : InteractionConfig(bypassChecks, condition)

@@ -67,9 +67,9 @@ class CycleButtonRenderable<T> internal constructor(
     }
 }
 
-class CycleButtonRenderableConfig<T> {
-    var getName: (T) -> String = { it.toString() }
-    var onChange: (T) -> Unit = {}
-    var enableUniverseScroll: Boolean = true
-    var scrollValue: ScrollValue = ScrollValue()
-}
+class CycleButtonRenderableConfig<T>(
+    var getName: (T) -> String = { it.toString() },
+    var onChange: (T) -> Unit = {},
+    var enableUniverseScroll: Boolean = true,
+    var scrollValue: ScrollValue = ScrollValue(),
+)

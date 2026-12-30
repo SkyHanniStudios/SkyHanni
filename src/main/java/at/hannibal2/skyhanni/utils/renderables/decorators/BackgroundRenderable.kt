@@ -2,11 +2,11 @@ package at.hannibal2.skyhanni.utils.renderables.decorators
 
 import at.hannibal2.skyhanni.utils.ColorUtils.toInt
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
-import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
+import at.hannibal2.skyhanni.utils.renderables.AlignmentConfig
+import at.hannibal2.skyhanni.utils.renderables.DefaultAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.resources.Identifier
 import java.awt.Color
@@ -23,9 +23,7 @@ class BackgroundRenderable internal constructor(
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         val padding = config.padding
         config.layersBelow.forEach { it(width, height) }
-        DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-        root.render(mouseOffsetX + padding, mouseOffsetY + padding)
-        DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
+        RenderableUtils.withOffset(mouseOffsetX, mouseOffsetY, padding, padding, root::render)
         config.layersAbove.forEach { it(width, height) }
     }
 
@@ -35,14 +33,12 @@ class BackgroundRenderable internal constructor(
     }
 }
 
-class BackgroundRenderableConfig {
+class BackgroundRenderableConfig : AlignmentConfig by DefaultAlignment() {
     var padding: Int = 2
     var radius: Int = 10
     var smoothness: Int = 2
     var fixedWidth: Int? = null
     var fixedHeight: Int? = null
-    var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT
-    var verticalAlign: VerticalAlignment = VerticalAlignment.TOP
 
     internal val layersBelow = mutableListOf<(width: Int, height: Int) -> Unit>()
     internal val layersAbove = mutableListOf<(width: Int, height: Int) -> Unit>()
