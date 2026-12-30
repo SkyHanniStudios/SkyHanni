@@ -24,7 +24,7 @@ object CompactSweepDetails {
 
     private val config get() = SkyHanniMod.feature.foraging.trees.compactSweep
     private val patternGroup = RepoPattern.group("foraging.sweep-details")
-    private const val SWEEP_BASE_HEX: Int = 0x53485357
+    private val messageIds = mutableListOf<Int>()
 
     /**
      * REGEX-TEST: §6Sweep Details: §r§2442∮ Sweep
@@ -194,11 +194,11 @@ object CompactSweepDetails {
                 HypixelCommands.treeGifts()
             },
         )
-
+        val limit = config.compactSweepAmount
         count += 1
-        if (config.compactSweepAmount != 0) {
-            val id = SWEEP_BASE_HEX + (count % config.compactSweepAmount)
-            chatComponent.send(id)
+        if (limit != 0) {
+            while (messageIds.size < limit) messageIds.add(ChatUtils.getUniqueMessageId())
+            chatComponent.send(messageIds[count % limit])
         } else {
             ChatUtils.chat(chatComponent, prefix = false)
         }

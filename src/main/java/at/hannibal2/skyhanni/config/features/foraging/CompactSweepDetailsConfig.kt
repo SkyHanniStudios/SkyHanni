@@ -19,5 +19,5 @@ class CompactSweepDetailsConfig {
         desc = "The number of previous sweep messages to persist in your chat. 0 to disable",
     )
     @ConfigEditorSlider(minValue = 0f, maxValue = 30f, minStep = 1f)
-    var compactSweepAmount = 5
+    var compactSweepAmount = 0
 }
