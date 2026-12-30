@@ -285,7 +285,13 @@ afterEvaluate {
 tasks.withType<KspAATask> {
     dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
+    BuildProgress.watch(
+        this,
+        buildProgressDirectory.resolve("$name.txt"),
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+    )
 }
 
 tasks.withType<Test> {
@@ -566,6 +572,8 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
 }
+
+apply(from = rootProject.file("gradle/source-change-guard.gradle.kts"))
 
 tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
     dependsOn(virtualEnums)
