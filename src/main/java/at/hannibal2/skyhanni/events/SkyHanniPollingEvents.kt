@@ -53,6 +53,13 @@ class SkyHanniServerTickEvent(val tick: Int) : PollingEvent() {
     fun repeatSeconds(i: Int, offset: Int = 0) = isMod(i * 20, offset)
 }
 
+/**
+ * Fired once per second on the main thread while the player is on Hypixel.
+ *
+ * Use [repeatSeconds] for longer intervals.
+ *
+ * @param totalSeconds counter that starts at 0 and goes up by one each time this event fires
+ */
 @PrimaryFunction("onSecondPassed")
 class SecondPassedEvent(private val totalSeconds: Int) : PollingEvent() {
     fun repeatSeconds(i: Int) = totalSeconds % i == 0
