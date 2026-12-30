@@ -21,13 +21,13 @@ object DiscountUtils {
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<ItemDiscountsJson>("misc/ItemDiscounts")
-        data.itemPriceCoinOnly.forEach { (string, coins) ->
+        data.itemPriceCoinOnly.forEach { [string, coins] ->
             itemPriceCoinOnly[string.toInternalName()] = coins
         }
         data.itemsToDiscountByArea.Emissary.forEach {
             emissaryItems.add(it.toInternalName())
         }
-        data.scalingDiscounts.Emissary.forEach { (reputation, discount) ->
+        data.scalingDiscounts.Emissary.forEach { [reputation, discount] ->
             emissaryScalingDiscounts[reputation.toInt()] = discount
         }
     }
@@ -49,7 +49,7 @@ object DiscountUtils {
     private fun NeuInternalName.getEmissaryDiscountedPrice(lowestNPCPrice: Double): Double {
         val rep = ProfileStorageData.profileSpecific?.crimsonIsle?.reputation?.maxBy { it.value }?.value ?: 0
         var itemDiscount = 0.0
-        emissaryScalingDiscounts.forEach { (reputation, discount) ->
+        emissaryScalingDiscounts.forEach { [reputation, discount] ->
             if (rep > reputation) itemDiscount = (discount) / 100
         }
         val priceDecrease = itemPriceCoinOnly[this]?.times(itemDiscount) ?: 0.0

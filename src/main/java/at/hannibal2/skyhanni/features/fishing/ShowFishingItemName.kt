@@ -61,7 +61,7 @@ object ShowFishingItemName {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((item, text) in itemsOnGround) {
+        for ([item, text] in itemsOnGround) {
             val location = event.exactLocation(item).up(0.8)
             event.drawString(location, text)
         }

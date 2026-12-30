@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.carnival
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -50,7 +49,7 @@ object CarnivalZombieShootout {
     private data class ShootoutZombie(val entity: Zombie, val type: ZombieType)
 
     private var content = Renderable.empty()
-    private var drawZombies = listOf<ShootoutZombie>()
+    private var drawZombies = emptyList<ShootoutZombie>()
     private val zombieTimes = mutableMapOf<ShootoutZombie, SimpleTimeMark>()
     private var maxType = ZombieType.LEATHER
     private var lamp: ShootoutLamp? = null
@@ -93,7 +92,7 @@ object CarnivalZombieShootout {
     private fun SkyHanniRenderWorldEvent.renderZombieTimer() {
         val zombiesToRemove = mutableListOf<ShootoutZombie>()
 
-        for ((zombie, time) in zombieTimes) {
+        for ([zombie, time] in zombieTimes) {
             val lifetime = zombie.type.lifetime
             val timer = lifetime - time.passedSince()
 
@@ -127,8 +126,8 @@ object CarnivalZombieShootout {
             drawWaypointFilled(it.pos, Color.RED, minimumAlpha = 1.0f)
         }
 
-        for ((zombie, type) in drawZombies) {
-            val entity = EntityUtils.getEntityByID(zombie.id) ?: continue
+        for ((entity, type) in drawZombies) {
+            val entity = EntityUtils.getEntityByID(entity.id) ?: continue
 
             val boundingBox = entity.boundingBox
 
@@ -150,15 +149,15 @@ object CarnivalZombieShootout {
         )
     }
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isEnabled() || !config.lampTimer) return
 
         config.lampPosition.renderRenderable(content, posLabel = "Lantern Timer")
     }
 
-    @HandleEvent(ServerBlockChangeEvent::class)
-    fun onBlockChange(event: ServerBlockChangeEvent) {
+    @HandleEvent
+    private fun onServerBlockChange(event: ServerBlockChangeEvent) {
         if (!isEnabled()) return
 
         val blockOld = event.old

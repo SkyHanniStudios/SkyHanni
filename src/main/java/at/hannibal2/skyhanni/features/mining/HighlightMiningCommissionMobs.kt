@@ -27,7 +27,7 @@ object HighlightMiningCommissionMobs {
     private val config get() = SkyHanniMod.feature.mining
 
     // TODO Commission API
-    private var active = listOf<(LivingEntity) -> Boolean>()
+    private var active = emptyList<(LivingEntity) -> Boolean>()
 
     // TODO Commission API
     private val commissionMobs: Map<String, (LivingEntity) -> Boolean> = mapOf(
@@ -78,7 +78,7 @@ object HighlightMiningCommissionMobs {
         if (!isEnabled()) return
 
         // TODO Commission API
-        active = commissionMobs.filter { (name, _) ->
+        active = commissionMobs.filterKeys { name ->
             event.tabList.findLast { line -> line.string.removeColor().trim().startsWith(name) }
                 ?.let { !it.string.endsWith("DONE") } ?: false
         }.values.toList()

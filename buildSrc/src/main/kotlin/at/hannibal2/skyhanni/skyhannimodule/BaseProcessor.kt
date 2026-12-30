@@ -6,6 +6,7 @@ import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessor
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSAnnotation
 import skyhannibuildsystem.progress.KspProgressProbe
 
 abstract class BaseProcessor(environment: SymbolProcessorEnvironment) : SymbolProcessor {
@@ -30,12 +31,15 @@ abstract class BaseProcessor(environment: SymbolProcessorEnvironment) : SymbolPr
 
     protected abstract fun processSymbols(resolver: Resolver): List<KSAnnotated>
 
+    protected fun KSAnnotation.getQualifiedName(): String? =
+        annotationType.resolve().declaration.qualifiedName?.asString()
+
     companion object {
         const val MOD_VERSION_OPTION = "skyhanni.modver"
         const val MC_VERSION_OPTION = "skyhanni.mcver"
         const val BUILD_PATHS_OPTION = "skyhanni.buildpaths"
         const val CACHE_DIR_OPTION = "skyhanni.cachedir"
         private const val UNVERSIONED = "0.0.0"
-        private const val DEFAULT_MC_VERSION = "26.2"
+        private const val DEFAULT_MC_VERSION = "26.3"
     }
 }

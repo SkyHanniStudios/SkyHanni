@@ -48,9 +48,9 @@ object GardenComposterInventoryFeatures {
             }
 
             if (next) {
-                if (line.string.endsWith(" Copper")) continue
+                if (line.string.endsWith(" Brass")) continue
                 if (line.string == "") break
-                val (itemName, amount) = ItemUtils.readItemAmount(line.formattedTextCompatLessResets().removePrefix("§5")) ?: run {
+                val [itemName, amount] = ItemUtils.readItemAmount(line.formattedTextCompatLessResets().removePrefix("§5")) ?: run {
                     ErrorManager.logErrorStateWithData(
                         "Error reading item line",
                         "could not read item line",
@@ -82,7 +82,7 @@ object GardenComposterInventoryFeatures {
             if (event.gui !is ContainerScreen) return
             val chest = event.container as ChestMenu
 
-            for ((slot, stack) in chest.getUpperItems()) {
+            for ([slot, stack] in chest.getUpperItems()) {
                 if (stack.getLore().any { it == "§eClick to upgrade!" }) {
                     slot.highlight(LorenzColor.GOLD)
                 }

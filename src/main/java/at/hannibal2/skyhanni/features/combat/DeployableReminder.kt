@@ -4,7 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.combat.DeployableReminderConfig.WarningType
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.SlayerApi
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.slayer.SlayerStateChangeEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -35,7 +35,7 @@ object DeployableReminder {
     @HandleEvent
     fun onSlayerStateChange(event: SlayerStateChangeEvent) {
         if (!isActive(SLAYER)) return
-        if (event.state != SlayerApi.ActiveQuestState.BOSS_FIGHT) return
+        if (event.state != BOSS_FIGHT) return
 
         scheduleWarning(
             warningType = SLAYER,

@@ -77,7 +77,7 @@ object NpcTradeHelper {
     }
 
     private fun buildTradeItems(): Map<String, TradeItem> =
-        NpcTradeApi.trades.mapValues { (_, trade) -> buildTradeItem(trade.costs) }
+        NpcTradeApi.trades.mapValues { [_, trade] -> buildTradeItem(trade.costs) }
 
     private fun buildTradeItem(costs: List<LoreCostEntry>): TradeItem {
         var coinTotal = 0.0
@@ -140,7 +140,7 @@ object NpcTradeHelper {
         if (!config.costBreakdown) return
         val tradeItem = tradeItems[event.itemStack.cleanName] ?: return
 
-        for ((index, component) in event.toolTip.withIndex()) {
+        for ([index, component] in event.toolTip.withIndex()) {
             // the tooltip prefixes every lore line, the lines from the item itself do not have it
             val line = component.formattedTextCompatLessResets().removePrefix("§5§o")
             if (LoreCostUtils.isCostHeader(line)) {
