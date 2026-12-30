@@ -61,7 +61,7 @@ object BeachBallCatchHelper {
         "event.year-of-the-seal.beach-ball-tracker.result.normal",
         ".*You kept the Bouncy Beach Ball in the air for \\d+ bounces and earned (?<treats>\\d+) Fishy Treat.*",
     )
-    
+
     private var bounceCount = 0
 
     private fun check(entity: ArmorStand) {
@@ -108,7 +108,7 @@ object BeachBallCatchHelper {
             bounceCount = 0
         }
     }
-    
+
     @HandleEvent(onlyOnSkyblock = true)
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
