@@ -13,17 +13,19 @@ import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderable
 /**
  * A button that switches through every entry of [universe], forwards on left click and backwards on right click.
  */
-class CycleButton<T> internal constructor(
+class CycleButtonRenderable<T> internal constructor(
     private val label: String,
     private val current: T,
     private val universe: List<T>,
-    private val config: CycleButtonConfig<T>,
+    private val config: CycleButtonRenderableConfig<T>,
 ) : RenderableDecoratorOnlyRender {
     override val root: Renderable = Renderable.horizontal {
         addString("§7$label §a[")
         add(createButton())
         addString("§a]")
     }
+
+    override fun render(mouseOffsetX: Int, mouseOffsetY: Int) = root.render(mouseOffsetX, mouseOffsetY)
 
     private fun createButton(): Renderable {
         val name = Renderable.hoverTips("§e${config.getName(current)}") { tips = createTips() }
@@ -60,12 +62,12 @@ class CycleButton<T> internal constructor(
             label: String,
             current: T,
             universe: List<T>,
-            config: CycleButtonConfig<T>.() -> Unit,
-        ): Renderable = CycleButton(label, current, universe, CycleButtonConfig<T>().apply(config))
+            config: CycleButtonRenderableConfig<T>.() -> Unit,
+        ): Renderable = CycleButtonRenderable(label, current, universe, CycleButtonRenderableConfig<T>().apply(config))
     }
 }
 
-class CycleButtonConfig<T> {
+class CycleButtonRenderableConfig<T> {
     var getName: (T) -> String = { it.toString() }
     var onChange: (T) -> Unit = {}
     var enableUniverseScroll: Boolean = true

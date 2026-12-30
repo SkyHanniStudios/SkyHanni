@@ -13,9 +13,9 @@ import com.mojang.blaze3d.platform.InputConstants
 /**
  * A button that stays pressed until the next click.
  */
-class DarkRectButton internal constructor(
+class DarkRectButtonRenderable internal constructor(
     override val root: Renderable,
-    private val config: DarkRectButtonConfig,
+    private val config: DarkRectButtonRenderableConfig,
 ) : RenderableDecorator {
     private var state = config.startState
 
@@ -46,12 +46,12 @@ class DarkRectButton internal constructor(
     }
 
     companion object {
-        fun Renderable.Companion.darkRectButton(content: Renderable, config: DarkRectButtonConfig.() -> Unit): Renderable =
-            DarkRectButton(content, DarkRectButtonConfig().apply(config))
+        fun Renderable.Companion.darkRectButton(content: Renderable, config: DarkRectButtonRenderableConfig.() -> Unit): Renderable =
+            DarkRectButtonRenderable(content, DarkRectButtonRenderableConfig().apply(config))
     }
 }
 
-class DarkRectButtonConfig {
+class DarkRectButtonRenderableConfig {
     var onClick: (state: Boolean) -> Unit = {}
     var onHover: (state: Boolean) -> Unit = {}
     var condition: (state: Boolean) -> Boolean = { true }
