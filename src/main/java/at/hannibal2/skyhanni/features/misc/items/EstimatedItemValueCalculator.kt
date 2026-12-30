@@ -48,6 +48,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getDungeonStarCount
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getEnrichment
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getFarmingForDummiesCount
+import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getForagingBoosters
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getFreeWill
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getGemstones
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHelmetSkin
@@ -82,10 +83,8 @@ import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sorted
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sortedDesc
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumByKey
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
-import at.hannibal2.skyhanni.utils.compat.NbtCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
-import at.hannibal2.skyhanni.utils.compat.getStringOrDefault
 import io.github.notenoughupdates.moulconfig.observer.Property
 import java.util.Locale
 
@@ -643,7 +642,7 @@ object EstimatedItemValueCalculator {
     }
 
     private fun addBoosters(stack: SafeItemStack, list: MutableList<String>): Double {
-        val boosters = stack.readBoosters()
+        val boosters = stack.getForagingBoosters()
         if (boosters.isEmpty()) return 0.0
 
         val [totalPrice, names] = getTotalAndNames(boosters)
@@ -928,19 +927,6 @@ object EstimatedItemValueCalculator {
         }
 
         return unlockedSlots
-    }
-
-    private fun SafeItemStack.readBoosters(): List<NeuInternalName> {
-        val list = NbtCompat.getStringTagList(extraAttributes, "boosters")
-        if (list.isEmpty) return emptyList()
-        val boosters = mutableListOf<NeuInternalName>()
-        for (i in list.indices) {
-            var internalName = list.getStringOrDefault(i)
-            if (internalName.isBlank()) continue
-            internalName += "_BOOSTER"
-            boosters.add(internalName.toInternalName())
-        }
-        return boosters
     }
 
     private fun NeuInternalName.getPrice(): Double = getPrice(config.priceSource.get())
