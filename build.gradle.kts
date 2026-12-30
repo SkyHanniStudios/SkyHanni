@@ -502,7 +502,9 @@ publishing.publications {
 detekt {
     buildUponDefaultConfig = true
     if (!providers.gradleProperty("detekt.analysisSessions").isPresent) {
-        analysisSessions = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+        val runtime = Runtime.getRuntime()
+        val heapMegabytes = runtime.maxMemory() / (1024 * 1024)
+        analysisSessions = minOf(runtime.availableProcessors() / 2L, heapMegabytes / 450).toInt().coerceAtLeast(1)
     }
     config.setFrom(rootProject.layout.projectDirectory.file("detekt/detekt.yml"))
     baseline = file(rootProject.layout.projectDirectory.file("detekt/baseline-main.xml"))
