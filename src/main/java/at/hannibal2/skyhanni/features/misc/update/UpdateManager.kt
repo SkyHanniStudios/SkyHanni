@@ -81,7 +81,7 @@ object UpdateManager {
 
     @HandleEvent
     private fun onWorldChange() {
-        if (!WzSkyBlockUtils.onHypixel) return
+        if (!SkyBlockUtils.onHypixel) return
         if (hasCheckedForUpdate) return
         checkUpdate()
     }
