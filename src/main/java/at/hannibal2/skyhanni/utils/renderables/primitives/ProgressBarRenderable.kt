@@ -4,11 +4,11 @@ import at.hannibal2.skyhanni.config.features.skillprogress.SkillProgressBarConfi
 import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.darker
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
-import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
+import at.hannibal2.skyhanni.utils.renderables.AlignmentConfig
+import at.hannibal2.skyhanni.utils.renderables.DefaultAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import net.minecraft.client.renderer.RenderPipelines
 import java.awt.Color
@@ -76,13 +76,12 @@ class ProgressBarRenderable internal constructor(
     }
 }
 
-class ProgressBarRenderableConfig {
-    var startColor: Color = Color(255, 0, 0)
-    var endColor: Color = Color(0, 255, 0)
-    var useChroma: Boolean = false
-    var texture: UsedTexture? = null
-    var width: Int = 182
-    var height: Int = 5
-    var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT
-    var verticalAlign: VerticalAlignment = VerticalAlignment.TOP
-}
+class ProgressBarRenderableConfig(
+    var startColor: Color = Color(255, 0, 0),
+    var endColor: Color = Color(0, 255, 0),
+    var useChroma: Boolean = false,
+    var texture: UsedTexture? = null,
+    var width: Int = 182,
+    var height: Int = 5,
+    alignment: AlignmentConfig = DefaultAlignment(),
+) : AlignmentConfig by alignment

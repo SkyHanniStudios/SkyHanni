@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.utils.renderables.container
 
-import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
-import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import at.hannibal2.skyhanni.utils.renderables.AlignmentConfig
+import at.hannibal2.skyhanni.utils.renderables.DefaultAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderYAligned
@@ -33,7 +33,7 @@ abstract class FixedSizeRenderable internal constructor(private val config: Fixe
     }
 }
 
-private class FixedWidthRenderable(
+internal class FixedWidthRenderable(
     private val root: Renderable,
     override val width: Int,
     config: FixedSizeRenderableConfig,
@@ -45,7 +45,7 @@ private class FixedWidthRenderable(
     }
 }
 
-private class FixedHeightRenderable(
+internal class FixedHeightRenderable(
     private val root: Renderable,
     override val height: Int,
     config: FixedSizeRenderableConfig,
@@ -57,7 +57,7 @@ private class FixedHeightRenderable(
     }
 }
 
-private class FixedWidthRow(
+internal class FixedWidthRow(
     private val content: List<Renderable>,
     override val width: Int,
     config: FixedSizeRenderableConfig,
@@ -70,15 +70,12 @@ private class FixedWidthRow(
         var xOffset = 0
         for (renderable in content) {
             val space = renderable.width + spacing
-            renderable.renderXYAligned(mouseOffsetX + xOffset, mouseOffsetY, space, height)
+            RenderableUtils.withOffset(mouseOffsetX, mouseOffsetY, x = xOffset) { offsetX, offsetY ->
+                renderable.renderXYAligned(offsetX, offsetY, space, height)
+            }
             xOffset += space
-            DrawContextUtils.translate(space.toFloat(), 0f)
         }
-        DrawContextUtils.translate(-xOffset.toFloat(), 0f)
     }
 }
 
-class FixedSizeRenderableConfig {
-    var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT
-    var verticalAlign: VerticalAlignment = VerticalAlignment.TOP
-}
+class FixedSizeRenderableConfig(alignment: AlignmentConfig = DefaultAlignment()) : AlignmentConfig by alignment
