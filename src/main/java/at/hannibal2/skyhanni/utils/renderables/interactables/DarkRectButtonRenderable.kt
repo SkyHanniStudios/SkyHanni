@@ -26,7 +26,7 @@ class DarkRectButtonRenderable internal constructor(
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         val active = isHovered(mouseOffsetX, mouseOffsetY) && config.condition(state) &&
-            Renderable.shouldAllowLink(true, config.bypassChecks)
+            RenderableInteraction.shouldAllowLink(config.bypassChecks)
         if (active) handleHover()
         if (state) GuiRenderUtils.drawFloatingRectLight(0, 0, width, height, shadow = active)
         else GuiRenderUtils.drawFloatingRectDark(0, 0, width, height, shadow = active)

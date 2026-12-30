@@ -1,23 +1,16 @@
 package at.hannibal2.skyhanni.utils.renderables
 
 
-import at.hannibal2.skyhanni.config.core.config.gui.GuiPositionEditor
 import at.hannibal2.skyhanni.config.features.skillprogress.SkillProgressBarConfig
-import at.hannibal2.skyhanni.data.GuiData
-import at.hannibal2.skyhanni.data.RenderData
-import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.data.model.TextInput
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
-import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullValues
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.renderables.container.DoubleLayeredRenderable.Companion.doubleLayered
 import at.hannibal2.skyhanni.utils.renderables.container.FixedSizeRenderable.Companion.fixedSizeColumn
 import at.hannibal2.skyhanni.utils.renderables.container.FixedSizeRenderable.Companion.fixedSizeLine
@@ -34,14 +27,13 @@ import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderable
 import at.hannibal2.skyhanni.utils.renderables.interactables.DarkRectButtonRenderable.Companion.darkRectButton
 import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderable.Companion.hoverTips
 import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderable.Companion.hoverable
+import at.hannibal2.skyhanni.utils.renderables.interactables.RenderableInteraction
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.ProgressBarRenderable.Companion.progressBar
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
-import net.minecraft.client.gui.screens.PauseScreen
-import net.minecraft.client.gui.screens.inventory.SignEditScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import java.awt.Color
@@ -58,7 +50,7 @@ interface Renderable {
     fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = isBoxHovered(mouseOffsetX, width, mouseOffsetY, height)
 
     fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) =
-        !hoverSuppressed && currentRenderPassMousePosition?.let { [x, y] ->
+        !RenderableInteraction.hoverSuppressed && RenderableInteraction.mousePosition?.let { [x, y] ->
             x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
         } ?: false
 
@@ -74,29 +66,20 @@ interface Renderable {
 
     companion object {
 
-        val logger = SkyHanniLogger("debug/renderable")
-        var currentRenderPassMousePosition: Pair<Int, Int>? = null
-        private var hoverSuppressed = false
-
-        fun <T> withMousePosition(mousePositionX: Int, mousePositionY: Int, block: () -> T): T {
-            val last = currentRenderPassMousePosition
-            try {
-                currentRenderPassMousePosition = Pair(mousePositionX, mousePositionY)
-                return block()
-            } finally {
-                currentRenderPassMousePosition = last
+        @Deprecated("Use RenderableInteraction.mousePosition instead")
+        var currentRenderPassMousePosition: Pair<Int, Int>?
+            get() = RenderableInteraction.mousePosition
+            set(value) {
+                RenderableInteraction.mousePosition = value
             }
-        }
 
-        internal fun withHoverSuppressed(suppressed: Boolean, block: () -> Unit) {
-            val last = hoverSuppressed
-            hoverSuppressed = last || suppressed
-            try {
-                block()
-            } finally {
-                hoverSuppressed = last
-            }
-        }
+        @Deprecated("Use RenderableInteraction.withMousePosition instead")
+        fun <T> withMousePosition(mousePositionX: Int, mousePositionY: Int, block: () -> T): T =
+            RenderableInteraction.withMousePosition(mousePositionX, mousePositionY, block)
+
+        @Deprecated("Use RenderableInteraction.withHoverSuppressed instead")
+        internal fun withHoverSuppressed(suppressed: Boolean, block: () -> Unit) =
+            RenderableInteraction.withHoverSuppressed(suppressed, block)
 
         fun fromAny(any: Any?, itemScale: Double = NeuItems.ITEM_FONT_SIZE): Renderable? = when (any) {
             null -> placeholder(12)
@@ -234,53 +217,9 @@ interface Renderable {
             this.onHover = onHover
         }
 
-        internal fun shouldAllowLink(debug: Boolean = false, bypassChecks: Boolean): Boolean {
-            val guiScreen = MinecraftCompat.screen ?: return false
-
-            // Never support grayed out inventories
-            if (RenderData.outsideInventory) return false
-
-            if (bypassChecks) return true
-
-            val inMenu = MinecraftCompat.screen !is PauseScreen
-            val isGuiPositionEditor = guiScreen !is GuiPositionEditor
-            val isNotInSignAndOnSlot = if (guiScreen !is SignEditScreen) {
-                ToolTipData.lastSlot == null
-                    || GuiData.preDrawEventCancelled
-            } else true
-            val isConfigScreen = !ConfigUtils.configScreenCurrentlyOpen
-
-            val openGui = guiScreen.javaClass.name ?: "none"
-            val isInSkytilsPv = openGui == "gg.skytils.skytilsmod.gui.profile.ProfileGui"
-            val isInSkytilsSettings =
-                openGui.let { it.startsWith("gg.skytils.vigilance.gui.") || it.startsWith("gg.skytils.skytilsmod.gui.") }
-
-            val result =
-                isGuiPositionEditor &&
-                    inMenu &&
-                    isNotInSignAndOnSlot &&
-                    isConfigScreen &&
-                    !isInSkytilsPv &&
-                    !isInSkytilsSettings
-
-            if (debug) {
-                if (!result) {
-                    logger.log("")
-                    logger.log("blocked link because:")
-                    if (!isGuiPositionEditor) logger.log("isGuiPositionEditor")
-                    if (!inMenu) logger.log("inMenu")
-                    if (!isNotInSignAndOnSlot) logger.log("isNotInSignAndOnSlot")
-                    if (!isConfigScreen) logger.log("isConfigScreen")
-                    if (isInSkytilsPv) logger.log("isInSkytilsPv")
-                    if (isInSkytilsSettings) logger.log("isInSkytilsSettings")
-                    logger.log("")
-                } else {
-                    logger.log("allowed click")
-                }
-            }
-
-            return result
-        }
+        @Deprecated("Use RenderableInteraction.shouldAllowLink instead")
+        internal fun shouldAllowLink(debug: Boolean = false, bypassChecks: Boolean): Boolean =
+            RenderableInteraction.shouldAllowLink(bypassChecks)
 
         @Deprecated("Use the underlined extension on the renderable instead")
         fun underlined(renderable: Renderable, color: Color = Color.WHITE): Renderable = renderable.underlined(color)

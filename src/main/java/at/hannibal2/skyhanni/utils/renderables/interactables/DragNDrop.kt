@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.decorators.RenderableDecoratorOnlyRender
+import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderable.Companion.clickable
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import net.minecraft.world.level.block.Blocks
 
@@ -47,28 +48,50 @@ object DragNDrop {
     }
 
     fun Renderable.Companion.draggable(
+        item: () -> DragItem<*>,
+        content: Renderable,
+        config: InteractionConfig.() -> Unit,
+    ): Renderable {
+        val dragConfig = InteractionConfig().apply(config)
+        return Renderable.clickable(content) {
+            bypassChecks = dragConfig.bypassChecks
+            condition = dragConfig.condition
+            onLeftClick { currentDrag = item() }
+        }
+    }
+
+    fun Renderable.Companion.droppable(drop: Droppable, content: Renderable, config: InteractionConfig.() -> Unit): Renderable =
+        DroppableRenderable(content, drop, InteractionConfig().apply(config))
+
+    @Deprecated("Use Renderable.draggable with a config block instead")
+    fun Renderable.Companion.draggable(
         display: Renderable,
         item: () -> DragItem<*>,
         bypassChecks: Boolean = false,
         condition: () -> Boolean = { true },
-    ) = clickable(
-        display,
-        onLeftClick = { currentDrag = item() },
-        bypassChecks = bypassChecks,
-        condition = condition,
-    )
+    ): Renderable = Renderable.draggable(item, display) {
+        this.bypassChecks = bypassChecks
+        this.condition = condition
+    }
 
+    @Deprecated("Use Renderable.droppable with a config block instead")
     fun Renderable.Companion.droppable(
         display: Renderable,
         drop: Droppable,
         bypassChecks: Boolean = false,
         condition: () -> Boolean = { true },
-    ): Renderable = object : RenderableDecoratorOnlyRender {
-        override val root = display
+    ): Renderable = Renderable.droppable(drop, display) {
+        this.bypassChecks = bypassChecks
+        this.condition = condition
+    }
+
+    private class DroppableRenderable(
+        override val root: Renderable,
+        private val drop: Droppable,
+        private val config: InteractionConfig,
+    ) : RenderableDecoratorOnlyRender {
         override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-            if (isHovered(mouseOffsetX, mouseOffsetY) && condition() && shouldAllowLink(true, bypassChecks)) {
-                handelDroppable(drop)
-            }
+            if (config.isActive(this, mouseOffsetX, mouseOffsetY)) handelDroppable(drop)
             root.render(mouseOffsetX, mouseOffsetY)
         }
     }

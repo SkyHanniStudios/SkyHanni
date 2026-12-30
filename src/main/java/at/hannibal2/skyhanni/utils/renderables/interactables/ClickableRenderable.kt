@@ -60,17 +60,6 @@ class ClickableRenderable internal constructor(
 }
 
 /**
- * What every renderable that reacts to the mouse shares.
- */
-abstract class InteractionConfig {
-    var bypassChecks: Boolean = false
-    var condition: () -> Boolean = { true }
-
-    internal fun isActive(renderable: Renderable, mouseOffsetX: Int, mouseOffsetY: Int): Boolean =
-        renderable.isHovered(mouseOffsetX, mouseOffsetY) && condition() && Renderable.shouldAllowLink(true, bypassChecks)
-}
-
-/**
  * With a [scrollValue], scrolling down counts as a left click and scrolling up as a right click. [tips] and [onHover] ignore the
  * [condition], the underline does not.
  */
