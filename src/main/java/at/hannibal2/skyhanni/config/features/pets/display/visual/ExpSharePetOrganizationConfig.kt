@@ -52,7 +52,7 @@ class ExpSharePetOrganizationConfig : Resettable {
     @Accordion
     val subOrbit: SubOrbitConfig = SubOrbitConfig()
 
-    class SubOrbitConfig {
+    class SubOrbitConfig : Resettable {
         @Expose
         @ConfigOption(name = "Orbit distance", desc = "How far the icons should be separated from the main icon.")
         @ConfigEditorSlider(minValue = 1f, maxValue = 10f, minStep = 1f)

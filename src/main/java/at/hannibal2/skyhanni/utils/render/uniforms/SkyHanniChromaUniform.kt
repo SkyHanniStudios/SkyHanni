@@ -1,15 +1,33 @@
 package at.hannibal2.skyhanni.utils.render.uniforms
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice
 import com.mojang.blaze3d.buffers.Std140Builder
 import com.mojang.blaze3d.buffers.Std140SizeCalculator
-import net.minecraft.client.renderer.DynamicUniformStorage
+import com.mojang.renderpearl.api.buffers.GpuBuffer
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import java.nio.ByteBuffer
 
+//? if >= 26.3 {
+import net.minecraft.client.renderer.DynamicGpuDataStorage
+import net.minecraft.client.renderer.DynamicGpuDataStorageMapped
+//?} else {
+/*import net.minecraft.client.renderer.DynamicUniformStorage
+*///?}
+
 class SkyHanniChromaUniform : AutoCloseable {
+    companion object {
+        const val UNIFORM_NAME = "SkyHanniChromaUniforms"
+    }
+
     private val uniformSize = Std140SizeCalculator().putFloat().putFloat().putFloat().putInt().get()
 
-    val storage = DynamicUniformStorage<UniformValue>("SkyHanni Chroma UBO", uniformSize, 2)
+    //~ if 26.2 'DynamicGpuDataStorageMapped' -> 'DynamicUniformStorage'
+    private val storage = DynamicGpuDataStorageMapped<UniformValue>(
+        "SkyHanni Chroma UBO",
+        uniformSize,
+        //? if >= 26.3
+        GpuBuffer.USAGE_UNIFORM,
+        2,
+    )
 
     fun writeWith(
         chromaSize: Float,
@@ -17,27 +35,23 @@ class SkyHanniChromaUniform : AutoCloseable {
         saturation: Float,
         forwardDirection: Int,
     ): GpuBufferSlice {
-        return storage.writeUniform(
+        //~ if 26.2 'writeData' -> 'writeUniform'
+        return storage.writeData(
             UniformValue(chromaSize, timeOffset, saturation, forwardDirection),
         )
     }
 
-    // Imperative to clear DynamicUniformStorage every frame.
-    // Handled in MixinRenderSystem.
-    fun clear() {
-        storage.endFrame()
-    }
+    fun clear() = storage.endFrame()
 
-    override fun close() {
-        storage.close()
-    }
+    override fun close() = storage.close()
 
     data class UniformValue(
         val chromaSize: Float,
         val timeOffset: Float,
         val saturation: Float,
         val forwardDirection: Int,
-    ) : DynamicUniformStorage.DynamicUniform {
+        //~ if 26.2 'DynamicGpuDataStorage.DynamicGpuData' -> 'DynamicUniformStorage.DynamicUniform'
+    ) : DynamicGpuDataStorage.DynamicGpuData {
         override fun write(buffer: ByteBuffer) {
             Std140Builder.intoBuffer(buffer)
                 .putFloat(chromaSize)

@@ -82,7 +82,7 @@ interface Resettable {
             prop.isAccessible = true
             val current = prop.getter.call(this)
             prop.internalResetFun(current, defaults)
-        }.getOrElse { e ->
+        }.onFailure { e ->
             ErrorManager.logErrorWithData(
                 e,
                 "Failed to reset property ${prop.name} of $classSimpleName",

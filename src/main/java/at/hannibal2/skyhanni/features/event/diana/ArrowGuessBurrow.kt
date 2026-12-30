@@ -46,7 +46,7 @@ object ArrowGuessBurrow {
         if (event.distanceToPlayer > 6) return
         if (event.type != ParticleTypes.DUST) return
         if (event.count != 0) return
-        if (event.speed != 1.0f) return
+        if (!event.isSpeed(1.0f)) return
 
         // offset is color for some reason
         val range = getArrowRange(event.offset) ?: return
@@ -120,8 +120,8 @@ object ArrowGuessBurrow {
 
         val diff = endPoint.minus(ray.origin).toDoubleArray()
         val axisIndex = diff.withIndex()
-            .filter { (_, value) -> abs(value) > 0.9 } // only if the axis isn't the same block
-            .minByOrNull { (_, value) -> abs(value) } // find the axis with the least change
+            .filter { [_, value] -> abs(value) > 0.9 } // only if the axis isn't the same block
+            .minByOrNull { [_, value] -> abs(value) } // find the axis with the least change
             ?.index
             ?: run {
                 GriffinBurrowHelper.addDebug("couldn't find axis index")

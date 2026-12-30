@@ -297,7 +297,7 @@ object BestiaryApi {
         var familiesCompleted: Long = 0
 
         val cleanLore = stack.getCleanLore()
-        for ((lineIndex, line) in cleanLore.withIndex()) {
+        for ([lineIndex, line] in cleanLore.withIndex()) {
             if (!line.startsWith("                    ")) continue
             if (lineIndex == 0) continue
             val previousLine = cleanLore[lineIndex - 1]
@@ -320,7 +320,7 @@ object BestiaryApi {
 
     private fun parseCategoryOfCategories(inventoryName: String, items: Map<Int, SafeItemStack>): Map<Int, Category> {
         val map = mutableMapOf<Int, Category>()
-        for ((index, stack) in items.filterInnerSlots()) {
+        for ([index, stack] in items.filterInnerSlots()) {
             val cleanName = stack.cleanName
             if (cleanName.isBlank()) continue
 
@@ -337,7 +337,7 @@ object BestiaryApi {
 
     private fun parseCategoryOfMobs(items: Map<Int, SafeItemStack>): Map<Int, BestiaryMob> {
         val map = mutableMapOf<Int, BestiaryMob>()
-        for ((index, stack) in items.filterInnerSlots()) {
+        for ([index, stack] in items.filterInnerSlots()) {
             val cleanName = stack.cleanName
             if (cleanName.isBlank()) continue
 
@@ -351,7 +351,7 @@ object BestiaryApi {
 
     private fun parseMobVariants(items: Map<Int, SafeItemStack>): Map<Int, BestiaryMobVariant> {
         val map = mutableMapOf<Int, BestiaryMobVariant>()
-        for ((index, stack) in items.filterInnerSlots()) {
+        for ([index, stack] in items.filterInnerSlots()) {
             val cleanName = stack.cleanName
             if (cleanName.isBlank()) continue
 
@@ -364,7 +364,7 @@ object BestiaryApi {
     }
 
     private fun getMobVariant(stack: SafeItemStack): BestiaryMobVariant? {
-        val (name, levelOrTier) = mobVariantPattern.matchStyledMatcher(stack.hoverName.intoSpan()) {
+        val [name, levelOrTier] = mobVariantPattern.matchStyledMatcher(stack.hoverName.intoSpan()) {
             val name = group("name")?.intoComponent() ?: return@matchStyledMatcher null
             val levelOrTier = group("level")?.getText()?.formatInt() ?: return@matchStyledMatcher null
             name to levelOrTier
@@ -383,7 +383,7 @@ object BestiaryApi {
     }
 
     private fun parseMobFromStack(stack: SafeItemStack): BestiaryMob? {
-        val (name, level) = parseStackName(stack.hoverName) ?: return null
+        val [name, level] = parseStackName(stack.hoverName) ?: return null
 
         var totalKillToMax: Long = 0
         var currentTotalKill: Long = 0
@@ -393,7 +393,7 @@ object BestiaryApi {
         var isUnlocked = true
 
         val cleanLore = stack.getCleanLore()
-        for ((lineIndex, line) in cleanLore.withIndex()) {
+        for ([lineIndex, line] in cleanLore.withIndex()) {
             if (notUnlockedFamilyPattern.matches(line)) {
                 isUnlocked = false
             }

@@ -38,7 +38,7 @@ object CustomLoadoutKeybinds {
         if (!isEnabled()) return false
         val slots = LoadoutApi.slots.filter { it.isInCurrentPage() }
 
-        for ((index, key) in keybinds.withIndex()) {
+        for ([index, key] in keybinds.withIndex()) {
             if (!key.isKeyHeld()) continue
             if (lastClick.passedSince() < 200.milliseconds) break
             val slot = slots.getOrNull(index) ?: continue

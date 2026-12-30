@@ -15,7 +15,7 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 @SkyHanniModule
 object AnvilCombineHelper {
 
-    private var highlightedSlots = setOf<Int>()
+    private var highlightedSlots = emptySet<Int>()
 
     @HandleEvent(priority = HandleEvent.LOW)
     fun onInventoryUpdated(event: AnvilUpdateEvent) {
