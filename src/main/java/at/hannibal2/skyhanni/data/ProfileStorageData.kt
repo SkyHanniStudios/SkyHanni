@@ -67,6 +67,7 @@ object ProfileStorageData {
 
     @HandleEvent
     private fun onRepoReload() {
+        if (repoReady) return
         repoReady = true
         postProfileDataReadyIfPossible()
     }
