@@ -52,7 +52,7 @@ object BetterContainers {
 
     private val config get() = SkyHanniMod.feature.inventory.improvedSBMenus
 
-    enum class SlotType(val isSlotType: (SafeItemStack) -> Boolean) {
+    enum class SlotType(val matches: (SafeItemStack) -> Boolean) {
         BLANK({ stack -> isBlankStack(stack) }),
         TOGGLE_ON({ stack -> isToggleCommon(stack, "disable") }),
         TOGGLE_OFF({ stack -> isToggleCommon(stack, "enable") }),
@@ -84,7 +84,7 @@ object BetterContainers {
     }
 
     private val slotTypeCache = WeakIdentityCache.sized<SafeItemStack, SlotType>(128) { stack ->
-        SlotType.entries.find { entry -> entry.isSlotType(stack) } ?: SlotType.OTHER
+        SlotType.entries.find { entry -> entry.matches(stack) } ?: SlotType.OTHER
     }
 
     private val toggleOff = SkyHanniMod.id("dynamic_54/toggle_off.png")
