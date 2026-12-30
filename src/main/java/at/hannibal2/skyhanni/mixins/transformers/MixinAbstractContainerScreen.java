@@ -94,7 +94,7 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         TextInput.onGuiInput(cir);
         var key = InputKeys.keyEvent(input);
         boolean shouldCancelInventoryClose = KeyboardManager.checkIsInventoryClosure(key);
-        if (new GuiKeyPressEvent.GuiKeyboardKeyPressEvent((AbstractContainerScreen<?>) (Object) this, null).post().isCancelled() || shouldCancelInventoryClose) {
+        if (new GuiKeyPressEvent.GuiKeyboardKeyPressEvent((AbstractContainerScreen<?>) (Object) this).post().isCancelled() || shouldCancelInventoryClose) {
             cir.setReturnValue(false);
         }
     }
@@ -102,7 +102,7 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     @Inject(method = "mouseClicked", at = @At(value = "HEAD"), cancellable = true)
     private void mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl, CallbackInfoReturnable<Boolean> cir) {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
-        if (new GuiKeyPressEvent.GuiMouseButtonPressEvent(screen, null).post().isCancelled()) {
+        if (new GuiKeyPressEvent.GuiMouseButtonPressEvent(screen).post().isCancelled()) {
             cir.setReturnValue(false);
         }
     }
