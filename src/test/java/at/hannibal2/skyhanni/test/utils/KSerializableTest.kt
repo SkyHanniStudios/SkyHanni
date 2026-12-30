@@ -79,6 +79,13 @@ class KSerializableTest {
     }
 
     @Test
+    fun `unknown fields are skipped and later fields are still read`() {
+        val json = """{"unknown":1,"name":"hello","nested":{"a":[1,2]},"count":5}"""
+        val result = gson.fromJson(json, Simple::class.java)
+        assertEquals(Simple("hello", 5), result)
+    }
+
+    @Test
     fun `non-annotated class returns null from factory`() {
         val adapter = KotlinTypeAdapterFactory().create(gson, TypeToken.get(NotAnnotated::class.java))
         assertNull(adapter)

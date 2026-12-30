@@ -49,6 +49,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
      *
      * @receiver The Gson instance to source the type adapter from.
      * @param field The property to find an adapter for.
+     * @param type The type of the data class that [field] belongs to.
      */
     @OptIn(ExperimentalStdlibApi::class)
     @Suppress("UNCHECKED_CAST")
@@ -71,6 +72,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
      * @param kotlinClass The data class being serialized/deserialized.
      * @param gson The Gson instance to source type adapters from.
      * @param params The primary constructor parameters to process.
+     * @param type The type token of [kotlinClass].
      */
     private fun <T : Any> buildParameterInfos(
         kotlinClass: KClass<T>,
