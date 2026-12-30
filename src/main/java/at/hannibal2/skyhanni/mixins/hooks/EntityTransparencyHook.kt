@@ -25,7 +25,7 @@ object EntityTransparencyHook {
     private const val MAIN_SAMPLER = "Sampler0"
 
     private val alphaKey = RenderStateDataKey.create<Int> { "skyhanni:entity_alpha" }
-    private val currentAlpha get() = getEntityRenderState()?.getData(alphaKey)
+    private val currentAlpha get() = EntityRenderDispatcherHook.getEntityRenderState()?.getData(alphaKey)
 
     private class SkyHanniBakedItem {
         val tints: IntArray

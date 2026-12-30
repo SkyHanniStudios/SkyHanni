@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
 import at.hannibal2.skyhanni.data.EntityData;
-import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.EntityRenderDispatcherHook;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -19,12 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinEntityRenderDispatcher<E extends Entity, S extends EntityRenderState> {
     @Inject(method = "submit", at = @At(value = "HEAD"))
     public void onRenderPre(EntityRenderState renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
-        EntityRenderDispatcherHookKt.setEntityRenderState(renderState);
+        EntityRenderDispatcherHook.setEntityRenderState(renderState);
     }
 
     @Inject(method = "submit", at = @At(value = "RETURN"))
     public void onRenderPost(EntityRenderState renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
-        EntityRenderDispatcherHookKt.clearEntityRenderState();
+        EntityRenderDispatcherHook.clearEntityRenderState();
     }
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
