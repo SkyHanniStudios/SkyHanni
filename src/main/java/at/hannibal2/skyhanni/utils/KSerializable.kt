@@ -1,9 +1,6 @@
-@file:OptIn(ExperimentalStdlibApi::class)
-
 package at.hannibal2.skyhanni.utils
 
 import com.google.gson.Gson
-import com.google.gson.JsonElement
 import com.google.gson.TypeAdapter
 import com.google.gson.TypeAdapterFactory
 import com.google.gson.annotations.SerializedName
@@ -15,23 +12,17 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.findAnnotation
-import kotlin.reflect.full.isSubtypeOf
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.javaType
 import kotlin.reflect.jvm.isAccessible
 import kotlin.reflect.jvm.javaField
 import kotlin.reflect.jvm.jvmErasure
-import kotlin.reflect.typeOf
 import com.google.gson.internal.GsonTypes as InternalGsonTypes
 
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.CLASS)
 annotation class KSerializable
-
-@Retention(AnnotationRetention.RUNTIME)
-@Target(AnnotationTarget.VALUE_PARAMETER)
-annotation class ExtraData
 
 class KotlinTypeAdapterFactory : TypeAdapterFactory {
 
@@ -59,6 +50,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
      * @receiver The Gson instance to source the type adapter from.
      * @param field The property to find an adapter for.
      */
+    @OptIn(ExperimentalStdlibApi::class)
     @Suppress("UNCHECKED_CAST")
     context(type: TypeToken<*>)
     private fun Gson.resolveAdapter(field: KProperty1<Any, Any?>): TypeAdapter<Any?> {
@@ -72,29 +64,6 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
     }
 
     /**
-     * Finds the constructor parameter annotated with [ExtraData] and its corresponding property,
-     * if present. The parameter must be of type [MutableMap]<[String], [JsonElement]>.
-     *
-     * @param kotlinClass The data class being deserialized.
-     * @param primaryConstructorParams All parameters of the primary constructor.
-     */
-    private fun buildExtraDataParam(
-        kotlinClass: KClass<*>,
-        primaryConstructorParams: List<KParameter>,
-    ): Pair<KParameter, KProperty1<Any, Map<String, JsonElement>>>? {
-        val param = primaryConstructorParams.find {
-            it.findAnnotation<ExtraData>() != null &&
-                typeOf<MutableMap<String, JsonElement>>().isSubtypeOf(it.type)
-        } ?: return null
-        @Suppress("UNCHECKED_CAST")
-        val property = kotlinClass.memberProperties.find {
-            it.name == param.name && it.returnType.isSubtypeOf(typeOf<Map<String, JsonElement>>())
-        } as? KProperty1<Any, Map<String, JsonElement>> ?: return null
-        property.isAccessible = true
-        return param to property
-    }
-
-    /**
      * Builds the map of JSON key to [ParameterInfo] used by both the reader and writer.
      * Resolves each parameter's backing property from [KClass.memberProperties], determines the JSON key
      * from [SerializedName] (falling back to the parameter name), and selects the appropriate
@@ -102,7 +71,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
      *
      * @param kotlinClass The data class being serialized/deserialized.
      * @param gson The Gson instance to source type adapters from.
-     * @param params The non-[ExtraData] primary constructor parameters to process.
+     * @param params The primary constructor parameters to process.
      */
     context(type: TypeToken<T>)
     private fun <T : Any> buildParameterInfos(
@@ -111,8 +80,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
         params: List<KParameter>,
     ): Map<String, ParameterInfo> = params.mapNotNull { param ->
         @Suppress("UNCHECKED_CAST")
-        val field = kotlinClass.memberProperties.singleOrNull { it.name == param.name } as? KProperty1<Any, Any?>
-            ?: return@mapNotNull null
+        val field = kotlinClass.memberProperties.single { it.name == param.name } as KProperty1<Any, Any?>
         if (kotlin.runCatching { field.isAccessible = true }.isFailure) return@mapNotNull null
         val name = param.findAnnotation<SerializedName>()?.value
             ?: serializedName(field)
@@ -131,10 +99,7 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
             isAccessible = true
         } ?: return null
 
-        val params = primaryConstructor.parameters.filter { it.findAnnotation<ExtraData>() == null }
-        val extraDataParam = buildExtraDataParam(kotlinClass, primaryConstructor.parameters)
-        val parameterInfos = context(type) { buildParameterInfos(kotlinClass, gson, params) }
-        val jsonElementAdapter = gson.getAdapter(JsonElement::class.java)
+        val parameterInfos = context(type) { buildParameterInfos(kotlinClass, gson, primaryConstructor.parameters) }
 
         return object : TypeAdapter<T>() {
             override fun write(out: JsonWriter, value: T?) {
@@ -147,12 +112,6 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
                     out.name(name)
                     paramInfo.adapter.write(out, paramInfo.field.get(value))
                 }
-                if (extraDataParam != null) {
-                    for ([extraName, extraValue] in extraDataParam.second.get(value)) {
-                        out.name(extraName)
-                        jsonElementAdapter.write(out, extraValue)
-                    }
-                }
                 out.endObject()
             }
 
@@ -163,20 +122,15 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
                 }
                 reader.beginObject()
                 val args = mutableMapOf<KParameter, Any?>()
-                val extraData = mutableMapOf<String, JsonElement>()
                 while (reader.peek() != JsonToken.END_OBJECT) {
-                    val name = reader.nextName()
-                    val paramData = parameterInfos[name]
-                    if (paramData != null) {
-                        args[paramData.param] = paramData.adapter.read(reader)
+                    val paramData = parameterInfos[reader.nextName()]
+                    if (paramData == null) {
+                        reader.skipValue()
                         continue
                     }
-                    extraData[name] = jsonElementAdapter.read(reader)
+                    args[paramData.param] = paramData.adapter.read(reader)
                 }
                 reader.endObject()
-                if (extraDataParam != null) {
-                    args[extraDataParam.first] = extraData
-                }
                 try {
                     return primaryConstructor.callBy(args)
                 } catch (e: IllegalArgumentException) {

@@ -1,12 +1,8 @@
 package at.hannibal2.skyhanni.test.utils
 
-import at.hannibal2.skyhanni.utils.ExtraData
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.KotlinTypeAdapterFactory
 import com.google.gson.GsonBuilder
-import com.google.gson.JsonElement
-import com.google.gson.JsonParser
-import com.google.gson.JsonPrimitive
 import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -44,12 +40,6 @@ class KSerializableTest {
         .registerTypeAdapterFactory(KotlinTypeAdapterFactory())
         .serializeNulls()
         .create()
-
-    @KSerializable
-    private data class WithExtra(
-        val known: String,
-        @ExtraData val extras: MutableMap<String, JsonElement> = mutableMapOf(),
-    )
 
     private data class NotAnnotated(val x: Int)
 
@@ -89,15 +79,6 @@ class KSerializableTest {
     }
 
     @Test
-    fun `ExtraData deserialization captures unknown fields`() {
-        val result = gson.fromJson("""{"known":"yes","extra1":"a","extra2":42}""", WithExtra::class.java)
-        assertEquals("yes", result.known)
-        assertEquals(2, result.extras.size)
-        assertEquals("a", result.extras["extra1"]?.asString)
-        assertEquals(42, result.extras["extra2"]?.asInt)
-    }
-
-    @Test
     fun `non-annotated class returns null from factory`() {
         val adapter = KotlinTypeAdapterFactory().create(gson, TypeToken.get(NotAnnotated::class.java))
         assertNull(adapter)
@@ -121,14 +102,6 @@ class KSerializableTest {
     fun `SerializedName serialization uses annotation key`() {
         val result = gson.toJson(WithRename("Alice", 30))
         assertEquals("""{"full_name":"Alice","age":30}""", result)
-    }
-
-    @Test
-    fun `ExtraData serialization emits extra fields at top level`() {
-        val obj = WithExtra("yes", mutableMapOf("extra1" to JsonPrimitive("abc")))
-        val parsed = JsonParser.parseString(gson.toJson(obj)).asJsonObject
-        assertEquals("yes", parsed["known"]?.asString)
-        assertEquals("abc", parsed["extra1"]?.asString)
     }
 
     @Test
