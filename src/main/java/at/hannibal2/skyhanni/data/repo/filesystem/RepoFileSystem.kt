@@ -15,8 +15,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.text.endsWith
-import kotlin.text.isEmpty
 
 private const val MAX_EMPTY_TGZ_ENTRIES = 10
 
@@ -65,10 +63,8 @@ class RepoFileSystem(private val logger: RepoLogger) {
 
     internal suspend fun File.loadFromTgz(progress: ChatProgressUpdates): Boolean = CoroutineUtils.runCoroutineCatching {
         CoroutineUtils.checkIOContext()
-        progress.update("repo memory file system loadFromTgz")
         progress.update("loadFromTgz: clearing repo")
         storage.clear()
-        progress.update("loadFromTgz")
 
         useTgz { tgzInput ->
             progress.update("tar.gz entries stream")
