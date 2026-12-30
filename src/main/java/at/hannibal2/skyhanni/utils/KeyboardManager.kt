@@ -151,8 +151,9 @@ object KeyboardManager {
         false
     }
 
+    fun KeyMapping.isKeyClicked(): Boolean = key.isKeyClicked()
+
     private val freshMousePresses = mutableSetOf<InputConstants.Key>()
-    fun KeyMapping.isKeyClickedThisFrame(): Boolean = key.isKeyClickedThisFrame()
     fun InputConstants.Key.isKeyClickedThisFrame() = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
 
     private fun getKeyName(key: InputConstants.Key): String {
