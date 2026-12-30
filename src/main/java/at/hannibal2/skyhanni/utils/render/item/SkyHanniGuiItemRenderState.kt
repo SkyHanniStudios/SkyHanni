@@ -4,29 +4,23 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getSkullOwner
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.render.PoseStackUtils.mulPose
-import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniAnimatedAtlasKey
-import at.hannibal2.skyhanni.utils.render.item.atlas.SkyHanniAtlasKey
-import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.renderpearl.api.textures.GpuTextureView
-import net.minecraft.client.Minecraft
+import com.mojang.renderpearl.api.textures.FilterMode
 import net.minecraft.client.gui.navigation.ScreenRectangle
-import net.minecraft.client.renderer.SubmitNodeStorage
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
+import net.minecraft.client.gui.render.GuiItemAtlas
+import net.minecraft.client.gui.render.GuiRenderer
+import net.minecraft.client.gui.render.TextureSetup
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState
+import net.minecraft.client.renderer.state.gui.BlitRenderState
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
+import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
-import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix3x2f
-
-//? if >= 26.3 {
-import org.joml.Vector4fc
-import java.util.Optional
-import java.util.OptionalDouble
-import java.util.function.Supplier
-//?}
+import kotlin.math.roundToInt
 
 data class SkyHanniGuiItemRenderState(
     val itemStack: SafeItemStack,
@@ -48,7 +42,7 @@ data class SkyHanniGuiItemRenderState(
     }
 
     val stableId: Int = passedStableId?.takeIf { it >= 0 } ?: nextStableId()
-    private val trackingState = guiItemRenderState.itemStackRenderState().apply {
+    internal val itemStackRenderState: TrackingItemStackRenderState = guiItemRenderState.itemStackRenderState().apply {
         val itemStack = this@SkyHanniGuiItemRenderState.itemStack
         itemStack.getSkullTexture()?.let { appendModelIdentityElement(it) }
         itemStack.getSkullOwner()?.let { appendModelIdentityElement(it) }
@@ -56,29 +50,24 @@ data class SkyHanniGuiItemRenderState(
         // stableId intentionally NOT in modelIdentity. atlas key equality already excludes it,
         // and including it here prevents cache hits for static items across frames.
         frameNumber?.let { appendModelIdentityElement(it) }
-        if (rotationVector != Vec3.ZERO || frameNumber != null) setAnimated()
-    }
-    val atlasKey by lazy {
-        val baseKey = SkyHanniAtlasKey(
-            item = itemStack.getItem().toString(),
-            modelIdentity = trackingState.modelIdentity,
-            rotationVector = rotationVector,
-        )
-        if (trackingState.isAnimated) SkyHanniAnimatedAtlasKey(baseKey, frameNumber ?: 0)
-        else baseKey
     }
 
+    // This rotation is used in the model identity, so settled rotated items can reuse their atlas slots without a redraw.
+    // While it still moves, SkyHanniItemRenderCoordinator.prepare calls setAnimated() so the atlas redraws it every frame.
+    private val animated = rotationVector != Vec3.ZERO || frameNumber != null || itemStackRenderState.isAnimated
+
+    private val scaledSize = scale * GuiRenderer.DEFAULT_ITEM_SIZE
     private val x0 = x.toInt()
-    private val x1 = (x + (scale * 16)).toInt()
+    private val x1 = (x + scaledSize).toInt()
     private val y0 = y.toInt()
-    private val y1 = (y + (scale * 16)).toInt()
+    private val y1 = (y + scaledSize).toInt()
 
     override fun x0() = x0
     override fun x1() = x1
     override fun y0() = y0
     override fun y1() = y1
 
-    override fun scale() = scale * 16
+    override fun scale() = scaledSize
     override fun pose(): Matrix3x2f {
         val base = guiItemRenderState.pose()
         if (translationVec.y == 0.0 && translationVec.x == 0.0) return base
@@ -95,58 +84,36 @@ data class SkyHanniGuiItemRenderState(
         )
     }
 
-    fun isAnimated(): Boolean = trackingState.isAnimated
-    private fun setAnimated() = trackingState.setAnimated()
+    fun isAnimated(): Boolean = animated
 
-    internal fun renderItemToTexture(
-        submitNodeStorage: SubmitNodeStorage,
-        featureRenderDispatcher: FeatureRenderDispatcher,
-        colorTextureView: GpuTextureView,
-        depthTextureView: GpuTextureView,
-        centerX: Float,
-        centerY: Float,
-        pixelSize: Int,
+    internal fun pixelSize(guiScale: Int): Int =
+        (GuiRenderer.DEFAULT_ITEM_SIZE * guiScale * adjustedScale).toInt().coerceAtLeast(1)
+
+    internal fun submitBlit(guiRenderState: GuiRenderState, slot: GuiItemAtlas.SlotView) = guiRenderState.addBlitToCurrentLayer(
+        BlitRenderState(
+            RenderPipelines.GUI_TEXTURED,
+            TextureSetup.singleTexture(slot.textureView(), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
+            pose(),
+            x0, y0, x1, y1,
+            slot.u0(), slot.u1(), slot.v0(), slot.v1(),
+            ((alpha * 255).roundToInt() shl 24) or 0x00FFFFFF,
+            scissorArea(),
+        ),
+    )
+}
+
+class SkyHanniItemStackRenderState(private val rotationVector: Vec3) : TrackingItemStackRenderState() {
+    override fun submit(
+        poseStack: PoseStack,
+        submitNodeCollector: SubmitNodeCollector,
+        lightCoords: Int,
+        overlayCoords: Int,
+        outlineColor: Int,
     ) {
-        val ps = PoseStack()
-        ps.translate(centerX, centerY, 0.0f)
-
-        val f = pixelSize.toFloat()
-        ps.scale(f, -f, f)
-
-        val rotated = ps.mulPose(rotationVector)
-        ps.translate(0.0f, 0.03f, 0.125f)
-
-        Minecraft.getInstance().gameRenderer.lighting().setupFor(
-            if (trackingState.usesBlockLight()) Lighting.Entry.ITEMS_3D else Lighting.Entry.ITEMS_FLAT,
-        )
-        if (rotated) setAnimated()
-
-        //? if 26.2 {
-        /*RenderSystem.outputColorTextureOverride = colorTextureView
-        RenderSystem.outputDepthTextureOverride = depthTextureView
-        *///?}
-
-        trackingState.submit(ps, submitNodeStorage, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0)
-        //? if >= 26.3 {
-        featureRenderDispatcher.prepareFrame(submitNodeStorage).use { frame ->
-            RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(
-                    Supplier { "SkyHanni Item to GUI item atlas" },
-                    colorTextureView,
-                    Optional.empty<Vector4fc>(),
-                    depthTextureView,
-                    OptionalDouble.empty(),
-                )
-                .use { renderPass ->
-                    RenderSystem.bindDefaultUniforms(renderPass)
-                    FeatureRenderDispatcher.renderAllFeatures(renderPass, frame)
-                }
-        }
-        //?} else {
-        /*featureRenderDispatcher.renderAllFeatures(submitNodeStorage)
-        RenderSystem.outputColorTextureOverride = null
-        RenderSystem.outputDepthTextureOverride = null
-        *///?}
+        poseStack.pushPose()
+        poseStack.mulPose(rotationVector)
+        poseStack.translate(0.0f, 0.03f, 0.125f)
+        super.submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor)
+        poseStack.popPose()
     }
 }

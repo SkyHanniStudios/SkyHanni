@@ -11,11 +11,11 @@ changelog-builder = "1.1.8"
 methanol = "1.9.0"
 
 shadow = "9.6.1"
-loom = "1.19.3"
+loom = "1.20.2"
 kotlin = "2.5.0"
 fabricLanguageKotlin = "1.14.4+kotlin.2.5.0"
 keval = "2.1.0"
-ksp = "2.3.15"
+ksp = "2.3.16"
 detekt = "2.1.1-dae.2.5.0"
 
 devauth = "1.2.2"
