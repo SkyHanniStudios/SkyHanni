@@ -158,6 +158,15 @@ class DebugConfig {
 
     @Expose
     @ConfigOption(
+        name = "Load Repos From Disk",
+        desc = "Load the SkyHanni and NEU repo from the folders .minecraft/skyhanni/shrepo and .minecraft/skyhanni/neurepo " +
+            "instead of the downloaded tar.gz. Edit the files, then run /shreloadlocalrepo or /neureloadrepo.",
+    )
+    @ConfigEditorBoolean
+    var loadRepoFromDisk: Boolean = false
+
+    @Expose
+    @ConfigOption(
         name = "Print Missing Bazaar Items",
         desc = "Print unknown Bazaar items to the console.",
     )
