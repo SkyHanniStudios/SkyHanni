@@ -366,7 +366,7 @@ object IslandGraphs {
         lastLoadedTime = SimpleTimeMark.now()
         val id = ++loadId
         rawGraphState = LOADING
-        CoroutineSettings("load island graph data for $islandName").launchCoroutine {
+        CoroutineSettings("load island graph data for $islandName", withIOContext = true).launchCoroutine {
             try {
                 val graph = SkyHanniRepoManager.getRepoDataOrNullAsync<Graph>("constants/island_graphs", islandName, gson = Graph.gson)
                 DelayedRun.runNextTick { applyLoadResult(id, islandName, graph) }
