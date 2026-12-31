@@ -500,9 +500,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         }
 
         progress.update("downloadCommitTgzToFile")
-        repoTgzFile.parentFile?.mkdirs()
-        if (!gitRepo.downloadCommitTgzToFile(repoTgzFile, comparison.latest.sha)) {
-            progress.update("Failed to download the repo tar.gz file from GitHub.")
+        if (!gitRepo.downloadCommitTgzToFile(repoTgzFile)) {            progress.update("Failed to download the repo tar.gz file from GitHub.")
             logger.error("Failed to download the repo tar.gz file from GitHub.")
             dumpDiagnosticsToLog("operation" to "download tar.gz", "destination" to repoTgzFile.name)
             return if (switchToBackupOnFail) switchToBackupRepo(progress)
