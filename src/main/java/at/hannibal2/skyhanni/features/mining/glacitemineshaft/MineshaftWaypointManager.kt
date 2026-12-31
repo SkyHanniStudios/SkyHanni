@@ -69,8 +69,9 @@ object MineshaftWaypointManager {
         val location = ladderLocation ?: calculateLadderLocation() ?: return
         ladderLocation = location
 
-        if (!IslandType.MINESHAFT.isInIsland() || hasWaypoint(MineshaftWaypoint.Type.LADDER)) return
-        waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.LADDER, location = location))
+        if (IslandType.MINESHAFT.isInIsland() && !hasWaypoint(MineshaftWaypoint.Type.LADDER)) {
+            waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.LADDER, location = location))
+        }
     }
 
     @HandleEvent
