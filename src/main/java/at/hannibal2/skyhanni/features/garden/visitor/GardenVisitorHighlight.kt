@@ -2,9 +2,10 @@ package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig.HighlightMode
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorArrivalEvent
+import at.hannibal2.skyhanni.events.garden.visitor.VisitorLeftEvent
 import at.hannibal2.skyhanni.events.garden.visitor.VisitorRenderEvent
-import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemBlink
@@ -82,9 +83,15 @@ object GardenVisitorHighlight {
                 config.highlightStatus == HighlightMode.COLOR ||
                     config.highlightStatus == HighlightMode.BOTH
             }
-        } else if (!GardenApi.inGarden()) {
+        } else {
             RenderLivingEntityHelper.removeEntityColor(entity)
         }
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    fun onVisitorLeft(event: VisitorLeftEvent) {
+        val entity = event.visitor.getEntity() as? LivingEntity ?: return
+        RenderLivingEntityHelper.removeEntityColor(entity)
     }
 
     /**
