@@ -105,6 +105,10 @@
 + Made config descriptions more color-consistent. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6690)
 + Added a route through all Spot locations in the Golemforge to /shnavigateall. - Toflking (https://github.com/SkyHanniStudios/SkyHanni/pull/6787)
 + Added Iris compatibility for 26.3. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6742)
++ Added support for importing Trophy Fishing, Hoppity Egg location and Crimson Isle reputation data from Skyblocker. - Avrg, Shana (https://github.com/SkyHanniStudios/SkyHanni/pull/6821)
+   + Changed the import messages to name the Profile Viewer mod the data comes from.
+   + Importing from SkyBlock Profile Viewer now requires version 1.10.2 or newer of that mod.
+   + Importing from Skyblocker requires another mod that includes SkyblockAPI 4.3.11 or newer, such as SkyBlock Profile Viewer 1.10.2.
 
 ### Fixes
 
@@ -220,6 +224,13 @@
 #### Foraging
 
 + Fixed Foraging Tracker showing wrong profit when logs are auto-compacted in Sacks. - Batku (https://github.com/SkyHanniStudios/SkyHanni/pull/6703)
++ Fixed issues with the Foraging Tracker. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6843)
+   + Fixed the tracker being shown in Restless Cave.
+   + Fixed Stretching Sticks already in the inventory being counted as drops.
+
+#### Rift
+
++ Fixed lag caused by the Craft Room Holographic Mobs in the Rift Mirrorverse. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6711)
 
 #### Misc
 
@@ -258,6 +269,7 @@
 + Fixed Day/Night pet skin variants switching to Night one SkyBlock hour too early. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6800)
 + Fixed being unable to disable features by shift-clicking their chat messages. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6819)
 + Fixed Rainbow Max Enchants from Aaron's Mod not staying disabled after clicking the chat message. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6790)
++ Reduced the chance of the SkyHanni and NEU Repos getting corrupted or failing to load during an update. - Avrg + Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6564)
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -365,6 +377,8 @@
    + Changed the CI to use Google's Maven Central mirror.
    + Changed Gradle retries to only happen on network failures.
 + Merged the separate fabric.mod.json files of each Minecraft version into one. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6763)
++ Added Hypixel API usage rules to the contributing guide. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6840)
++ Stopped extracting the SkyHanni and NEU Repos into a folder unless Load Repos From Disk is enabled. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6564)
 
 ### Removed Features
 
