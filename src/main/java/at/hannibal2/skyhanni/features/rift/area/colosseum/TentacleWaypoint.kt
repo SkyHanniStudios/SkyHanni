@@ -59,7 +59,7 @@ object TentacleWaypoint {
         if (!isEnabled()) return
         tentacleHits.removeIfKey { it.deceased || it.findHealthReal() == 0f }
 
-        for ((tentacle, hits) in tentacleHits) {
+        for ([tentacle, hits] in tentacleHits) {
             val location = tentacle.getLorenzVec()
             event.drawWaypointFilled(
                 location.add(-0.5, 0.0, -0.5),

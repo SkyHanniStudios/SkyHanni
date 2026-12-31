@@ -39,6 +39,9 @@
 + Added Muted Narrator Warning. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6663)
    + Send a warning reminder in chat when the narrator is enabled, but in a muted state.
    + Narrator destroys performance in SkyBlock.
++ Added Hide Close Particles option. - vNikki (https://github.com/SkyHanniStudios/SkyHanni/pull/6810)
+   + Hides particles within 1.5 blocks of you while in first person, such as those from some dyes.
++ Added Magic Jellybean Hider. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6423)
 
 ### Improvements
 
@@ -88,12 +91,20 @@
 
 + Made Chest Value detect Rift Storage. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6767)
 
+#### Commands
+
++ Improved Party Commands. - Shana (https://github.com/SkyHanniStudios/SkyHanni/pull/6797)
+   + Added !w as an alias for Party Warp.
+   + Added all aliases to the descriptions of Party Transfer, Party Warp and Party All Invite.
+
 #### Misc
 
 + Added a way for Contributors to opt out of the chat message other players get on first seeing a Contributor. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6581)
 + Improved `/shcalc` to support the 'x' symbol for multiplication. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6603)
 + Added fox sounds to Chat Sound Responses. - Empa (https://github.com/SkyHanniStudios/SkyHanni/pull/6640)
 + Made config descriptions more color-consistent. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6690)
++ Added a route through all Spot locations in the Golemforge to /shnavigateall. - Toflking (https://github.com/SkyHanniStudios/SkyHanni/pull/6787)
++ Added Iris compatibility for 26.3. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6742)
 
 ### Fixes
 
@@ -101,6 +112,8 @@
 
 + Fixed being kicked from Hypixel when copying and sending the Overflow level-up messages for Skills and Garden Milestones. - Rhynohowl (https://github.com/hannibal002/SkyHanni/pull/6544)
 + Fixed Warp Tab Complete not respecting the config option. - Alex (https://github.com/SkyHanniStudios/SkyHanni/pull/6768)
++ Fixed a false chat error about a SkyHanni currency using a wrong id. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6815)
++ Fixed the Share Corpse Keybind message getting blocked by Hypixel as advertising. - vNikki (https://github.com/SkyHanniStudios/SkyHanni/pull/6814)
 
 #### Combat
 
@@ -116,6 +129,8 @@
 + Possibly fixed many features not detecting the player's own Slayer boss. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6734)
    + This includes Kill Time and Line To Voidgloom Seraph/Tarantula.
 + Fixed Damage Indicator not working on Arachne. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6739)
++ Fixed Time to Kill, Line to Voidgloom Boss and Line to Tarantula Boss not working on cocooned bosses. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6804)
++ Fixed Remaining Slayer Kills showing wrong kill counts while using a Slayer Pet. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6635)
 
 #### Events
 
@@ -127,6 +142,8 @@
 + Fixed Carnival Double Click to Start not working. - Taubsie (https://github.com/SkyHanniStudios/SkyHanni/pull/6577)
 + Fixed rabbits bought from Hoppity's Abiphone calls not being detected. - Taubsie (https://github.com/SkyHanniStudios/SkyHanni/pull/6577)
 + Fixed Shiny Orb Tracker not detecting multiple rewards. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6579)
++ Fixed inaccurate bounce counter in Beach Ball Landing Spot. - NeoFur (https://github.com/SkyHanniStudios/SkyHanni/pull/6838)
+   + The bounce counter is no longer shown for other players' Beach Balls.
 
 #### Fishing
 
@@ -138,6 +155,11 @@
 + Fixed catches not counting in the Fishing Profit Tracker when reeling in and casting again too quickly. - SuperClash (https://github.com/SkyHanniStudios/SkyHanni/pull/6624)
 + Fixed detection for fishing up ShinyFish shards. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6770)
 + Fixed Fishing Hook Display sometimes not showing the timer after recasting quickly. - SuperClash (https://github.com/SkyHanniStudios/SkyHanni/pull/6747)
++ Fixed Trophy Fish Info option doing nothing. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Fixed Trophy Fishing features not working for some catches. - Dae, hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6779)
+   + Fixed the Golden Fish Timer not resetting and its nametag not disappearing after a catch.
+   + Fixed Golden Fish catches not being counted by the Trophy Counter and the Trophy Fishing Display.
+   + Fixed Trophy Counter, Gold Alert and Diamond Alert not working while Hide Repeated Catches is enabled.
 
 #### Inventory
 
@@ -158,6 +180,11 @@
 + Fixed Chest Value not detecting Ender Chest and Backpacks. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6767)
 + Fixed errors in profit trackers, the Composter Overlay and other displays with buttons. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6756)
 + Fixed Punchcard Artifact detection failing sometimes. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6667)
++ Fixed capes, held items and armor not turning transparent with the rest of the entity. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6713)
++ Fixed GUI mouse position being offset at GUI scales of 2x and higher. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Fixed New Year Cake Tracker counting every year as owned. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6776)
+   + Run /shresetcaketracker and open your storages again to rebuild the list.
++ Fixed Item Ability Cooldown not showing the cooldown of the Weird Tuba and Weirder Tuba. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6784)
 
 #### Farming
 
@@ -165,6 +192,8 @@
 + Fixed a typo in the Custom Angles config. - meeeeeooooow (https://github.com/SkyHanniStudios/SkyHanni/pull/6698)
 + Fixed Stereo Harmony Display showing barriers instead of pest heads. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6740)
 + Fixed multiple options referring to Copper instead of Brass after Hypixel renamed it. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6730)
++ Fixed a rare startup crash related to the Crop Milestone Display. - Rain (https://github.com/SkyHanniStudios/SkyHanni/pull/6631)
++ Fixed Foraging Boosters not being included in Estimated Item Value. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6696)
 
 #### Command
 
@@ -177,6 +206,8 @@
 + Fixed Dungeon features not working because the start of a run was not detected. - heyn (https://github.com/SkyHanniStudios/SkyHanni/pull/6565)
 + Fixed Dungeon Filters not hiding Mort's dialogue. - heyn (https://github.com/SkyHanniStudios/SkyHanni/pull/6565)
 + Fixed the Low Teammate Health Alert not firing. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6574)
++ Fixed Colored Class Level not working in the Dungeon tab list. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Fixed Dungeon Races Guide only appearing randomly during races. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6765)
 
 #### Mining
 
@@ -184,6 +215,7 @@
 + Fixed Profit Per Corpse not recognizing the Resourceful perk. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6621)
 + Fixed Profit Per Corpse deducting the key cost only when the Resourceful perk saved the key. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6692)
 + Fixed Golemheart Lantern not showing in Deployable Display. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6772)
++ Fixed Brass Price not showing in SkyMart shops with multiple pages. - Chicosa (https://github.com/SkyHanniStudios/SkyHanni/pull/6366)
 
 #### Foraging
 
@@ -212,6 +244,20 @@
    + Changelog Viewer text going outside its box.
    + Block Strength Guide showing outdated Mining Speed.
 + Fixed crash when using Chroma on the Skill Progress Bar with global Chroma disabled. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6743)
++ Fixed multiple Pet issues. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6789)
+   + Fixed Pet Nametag options not working for Pets with a hyphen in their name, such as T-Rex.
+   + Fixed Hide Max Pet Level hiding the level of Pets at level 100 that can reach level 200.
+   + Fixed misplaced Exp Share Pet icons in Pet Display when using the Orbit placement.
+   + Fixed an error in Pet Display with some Pet Skin variants.
+   + Fixed Reset Organization in Pet Display not resetting Orbit Customization.
+   + Fixed Rotation Speed (Z) in Pet Display using a different slider step than X and Y.
+   + Fixed duplicated text in the Show Pet Item option.
+   + Fixed Taming 60 Helper showing no price for some Pets.
++ Fixed opaque world boxes disappearing with Improved Transparency enabled. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Fixed Custom Todos sometimes showing an error in chat and skipping other todos when one triggers. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6794)
++ Fixed Day/Night pet skin variants switching to Night one SkyBlock hour too early. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6800)
++ Fixed being unable to disable features by shift-clicking their chat messages. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6819)
++ Fixed Rainbow Max Enchants from Aaron's Mod not staying disabled after clicking the chat message. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6790)
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -282,6 +328,43 @@
 + Set `-Xbackend-threads` back to `1` while we wait for Kotlin 2.5.10. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6753)
 + Updated Kotlin to 2.5.0. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6722)
    + Other Kotlin-related dependencies and Fabric versions were also bumped.
++ Changed GUI render hooks to read the context directly instead of extracting it. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Fixed entity data being written twice per update. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Made item texture renders use `TextureTarget`. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Moved rounded shape parameters from custom vertex formats into a uniform buffer. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6649)
++ Moved SlayerApi to the data.slayer package and renamed OtherPlayersSlayerApi to SlayerEntityApi. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6804)
++ Moved the abstract SkyHanniEvent classes into one file. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6750)
++ Removed deprecated entity rendering events. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6713)
++ Removed the eventType and eventTypes parameters from HandleEvent. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6750)
+   + Handlers without an event parameter now need a PrimaryFunction name.
++ Renamed 'track commands' to 'record commands'. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6802)
+   + `TrackParticles` -> `RecordParticles`.
+   + `TrackSounds` -> `RecordSounds`.
+   + Aliases for old command names were left in place.
++ Reworked Entity Transparency to be more efficient. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6713)
++ Added SkinVariantAxis to store the ways in which a skin variant can differ. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6800)
++ Added VirtualEnum pre-processor. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6725)
++ Disallowed positional arguments in the HandleEvent annotation. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6805)
++ Enabled the Kotlin compiler option for name-based destructuring. - bloxigus (https://github.com/SkyHanniStudios/SkyHanni/pull/6811)
++ Improved logging. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6816)
+   + Changed error stack traces to be printed through a logger.
+   + Changed the logging library from `log4j` to `slf4j`.
++ Improved registering JSON type adapters. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6666)
+   + Added SkyHanniAdaptable to define an adapter on the class itself.
+   + Added support for registering enums without writing an adapter.
+   + Added a simple adapter for types stored as Long.
+   + Renamed SkyHanniTypeAdapters to SkyHanniTypeAdapter.
++ Moved Trophy Fishing Display rebuilds and Trophy Fish count updates onto the game thread. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6779)
++ Aligned rendering and uniform binding more closely with vanilla. - Dae + Mona (https://github.com/SkyHanniStudios/SkyHanni/pull/6651)
++ Changed coroutineSimpleCallback to require a CoroutineSettings receiver. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6669)
++ Changed Gradle compile, KSP and Stonecutter tasks to fail when their sources change mid-run, instead of caching mixed outputs. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6748)
++ Fixed the prodClient Gradle task using the non-shaded mod JAR. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6783)
++ Improved build times, mostly by creating the mod jar faster. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6847)
++ Improved the speed and reliability of GitHub CI builds. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6643)
+   + Added Gradle step caching, which should dramatically improve build times.
+   + Changed the CI to use Google's Maven Central mirror.
+   + Changed Gradle retries to only happen on network failures.
++ Merged the separate fabric.mod.json files of each Minecraft version into one. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6763)
 
 ### Removed Features
 
@@ -299,6 +382,8 @@
 + Removed Minecraft 26.1 support. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6571)
 + Removed Custom Scoreboard. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6336)
    + This feature has been unmaintained and missing updates and fixes for some time. We recommend using the separate dedicated mod [Custom Scoreboard](https://modrinth.com/mod/skyblock-custom-scoreboard).
++ Removed sign helpers for copy/paste. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
+   + Vanilla Minecraft now has this capability.
 
 ## Version 9.0.0
 

@@ -2,6 +2,8 @@ package at.hannibal2.skyhanni.features.event.yearoftheseal
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
+import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -13,8 +15,11 @@ import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
+import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
@@ -25,10 +30,10 @@ import at.hannibal2.skyhanni.utils.render.LineDrawer
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
 import java.awt.Color
-import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object BeachBallCatchHelper {
@@ -39,6 +44,16 @@ object BeachBallCatchHelper {
 
     private val NORMAL_BEACH_BALL by SkullTextureHolder.texture("NORMAL_BEACH_BALL")
 //     private val GIANT_BEACH_BALL by SkullTextureHolder.texture("GIANT_BEACH_BALL")
+
+    /**
+     * REGEX-TEST: 62,085/1,710     Bounces: 8     297/297 Mana
+     */
+    private val bouncePattern by RepoPattern.pattern(
+        "event.year-of-the-seal.beachball.actionbar.bounces",
+        "Bounces: (?<count>[\\d,]+)",
+    )
+
+    private var bounceCount = 0
 
     private fun check(entity: ArmorStand) {
         if (entity.wearingSkullTexture(NORMAL_BEACH_BALL)) {
@@ -53,6 +68,14 @@ object BeachBallCatchHelper {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
+    private fun onActionBarUpdate(event: ActionBarUpdateEvent) {
+        if (!isEnabled()) return
+        bouncePattern.findMatcher(event.actionBar.removeColor()) {
+            bounceCount = group("count").formatInt()
+        }
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityEnterWorld(event: EntityEnterWorldEvent<ArmorStand>) {
         if (!isEnabled()) return
         DelayedRun.runDelayed(2.ticks) { check(event.entity) }
@@ -61,10 +84,19 @@ object BeachBallCatchHelper {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         if (!isEnabled()) return
-        predictors.removeIf { (id, predict) ->
+        predictors.removeIf { [id, predict] ->
             val entity = EntityUtils.getEntityByID(id) ?: return@removeIf true
             predict.newData(entity.getLorenzVec())
             false
+        }
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!isEnabled()) return
+        val message = event.cleanMessage
+        if (BeachBallTracker.normalResultPattern.matches(message)) {
+            bounceCount = 0
         }
     }
 
@@ -85,17 +117,17 @@ object BeachBallCatchHelper {
     private fun SkyHanniRenderWorldEvent.renderLandingPosition() {
         if (!config.bouncyBallLandingSpot.get()) return
         val player = WorldRenderUtils.exactLocation(MinecraftCompat.localPlayerOrThrow, partialTicks).add(y = 1)
-        for ((e, predictor) in predictors.map { EntityUtils.getEntityByID(it.key) to it.value }) {
+        for ([e, predictor] in predictors.map { EntityUtils.getEntityByID(it.key) to it.value }) {
             val entity = e ?: continue
             val location = WorldRenderUtils.exactLocation(entity, partialTicks).copy(y = player.y)
             renderBlock(location, player, predictor)
-            renderString(predictor, location)
+            if (predictor.isOwn) renderString(location)
         }
     }
 
-    private fun SkyHanniRenderWorldEvent.renderString(predictor: Predictor, location: LorenzVec) {
-        val counter = predictor.bounceCounter
-        val (qualityColor, quality) = when {
+    private fun SkyHanniRenderWorldEvent.renderString(location: LorenzVec) {
+        val counter = bounceCount
+        val [qualityColor, quality] = when {
             counter <= 1 -> "§c" to null // aww man
             counter <= 5 -> "§f" to "DECENT"
             counter <= 15 -> "§a" to "GOOD"
@@ -128,6 +160,7 @@ object BeachBallCatchHelper {
     @HandleEvent
     private fun onWorldChange() {
         predictors.clear()
+        bounceCount = 0
     }
 
     @HandleEvent
@@ -156,16 +189,18 @@ object BeachBallCatchHelper {
             private set
 
         private var updated = 0
-        private var lastPosition: LorenzVec = start
+
+        var isOwn = false
+            private set
 
         init {
             newData(start)
         }
 
         fun newData(new: LorenzVec) {
-            updateDirection(new)
             data.add(new)
             if (new.distanceToPlayer() < 2.1) {
+                isOwn = true
                 startIndex = data.lastIndex
                 minY = new.y
             }
@@ -177,25 +212,6 @@ object BeachBallCatchHelper {
             if (updated < 4) return
             predictedPath = predict()
             updated = 0
-        }
-
-        private var positive = true
-
-        private var lastChange = SimpleTimeMark.now()
-        var bounceCounter = 0
-            private set
-
-        private fun updateDirection(newPosition: LorenzVec) {
-            if (lastPosition.distance(newPosition) < 0.3) return
-            if (lastChange.passedSince() < 800.milliseconds) return
-            val diff = (newPosition - lastPosition).y
-            val isPositive = diff > 0
-            if (isPositive && !positive) {
-                bounceCounter++
-                lastChange = SimpleTimeMark.now()
-            }
-            positive = isPositive
-            lastPosition = newPosition
         }
 
         private fun predict(): List<LorenzVec> {
@@ -264,7 +280,7 @@ object BeachBallCatchHelper {
             return (current + 1..current + 300).asSequence()
                 .map { it to poly(it) }
                 .takeWhileInclusive { it.second > minY }
-                .runningFold(given[t1]) { prev, (_, y) -> LorenzVec(prev.x + dx, y, prev.z + dz) }
+                .runningFold(given[t1]) { prev, [_, y] -> LorenzVec(prev.x + dx, y, prev.z + dz) }
                 .toList()
         }
     }

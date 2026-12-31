@@ -112,7 +112,7 @@ object CalendarApi {
                     val timePrefix = group("timePrefix") ?: return@matchMatcher null
                     val eventName = group("eventName")?.trim() ?: return@matchMatcher null
                     if (eventName.isBlank()) return@matchMatcher null
-                    val (start, end) = parseEventTimes(currentDay, timePrefix) ?: return@matchMatcher null
+                    val [start, end] = parseEventTimes(currentDay, timePrefix) ?: return@matchMatcher null
 
                     CalendarEvent(
                         name = eventName,

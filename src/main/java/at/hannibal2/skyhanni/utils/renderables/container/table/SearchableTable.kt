@@ -45,7 +45,7 @@ class SearchableTable private constructor(
     override fun renderRow(mouseOffsetX: Int, mouseOffsetY: Int, rowIndex: Int, row: List<Renderable>) {
         var renderX = 0
         val yShift = yOffsets[row] ?: row.firstOrNull()?.height ?: 0
-        for ((index, renderable) in row.withIndex()) {
+        for ([index, renderable] in row.withIndex()) {
             val xShift = xOffsets[index]
             renderable.renderXYAligned(
                 mouseOffsetX + renderX,

@@ -26,7 +26,7 @@ object WikiNpcComparator {
             description = "Compare NPC locations from wiki (clipboard) with SkyHanni graph data."
             category = CommandCategory.DEVELOPER_TEST
             legacyCallbackArgs {
-                CoroutineSettings("compare wiki npc data").launchCoroutine {
+                CoroutineSettings("compare wiki npc data", withIOContext = true).launchCoroutine {
                     val result = mutableListOf<String>()
                     val wikiNpcs = customRules(loadWiki(result)) ?: return@launchCoroutine
                     val shNpcs = loadShNpcs(result) ?: return@launchCoroutine
@@ -39,8 +39,8 @@ object WikiNpcComparator {
     private fun customRules(raw: MutableMap<IslandType, MutableMap<String, LorenzVec>>?):
         MutableMap<IslandType, MutableMap<String, LorenzVec>>? {
         if (raw == null) return null
-        for ((_, names) in raw) {
-            for ((name, location) in names.toMutableMap()) {
+        for (names in raw.values) {
+            for ([name, location] in names.toMutableMap()) {
                 if (name.contains(" (Dwarven)")) {
                     val updatedName = name.removeSuffix(" (Dwarven)")
                     names[updatedName] = location
@@ -83,7 +83,7 @@ object WikiNpcComparator {
         }
         islands["GLACITE_TUNNELS"] = IslandType.DWARVEN_MINES
 
-        for ((name, type) in islands) {
+        for ([name, type] in islands) {
             val graph = runCatching {
                 SkyHanniRepoManager.getRepoDataAsync<Graph>(
                     "constants/island_graphs", name, gson = Graph.gson,
@@ -169,7 +169,7 @@ object WikiNpcComparator {
             islandLines.removeIf { it.value.isEmpty() }
             if (islandLines.isNotEmpty()) {
                 result.add("=== $island (sh=${sh.size}, wiki=${wiki.size}) ===")
-                for ((type, list) in islandLines) {
+                for ([type, list] in islandLines) {
                     if (list.isEmpty()) continue
                     result.add("  $type (${list.size})")
                     list.forEach {
