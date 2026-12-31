@@ -61,7 +61,7 @@ object GardenVisitorTimer {
     }
 
     private data class TabUpdateContext(
-        var visitorsAmount: Int,
+        val visitorsAmount: Int,
         var millis: Duration,
         var queueFull: Boolean,
     )
