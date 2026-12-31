@@ -24,7 +24,6 @@ import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import net.minecraft.core.Vec3i
 import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -33,7 +32,8 @@ object MineshaftWaypointManager {
     private val config get() = SkyHanniMod.feature.mining.glaciteMineshaft.waypointsConfig
 
     private const val LADDER_BLOCKS_FORWARD = 7
-    private const val LADDER_BLOCKS_DOWN = -15
+    private const val LADDER_BLOCKS_RIGHT = 2
+    private const val LADDER_BLOCKS_DOWN = 15
 
     /**
      * REGEX-TEST: Exit the Glacite Mineshaft
@@ -44,14 +44,17 @@ object MineshaftWaypointManager {
     )
 
     val waypoints = mutableListOf<MineshaftWaypoint>()
+    private var ladderLocation: LorenzVec? = null
     private var timeLastShared = SimpleTimeMark.farPast()
 
     @HandleEvent
     private fun onWorldChange() {
         waypoints.clear()
+        ladderLocation = null
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
+    // This isnt limited to Mineshafts because, the armor stand could be send before the island is detected.
+    @HandleEvent
     private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
         if (!exitArmorStandPattern.matches(event.cleanName)) return
         if (hasWaypoint(MineshaftWaypoint.Type.ENTRANCE)) return
@@ -60,14 +63,14 @@ object MineshaftWaypointManager {
         waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.ENTRANCE, location = location))
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
+    // Not limited to Mineshaft because the player could move before the island is detected.
+    @HandleEvent
     private fun onTick() {
-        if (hasWaypoint(MineshaftWaypoint.Type.LADDER)) return
+        val location = ladderLocation ?: calculateLadderLocation() ?: return
+        ladderLocation = location
 
-        val spawnLocation = LocationUtils.getBlockBelowPlayer()
-        if (!spawnLocation.isInLoadedChunk()) return
-
-        addLadderWaypoint(spawnLocation, MinecraftCompat.localPlayerOrThrow.direction.unitVec3i)
+        if (!IslandType.MINESHAFT.isInIsland() || hasWaypoint(MineshaftWaypoint.Type.LADDER)) return
+        waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.LADDER, location = location))
     }
 
     @HandleEvent
@@ -122,15 +125,14 @@ object MineshaftWaypointManager {
 
     private fun hasWaypoint(type: MineshaftWaypoint.Type) = waypoints.any { it.type == type }
 
-    private fun addLadderWaypoint(spawnLocation: LorenzVec, direction: Vec3i) {
-        val ladderLocation = spawnLocation
-            // Move 7 blocks in front of the player to be in the ladder shaft
-            .add(x = direction.x * LADDER_BLOCKS_FORWARD, z = direction.z * LADDER_BLOCKS_FORWARD)
-            // Adjust 2 blocks to the right to be in the center of the ladder shaft
-            .add(x = direction.z * -2, z = direction.x * 2)
-            // Move 15 blocks down to be at the bottom of the ladder shaft
-            .add(y = LADDER_BLOCKS_DOWN)
+    private fun calculateLadderLocation(): LorenzVec? {
+        // Prevents using old location before the chunk is loaded.
+        val spawnLocation = LocationUtils.getBlockBelowPlayer()
+        if (!spawnLocation.isInLoadedChunk()) return null
 
-        waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.LADDER, location = ladderLocation))
+        val forward = LocationUtils.calculatePlayerFacingDirection()
+        val right = forward.rotateXZ(Math.toRadians(270.0))
+        val offset = forward * LADDER_BLOCKS_FORWARD + right * LADDER_BLOCKS_RIGHT
+        return (spawnLocation + offset).down(LADDER_BLOCKS_DOWN)
     }
 }
