@@ -60,8 +60,9 @@ class CustomWardrobeConfig {
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_LSHIFT)
     var tooltipKeybind = InputKeys.KEY_LSHIFT
 
+    // TODO: probably rename this option
     @Expose
-    @ConfigOption(name = "Show REI Items", desc = "Enables showing the REI item list from Firmament while in the custom wardrobe.")
+    @ConfigOption(name = "Show Item List Items", desc = "Enables showing the items in Item Lists while in the custom wardrobe.")
     @ConfigEditorBoolean
     var showReiItems: Boolean = true
 

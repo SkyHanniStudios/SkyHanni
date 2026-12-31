@@ -228,6 +228,9 @@ dependencies {
         "minecraftTestClientRuntimeLibraries"(libs.basicMath)
     }
 
+    compileOnly(libs.skyblockitemlist)
+    "minecraftTestClientRuntimeLibraries"(libs.skyblockitemlist)
+
     // getting clock offset
     shadowImpl(libs.commons.net)
     "minecraftTestClientRuntimeLibraries"(libs.commons.net)
