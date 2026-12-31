@@ -3,8 +3,8 @@ package at.hannibal2.skyhanni.data.repo
 import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.data.git.commit.CommitsApiResponse
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.api.ApiUtils
 import at.hannibal2.skyhanni.utils.json.fromJsonOrNull
 import java.io.File
