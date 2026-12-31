@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Fixing the visitor detection problem with Anita, Jacob and Jeff, as those are on the garden twice when visiting.
+ * Fixing the visitor detection problem with NPCs like Jacob and Jeff, as those are on the garden twice when visiting.
  */
 @SkyHanniModule
 object NpcVisitorFix {
@@ -30,6 +30,10 @@ object NpcVisitorFix {
         "Jacob" to "Jacob",
         "Anita" to "Anita",
         "Jeff" to "Manage Chips",
+        "Pesthunter Phillip" to "Pesthunter",
+        "Pesthunter Pamela" to "Pest Handbook",
+        "Sam" to "Sam",
+        "Carpenter" to "Carpenter",
     )
 
     /**
