@@ -17,7 +17,6 @@ import kotlin.time.toJavaDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@Suppress("InjectDispatcher")
 object ApiInternalUtils {
     private val debugConfig get() = SkyHanniMod.feature.dev.debug
     val neverSilent get() = debugConfig.apiUtilsNeverSilent
