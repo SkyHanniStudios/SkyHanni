@@ -124,7 +124,7 @@ class FruitDiggingSolver(private val size: Int = 7) {
             for (content in allContents) counts[content] = content.count
             for (id in knownContent.indices) knownContent[id]?.let { counts[it] = (counts[it] ?: 0) - 1 }
             return buildList {
-                for ((content, n) in counts) repeat(n.coerceAtLeast(0)) { add(content) }
+                for ([content, n] in counts) repeat(n.coerceAtLeast(0)) { add(content) }
             }
         }
 
@@ -132,14 +132,14 @@ class FruitDiggingSolver(private val size: Int = 7) {
             for (row in 0 until size) {
                 for (col in 0 until size) {
                     val id = row * size + col
-                    val cell = grid[row][col]
+                    val (mustFruit, minesCount, treasure, anchor) = grid[row][col]
                     val hiddenNeighbors = neighborsOf[id].filter { it in openCellsOnBoard }
 
-                    cell.minesCount?.let { add(FruitDiggingBelief.BombCount(hiddenNeighbors, it)) }
-                    cell.treasure?.let { add(orderClue(id, hiddenNeighbors, it, isAnchor = false)) }
-                    cell.anchor?.let { add(orderClue(id, hiddenNeighbors, it, isAnchor = true)) }
+                    minesCount?.let { add(FruitDiggingBelief.BombCount(hiddenNeighbors, it)) }
+                    treasure?.let { add(orderClue(id, hiddenNeighbors, it, isAnchor = false)) }
+                    anchor?.let { add(orderClue(id, hiddenNeighbors, it, isAnchor = true)) }
 
-                    if (ghost[id] || cell.mustFruit) add(FruitDiggingBelief.MustBeFruit(id))
+                    if (ghost[id] || mustFruit) add(FruitDiggingBelief.MustBeFruit(id))
                 }
             }
         }
@@ -186,7 +186,7 @@ class FruitDiggingSolver(private val size: Int = 7) {
             val raw = if (known != null) {
                 valueIncludingWatermelon(known, cell)
             } else {
-                distribution(cell).entries.sumOf { (content, p) -> p * valueIncludingWatermelon(content, cell) }
+                distribution(cell).entries.sumOf { [content, p] -> p * valueIncludingWatermelon(content, cell) }
             }
             return raw * nextMultiplier
         }
@@ -210,7 +210,7 @@ class FruitDiggingSolver(private val size: Int = 7) {
                         weight += 1
                     }
                 } else {
-                    for ((content, p) in distribution(nb)) {
+                    for ([content, p] in distribution(nb)) {
                         if (content.isEdible) {
                             value += p * pointValue(content)
                             weight += p
@@ -248,7 +248,7 @@ class FruitDiggingSolver(private val size: Int = 7) {
                 if (known != null) {
                     if (known.isEdible) total += pointValue(known)
                 } else {
-                    for ((content, p) in distribution(nb)) if (content.isEdible) total += p * pointValue(content)
+                    for ([content, p] in distribution(nb)) if (content.isEdible) total += p * pointValue(content)
                 }
             }
             return total
@@ -290,7 +290,7 @@ class FruitDiggingSolver(private val size: Int = 7) {
                 if (known != null) {
                     if (known.isEdible) expectedFruitNearby += 1
                 } else {
-                    for ((content, p) in distribution(nb)) if (content.isEdible) expectedFruitNearby += p
+                    for ([content, p] in distribution(nb)) if (content.isEdible) expectedFruitNearby += p
                 }
             }
             return if (expectedFruitNearby >= 0.25) "Anchor" else "Mines"

@@ -78,14 +78,14 @@ class LineDrawer @PublishedApi internal constructor(
     }
 
     fun drawEdges(location: LorenzVec, color: Color) {
-        for ((p1, p2) in location.edges) {
+        for ([p1, p2] in location.edges) {
             draw3DLine(p1, p2, color)
         }
     }
 
     fun drawEdges(axisAlignedBB: AABB, color: Color) {
         // TODO add cache. maybe on the caller site, since we can't add a lazy member in AxisAlignedBB
-        for ((p1, p2) in axisAlignedBB.calculateEdges()) {
+        for ([p1, p2] in axisAlignedBB.calculateEdges()) {
             draw3DLine(p1, p2, color)
         }
     }
