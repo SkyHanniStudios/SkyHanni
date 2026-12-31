@@ -283,7 +283,7 @@ object IslandGraphs {
     private fun reloadFromJson(islandName: String) {
         lastLoadedIslandType = islandName
         lastLoadedTime = SimpleTimeMark.now()
-        CoroutineSettings("load island graph data for $islandName").launchCoroutine {
+        CoroutineSettings("load island graph data for $islandName", withIOContext = true).launchCoroutine {
             try {
                 val graph = SkyHanniRepoManager.getRepoDataAsync<Graph>("constants/island_graphs", islandName, gson = Graph.gson)
                 IslandAreaFeatures.display = null

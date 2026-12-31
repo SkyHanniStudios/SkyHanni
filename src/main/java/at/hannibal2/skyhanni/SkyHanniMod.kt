@@ -115,7 +115,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     private fun onClientShutdown() {
         configManager.saveConfig(ConfigFileType.FEATURES, "shutdown-hook", now = true)
         configManager.savePendingConfigs()
-        SkyHanniItemRenderCoordinator.closeAtlas()
+        SkyHanniItemRenderCoordinator.closeAtlases()
     }
 
     const val MODID: String = "skyhanni"
