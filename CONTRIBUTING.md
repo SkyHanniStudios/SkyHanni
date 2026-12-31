@@ -286,8 +286,8 @@ Everyone is still welcome to leave comments and feedback on any PR.
       or you can subscribe to a Fabric event and then post a SkyHanni event from that.
       See the `api/minecraftevents` package for examples.
     - If you make a new event, make sure it extends one of these base types:
-        - SkyHanniEvent: The base class for all events. Use this directly for simple events
-          that don't need cancellation or rendering.
+        - SkyHanniEvent: The base class for all events with regular, non `suspend` handlers. Use this
+          directly for simple events that don't need cancellation or rendering.
         - CancellableSkyHanniEvent: An event that listeners can cancel via `cancel()`,
           preventing further processing.
         - `GenericSkyHanniEvent<T>`: An event with a type parameter, allowing listeners to
@@ -295,6 +295,8 @@ Everyone is still welcome to leave comments and feedback on any PR.
           would only be received by listeners registered for that type. Generic events
           are also cancellable.
         - RenderingSkyHanniEvent: An event in which listeners are allowed to do GUI rendering.
+        - AsyncSkyHanniEvent: An event whose handlers are `suspend` functions. Posting it does not
+          switch threads. The handlers run on the dispatcher of the caller.
     - Events can also use the `SkyHanniEvent.Cancellable` and `SkyHanniEvent.Rendering`
       interfaces directly if needed.
     - Functions annotated with `@HandleEvent` must be declared `private`.
