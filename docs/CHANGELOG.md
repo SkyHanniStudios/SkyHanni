@@ -130,6 +130,7 @@
    + This includes Kill Time and Line To Voidgloom Seraph/Tarantula.
 + Fixed Damage Indicator not working on Arachne. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6739)
 + Fixed Time to Kill, Line to Voidgloom Boss and Line to Tarantula Boss not working on cocooned bosses. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6804)
++ Fixed Remaining Slayer Kills showing wrong kill counts while using a Slayer Pet. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6635)
 
 #### Events
 
@@ -141,6 +142,8 @@
 + Fixed Carnival Double Click to Start not working. - Taubsie (https://github.com/SkyHanniStudios/SkyHanni/pull/6577)
 + Fixed rabbits bought from Hoppity's Abiphone calls not being detected. - Taubsie (https://github.com/SkyHanniStudios/SkyHanni/pull/6577)
 + Fixed Shiny Orb Tracker not detecting multiple rewards. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6579)
++ Fixed inaccurate bounce counter in Beach Ball Landing Spot. - NeoFur (https://github.com/SkyHanniStudios/SkyHanni/pull/6838)
+   + The bounce counter is no longer shown for other players' Beach Balls.
 
 #### Fishing
 
@@ -189,6 +192,8 @@
 + Fixed a typo in the Custom Angles config. - meeeeeooooow (https://github.com/SkyHanniStudios/SkyHanni/pull/6698)
 + Fixed Stereo Harmony Display showing barriers instead of pest heads. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6740)
 + Fixed multiple options referring to Copper instead of Brass after Hypixel renamed it. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6730)
++ Fixed a rare startup crash related to the Crop Milestone Display. - Rain (https://github.com/SkyHanniStudios/SkyHanni/pull/6631)
++ Fixed Foraging Boosters not being included in Estimated Item Value. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6696)
 
 #### Command
 
@@ -202,6 +207,7 @@
 + Fixed Dungeon Filters not hiding Mort's dialogue. - heyn (https://github.com/SkyHanniStudios/SkyHanni/pull/6565)
 + Fixed the Low Teammate Health Alert not firing. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6574)
 + Fixed Colored Class Level not working in the Dungeon tab list. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
++ Fixed Dungeon Races Guide only appearing randomly during races. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6765)
 
 #### Mining
 
@@ -209,6 +215,7 @@
 + Fixed Profit Per Corpse not recognizing the Resourceful perk. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6621)
 + Fixed Profit Per Corpse deducting the key cost only when the Resourceful perk saved the key. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6692)
 + Fixed Golemheart Lantern not showing in Deployable Display. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6772)
++ Fixed Brass Price not showing in SkyMart shops with multiple pages. - Chicosa (https://github.com/SkyHanniStudios/SkyHanni/pull/6366)
 
 #### Foraging
 
@@ -249,6 +256,8 @@
 + Fixed opaque world boxes disappearing with Improved Transparency enabled. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6771)
 + Fixed Custom Todos sometimes showing an error in chat and skipping other todos when one triggers. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6794)
 + Fixed Day/Night pet skin variants switching to Night one SkyBlock hour too early. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6800)
++ Fixed being unable to disable features by shift-clicking their chat messages. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6819)
++ Fixed Rainbow Max Enchants from Aaron's Mod not staying disabled after clicking the chat message. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6790)
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -346,6 +355,16 @@
    + Added a simple adapter for types stored as Long.
    + Renamed SkyHanniTypeAdapters to SkyHanniTypeAdapter.
 + Moved Trophy Fishing Display rebuilds and Trophy Fish count updates onto the game thread. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6779)
++ Aligned rendering and uniform binding more closely with vanilla. - Dae + Mona (https://github.com/SkyHanniStudios/SkyHanni/pull/6651)
++ Changed coroutineSimpleCallback to require a CoroutineSettings receiver. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6669)
++ Changed Gradle compile, KSP and Stonecutter tasks to fail when their sources change mid-run, instead of caching mixed outputs. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6748)
++ Fixed the prodClient Gradle task using the non-shaded mod JAR. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6783)
++ Improved build times, mostly by creating the mod jar faster. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6847)
++ Improved the speed and reliability of GitHub CI builds. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6643)
+   + Added Gradle step caching, which should dramatically improve build times.
+   + Changed the CI to use Google's Maven Central mirror.
+   + Changed Gradle retries to only happen on network failures.
++ Merged the separate fabric.mod.json files of each Minecraft version into one. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6763)
 
 ### Removed Features
 
