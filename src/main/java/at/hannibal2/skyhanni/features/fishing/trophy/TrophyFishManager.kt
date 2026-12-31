@@ -107,7 +107,7 @@ object TrophyFishManager {
             }
         }
         if (changed) {
-            val message = "Click here to load Trophy Fishing data from ${event.modName} Profile Viewer!"
+            val message = "Click here to load Trophy Fishing data from ${event.modName}!"
 
             ChatUtils.clickableChat(
                 message,
@@ -181,12 +181,12 @@ object TrophyFishManager {
             val current = saved[rarity] ?: 0
             if (newValue > current) {
                 saved[rarity] = newValue
-                val message = "Updated trophy fishing data from $modName Profile Viewer:  $name $rarity: $current -> $newValue"
+                val message = "Updated trophy fishing data from $modName:  $name $rarity: $current -> $newValue"
                 ChatUtils.debug(message)
             }
         }
         TrophyFishDisplay.update()
-        val message = "Updated Trophy Fishing data via $modName Profile Viewer!"
+        val message = "Updated Trophy Fishing data via $modName!"
         ChatUtils.chat(message)
     }
 

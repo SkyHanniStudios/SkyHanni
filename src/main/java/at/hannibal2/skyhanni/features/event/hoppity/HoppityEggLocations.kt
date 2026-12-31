@@ -111,7 +111,7 @@ object HoppityEggLocations {
 
         val locationStr = StringUtils.pluralize(diff, "location", "locations")
 
-        val message = "Click here to load $diff more collected egg $locationStr from ${event.modName} !"
+        val message = "Click here to load $diff more collected egg $locationStr from ${event.modName}!"
 
         ChatUtils.clickableChat(
             message = message,
