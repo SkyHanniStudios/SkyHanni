@@ -96,7 +96,8 @@ class TrevorTheTrapperConfig {
     @Expose
     @ConfigOption(
         name = "Talbot Circle Color",
-        desc = "Change the color of the Talbot Circle visualizer. \n§4Warning: Choosing the wrong color can make it blend into the background!§r",
+        desc = "Change the color of the Talbot Circle visualizer. \n" +
+            "§4Warning: Choosing the wrong color can make it blend into the background!§r",
     )
     @ConfigEditorColour
     var talbotCircleColor: ChromaColour = LorenzColor.AQUA.toChromaColor()
