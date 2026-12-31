@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.farming.GardenCropSpeed
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.RegexUtils.firstComponentMatcher
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
@@ -22,8 +21,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.DurationUnit
-import kotlin.time.toDuration
 
 @SkyHanniModule
 object GardenVisitorTimer {
@@ -44,15 +41,6 @@ object GardenVisitorTimer {
     private var lastTimerValue = ""
     private var lastTimerUpdate = SimpleTimeMark.farPast()
     private var lastVisitors: Int = -1
-
-    // TODO do this some day: private val visitorInterval by dynamic(GardenAPI::config, Storage.ProfileSpecific.GardenStorage::visitorInterval)
-    private var visitorInterval: Duration?
-        get() = GardenApi.storage?.visitorInterval?.toDuration(DurationUnit.MILLISECONDS)
-        set(value) {
-            value?.let {
-                GardenApi.storage?.visitorInterval = it.inWholeMilliseconds
-            }
-        }
 
     @HandleEvent
     private fun onProfileJoin() {
@@ -91,10 +79,9 @@ object GardenVisitorTimer {
 
     @HandleEvent
     fun onTabListUpdate(event: TabListUpdateEvent) {
-        val visitorInterval = visitorInterval ?: return
         val context = TabUpdateContext(
             visitorsAmount = VisitorApi.visitorsInTabList(event.tabList).size,
-            millis = visitorInterval,
+            millis = Duration.ZERO,
             queueFull = false,
         )
 
@@ -102,28 +89,11 @@ object GardenVisitorTimer {
         context.processUpdates()
     }
 
-    // Todo split up into smaller functions
-    @Suppress("CyclomaticComplexMethod")
     private fun TabUpdateContext.processUpdates() {
-        if (lastVisitors != -1 && visitorsAmount - lastVisitors == 1) {
-            if (!queueFull) {
-                visitorInterval = millis
-                visitorInterval = visitorInterval
-            }
-        }
-
         val sinceLastTimerUpdate = lastTimerUpdate.passedSince() - 100.milliseconds
         val guessTime = visitorsAmount < 5 && sinceLastTimerUpdate in 500.milliseconds..60.seconds
         if (guessTime) {
             millis -= sinceLastTimerUpdate
-        }
-
-        if (lastMillis == Duration.INFINITE) {
-            ErrorManager.logErrorStateWithData(
-                "Found Visitor Timer bug, reset value", "lastMillis was infinite",
-                "lastMillis" to lastMillis,
-            )
-            lastMillis = 0.seconds
         }
 
         val diff = lastMillis - millis

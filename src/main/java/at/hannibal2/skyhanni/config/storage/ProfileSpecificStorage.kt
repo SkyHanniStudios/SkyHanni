@@ -515,9 +515,6 @@ class ProfileSpecificStorage(
         var informedAboutLowFuel: SimpleTimeMark = farPast()
 
         @Expose
-        var visitorInterval: Long = 15 * 60000L
-
-        @Expose
         val rareCropTracker: RareCropTracker.Data = RareCropTracker.Data()
 
         @Expose
