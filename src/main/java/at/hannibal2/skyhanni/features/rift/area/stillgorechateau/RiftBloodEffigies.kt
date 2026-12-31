@@ -97,7 +97,7 @@ object RiftBloodEffigies {
             return
         }
         event.addData {
-            for ((i, effigy) in effigies) {
+            for ([i, effigy] in effigies) {
                 val time = effigy.respawnTime.timeUntil().format()
                 add("${i + 1}: ${effigy.state} - $time (${effigy.respawnTime})")
             }
@@ -124,7 +124,7 @@ object RiftBloodEffigies {
         } ?: return
 
         val split = hearts.split("§").drop(1)
-        for ((index, s) in split.withIndex()) {
+        for ([index, s] in split.withIndex()) {
             val effigy = effigies[index] ?: continue
 
             val oldState = effigy.state
@@ -170,7 +170,7 @@ object RiftBloodEffigies {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((index, location) in locations.withIndex()) {
+        for ([index, location] in locations.withIndex()) {
             val name = "Effigy #${index + 1}"
             val effigy = effigies[index] ?: continue
 

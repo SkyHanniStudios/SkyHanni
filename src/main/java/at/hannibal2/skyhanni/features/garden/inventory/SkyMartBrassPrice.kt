@@ -15,12 +15,14 @@ import at.hannibal2.skyhanni.utils.LoreCostUtils.readLoreCosts
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.mapToComponents
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import com.google.gson.JsonPrimitive
 
 @SkyHanniModule
@@ -31,15 +33,24 @@ object SkyMartBrassPrice {
 
     var inInventory = false
 
+    /**
+     * REGEX-TEST: (1/2) SkyMart Farming Essentials
+     * REGEX-TEST: SkyMart Pests
+     */
+    private val inventoryPattern by RepoPattern.pattern(
+        "garden.inventory.skymart",
+        "(?:\\(\\d+/\\d+\\) )?SkyMart .*"
+    )
+
     @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
-        if (!event.inventoryName.startsWith("SkyMart ")) return
+        if (!inventoryPattern.matches(event.inventoryName)) return
 
         DelayedRun.runOrNextTick {
             inInventory = true
             val table = mutableListOf<DisplayTableEntry>()
-            for ((slot, item) in event.inventoryItems) {
+            for ([slot, item] in event.inventoryItems) {
                 val costs = item.readLoreCosts()
                 val brass = costs.firstOrNull { it.internalName == SKYBLOCK_COPPER }?.amount
                     ?: continue
