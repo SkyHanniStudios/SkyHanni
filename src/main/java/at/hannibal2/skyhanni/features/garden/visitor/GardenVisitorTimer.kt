@@ -41,7 +41,6 @@ object GardenVisitorTimer {
 
     private var display: Renderable? = null
     private var lastMillis = 0.seconds
-    private var visitorJustArrived = false
     private var lastTimerValue = ""
     private var lastTimerUpdate = SimpleTimeMark.farPast()
     private var lastVisitors: Int = -1
@@ -56,15 +55,9 @@ object GardenVisitorTimer {
         }
 
     @HandleEvent
-    private fun onVisitorArrival() {
-        visitorJustArrived = true
-    }
-
-    @HandleEvent
     private fun onProfileJoin() {
         display = null
         lastMillis = 0.seconds
-        visitorJustArrived = false
     }
 
     private data class TabUpdateContext(
@@ -119,11 +112,6 @@ object GardenVisitorTimer {
             }
         }
 
-        if (queueFull) {
-            if (visitorJustArrived && visitorsAmount - lastVisitors == 1) {
-                visitorJustArrived = false
-            }
-        }
         val sinceLastTimerUpdate = lastTimerUpdate.passedSince() - 100.milliseconds
         val guessTime = visitorsAmount < 5 && sinceLastTimerUpdate in 500.milliseconds..60.seconds
         if (guessTime) {
