@@ -11,12 +11,15 @@ import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
+import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.defaultStyleConstructor
 import at.hannibal2.skyhanni.utils.compat.setHoverShowText
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -126,6 +129,7 @@ object TrophyFishManager {
         if (event.inventoryName != "Trophy Fish") return
 
         DelayedRun.runOrNextTick {
+            val updates = CountUpdates()
             var updatedFishes = loadMissingTrophyFish()
             val savedFishes = fish ?: return@runOrNextTick
             for (stack in event.inventoryItems.values) {
@@ -151,9 +155,10 @@ object TrophyFishManager {
                         rarity to 0
                     } ?: continue
 
-                    val stored = savedFishes[internalName]?.get(rarity) ?: -1
+                    val stored = savedFishes[internalName]?.get(rarity)
                     if (amount != stored) {
                         updated = true
+                        updates.addChange(internalName, rarity, stored, amount)
                         savedFishes.getOrPut(internalName) { mutableMapOf() }[rarity] = amount
                     }
                 }
@@ -163,7 +168,7 @@ object TrophyFishManager {
             }
 
             if (updatedFishes > 0) {
-                ChatUtils.chat("Updated $updatedFishes Trophy Fishes from Odger.")
+                updates.send("Updated $updatedFishes Trophy Fishes from Odger.")
                 TrophyFishDisplay.update()
             }
         }
@@ -173,19 +178,67 @@ object TrophyFishManager {
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
     ) {
+        val updates = CountUpdates()
         for ([name, rarity, newValue] in pvData) {
             val saved = savedFishes[name] ?: continue
 
-            val current = saved[rarity] ?: 0
-            if (newValue > current) {
+            val stored = saved[rarity]
+            if (newValue > (stored ?: 0)) {
                 saved[rarity] = newValue
-                val message = "Updated trophy fishing data from SkyBlock Profile Viewer:  $name $rarity: $current -> $newValue"
-                ChatUtils.debug(message)
+                updates.addChange(name, rarity, stored, newValue)
             }
         }
         TrophyFishDisplay.update()
-        val message = "Updated Trophy Fishing data via SkyBlock Profile Viewer!"
-        ChatUtils.chat(message)
+        updates.send("Updated Trophy Fishing data via SkyBlock Profile Viewer!")
+    }
+
+    // Collects the count changes of one Odger or profile viewer update for the chat hover and the clipboard.
+    private class CountUpdates {
+
+        private class Change(val internalName: String, val rarity: TrophyRarity, val old: Int?, val new: Int) {
+            val name get() = getInfo(internalName)?.displayName ?: internalName
+        }
+
+        private val changes = mutableListOf<Change>()
+
+        fun addChange(internalName: String, rarity: TrophyRarity, old: Int?, new: Int) {
+            changes.add(Change(internalName, rarity, old, new))
+        }
+
+        fun send(message: String) {
+            // A missing count becoming 0 says nothing to the player.
+            val shown = changes.filterNot { it.old == null && it.new == 0 }
+            if (shown.isEmpty()) {
+                ChatUtils.chat(message)
+                return
+            }
+            val clipboard = changes.joinToString("\n") { change ->
+                val name = change.name.removeColor()
+                val rarity = change.rarity.formattedString.removeColor()
+                val old = change.old?.addSeparators() ?: "none"
+                "$name $rarity: $old -> ${change.new.addSeparators()}"
+            }
+            ChatUtils.clickableChat(
+                message,
+                onClick = { ClipboardUtils.copyToClipboardAsync(clipboard) },
+                hover = hoverLines(shown).joinToString("\n"),
+            )
+        }
+
+        private fun hoverLines(shown: List<Change>): List<String> = buildList {
+            val listed = if (shown.size > MAX_HOVER_CHANGES) shown.take(MAX_HOVER_CHANGES - 1) else shown
+            for (change in listed) {
+                val old = change.old?.let { "§c${it.addSeparators()}" } ?: "§8none"
+                add("§f${change.name} ${change.rarity.formattedString}§7: $old §7→ §a${change.new.addSeparators()}")
+            }
+            if (shown.size > listed.size) add("§7... and ${shown.size - listed.size} more")
+            add(" ")
+            add("§eClick to copy all changes!")
+        }
+
+        private companion object {
+            const val MAX_HOVER_CHANGES = 5
+        }
     }
 
     private var trophyFishInfo = emptyMap<String, TrophyFishInfo>()
