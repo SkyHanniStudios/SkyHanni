@@ -36,6 +36,12 @@ abstract class SkyHanniEvent protected constructor() : AbstractSkyHanniEvent() {
     typealias Cancellable = AbstractSkyHanniEvent.Cancellable
 }
 
+/**
+ * Base class for events whose handlers are `suspend` functions.
+ *
+ * [post] does not switch threads. The handlers run one after another on the dispatcher of the caller.
+ * They can not use `onlyOnSkyblock`, the island options or `receiveCancelled` of [HandleEvent].
+ */
 abstract class AsyncSkyHanniEvent protected constructor() : AbstractSkyHanniEvent() {
     suspend fun post() = AsyncEventDispatchTracker.dispatch {
         SkyHanniEvents.getAsyncEventHandler(javaClass).post(this, onError = null)
