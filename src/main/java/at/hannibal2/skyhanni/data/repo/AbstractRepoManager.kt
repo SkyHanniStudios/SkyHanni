@@ -129,6 +129,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         unsuccessfulConstants.add(constant)
         logger.throwErrorWithCause("Could not load constant '$constant'", e)
     }
+
     fun getFailedConstants() = unsuccessfulConstants.toList()
     fun getGitHubRepoPath(): String = gitRepo.location
 
