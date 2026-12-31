@@ -261,9 +261,10 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
         } else {
             sendTreeGiftStats()
             if (isInForagingArea()) {
-                    val treeType = treeType ?: TreeType.FIG
-            loot.forEach { [item, count] ->
-                addItem(treeType, item, count, command = false)}
+                val treeType = treeType ?: TreeType.FIG
+                loot.forEach { [item, count] ->
+                    addItem(treeType, item, count, command = false)
+                }
             }
             loot.clear()
         }
@@ -277,22 +278,25 @@ object ForagingTracker : SkyHanniBucketedItemTracker<TreeType, ForagingTrackerLe
         val type = group("type")
         treeType = TreeType.byNameOrNull(type)
         val treeType = treeType ?: return
-        if (isInForagingArea()) {modify {
-            it.treesCut.addOrPut(treeType, 1)
-            it.wholeTreesCut.addOrPut(treeType, percentage / 100.0)
+        if (isInForagingArea()) {
+            modify {
+                it.treesCut.addOrPut(treeType, 1)
+                it.wholeTreesCut.addOrPut(treeType, percentage / 100.0)
+            }
         }
-    }}
+    }
 
     private fun Matcher.readRewardsGained(component: Component) {
         group("count").formatIntOrNull()?.let { lastRewardCount = it }
         val dataSibling = component.siblings.firstOrNull() ?: return
-        if (isInForagingArea()) {dataSibling.getHoverLootPairs().forEach { [item, amount] ->
-            loot.addOrPut(item, amount)
-        }
-    }else {
-                lastHover = dataSibling.hover
+        if (isInForagingArea()) {
+            dataSibling.getHoverLootPairs().forEach { [item, amount] ->
+                loot.addOrPut(item, amount)
             }
+        } else {
+            lastHover = dataSibling.hover
         }
+    }
 
     private fun Matcher.readPhantomSpawn(dropsJson: TreeGiftBonusDropsJson) {
         val mob = group("phantom")
