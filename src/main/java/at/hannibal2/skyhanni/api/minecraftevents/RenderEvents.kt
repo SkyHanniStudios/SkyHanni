@@ -34,7 +34,7 @@ object RenderEvents {
 
     @HandleEvent
     fun onResourcePackReload() {
-        SkyHanniItemRenderCoordinator.invalidateAtlas()
+        SkyHanniItemRenderCoordinator.closeAtlases()
     }
 
     private fun postGui(context: GuiGraphicsExtractor, tick: DeltaTracker) {
