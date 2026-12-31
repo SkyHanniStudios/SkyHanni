@@ -106,7 +106,7 @@ object GardenVisitorTimer {
             val duration = adjustedMillis * (GardenCropSpeed.getRecentBPS() / 20)
             "§7/§6" + duration.format()
         } else ""
-        if (config.newVisitorPing && adjustedMillis < 10.seconds) {
+        if (config.newVisitorPing && adjustedMillis < 10.seconds && !queueFull) {
             SoundUtils.playBeepSound()
         }
 
