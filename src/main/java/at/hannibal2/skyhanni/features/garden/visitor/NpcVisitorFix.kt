@@ -21,11 +21,16 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Fixing the visitor detection problem with Anita and Jacob, as those two are on the garden twice when visiting.
+ * Fixing the visitor detection problem with Anita, Jacob and Jeff, as those are on the garden twice when visiting.
  */
 @SkyHanniModule
 object NpcVisitorFix {
-    private val staticVisitors = listOf("Jacob", "Anita")
+    // NPC name to a part of the title of the inventory the static NPC opens
+    private val staticVisitors = mapOf(
+        "Jacob" to "Jacob",
+        "Anita" to "Anita",
+        "Jeff" to "Manage Chips",
+    )
 
     /**
      * REGEX-TEST: §aChanging Barn skin to §r§fDefault§r§a!
@@ -38,7 +43,7 @@ object NpcVisitorFix {
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     fun onInventoryOpen(event: InventoryOpenEvent) {
-        val name = staticVisitors.firstOrNull { event.inventoryName.contains(it) } ?: return
+        val name = staticVisitors.entries.firstOrNull { event.inventoryName.contains(it.value) }?.key ?: return
         val nearest = findNametags(name).firstOrNull { it.distanceToPlayer() < 3 } ?: return
         DelayedRun.runDelayed(200.milliseconds) {
             saveStaticVisitor(name, nearest)

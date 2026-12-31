@@ -89,7 +89,7 @@ object GardenVisitorHighlight {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onVisitorLeft(event: VisitorLeftEvent) {
+    private fun onVisitorLeft(event: VisitorLeftEvent) {
         val entity = event.visitor.getEntity() as? LivingEntity ?: return
         RenderLivingEntityHelper.removeEntityColor(entity)
     }
