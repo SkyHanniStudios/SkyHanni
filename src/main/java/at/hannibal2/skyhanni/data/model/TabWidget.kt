@@ -505,14 +505,14 @@ enum class TabWidget(
 
             separatorIndexes.clear()
 
-            for ((index, line) in tabList.withIndex()) {
-                val match = entries.firstOrNull { it.pattern.matches(line) }
-                    ?: if (extraPatterns.any { it.matches(line) }) null else continue
+            tabList.forEachIndexed { index, component ->
+                val match = entries.firstOrNull { it.pattern.matches(component) }
+                    ?: if (extraPatterns.any { it.matches(component) }) null else return@forEachIndexed
                 separatorIndexes.add(index to match)
             }
             separatorIndexes.add(tabList.size to null)
 
-            separatorIndexes.zipWithNext { (firstIndex, widget), (secondIndex, _) ->
+            val _ = separatorIndexes.zipWithNext { [firstIndex, widget], [secondIndex, _] ->
                 widget?.boundary = firstIndex to secondIndex - 1
                 widget?.gotChecked = true
                 widget?.postNewEvent(tabList.subList(firstIndex, secondIndex).filter { it.string.isNotEmpty() })
@@ -543,7 +543,7 @@ enum class TabWidget(
 
             val removeIndexes = mutableListOf<Int>()
 
-            headers.forEach { (index, header) ->
+            headers.forEach { [index, header] ->
                 if (PLAYER_LIST.pattern.matches(header)) {
                     if (playerListFound) removeIndexes.add(index - removeIndexes.size)
                     else playerListFound = true

@@ -30,7 +30,9 @@ object DiscordIPCPipeManager {
     }
 
     private fun openWindows(): DiscordIPCPipe {
-        for (i in 0..9) runCatching { return DiscordIPCPipe.Windows("\\\\.\\pipe\\discord-ipc-$i") }
+        for (i in 0..9) {
+            val _ = runCatching { return DiscordIPCPipe.Windows("\\\\.\\pipe\\discord-ipc-$i") }
+        }
         throw DiscordIPCException("No Discord IPC pipe found on Windows. Is Discord running?")
     }
 
@@ -159,7 +161,7 @@ object DiscordIPCPipeManager {
         "diagnosis" to (diagnosis?.message ?: "none"),
         "errors" to errors.entries
             .groupBy { it.value }
-            .map { (error, entries) -> "${entries.first().key} (+${entries.size - 1} more): $error" }
+            .map { [error, entries] -> "${entries.first().key} (+${entries.size - 1} more): $error" }
             .ifEmpty { listOf("none") }
             .joinToString("|"),
     )

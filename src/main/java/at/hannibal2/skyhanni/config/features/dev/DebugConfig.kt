@@ -163,6 +163,16 @@ class DebugConfig {
 
     @Expose
     @ConfigOption(
+        name = "Load Repos From Disk",
+        desc = "Load the SkyHanni and NEU repo from the folders .minecraft/skyhanni/shrepo and .minecraft/skyhanni/neurepo " +
+            "instead of the downloaded tar.gz. Edit the files, then run /shreloadlocalrepo or /neureloadrepo.\n" +
+            "§cEvery new tar.gz overwrites the folder: auto update, /shupdaterepo, /neuresetrepo and the backup repo.",
+    )
+    @ConfigEditorBoolean
+    var loadRepoFromDisk: Boolean = false
+
+    @Expose
+    @ConfigOption(
         name = "Print Missing Bazaar Items",
         desc = "Print unknown Bazaar items to the console.",
     )
@@ -267,12 +277,12 @@ class DebugConfig {
     var remainingKillsDebug: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Track Sound", desc = "")
+    @ConfigOption(name = "Record Sounds", desc = "")
     @Accordion
-    val trackSound: TrackCommandConfig = TrackCommandConfig()
+    val recordSounds: RecordCommandConfig = RecordCommandConfig()
 
     @Expose
-    @ConfigOption(name = "Track Particle", desc = "")
+    @ConfigOption(name = "Record Particles", desc = "")
     @Accordion
-    val trackParticle: TrackCommandConfig = TrackCommandConfig()
+    val recordParticles: RecordCommandConfig = RecordCommandConfig()
 }

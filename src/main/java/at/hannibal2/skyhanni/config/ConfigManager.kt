@@ -14,7 +14,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.local.FriendsJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.JacobContestsJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.KnownFeaturesJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.VisualWordsJson
-import at.hannibal2.skyhanni.features.misc.ContributorManager
 import at.hannibal2.skyhanni.features.misc.update.UpdateManager
 import at.hannibal2.skyhanni.features.pets.PetDisplayConfigGuiManager
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -114,7 +113,7 @@ class ConfigManager {
                     name = name.replace("at.hannibal2.skyhanni.config.", "")
                     val hasExplanatoryAnnotation = field.getAnnotation(NoConfigLink::class.java) != null
                     if (!hasExplanatoryAnnotation) {
-                        println("WEE WOO WEE WOO HIER FEHLT EIN @CONFIGLINK: $name")
+                        SkyHanniLogger.logger.error("WEE WOO WEE WOO HIER FEHLT EIN @CONFIGLINK: $name")
                         missingConfigLink = true
                     }
                 }
@@ -128,18 +127,20 @@ class ConfigManager {
             }
         }
         if (missingConfigLink) {
-            println("")
-            println(
-                "This crash is here to remind you to fix the missing " +
-                    "@ConfigLink annotation over your new config position config element.",
+            SkyHanniLogger.logger.error(
+                """
+
+                This crash is here to remind you to fix the missing
+                @ConfigLink annotation over your new config position config element.
+            
+                Steps to fix:
+                1. Search for `WEE WOO WEE WOO` in the console output.
+                2. Either add the Config Link.
+                3. Or add the @NoConfigLink annotation to the field.
+            
+                """.trimIndent()
             )
-            println("")
-            println("Steps to fix:")
-            println("1. Search for `WEE WOO WEE WOO` in the console output.")
-            println("2. Either add the Config Link.")
-            println("3. Or add the @NoConfigLink annotation to the field.")
-            println("")
-            PlatformUtils.shutdownMinecraft("Missing Config Link")
+            ErrorManager.crashInDevEnv("Missing Config Link")
         }
     }
 
@@ -321,8 +322,6 @@ enum class ConfigFileType(val fileName: String, val clazz: Class<*>, val propert
 }
 
 class BlockingMoulConfigProcessor : MoulConfigProcessor<SkyHanniConfig>(SkyHanniMod.feature) {
-    val isDev by lazy { ContributorManager.isSelfDeveloper() }
-
     override fun createOptionGui(
         processedOption: ProcessedOption,
         field: Field,
@@ -340,8 +339,8 @@ class BlockingMoulConfigProcessor : MoulConfigProcessor<SkyHanniConfig>(SkyHanni
             return GuiOptionEditorBlocked(default, extraMessage)
         }
 
-        if (!isDev) {
-            if (field.isAnnotationPresent(OnlyDebug::class.java)) {
+        if (!PlatformUtils.isDevEnvironment) {
+            if (field.isAnnotationPresent(OnlyDevEnv::class.java)) {
                 return GuiOptionEditorHidden(default)
             }
         }

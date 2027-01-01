@@ -82,14 +82,46 @@ style:
     UnusedPrivateProperty: # loops that don't use their iterator
         active: true
         allowedNames: "^(unused|_)$"
-    UseCheckOrError:
-        active: false
     ForbiddenComment: # every TODO gets flagged
         active: false
     DestructuringDeclarationWithTooManyEntries: # too aggressive
         active: true
         maxDestructuringEntries: 5
     AbstractClassCanBeConcreteClass: # this is usually intentional
+        active: false
+    # TODO Remove this at some point, probably. We want a custom version instead, that doesn't flag Regex Tests.
+    StringShouldBeRawString:
+        active: false
+    NewLineAtEndOfFile: # detekt.ktlint "FinalNewLine" already covers this
+        active: false
+    ForbiddenMethodCall:
+        active: true
+        methods:
+            - value: 'kotlin.io.print'
+              reason: 'Use a Logger'
+            - value: 'kotlin.io.println'
+              reason: 'Use a Logger'
+
+            - value: 'java.io.PrintStream.print'
+              reason: 'Use a Logger'
+            - value: 'java.io.PrintStream.println'
+              reason: 'Use a Logger'
+
+            # PrintStackTrace does not alert for all .printStackTrace()
+            - value: 'java.lang.Throwable.printStackTrace'
+              reason: 'Use ErrorManager or a Logger'
+            - value: 'kotlin.Throwable.printStackTrace'
+              reason: 'Use ErrorManager or a Logger'
+    ForbiddenImport:
+        active: true
+        forbiddenImports:
+            - value: 'org.apache.logging.log4j.Logger'
+              reason: 'Use org.slf4j.Logger'
+            - value: 'org.apache.logging.log4j.LogManager'
+              reason: 'Use org.slf4j.LoggerFactory'
+
+standard-library:
+    UseCheckOrError:
         active: false
 
 ktlint:
@@ -171,6 +203,8 @@ complexity:
         allowedLines: 100
 
 exceptions:
+    PrintStackTrace: # Use ErrorManager or a Logger
+        active: true
     SwallowedException: # there are valid reasons to do this
         active: false
     ThrowingExceptionsWithoutMessageOrCause: # again, valid reasons
@@ -195,6 +229,8 @@ potential-bugs:
         active: true
     ImmutableTypesWithExpectedInteriorMutabilityInConfig:
         active: true
+    InlineFunctionAnonymousClass:
+        active: true
     UnreachableCode:
         active: false
     IgnoredReturnValue:
@@ -204,3 +240,7 @@ potential-bugs:
             - 'java.util.concurrent.ConcurrentHashMap.remove'
             - 'kotlin.collections.MutableMap.put'
             - 'kotlin.collections.MutableMap.remove'
+
+coroutines:
+    InjectDispatcher: # we don't use dependency injection
+        active: false

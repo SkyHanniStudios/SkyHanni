@@ -22,7 +22,7 @@ enum class Deployable(
     MANA_FLUX("Mana Flux", "§9Mana Flux", 18, DeployableType.FLUX, 2),
     OVERFLUX("Overflux", "§5Overflux", 18, DeployableType.FLUX, 3),
     PLASMAFLUX("Plasmaflux", "§d§lPlasmaflux", 20, DeployableType.FLUX, 4),
-    DWARVEN_LANTERN("Dwarven Lantern", "§fDwarven Lantern", 30, DeployableType.LANTERN, 1),
+    GOLEMHEART_LANTERN("Golemheart Lantern", "§fGolemheart Lantern", 30, DeployableType.LANTERN, 1),
     MITHRIL_LANTERN("Mithril Lantern", "§aMithril Lantern", 30, DeployableType.LANTERN, 2),
     TITANIUM_LANTERN("Titanium Lantern", "§9Titanium Lantern", 30, DeployableType.LANTERN, 3),
     GLACITE_LANTERN("Glacite Lantern", "§5Glacite Lantern", 30, DeployableType.LANTERN, 4, true),

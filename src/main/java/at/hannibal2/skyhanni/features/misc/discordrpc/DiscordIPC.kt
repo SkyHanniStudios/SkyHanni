@@ -46,7 +46,7 @@ class DiscordIPC(
         pipe = DiscordIPCPipeManager.open(onDebugInfo)
         ChatUtils.debug("Discord RPC: pipe opened, sending handshake")
         sendFrame(Opcode.HANDSHAKE, clientPayload)
-        val (opcode, body) = readFrame()
+        val [opcode, body] = readFrame()
         ChatUtils.debug("Discord RPC: handshake response opcode=$opcode")
         if (opcode != Opcode.FRAME) throw DiscordIPCException("Expected FRAME after handshake, got $opcode. Body: $body")
         validateReadyBody(body)
@@ -112,7 +112,7 @@ class DiscordIPC(
      */
     private fun readUntilFrame() {
         while (connected) {
-            val (opcode, body) = readFrame()
+            val [opcode, body] = readFrame()
             when (opcode) {
                 Opcode.PING -> sendFrame(Opcode.PONG, body)
                 Opcode.CLOSE -> {
@@ -143,12 +143,12 @@ class DiscordIPC(
      */
     override fun close() {
         ChatUtils.debug("Discord RPC: close() called, was connected=$connected")
-        shutdownHook?.let { runCatching { Runtime.getRuntime().removeShutdownHook(it) } }
+        val _ = runCatching { shutdownHook?.let(Runtime.getRuntime()::removeShutdownHook) }
         shutdownHook = null
         connected = false
         val oldPipe = pipe
         pipe = null
-        runCatching { oldPipe?.close() }
+        val _ = runCatching { oldPipe?.close() }
     }
 
     private enum class Opcode(val id: Int) {

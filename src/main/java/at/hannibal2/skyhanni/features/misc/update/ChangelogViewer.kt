@@ -75,7 +75,7 @@ object ChangelogViewer {
     }
 
     private suspend fun getChangelog() {
-        when (val updateSource = SkyHanniMod.feature.dev.debug.updateSource.get()) {
+        when (val updateSource: SkyHanniUpdateSource = SkyHanniMod.feature.dev.debug.updateSource.get()) {
             SkyHanniUpdateSource.MODRINTH -> {
                 val source = updateSource.source as ModrinthUpdateSource
                 source.getReleases(includeChangelog = true).await()
@@ -94,7 +94,7 @@ object ChangelogViewer {
                             "per_page" to 100,
                             "page" to pageNumber,
                         ).toQueryString()
-                        val (_, jsonObject) = ApiUtils.getJsonResponse(pagedUrl, apiName = "github")
+                        val [_, jsonObject] = ApiUtils.getJsonResponse(pagedUrl, apiName = "github")
                             .assertSuccessWithData()
                             ?: error("Changelog Loading Failed")
 
