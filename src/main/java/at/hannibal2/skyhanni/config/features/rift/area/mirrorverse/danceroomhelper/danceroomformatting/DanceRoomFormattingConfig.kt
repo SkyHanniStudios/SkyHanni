@@ -4,22 +4,23 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class DanceRoomFormattingConfig {
     @Expose
     @ConfigOption(name = "Now", desc = "Formatting for \"Now:\"")
     @ConfigEditorText
-    var now: String = "&7Now:"
+    val now: Property<String> = Property.of("&7Now:")
 
     @Expose
     @ConfigOption(name = "Next", desc = "Formatting for \"Next:\"")
     @ConfigEditorText
-    var next: String = "&7Next:"
+    val next: Property<String> = Property.of("&7Next:")
 
     @Expose
     @ConfigOption(name = "Later", desc = "Formatting for \"Later:\"")
     @ConfigEditorText
-    var later: String = "&7Later:"
+    val later: Property<String> = Property.of("&7Later:")
 
     @Expose
     @ConfigOption(name = "Color Option", desc = "")

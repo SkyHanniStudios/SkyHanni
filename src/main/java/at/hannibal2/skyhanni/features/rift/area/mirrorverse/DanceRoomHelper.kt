@@ -9,21 +9,29 @@ import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.TitleReceivedEvent
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils.isPlayerInside
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ServerTimeMark
+import at.hannibal2.skyhanni.utils.ServerTimeMark.Companion.fromServerNow
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.equalsOneOf
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.world.phys.AABB
+import java.util.Locale
 
 @SkyHanniModule
 object DanceRoomHelper {
@@ -32,16 +40,18 @@ object DanceRoomHelper {
     private val danceRoom = AABB(-260.0, 32.0, -110.0, -267.0, 40.0, -102.0)
 
     private var display = emptyList<Renderable>()
+    private var currentLine: String? = null
     private var index = 0
     private var inRoom = false
     private var instructions = emptyList<String>()
-    private var countdownTicks = 0
+    private var countdownEnd = ServerTimeMark.farPast()
 
     private val countdownStr: String
-        get() = if (countdownTicks <= 0) "" else {
-            val totalMilliseconds = countdownTicks * 50
-            "%s%01d:%03d".format(
-                config.danceRoomFormatting.color.countdown.formatColor(),
+        get() {
+            val totalMilliseconds = countdownEnd.timeUntil().inWholeMilliseconds
+            return "%s%01d:%03d".format(
+                Locale.US,
+                config.danceRoomFormatting.color.countdown.get().formatColor(),
                 totalMilliseconds / 1000,
                 totalMilliseconds % 1000,
             )
@@ -58,21 +68,22 @@ object DanceRoomHelper {
         }
     }
 
-    fun update() {
-        display = if (instructions.isEmpty()) emptyInstructionsDisplay
-        else instructions.mapIndexed { lineIndex, line ->
+    private fun update() {
+        val lines = instructions.mapIndexedNotNull { lineIndex, line ->
             val formattedLine = line.split(" ").joinToString(" ") {
                 it.firstLetterUppercase().addColor().formatColor()
             }
-            getInstructionsLine(lineIndex, formattedLine)?.let { Renderable.text(it) }
-        }.filterNotNull()
+            getInstructionsLine(lineIndex, formattedLine)
+        }
+        currentLine = lines.firstOrNull()
+        display = if (instructions.isEmpty()) emptyInstructionsDisplay else lines.map { Renderable.text(it) }
     }
 
     private fun getInstructionsLine(lineIndex: Int, formattedLine: String) = with(config.danceRoomFormatting) {
         when (lineIndex) {
-            index -> "${now.formatColor()} $formattedLine $countdownStr"
-            index + 1 -> "${next.formatColor()} $formattedLine"
-            in (index + 2..index + config.lineToShow) -> "${later.formatColor()} $formattedLine"
+            index -> "${now.get().formatColor()} $formattedLine"
+            index + 1 -> "${next.get().formatColor()} $formattedLine"
+            in (index + 2..index + config.lineToShow.get()) -> "${later.get().formatColor()} $formattedLine"
             else -> null
         }
     }
@@ -87,40 +98,50 @@ object DanceRoomHelper {
             "Jump" -> jump
             "Punch" -> punch
             else -> fallback
-        } + this@addColor
+        }.get() + this@addColor
     }
 
     @HandleEvent
     fun onGuiRenderOverlay() {
         if (!config.enabled || !inRoom) return
+        val countdownLine = currentLine?.takeIf { countdownEnd.isInFuture() }?.let { Renderable.text("$it $countdownStr") }
         config.position.renderRenderables(
-            display,
+            countdownLine?.let { listOf(it) + display.drop(1) } ?: display,
             config.extraSpace,
             posLabel = "Dance Room Helper",
         )
     }
 
     @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onAnyToggled(config.danceRoomFormatting, observer = ::update)
+        config.lineToShow.onToggle(::update)
+    }
+
+    @HandleEvent
     fun onWorldChange() {
         inRoom = false
-        index = 0
-        countdownTicks = 0
+        setProgress(0)
+    }
+
+    private fun setProgress(index: Int, countdownEnd: ServerTimeMark = ServerTimeMark.farPast()) {
+        this.index = index
+        this.countdownEnd = countdownEnd
+        update()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onTick(event: SkyHanniTickEvent) {
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) = updateInRoom()
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT, priority = HandleEvent.LOW)
+    private fun onAreaChange() = updateInRoom()
+
+    private fun updateInRoom() {
         // We want this to run even if not enabled, so that the Hide Other Players feature
         // properly updates without the helper being enabled
-        if (event.isMod(10)) {
-            inRoom = RiftApi.inMirrorVerse && danceRoom.isPlayerInside()
-        }
-
-        if (inRoom) {
-            update()
-        } else {
-            index = 0
-            countdownTicks = 0
-        }
+        val wasInRoom = inRoom
+        inRoom = RiftApi.inMirrorVerse && danceRoom.isPlayerInside()
+        if (wasInRoom && !inRoom) setProgress(0)
     }
 
     private fun PlaySoundEvent.isSuccess() =
@@ -137,16 +158,12 @@ object DanceRoomHelper {
         when {
             event.isSuccess() -> {
                 ChatUtils.debug("DanceRoomHelper: Got success sound (t=${MinecraftData.totalServerTicks})")
-                index++
-                countdownTicks = 20
-                update()
+                setProgress(index + 1, 20.ticks.fromServerNow())
             }
 
-            event.isFailure() && (index > 0 || countdownTicks > 0) -> {
+            event.isFailure() && (index > 0 || countdownEnd.isInFuture()) -> {
                 ChatUtils.debug("DanceRoomHelper: Got failure sound (t=${MinecraftData.totalServerTicks})")
-                index = 0
-                countdownTicks = 0
-                update()
+                setProgress(0)
             }
         }
     }
@@ -168,13 +185,7 @@ object DanceRoomHelper {
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
         instructions = event.getConstant<DanceRoomInstructionsJson>("DanceRoomInstructions").instructions
-    }
-
-    @HandleEvent
-    private fun onServerTick() {
-        if (!inRoom) return
-
-        if (countdownTicks > 0) countdownTicks--
+        DelayedRun.runOrNextTick(::update)
     }
 
     @HandleEvent

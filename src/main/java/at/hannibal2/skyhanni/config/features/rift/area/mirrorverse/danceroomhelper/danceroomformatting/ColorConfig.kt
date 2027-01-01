@@ -3,40 +3,41 @@ package at.hannibal2.skyhanni.config.features.rift.area.mirrorverse.danceroomhel
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class ColorConfig {
     @Expose
     @ConfigOption(name = "Move", desc = "Color for the Move instruction")
     @ConfigEditorText
-    var move: String = "&e"
+    val move: Property<String> = Property.of("&e")
 
     @Expose
     @ConfigOption(name = "Stand", desc = "Color for the Stand instruction")
     @ConfigEditorText
-    var stand: String = "&e"
+    val stand: Property<String> = Property.of("&e")
 
     @Expose
     @ConfigOption(name = "Sneak", desc = "Color for the Sneak instruction")
     @ConfigEditorText
-    var sneak: String = "&5"
+    val sneak: Property<String> = Property.of("&5")
 
     @Expose
     @ConfigOption(name = "Jump", desc = "Color for the Jump instruction")
     @ConfigEditorText
-    var jump: String = "&b"
+    val jump: Property<String> = Property.of("&b")
 
     @Expose
     @ConfigOption(name = "Punch", desc = "Color for the Punch instruction")
     @ConfigEditorText
-    var punch: String = "&d"
+    val punch: Property<String> = Property.of("&d")
 
     @Expose
     @ConfigOption(name = "Countdown", desc = "Color for the Countdown")
     @ConfigEditorText
-    var countdown: String = "&f"
+    val countdown: Property<String> = Property.of("&f")
 
     @Expose
     @ConfigOption(name = "Default", desc = "Fallback color")
     @ConfigEditorText
-    var fallback: String = "&f"
+    val fallback: Property<String> = Property.of("&f")
 }

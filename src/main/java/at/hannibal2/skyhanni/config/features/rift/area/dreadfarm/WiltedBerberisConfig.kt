@@ -4,13 +4,14 @@ import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class WiltedBerberisConfig {
     @Expose
     @ConfigOption(name = "Enabled", desc = "Show Wilted Berberis helper.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = true
+    val enabled: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Only on Farmland", desc = "Only show the helper while standing on Farmland blocks.")
@@ -37,5 +38,5 @@ class WiltedBerberisConfig {
         desc = "Track and show the Wilted Berberis respawn sequence to farm efficiently.",
     )
     @ConfigEditorBoolean
-    var respawnSequence: Boolean = true
+    val respawnSequence: Property<Boolean> = Property.of(true)
 }

@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.data.navigation.PathRenderer
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
+import at.hannibal2.skyhanni.events.ClosestGraphNodeChangeEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.IslandGraphReloadEvent
 import at.hannibal2.skyhanni.events.IslandJoinEvent
@@ -448,6 +449,7 @@ object IslandGraphs {
         if (allowRerouting) {
             tryRerouting()
         }
+        ClosestGraphNodeChangeEvent.post()
     }
 
     private fun tryRerouting() {

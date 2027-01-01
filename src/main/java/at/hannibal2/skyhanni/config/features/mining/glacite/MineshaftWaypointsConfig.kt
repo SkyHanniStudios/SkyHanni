@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class MineshaftWaypointsConfig {
     @Expose
@@ -22,7 +23,7 @@ class MineshaftWaypointsConfig {
         desc = "Automatically share the location and type of found corpses in party chat.",
     )
     @ConfigEditorBoolean
-    var autoShareCorpses: Boolean = false
+    val autoShareCorpses: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

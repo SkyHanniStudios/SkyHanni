@@ -14,9 +14,11 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.LocationUtils
@@ -35,6 +37,7 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.send
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.navigation.NavigationUtils
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 
 @Suppress("MemberVisibilityCanBePrivate")
 @SkyHanniModule
@@ -194,16 +197,14 @@ object FastFairySoulsPathfinder {
         }
     }
 
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+        if (isEnabled()) data?.checkNextSoul()
+    }
+
     @HandleEvent
-    private fun onSecondPassed() {
-        if (!isEnabled()) return
-
-        data?.let {
-            it.checkNextSoul()
-            return
-        }
-
-        reload()
+    private fun onConfigLoad() = config.fastFairySouls.onEnable {
+        if (SkyBlockUtils.inSkyBlock && data == null) reload()
     }
 
     @HandleEvent
@@ -379,7 +380,7 @@ object FastFairySoulsPathfinder {
         ChatUtils.clickableChat(
             "§cFairy Souls are disabled. Click to enable!",
             onClick = {
-                config.fastFairySouls = true
+                config.fastFairySouls.set(true)
             },
         )
         return true
@@ -399,5 +400,5 @@ object FastFairySoulsPathfinder {
 
     private fun getTargetNodes(nodes: List<GraphNode>): List<GraphNode> = nodes.filter { it.hasTag(GraphNodeTag.FAIRY_SOUL) }
 
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.fastFairySouls
+    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.fastFairySouls.get()
 }

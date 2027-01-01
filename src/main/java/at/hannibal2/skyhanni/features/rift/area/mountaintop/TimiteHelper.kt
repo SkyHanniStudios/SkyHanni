@@ -6,26 +6,28 @@ import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.minecraft.ChunkLoadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.BlockUtils
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.LocationUtils
-import at.hannibal2.skyhanni.utils.LorenzColor
+import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
-import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat.Companion.getBlockColor
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat.Companion.isStainedGlassPane
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import kotlin.time.Duration.Companion.milliseconds
@@ -53,7 +55,7 @@ object TimiteHelper {
             lastClick = SimpleTimeMark.farPast()
 
             if (event.position == currentPos && currentBlockState != event.blockState) {
-                locations[event.position] = SimpleTimeMark.now()
+                if (!event.blockState.isMined()) locations[event.position] = SimpleTimeMark.now()
                 doubleTimeShooting = true
             } else {
                 doubleTimeShooting = false
@@ -96,33 +98,51 @@ object TimiteHelper {
         }
     }
 
+    private val timitePanes = mutableSetOf<LorenzVec>()
     private val locations = mutableMapOf<LorenzVec, SimpleTimeMark>()
 
+    private fun BlockState.isTimite() = isStainedGlassPane(ColoredBlockCompat.BLUE)
+    private fun BlockState.isMined() = block == Blocks.AIR || isStainedGlassPane(ColoredBlockCompat.LIGHT_BLUE)
+
+    @HandleEvent
+    private fun onConfigLoad() = ConditionalUtils.onToggle(config.enabled, config.expiryTimer, observer = ::trackNearbyPanes)
+
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled() || !config.expiryTimer) return
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) = trackNearbyPanes()
 
-        val map = BlockUtils.nearbyBlocks(
-            LocationUtils.playerLocation(),
-            distance = 15,
-            condition = { it.isStainedGlassPane() },
-        )
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onScoreboardAreaChange() = trackNearbyPanes()
 
-        for ([loc, state] in map) {
-            val color = state.getBlockColor()
-            if (color != LorenzColor.BLUE && color != LorenzColor.AQUA) continue
-            if (locations[loc] == null) locations[loc] = SimpleTimeMark.now()
-        }
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onChunkLoad(event: ChunkLoadEvent) {
+        timitePanes.removeIf { !it.getBlockStateAt().isTimite() }
+        timitePanes += event.findBlocks { it.isTimite() }
+        locations.keys.removeIf { it.getBlockStateAt().isMined() }
+        trackNearbyPanes()
+    }
 
-        locations.entries.removeIf { [location] ->
-            val state = location.getBlockStateAt()
-            state.block == Blocks.AIR || state.isStainedGlassPane(ColoredBlockCompat.LIGHT_BLUE)
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onServerBlockChange(event: ServerBlockChangeEvent) {
+        DelayedRun.runNextTickEnd { updatePane(event.location) }
+    }
+
+    private fun updatePane(location: LorenzVec) {
+        val state = location.getBlockStateAt()
+        if (state.isTimite()) timitePanes += location else timitePanes -= location
+        if (state.isMined()) locations -= location
+        trackNearbyPanes()
+    }
+
+    private fun trackNearbyPanes() {
+        if (!isEnabled() || !config.expiryTimer.get()) return
+        for (pane in timitePanes) {
+            if (pane !in locations && pane.distanceToPlayer() <= 15) locations[pane] = SimpleTimeMark.now()
         }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
-        if (!isEnabled() || !config.expiryTimer) return
+        if (!isEnabled() || !config.expiryTimer.get()) return
 
         for (location in locations.entries) {
             val timeLeft = location.value + 31.seconds
@@ -133,7 +153,10 @@ object TimiteHelper {
     }
 
     @HandleEvent
-    fun onWorldChange() = locations.clear()
+    fun onWorldChange() {
+        timitePanes.clear()
+        locations.clear()
+    }
 
-    private fun isEnabled() = RiftApi.inMountainTop() && config.enabled
+    private fun isEnabled() = RiftApi.inMountainTop() && config.enabled.get()
 }

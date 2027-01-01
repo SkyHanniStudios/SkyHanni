@@ -11,6 +11,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class DarkMonolithConfig {
 
@@ -21,7 +22,7 @@ class DarkMonolithConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var tracker: Boolean = false
+    val tracker: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigLink(owner = DarkMonolithConfig::class, field = "tracker")
@@ -37,7 +38,7 @@ class DarkMonolithConfig {
         @ConfigOption(name = "Enabled", desc = "Show a beacon at the location of the Dark Monolith.")
         @ConfigEditorBoolean
         @FeatureToggle
-        var enabled: Boolean = false
+        val enabled: Property<Boolean> = Property.of(false)
 
         @Expose
         @ConfigOption(name = "Beacon Color", desc = "What color to show the beacon.\n§cCustom alpha values won't work§r.")
@@ -55,7 +56,7 @@ class DarkMonolithConfig {
         @ConfigOption(name = "Enabled", desc = "Highlight the dragon egg when in line of sight.")
         @ConfigEditorBoolean
         @FeatureToggle
-        var enabled: Boolean = false
+        val enabled: Property<Boolean> = Property.of(false)
 
         @Expose
         @ConfigOption(name = "Highlight Color", desc = "What color to highlight the egg.")
@@ -74,7 +75,7 @@ class DarkMonolithConfig {
         @ConfigOption(name = "Enabled", desc = "Show a title when coming into line of sight with a dragon egg.")
         @ConfigEditorBoolean
         @FeatureToggle
-        var enabled: Boolean = false
+        val enabled: Property<Boolean> = Property.of(false)
 
         @Expose
         @ConfigOption(name = "Title Text", desc = "What the text of the title should be.")

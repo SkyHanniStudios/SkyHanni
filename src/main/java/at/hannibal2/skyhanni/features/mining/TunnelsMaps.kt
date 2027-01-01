@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
@@ -54,6 +55,7 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.emptyText
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 import java.awt.Color
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
@@ -67,14 +69,14 @@ object TunnelsMaps {
     private lateinit var campfire: GraphNode
 
     private var goalReached = false
-    private var prevGoal: GraphNode? = null
     private var goal: GraphNode? = null
         set(value) {
-            prevGoal = field
             field = value
+            updatePath()
         }
 
     private var closestNode: GraphNode? = null
+    private var shortestPath: Pair<Graph, Double>? = null
     private var path: Pair<Graph, Double>? = null
 
     private var possibleLocations = emptyMap<String, List<GraphNode>>()
@@ -260,6 +262,7 @@ object TunnelsMaps {
         DelayedRun.runNextTick {
             // Needs to be delayed since the config may not be loaded
             locationDisplay = generateLocationsDisplay()
+            updatePath()
         }
     }
 
@@ -271,6 +274,7 @@ object TunnelsMaps {
         ) {
             locationDisplay = generateLocationsDisplay()
         }
+        onToggle(config.enable) { updatePath() }
     }
 
     @HandleEvent
@@ -390,16 +394,28 @@ object TunnelsMaps {
         setActiveAndGoal(it)
     }
 
-    @HandleEvent
-    private fun onTick() {
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+        if (goal == null || !isEnabled() || checkGoalReached()) return
+        if (graph.getNearestNode() == closestNode) followPath() else updatePath()
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onAreaChange() = updatePath()
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onScoreboardAreaChange() = updatePath()
+
+    private fun updatePath() {
         if (!isEnabled()) return
         if (checkGoalReached()) return
-        val prevClosest = closestNode
-        closestNode = graph.getNearestNode()
-        val closest = closestNode ?: return
-        val goal = goal ?: return
-        if (closest == prevClosest && goal == prevGoal) return
-        val [path, distance] = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal)
+        val closest = graph.getNearestNode().also { closestNode = it }
+        shortestPath = GraphUtils.findShortestPathAsGraphWithDistance(closest, goal ?: return)
+        followPath()
+    }
+
+    private fun followPath() {
+        val [path, distance] = shortestPath ?: return
         val first = path.firstOrNull()
         val second = path.getOrNull(1)
 
@@ -439,6 +455,7 @@ object TunnelsMaps {
     }
 
     private fun clearPath() {
+        shortestPath = null
         path = null
         goal = null
     }
@@ -529,6 +546,6 @@ object TunnelsMaps {
     private val areas = setOf("Glacite Tunnels", "Dwarven Base Camp", "Great Glacite Lake", "Fossil Research Center")
 
     private fun isEnabled() =
-        IslandType.DWARVEN_MINES.isInIsland() && config.enable &&
+        IslandType.DWARVEN_MINES.isInIsland() && config.enable.get() &&
             (SkyBlockUtils.graphArea in areas || SkyBlockUtils.scoreboardArea in areas)
 }

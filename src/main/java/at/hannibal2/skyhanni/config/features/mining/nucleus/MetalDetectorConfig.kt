@@ -6,6 +6,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorInfoText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class MetalDetectorConfig {
 
@@ -18,7 +19,7 @@ class MetalDetectorConfig {
     @ConfigEditorBoolean
     @SearchTag("Mines of Divan mod jade")
     @FeatureToggle
-    var metalDetectorSolver: Boolean = true
+    val metalDetectorSolver: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Show Time Taken", desc = "Shows how long it took you to find the treasure.")

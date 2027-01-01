@@ -8,13 +8,18 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
+import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.minecraft.ChunkLoadEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.BlockUtils
+import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils
+import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LocationUtils.maxBox
 import at.hannibal2.skyhanni.utils.LocationUtils.minBox
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -23,9 +28,10 @@ import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addSearchString
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils
+import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.expandBlock
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.Searchable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
@@ -78,20 +84,20 @@ object DarkMonolithFeatures {
     )
 
     internal data class DarkMonolithData(
-        var knownEggs: Set<LorenzVec> = emptySet(),
         var foundEggVec: LorenzVec? = null,
         var lastFoundEggVec: LorenzVec? = null,
         var renderBox: AABB? = null,
-        var nextBlockCheck: SimpleTimeMark = SimpleTimeMark.farPast(),
     ) : Resettable
 
     internal val data = DarkMonolithData()
+    private var knownEggs = emptySet<LorenzVec>()
+    private val sightCheck = ThrottledRun(500.milliseconds, ::updateFoundEgg)
 
     init {
         RenderDisplayHelper(
             outsideInventory = true,
             inOwnInventory = true,
-            condition = { config.tracker },
+            condition = { config.tracker.get() },
             onlyOnIsland = IslandType.DWARVEN_MINES,
             onRender = {
                 tracker.renderDisplay(config.trackerPosition)
@@ -103,6 +109,7 @@ object DarkMonolithFeatures {
     fun onChat(event: SkyHanniChatEvent.Allow) {
         dropPattern.matchMatcher(event.chatComponent) {
             data.reset()
+            DelayedRun.runNextTickEnd { sightCheck.request() }
             groupOrNull("coins")?.let {
                 tracker.addCoins(it.formatInt(), false)
             }
@@ -120,30 +127,47 @@ object DarkMonolithFeatures {
 
     @HandleEvent
     fun onIslandChange(event: IslandChangeEvent) {
-        data.reset()
         if (event.newIsland == IslandType.DWARVEN_MINES) {
             tracker.firstUpdate()
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    private fun onSecondPassed() {
-        if (!anyEnabled()) return
-        data.knownEggs = BlockUtils.nearbyBlocks(
-            LocationUtils.playerLocation(),
-            distance = 40,
-            filter = DRAGON_EGG,
-        ).keys
+    @HandleEvent
+    private fun onWorldChange() {
+        data.reset()
+        knownEggs = emptySet()
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() = with(config) {
+        ConditionalUtils.onToggle(beacon.enabled, tracker, highlight.enabled, title.enabled) { sightCheck.request() }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    private fun onTick() {
-        if (!anyEnabled()) return
-        data.updateKnownEggs()
-        val knownEggVec = data.foundEggVec ?: return
-        with(WorldRenderUtils) {
-            data.renderBox = knownEggVec.boundingToOffset(1.0, 1.0, 1.0).expandBlock()
+    private fun onPlayerEyeMove() {
+        if (knownEggs.isNotEmpty()) sightCheck.request()
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onChunkLoad(event: ChunkLoadEvent) {
+        val eggs = knownEggs.filter { it.getBlockAt() == DRAGON_EGG } + event.findBlocks { it.block == DRAGON_EGG }
+        setKnownEggs(eggs.toSet())
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onServerBlockChange(event: ServerBlockChangeEvent) {
+        if (knownEggs.isEmpty() && event.newState.block != DRAGON_EGG) return
+        DelayedRun.runNextTickEnd {
+            val location = event.location
+            setKnownEggs(if (location.getBlockAt() == DRAGON_EGG) knownEggs + location else knownEggs - location)
+            sightCheck.request()
         }
+    }
+
+    private fun setKnownEggs(eggs: Set<LorenzVec>) {
+        if (eggs == knownEggs) return
+        knownEggs = eggs
+        sightCheck.request()
     }
 
     private fun canSeeFaces(vec: LorenzVec): Boolean {
@@ -156,18 +180,19 @@ object DarkMonolithFeatures {
         )
     }
 
-    private fun DarkMonolithData.updateKnownEggs() {
-        if (nextBlockCheck.isInFuture()) return
-        foundEggVec = knownEggs.firstOrNull(::canSeeFaces)
-        checkTitle()
-        nextBlockCheck = SimpleTimeMark.now().plus(500.milliseconds)
+    private fun updateFoundEgg() {
+        if (!IslandType.DWARVEN_MINES.isInIsland() || !anyEnabled()) return
+        val egg = knownEggs.firstOrNull { it.distanceToPlayer() <= 40 && canSeeFaces(it) }
+        data.foundEggVec = egg
+        data.checkTitle()
+        data.renderBox = egg?.boundingToOffset(1.0, 1.0, 1.0)?.expandBlock() ?: return
     }
 
     private fun DarkMonolithData.checkTitle() {
         if (foundEggVec == null || foundEggVec == lastFoundEggVec) return
         lastFoundEggVec = foundEggVec
         val titleConfig = config.title
-        if (!titleConfig.enabled) return
+        if (!titleConfig.enabled.get()) return
         val titleText = titleConfig.text.takeIf { it.isNotEmpty() }
             ?: DarkMonolithConfig.DEFAULT_TITLE
         TitleManager.sendTitle(titleText, duration = 3.seconds)
@@ -191,7 +216,7 @@ object DarkMonolithFeatures {
     }
 
     private fun SkyHanniRenderWorldEvent.tryBeacon() {
-        if (!config.beacon.enabled) return
+        if (!config.beacon.enabled.get()) return
         val foundVec = data.foundEggVec ?: return
         with(WorldRenderUtils) {
             renderBeaconBeam(foundVec, config.beacon.color.toColor())
@@ -199,7 +224,7 @@ object DarkMonolithFeatures {
     }
 
     private fun SkyHanniRenderWorldEvent.tryHighlight() {
-        if (!config.highlight.enabled) return
+        if (!config.highlight.enabled.get()) return
         val axis = data.renderBox ?: return
         with(WorldRenderUtils) {
             drawFilledBoundingBox(axis, config.highlight.color.toColor())
@@ -210,8 +235,8 @@ object DarkMonolithFeatures {
     fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Dark Monolith")
         event.addIrrelevant {
-            add("knownEggs: ${data.knownEggs.size}")
-            add("knownEggs can be seen: ${data.knownEggs.count(::canSeeFaces)}")
+            add("knownEggs: ${knownEggs.size}")
+            add("knownEggs can be seen: ${knownEggs.count(::canSeeFaces)}")
             add("foundEggVec: ${data.foundEggVec}")
             add("lastFoundEggVec: ${data.lastFoundEggVec}")
             add("renderBox: ${data.renderBox}")
@@ -219,6 +244,6 @@ object DarkMonolithFeatures {
     }
 
     private fun anyEnabled() = with(config) {
-        beacon.enabled || tracker || highlight.enabled || title.enabled
+        beacon.enabled.get() || tracker.get() || highlight.enabled.get() || title.enabled.get()
     }
 }

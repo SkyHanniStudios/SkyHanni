@@ -133,6 +133,11 @@ object EnigmaSoulWaypoints {
         adding = true
     }
 
+    private fun toggleButtonTracking() {
+        RiftApi.trackingButtons = !RiftApi.trackingButtons
+        WoodenButtonsHelper.findClosestSpot()
+    }
+
     @HandleEvent(priority = HandleEvent.HIGH)
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!inInventory || !isEnabled()) return
@@ -141,9 +146,7 @@ object EnigmaSoulWaypoints {
 
         if (event.slotId == 31 && inventoryUnfound.isNotEmpty()) {
             event.makePickblock()
-            if (inventoryUnfound.contains("Buttons")) {
-                RiftApi.trackingButtons = !RiftApi.trackingButtons
-            }
+            if (inventoryUnfound.contains("Buttons")) toggleButtonTracking()
             if (adding) {
                 trackedSouls.getOrPut(area) { mutableListOf() }.addAll(inventoryUnfound)
                 adding = false
@@ -161,9 +164,7 @@ object EnigmaSoulWaypoints {
         event.makePickblock()
         if (soulLocations[area]?.contains(name) != true) return
 
-        if (name == "Buttons") {
-            RiftApi.trackingButtons = !RiftApi.trackingButtons
-        }
+        if (name == "Buttons") toggleButtonTracking()
 
         if (trackedSouls[area]?.contains(name) != true) {
             ChatUtils.chat("§5Tracking the $name Enigma Soul!", prefixColor = "§5")
