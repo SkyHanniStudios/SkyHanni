@@ -3,7 +3,6 @@ import at.skyhanni.sharedvariables.ProjectTarget
 import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
-import net.fabricmc.loom.task.RemapSourcesJarTask
 import net.fabricmc.loom.task.ValidateAccessWidenerTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
@@ -565,14 +564,11 @@ tasks.withType<DetektCreateBaselineTask>().configureEach {
     baseline.set(file(rootProject.layout.projectDirectory.file("detekt/$outputFileName.xml")))
 }
 
-tasks.withType<RemapSourcesJarTask>().configureEach {
-    enabled = false
-}
-
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
 }
 
+loom.decompilerOptions.removeIf { it.name == "cfr" }
 apply(from = rootProject.file("gradle/source-change-guard.gradle.kts"))
 
 tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
