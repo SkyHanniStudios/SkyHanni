@@ -36,9 +36,6 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
     }
     compileOnly(libs.ksp.api)
-    compileOnly(libs.detekt.api) {
-        exclude(group = "org.jetbrains.kotlin")
-    }
     testImplementation(libs.kotlin.compiler.embeddable)
     testImplementation(libs.junit)
     testRuntimeOnly(libs.junit.launcher)
