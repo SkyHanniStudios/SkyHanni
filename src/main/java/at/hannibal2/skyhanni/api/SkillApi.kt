@@ -41,6 +41,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.Stopwatch
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -157,6 +158,7 @@ object SkillApi {
     var levelingMap = emptyMap<Int, Int>()
     var levelArray = emptyList<Int>()
     var activeSkill: SkillType? = null
+    private var resumeSessionOnJoin = false
 
     var showDisplay = false
     var lastUpdate = SimpleTimeMark.farPast()
@@ -193,26 +195,49 @@ object SkillApi {
         lastTabComponents = event.tabList
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        val activeSkill = activeSkill ?: return
-        val info = skillXPInfoMap[activeSkill] ?: return
-        if (!info.sessionTimerActive) return
+    private fun switchActiveSkill(skill: SkillType) {
+        pauseIdleSession()
+        activeSkill?.takeIf { it != skill }?.let { skillXPInfoMap[it]?.sessionTimer?.pause() }
+        activeSkill = skill
+    }
 
-        val time = when (activeSkill) {
+    @HandleEvent
+    private fun onIslandLeave() {
+        pauseIdleSession()
+        val timer = skillXPInfoMap[activeSkill ?: return]?.sessionTimer ?: return
+        if (timer.isPaused()) return
+        timer.pause()
+        resumeSessionOnJoin = true
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() {
+        if (!resumeSessionOnJoin) return
+        resumeSessionOnJoin = false
+        val skill = activeSkill ?: return
+        val info = skillXPInfoMap[skill] ?: return
+        if (info.lastUpdate.passedSince() < skill.pauseTime) info.sessionTimer.start()
+    }
+
+    private val SkillType.pauseTime
+        get() = when (this) {
             SkillType.FARMING -> SkillProgress.etaConfig.farmingPauseTime
             SkillType.MINING -> SkillProgress.etaConfig.miningPauseTime
             SkillType.COMBAT -> SkillProgress.etaConfig.combatPauseTime
             SkillType.FORAGING -> SkillProgress.etaConfig.foragingPauseTime
             SkillType.FISHING -> SkillProgress.etaConfig.fishingPauseTime
             else -> 0
-        }
-        if (info.lastUpdate.passedSince() > time.seconds) {
-            info.sessionTimerActive = false
-        }
-        if (info.sessionTimerActive) {
-            info.timeActive++
-        }
+        }.seconds
+
+    fun pauseIdleSession() {
+        val activeSkill = activeSkill ?: return
+        val info = skillXPInfoMap[activeSkill] ?: return
+        if (info.sessionTimer.isPaused()) return
+
+        val idleTime = info.lastUpdate.passedSince() - activeSkill.pauseTime
+        if (idleTime.isNegative()) return
+        info.sessionTimer.pause()
+        info.sessionTimer.add(-idleTime)
     }
 
     @HandleEvent
@@ -230,7 +255,7 @@ object SkillApi {
             val skillInfo = storage?.get(skillType) ?: SkillInfo()
             val skillXP = skillXPInfoMap[skillType] ?: SkillXPInfo()
             val previousTotalXp = skillInfo.totalXp.takeIf { it > 0 }?.toDouble()
-            activeSkill = skillType
+            switchActiveSkill(skillType)
             when (matcher.pattern()) {
                 skillPercentPattern -> handleSkillPatternPercent(matcher, skillType)
                 skillMultiplierPattern -> handleSkillPatternMultiplier(matcher, skillType, skillInfo)
@@ -246,7 +271,7 @@ object SkillApi {
             showDisplay = true
             lastUpdate = SimpleTimeMark.now()
             skillXP.lastUpdate = SimpleTimeMark.now()
-            skillXP.sessionTimerActive = true
+            skillXP.sessionTimer.start()
             SkillProgress.updateDisplay()
             SkillProgress.hideInActionBar = listOf(component)
             return
@@ -290,11 +315,11 @@ object SkillApi {
         ).post()
 
         val skillXP = skillXPInfoMap.getOrPut(skillType, ::SkillXPInfo)
-        activeSkill = skillType
+        switchActiveSkill(skillType)
         showDisplay = true
         lastUpdate = SimpleTimeMark.now()
         skillXP.lastUpdate = SimpleTimeMark.now()
-        skillXP.sessionTimerActive = true
+        skillXP.sessionTimer.start()
         SkillProgress.updateDisplay()
     }
 
@@ -733,10 +758,9 @@ object SkillApi {
         var xpGainHour: Float = 0f,
         var xpGainLast: Float = 0f,
         var timer: Int = 3,
-        var sessionTimerActive: Boolean = false,
         var isActive: Boolean = false,
         var lastUpdate: SimpleTimeMark = SimpleTimeMark.farPast(),
-        var timeActive: Long = 0L,
+        val sessionTimer: Stopwatch = Stopwatch(),
     )
 
     @HandleEvent

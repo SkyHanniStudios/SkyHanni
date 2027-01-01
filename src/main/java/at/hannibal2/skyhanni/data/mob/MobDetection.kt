@@ -106,7 +106,7 @@ object MobDetection {
 
     @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (shouldClear.get()) { // Needs to work outside skyblock since it needs clearing when leaving skyblock and joining limbo
             mobDetectionReset()
             shouldClear.set(false)

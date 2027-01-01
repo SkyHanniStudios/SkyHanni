@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -15,6 +14,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.TimeUtils.format
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.compat.InventoryGuiScaleCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.darkRectButton
@@ -35,21 +35,13 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
     private var startOfFirst: SimpleTimeMark? = null
     private var title: String? = null
     private var currentlyRunning = false
-    private val previousSteps = mutableListOf<String>()
+    private var previousSteps = emptyList<String>()
     private var startOfCurrent: SimpleTimeMark? = null
     private var currentStep: String? = null
     private var innerProgress = ""
     private var innerProgressMax = 0
     private val innerProgressCount = AtomicInteger(0)
-    var currentText: ProgressText? = null
-
-    data class ProgressText(val text: String, val hoverText: String)
-
-    init {
-        updates.add(this)
-    }
-
-    private fun isEnabled() = category.enabled
+    private var lastLine: Renderable? = null
 
     fun innerProgressStart(max: Int) {
         if (max > 0) {
@@ -108,7 +100,7 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
 
         currentStep?.let {
             val format = startOfCurrent?.format() ?: error("start of current is null")
-            previousSteps.add("§8- §f$it $innerProgress$format")
+            previousSteps += "§8- §f$it $innerProgress$format"
         }
         innerProgress = ""
 
@@ -126,12 +118,12 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
                 )
             }
             currentlyRunning = false
-            update()
+            lastLine = createLine()
             currentStep = null
             startOfCurrent = null
-            previousSteps.clear()
+            previousSteps = emptyList()
         } else {
-            update()
+            lastLine = createLine()
         }
     }
 
@@ -148,16 +140,18 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
         return "$color$format§f"
     }
 
-    private fun update() {
-        val title = title ?: error("title is null")
-        val currentStep = currentStep ?: error("currentStep is null")
-        val totalTime = startOfFirst?.format() ?: error("startOfFirst is null: $currentStep")
+    private fun line() = if (currentlyRunning) createLine() else lastLine
+
+    private fun createLine(): Renderable? {
+        val title = title ?: return null
+        val currentStep = currentStep ?: return null
+        val totalTime = startOfFirst?.format() ?: return null
+        val currentTime = startOfCurrent?.format() ?: return null
 
         val hover = buildList {
             add("§e$title")
             add("")
             addAll(previousSteps)
-            val currentTime = startOfCurrent?.format() ?: error("startOfCurrent is null")
             val currentLine = "§8- §f$currentStep $innerProgress$currentTime"
             add(currentLine)
             add("")
@@ -169,15 +163,12 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
         }
 
         val text = if (currentlyRunning) {
-            "§8- §f$currentStep $innerProgress${startOfCurrent?.format()}"
+            "§8- §f$currentStep $innerProgress$currentTime"
         } else {
             "§a✓ §f$currentStep $totalTime"
         }
 
-        currentText = ProgressText(text, hover.joinToString("\n"))
-        if (isEnabled()) {
-            dirty = true
-        }
+        return Renderable.hoverTips(Renderable.text(text), hover.flatMap { it.split("\n") })
     }
 
     private enum class Phase {
@@ -187,14 +178,15 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
     }
 
     class ChatProgressCategory(val categoryName: String) {
-        val updates = mutableListOf<ChatProgressUpdates>()
+        var updates = emptyList<ChatProgressUpdates>()
+            private set
         var enabled = false
         private val logger = SkyHanniLogger("debug/chat_progress_updates/$categoryName")
 
         fun start(label: String): ChatProgressUpdates {
             val progress = ChatProgressUpdates(this)
             progress.start("$categoryName $label")
-            updates.add(progress)
+            updates += progress
             return progress
         }
 
@@ -210,7 +202,7 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
 
         fun toggle() {
             enabled = !enabled
-            dirty = true
+            updateCategoryTable()
         }
 
         fun log(string: String) {
@@ -220,12 +212,10 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
 
     @SkyHanniModule
     companion object {
-        private var display: Renderable? = null
-        private var dirty = false
+        private var categoryTable: Renderable? = null
         private var showCategoryList = false
         private val config get() = SkyHanniMod.feature.dev.devTool
         private val categories = mutableListOf<ChatProgressCategory>()
-        private val updates = mutableListOf<ChatProgressUpdates>()
 
         fun category(categoryName: String): ChatProgressCategory {
             val category = ChatProgressCategory(categoryName)
@@ -256,41 +246,23 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
             }
         }
 
-        private fun updateDisplay() {
-            val availableCategories = loadAvailableCategories()
-            val activeCategories = categories.filter { it.enabled }
-            if (availableCategories.isEmpty() && activeCategories.isEmpty()) {
-                display = null
-                return
-            }
+        private fun updateCategoryTable() {
+            categoryTable = loadAvailableCategories().takeIfNotEmpty()?.let { Renderable.table(it, ySpacing = 2) }
+        }
 
-            display = Renderable.vertical(
+        private fun drawDisplay(): Renderable? {
+            val activeCategories = categories.filter { it.enabled }
+            if (categoryTable == null && activeCategories.isEmpty()) return null
+
+            return Renderable.vertical(
                 buildList {
-                    if (availableCategories.isNotEmpty()) {
-                        add(Renderable.table(availableCategories, ySpacing = 2))
-                    }
+                    categoryTable?.let { add(it) }
                     if (activeCategories.isNotEmpty()) {
                         add(Renderable.text("§d§lDebug Log"))
-                        addAll(getUpdates(activeCategories))
+                        activeCategories.flatMap { it.updates }.mapNotNullTo(this) { it.line() }
                     }
                 },
             )
-        }
-
-        private fun getUpdates(activeCategories: List<ChatProgressCategory>): MutableList<Renderable> {
-            val updates = mutableListOf<Renderable>()
-            for (category in activeCategories) {
-                for (update in category.updates) {
-                    update.currentText?.let { progress ->
-                        val hoverable = Renderable.hoverTips(
-                            Renderable.text(progress.text),
-                            progress.hoverText.split("\n"),
-                        )
-                        updates.add(hoverable)
-                    }
-                }
-            }
-            return updates
         }
 
         @HandleEvent
@@ -305,7 +277,7 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
         }
 
         private fun renderDisplay() {
-            display?.let {
+            drawDisplay()?.let {
                 config.chatProgressPosition.renderRenderable(it, "Chat Progress Updates")
             }
         }
@@ -318,22 +290,8 @@ class ChatProgressUpdates private constructor(val category: ChatProgressCategory
                 simpleCallback {
                     showCategoryList = !showCategoryList
                     ChatUtils.chat("Category list: ${if (showCategoryList) "§ashown" else "§chidden"}")
-                    updateDisplay()
+                    updateCategoryTable()
                 }
-            }
-        }
-
-        @HandleEvent(onlyOnSkyblock = true)
-        fun onTick(event: SkyHanniTickEvent) {
-            if (!event.isMod(2)) return
-
-            for (update in updates.filter { it.isEnabled() && it.currentlyRunning }) {
-                update.update()
-            }
-
-            if (dirty) {
-                updateDisplay()
-                dirty = false
             }
         }
     }

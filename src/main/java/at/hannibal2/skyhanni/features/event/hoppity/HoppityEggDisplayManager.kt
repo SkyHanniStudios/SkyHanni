@@ -50,7 +50,7 @@ object HoppityEggDisplayManager {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         display = updateDisplay()
     }
 

@@ -88,7 +88,7 @@ object PresentWaypoints {
     // </editor-fold>
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled() && config.onlyClosest && HypixelData.lobbyName.isNotEmpty() && closest == null) return
         val notFoundPresents = presentSet?.filterNot { it.isFound }
         if (notFoundPresents?.isEmpty() == true) return

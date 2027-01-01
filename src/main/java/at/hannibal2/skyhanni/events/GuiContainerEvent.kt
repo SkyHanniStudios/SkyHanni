@@ -139,6 +139,10 @@ abstract class GuiContainerEvent(
     }
 }
 
+/** Fired when the mouse moves onto another container slot, or off all slots. */
+@PrimaryFunction("onHoveredSlotChange")
+object HoveredSlotChangeEvent : SkyHanniEvent()
+
 /**
  * The mouse button of a slot click, where it can be determined.
  *

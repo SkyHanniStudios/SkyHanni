@@ -34,8 +34,6 @@ object MineshaftCaveInTimer {
     private var totalColdGained: Int = 0
     private var estimatedMaxTime: SimpleTimeMark? = null
 
-    private var display: List<Renderable> = emptyList()
-
     @HandleEvent
     private fun onWorldChange() {
         caveInTimerStart = SimpleTimeMark.farPast()
@@ -43,7 +41,6 @@ object MineshaftCaveInTimer {
         lastColdValue = null
         totalColdGained = 0
         estimatedMaxTime = null
-        display = emptyList()
     }
 
     @HandleEvent
@@ -71,17 +68,11 @@ object MineshaftCaveInTimer {
         estimatedMaxTime = computeEstimatedMaxTime()
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
-    private fun onSecondPassed() {
-        if (!config.enabled || caveInTimerStart.isFarPast()) {
-            display = emptyList()
-            return
-        }
-
+    private fun drawDisplay(): List<Renderable> {
         val timeLeft = CAVE_IN_DURATION - caveInTimerStart.passedSince()
         val caveInText = if (timeLeft.isNegative()) "Caved in!" else timeLeft.format()
 
-        display = buildList {
+        return buildList {
             val componentBuilder = componentBuilder {
                 appendWithColor("Entrance caves in: ", ChatFormatting.WHITE)
                 val caveInColor = getColor(timeLeft)
@@ -125,8 +116,8 @@ object MineshaftCaveInTimer {
 
     @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
     private fun onGuiRenderOverlay() {
-        if (display.isEmpty()) return
-        config.position.renderRenderables(display, posLabel = "Mineshaft Cave-in Timer")
+        if (!config.enabled || caveInTimerStart.isFarPast()) return
+        config.position.renderRenderables(drawDisplay(), posLabel = "Mineshaft Cave-in Timer")
     }
 
     private fun computeEstimatedMaxTime(): SimpleTimeMark? {

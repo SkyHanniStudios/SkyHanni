@@ -63,7 +63,7 @@ object HoeLevelDisplay {
     )
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         display = getDisplay()?.map(Renderable::text)
     }

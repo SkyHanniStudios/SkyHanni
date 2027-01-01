@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.mining.crystalhollows
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -10,6 +11,7 @@ import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
+import net.minecraft.client.player.LocalPlayer
 
 @SkyHanniModule
 object CrystalHollowsNamesInCore {
@@ -35,9 +37,9 @@ object CrystalHollowsNamesInCore {
         showWaypoints = inNucleus && LocationUtils.playerLocation().y > 65
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        if (isEnabled()) update()
+    @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
+        update()
     }
 
     @HandleEvent

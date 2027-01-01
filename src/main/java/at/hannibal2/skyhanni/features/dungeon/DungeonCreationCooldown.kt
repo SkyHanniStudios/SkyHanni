@@ -70,7 +70,7 @@ object DungeonCreationCooldown {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (hasWarned || !config.sendChatMessage) return
         if (cooldown.isInPast()) {
             ChatUtils.chat("Dungeon creation cooldown is over!")

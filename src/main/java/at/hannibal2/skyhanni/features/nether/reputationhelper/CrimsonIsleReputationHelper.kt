@@ -84,18 +84,6 @@ object CrimsonIsleReputationHelper {
         dirty = true
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    fun onTick() {
-        if (!config.enabled.get()) return
-        if (!dirty && display.isEmpty()) {
-            dirty = true
-        }
-        if (dirty) {
-            dirty = false
-            updateRender()
-        }
-    }
-
     private fun updateRender() {
         display = buildList {
             addString("§e§lReputation Helper")
@@ -124,6 +112,10 @@ object CrimsonIsleReputationHelper {
     @HandleEvent(priority = HandleEvent.LOWEST, onlyOnIsland = IslandType.CRIMSON_ISLE)
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!config.enabled.get()) return
+        if (dirty || display.isEmpty()) {
+            dirty = false
+            updateRender()
+        }
 
         if (config.useHotkey && !isHotkeyHeld()) {
             return

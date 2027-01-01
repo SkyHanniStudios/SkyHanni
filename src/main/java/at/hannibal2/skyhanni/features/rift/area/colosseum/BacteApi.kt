@@ -74,7 +74,7 @@ object BacteApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         val bacte = bacte ?: return
 
         val name = bacte.armorStand?.name?.formattedTextCompatLessResets() ?: return

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.events.OwnInventoryArmorUpdateEvent
 import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketSentEvent
@@ -19,6 +20,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
@@ -26,6 +28,7 @@ import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.compat.getItemOnCursor
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket
@@ -66,10 +69,6 @@ object OwnInventoryData {
                     val internalName = item.getInternalName()
                     when (slot) {
                         in 0..4 -> {} // crafting output+grid
-                        in 5..8 -> { // armor
-                            ChatUtils.debug("OwnInventoryArmorUpdateEvent: $slot - $item - $internalName")
-                            OwnInventoryArmorUpdateEvent(item, slot).post()
-                        }
                         in 9..43 -> { // normal items
                             ChatUtils.debug("OwnInventoryItemUpdateEvent: $slot - $item - $internalName")
                             OwnInventoryItemUpdateEvent(item, slot).post()
@@ -86,6 +85,24 @@ object OwnInventoryData {
         }
     }
 
+    @HandleEvent
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<LocalPlayer>) {
+        val slot = when (event.equipmentSlot) {
+            HEAD -> 5
+            CHEST -> 6
+            LEGS -> 7
+            FEET -> 8
+            else -> return
+        }
+        postArmorUpdate(event.newItemStack ?: return, slot)
+    }
+
+    fun postArmorUpdate(stack: SafeItemStack, slot: Int) {
+        if (!SkyBlockUtils.inSkyBlock) return
+        ChatUtils.debug("OwnInventoryArmorUpdateEvent: $slot - $stack - ${stack.getInternalName()}")
+        OwnInventoryArmorUpdateEvent(stack, slot).post()
+    }
+
     @HandleEvent(onlyOnSkyblock = true)
     fun onClickEntity(event: PacketSentEvent) {
         val packet = event.packet
@@ -96,7 +113,7 @@ object OwnInventoryData {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (inventorySnapshot.isEmpty()) {
             inventorySnapshot = getCurrentItems()
         }

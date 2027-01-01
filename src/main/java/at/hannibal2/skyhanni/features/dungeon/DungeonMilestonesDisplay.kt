@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -15,6 +14,7 @@ import at.hannibal2.skyhanni.utils.StringUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -32,19 +32,15 @@ object DungeonMilestonesDisplay {
     )
 
     private var displayString: String = ""
-    private val display: Renderable? get() = displayString.takeIfNotEmpty()?.let { Renderable.text(color + it) }
+    private val display: Renderable? get() = displayString.drop(fadedChars()).takeIfNotEmpty()?.let { Renderable.text(color + it) }
     private var currentMilestone = 0
     private var timeReached = SimpleTimeMark.farPast()
     private var color = ""
 
     // Todo I like the ingenuity of the fade-out effect here, but this should probably be made
     //  into a reusable decorator of TextRenderable/StringRenderable
-    @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
-        if (!event.isMod(5) || displayString.isEmpty()) return
-        if (currentMilestone < 3 || timeReached.passedSince() < 3.seconds) return
-        displayString = displayString.substring(1)
-    }
+    private fun fadedChars() =
+        if (currentMilestone < 3) 0 else ((timeReached.passedSince() - 3.seconds) / 250.milliseconds).toInt().coerceAtLeast(0)
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {

@@ -74,10 +74,10 @@ object SoundUtils {
     }
 
     // TODO use duration for delay
-    fun repeatSound(delay: Long, repeat: Int, sound: SoundInstance) {
+    fun repeatSound(delay: Long, repeat: Int, sound: SoundInstance, condition: () -> Boolean = { true }) {
         SkyHanniMod.launchCoroutine("repeatSound") {
             repeat(repeat) {
-                sound.playSound()
+                DelayedRun.runOrNextTick { if (condition()) sound.playSound() }
                 delay(delay)
             }
         }

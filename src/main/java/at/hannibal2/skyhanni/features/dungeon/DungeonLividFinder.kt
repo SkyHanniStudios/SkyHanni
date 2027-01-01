@@ -121,7 +121,7 @@ object DungeonLividFinder {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.enabled.get()) return
         if (!inLividBossRoom()) return
         if (color == null) return

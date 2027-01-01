@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.SeaCreatureFishEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -43,7 +42,6 @@ object SharkFishCounter {
     private val totalCount get() = counterMap.values.sum()
 
     private var display: Renderable? = null
-    private var hasWaterRodInHand = false
 
     @HandleEvent
     fun onSeaCreatureFish(event: SeaCreatureFishEvent) {
@@ -61,15 +59,6 @@ object SharkFishCounter {
         val separatedCount = totalCount.addSeparators()
 
         display = Renderable.text("§7Sharks caught: §e$separatedCount §7($countString§7)")
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick(event: SkyHanniTickEvent) {
-        if (!SkyHanniMod.feature.fishing.sharkFishCounter) return
-
-        if (event.isMod(10)) {
-            hasWaterRodInHand = isWaterFishingRod()
-        }
     }
 
     @HandleEvent
@@ -109,7 +98,7 @@ object SharkFishCounter {
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!SkyHanniMod.feature.fishing.sharkFishCounter) return
-        if (!hasWaterRodInHand) return
+        if (!isWaterFishingRod()) return
 
         val display = display ?: return
         SkyHanniMod.feature.fishing.sharkFishCounterPos.renderRenderable(display, posLabel = "Shark Fish Counter")

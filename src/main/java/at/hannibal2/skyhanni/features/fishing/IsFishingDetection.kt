@@ -32,7 +32,7 @@ object IsFishingDetection {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (inRodCastArea()) {
             lastInAreaTime = SimpleTimeMark.now()
         }

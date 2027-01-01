@@ -4,11 +4,12 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyblockSeason
+import at.hannibal2.skyhanni.utils.SkyblockSeason.Companion.getSeasonByMonth
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 
@@ -16,20 +17,11 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 object AtmosphericFilterDisplay {
 
     private val config get() = SkyHanniMod.feature.garden.atmosphericFilterDisplay
-    private var display: Renderable? = null
-
-    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ATMOSPHERIC_FILTER])
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        @Suppress("IsInIslandEarlyReturn")
-        if (!GardenApi.inGarden() && !config.outsideGarden) return
-        display = drawDisplay(SkyblockSeason.currentSeason ?: return)
-    }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ATMOSPHERIC_FILTER])
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!isEnabled()) return
-        val display = display ?: return
+        val display = drawDisplay(getSeasonByMonth(SkyBlockTime.now().month).first)
         val position = if (GardenApi.inGarden()) config.position else config.positionOutside
         position.renderRenderable(display, posLabel = "Atmospheric Filter Perk Display")
     }

@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacksOrNull
 import at.hannibal2.skyhanni.data.SackApi.isMissingSackItem
+import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.data.garden.ComposterUpgradesData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.data.model.ComposterUpgrade
@@ -24,6 +25,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils.getAmountInInventory
@@ -60,6 +62,7 @@ import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.addRenderableButt
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import net.minecraft.world.inventory.Slot
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration
@@ -83,13 +86,8 @@ object ComposterOverlay {
     private val composterInventory = InventoryDetector { ComposterUpgradesData.composterInventoryPattern }
     private val composterUpgradesInventory = InventoryDetector { ComposterUpgradesData.composterUpgradesInventoryPattern }
     private var extraComposterUpgrade: ComposterUpgrade? = null
-        set(value) {
-            field = value
-            lastHovered = SimpleTimeMark.now()
-        }
-
+    private var previewSlot: Slot? = null
     private var maxLevel = false
-    private var lastHovered = SimpleTimeMark.farPast()
     private var lastAttemptTime = SimpleTimeMark.farPast()
 
     val inInventory get() = composterInventory.isInside() || composterUpgradesInventory.isInside()
@@ -120,8 +118,10 @@ object ComposterOverlay {
     }
 
     @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onTick() {
-        if (composterUpgradesInventory.isInside() && extraComposterUpgrade != null && lastHovered.passedSince() > 200.milliseconds) {
+    private fun onHoveredSlotChange() {
+        if (extraComposterUpgrade == null) return
+        DelayedRun.runNextTick {
+            if (ToolTipData.lastSlot === previewSlot) return@runNextTick
             extraComposterUpgrade = null
             displayDirty = true
         }
@@ -142,6 +142,7 @@ object ComposterOverlay {
                     group("level")?.romanToDecimalIfNecessary() ?: 0
                 } == 25
                 extraComposterUpgrade = upgrade
+                previewSlot = event.slot
                 displayDirty = true
                 return
             }

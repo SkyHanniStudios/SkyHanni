@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -27,10 +26,13 @@ object ChickenHeadTimer {
     private var lastTime = SimpleTimeMark.farPast()
     private val cooldown = 5.seconds
 
-    // Todo (I'm pretty sure?) we have an event that triggers when inv slots change
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick(event: SkyHanniTickEvent) {
-        if (!config.displayTimer || !event.isMod(5)) return
+    @HandleEvent
+    private fun onOwnInventoryArmorUpdate() = checkHelmet()
+
+    @HandleEvent
+    private fun onIslandJoin() = checkHelmet()
+
+    private fun checkHelmet() {
         hasChickenHead = InventoryUtils.getHelmet()?.getInternalName() == chickenHead
     }
 

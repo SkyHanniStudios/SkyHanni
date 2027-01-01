@@ -88,7 +88,7 @@ object CropMoneyDisplay {
     private fun onGardenToolChange() = DelayedRun.runOrNextTick(::update)
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         if (!event.repeatSeconds(5)) return
 

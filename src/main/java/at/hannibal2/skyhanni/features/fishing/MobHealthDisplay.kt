@@ -23,23 +23,13 @@ object MobHealthDisplay {
 
     private val config get() = SkyHanniMod.feature.fishing.healthDisplay
 
-    private val healthMap = mutableMapOf<LivingSeaCreatureData, Int>()
+    private val seaCreatures = mutableSetOf<LivingSeaCreatureData>()
 
     @HandleEvent
     fun onSeaCreatureSpawn(event: SeaCreatureEvent.Spawn) = addMob(event.seaCreature)
 
     @HandleEvent
-    fun onSeaCreatureRemove(event: SeaCreatureEvent.Remove) = healthMap.remove(event.seaCreature)
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        for (seaCreature in healthMap.keys) {
-            if (!seaCreature.exists() || !seaCreature.canBeSeen()) continue
-            val health = seaCreature.health ?: continue
-            if (health == -1) continue
-            healthMap[seaCreature] = health
-        }
-    }
+    fun onSeaCreatureRemove(event: SeaCreatureEvent.Remove) = seaCreatures.remove(event.seaCreature)
 
     private fun formatHealth(mob: Mob): Component {
         val health = mob.health
@@ -57,10 +47,10 @@ object MobHealthDisplay {
     @HandleEvent(onlyOnSkyblock = true)
     fun onRenderWorld(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!config.enabled) return
-        if (healthMap.isEmpty()) return
+        if (seaCreatures.isEmpty()) return
         val strings = buildList {
-            for ([seaCreature, health] in healthMap) {
-                if (health == -1) continue
+            for (seaCreature in seaCreatures) {
+                if (seaCreature.pos == null) continue
                 val mob = seaCreature.mob ?: continue
                 val color = if (seaCreature.isOwn) ChatFormatting.GREEN else ChatFormatting.RED
                 val guiComponent = componentBuilder {
@@ -77,10 +67,7 @@ object MobHealthDisplay {
     }
 
     private fun addMob(seaCreature: LivingSeaCreatureData) {
-        if (SeaCreatureSettings.getConfig(seaCreature)?.shouldShowHealthOverlay == true) {
-            val value = if (seaCreature.canBeSeen()) seaCreature.health else null
-            healthMap[seaCreature] = value ?: -1
-        }
+        if (SeaCreatureSettings.getConfig(seaCreature)?.shouldShowHealthOverlay == true) seaCreatures.add(seaCreature)
     }
 
 }

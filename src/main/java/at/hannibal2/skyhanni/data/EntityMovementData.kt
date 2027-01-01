@@ -87,7 +87,7 @@ object EntityMovementData {
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
+    @HandleEvent
     private fun onTick() {
         addToTrack(MinecraftCompat.localPlayerOrThrow)
 

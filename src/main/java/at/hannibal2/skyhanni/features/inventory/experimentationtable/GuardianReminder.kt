@@ -21,15 +21,18 @@ object GuardianReminder {
 
     private val config get() = SkyHanniMod.feature.inventory.experimentationTable
     private var lastInventoryOpen = SimpleTimeMark.farPast()
-    private var lastErrorSound = SimpleTimeMark.farPast()
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!config.guardianReminder) return
         if (event.inventoryName != "Experimentation Table") return
-        lastInventoryOpen = SimpleTimeMark.now()
+        val opened = SimpleTimeMark.now()
+        lastInventoryOpen = opened
 
         DelayedRun.runDelayed(200.milliseconds, ::warn)
+        repeat(2) {
+            DelayedRun.runDelayed(200.milliseconds + it.seconds) { if (lastInventoryOpen == opened) sendTitle() }
+        }
     }
 
     private fun warn() {
@@ -43,11 +46,8 @@ object GuardianReminder {
         )
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (!config.guardianReminder) return
-        if (InventoryUtils.openInventoryName() != "Experimentation Table") return
-        if (lastInventoryOpen.passedSince() > 2.seconds) return
+    private fun sendTitle() {
+        if (!config.guardianReminder || InventoryUtils.openInventoryName() != "Experimentation Table") return
         if (ExperimentationTableApi.hasGuardianPet()) return
 
         TitleManager.sendTitle(
@@ -55,11 +55,7 @@ object GuardianReminder {
             duration = 2.seconds,
             location = TitleManager.TitleLocation.INVENTORY,
         )
-
-        if (lastErrorSound.passedSince() > 200.milliseconds) {
-            lastErrorSound = SimpleTimeMark.now()
-            SoundUtils.playPlingSound()
-        }
+        SoundUtils.playPlingSound()
     }
 
     @HandleEvent

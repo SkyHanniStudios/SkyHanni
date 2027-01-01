@@ -29,7 +29,7 @@ object FlowerAchievement {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (AchievementManager.isCompleted(ROMERO_ACHIEVEMENT)) return
         val flowerSack = SackApi.sacks["Flower"] ?: return
         var counter = 0

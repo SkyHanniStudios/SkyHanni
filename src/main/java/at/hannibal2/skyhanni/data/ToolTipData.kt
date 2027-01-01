@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.data
 
+import at.hannibal2.skyhanni.events.HoveredSlotChangeEvent
 import at.hannibal2.skyhanni.events.RenderItemTooltipEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
@@ -81,5 +82,10 @@ object ToolTipData {
     }
 
     var lastSlot: Slot? = null
+        set(value) {
+            if (field === value) return
+            field = value
+            HoveredSlotChangeEvent.post()
+        }
 
 }

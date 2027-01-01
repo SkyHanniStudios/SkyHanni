@@ -44,7 +44,7 @@ object EnforcedConfigValues {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (hasSentPSAsOnce) return
         hasSentPSAsOnce = true
         sendPSAs()

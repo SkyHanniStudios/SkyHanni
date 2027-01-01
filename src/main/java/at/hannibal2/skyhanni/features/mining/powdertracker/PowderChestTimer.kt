@@ -45,7 +45,6 @@ object PowderChestTimer {
 
     private val config get() = SkyHanniMod.feature.mining.powderChestTimer
 
-    private var display: Renderable? = null
     private val minedBlocks = TimeLimitedSet<LorenzVec>(5.seconds)
     private val chests = TimeLimitedCache<LorenzVec, SimpleTimeMark>(61.seconds)
     private val maxDuration = 60.seconds
@@ -88,8 +87,8 @@ object PowderChestTimer {
     @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
     private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
-        val display = display ?: return
-        config.position.renderRenderable(display, posLabel = "Powder Chest Timer")
+        val text = drawDisplay() ?: return
+        config.position.renderRenderable(Renderable.text(text), posLabel = "Powder Chest Timer")
     }
 
     @HandleEvent
@@ -138,10 +137,7 @@ object PowderChestTimer {
 
     @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
     private fun onTick() {
-        if (!isEnabled()) return
-
-        // TODO why in god's name is this calculating onTick 🥺
-        display = drawDisplay()?.let(Renderable::text)
+        if (chests.isEmpty() || !isEnabled()) return
 
         chests.keys.removeIf { pos ->
             ((MinecraftCompat.localWorldOrThrow.getBlockEntity(pos.toBlockPos()) as? ChestBlockEntity)?.getOpenNess(1f) ?: 0f) > 0f

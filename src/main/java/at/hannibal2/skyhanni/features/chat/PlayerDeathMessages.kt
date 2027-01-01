@@ -23,7 +23,7 @@ object PlayerDeathMessages {
     private val lastTimePlayerSeen = mutableMapOf<String, SimpleTimeMark>()
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!shouldHideFarDeaths()) return
 
         EntityUtils.getEntitiesNearby<RemotePlayer>(25.0).forEach { player ->

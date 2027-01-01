@@ -41,7 +41,7 @@ object FarmingLaneFeatures {
     private var display = emptyList<Renderable>()
     private var titleContext: TitleContext? = null
     private var timeRemaining: Duration? = null
-    private var lastSpeed = 0.0
+    private var lastBlocksPerTick = 0.0
     private var lastTimeFarming = SimpleTimeMark.farPast()
     private var lastPlaySound = SimpleTimeMark.farPast()
     private var lastDirection = 0
@@ -172,8 +172,9 @@ object FarmingLaneFeatures {
     }
 
     private fun calculateMovementState(speed: Double): MovementState {
-        if (lastSpeed != speed) {
-            lastSpeed = speed
+        val blocksPerTick = MovementSpeedDisplay.blocksPerTick.roundTo(3)
+        if (lastBlocksPerTick != blocksPerTick) {
+            lastBlocksPerTick = blocksPerTick
             sameSpeedCounter = 0
         }
         sameSpeedCounter++

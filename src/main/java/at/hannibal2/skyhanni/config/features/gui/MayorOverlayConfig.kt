@@ -8,6 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableLi
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class MayorOverlayConfig {
     @Expose
@@ -23,7 +24,7 @@ class MayorOverlayConfig {
     @Expose
     @ConfigOption(name = "Show Perks", desc = "Show the perks of the mayor.")
     @ConfigEditorBoolean
-    var showPerks: Boolean = true
+    val showPerks: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Spacing between UI Elements", desc = "Change the spacing between the UI element entries.")
@@ -33,7 +34,7 @@ class MayorOverlayConfig {
     @Expose
     @ConfigOption(name = "Spacing between Candidates", desc = "Change the spacing between the candidates.")
     @ConfigEditorSlider(minValue = 0f, maxValue = 10f, minStep = 1f)
-    var candidateSpacing: Int = 3
+    val candidateSpacing: Property<Int> = Property.of(3)
 
     @Expose
     @ConfigLink(owner = MayorOverlayConfig::class, field = "enabled")

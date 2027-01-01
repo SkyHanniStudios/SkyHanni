@@ -26,7 +26,7 @@ object RiftAgaricusCap {
     private var inArea: Boolean = false
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
 
         location = updateLocation()

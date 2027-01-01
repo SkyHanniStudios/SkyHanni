@@ -6,13 +6,13 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.features.event.diana.RareMobToggleConfig
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.diana.RareDianaMobFoundEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
@@ -28,7 +28,6 @@ import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
@@ -108,17 +107,6 @@ object RareMobWaypointShare {
     private fun isMobReceiveEnabled(name: String): Boolean {
         val mob = RareDianaMob.fromName(name) ?: return true
         return config.receiveMobToggles.isEnabled(mob)
-    }
-
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-
-        if (event.repeatSeconds(3)) {
-            rareMobsNearby.removeIf { it.value.deceased }
-        }
-
-        _waypoints.removeIf { it.value.spawnTime.passedSince() > 75.seconds }
     }
 
     @HandleEvent
@@ -278,7 +266,9 @@ object RareMobWaypointShare {
                 playUserSound()
             }
         }
-        _waypoints[name] = SharedRareMob(name, playerDisplayName, location, SimpleTimeMark.now(), mobName)
+        val sharedMob = SharedRareMob(name, playerDisplayName, location, SimpleTimeMark.now(), mobName)
+        _waypoints[name] = sharedMob
+        DelayedRun.runDelayed(75.seconds) { _waypoints.remove(name, sharedMob) }
         GriffinBurrowHelper.update()
         return true
     }
@@ -286,7 +276,7 @@ object RareMobWaypointShare {
     private fun isEnabled() = DianaApi.isDoingDiana() && config.enabled
 
     fun maybeRemove(sharedMob: SharedRareMob) {
-        if (rareMobsNearby.isEmpty()) {
+        if (rareMobsNearby.values.all { it.deceased }) {
             _waypoints.remove(sharedMob.fromPlayer)
             GriffinBurrowHelper.update()
             ChatUtils.chat("${sharedMob.mobName} from ${sharedMob.playerDisplayName} §enot found, deleting.")

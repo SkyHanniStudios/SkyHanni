@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -23,6 +24,8 @@ import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
+import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -31,15 +34,15 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.UtilsPatterns
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
-import at.hannibal2.skyhanni.utils.compat.mapToComponents
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
+import at.hannibal2.skyhanni.utils.renderables.primitives.text
 
 @SkyHanniModule
 object CFShopPrice {
     private val config get() = CFApi.config.chocolateShopPrice
 
-    private var display = emptyList<Renderable>()
+    private var table: Renderable? = null
     private var products = emptyList<Product>()
 
     val menuNamePattern by CFApi.patternGroup.pattern(
@@ -72,13 +75,6 @@ object CFShopPrice {
     private var chocolateSpent = 0L
 
     @HandleEvent
-    private fun onSecondPassed() {
-        if (inInventory) {
-            update()
-        }
-    }
-
-    @HandleEvent
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!isEnabled()) return
         val isInShop = menuNamePattern.matches(event.inventoryName)
@@ -90,13 +86,25 @@ object CFShopPrice {
         inInventory = true
         callUpdate = isInShop
 
-        inventoryItems = event.inventoryItems
         if (!callUpdate) {
             products.forEach { it.slot = null }
         }
-        DelayedRun.runOrNextTick {
-            update()
-        }
+    }
+
+    @HandleEvent
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+        if (!inInventory) return
+        inventoryItems = event.inventoryItems
+        update()
+    }
+
+    @HandleEvent
+    private fun onItemPricesUpdate() = update()
+
+    private fun update() = DelayedRun.runOrNextTick {
+        if (!inInventory) return@runOrNextTick
+        if (callUpdate) updateProducts()
+        table = createTable()
     }
 
     private fun updateProducts() {
@@ -124,9 +132,7 @@ object CFShopPrice {
         products = newProducts
     }
 
-    private fun update() {
-        if (callUpdate) updateProducts()
-
+    private fun createTable(): Renderable {
         val multiplier = 1.million
         // TODO merge core with SkyMartBrassPrice into a utils
         val table = mutableListOf<DisplayTableEntry>()
@@ -137,7 +143,7 @@ object CFShopPrice {
             val factor = (profit / product.chocolate) * multiplier
             val perFormat = factor.shortFormat()
 
-            val hover = buildList {
+            val hover = buildList<Any> {
                 add(product.name)
 
                 add("")
@@ -150,8 +156,7 @@ object CFShopPrice {
                 add("§7Chocolate amount: §c${product.chocolate.shortFormat()} ")
                 add("§7Profit per million chocolate: §6$perFormat ")
                 add("")
-                val formattedTimeUntilGoal = ChocolateAmount.CURRENT.formattedTimeUntilGoal(product.chocolate)
-                add("§7Time until affordable: §6$formattedTimeUntilGoal ")
+                add(timeUntilAffordable(product.chocolate))
 
                 if (!product.canBeBought) {
                     add("")
@@ -164,21 +169,34 @@ object CFShopPrice {
                     "§6§l$perFormat".asComponent(),
                     factor,
                     product.item,
-                    hover.mapToComponents(),
+                    hover,
                     highlightsOnHoverSlots = product.slot?.let { listOf(it) }.orEmpty(),
                 ),
             )
         }
 
-        display = buildList {
-            addString("§e§lCoins per million chocolate§f:")
-            // TODO update this value every second
-            // TODO add time until can afford
-            addString("§eChocolate available: §6${ChocolateAmount.CURRENT.formatted}")
-            // TODO add chocolate spend needed for next milestone
-            addString("§eChocolate spent: §6${chocolateSpent.addSeparators()}")
-            add(RenderableUtils.fillTable(table, padding = 5, itemScale = config.itemScale.toDouble()))
-        }
+        return RenderableUtils.fillTable(table, padding = 5, itemScale = config.itemScale.toDouble())
+    }
+
+    private fun timeUntilAffordable(chocolate: Long) = object : Renderable {
+        val text get() = Renderable.text("§7Time until affordable: §6${ChocolateAmount.CURRENT.formattedTimeUntilGoal(chocolate)} ")
+        override val width get() = text.width
+        override val height = 10
+        override val horizontalAlign = HorizontalAlignment.LEFT
+        override val verticalAlign = VerticalAlignment.CENTER
+
+        override fun render(mouseOffsetX: Int, mouseOffsetY: Int) = text.render(mouseOffsetX, mouseOffsetY)
+    }
+
+    private fun drawDisplay(): List<Renderable> = buildList {
+        val table = table ?: return@buildList
+        addString("§e§lCoins per million chocolate§f:")
+        // TODO update this value every second
+        // TODO add time until can afford
+        addString("§eChocolate available: §6${ChocolateAmount.CURRENT.formatted}")
+        // TODO add chocolate spend needed for next milestone
+        addString("§eChocolate spent: §6${chocolateSpent.addSeparators()}")
+        add(table)
     }
 
     @HandleEvent
@@ -191,7 +209,7 @@ object CFShopPrice {
     private fun onChestGuiRender() {
         if (inInventory) {
             config.position.renderRenderables(
-                display,
+                drawDisplay(),
                 extraSpace = 5,
                 posLabel = "Chocolate Shop Price",
             )

@@ -4,21 +4,25 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawColor
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object SendCoordinates {
@@ -55,7 +59,9 @@ object SendCoordinates {
 
                 split.first().toFloat()
             } else end.toFloat()
-            waypoints.add(SharedWaypoint(LorenzVec(x, y, z), description, System.currentTimeMillis() / 1000))
+            waypoints.add(SharedWaypoint(LorenzVec(x, y, z), description, SimpleTimeMark.now()))
+            DelayedRun.runDelayed(5.seconds, ::removeOldWaypoints)
+            DelayedRun.runDelayed(config.duration.seconds, ::removeOldWaypoints)
             logger.log("got waypoint coords and username")
         }
     }
@@ -77,15 +83,17 @@ object SendCoordinates {
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
-        if (!event.isMod(10)) return
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
+        removeOldWaypoints()
+    }
 
+    private fun removeOldWaypoints() {
         val location = LocationUtils.playerLocation()
         // removed beacon!
-        waypoints.removeIf { System.currentTimeMillis() / 1000 > it.time + 5 && location.distanceIgnoreY(it.location) < 5 }
+        waypoints.removeIf { it.time.passedSince() >= 5.seconds && location.distanceIgnoreY(it.location) < 5 }
 
         // removed beacon after time!
-        waypoints.removeIf { System.currentTimeMillis() / 1000 > it.time + config.duration }
+        waypoints.removeIf { it.time.passedSince() >= config.duration.seconds }
     }
 
     @HandleEvent
@@ -94,7 +102,7 @@ object SendCoordinates {
         logger.log("Reset everything (world change)")
     }
 
-    data class SharedWaypoint(val location: LorenzVec, val name: String, val time: Long)
+    data class SharedWaypoint(val location: LorenzVec, val name: String, val time: SimpleTimeMark)
 
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {

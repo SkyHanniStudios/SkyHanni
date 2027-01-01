@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.IslandTypeTag
+import at.hannibal2.skyhanni.data.MinecraftData
 import at.hannibal2.skyhanni.data.NotificationManager
 import at.hannibal2.skyhanni.data.SkyHanniNotification
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -238,7 +239,7 @@ object ForagingBeaconSolver {
     private val colorMinigameInventory = InventoryDetector(
         onOpenInventory = openInventory@{
             if (!solverEnabled()) return@openInventory
-            currentServerTicks = 0
+            openedAtTick = MinecraftData.totalServerTicks
             checkPants()
             normalTuning = BeaconTuneData()
             enchantedTuning = BeaconTuneData(isEnchanted = true)
@@ -261,7 +262,6 @@ object ForagingBeaconSolver {
     private var normalTuning = BeaconTuneData()
     private var enchantedTuning = BeaconTuneData(isEnchanted = true)
     private var display = emptyList<Renderable>()
-    private var nextDevUpdate: SimpleTimeMark = SimpleTimeMark.farPast()
 
     private fun solverEnabled(): Boolean = colorMinigameInventory.isInside() && config.enabled
 
@@ -274,13 +274,6 @@ object ForagingBeaconSolver {
     }
 
     private fun SafeItemStack.isPaused(): Boolean = this.`is`(ColoredBlockCompat.RED.clayBlock.asItem())
-
-    @HandleEvent
-    fun onTick() {
-        if (!debugConfig.moongladeBeacon || nextDevUpdate.isInFuture()) return
-        display = drawDisplay()
-        nextDevUpdate = SimpleTimeMark.now() + 100.milliseconds
-    }
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
     fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
@@ -311,13 +304,8 @@ object ForagingBeaconSolver {
         return neededClickOffset == 0
     }
 
-    private var currentServerTicks = 0
-
-    @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
-    fun onServerTick() {
-        if (!colorMinigameInventory.isInside()) return
-        currentServerTicks++
-    }
+    private var openedAtTick = 0
+    private val currentServerTicks get() = MinecraftData.totalServerTicks - openedAtTick
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
     fun onPlaySound(event: PlaySoundEvent) {
@@ -342,6 +330,7 @@ object ForagingBeaconSolver {
             inventory = colorMinigameInventory,
             condition = { config.enabled && IslandTypeTag.FORAGING_CUSTOM_TREES.isInIsland() },
             onRender = {
+                val display = if (debugConfig.moongladeBeacon) drawDisplay() else display
                 config.displayPosition.renderRenderables(display, posLabel = "Moonglade Beacon")
             },
         )

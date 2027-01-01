@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.data.hotx.HotmReward
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.IslandLeaveEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -24,13 +23,14 @@ import at.hannibal2.skyhanni.features.mining.MineshaftPityDisplay.PityBlock.Comp
 import at.hannibal2.skyhanni.features.mining.OreType.Companion.getOreType
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
-import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -91,7 +91,7 @@ object MineshaftPityDisplay {
 
     var lastMineshaftSpawn = SimpleTimeMark.farPast()
 
-    private var display = emptyList<Renderable>()
+    private var lines = emptyMap<MineshaftPityLine, Renderable>()
 
     private const val MAX_COUNTER = 2000
 
@@ -191,12 +191,6 @@ object MineshaftPityDisplay {
         }
     }
 
-    @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isDisplayEnabled()) return
-        update()
-    }
-
     private var tablistPity = MAX_COUNTER
     private var everFoundPityWidget = false
 
@@ -261,7 +255,7 @@ object MineshaftPityDisplay {
             ),
         )
 
-        val map = mapOf(
+        lines = mapOf(
             MineshaftPityLine.TITLE to Renderable.text("§9§lMineshaft Pity Counter"),
             MineshaftPityLine.COUNTER to Renderable.text("§3Pity Counter: §e$counterUntilPity§6/§e$MAX_COUNTER"),
             MineshaftPityLine.CHANCE to Renderable.text(
@@ -270,8 +264,6 @@ object MineshaftPityDisplay {
                 } §7(§b${((1.0 / chance) * 100).addSeparators()}%§7)",
             ),
             MineshaftPityLine.NEEDED_TO_PITY to neededToPityRenderable,
-            MineshaftPityLine.TIME_SINCE_MINESHAFT to
-                Renderable.text("§3Last Mineshaft: §e${lastMineshaftSpawn.passedSince().format()}"),
             MineshaftPityLine.AVERAGE_BLOCKS_MINESHAFT to
                 Renderable.text(
                     "§3Average Blocks/Mineshaft: §e${(mineshaftTotalBlocks / mineshaftTotalCount.toDouble()).addSeparators()}",
@@ -279,35 +271,37 @@ object MineshaftPityDisplay {
             MineshaftPityLine.MINESHAFTS_TOTAL to Renderable.text("§3Mineshafts total: §e${mineshaftTotalCount.addSeparators()}"),
             MineshaftPityLine.MINESHAFTS_SESSION to Renderable.text("§3Mineshafts this session: §e${sessionMineshafts.addSeparators()}"),
         )
+    }
 
-        val renderables = config.mineshaftPityLines.filter { it.shouldDisplay() }.mapNotNull { map[it] }
-        val renderableList = mutableListOf<Renderable>()
+    @HandleEvent
+    private fun onConfigLoad() = update()
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onInventoryClose() = DelayedRun.runOrNextTick(::update)
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES, priority = HandleEvent.LOW)
+    private fun onItemInHandChange() = update()
+
+    private fun drawDisplay(): List<Renderable> = buildList {
         if (!everFoundPityWidget) {
-            renderableList.add(Renderable.text("§cPity Tab Widget Missing"))
-            renderableList.add(Renderable.text("§cDo /tab and enable the pity widget"))
-            renderableList.add(Renderable.text("§cRight click the widget > Click \"Shown Pity\" > Click Glacite Tunnels and enable"))
+            add(Renderable.text("§cPity Tab Widget Missing"))
+            add(Renderable.text("§cDo /tab and enable the pity widget"))
+            add(Renderable.text("§cRight click the widget > Click \"Shown Pity\" > Click Glacite Tunnels and enable"))
         }
-        renderableList.addAll(renderables)
-        display = listOf(
-            Renderable.vertical(
-                renderableList,
-                spacing = 2,
-            ),
-        )
+        config.mineshaftPityLines.filter { it.shouldDisplay() }.mapNotNullTo(this) {
+            if (it == MineshaftPityLine.TIME_SINCE_MINESHAFT) {
+                Renderable.text("§3Last Mineshaft: §e${lastMineshaftSpawn.passedSince().format()}")
+            } else lines[it]
+        }
     }
 
     init {
         RenderDisplayHelper(
-            condition = {
-                return@RenderDisplayHelper if (display.isEmpty()) {
-                    update()
-                    false
-                } else isDisplayEnabled()
-            },
+            condition = ::isDisplayEnabled,
             outsideInventory = true,
         ) {
-            config.position.renderRenderables(
-                display,
+            config.position.renderRenderable(
+                Renderable.vertical(drawDisplay(), spacing = 2),
                 posLabel = "Mineshaft Pity Display",
             )
         }

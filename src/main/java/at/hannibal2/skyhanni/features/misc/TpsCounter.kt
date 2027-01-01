@@ -8,7 +8,8 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniServerTickEvent
+import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -37,35 +38,30 @@ object TpsCounter {
         get() = when {
             timeSinceWorldSwitch < WORLD_SWITCH_DELAY -> null
             msPerTickList.isEmpty() || lastServerTick.passedSince() >= 1.seconds -> 0.0
-            else -> (1000.0 / msPerTickList.values.average()).coerceIn(0.0..20.0).also {
-                if (!it.isFinite()) printError(it)
-            }
+            else -> averageTps
         }
+    private var averageTps = 0.0
     val tps get() = rawTps?.let { if (TimeUtils.isAprilFoolsDay) it / 2 else it }
 
     private val timeSinceWorldSwitch get() = SkyBlockUtils.lastWorldSwitch.passedSince()
 
-    private var display: Renderable? = null
     private var lastServerTick = SimpleTimeMark.farPast()
     private var lastError = SimpleTimeMark.farPast()
     private var pendingTpsCommand = false
 
     @HandleEvent
-    fun onServerTick(event: ServerTickEvent) {
+    private fun onServerTick(event: SkyHanniServerTickEvent) {
         val now = SimpleTimeMark.now()
         if (!lastServerTick.isFarPast()) {
             msPerTickList[event.tick] = (now - lastServerTick).inPartialMilliseconds
+            if (event.isMod(20) || msPerTickList.size == 1) updateAverageTps()
         }
         lastServerTick = now
     }
 
-    @HandleEvent
-    fun onSecondPassed() {
-        display = Renderable.text(getTpsString(compact = true))
-
-        if (pendingTpsCommand) {
-            pendingTpsCommand = false
-            tpsCommand()
+    private fun updateAverageTps() {
+        averageTps = (1000.0 / msPerTickList.values.average()).coerceIn(0.0..20.0).also {
+            if (!it.isFinite()) printError(it)
         }
     }
 
@@ -101,22 +97,33 @@ object TpsCounter {
         val remaining = (WORLD_SWITCH_DELAY - timeSinceWorldSwitch)
         if (remaining.isPositive()) {
             DelayedRun.runDelayed(remaining) {
-                pendingTpsCommand = true
+                if (SkyBlockUtils.onHypixel) tpsCommand() else pendingTpsCommand = true
             }
         }
     }
 
     @HandleEvent
+    private fun onHypixelJoin(event: HypixelJoinEvent) = sendPendingTps()
+
+    @HandleEvent
     fun onWorldChange() {
         msPerTickList.clear()
-        display = null
         lastServerTick = SimpleTimeMark.farPast()
+        sendPendingTps()
+    }
+
+    private fun sendPendingTps() {
+        DelayedRun.runNextTickEnd {
+            if (!pendingTpsCommand || !SkyBlockUtils.onHypixel) return@runNextTickEnd
+            pendingTpsCommand = false
+            tpsCommand()
+        }
     }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.TPS_DISPLAY])
     fun onGuiRenderOverlay() {
         if (!isEnabled()) return
-        display?.let { config.tpsDisplayPosition.renderRenderable(it, posLabel = "TPS Display") }
+        config.tpsDisplayPosition.renderRenderable(Renderable.text(getTpsString(compact = true)), posLabel = "TPS Display")
     }
 
     @HandleEvent

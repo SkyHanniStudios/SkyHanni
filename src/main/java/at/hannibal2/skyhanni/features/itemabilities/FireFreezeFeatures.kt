@@ -20,7 +20,6 @@ import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.ServerTimeMark
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.TimeUtils.format
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getStandHelmet
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
@@ -99,6 +98,7 @@ object FireFreezeFeatures {
         val pos = event.location
         val pitch = event.pitch
         if (pitch !in 0.0..2.0) return
+        fireFreezes.values.removeIf { it.startTime.passedSince() > 2.seconds }
         val fireFreeze = fireFreezes[pos]
         if (ThunderSparksHighlight.getActiveSparks().any { it.distanceTo(pos) < 2 }) return
         if (fireFreeze == null) {
@@ -151,12 +151,6 @@ object FireFreezeFeatures {
     fun onWorldChange() {
         affectedMobs.clear()
         fireFreezes.clear()
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        fireFreezes.values.removeIf { it.frozen || it.startTime.passedSince() > 2.seconds }
-        affectedMobs.removeIf { [mob, time] -> !mob.isAlive || time.isInPast() }
     }
 
     @HandleEvent(onlyOnSkyblock = true)

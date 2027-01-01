@@ -71,7 +71,7 @@ class SkyHanniBlockHighlighter<T : AbstractHighlightedBlock>(
         private val blockHighlighters = mutableListOf<SkyHanniBlockHighlighter<AbstractHighlightedBlock>>()
 
         @HandleEvent(priority = HandleEvent.HIGHEST)
-        fun onTick() {
+        private fun onTick() {
             blockHighlighters.forEach { it.checkAllBlocks() }
         }
 
