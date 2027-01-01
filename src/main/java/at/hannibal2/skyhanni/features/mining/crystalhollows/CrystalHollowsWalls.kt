@@ -128,9 +128,9 @@ object CrystalHollowsWalls {
     }
 
     private fun drawNucleus(event: SkyHanniRenderWorldEvent) {
-        val (southEastCorner, southWestCorner, northWestCorner, northEastCorner) =
+        val [southEastCorner, southWestCorner, northWestCorner, northEastCorner] =
             nucleusBBInflate.getCornersAtHeight(nucleusBBInflate.minY)
-        val (southEastTopCorner, southWestTopCorner, northWestTopCorner, northEastTopCorner) =
+        val [southEastTopCorner, southWestTopCorner, northWestTopCorner, northEastTopCorner] =
             nucleusBBInflate.getCornersAtHeight(nucleusBBInflate.maxY)
 
         QuadDrawer.draw3D(event) {

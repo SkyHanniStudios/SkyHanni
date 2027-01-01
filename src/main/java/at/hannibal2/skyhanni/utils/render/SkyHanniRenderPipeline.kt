@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.utils.render
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.compat.IrisCompat.IrisProgram
+import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniShapeData
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout
@@ -148,7 +149,6 @@ enum class SkyHanniRenderPipeline(
         snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_deferred",
-        uniforms = SkyHanniRenderPipelineUtils.shapeDataUniforms,
         depthWrite = false,
         usesShapeData = true,
     ),
@@ -156,7 +156,6 @@ enum class SkyHanniRenderPipeline(
         snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_rect_outline_deferred",
-        uniforms = SkyHanniRenderPipelineUtils.shapeDataUniforms,
         depthWrite = false,
         usesShapeData = true,
     ),
@@ -164,7 +163,6 @@ enum class SkyHanniRenderPipeline(
         snippet = SkyHanniRenderPipelineUtils.MATRICES_PROJECTION_SNIPPET,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "circle_deferred",
-        uniforms = SkyHanniRenderPipelineUtils.shapeDataUniforms,
         depthWrite = false,
         usesShapeData = true,
     ),
@@ -174,7 +172,6 @@ enum class SkyHanniRenderPipeline(
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "rounded_texture_deferred",
         sampler = "Sampler0",
-        uniforms = SkyHanniRenderPipelineUtils.shapeDataUniforms,
         depthWrite = false,
         irisProgram = IrisProgram.TEXTURED,
         usesShapeData = true,
@@ -184,18 +181,8 @@ enum class SkyHanniRenderPipeline(
         vFormat = DefaultVertexFormat.POSITION,
         blend = BlendFunction.TRANSLUCENT,
         vertexShaderPath = "radial_gradient_circle_deferred",
-        uniforms = SkyHanniRenderPipelineUtils.shapeDataUniforms,
         depthWrite = false,
         usesShapeData = true,
-    ),
-    GUI_TEXTURED_TRANSLUCENT(
-        snippet = RenderPipelines.GUI_SNIPPET,
-        vFormat = DefaultVertexFormat.POSITION_TEX_COLOR,
-        blend = BlendFunction.TRANSLUCENT,
-        vertexShaderPath = "gui_textured_translucent",
-        sampler = "Sampler0",
-        depthWrite = false,
-        irisProgram = IrisProgram.TEXTURED,
     ),
     ;
 
@@ -207,6 +194,7 @@ enum class SkyHanniRenderPipeline(
         sampler: String?,
         uniforms: Map<String, UniformType>,
         depthWrite: Boolean,
+        usesShapeData: Boolean,
     ): RenderPipeline.Builder = apply {
         //? if 26.2
         //withShaderDefine("NO_LAYOUT")
@@ -220,12 +208,15 @@ enum class SkyHanniRenderPipeline(
         fragmentShaderPath?.let { withFragmentShader(SkyHanniMod.id(it)) }
 
         //? if >= 26.2 {
-        if (sampler != null || uniforms.isNotEmpty()) {
+        if (sampler != null || uniforms.isNotEmpty() || usesShapeData) {
             withBindGroupLayout(
                 BindGroupLayout.builder().apply {
                     //~ if 26.2 'withUniform(it, COMBINED_IMAGE_SAMPLER)' -> 'withSampler(it)'
                     sampler?.let { this.withUniform(it, COMBINED_IMAGE_SAMPLER) }
                     uniforms.forEach(this::withUniform)
+                    if (usesShapeData) {
+                        withUniform(SkyHanniShapeData.UNIFORM_NAME, UniformType.TEXEL_BUFFER, SkyHanniShapeData.FORMAT)
+                    }
                 }.build(),
             )
         }
@@ -254,12 +245,10 @@ enum class SkyHanniRenderPipeline(
                 sampler,
                 uniforms,
                 depthWrite,
+                usesShapeData,
             ).apply {
                 // One or the other, never both
                 blend?.let { withColorTargetState(ColorTargetState(it)) } ?: withCull?.let(this::withCull)
-                if (usesShapeData) {
-                    withShaderDefine(SkyHanniShapeData.CAPACITY_DEFINE, SkyHanniShapeData.CAPACITY_VEC4S)
-                }
             }.build(),
     )
 
@@ -276,6 +265,7 @@ enum class SkyHanniRenderPipeline(
                     sampler,
                     uniforms,
                     depthWrite,
+                    usesShapeData,
                 ).apply {
                     withCull?.let(this::withCull)
                 },
@@ -301,7 +291,6 @@ private object SkyHanniRenderPipelineUtils {
     //?} else
     //val MATRICES_PROJECTION_SNIPPET = RenderPipelines.MATRICES_PROJECTION_SNIPPET
 
-    val commonChromaUniforms = mapOf("SkyHanniChromaUniforms" to UniformType.UNIFORM_BUFFER)
-    val shapeDataUniforms = mapOf(SkyHanniShapeData.UNIFORM_NAME to UniformType.UNIFORM_BUFFER)
+    val commonChromaUniforms = mapOf(SkyHanniChromaUniform.UNIFORM_NAME to UniformType.UNIFORM_BUFFER)
     val PosColorNormal: VertexFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
 }

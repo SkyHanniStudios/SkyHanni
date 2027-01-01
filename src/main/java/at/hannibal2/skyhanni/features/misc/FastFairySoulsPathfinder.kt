@@ -327,7 +327,7 @@ object FastFairySoulsPathfinder {
             }
             add("")
             add("Amount of Souls found on Islands:")
-            for ((island, amount) in totalFound) {
+            for ([island, amount] in totalFound) {
                 add("  ${island.displayName}: $amount")
             }
         }

@@ -91,6 +91,7 @@ class KotlinProgressRegistrar : CompilerPluginRegistrar() {
     override val supportsK2 = true
 
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
+        if (configuration.kotlinSourceRoots.isEmpty()) return
         val reportFile = configuration.get(KotlinProgressOptions.REPORT_FILE_KEY) ?: return
         val probe = KotlinProgressProbe(ProgressReport(File(reportFile))) { configuration.countKotlinSourceFiles() }
         probe.registered()

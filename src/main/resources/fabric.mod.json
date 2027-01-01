@@ -1,7 +1,6 @@
 {
     "schemaVersion": 1,
     "custom": {
-        "//": "IMPORTANT: If you change this file, make sure to also update it for all other versions as applicable.",
         "modmenu": {
             "update_checker": true,
             "links": {
@@ -37,7 +36,7 @@
         "rei_client": [
             "at.hannibal2.skyhanni.compat.SkyHanniReiPlugin"
         ],
-        "skyblockapi:imc/pv-profile": [
+        "skyblockapi:imc/pv-profile/v2": [
             "at.hannibal2.skyhanni.api.SkyBlockAPIEventWrappers::onPvLoad"
         ]
     },

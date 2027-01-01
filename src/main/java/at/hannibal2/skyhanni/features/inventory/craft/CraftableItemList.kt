@@ -117,7 +117,7 @@ object CraftableItemList {
             add(itemName)
             add("")
             add("§7Craft cost: §6${totalPrice.shortFormat()}")
-            for ((item, amount) in neededItems) {
+            for ([item, amount] in neededItems) {
                 add(" ${item.getPriceName(amount)}")
             }
             add("")
@@ -150,7 +150,7 @@ object CraftableItemList {
         available: Map<NeuInternalName, Long>,
     ): Int {
         val canCraftTotal = mutableListOf<Int>()
-        for ((name, neededAmount) in need) {
+        for ([name, neededAmount] in need) {
             val having = available[name] ?: 0
             val canCraft = floor(having.toDouble() / neededAmount).toInt()
             canCraftTotal.add(canCraft)
@@ -165,7 +165,7 @@ object CraftableItemList {
             materials.addOrPut(item.internalName, item.amount.toLong())
         }
         if (config.includeSacks) {
-            for ((internalName, item) in SackApi.sackData) {
+            for ([internalName, item] in SackApi.sackData) {
                 materials.addOrPut(internalName, item.amount.toLong())
             }
         }

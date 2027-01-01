@@ -16,7 +16,7 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toInt
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.InputKeys
-import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
@@ -26,7 +26,6 @@ import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullValues
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
@@ -44,6 +43,7 @@ import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import java.awt.Color
@@ -59,13 +59,12 @@ interface Renderable {
     val horizontalAlign: HorizontalAlignment
     val verticalAlign: VerticalAlignment
 
-    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { (x, y) ->
-        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
-    } ?: false
+    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = isBoxHovered(mouseOffsetX, width, mouseOffsetY, height)
 
-    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { (x, y) ->
-        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
-    } ?: false
+    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) =
+        !hoverSuppressed && currentRenderPassMousePosition?.let { [x, y] ->
+            x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
+        } ?: false
 
     /**
      * Render the renderable. Enough said?
@@ -81,6 +80,7 @@ interface Renderable {
 
         val logger = SkyHanniLogger("debug/renderable")
         var currentRenderPassMousePosition: Pair<Int, Int>? = null
+        private var hoverSuppressed = false
 
         private val scrollbarTrackColor: ChromaColour = ChromaColour.fromStaticRGB(40, 40, 60, 200)
         private val scrollbarThumbColor: ChromaColour = ChromaColour.fromStaticRGB(100, 100, 200, 200)
@@ -219,8 +219,8 @@ interface Renderable {
 
             private fun handleClickChecks() {
                 var processed = false
-                for ((key, onKeyClicked) in onAnyClick) {
-                    if (key.isKeyClicked()) {
+                for ([key, onKeyClicked] in onAnyClick) {
+                    if (key.isKeyClickedThisFrame()) {
                         onKeyClicked()
                         processed = true
                     }
@@ -416,13 +416,13 @@ interface Renderable {
             override val verticalAlign = bottomLayer.verticalAlign
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val (x, y) = if (forceBottomRenderFirst) {
+                val [x, y] = if (forceBottomRenderFirst) {
                     RenderableUtils.calculateAlignmentXOffset(topLayer, width) to
                         RenderableUtils.calculateAlignmentYOffset(topLayer, height)
                 } else topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
 
                 val topLayerHovered = topLayer.isHovered(mouseOffsetX + x, mouseOffsetY + y)
-                val (nMouseOffsetX, nMouseOffsetY) = if (topLayerHovered && blockBottomHover) {
+                val [nMouseOffsetX, nMouseOffsetY] = if (topLayerHovered && blockBottomHover) {
                     bottomLayer.width + 1 to bottomLayer.height + 1
                 } else {
                     mouseOffsetX to mouseOffsetY
@@ -523,7 +523,7 @@ interface Renderable {
                     textInput.handle()
                     val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
                     if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) &&
-                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClicked()
+                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClickedThisFrame()
                     ) {
                         textInput.clear()
                     }
@@ -589,12 +589,12 @@ interface Renderable {
                 } else {
                     if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                         DrawContextUtils.drawContext.blitSprite(
-                            RenderCompat.getMinecraftGuiTextured(), createResourceLocation("hud/experience_bar_background"),
+                            RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_background"),
                             mouseOffsetX, mouseOffsetY, width, height,
                         )
                     } else {
                         DrawContextUtils.drawContext.blit(
-                            RenderCompat.getMinecraftGuiTextured(), createResourceLocation(texture.path),
+                            RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
                             mouseOffsetX, mouseOffsetY, 0f, 0f, width, height, 182, 5, 256, 256, -1,
                         )
                     }
@@ -614,12 +614,12 @@ interface Renderable {
                     } else {
                         if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                             DrawContextUtils.drawContext.blitSprite(
-                                RenderCompat.getMinecraftGuiTextured(), createResourceLocation("hud/experience_bar_progress"),
+                                RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_progress"),
                                 width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
                             )
                         } else {
                             DrawContextUtils.drawContext.blit(
-                                RenderCompat.getMinecraftGuiTextured(), createResourceLocation(texture.path),
+                                RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
                                 mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
                             )
                         }
@@ -663,7 +663,7 @@ interface Renderable {
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
                 if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClicked()) {
+                    if (button.isKeyClickedThisFrame()) {
                         state = !state
                         onClick(state)
                     }
@@ -896,7 +896,12 @@ interface Renderable {
             if (topTipHeight > 0) renderAtY(scrollUpTip, mouseOffsetX, mouseOffsetY, width, 0.0)
 
             if (contentHeight > 0) {
+                val wasHoverSuppressed = hoverSuppressed
+                val mouseInContent = currentRenderPassMousePosition?.let { [x, y] ->
+                    x - mouseOffsetX in 0 until width && y - mouseOffsetY in topTipHeight until contentBottom
+                } ?: false
                 GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)
+                if (!mouseInContent) hoverSuppressed = true
                 try {
                     val scrollOffset = scroll.asDouble()
                     val visibleEnd = scrollOffset + contentHeight
@@ -914,6 +919,7 @@ interface Renderable {
                         virtualY = renderableEnd
                     }
                 } finally {
+                    hoverSuppressed = wasHoverSuppressed
                     GuiRenderUtils.disableScissor()
                 }
             }

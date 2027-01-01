@@ -8,9 +8,11 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.MarkdownBuilder
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.VersionConstants
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Path
+import kotlin.jvm.optionals.getOrNull
 import kotlin.system.exitProcess
 
 /**
@@ -66,8 +68,8 @@ object PlatformUtils {
                     it.id in allowedFabricReports || !it.id.startsWith("fabric-")
                 }
                 val loadedModsMd = MarkdownBuilder().category("Mods Loaded")
-                loadedMods.forEach { (_, name, version, origin) ->
-                    loadedModsMd.append(name, "$origin ($version)")
+                loadedMods.forEach { (name, version, sourceJar) ->
+                    loadedModsMd.append(name, "$sourceJar ($version)")
                 }
                 OSUtils.copyToClipboard(loadedModsMd.toString())
                 ChatUtils.chat("Copied ${loadedMods.size} mods to clipboard!")
@@ -79,8 +81,8 @@ object PlatformUtils {
     fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Loaded Mods")
         event.addIrrelevant {
-            getLoadedMods().forEach { (_, name, version, origin) ->
-                add("$name: \t$origin ($version)")
+            getLoadedMods().forEach { (name, version, sourceJar) ->
+                add("$name: \t$sourceJar ($version)")
             }
         }
     }
@@ -95,7 +97,7 @@ object PlatformUtils {
 
     fun shutdownMinecraft(reason: String? = null) {
         val reasonLine = reason?.let { " Reason: $it" }.orEmpty()
-        System.err.println("SkyHanni-${VersionConstants.MOD_VERSION} ${"forced the game to shutdown.$reasonLine"}")
+        SkyHanniLogger.logger.error("SkyHanni-${VersionConstants.MOD_VERSION} ${"forced the game to shutdown.$reasonLine"}")
 
         exitProcess(-1)
     }
@@ -107,6 +109,11 @@ object PlatformUtils {
     }
 
     fun Class<*>.getModInstance(): ModInstance? = getModFromPackage(canonicalName?.substringBeforeLast('.'))
+
+    fun getModName(modId: String): String? {
+        val container = FabricLoader.getInstance().getModContainer(modId).getOrNull() ?: return null
+        return container.metadata.name
+    }
 
     fun isModInstalled(modId: String): Boolean {
         return FabricLoader.getInstance().isModLoaded(modId)

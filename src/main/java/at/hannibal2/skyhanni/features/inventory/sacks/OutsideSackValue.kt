@@ -90,7 +90,7 @@ object OutsideSackValue {
     }
 
     private fun createAdvancedDisplay(): List<Renderable> {
-        val (label, data) = calculateData()
+        val [label, data] = calculateData()
         val result = buildList {
             add(
                 Renderable.clickable(
@@ -137,7 +137,7 @@ object OutsideSackValue {
     }
 
     private fun createSimpleDisplay(): List<Renderable> {
-        val (label, data) = calculateData()
+        val [label, data] = calculateData()
         return listOf(
             Renderable.clickable(
                 Renderable.text(label),
@@ -172,7 +172,7 @@ object OutsideSackValue {
 
     private fun calculateData(): Pair<String, List<SackData>> {
         val sackForItem = mutableMapOf<NeuInternalName, String>()
-        for ((name, items) in SackApi.sacks) {
+        for ([name, items] in SackApi.sacks) {
             for (item in items) {
                 sackForItem[item] = name
             }
@@ -184,7 +184,7 @@ object OutsideSackValue {
         val amountPerSack = mutableMapOf<String, Long>()
         val itemPricesPerSack = mutableMapOf<String, MutableMap<NeuInternalName, MinMaxNumber>>()
 
-        for ((internalName, data) in SackApi.sackData) {
+        for ([internalName, data] in SackApi.sackData) {
             val amount = data.amount
             if (amount == 0) continue
             if (!internalName.isBazaarItem()) continue
@@ -202,7 +202,7 @@ object OutsideSackValue {
         }
 
         val sacks = mutableListOf<SackData>()
-        for ((sack, sackPrice) in pricePerSack.entries.sortedByDescending { it.value.min }) {
+        for ([sack, sackPrice] in pricePerSack.entries.sortedByDescending { it.value.min }) {
             val itemPrices = itemPricesPerSack[sack] ?: continue
             val lore = mutableListOf<String>()
             val name = "§a$sack Sack"
@@ -211,7 +211,7 @@ object OutsideSackValue {
             lore.add(sackAmount.formatItemAmount())
             lore.add("")
             val itemNames = mutableListOf<String>()
-            for ((item, price) in itemPrices.entries.sortedByDescending { it.value.min }) {
+            for ([item, price] in itemPrices.entries.sortedByDescending { it.value.min }) {
                 val amount = SackApi.sackData[item]?.amount ?: error("no amount for $item")
                 lore.add("${item.getNumberedName(amount)}§8: $price")
                 itemNames.add(item.repoItemName.removeColor())

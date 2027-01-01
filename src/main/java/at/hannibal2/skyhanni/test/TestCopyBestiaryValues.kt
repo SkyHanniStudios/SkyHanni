@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.removeWordsAtEnd
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.nextAfter
@@ -187,7 +188,7 @@ object TestCopyBestiaryValues {
     private fun findBracket(rawCap: Int, capTier: Int, isCritter: Boolean): Int {
         val map = if (isCritter) critterBrackets else brackets
         val index = capTier - 1
-        for ((bracketNum, arr) in map) {
+        for ([bracketNum, arr] in map) {
             if (index in arr.indices && arr[index] == rawCap) {
                 return bracketNum
             }
@@ -226,7 +227,7 @@ object TestCopyBestiaryValues {
         val lore = titleItem.getLore()
         val overallProgress = lore.find { it.contains("Overall Progress") }
         if (overallProgress == null) {
-            println("overallProgress not found!")
+            SkyHanniLogger.logger.warn("overallProgress not found!")
             return
         }
         val capLine = lore.nextAfter(overallProgress) ?: return

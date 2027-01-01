@@ -20,6 +20,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+// TODO: Component Support
 @SkyHanniModule
 object TitleManager {
 
@@ -269,10 +270,10 @@ object TitleManager {
     @HandleEvent
     fun onWorldChange() {
         titleLocationQueues.forEach { queue ->
-            val (location, titleQueue) = queue
+            val [location, titleQueue] = queue
             titleLocationQueues[location] = titleQueue.copyWithFilter { !it.discardOnWorldChange }
         }
-        currentTitles.forEach { (location, titleContext) ->
+        currentTitles.forEach { [location, titleContext] ->
             if (titleContext == null || !titleContext.discardOnWorldChange) return@forEach
             titleContext.stop()
             currentTitles[location] = null

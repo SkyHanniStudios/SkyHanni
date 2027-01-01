@@ -25,13 +25,14 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import net.minecraft.network.chat.Component
 
 object QuestLoader {
 
     val quests = mutableMapOf<String, Pair<String, ReputationQuest>>()
     fun loadQuests(data: Map<String, ReputationQuest>, questType: String) {
-        for ((questName, questInfo) in data) {
+        for ([questName, questInfo] in data) {
             quests[questName] = Pair(questType, questInfo)
         }
     }
@@ -182,7 +183,7 @@ object QuestLoader {
             if (quest is UnknownQuest) {
                 DailyQuestHelper.quests.clear()
                 storage.quests.clear()
-                println("Reset crimson isle quest data from the config because the config was invalid!")
+                SkyHanniLogger.logger.warn("Reset crimson isle quest data from the config because the config was invalid!")
                 return
             }
             if (quest is ProgressQuest && split.size == 4) {
