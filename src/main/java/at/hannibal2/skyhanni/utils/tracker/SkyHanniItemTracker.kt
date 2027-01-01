@@ -1,9 +1,9 @@
 package at.hannibal2.skyhanni.utils.tracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig
-import at.hannibal2.skyhanni.config.features.misc.tracker.ItemTrackerGenericConfig.ItemTrackerConfig.TextPart
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings
+import at.hannibal2.skyhanni.config.features.misc.tracker.settings.ItemTrackerSettings.ItemTrackerConfig.TextPart
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.data.TrackerManager
@@ -53,10 +53,10 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
     createNewSession: () -> Data,
     getStorage: (ProfileSpecificStorage) -> Data,
     extraDisplayModes: Map<DisplayMode, (ProfileSpecificStorage) -> Data> = emptyMap(),
-    trackerConfig: () -> GenericIndividualTrackerConfig<ItemTrackerGenericConfig>,
+    trackerConfig: () -> GenericIndividualTrackerConfig<ItemTrackerSettings>,
     customUptimeControl: Boolean = false,
     drawDisplay: (Data) -> List<Searchable>,
-) : SkyHanniTracker<Data, GenericIndividualTrackerConfig<ItemTrackerGenericConfig>>(
+) : SkyHanniTracker<Data, GenericIndividualTrackerConfig<ItemTrackerSettings>>(
     name,
     createNewSession,
     getStorage,
@@ -69,11 +69,11 @@ SkyHanniItemTracker<Data : ItemTrackerData<*>>(
         private val universalTracker get() = SkyHanniMod.feature.misc.tracker
     }
 
-    private val config: ItemTrackerGenericConfig
+    private val config: ItemTrackerSettings
         get() =
             if (trackerSpecificConfig.useUniversalConfig) universalTracker else trackerSpecificConfig.trackerConfig
 
-    private val itemTrackerConfig: ItemTrackerGenericConfig.ItemTrackerConfig get() = config.itemTracker
+    private val itemTrackerConfig: ItemTrackerSettings.ItemTrackerConfig get() = config.itemTracker
 
     private var scrollValue = ScrollValue()
 
