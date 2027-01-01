@@ -5,10 +5,7 @@ import at.hannibal2.skyhanni.api.ExperimentationTableApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.experiments.TableRareUncoverEvent
 import at.hannibal2.skyhanni.events.experiments.TableTaskCompletedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -50,16 +47,16 @@ object ExperimentsDryStreakDisplay {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onChestGuiRender() {
         if (!isEnabled() || !ExperimentationTableApi.inTable) return
 
         val display = display.takeIfNotEmpty() ?: drawDisplay().takeIfNotEmpty() ?: return
         config.position.renderRenderables(display, posLabel = "Experimentation Table Dry Streak")
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onTableRareUncover(event: TableRareUncoverEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onTableRareUncover() {
         if (!isEnabled()) return
         val storage = storage ?: return
         val attemptsFormat = "attempt".pluralize(storage.attemptsSince)
@@ -86,8 +83,8 @@ object ExperimentsDryStreakDisplay {
         ignoreNextFinish = true
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
         if (ignoreNextFinish) {
             ignoreNextFinish = false
             return

@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.InteractClickType
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ExperimentsJson
 import at.hannibal2.skyhanni.events.GuiContainerEvent
@@ -343,8 +342,8 @@ object ExperimentationTableApi {
         ultraRareMiscItems = experiments.ultraRareRewards.orEmpty()
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onInventoryClose() {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onInventoryClose() {
         if (currentExpOverHash != 0) {
             lastExpOverHash = currentExpOverHash
             currentExpOverHash = 0
@@ -363,10 +362,10 @@ object ExperimentationTableApi {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onWorldChange() = refreshBottlesInInventory()
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onItemAdd(event: ItemAddInInventoryEvent) = refreshBottlesInInventory()
 
     private fun refreshBottlesInInventory() {
@@ -376,8 +375,8 @@ object ExperimentationTableApi {
         ChatUtils.debug("Updated bottles in inventory: $currentBottlesInInventory")
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (claimMessagePattern.matches(event.message) && ExperimentationMessages.DONE.isSelected()) {
             event.blockedReason = "CLAIM_MESSAGE"
             return
@@ -432,8 +431,8 @@ object ExperimentationTableApi {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onClick(event: WorldClickEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onClick(event: WorldClickEvent) {
         if (!inDistanceToTable(15.0)) return
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
@@ -445,8 +444,8 @@ object ExperimentationTableApi {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND, priority = HandleEvent.HIGH)
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE], priority = HandleEvent.HIGH)
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!inTable) return
         event.tryUpdateCurrentActivity()
         event.tryFireRareBookUncovered()
@@ -454,8 +453,8 @@ object ExperimentationTableApi {
         refreshBottlesInInventory()
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!inTable || event.item == null || event.slot == null) return
         event.tryResetQueuedEvent()
     }
@@ -465,8 +464,8 @@ object ExperimentationTableApi {
         queuedCompleteEvent = null
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!inTable) return
         updateTablePosition()
         event.tryProcessExperimentOver()

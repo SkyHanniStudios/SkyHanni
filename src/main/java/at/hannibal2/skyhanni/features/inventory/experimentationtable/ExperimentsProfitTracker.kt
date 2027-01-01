@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.api.ExperimentationTableApi.experimentRenewPattern
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
@@ -79,13 +79,13 @@ object ExperimentsProfitTracker {
         override fun getCoinDescription(item: TrackedItem) = emptyList<String>()
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onItemAdd(event: ItemAddEvent) {
         if (!isEnabled() || !config.enabled || event.source != ItemAddManager.Source.COMMAND) return
         tracker.addItem(event.internalName, event.amount, command = true)
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
         experimentRenewPattern.matchMatcher(event.cleanMessage) {
@@ -96,7 +96,7 @@ object ExperimentsProfitTracker {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onTableTaskCompleted(event: TableTaskCompletedEvent) {
         tracker.modify {
             if (event.type == ExperimentationTableApi.ExperimentationTaskType.SUPERPAIRS) {
@@ -112,7 +112,7 @@ object ExperimentsProfitTracker {
     private val allowedSlots = listOf(11, 12, 14, 15)
     private val bottlesInventory = InventoryDetector { ExperimentationTableApi.bottlesOfEnchantingInventoryPattern }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isEnabled() || !bottlesInventory.isInside() || !allowedSlots.contains(event.slotId)) return
         val internalName = event.slot?.item?.getInternalNameOrNull()?.takeIf {
@@ -131,7 +131,7 @@ object ExperimentsProfitTracker {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onTableXpBottleUsed(event: TableXPBottleUsedEvent) {
         if (!isEnabled() || !config.trackUsedBottles) return
         val bottlePrice = calculateBottlePrice(event.internalName)
@@ -234,11 +234,10 @@ object ExperimentsProfitTracker {
         tracker.initRenderer(
             { config.position },
             inventory = ExperimentationTableApi.experimentationTableInventory,
-            onlyOnIsland = IslandType.PRIVATE_ISLAND,
-        ) { isEnabled() }
+        ) { IslandTypeTag.HAS_EXPERIMENT_TABLE.isInIsland() && isEnabled() }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onIslandChange() {
         tracker.firstUpdate()
     }

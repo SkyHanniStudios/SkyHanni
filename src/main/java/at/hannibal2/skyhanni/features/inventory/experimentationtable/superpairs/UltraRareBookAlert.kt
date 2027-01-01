@@ -51,7 +51,7 @@ object UltraRareBookAlert {
         )
     }
 
-    @HandleEvent(onlyOnIsland = PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
         if (!isEnabled()) return
         if (lastNotificationTime.passedSince() > 5.seconds) return
@@ -63,7 +63,7 @@ object UltraRareBookAlert {
         )
     }
 
-    @HandleEvent(onlyOnIsland = PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onTableRareUncover(event: TableRareUncoverEvent) {
         if (enchantsFound || !isEnabled()) return
         lastUncoveredWasBook = event.isBook
@@ -71,7 +71,7 @@ object UltraRareBookAlert {
         enchantsFound = true
     }
 
-    @HandleEvent(onlyOnIsland = PRIVATE_ISLAND)
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
     private fun onInventoryClose(event: InventoryCloseEvent) {
         enchantsFound = false
     }

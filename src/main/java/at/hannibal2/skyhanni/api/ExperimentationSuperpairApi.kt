@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.api
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.experiments.TableSuperpairDataUpdatedEvent
@@ -102,15 +101,15 @@ object ExperimentationSuperpairApi {
         frozen = false
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!ExperimentationTableApi.inSuperpairs) return
         val tier = ExperimentationTableApi.currentExperimentTier ?: return
         if (event.slotId in tier.slotRange) lastClickedSlot = event.slotId
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    @HandleEvent(onlyOnIslandTypeTag = [HAS_EXPERIMENT_TABLE])
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!ExperimentationTableApi.inSuperpairs) return
         if (ExperimentationTableApi.expOverInventoryPattern.matches(event.inventoryName)) return
         val tier = ExperimentationTableApi.currentExperimentTier ?: return
