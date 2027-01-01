@@ -6,13 +6,10 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.UserLuckCalculateEvent
-import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -27,10 +24,7 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHoeExp
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHoeLevel
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemUuid
-import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
-import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
-import at.hannibal2.skyhanni.utils.compat.bold
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -133,7 +127,6 @@ object HoeLevelDisplay {
         val currentLevel = getOverflowHoeLevel(uuid) ?: return null
         val newLevel = currentLevel + 1
         storage[uuid] = newLevel
-        if (newLevel >= 1000) AchievementManager.completeAchievement(HOE_ACHIEVEMENT)
         return newLevel
     }
 
@@ -187,31 +180,6 @@ object HoeLevelDisplay {
         )
     }
 
-    private const val HOE_ACHIEVEMENT = "Hoe Level 1000"
-
-    @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
-        val achievement = Achievement(
-            name = "Hoe Expert".asComponent(),
-            description = componentBuilder {
-                append("Get a hoe to level 1000. ") {
-                    withColor(ChatFormatting.YELLOW)
-                }
-                append("This requires you to get ") {
-                    withColor(ChatFormatting.GREEN)
-                }
-                append("524,322,000 ") {
-                    withColor(ChatFormatting.AQUA)
-                    bold = true
-                }
-                append("XP!") {
-                    withColor(ChatFormatting.GREEN)
-                }
-            },
-            userLuckAmount = 30f,
-        )
-        event.register(achievement, HOE_ACHIEVEMENT)
-    }
 
     @HandleEvent
     fun onCommandRegistration(event: CommandRegistrationEvent) {

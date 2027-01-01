@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.MiningApi
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.data.hotx.HotmData
 import at.hannibal2.skyhanni.data.hotx.HotmReward
 import at.hannibal2.skyhanni.data.model.TabWidget
@@ -15,10 +14,8 @@ import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.IslandLeaveEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
-import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.OreMinedEvent
-import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.features.mining.MineshaftPityDisplay.PityBlock.Companion.getPity
 import at.hannibal2.skyhanni.features.mining.MineshaftPityDisplay.PityBlock.Companion.getPityBlock
 import at.hannibal2.skyhanni.features.mining.OreType.Companion.getOreType
@@ -122,17 +119,6 @@ object MineshaftPityDisplay {
         update()
     }
 
-    private const val SHAFT_ACHIEVEMENT = "100 shaft"
-
-    @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
-        val achievement = Achievement(
-            name = "Quick Shafter",
-            description = "Spawn a Mineshaft in under 100 Pity",
-            userLuckAmount = 10f,
-        )
-        event.register(achievement, SHAFT_ACHIEVEMENT)
-    }
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Modify) {
@@ -142,10 +128,6 @@ object MineshaftPityDisplay {
             val chance = calculateChance(pityCounter)
             val counterUntilPity = MAX_COUNTER - pityCounter
             val totalBlocks = PityBlock.entries.sumOf { it.blocksBroken + it.spreadBlocksBroken }
-
-            if (counterUntilPity < 100 && everFoundPityWidget) {
-                AchievementManager.completeAchievement(SHAFT_ACHIEVEMENT)
-            }
 
             mineshaftTotalBlocks += totalBlocks
             mineshaftTotalCount++

@@ -16,7 +16,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ContributorJsonEntry
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ContributorsJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
-import at.hannibal2.skyhanni.features.achievements.ContributorAchievement
 import at.hannibal2.skyhanni.features.commands.tabcomplete.PlayerNameSource
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -24,9 +23,12 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.find
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.mapKeysNotNull
 import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
+import at.hannibal2.skyhanni.utils.compat.componentBuilder
+import at.hannibal2.skyhanni.utils.compat.hover
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
@@ -109,7 +111,7 @@ object ContributorManager {
 
     // <editor-fold desc="Commands">
     @HandleEvent
-    private fun onCommand(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shlistseencontributors") {
             description = "List all contributors you've seen in chat or in nametags"
             category = CommandCategory.USERS_ACTIVE
@@ -311,13 +313,10 @@ object ContributorManager {
         val totalAmount = contributorMentions.size
         ChatUtils.chat("Total contributor mentions: $totalAmount")
         saveConfig("added contributor mention record")
-
-        ContributorAchievement.onContributorMention(totalAmount)
     }
 
     private fun isContributorMentionMessage(message: String): Boolean {
         val cleanMessage = message.removePrefix("[SkyHanni] ")
-        if (cleanMessage.startsWith(ContributorAchievement.CONTRIBUTOR_ACHIEVEMENT_GOT)) return true
 
         val msg = cleanMessage.lowercase()
         return contribMentionPattern.find(msg)
@@ -337,11 +336,10 @@ object ContributorManager {
     private fun recordSeenContributor(gameProfile: GameProfile) {
         val uuid = gameProfile.id
         if (uuid == PlayerUtils.getRawUuid()) return
-        if (isExcludedFromAchievements(uuid)) return
         if (uuid in seenContributors) return
         seenContributors[uuid] = SimpleTimeMark.now()
         saveConfig("added new seen contributor")
-        ContributorAchievement.onUniqueContributorSeen(gameProfile)
+        showContributorDiscovered(gameProfile)
     }
 
     fun getDisplayNameFromUUID(uuid: UUID): String? = contributors[uuid]?.displayName
@@ -354,8 +352,6 @@ object ContributorManager {
     fun shouldSpin(uuid: UUID): Boolean = contributors[uuid]?.spinny ?: false
     fun shouldBeUpsideDown(uuid: UUID): Boolean = contributors[uuid]?.upsideDown ?: false
     fun hasDisabledDiscoverMessages(uuid: UUID): Boolean = contributors[uuid]?.hideDiscoverMessage ?: false
-    fun isExcludedFromAchievements(name: String): Boolean = namesToUuid[name]?.let(::isExcludedFromAchievements) ?: false
-    fun isExcludedFromAchievements(uuid: UUID): Boolean = contributors[uuid]?.excludeFromAchievements ?: false
 
     fun isSelfContributor(): Boolean {
         isContributor?.let { return it }
@@ -367,6 +363,27 @@ object ContributorManager {
     }
 
     fun isSelfDeveloper(): Boolean = PlatformUtils.isDevEnvironment || SkyHanniMod.feature.dev.debug.enabled || isSelfContributor()
+
+    private fun showContributorDiscovered(profile: GameProfile) {
+        if (!config.discoverContributorMessage) return
+        if (hasDisabledDiscoverMessages(profile.id)) return
+        val message = getDiscoverComponent(profile)
+        ChatUtils.chat {
+            appendWithColor("A wild SkyHanni contributor appears!", ChatFormatting.GOLD)
+            appendWithColor(" (hover)", ChatFormatting.GRAY)
+            hover = message
+        }
+    }
+
+    private fun getDiscoverComponent(profile: GameProfile): Component {
+        val player = profile.asComponent()
+        return componentBuilder {
+            appendWithColor("You have discovered ", ChatFormatting.GRAY)
+            append(player)
+            appendWithColor(" ${profile.name}", ChatFormatting.AQUA)
+            appendWithColor(" for the first time!", ChatFormatting.GRAY)
+        }
+    }
 
     private fun saveConfig(reason: String) {
         SkyHanniMod.configManager.saveConfig(

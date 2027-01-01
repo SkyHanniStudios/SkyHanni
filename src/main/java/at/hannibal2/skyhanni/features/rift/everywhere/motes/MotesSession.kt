@@ -3,12 +3,9 @@ package at.hannibal2.skyhanni.features.rift.everywhere.motes
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.events.IslandLeaveEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
-import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
-import at.hannibal2.skyhanni.features.achievements.AchievementManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -39,7 +36,6 @@ object MotesSession {
         "\\s+Lifetime Motes: (?<motes>[\\d,.]+)",
     )
 
-    private const val MOTES_ACHIEVEMENT = "Mote Collector"
 
     @HandleEvent
     fun onWidgetUpdate(event: WidgetUpdateEvent) {
@@ -50,22 +46,9 @@ object MotesSession {
                 initialMotes = amount
                 enterRiftTime = SimpleTimeMark.now()
             }
-            // TODO move into RiftAPI, reuse in custom scoreboard maybe?
+            // TODO move into RiftAPI
             lifetimeMotes = amount
-            if (amount > 20_000_000) {
-                AchievementManager.completeAchievement(MOTES_ACHIEVEMENT)
-            }
         }
-    }
-
-    @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
-        val achievement = Achievement(
-            name = "Mote Millionaire",
-            description = "Become a millionaire 20 times over",
-            userLuckAmount = 20f,
-        )
-        event.register(achievement, MOTES_ACHIEVEMENT)
     }
 
     @HandleEvent
