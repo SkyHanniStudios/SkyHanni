@@ -7,6 +7,7 @@ import com.google.gson.annotations.Expose
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class SpiritLeapKeybindConfig {
     @Expose
@@ -30,32 +31,32 @@ class SpiritLeapKeybindConfig {
     @Expose
     @ConfigOption(
         name = "Keybind: First Target",
-        desc = "Keybind for teleporting to the first available Spirit Leap target."
+        desc = "Keybind for teleporting to the first available Spirit Leap target.",
     )
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_1)
-    var keybindOption1 = InputKeys.KEY_1
+    val keybindOption1: Property<InputConstants.Key> = Property.of(InputKeys.KEY_1)
 
     @Expose
     @ConfigOption(
         name = "Keybind: Second Target",
-        desc = "Keybind for teleporting to the second available Spirit Leap target."
+        desc = "Keybind for teleporting to the second available Spirit Leap target.",
     )
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_2)
-    var keybindOption2 = InputKeys.KEY_2
+    val keybindOption2: Property<InputConstants.Key> = Property.of(InputKeys.KEY_2)
 
     @Expose
     @ConfigOption(
         name = "Keybind: Third Target",
-        desc = "Keybind for teleporting to the third available Spirit Leap target."
+        desc = "Keybind for teleporting to the third available Spirit Leap target.",
     )
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_3)
-    var keybindOption3 = InputKeys.KEY_3
+    val keybindOption3: Property<InputConstants.Key> = Property.of(InputKeys.KEY_3)
 
     @Expose
     @ConfigOption(
         name = "Keybind: Fourth Target",
-        desc = "Keybind for teleporting to the fourth available Spirit Leap target."
+        desc = "Keybind for teleporting to the fourth available Spirit Leap target.",
     )
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_4)
-    var keybindOption4 = InputKeys.KEY_4
+    val keybindOption4: Property<InputConstants.Key> = Property.of(InputKeys.KEY_4)
 }

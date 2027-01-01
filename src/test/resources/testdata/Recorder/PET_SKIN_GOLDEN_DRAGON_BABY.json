@@ -1,0 +1,48 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "PET_SKIN_GOLDEN_DRAGON_BABY",
+    "displayName": "§4Baby Golden Dragon Skin",
+    "lore": [
+      "§8Consumed on use",
+      "",
+      "§7Pet skins change the look and",
+      "§7particle trail of your pet but only",
+      "§7one skin can be active at a time!",
+      "",
+      "§7This skin can only be applied to",
+      "§aGolden Dragon§7 pets.",
+      "",
+      "§aFeatures!",
+      "§8▶ §7This skin is swappable between §a19",
+      "§7animated baby dragons!",
+      "§8▶ §7Displays your cosmetic §aPet Level",
+      "§7above your pet!",
+      "",
+      "§eRight-click on your summoned pet to",
+      "§eapply this skin!",
+      "",
+      "§4§lULTIMATE COSMETIC",
+      "",
+      "§7Cost",
+      "§a1,800 Gems",
+      "",
+      "§eClick to trade!",
+      "§eRight-click to preview!"
+    ],
+    "cleanLore": "Consumed on use Pet skins change the look and particle trail of your pet but only one skin can be active at a time! This skin can only be applied to Golden Dragon pets. Features! ▶ This skin is swappable between 19 animated baby dragons! ▶ Displays your cosmetic Pet Level above your pet! Right-click on your summoned pet to apply this skin! ULTIMATE COSMETIC Cost 1,800 Gems Click to trade! Right-click to preview!",
+    "count": 1,
+    "extraAttributes": {
+      "id": "PET_SKIN_GOLDEN_DRAGON_BABY",
+      "uuid": "0828460c-fc53-4667-a319-39394c10e334",
+      "timestamp": "1797710632888L"
+    },
+    "clickHints": [
+      "Click to trade!",
+      "Right-click to preview!"
+    ],
+    "filler": false
+  }
+}

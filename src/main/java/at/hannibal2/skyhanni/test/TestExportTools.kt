@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.CopyItemCommand.copyItemToClipboard
+import at.hannibal2.skyhanni.test.recorder.RecordedItem
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
@@ -78,6 +79,7 @@ object TestExportTools {
     class Key<T> internal constructor(val name: String)
 
     val Item = Key<SafeItemStack>("Item")
+    val Recorder = Key<RecordedItem>("Recorder")
 
     @KSerializable
     data class TestValue(

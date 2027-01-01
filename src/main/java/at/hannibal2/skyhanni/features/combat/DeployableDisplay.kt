@@ -2,6 +2,10 @@ package at.hannibal2.skyhanni.features.combat
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.entity.EntityGroup
+import at.hannibal2.skyhanni.data.entity.EntityGroupDetection
+import at.hannibal2.skyhanni.data.entity.EntityGroupKind
+import at.hannibal2.skyhanni.events.entity.EntityGroupEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -29,6 +33,17 @@ object DeployableDisplay {
         Deployable.entries.forEach { it.pattern }
     }
 
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityGroupSpawn(event: EntityGroupEvent.Spawn) = useTexturedStand(event.group)
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityGroupUpdate(event: EntityGroupEvent.Update) = useTexturedStand(event.group)
+
+    private fun useTexturedStand(group: EntityGroup) {
+        val nameStand = group.takeIf { it.kind == EntityGroupKind.DEPLOYABLE }?.getNameStand() ?: return
+        Deployable.entries.firstOrNull { it.entity?.id == nameStand.id }?.entity = group.lead
+    }
+
     // todo should this be a set?
     private val knownDeployables = mutableListOf<Deployable>()
 
@@ -42,7 +57,7 @@ object DeployableDisplay {
                 if (!deployable.isInRange(entity)) return@matchMatcher
                 val time = SimpleTimeMark.now() + group("time").formatInt().toDuration(DurationUnit.SECONDS)
                 if (deployable.expiryTime > time && deployable.isActive()) return@matchMatcher
-                deployable.entity = entity
+                deployable.entity = EntityGroupDetection.groupOf(entity)?.lead ?: entity
                 deployable.expiryTime = time
                 for (entry in knownDeployables) {
                     val entryEntity = entry.entity ?: continue

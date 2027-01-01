@@ -1,0 +1,42 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "MAGMA_LORD_POLAR_LORD",
+    "displayName": "§dPolar Bear Lord Skin",
+    "lore": [
+      "§8Combinable in Anvil",
+      "",
+      "§7Item skins give your gear a fresh",
+      "§7new look! Apply them just like an",
+      "§7enchant book using the anvil.",
+      "",
+      "§7This skin can be applied to §6Magma",
+      "§6Lord Helmet§7.",
+      "",
+      "§aThis skin is swappable between §a19",
+      "§apolar bear variants!",
+      "",
+      "§d§lMYTHIC COSMETIC",
+      "",
+      "§7Cost",
+      "§a1,350 Gems",
+      "",
+      "§eClick to trade!",
+      "§eRight-click to preview!"
+    ],
+    "cleanLore": "Combinable in Anvil Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil. This skin can be applied to Magma Lord Helmet. This skin is swappable between 19 polar bear variants! MYTHIC COSMETIC Cost 1,350 Gems Click to trade! Right-click to preview!",
+    "count": 1,
+    "extraAttributes": {
+      "id": "MAGMA_LORD_POLAR_LORD",
+      "uuid": "fc6008d9-398e-4796-9988-d441f122e1a3",
+      "timestamp": "1797708247111L"
+    },
+    "clickHints": [
+      "Click to trade!",
+      "Right-click to preview!"
+    ],
+    "filler": false
+  }
+}

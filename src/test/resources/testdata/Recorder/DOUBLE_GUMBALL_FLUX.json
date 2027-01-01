@@ -1,0 +1,44 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "DOUBLE_GUMBALL_FLUX",
+    "displayName": "§dGumball Machine Power Orb Skin",
+    "lore": [
+      "§8Combinable in Anvil",
+      "",
+      "§7Item skins give your gear a fresh",
+      "§7new look! Apply them just like an",
+      "§7enchant book using the anvil.",
+      "",
+      "§7This skin can be applied to §aRadiant",
+      "§aPower Orb§7, §9Mana Flux Power Orb§7,",
+      "§5Overflux Power Orb§7, and §6Plasmaflux",
+      "§6Power Orb§7.",
+      "",
+      "§aThis skin is stacked two tall, and",
+      "§aswappable between 16 variants!",
+      "",
+      "§d§lMYTHIC COSMETIC",
+      "",
+      "§7Cost",
+      "§a1,350 Gems",
+      "",
+      "§eClick to trade!",
+      "§eRight-click to preview!"
+    ],
+    "cleanLore": "Combinable in Anvil Item skins give your gear a fresh new look! Apply them just like an enchant book using the anvil. This skin can be applied to Radiant Power Orb, Mana Flux Power Orb, Overflux Power Orb, and Plasmaflux Power Orb. This skin is stacked two tall, and swappable between 16 variants! MYTHIC COSMETIC Cost 1,350 Gems Click to trade! Right-click to preview!",
+    "count": 1,
+    "extraAttributes": {
+      "id": "DOUBLE_GUMBALL_FLUX",
+      "uuid": "2fe1b522-72c2-487c-ae6f-70b717201b3c",
+      "timestamp": "1797734395959L"
+    },
+    "clickHints": [
+      "Click to trade!",
+      "Right-click to preview!"
+    ],
+    "filler": false
+  }
+}

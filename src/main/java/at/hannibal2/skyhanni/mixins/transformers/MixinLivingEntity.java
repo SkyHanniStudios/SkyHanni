@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinLivingEntity {
 
     @Inject(method = "die", at = @At("HEAD"))
-    public void onDeath(DamageSource damageSource, CallbackInfo ci) {
+    public void onDeath(DamageSource source, CallbackInfo ci) {
         new EntityDeathEvent<>((LivingEntity) (Object) this).post();
     }
 

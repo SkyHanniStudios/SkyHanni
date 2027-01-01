@@ -20,7 +20,7 @@ abstract class RecordWorldCommand<T : WorldEvent, K>(
     onlyOnSkyblock: Boolean = true,
     commonName: String,
     commonNamePlural: String = commonName + "s",
-) : RecordCommand<T, K>(onlyOnSkyblock, commonName, commonNamePlural) {
+) : RecordEventCommand<T, K>(onlyOnSkyblock, commonName, commonNamePlural) {
 
     abstract fun T.formatForWorldRender(): String
 

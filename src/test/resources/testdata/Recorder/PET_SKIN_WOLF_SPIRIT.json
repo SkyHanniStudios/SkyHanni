@@ -1,0 +1,45 @@
+{
+  "type": "Recorder",
+  "data": {
+    "slot": 0,
+    "minecraftId": "minecraft:player_head",
+    "internalName": "PET_SKIN_WOLF_SPIRIT",
+    "displayName": "§6Spirit Wolf Skin",
+    "lore": [
+      "§8Consumed on use",
+      "",
+      "§7Pet skins change the look and",
+      "§7particle trail of your pet but only",
+      "§7one skin can be active at a time!",
+      "",
+      "§7This skin can only be applied to §aWolf§7",
+      "§7pets.",
+      "",
+      "§aThis skin adapts to the day-night",
+      "§acycle!",
+      "",
+      "§eRight-click on your summoned pet to",
+      "§eapply this skin!",
+      "",
+      "§6§lLEGENDARY COSMETIC",
+      "",
+      "§7Cost",
+      "§a950 Gems",
+      "",
+      "§eClick to trade!",
+      "§eRight-click to preview!"
+    ],
+    "cleanLore": "Consumed on use Pet skins change the look and particle trail of your pet but only one skin can be active at a time! This skin can only be applied to Wolf pets. This skin adapts to the day-night cycle! Right-click on your summoned pet to apply this skin! LEGENDARY COSMETIC Cost 950 Gems Click to trade! Right-click to preview!",
+    "count": 1,
+    "extraAttributes": {
+      "id": "PET_SKIN_WOLF_SPIRIT",
+      "uuid": "64571ecd-e4f1-45c5-a724-cf1c9e13c64f",
+      "timestamp": "1797728805539L"
+    },
+    "clickHints": [
+      "Click to trade!",
+      "Right-click to preview!"
+    ],
+    "filler": false
+  }
+}

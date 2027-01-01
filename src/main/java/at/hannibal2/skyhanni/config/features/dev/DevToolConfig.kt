@@ -21,4 +21,9 @@ class DevToolConfig {
     @ConfigOption(name = "LOS Face Test", desc = "")
     @Accordion
     val canSeeFace: TestCanSeeFaceConfig = TestCanSeeFaceConfig()
+
+    @Expose
+    @ConfigOption(name = "Recorder", desc = "")
+    @Accordion
+    val recorder: RecorderConfig = RecorderConfig()
 }

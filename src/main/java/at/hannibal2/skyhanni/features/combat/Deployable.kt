@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.combat
 
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
+import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
@@ -38,6 +39,8 @@ enum class Deployable(
         "combat.deployable.${name.lowercase().replace("_", "-")}",
         "$deployableName (?<time>\\d+)s",
     )
+
+    fun matchesItem(internalName: NeuInternalName): Boolean = internalName.asString().startsWith(name)
 
     fun isInRange(entity: LivingEntity): Boolean {
         return hasShaftBuff() || range > entity.getLorenzVec().distanceToPlayer()
