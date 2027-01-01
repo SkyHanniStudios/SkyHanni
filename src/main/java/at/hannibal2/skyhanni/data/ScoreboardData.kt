@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.lastColorCode
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper
@@ -115,13 +116,15 @@ object ScoreboardData {
         if (lastMonitorState != currentList) {
             val time = lastChangeTime.passedSince()
             lastChangeTime = SimpleTimeMark.now()
-            println("Scoreboard Monitor: (new change after ${time.format(showMilliSeconds = true)})")
-            for (s in currentList) {
-                println("'$s'")
-            }
+
+            SkyHanniLogger.logger.info(
+                buildString {
+                    appendLine("Scoreboard Monitor: (new change after ${time.format(showMilliSeconds = true)})")
+                    currentList.forEach { appendLine("'$it'") }
+                }
+            )
         }
         lastMonitorState = currentList
-        println(" ")
     }
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
