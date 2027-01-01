@@ -26,3 +26,9 @@ enum class KspHook(override val id: String) : ProgressHook {
     PROCESS("SymbolProcessor.process"),
     FINISH("SymbolProcessor.finish"),
 }
+
+enum class TestHook(override val id: String) : ProgressHook {
+    SUITE("TestListener.beforeSuite"),
+    TEST("TestListener.afterTest"),
+    FINISH("TestListener.afterSuite"),
+}
