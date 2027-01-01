@@ -641,6 +641,8 @@ object ComposterOverlay {
         "CROPIE_TALISMAN",
         "SPEED_TALISMAN",
         "SIMPLE_CARROT_CANDY",
+        "JUICY_NOZZLE",
+        "SALTY_NOZZLE",
     ).map { it.toInternalName() }
 
     private val HUGE_MUSHROOM_1 = "ENCHANTED_HUGE_MUSHROOM_1".toInternalName()
