@@ -11,6 +11,7 @@ import java.util.logging.FileHandler
 import java.util.logging.Formatter
 import java.util.logging.Level
 import java.util.logging.LogRecord
+import kotlin.io.path.createParentDirectories
 import kotlin.io.path.pathString
 import kotlin.time.Duration.Companion.days
 import java.util.logging.Logger as FileLogger
@@ -39,7 +40,7 @@ open class SkyHanniLogger(private val filePath: String) {
     private val fileLogger: FileLogger by lazy {
         FileLogger.getLogger("SkyHanni-Logger-" + System.nanoTime()).apply {
             try {
-                logFilePath.toFile().parentFile?.takeIf { !it.isDirectory }?.mkdirs()
+                logFilePath.createParentDirectories()
                 FileHandler(logFilePath.pathString).apply {
                     encoding = Charsets.UTF_8.name()
                     formatter = object : Formatter() {
