@@ -99,6 +99,7 @@ object TrophyFishManager {
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedPV || !config.loadFromNeuPV) return
+        if (event.reason != OPEN) return
         val savedStorage = caughtTrophyFish ?: return
         val caught = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
         loadedPV = true
@@ -109,25 +110,25 @@ object TrophyFishManager {
         if (!hasNewData) return
 
         ChatUtils.clickableChat(
-            "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!",
-            onClick = { updateFromPv(savedStorage, caught) },
+            "Click here to load Trophy Fishing data from ${event.modName}!",
+            onClick = { updateFromPv(event.modName, savedStorage, caught) },
             "§eClick to load!",
             oneTimeClick = true,
         )
     }
 
-    private fun updateFromPv(savedStorage: FishMap, caught: HypixelFishMap) {
+    private fun updateFromPv(modName: String, savedStorage: FishMap, caught: HypixelFishMap) {
         for ([trophyFish, data] in caught) {
             val savedCounts = savedStorage.getOrPut(trophyFish, ::enumMapOf)
             for ([rarity, amount] in data.tierCaught) {
                 val current = savedCounts[rarity] ?: 0
                 if (amount <= current) continue
                 savedCounts[rarity] = amount
-                ChatUtils.debug("Updated trophy fishing data from SkyBlock Profile Viewer: $trophyFish $rarity: $current -> $amount")
+                ChatUtils.debug("Updated trophy fishing data from $modName: $trophyFish $rarity: $current -> $amount")
             }
         }
         TrophyFishDisplay.update()
-        ChatUtils.chat("Updated Trophy Fishing data via SkyBlock Profile Viewer!")
+        ChatUtils.chat("Updated Trophy Fishing data via $modName!")
     }
 
     // Fetch when talking with Odger

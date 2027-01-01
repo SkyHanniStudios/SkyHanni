@@ -1,6 +1,5 @@
 import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
-import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 import net.fabricmc.loom.task.RemapSourcesJarTask
@@ -18,6 +17,7 @@ import skyhannibuildsystem.BuildProgressService
 import skyhannibuildsystem.ChangelogVerification
 import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
+import skyhannibuildsystem.NestedJarsFilter
 import skyhannibuildsystem.PublishToModrinth
 import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.KspProgressProbe
@@ -284,7 +284,13 @@ afterEvaluate {
 tasks.withType<KspAATask> {
     dependsOn(virtualEnums)
     kspClasspath.from(layout.buildDirectory.file("ksp-loader-${target.minecraftVersion.versionName}"))
-    BuildProgress.watch(this, buildProgressDirectory.resolve("$name.txt"), buildProgressService, objects, buildProgressTimings)
+    BuildProgress.watch(
+        this,
+        buildProgressDirectory.resolve("$name.txt"),
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+    )
 }
 
 tasks.withType<Test> {
@@ -367,7 +373,9 @@ if (target == primaryTarget) {
         classpath = sourceSets.test.get().runtimeClasspath
         val outputFile = layout.buildDirectory.file("regexes/constants.json")
         outputs.file(outputFile)
-        systemProperty("skyhanni.regexDump.label", SHVersionInfo.gitHash)
+        val gitHash = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map(String::trim)
+        inputs.property("gitHash", gitHash)
+        doFirst { (this as Test).systemProperty("skyhanni.regexDump.label", gitHash.get()) }
         systemProperty("skyhanni.regexDump.file", outputFile.get().asFile.absolutePath)
         filter {
             includeTestsMatching("at.hannibal2.skyhanni.test.RepoPatternDumpTest")
@@ -449,16 +457,23 @@ tasks.shadowJar {
     relocate("io.github.notenoughupdates.moulconfig", "at.hannibal2.skyhanni.deps.moulconfig")
     relocate("moe.nea.libautoupdate", "at.hannibal2.skyhanni.deps.libautoupdate")
     relocate("com.notkamui.keval", "at.hannibal2.skyhanni.deps.keval")
+
+    val nestedJars = files(tasks.named("processIncludeJars")).asFileTree
+    from(nestedJars) {
+        into("META-INF/jars")
+    }
+    filesMatching("fabric.mod.json") {
+        filter<NestedJarsFilter>("nestedJars" to nestedJars.files)
+    }
 }
-// Loom only nests `include`d jars into the default jar task; wire them into the final jar too
-@Suppress("UnstableApiUsage")
-loom.nestJars(tasks.shadowJar, configurations.named("include"))
 tasks.jar {
     archiveClassifier.set("nodeps")
     destinationDirectory.set(layout.buildDirectory.dir("badjars"))
+    // Tests still run this task. This drops Loom's ManifestModificationAction and NestJarsAction, which rewrite the finished jar
+    actions = actions.take(1)
 }
 
-tasks.assemble.get().dependsOn(tasks.shadowJar)
+tasks.assemble.get().setDependsOn(listOf(tasks.shadowJar))
 
 val sourcesJar = tasks.register<Jar>("sourcesJar") {
     description = "Assemble main source set into a jar, for Maven publication"
@@ -558,6 +573,8 @@ tasks.withType<RemapSourcesJarTask>().configureEach {
 tasks.matching { it.name == "kspTestKotlin" || it.name == "kspTestJava" }.configureEach {
     enabled = false
 }
+
+apply(from = rootProject.file("gradle/source-change-guard.gradle.kts"))
 
 tasks.matching { it.name.startsWith("stonecutterGenerate") || it.name == "ideaSyncTask" }.configureEach {
     dependsOn(virtualEnums)
