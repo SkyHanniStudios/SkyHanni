@@ -24,7 +24,7 @@ class AnimatedFakePlayerRenderable private constructor(
     override var lastRenderTime: SimpleTimeMark = SimpleTimeMark.now()
 
     override fun renderWithDelta(mouseOffsetX: Int, mouseOffsetY: Int, deltaTime: Duration) {
-        for ((slot, state) in config.animatedSlots) {
+        for ([slot, state] in config.animatedSlots) {
             state.advance(deltaTime.inPartialSeconds)
             player.equipment.set(slot, state.currentStack)
         }

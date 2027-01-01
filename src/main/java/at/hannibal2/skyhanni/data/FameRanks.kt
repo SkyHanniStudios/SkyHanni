@@ -17,7 +17,7 @@ object FameRanks {
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
         val ranks = event.getConstant<FameRankJson>("FameRank")
-        fameRanksMap = ranks.fameRank.map { (internalName, rank) ->
+        fameRanksMap = ranks.fameRank.map { [internalName, rank] ->
             FameRank(rank.name, rank.fameRequired, rank.bitsMultiplier, rank.votes, internalName)
         }.associateBy(FameRank::internalName)
     }

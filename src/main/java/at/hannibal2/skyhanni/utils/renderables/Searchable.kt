@@ -25,6 +25,7 @@ fun List<Searchable>.buildSearchBox(
     )
 }
 
+@Deprecated("Use Renderable.searchableList instead")
 fun List<Searchable>.buildSearchableScrollable(
     height: Int,
     textInput: SearchTextInput,

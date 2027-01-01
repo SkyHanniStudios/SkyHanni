@@ -179,7 +179,8 @@ object ChatManager {
         // TODO: Handle this with ChatManager.retractMessage or some other way for logging and /shchathistory purposes?
         if (chatEvent.chatLineId != 0) {
             cancelled = true
-            original.send(chatEvent.chatLineId)
+            // The cancel skips the modify stage, so modify handlers run here before the resend.
+            (onChatModify(original) ?: original).send(chatEvent.chatLineId)
         }
         return cancelled
     }
@@ -316,7 +317,7 @@ object ChatManager {
         val insertIndex = targetIndex ?: chatGui.trimmedMessages.size
         val maxWidth = floor(chatGui.width / chatGui.scale).toInt()
         val lines = newMessage.splitLines(mc.font, maxWidth)
-        for ((lineIndex, line) in lines.withIndex()) {
+        for ([lineIndex, line] in lines.withIndex()) {
             val endOfEntry = lineIndex == lines.size - 1
             val newLine = GuiMessage.Line(newMessage, line, endOfEntry)
             // Minecraft stores the lines of a message in reverse, so every line goes to the same index

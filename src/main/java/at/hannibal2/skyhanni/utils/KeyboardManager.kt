@@ -18,7 +18,6 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.InputQuirks
-import org.apache.commons.lang3.SystemUtils
 
 @SkyHanniModule
 object KeyboardManager {
@@ -61,20 +60,6 @@ object KeyboardManager {
      */
     fun isModifierKeyDown() =
         if (InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY) isSuperKeyDown() else isControlKeyDown()
-
-    /**
-     * Represents whether the user is trying to use the operating system's "delete word" shortcut.
-     * On macOS, this is Option+Backspace, while on other platforms it is Ctrl+Backspace.
-     */
-    fun isDeleteWordDown() =
-        InputKeys.KEY_BACKSPACE.isKeyHeld() && if (SystemUtils.IS_OS_MAC) isMenuKeyDown() else isControlKeyDown()
-
-    /**
-     * Represents whether the user is trying to use the operating system's "delete line" shortcut.
-     * On macOS, this is Cmd+Shift+Backspace, while on other platforms it is Ctrl+Shift+Backspace.
-     */
-    fun isDeleteLineDown() =
-        InputKeys.KEY_BACKSPACE.isKeyHeld() && isModifierKeyDown() && isShiftKeyDown()
 
     /**
      * Represents whether either the left or right Shift key is down.
@@ -166,9 +151,12 @@ object KeyboardManager {
         false
     }
 
+    fun KeyMapping.isKeyClicked(): Boolean = key.isKeyClicked()
+
     private val freshMousePresses = mutableSetOf<InputConstants.Key>()
-    fun KeyMapping.isKeyClickedThisFrame(): Boolean = key.isKeyClickedThisFrame()
-    fun InputConstants.Key.isKeyClickedThisFrame() = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
+
+    /** [isKeyClicked] for GUI rendering: a mouse button only counts in the frame it was pressed in. */
+    fun InputConstants.Key.isKeyClickedThisFrame(): Boolean = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
 
     private fun getKeyName(key: InputConstants.Key): String {
         if (key == InputConstants.UNKNOWN) return "NONE"

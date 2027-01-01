@@ -20,8 +20,9 @@ class CustomWardrobeEditScreen(
 
     private val enableButtonColor = Color(116, 150, 255, 200)
 
-    override fun init() = super.init().also {
+    override fun init() {
         CustomWardrobe.switchingScreens = false
+        super.init()
     }
 
     override fun removed() {

@@ -13,13 +13,12 @@ import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.validate
 import java.io.File
 import java.io.OutputStreamWriter
 
 // These annotations live in the main source set rather than here, so they can only be matched by name.
 private const val HANDLE_EVENT = "at.hannibal2.skyhanni.api.event.HandleEvent"
-private const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
+internal const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
 private const val SKYHANNI_MODULE = "at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule"
 
 class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
@@ -40,7 +39,7 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         val symbols = processBuildPaths(
             resolver.getSymbolsWithAnnotation(SKYHANNI_MODULE).toList(),
         )
-        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PrimaryFunction::class.qualifiedName!!)
+        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PRIMARY_FUNCTION)
             .filterIsInstance<KSClassDeclaration>()
             .mapNotNull { symbol ->
                 val annotation = symbol.annotations.firstOrNull { it.getQualifiedName() == PRIMARY_FUNCTION }
@@ -118,11 +117,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         isDirty: Boolean,
         primaryFunctionNames: Set<String>,
     ): KSClassDeclaration? {
-        if (!symbol.validate(apiFeatures = apiFeatures)) {
-            logger.warn("Symbol is not valid: $symbol")
-            symbol.containingFile?.filePath?.let(failedFilePaths::add)
-            return null
-        }
         if (symbol !is KSClassDeclaration) {
             logger.error("@SkyHanniModule is only valid on class declarations", symbol)
             return null
@@ -154,6 +148,12 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         val hasPrimaryFunction = function.simpleName.asString() in primaryFunctionNames
         val hasExplicitEventSpec = handleEvent.hasExplicitEventSpec()
         val name = (function.qualifiedName ?: function.simpleName).asString()
+
+        if (eventParameterType?.isError == true) {
+            logger.warn("Event type of $name could not be resolved", function)
+            function.containingFile?.filePath?.let(failedFilePaths::add)
+            return
+        }
 
         when (parameterCount) {
             0 -> if (!hasPrimaryFunction && !hasExplicitEventSpec) {
@@ -187,9 +187,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         function.containingFile?.filePath?.let(failedFilePaths::add)
         logger.error(message, function)
     }
-
-    private fun KSAnnotation.getQualifiedName(): String? =
-        annotationType.resolve().declaration.qualifiedName?.asString()
 
     private fun KSAnnotation.hasExplicitEventSpec(): Boolean {
         val annotationFilePath = (location as? FileLocation)?.filePath ?: return false

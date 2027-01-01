@@ -1,8 +1,11 @@
+@file:Suppress("ForbiddenImport")
+
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.config.features.dev.minecraftconsole.MinecraftConsoleConfig
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import org.apache.logging.log4j.Level
@@ -311,11 +314,15 @@ class MinecraftConsoleFilter(private val loggerConfigName: String) : AbstractFil
         return false
     }
 
+    /**
+     * This intentionally uses [org.slf4j.Logger.info] over [org.slf4j.Logger.debug] because
+     * printing to the console is guarded by [MinecraftConsoleConfig.printUnfilteredDebugs]
+     */
     private fun debug(text: String) {
         if (config.logUnfilteredFile) {
             loggerUnfiltered.log(text)
         } else {
-            ChatUtils.consoleLog(text)
+            SkyHanniLogger.logger.info(text)
         }
     }
 

@@ -58,6 +58,7 @@ object EnoughUpdatesManager {
 
     private var neuPetsJson: NeuPetsJson? = null
     private var neuPetNums: NeuPetNumsJson? = null
+    private var repoItemFileCount = 0
 
     val titleWordMap = TreeMap<String, MutableMap<String, MutableList<Int>>>()
 
@@ -93,7 +94,8 @@ object EnoughUpdatesManager {
     private suspend fun loadItemMap(progress: ChatProgressUpdates, tempItemMap: TreeMap<NeuInternalName, NeuItemJson>) = coroutineScope {
         progress.update("loadItemMap")
         val fileSystem = EnoughUpdatesRepoManager.repoFileSystem
-        val list = fileSystem.list("items")
+        val list = fileSystem.listFiles("items", "json")
+        repoItemFileCount = list.size
         progress.innerProgressStart(list.size)
         val parsedItems = list.mapNotNullAsync { name ->
             try {
@@ -109,7 +111,7 @@ object EnoughUpdatesManager {
                 null
             }
         }
-        parsedItems.forEach { (internalName, item) ->
+        parsedItems.forEach { [internalName, item] ->
             tempItemMap[internalName] = item
             // Crafting type recipe
             item.recipe?.loadAndRegister(item)
@@ -117,7 +119,7 @@ object EnoughUpdatesManager {
             item.recipes.forEach { recipe -> recipe.loadAndRegister(item) }
             // Title word map
             item.displayName?.let { displayName ->
-                for ((index, str) in displayName.split(" ").withIndex()) {
+                for ([index, str] in displayName.split(" ").withIndex()) {
                     val cleanedStr = str.cleanString()
                     val internalMap = titleWordMap.getOrPut(cleanedStr) { TreeMap() }
                     val indexList = internalMap.getOrPut(internalName.asString()) { mutableListOf() }
@@ -249,7 +251,7 @@ object EnoughUpdatesManager {
             this[i.toString()] = "$start${otherNumsMin[i]}➡${otherNumsMax[i]}"
         }
 
-        for ((stat, statMax) in nums.max.statNums) {
+        for ([stat, statMax] in nums.max.statNums) {
             val statMin = nums.min.statNums[stat] ?: continue
             val start = "${if (addZero) "0➡" else ""}${if (statMin > 0) "+" else ""}"
             this[stat.name] = "$start$statMin➡$statMax"
@@ -281,7 +283,7 @@ object EnoughUpdatesManager {
             else (floor(num * 10) / 10f).removeUnusedDecimal()
         }
 
-        for ((stat, statMax) in nums.max.statNums) {
+        for ([stat, statMax] in nums.max.statNums) {
             this[stat.name] = if (statLevellingType == 1 && level < minStatLevel) "0"
             else {
                 val statMin = nums.min.statNums[stat] ?: continue
@@ -321,7 +323,7 @@ object EnoughUpdatesManager {
 
     fun reportItemStatus() {
         val loadedItems = itemMap.size
-        val directorySize = EnoughUpdatesRepoManager.repoFileSystem.list("items").size
+        val directorySize = repoItemFileCount
 
         val status = when {
             directorySize == 0 -> "§cNo item directory entries found!"

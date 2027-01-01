@@ -39,7 +39,7 @@ object DungeonSpiritLeapOverlay {
     }
 
     private fun getSpiritLeapKeybinds() = with(config.spiritLeapKeybindConfig) {
-        listOf(keybindOption1, keybindOption2, keybindOption3, keybindOption4)
+        listOf(keybindOption1.get(), keybindOption2.get(), keybindOption3.get(), keybindOption4.get())
     }
 
     @HandleEvent

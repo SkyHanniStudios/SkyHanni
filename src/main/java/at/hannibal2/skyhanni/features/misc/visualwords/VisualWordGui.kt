@@ -23,7 +23,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment as VA
 object VisualWordGui {
 
     private const val LIST_HEIGHT = 150
-    private val PLACEHOLDER_WORD = VisualWord("", "", enabled = true, caseSensitive = false)
+    private const val LIST_WIDTH = 324 + Renderable.SCROLLBAR_WIDTH
 
     private val upSkull = ItemUtils.repoSkullProvider(
         displayName = "§aMove Up",
@@ -81,9 +81,8 @@ object VisualWordGui {
                 bypassChecks = true,
             )
         }
-        val listWidth = buildWordRow(screen, 0, PLACEHOLDER_WORD).width + Renderable.SCROLLBAR_WIDTH
         val listArea = Renderable.fixedSizeColumn(
-            Renderable.fixedSizeLine(listContent, listWidth, verticalAlign = VA.CENTER),
+            Renderable.fixedSizeLine(listContent, LIST_WIDTH, verticalAlign = VA.CENTER),
             LIST_HEIGHT,
         )
 

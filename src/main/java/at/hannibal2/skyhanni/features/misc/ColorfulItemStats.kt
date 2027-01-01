@@ -32,7 +32,7 @@ object ColorfulItemStats {
     fun onTooltipEvent(event: ToolTipTextEvent) {
         if (!config.statIcons) return
 
-        for ((index, line) in event.toolTip.withIndex()) {
+        for ([index, line] in event.toolTip.withIndex()) {
             genericStat.findMatcher(line.string) {
                 val stat = group("stat")
                 val skyblockStatIcon = SkyblockStat.getIconByDisplayNameOrNull(stat) ?: return@findMatcher

@@ -26,7 +26,6 @@ import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullValues
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.RenderCompat
 import at.hannibal2.skyhanni.utils.compat.createResourceLocation
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
 import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
@@ -44,6 +43,7 @@ import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import java.awt.Color
@@ -62,7 +62,7 @@ interface Renderable {
     fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = isBoxHovered(mouseOffsetX, width, mouseOffsetY, height)
 
     fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) =
-        !hoverSuppressed && currentRenderPassMousePosition?.let { (x, y) ->
+        !hoverSuppressed && currentRenderPassMousePosition?.let { [x, y] ->
             x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
         } ?: false
 
@@ -221,7 +221,7 @@ interface Renderable {
 
             private fun handleClickChecks() {
                 var processed = false
-                for ((key, onKeyClicked) in onAnyClick) {
+                for ([key, onKeyClicked] in onAnyClick) {
                     if (key.isKeyClickedThisFrame()) {
                         onKeyClicked()
                         processed = true
@@ -457,13 +457,13 @@ interface Renderable {
             override val verticalAlign = bottomLayer.verticalAlign
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val (x, y) = if (forceBottomRenderFirst) {
+                val [x, y] = if (forceBottomRenderFirst) {
                     RenderableUtils.calculateAlignmentXOffset(topLayer, width) to
                         RenderableUtils.calculateAlignmentYOffset(topLayer, height)
                 } else topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
 
                 val topLayerHovered = topLayer.isHovered(mouseOffsetX + x, mouseOffsetY + y)
-                val (nMouseOffsetX, nMouseOffsetY) = if (topLayerHovered && blockBottomHover) {
+                val [nMouseOffsetX, nMouseOffsetY] = if (topLayerHovered && blockBottomHover) {
                     bottomLayer.width + 1 to bottomLayer.height + 1
                 } else {
                     mouseOffsetX to mouseOffsetY
@@ -630,12 +630,12 @@ interface Renderable {
                 } else {
                     if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                         DrawContextUtils.drawContext.blitSprite(
-                            RenderCompat.getMinecraftGuiTextured(), createResourceLocation("hud/experience_bar_background"),
+                            RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_background"),
                             mouseOffsetX, mouseOffsetY, width, height,
                         )
                     } else {
                         DrawContextUtils.drawContext.blit(
-                            RenderCompat.getMinecraftGuiTextured(), createResourceLocation(texture.path),
+                            RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
                             mouseOffsetX, mouseOffsetY, 0f, 0f, width, height, 182, 5, 256, 256, -1,
                         )
                     }
@@ -655,12 +655,12 @@ interface Renderable {
                     } else {
                         if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
                             DrawContextUtils.drawContext.blitSprite(
-                                RenderCompat.getMinecraftGuiTextured(), createResourceLocation("hud/experience_bar_progress"),
+                                RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_progress"),
                                 width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
                             )
                         } else {
                             DrawContextUtils.drawContext.blit(
-                                RenderCompat.getMinecraftGuiTextured(), createResourceLocation(texture.path),
+                                RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
                                 mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
                             )
                         }
@@ -938,7 +938,7 @@ interface Renderable {
 
             if (contentHeight > 0) {
                 val wasHoverSuppressed = hoverSuppressed
-                val mouseInContent = currentRenderPassMousePosition?.let { (x, y) ->
+                val mouseInContent = currentRenderPassMousePosition?.let { [x, y] ->
                     x - mouseOffsetX in 0 until width && y - mouseOffsetY in topTipHeight until contentBottom
                 } ?: false
                 GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)
@@ -976,8 +976,8 @@ interface Renderable {
                     .toFloat()
                 val thumbRatio = height.toFloat() / virtualHeight
                 val thumbHeight = (thumbRatio * height).toInt().coerceAtLeast(8)
-                val localMouse = currentRenderPassMousePosition?.let { (x, y) -> x - mouseOffsetX to y - mouseOffsetY }
-                val overTrack = localMouse?.let { (x, y) -> x in (width - SCROLLBAR_WIDTH) until width && y in 0 until height } ?: false
+                val localMouse = currentRenderPassMousePosition?.let { [x, y] -> x - mouseOffsetX to y - mouseOffsetY }
+                val overTrack = localMouse?.let { [x, y] -> x in (width - SCROLLBAR_WIDTH) until width && y in 0 until height } ?: false
                 scroll.updateThumbDrag(
                     localMouse?.second,
                     overTrack,

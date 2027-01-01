@@ -94,7 +94,7 @@ abstract class AbstractWardrobeApi {
     }
 
     private fun String.buildTextureItemStack(): SafeItemStack {
-        val (uuid, texture) = this.split(":")
+        val [uuid, texture] = this.split(":")
         return ItemUtils.createSkull("Animated Armor", uuid, texture)
     }
 
