@@ -49,7 +49,7 @@ val transientNetworkMatches = listOf(
 val transientNetworkNonMatches = listOf(
     "Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'ChatFormatting'.",
     "Caused by: java.lang.Exception: KSP failed with exit code: PROCESSING_ERROR",
-    "Caused by: java.io.FileNotFoundException: https://github.com/SkyHanniStudios/SkyHanni-REPO/archive/refs/heads/main.tar.gz",
+    "Caused by: java.io.FileNotFoundException: https://github.com/SkyHanniStudios/SkyHanni-Data/archive/refs/heads/main.tar.gz",
     "Caused by: dev.detekt.tooling.api.IssuesFound: Analysis failed with 1 issues.",
     "Caused by: org.gradle.internal.resource.HttpErrorStatusCodeException: Received status code 404 from server: Not Found",
     "Received status code 403 from server: Forbidden",
@@ -76,7 +76,7 @@ val missingDependencyNonMatches = listOf(
         "minecraft-merged-35883a9d0b-26.1.2.pom'.",
     "e: file:///home/runner/work/SkyHanni/SkyHanni/src/main/java/at/hannibal2/skyhanni/utils/StringUtils.kt:444:71 " +
         "Unresolved reference 'ChatFormatting'.",
-    "Caused by: java.io.FileNotFoundException: https://github.com/SkyHanniStudios/SkyHanni-REPO/archive/refs/heads/main.tar.gz",
+    "Caused by: java.io.FileNotFoundException: https://github.com/SkyHanniStudios/SkyHanni-Data/archive/refs/heads/main.tar.gz",
     "Caused by: dev.detekt.tooling.api.IssuesFound: Analysis failed with 1 issues.",
     "Caused by: java.lang.Exception: KSP failed with exit code: PROCESSING_ERROR",
 )

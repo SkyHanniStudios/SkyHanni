@@ -475,7 +475,7 @@ SkyHanni uses KSP to generate code at compile time. The processors live in `buil
 ### Repo
 
 SkyHanni uses a repo system to easily change static variables without the need for a mod update.
-The repo is located at https://github.com/SkyHanniStudios/SkyHanni-REPO.
+The repo is located at https://github.com/SkyHanniStudios/SkyHanni-Data.
 A copy of all JSON files is stored on the computer inside `.minecraft\skyhanni\shrepo.tar.gz`.
 On every game start, the copy gets updated (if outdated and if not manually disabled).
 If you add stuff to the repo make sure it gets serialized. See
@@ -486,7 +486,7 @@ To test repo changes locally, enable the debug option `Load Repos From Disk`. On
 Every new download, `/shupdaterepo` and the backup repo overwrite that folder, so you may have to disable repo auto update in game
 to keep your edits.
 
-If your PR adds or changes data in the repo, open a separate PR on the [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
+If your PR adds or changes data in the repo, open a separate PR on the [SkyHanni-Data](https://github.com/SkyHanniStudios/SkyHanni-Data)
 repository as well.
 Keep the main mod PR as a draft until the repo PR is ready.
 Link the repo PR URL in the `## Dependencies` section of the mod PR.
@@ -610,8 +610,9 @@ Both are read only from the `## Dependencies` section, never from the rest of th
 followed by blank lines, and ends at the first line that does not start with `- `. Text after a valid entry is ignored, so
 `- #1234 (needed for the item API)` is recognized. A line matching neither format is ignored.
 
-Dependencies on `SkyHanniStudios/SkyHanni-REPO` are explicitly excluded from the open check, as that repository is considered part of the same
-release unit. Links that still name the previous owner `hannibal002` are read as `SkyHanniStudios`, where all SkyHanni repositories moved.
+Dependencies on the data repository are explicitly excluded from the open check, as that repository is considered part of the same release
+unit. Links to it are recognized under both of its names, `SkyHanniStudios/SkyHanni-REPO` and `SkyHanniStudios/SkyHanni-Data`. Links that
+still name the previous owner `hannibal002` are read as `SkyHanniStudios`, where all SkyHanni repositories moved.
 
 The section itself can also be wrong: an entry that fails to resolve, for example through a mistyped number, a line matching neither
 format, the template placeholder left in place, or the heading appearing twice, in which case only the first one is read. The comment then

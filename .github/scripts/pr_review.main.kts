@@ -133,6 +133,9 @@ val dependencyEntryPrefix = "- "
 // The line the pull request template ships with. Left in place, it means the section was never filled in.
 val dependencyTemplatePlaceholder = "- pr_number_or_link_here"
 
+// SkyHanni-Data is the current name of the data repository, dependency entries can still link the old one.
+val dataRepoNames = setOf("SkyHanni-REPO", "SkyHanni-Data")
+
 // Announced in the state marker of every dependency comment. Both directions are announced, so the presence of
 // a marker alone cannot tell which one it was.
 val dependencyStateWaiting = "waiting"
@@ -229,7 +232,7 @@ enum class DependencyState {
     UNRESOLVED
 }
 
-// Split during parsing, not derived afterward: a line on the SkyHanni-REPO is valid and deliberately produces no
+// Split during parsing, not derived afterward: a line on the data repository is valid and deliberately produces no
 // dependency, so subtracting the recognized entries would report it as malformed.
 data class ParsedDependencySection(val dependencies: List<Dependency>, val unrecognizedLines: List<String>)
 
@@ -1103,7 +1106,7 @@ fun parseDependencySection(sectionLines: List<String>): ParsedDependencySection 
                 continue
             }
             // Valid, and deliberately produces no dependency. Never a malformed line.
-            if (depOwner == repoOwner && depRepo == "SkyHanni-REPO") continue
+            if (depOwner == repoOwner && depRepo in dataRepoNames) continue
             deps.add(Dependency(depOwner, depRepo, depNum, line))
             continue
         }

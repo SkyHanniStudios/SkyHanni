@@ -4,7 +4,7 @@
 name: RepoPattern
 
 env:
-    data_repo: SkyHanniStudios/SkyHanni-REPO
+    data_repo: SkyHanniStudios/SkyHanni-Data
     repo_action: true
 
 on:
