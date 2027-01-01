@@ -139,6 +139,8 @@ object OtherInventoryData {
                         if (itemStack.isNotEmpty()) {
                             it.items[slot] = itemStack
                             lateEvent = InventoryUpdatedEvent(it)
+                        } else if (it.items.remove(slot) != null) {
+                            lateEvent = InventoryUpdatedEvent(it)
                         }
                     }
                 }
@@ -152,6 +154,8 @@ object OtherInventoryData {
                     val itemStack = packet.item
                     if (itemStack.isNotEmpty()) {
                         it.items[slot] = itemStack
+                    } else {
+                        it.items.remove(slot)
                     }
                 } else {
                     done(it)
