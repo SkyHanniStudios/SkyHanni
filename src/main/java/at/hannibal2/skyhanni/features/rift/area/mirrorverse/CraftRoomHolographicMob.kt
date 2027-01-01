@@ -88,7 +88,7 @@ object CraftRoomHolographicMob {
     }.trim()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!enabled) return
         for ([hologram, text] in holograms.values) {
             event.renderHolographicEntity(hologram)
