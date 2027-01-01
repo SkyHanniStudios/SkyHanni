@@ -33,6 +33,7 @@ import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addStrin
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.table.TableRenderable.Companion.table
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.primitives.WrappedStringRenderable.Companion.wrappedText
 import at.hannibal2.skyhanni.utils.renderables.primitives.emptyText
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
@@ -380,7 +381,7 @@ object ReforgeHelper {
             listOf("§6Sort by", tip, "", "§eClick to apply sorting!")
         }
         val sortField =
-            Renderable.drawInsideRoundedRect(
+            Renderable.background(
                 Renderable.hoverTips(
                     Renderable.fixedSizeLine(
                         Renderable.text(icon, horizontalAlign = RenderUtils.HorizontalAlignment.CENTER),
@@ -388,8 +389,11 @@ object ReforgeHelper {
                     ),
                     tips,
                 ),
-                fieldColor.toColor(), radius = 15, padding = 1,
-            )
+            ) {
+                padding = 1
+                radius = 15
+                fill(fieldColor.toColor())
+            }
         return if (alreadySelected) {
             sortField
         } else {

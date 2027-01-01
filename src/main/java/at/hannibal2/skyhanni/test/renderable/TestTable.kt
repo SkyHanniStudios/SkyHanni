@@ -8,9 +8,9 @@ import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
-import at.hannibal2.skyhanni.utils.renderables.container.table.ScrollTable.Companion.scrollTable
-import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTable.Companion.searchableScrollTable
-import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableTable.Companion.searchableTable
+import at.hannibal2.skyhanni.utils.renderables.container.table.ScrollTableRenderable.Companion.scrollTable
+import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTableRenderable.Companion.searchableScrollTable
+import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableTableRenderable.Companion.searchableTable
 import at.hannibal2.skyhanni.utils.renderables.container.table.TableRenderable.Companion.table
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.empty
