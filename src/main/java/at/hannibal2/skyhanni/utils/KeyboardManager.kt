@@ -154,7 +154,9 @@ object KeyboardManager {
     fun KeyMapping.isKeyClicked(): Boolean = key.isKeyClicked()
 
     private val freshMousePresses = mutableSetOf<InputConstants.Key>()
-    fun InputConstants.Key.isKeyClickedThisFrame() = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
+
+    /** [isKeyClicked] for GUI rendering: a mouse button only counts in the frame it was pressed in. */
+    fun InputConstants.Key.isKeyClickedThisFrame(): Boolean = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
 
     private fun getKeyName(key: InputConstants.Key): String {
         if (key == InputConstants.UNKNOWN) return "NONE"
