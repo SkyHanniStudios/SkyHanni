@@ -2,10 +2,10 @@ package at.hannibal2.skyhanni.features.event.carnival
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.DataWatcherUpdatedEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntitySyncedDataUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -339,7 +339,7 @@ object CarnivalFruitDigging {
     }
 
     @HandleEvent
-    fun onDataWatcherUpdate(event: DataWatcherUpdatedEvent<ItemEntity>) {
+    private fun onEntitySyncedDataUpdate(event: EntitySyncedDataUpdateEvent<ItemEntity>) {
         if (!isEnabled()) return
         handleAnchor(event.entity)
     }
