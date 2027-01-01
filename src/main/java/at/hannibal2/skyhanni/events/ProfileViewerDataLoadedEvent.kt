@@ -16,8 +16,9 @@ import at.hannibal2.skyhanni.utils.system.PlatformUtils
  */
 @PrimaryFunction("onProfileViewerDataLoaded")
 class ProfileViewerDataLoadedEvent(val playerData: HypixelPlayerApiJson, val modid: String, val reason: Reason) : SkyHanniEvent() {
-    fun getCurrentProfileData() =
-        playerData.profiles.firstOrNull { it.profileName.equals(HypixelData.profileName, ignoreCase = true) }
+    fun getCurrentProfileData() = playerData.profiles.firstOrNull {
+        it.profileName.equals(HypixelData.profileName, ignoreCase = true)
+    }
 
     fun getCurrentPlayerData() = getCurrentProfileData()?.members?.get(PlayerUtils.getUuid())
 
