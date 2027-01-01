@@ -51,7 +51,7 @@ object DianaApi {
     var mythologicalCreatures = emptyMap<String, MythologicalCreatureType>()
         private set
 
-    fun getCreatureByTrackerName(name: String) = mythologicalCreatures.firstNotNullOfOrNull { (_, creature) ->
+    fun getCreatureByTrackerName(name: String) = mythologicalCreatures.firstNotNullOfOrNull { [_, creature] ->
         if (creature.trackerId == name) creature else null
     }
 

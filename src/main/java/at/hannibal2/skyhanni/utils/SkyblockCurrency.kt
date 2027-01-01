@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.CurrencyApi.getFromStorage
 import at.hannibal2.skyhanni.data.IslandType
@@ -88,10 +87,11 @@ enum class SkyblockCurrency(
         ownedAmount = { ChocolateAmount.CURRENT.chocolate() + ChocolateAmount.chocolateSinceUpdate() },
     ),
 
+    // TODO Rename to Brass
     // SkyMart in Garden
     COPPER(
-        NeuInternalName.SKYBLOCK_COPPER, "Copper", RED, loreNames = setOf("copper"),
-        pluralName = "Copper",
+        NeuInternalName.SKYBLOCK_COPPER, "Brass", RED, loreNames = setOf("brass"),
+        pluralName = "Brass",
         ownedAmount = { getFromStorage() },
     ),
 
@@ -213,7 +213,7 @@ enum class SkyblockCurrency(
         /**
          * REGEX-TEST: 5,000 Bits
          * REGEX-TEST: 40 Pests
-         * REGEX-TEST: 250 Copper
+         * REGEX-TEST: 250 Brass
          * REGEX-TEST: 1,940,000 Coins
          * REGEX-TEST: 29.1 Coins
          * REGEX-TEST: 46,559,892,200 Chocolate
@@ -243,31 +243,29 @@ enum class SkyblockCurrency(
          * When the display name resolves to a repo item, [ItemNameResolver] answers before this
          * enum is ever reached, so the entry has to use that item's id. An invented id fails
          * silently instead: every comparison against it never matches.
+         *
+         * [NeuItems.allItemsCache] has to contain the complete NEU repo, filtered by the lists from the
+         * SkyHanni repo. Otherwise, this can report falsely.
          */
-        @HandleEvent
-        private fun onNeuRepoReload() {
-            // The item name lookup needs NeuItems.allItemsCache, which another handler of this event rebuilds
-            // on the next tick. Running at the end of that tick puts this check after the rebuild.
-            DelayedRun.runNextTickEnd {
-                val conflicts = entries.mapNotNull { currency ->
-                    val id = currency.internalName
-                    val resolved = ItemNameResolver.getInternalNameOrNull(currency.displayName)
-                    when {
-                        resolved != null && resolved != id -> "${currency.name} should use ${resolved.asString()}"
-                        resolved == null && id.getItemStackOrNull() != null ->
-                            "${currency.name} uses ${id.asString()}, which is a different repo item"
+        internal fun reportWrongInternalNames() {
+            val conflicts = entries.mapNotNull { currency ->
+                val id = currency.internalName
+                val resolved = ItemNameResolver.getInternalNameOrNull(currency.displayName)
+                when {
+                    resolved != null && resolved != id -> "${currency.name} should use ${resolved.asString()}"
+                    resolved == null && id.getItemStackOrNull() != null ->
+                        "${currency.name} uses ${id.asString()}, which is a different repo item"
 
-                        else -> null
-                    }
+                    else -> null
                 }
-                if (conflicts.isEmpty()) return@runNextTickEnd
-
-                ErrorManager.logErrorStateWithData(
-                    "A SkyHanni currency uses a wrong id, please report this in discord",
-                    "SkyblockCurrency entries do not match the repo item behind their name",
-                    "conflicts" to conflicts,
-                )
             }
+            if (conflicts.isEmpty()) return
+
+            ErrorManager.logErrorStateWithData(
+                "A SkyHanni currency uses a wrong id, please report this in discord",
+                "SkyblockCurrency entries do not match the repo item behind their name",
+                "conflicts" to conflicts,
+            )
         }
     }
 }

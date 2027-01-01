@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.inventory.AttemptedInventoryCloseEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
+import at.hannibal2.skyhanni.events.render.gui.RenderingTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
@@ -17,7 +18,6 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.InputQuirks
-import org.apache.commons.lang3.SystemUtils
 
 @SkyHanniModule
 object KeyboardManager {
@@ -60,20 +60,6 @@ object KeyboardManager {
      */
     fun isModifierKeyDown() =
         if (InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY) isSuperKeyDown() else isControlKeyDown()
-
-    /**
-     * Represents whether the user is trying to use the operating system's "delete word" shortcut.
-     * On macOS, this is Option+Backspace, while on other platforms it is Ctrl+Backspace.
-     */
-    fun isDeleteWordDown() =
-        InputKeys.KEY_BACKSPACE.isKeyHeld() && if (SystemUtils.IS_OS_MAC) isMenuKeyDown() else isControlKeyDown()
-
-    /**
-     * Represents whether the user is trying to use the operating system's "delete line" shortcut.
-     * On macOS, this is Cmd+Shift+Backspace, while on other platforms it is Ctrl+Shift+Backspace.
-     */
-    fun isDeleteLineDown() =
-        InputKeys.KEY_BACKSPACE.isKeyHeld() && isModifierKeyDown() && isShiftKeyDown()
 
     /**
      * Represents whether either the left or right Shift key is down.
@@ -167,6 +153,11 @@ object KeyboardManager {
 
     fun KeyMapping.isKeyClicked(): Boolean = key.isKeyClicked()
 
+    private val freshMousePresses = mutableSetOf<InputConstants.Key>()
+
+    /** [isKeyClicked] for GUI rendering: a mouse button only counts in the frame it was pressed in. */
+    fun InputConstants.Key.isKeyClickedThisFrame(): Boolean = isKeyClicked() && (this.type != MOUSE || this in freshMousePresses)
+
     private fun getKeyName(key: InputConstants.Key): String {
         if (key == InputConstants.UNKNOWN) return "NONE"
         val displayName = key.displayName
@@ -177,6 +168,19 @@ object KeyboardManager {
             collapsedDisplayName.startsWith("key.keyboard.") -> collapsedDisplayName.removePrefix("key.keyboard.").capitalize()
             else -> collapsedDisplayName
         }
+    }
+
+    @HandleEvent
+    private fun onKeyDown(event: KeyDownEvent) {
+        if (event.key.type != MOUSE) return
+        freshMousePresses.add(event.key)
+    }
+
+    @HandleEvent
+    private fun onRenderingTick(event: RenderingTickEvent) {
+        if (event.startPhase) return
+        freshMousePresses.clear()
+        lockedKeys.removeIf { it.type == MOUSE && !it.isKeyHeld() }
     }
 
     val InputConstants.Key.fullDisplayName: String

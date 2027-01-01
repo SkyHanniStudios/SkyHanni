@@ -128,7 +128,7 @@ object GardenPlotApi {
         "tablist.spraytime-nocolor",
         "Spray: (?<spray>[\\w\\s]+)(?:\\((?<time>.*)\\))?",
     )
-    var plots = listOf<GardenPlot>()
+    var plots = emptyList<GardenPlot>()
 
     fun getCurrentPlot(): GardenPlot? = getPlot(playerLocation())
 
@@ -224,8 +224,8 @@ object GardenPlotApi {
     init {
         val list = mutableListOf<GardenPlot>()
         var slot = 2
-        for ((y, rows) in plotMap.withIndex()) {
-            for ((x, id) in rows.withIndex()) {
+        for ([y, rows] in plotMap.withIndex()) {
+            for ([x, id] in rows.withIndex()) {
                 val minX = ((x - 2) * 96 - 48).toDouble()
                 val minY = ((y - 2) * 96 - 48).toDouble()
                 val maxX = ((x - 2) * 96 + 48).toDouble()

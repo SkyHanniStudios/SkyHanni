@@ -6,8 +6,8 @@ import at.hannibal2.skyhanni.config.features.misc.tracker.generic.ItemTrackerSet
 import at.hannibal2.skyhanni.config.features.misc.tracker.generic.ItemTrackerSettings.ItemTrackerConfig.TextPart
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.PerTrackerConfig
 import at.hannibal2.skyhanni.data.ItemAddManager
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.TrackerManager
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
@@ -109,7 +109,7 @@ abstract class SkyHanniItemTracker<Data : ItemTrackerData<*>>(name: String) : Sk
         amount: Int,
         message: Boolean = true,
     ) = with(trackerConfig.itemTracker) {
-        val (itemName, price) = SlayerApi.getItemNameAndPrice(internalName, amount)
+        val [itemName, price] = SlayerApi.getItemNameAndPrice(internalName, amount)
         if (warnings.chat && price >= warnings.minimumChat && message) {
             componentBuilder {
                 appendWithColor("+Tracker Drop", ChatFormatting.GREEN)
@@ -147,7 +147,7 @@ abstract class SkyHanniItemTracker<Data : ItemTrackerData<*>>(name: String) : Sk
         val items = mutableMapOf<NeuInternalName, Long>()
         val dataItems = context.itemsAccessor.invoke()
         val itemTrackerConfig = trackerConfig.itemTracker
-        for ((internalName, itemProfit) in dataItems) {
+        for ([internalName, itemProfit] in dataItems) {
             if (!filter(internalName)) continue
 
             val amount = itemProfit.totalAmount
@@ -164,7 +164,8 @@ abstract class SkyHanniItemTracker<Data : ItemTrackerData<*>>(name: String) : Sk
         }
 
         val table = mutableMapOf<List<Renderable>, String>()
-        for ((internalName, price) in items.sortedDesc()) {
+
+        for ([internalName, price] in items.sortedDesc()) {
             val itemProfit = dataItems[internalName] ?: error("Item not found for $internalName")
 
             val amount = itemProfit.totalAmount

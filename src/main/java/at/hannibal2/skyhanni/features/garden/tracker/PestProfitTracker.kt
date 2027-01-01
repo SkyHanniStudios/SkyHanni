@@ -283,7 +283,7 @@ object PestProfitTracker : SkyHanniBucketedItemTracker<PestType, PestProfitTrack
                         // Sort by A-Z in displaying real types
                         data.pestKills.toList().sortedBy {
                             it.first.displayName
-                        }.forEach { (type, count) ->
+                        }.forEach { [type, count] ->
                             add("§7${type.pluralName}: §e${count.addSeparators()}")
                         }
                     },
@@ -298,7 +298,7 @@ object PestProfitTracker : SkyHanniBucketedItemTracker<PestType, PestProfitTrack
 
             var sprayCosts = 0.0
             val hoverTips = if (sumSpraysUsed > 0) buildList {
-                applicableSpraysUsed.forEach { (spray, count) ->
+                applicableSpraysUsed.forEach { [spray, count] ->
                     val sprayString = getPricePerOrNull(spray.toInternalName())?.let { price ->
                         val sprayCost = price * count
                         sprayCosts += sprayCost
@@ -386,7 +386,7 @@ object PestProfitTracker : SkyHanniBucketedItemTracker<PestType, PestProfitTrack
             val type = object : TypeToken<MutableMap<String, TrackedItem>>() {}.type
             val oldItems: MutableMap<String, TrackedItem> = ConfigManager.gson.fromJson(items, type)
 
-            oldItems.forEach { (neuInternalName, trackedItem) ->
+            oldItems.forEach { [neuInternalName, trackedItem] ->
                 val item = neuInternalName.toInternalName()
                 val pest = pestTypeMap.getOrPut(item) {
                     PestType.getByItemInternalNameOrNull(item) ?: PestType.UNKNOWN

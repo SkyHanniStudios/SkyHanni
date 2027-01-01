@@ -7,16 +7,16 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.stripHypixelMessage
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.compat.addChatMessageToChat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.unformattedTextForChatCompat
+import at.hannibal2.skyhanni.utils.json.SkyHanniTypeAdapter
 import com.google.gson.JsonParser
-import com.mojang.serialization.JsonOps
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.ComponentSerialization
 
 @SkyHanniModule
 object TestChatCommand {
@@ -57,7 +57,7 @@ object TestChatCommand {
     private fun extracted(isComplex: Boolean, text: String, isSilent: Boolean) {
         val component = if (isComplex) {
             try {
-                ComponentSerialization.CODEC.decode(JsonOps.INSTANCE, JsonParser.parseString(text)).getOrThrow().first
+                SkyHanniTypeAdapter.COMPONENT.typed<Component>().fromJsonTree(JsonParser.parseString(text))
             } catch (_: Exception) {
                 ChatUtils.userError("Please provide a valid JSON chat component (either in the command or via -clipboard)")
                 return
@@ -66,9 +66,15 @@ object TestChatCommand {
             text.replace("&", "§").asComponent()
         }
 
-        println("component unformatted: ${component.unformattedTextCompat()}")
-        println("${component.unformattedTextForChatCompat()} ${component.style} ${component.siblings}")
-        println(component)
+        SkyHanniLogger.logger.info(
+            """
+            Component unformatted: ${component.unformattedTextCompat()}
+            Component unformatted for chat: ${component.unformattedTextForChatCompat()}
+            Component style: ${component.style}
+            Component siblings: ${component.siblings}
+            Component: $component
+            """.trimIndent()
+        )
 
         val rawText = component.formattedTextCompat().stripHypixelMessage().replace("§", "&").replace("\n", "\\n")
         if (!isSilent) ChatUtils.chat("Testing message: §7$rawText", prefixColor = "§a")

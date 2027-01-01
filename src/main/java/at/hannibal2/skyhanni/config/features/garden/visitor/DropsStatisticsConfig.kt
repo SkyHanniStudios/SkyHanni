@@ -65,7 +65,8 @@ class DropsStatisticsConfig {
         ACCEPTED("§21,382 Accepted"),
         DENIED("§c254 Denied"),
         SPACER_1(" "),
-        COPPER("§c62,072 Copper"),
+        // TODO Rename to Brass
+        COPPER("§c62,072 Brass"),
         FARMING_EXP("§33.2m Farming EXP"),
         COINS_SPENT("§647.2m Coins Spent"),
         SPACER_2(" "),
@@ -85,7 +86,8 @@ class DropsStatisticsConfig {
         CULTIVATING_I("§b1 §9Cultivating I"),
         REPLENISH_I("§b1 §9Replenish I"),
         DELICATE("§b1 §9Delicate V"),
-        COPPER_DYE("§b1 §8Copper Dye"),
+        // TODO Rename to Brass Dye
+        COPPER_DYE("§b1 §8Brass Dye"),
         JUNGLE_KEY("§b1 §5Jungle Key"),
         FRUIT_BOWL("§b1 §9Fruit Bowl"),
         HARVEST_HARBINGER("§b1 §9Harvest Harbinger V"),

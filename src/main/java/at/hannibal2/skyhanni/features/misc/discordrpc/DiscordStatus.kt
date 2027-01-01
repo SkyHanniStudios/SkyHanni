@@ -8,16 +8,15 @@ import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PurseApi
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getCurrentMilestoneTier
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMaxTier
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMilestoneCounter
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.isMaxMilestone
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.percentToNextMilestone
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.GardenApi.getCropType
-import at.hannibal2.skyhanni.features.gui.customscoreboard.CustomScoreboardUtils
 import at.hannibal2.skyhanni.features.misc.compacttablist.AdvancedPlayerList
 import at.hannibal2.skyhanni.features.misc.items.enchants.Enchant
 import at.hannibal2.skyhanni.features.misc.pathfind.AreaNode
@@ -28,9 +27,9 @@ import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.extraAttributes
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
-import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.PlayerUtils
+import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
@@ -38,7 +37,6 @@ import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.TimeUtils.formatted
-import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import at.hannibal2.skyhanni.utils.compat.getIntOrDefault
 import kotlin.time.Duration.Companion.minutes
 
@@ -120,13 +118,13 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
 
     PURSE(
         {
-            val coins = PurseApi.getPurse()
-            val motes = CustomScoreboardUtils.getMotes().formatInt() // TODO put this in RiftApi instead of CustomScoreboardUtils
+            val coins = PurseApi.getPurse().toLong()
+            val motes = RiftApi.motes
 
             if (RiftApi.inRift()) {
                 "${motes.addSeparators()} ${StringUtils.pluralize(motes, "Mote")}"
             } else {
-                "${coins.addSeparators()} ${StringUtils.pluralize(coins.toInt(), "Coin")}"
+                "${coins.addSeparators()} ${StringUtils.pluralize(coins, "Coin")}"
             }
         },
     ),
@@ -182,7 +180,7 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
                         SkyBlockUtils.isBingoProfile -> "Ⓑ"
                         SkyBlockUtils.isStrandedProfile -> "☀"
                         else -> ""
-                    }
+                    },
                 )
 
                 // the profileName could be an empty string if the profile fruit hasn't loaded in yet, which is ok
@@ -268,9 +266,8 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
             val extraAttributes = itemInHand?.extraAttributes
             var stackingReturn = AutoStatus.STACKING.placeholderText
             if (extraAttributes != null) {
-                val enchantments = extraAttributes.getCompoundOrDefault("enchantments")
                 var stackingEnchant = ""
-                for ((name, enchant) in DiscordRPCManager.stackingEnchants) {
+                for ([name, enchant] in DiscordRPCManager.stackingEnchants) {
                     if (enchant.nbtNum in extraAttributes) {
                         stackingEnchant = name
                         break
@@ -278,7 +275,7 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
                 }
                 val stackingData = DiscordRPCManager.stackingEnchants[stackingEnchant] ?: Enchant.Stacking()
                 val levels = stackingData.stackLevel
-                val level = enchantments.getIntOrDefault(stackingEnchant)
+                val level = itemInHand.getHypixelEnchantments()?.get(stackingEnchant) ?: 0
                 val amount = extraAttributes.getIntOrDefault(stackingData.nbtNum)
                 val stackingPercent = getProgressPercent(amount, levels)
 
@@ -287,7 +284,6 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
                     else "$itemName: ${stackingEnchant.firstLetterUppercase()} $level ($stackingPercent)" // Hecatomb 100: (55.55%)
             }
             stackingReturn
-
         },
     ),
 

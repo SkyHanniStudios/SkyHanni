@@ -254,7 +254,7 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
         lineMap[CropFeverTrackerTextEntry.FEVER_DURATION] =
             Renderable.text("§7Crop Fever Duration: §b${feverUptime.format()}").toSearchable()
 
-        val (totalDuring, totalOutside) =
+        val [totalDuring, totalOutside] =
             if (data.selectedBucket == null) {
                 data.getTotalDuringCount() to data.getTotalOutsideCount()
             } else {
@@ -281,7 +281,7 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
             data.rngDrops.values
                 .flatMap { it.entries }
                 .groupBy({ it.key }, { it.value })
-                .mapValues { (_, values) -> values.sum() }
+                .mapValues { [_, values] -> values.sum() }
                 .toMutableMap()
         } else {
             data.rngDrops[data.selectedBucket] ?: mutableMapOf()

@@ -82,7 +82,7 @@ object DarkMonolithFeatures : SkyHanniItemTracker<DarkMonolithFeatures.Data>("Da
     )
 
     internal data class DarkMonolithStateData(
-        var knownEggs: Set<LorenzVec> = setOf(),
+        var knownEggs: Set<LorenzVec> = emptySet(),
         var foundEggVec: LorenzVec? = null,
         var lastFoundEggVec: LorenzVec? = null,
         var renderBox: AABB? = null,
@@ -197,9 +197,9 @@ object DarkMonolithFeatures : SkyHanniItemTracker<DarkMonolithFeatures.Data>("Da
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         val base = "mining.darkMonolith"
-        event.move(150, "$base.tracker", "$base.tracker.enabled")
-        event.move(150, "$base.trackerPosition", "$base.tracker.position")
-        event.move(150, "$base.perTrackerConfig", "$base.perTrackerConfig.perTrackerConfig")
+        event.move(153, "$base.tracker", "$base.tracker.enabled")
+        event.move(153, "$base.trackerPosition", "$base.tracker.position")
+        event.move(153, "$base.perTrackerConfig", "$base.tracker.perTrackerConfig")
     }
 
     @HandleEvent

@@ -66,7 +66,7 @@ object LivingCaveLivingMetalHelper {
     @HandleEvent
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
-        val (a, b) = pair ?: return
+        val [a, b] = pair ?: return
         if (animationStartTime.passedSince() > 4.seconds) return
 
         val maxTime = 500.milliseconds

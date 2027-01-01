@@ -21,10 +21,12 @@ class RadialGradientCircularRenderable private constructor(
     gradientProgress: Float = 0f,
     horizontalAlignment: RenderUtils.HorizontalAlignment = RenderUtils.HorizontalAlignment.CENTER,
     verticalAlignment: RenderUtils.VerticalAlignment = RenderUtils.VerticalAlignment.CENTER,
-) : CircularRenderable(
-    startColor, radius, smoothness, 100.0, endColor, horizontalAlignment, verticalAlignment
-),
-    TimeDependentRenderable {
+) : TimeDependentRenderable, CircularRenderable(
+    startColor,
+    radius,
+    smoothness,
+    100.0, endColor, horizontalAlignment, verticalAlignment
+) {
     override var lastRenderTime: SimpleTimeMark = SimpleTimeMark.now()
     private var gradientProgress: Float = gradientProgress % 360f // Bounded to 0 -> 360
     private var phaseOffset: Float = phaseOffSet % 1f // Bounded to 0 -> 1

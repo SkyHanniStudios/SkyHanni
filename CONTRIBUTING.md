@@ -40,15 +40,7 @@ downloaded. If not, you might need to link the Gradle project in the Gradle tab 
 
 </details>
 
-Make sure the Gradle JVM (found in the settings wheel in the Gradle tab, or by searching <kbd>Ctrl + Shift + A</kbd>
-for "Gradle JVM") is set to a Java 25 JDK.
-
-<details>
-<summary>🖼️Show Gradle JVM image</summary>
-
-![Gradle settings showing Java 25 being selected as JVM](docs/gradle-settings.png)
-
-</details>
+Gradle downloads the Java 25 JDK it runs on by itself. For IntelliJ to use it as well, you need IntelliJ 2025.1 or newer.
 
 Now that Gradle is done importing (which might take a few minutes the first time you download the project) we want to set up the Java
 version for the project.
@@ -148,6 +140,11 @@ CI. Do not manually edit `docs/CHANGELOG.md` or `docs/FEATURES.md`. These files 
   names that read like ordinary words, such as Hunting Box or Instance Chest Profit.
 - The builder removes double quotes from the main line of an entry, while extra info lines keep them. Write
   feature names in the main line without quotes, and put a quoted chat message into an extra info line.
+- When a pull request has several entries in the same category that belong to the same topic, combine them
+  into a single top-level entry. A topic is one feature or one area, and the top-level entry names it. Each
+  change goes into its own extra info line below that entry. That line is worded like a top-level entry and
+  starts with "Fixed", "Improved" or the verb its category uses. Entries on unrelated topics stay separate
+  top-level entries, even within the same category.
 
 Here is an explanation of which changes belong to each category:
 
@@ -369,6 +366,11 @@ not known to be protected as unprotected.
 Because of that, a "crash" means the client actually terminated, while a caught exception shown as a red chat message is an "error". Keep
 the two apart in pull request titles, changelog entries and issues, since calling an error a crash overstates how bad it is.
 
+## Hypixel API Usage
+
+Features that use Hypixel API data must follow the [Hypixel Public API policy](https://developer.hypixel.net/policies/). Only call
+endpoints that work without an API key, since SkyHanni does not have one.
+
 ## Additional Useful Development Tools
 
 ### DevAuth
@@ -424,7 +426,7 @@ This start script will automatically download all required libraries.
 
 SkyHanni reads the [NEU Item Repo](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) for item internal names, display names
 and recipes. NEU is not a dependency of SkyHanni.
-A copy of its files is stored on the computer under `.minecraft\skyhanni\neurepo`, next to the SkyHanni repo.
+A copy of its files is stored on the computer inside `.minecraft\skyhanni\neurepo.tar.gz`, next to the SkyHanni repo.
 
 ### Config
 
@@ -466,11 +468,15 @@ SkyHanni uses KSP to generate code at compile time. The processors live in `buil
 
 SkyHanni uses a repo system to easily change static variables without the need for a mod update.
 The repo is located at https://github.com/SkyHanniStudios/SkyHanni-REPO.
-A copy of all JSON files is stored on the computer under `.minecraft\skyhanni\shrepo`.
+A copy of all JSON files is stored on the computer inside `.minecraft\skyhanni\shrepo.tar.gz`.
 On every game start, the copy gets updated (if outdated and if not manually disabled).
 If you add stuff to the repo make sure it gets serialized. See
 the [JsonObjects](src/main/java/at/hannibal2/skyhanni/data/jsonobjects/repo)
-folder for how to properly do this. You also may have to disable repo auto update in game.
+folder for how to properly do this.
+To test repo changes locally, enable the debug option `Load Repos From Disk`. On the next load it extracts the repo into
+`.minecraft\skyhanni\shrepo`, where you can edit the files and apply them with `/shreloadlocalrepo`.
+Every new download, `/shupdaterepo` and the backup repo overwrite that folder, so you may have to disable repo auto update in game
+to keep your edits.
 
 If your PR adds or changes data in the repo, open a separate PR on the [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
 repository as well.

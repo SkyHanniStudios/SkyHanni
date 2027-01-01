@@ -93,7 +93,7 @@ object DraconicSacrificeTracker : SkyHanniItemTracker<DraconicSacrificeTracker.D
         add(
             Renderable.hoverTips(
                 "§b${data.itemsSacrificed.addSeparators()} §6Items Sacrificed",
-                data.sacrificedItemsMap.map { (item, amount) -> "$item: §b$amount" },
+                data.sacrificedItemsMap.map { [item, amount] -> "$item: §b$amount" },
             ).toSearchable(),
         )
 

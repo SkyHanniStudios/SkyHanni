@@ -59,7 +59,7 @@ object DianaProfitTracker : SkyHanniItemTracker<DianaProfitTracker.Data>("Diana 
         },
     )
 
-    private var allowedDrops = listOf<NeuInternalName>()
+    private var allowedDrops = emptyList<NeuInternalName>()
 
     private val patternGroup = RepoPattern.group("diana.chat")
 
@@ -219,7 +219,7 @@ object DianaProfitTracker : SkyHanniItemTracker<DianaProfitTracker.Data>("Diana 
 
     @HandleEvent
     private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
-        migrationMapping.forEach { (old, new) ->
+        migrationMapping.forEach { [old, new] ->
             event.move(70, "#profile.diana.$old", "#profile.diana.$new")
         }
     }

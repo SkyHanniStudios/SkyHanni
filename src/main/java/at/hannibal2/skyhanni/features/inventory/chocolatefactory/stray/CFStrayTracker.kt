@@ -5,10 +5,6 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
-import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.hoppity.EggFoundEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityEggType
@@ -214,7 +210,7 @@ object CFStrayTracker : SkyHanniTracker<CFStrayTracker.Data>("Stray Tracker") {
 
     private fun extractGoldenTypesCaught(data: Data): String {
         val goldenList = mutableListOf<String>()
-        data.goldenTypesCaught.sortedDesc().forEach { (key, count) -> goldenTypesMap[key]?.invoke(count, goldenList) }
+        data.goldenTypesCaught.sortedDesc().forEach { [key, count] -> goldenTypesMap[key]?.invoke(count, goldenList) }
         return if (goldenList.isEmpty()) "" else ("\n" + goldenList.joinToString("\n"))
     }
 
@@ -273,7 +269,7 @@ object CFStrayTracker : SkyHanniTracker<CFStrayTracker.Data>("Stray Tracker") {
         return true
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     fun onSecondPassed() {
         if (!isEnabled()) return
         InventoryUtils.getItemsInOpenChest().filter {
@@ -298,16 +294,16 @@ object CFStrayTracker : SkyHanniTracker<CFStrayTracker.Data>("Stray Tracker") {
         incrementGoldenType("sidedish")
     }
 
-    @HandleEvent(InventoryFullyOpenedEvent::class)
-    fun onInventoryFullyOpened() {
+    @HandleEvent
+    private fun onInventoryFullyOpened() {
         if (!isEnabled()) return
         // Force a refresh for party mode
         if (CFApi.inChocolateFactory && cfConfig.partyMode.get()) update()
         firstUpdate()
     }
 
-    @HandleEvent(InventoryCloseEvent::class)
-    fun onInventoryClose() {
+    @HandleEvent
+    private fun onInventoryClose() {
         if (!isEnabled()) return
         update() // Make sure we don't stay in party mode
     }
@@ -337,12 +333,12 @@ object CFStrayTracker : SkyHanniTracker<CFStrayTracker.Data>("Stray Tracker") {
             migrateJsonStringKeyToRarityKey(element, LorenzRarity::class.java)
         }
         val base = "inventory.chocolateFactory"
-        event.move(150, "$base.strayRabbitTracker", "$base.strayTracker.enabled")
-        event.move(150, "$base.strayTrackerConfig", "$base.strayTracker.perTrackerConfig")
-        event.move(150, "$base.strayRabbitTrackerPosition", "$base.strayTracker.position")
+        event.move(153, "$base.strayRabbitTracker", "$base.strayTracker.enabled")
+        event.move(153, "$base.strayTrackerConfig", "$base.strayTracker.perTrackerConfig")
+        event.move(153, "$base.strayRabbitTrackerPosition", "$base.strayTracker.position")
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     fun onConfigLoad() {
         cfConfig.partyMode.onToggle(::update)
     }

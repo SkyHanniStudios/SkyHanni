@@ -50,7 +50,9 @@ abstract class SkyhanniTimedTracker<Data : TimedTrackerData<*>>(name: String) : 
     }
 
     init {
-        if (timedConfig.resetSession) createNewSession()
+        if (timedConfig.resetSession) {
+            val _ = createNewSession()
+        }
         cleanEntries()
         trackerSet.add(this)
         update()
@@ -146,7 +148,7 @@ abstract class SkyhanniTimedTracker<Data : TimedTrackerData<*>>(name: String) : 
     private fun buildSwitcherView(): List<Renderable>? {
         val container = getData()?.sessionContainer ?: return null
         val current = container.resolveCurrentName(getDisplayMode())
-        val (previous, next) = container.getPrevNext(getDisplayMode(), current)
+        val [previous, next] = container.getPrevNext(getDisplayMode(), current)
         val hasMoreAfterNext = next?.let { container.getPrevNext(getDisplayMode(), it).second } != null
 
         fun switcherButton(label: String, string: String) = Renderable.clickable(

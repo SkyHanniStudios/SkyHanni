@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.data.SkyHanniNotification
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -112,8 +111,8 @@ object ItemUtils {
     private val compactItemNameCache = mutableMapOf<NeuInternalName, String>() // internal name -> compact item name
 
     // This map might not contain all stats the item has, compare with itemBaseStatsRaw if unclear
-    private var itemBaseStats = mapOf<NeuInternalName, Map<SkyblockStat, Int>>()
-    private var itemBaseStatsRaw = mapOf<NeuInternalName, Map<String, Int>>()
+    private var itemBaseStats = emptyMap<NeuInternalName, Map<SkyblockStat, Int>>()
+    private var itemBaseStatsRaw = emptyMap<NeuInternalName, Map<String, Int>>()
 
     private val missingRepoItems = mutableSetOf<String>()
     private var lastRepoWarning = SimpleTimeMark.farPast()
@@ -126,9 +125,9 @@ object ItemUtils {
     private fun verifyStats(allRawStats: Map<NeuInternalName, Map<String, Int>>) {
         val allItems = mutableMapOf<NeuInternalName, Map<SkyblockStat, Int>>()
         val unknownStats = mutableMapOf<String, String>()
-        for ((internalName, rawStats) in allRawStats) {
+        for ([internalName, rawStats] in allRawStats) {
             val stats = mutableMapOf<SkyblockStat, Int>()
-            for ((rawStat, value) in rawStats) {
+            for ([rawStat, value] in rawStats) {
                 val stat = SkyblockStat.getValueOrNull(rawStat.uppercase())
                 if (stat == null) {
                     unknownStats[rawStat.uppercase()] = "on ${internalName.asString()}"
@@ -158,7 +157,7 @@ object ItemUtils {
 
     fun NeuInternalName.getRawBaseStats(): Map<String, Int> = itemBaseStatsRaw[this].orEmpty()
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     private fun onConfigLoad() {
         ConditionalUtils.onToggle(SkyHanniMod.feature.misc.replaceRomanNumerals) {
             itemNameCache.clear()
@@ -472,7 +471,7 @@ object ItemUtils {
         val cleanLore = getCleanLore()
         for (line in cleanLore.reversed()) {
             if (UtilsPatterns.notRarityLoreLinePattern.matches(line)) continue
-            val (category, rarity) = UtilsPatterns.rarityLoreLinePattern.matchMatcher(line) {
+            val [category, rarity] = UtilsPatterns.rarityLoreLinePattern.matchMatcher(line) {
                 val category = (groupOrNull("itemCategory").orEmpty()).replace(" ", "_")
                 val rarity = group("rarity").replace(" ", "_")
                 category to rarity
@@ -670,14 +669,14 @@ object ItemUtils {
 
     private fun NeuInternalName.getRepoCompactName(): String {
         var name = repoItemName
-        for ((from, to) in compactNameReplace) {
+        for ([from, to] in compactNameReplace) {
             name = name.replace(from, to)
         }
         return name
     }
 
-    private var compactNameReplace = mapOf<String, String>()
-    var bazaarOverrides = mapOf<String, String>()
+    private var compactNameReplace = emptyMap<String, String>()
+    var bazaarOverrides = emptyMap<String, String>()
         private set
 
     internal data class BazaarOverride(
@@ -820,7 +819,7 @@ object ItemUtils {
 
     fun neededItems(recipe: PrimitiveRecipe): Map<NeuInternalName, Int> {
         val neededItems = mutableMapOf<NeuInternalName, Int>()
-        for ((material, amount) in recipe.ingredients.toPrimitiveItemStacks()) {
+        for ([material, amount] in recipe.ingredients.toPrimitiveItemStacks()) {
             neededItems.addOrPut(material, amount)
         }
         return neededItems
@@ -877,7 +876,7 @@ object ItemUtils {
         }
 
         val underscored = input.replace(" ", "_")
-        val matches = NeuItems.allItemsCache.filter { (name, internalName) ->
+        val matches = NeuItems.allItemsCache.filter { [name, internalName] ->
             name.contains(input, ignoreCase = true) || internalName.asString().contains(underscored, ignoreCase = true)
         }.values.toSet()
 
@@ -889,7 +888,7 @@ object ItemUtils {
             if (matches.size > max) {
                 add("§7(Showing only the first $max results of ${matches.size.addSeparators()} total)".asComponent())
             }
-            for ((internalName, price) in matches.associateWith { it.getPrice() }.sortedDesc().entries.take(max)) {
+            for ([internalName, price] in matches.associateWith { it.getPrice() }.sortedDesc().entries.take(max)) {
                 formatTestItem(internalName, price)
             }
         }

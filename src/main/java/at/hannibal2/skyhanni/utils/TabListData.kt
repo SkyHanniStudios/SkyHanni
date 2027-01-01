@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object TabListData {
     private val playerOrdering = Ordering.from(TabPlayerComparator())
-    private val copyDataConfig = CoroutineSettings("copy tab data")
+    private val copyCoroutine = CoroutineSettings("copy tab list data")
 
     @Environment(EnvType.CLIENT)
     internal class TabPlayerComparator : Comparator<PlayerInfo> {
@@ -93,7 +93,7 @@ object TabListData {
         val newTablistCache = readTabList()?.let { newTabList ->
             if (!SkyBlockUtils.onHypixel) DelayedRun.runDelayedReturning(2.seconds) {
                 if (SkyBlockUtils.onHypixel) {
-                    println("workaroundDelayedTabListUpdateAgain")
+                    SkyHanniLogger.logger.debug("workaroundDelayedTabListUpdateAgain")
                     newTabList.also { TabListUpdateEvent(it).post() }
                 } else tablistCache
             }.second() else newTabList
@@ -117,12 +117,12 @@ object TabListData {
         event.registerBrigadier("shcopytablistcomponent") {
             description = "Copies the tab list data to the clipboard"
             category = CommandCategory.DEVELOPER_DEBUG
-            coroutineSimpleCallback(copyDataConfig) { copyCommand() }
+            copyCoroutine.coroutineSimpleCallback { copyCommand() }
         }
         event.registerBrigadier("shcopytablist") {
             description = "Copies the tab list body to the clipboard"
             category = CommandCategory.DEVELOPER_DEBUG
-            coroutineSimpleCallback(copyDataConfig) { copyCommand(asComponents = false) }
+            copyCoroutine.coroutineSimpleCallback { copyCommand(asComponents = false) }
         }
     }
 }

@@ -14,7 +14,6 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getStringList
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.isPositive
 import at.hannibal2.skyhanni.utils.RegexUtils.anyMatches
-import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.getBooleanOrDefault
 import at.hannibal2.skyhanni.utils.compat.getByteOrDefault
 import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
@@ -159,12 +158,13 @@ object SkyBlockItemModifierUtils {
             val added = warnedAboutPetParseFailure.add(colorlessName)
             if (!added || lastWarnedParseFailure.passedSince() <= 1.minutes) return null
             lastWarnedParseFailure = SimpleTimeMark.now()
-            ErrorManager.skyHanniError(
+            ErrorManager.logErrorWithData(
+                e,
                 "Failed to parse pet info for item: $colorlessName",
-                "exception" to e.message,
                 "extraAttributes" to extraAttributes.toString(),
                 "petInfoJson" to petInfoJson,
             )
+            null
         }
     }
 
@@ -202,10 +202,7 @@ object SkyBlockItemModifierUtils {
     fun SafeItemStack.getRanchersSpeed() = getAttributeInt("ranchers_speed")
 
     fun SafeItemStack.getRune(): NeuInternalName? {
-        val runesMap = getExtraAttributes()?.getCompoundOrDefault("runes") ?: return null
-        val runesList = runesMap.keySet().associateWith { runesMap.getIntOrDefault(it) }.toList()
-        if (runesList.isEmpty()) return null
-        val (name, tier) = runesList.first()
+        val [name, tier] = getAttributeIntMap("runes")?.entries?.firstOrNull() ?: return null
         return "${name.uppercase()}_RUNE;$tier".toInternalName()
     }
 
@@ -230,14 +227,9 @@ object SkyBlockItemModifierUtils {
         scrolls.toList()
     }
 
-    fun SafeItemStack.getAttributes() = getExtraAttributes()
-        ?.takeIf { it.containsCompound("attributes") }
-        ?.getCompoundOrDefault("attributes")
-        ?.let { attr ->
-            attr.keySet().map {
-                it.uppercase() to attr.getIntOrDefault(it)
-            }.sortedBy { it.first }
-        }
+    fun SafeItemStack.getAttributes(): List<Pair<String, Int>>? = getAttributeIntMap("attributes")
+        ?.map { (key, value) -> key.uppercase() to value }
+        ?.sortedBy { it.first }
 
     fun SafeItemStack.hasAttributes() = getAttributes() != null
 
@@ -275,12 +267,7 @@ object SkyBlockItemModifierUtils {
 
     fun SafeItemStack.getPersonalCompactorActive() = getAttributeByte("PERSONAL_DELETOR_ACTIVE") == 1.toByte()
 
-    fun SafeItemStack.getHypixelEnchantments(): Map<String, Int>? = getExtraAttributes()
-        ?.takeIf { it.contains("enchantments") }
-        ?.run {
-            val enchantments = this.getCompoundOrDefault("enchantments")
-            enchantments.keySet().associateWith { enchantments.getIntOrDefault(it) }
-        }
+    fun SafeItemStack.getHypixelEnchantments(): Map<String, Int>? = getAttributeIntMap("enchantments")
 
     fun SafeItemStack.getAppliedPocketSackInASack(): Int? {
         val data = cachedData
@@ -297,6 +284,20 @@ object SkyBlockItemModifierUtils {
     fun SafeItemStack.getItemId() = getAttributeString("id")
 
     fun SafeItemStack.getMinecraftId() = BuiltInRegistries.ITEM.getKey(itemType)
+
+    // Credit to SkyblockAPI
+    fun SafeItemStack.getForagingBoosters(): List<NeuInternalName>? = buildList {
+        for ([type, maxTier] in getAttributeIntMap("booster_tiers") ?: return null) {
+            for (tier in 1..maxTier) {
+                if (tier == 1 && !type.equals("hunting_wisdom", ignoreCase = true)) {
+                    add("${type}_BOOSTER".toInternalName())
+                } else {
+                    val rarity = LorenzRarity.fromNeuPetIndex(tier - 1) ?: continue
+                    add("${type}_BOOSTER_${rarity.name}".toInternalName())
+                }
+            }
+        }
+    }
 
     private val identifierPattern = "[a-z0-9_\\-.:]+".toRegex()
 
@@ -349,6 +350,12 @@ object SkyBlockItemModifierUtils {
 
     private fun SafeItemStack.getAttributeInt(label: String) =
         getExtraAttributes()?.getIntOrDefault(label)?.takeUnless { it == 0 }
+
+    /** Null when the tag is missing, an empty map when it has no entries. */
+    private fun SafeItemStack.getAttributeIntMap(label: String): Map<String, Int>? {
+        val compound = getExtraAttributes()?.takeIf { it.containsCompound(label) }?.getCompoundOrDefault(label) ?: return null
+        return compound.keySet().associateWith { compound.getIntOrDefault(it) }
+    }
 
     private fun SafeItemStack.getAttributeLong(label: String) =
         getExtraAttributes()?.getLongOrDefault(label)?.takeUnless { it == 0L }

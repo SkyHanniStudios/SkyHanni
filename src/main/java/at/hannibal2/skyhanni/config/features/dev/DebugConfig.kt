@@ -75,6 +75,11 @@ class DebugConfig {
     var copyInternalName = InputConstants.UNKNOWN
 
     @Expose
+    @ConfigOption(name = "Copy Sub-Location", desc = "Copies the current SkyBlock sub-location to the clipboard.")
+    @ConfigEditorKeyMapping
+    var copySubLocation = InputConstants.UNKNOWN
+
+    @Expose
     @ConfigOption(
         name = "Copy Cosmetics Skull Data",
         desc = "Copies the cosmetic data for skins with different variants but no animations."
@@ -155,6 +160,16 @@ class DebugConfig {
     )
     @ConfigEditorBoolean
     var logRepoErrors: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Load Repos From Disk",
+        desc = "Load the SkyHanni and NEU repo from the folders .minecraft/skyhanni/shrepo and .minecraft/skyhanni/neurepo " +
+            "instead of the downloaded tar.gz. Edit the files, then run /shreloadlocalrepo or /neureloadrepo.\n" +
+            "§cEvery new tar.gz overwrites the folder: auto update, /shupdaterepo, /neuresetrepo and the backup repo.",
+    )
+    @ConfigEditorBoolean
+    var loadRepoFromDisk: Boolean = false
 
     @Expose
     @ConfigOption(
@@ -262,12 +277,12 @@ class DebugConfig {
     var remainingKillsDebug: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Track Sound", desc = "")
+    @ConfigOption(name = "Record Sounds", desc = "")
     @Accordion
-    val trackSound: TrackCommandConfig = TrackCommandConfig()
+    val recordSounds: RecordCommandConfig = RecordCommandConfig()
 
     @Expose
-    @ConfigOption(name = "Track Particle", desc = "")
+    @ConfigOption(name = "Record Particles", desc = "")
     @Accordion
-    val trackParticle: TrackCommandConfig = TrackCommandConfig()
+    val recordParticles: RecordCommandConfig = RecordCommandConfig()
 }

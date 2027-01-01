@@ -7,7 +7,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant as KInstant
 
 /**
- * This is a Helper Class similar to [SimpleTimeMark], 
+ * This is a Helper Class similar to [SimpleTimeMark],
  * but for a time-based estimate using server tick rate as clock source
  * instead of real time.
  *

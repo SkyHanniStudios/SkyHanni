@@ -29,6 +29,6 @@ class RepoPatternRegexTestMissing(config: Config, private val ctx: RepoPatternCo
 
     companion object {
         val regexConstructs = Regex("""(?<!\\)[.*+(){}\[|?]""")
-        val exactQuantifier = Regex("""\{\d+\}""")
+        val exactQuantifier = Regex("""\{\d+}""")
     }
 }

@@ -34,6 +34,11 @@ class SlayerConfig {
     val spider: SpiderConfig = SpiderConfig()
 
     @Expose
+    @ConfigOption(name = "Wolf", desc = "")
+    @Accordion
+    val wolf: WolfConfig = WolfConfig()
+
+    @Expose
     @Category(name = "Enderman", desc = "Enderman Slayer Feature")
     @Accordion
     val enderman: EndermanConfig = EndermanConfig()
@@ -201,12 +206,12 @@ class SlayerConfig {
             event.move(138, "${oldPath}remainingKillsHealth", "${remainingKillsPath}includeMobHealth")
             event.move(138, "${oldPath}remainingKillsPosition", "${remainingKillsPath}remainingKillsPosition")
 
-            event.move(150, "slayer.endermen", "slayer.enderman")
-            event.move(150, "slayer.blazes", "slayer.blaze")
+            event.move(153, "slayer.endermen", "slayer.enderman")
+            event.move(153, "slayer.blazes", "slayer.blaze")
             val oldBase = "slayer.itemProfitTracker"
-            event.move(150, "$oldBase.voidgloomInNest", "slayer.enderman.showInNest")
-            event.move(150, "$oldBase.voidgloomInNoArea", "slayer.enderman.showInNoArea")
-            event.move(150, "$oldBase.revenantInGraveyard", "slayer.zombie.showInGraveyard")
+            event.move(153, "$oldBase.voidgloomInNest", "slayer.enderman.showInNest")
+            event.move(153, "$oldBase.voidgloomInNoArea", "slayer.enderman.showInNoArea")
+            event.move(153, "$oldBase.revenantInGraveyard", "slayer.zombie.showInGraveyard")
         }
     }
 }

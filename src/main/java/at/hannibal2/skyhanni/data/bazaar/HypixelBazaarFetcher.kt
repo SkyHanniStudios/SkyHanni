@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.api.ApiStaticGetPath
 import at.hannibal2.skyhanni.utils.api.ApiUtils
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -37,7 +38,7 @@ object HypixelBazaarFetcher {
 
     private val bazaarFetchCoroutine = CoroutineSettings("bazaar api fetch", timeout = 1.minutes)
 
-    var latestProductInformation = mapOf<NeuInternalName, BazaarData>()
+    var latestProductInformation = emptyMap<NeuInternalName, BazaarData>()
     private val isFetching = AtomicBoolean(false)
     private var lastSuccessfulFetch = SimpleTimeMark.farPast()
     private var nextFetchTime = SimpleTimeMark.farPast()
@@ -75,7 +76,7 @@ object HypixelBazaarFetcher {
         val fetchType = if (nextFetchIsManual) "manual" else "automatic"
         nextFetchIsManual = false
         try {
-            val (_, jsonResponse) = ApiUtils.getJsonResponse(bzStatic).assertSuccessWithData()
+            val [_, jsonResponse] = ApiUtils.getJsonResponse(bzStatic).assertSuccessWithData()
                 ?: return onError(fetchType, Exception("Failed to fetch bazaar data from Hypixel API"))
             val response = ConfigManager.gson.fromJson<BazaarApiResponseJson>(jsonResponse)
             if (response.success) {
@@ -96,7 +97,7 @@ object HypixelBazaarFetcher {
         }
     }
 
-    private fun process(products: Map<String, BazaarProduct>) = products.mapNotNull { (key, product) ->
+    private fun process(products: Map<String, BazaarProduct>) = products.mapNotNull { [key, product] ->
         val internalName = NeuItems.transHypixelNameToInternalName(key)
         val instantBuyPrice = product.buySummary.minOfOrNull { it.pricePerUnit } ?: 0.0
         val instantSellPrice = product.sellSummary.maxOfOrNull { it.pricePerUnit } ?: 0.0
@@ -109,7 +110,7 @@ object HypixelBazaarFetcher {
             // Items that exist in Hypixel's Bazaar API, but not in NEU repo (not visible in the ingame bazaar).
             // Should only include Enchants
             if (!isUnobtainableBazaarProduct(key) && debugConfig.printMissingBazaarItems) {
-                println("Unknown bazaar product: $key/$internalName")
+                SkyHanniLogger.logger.warn("Unknown bazaar product: $key/$internalName")
             }
             return@mapNotNull null
         }
@@ -141,7 +142,7 @@ object HypixelBazaarFetcher {
         if (failedAttempts <= HIDDEN_FAILED_ATTEMPTS) {
             nextFetchTime = SimpleTimeMark.now() + 15.seconds
             ChatUtils.debug("$userMessage. (errorMessage=${e.message}, failedAttempts=$failedAttempts, $fetchType")
-            e.printStackTrace()
+            SkyHanniLogger.logger.error("$userMessage. (failedAttempts=$failedAttempts)", e)
         } else {
             nextFetchTime = SimpleTimeMark.now() + 15.minutes
             if (rawResponse == null || rawResponse == "{}") {

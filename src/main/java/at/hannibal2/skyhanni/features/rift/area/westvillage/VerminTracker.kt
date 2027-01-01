@@ -165,7 +165,7 @@ object VerminTracker : SkyHanniTracker<VerminTracker.Data>("Vermin Tracker") {
 
     override fun drawDisplayF(data: Data): List<Searchable> = buildList {
         addSearchString("§7Vermin Tracker:")
-        for ((vermin, amount) in data.count.entries.sortedBy { it.key.order }) {
+        for ([vermin, amount] in data.count.entries.sortedBy { it.key.order }) {
             val verminName = vermin.vermin
             addSearchString(" §7- §e${amount.addSeparators()} $verminName", verminName)
         }

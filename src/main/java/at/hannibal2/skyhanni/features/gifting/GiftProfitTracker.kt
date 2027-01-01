@@ -280,7 +280,7 @@ object GiftProfitTracker : SkyHanniItemTracker<GiftProfitTracker.Data>("Gift Tra
         }
 
         genericRewardPattern.matchMatcher(event.message) {
-            val (itemName, amount) = when (group("item")) {
+            val [itemName, amount] = when (group("item")) {
                 "◆ Ice Rune" -> "ICE_RUNE;1" to 1
                 else -> ItemUtils.readItemAmount(group("item")) ?: return
             }
@@ -297,7 +297,7 @@ object GiftProfitTracker : SkyHanniItemTracker<GiftProfitTracker.Data>("Gift Tra
         val giftsUsed = data.giftsUsed
         val applicableGifts = giftsUsed.filter { it.value > 0 }
         var totalGiftCost = 0.0
-        val giftCostStrings = applicableGifts.mapNotNull { (gift, count) ->
+        val giftCostStrings = applicableGifts.mapNotNull { [gift, count] ->
             val item = gift.toInternalName()
             val totalPrice = getPricePer(item) * count
             if (totalPrice > 0) {
@@ -337,7 +337,7 @@ object GiftProfitTracker : SkyHanniItemTracker<GiftProfitTracker.Data>("Gift Tra
         // Breakdown of rewards by rarity
         val totalRewards = data.rarityRewardTypesGained.sumAllValues().toLong()
         val applicableRarities = data.rarityRewardTypesGained.filter { it.value > 0 }
-        val rewardHoverTips = applicableRarities.map { (rarity, count) ->
+        val rewardHoverTips = applicableRarities.map { [rarity, count] ->
             "§7${count.addSeparators()}x ${rarity.displayName}§7"
         }
         totalRewards.takeIf { it > 0 }?.let {

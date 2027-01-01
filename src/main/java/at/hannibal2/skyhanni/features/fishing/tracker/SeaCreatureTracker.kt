@@ -61,7 +61,7 @@ object SeaCreatureTracker : SkyHanniTracker<SeaCreatureTracker.Data>("Sea Creatu
     private fun getCurrentCategories(data: Data): Map<CategoryName, Int> {
         val map = mutableMapOf<CategoryName, Int>()
         map[NAME_ALL] = data.amount.size
-        for ((category, names) in SeaCreatureManager.allVariants) {
+        for ([category, names] in SeaCreatureManager.allVariants) {
             val amount = names.count { it in data.amount }
             if (amount > 0) {
                 map[category] = amount
@@ -83,7 +83,7 @@ object SeaCreatureTracker : SkyHanniTracker<SeaCreatureTracker.Data>("Sea Creatu
         val realAmount = data.amount.filter { filter(it.key) }
 
         val total = realAmount.sumAllValues()
-        for ((name, amount) in realAmount.entries.sortedByDescending { it.value }) {
+        for ([name, amount] in realAmount.entries.sortedByDescending { it.value }) {
             val displayName = SeaCreatureManager.allFishingMobs[name]?.displayName ?: run {
                 ErrorManager.logErrorStateWithData(
                     "Sea Creature Tracker can not display a name correctly",
@@ -116,7 +116,7 @@ object SeaCreatureTracker : SkyHanniTracker<SeaCreatureTracker.Data>("Sea Creatu
         try {
             ChatUtils.debug("Sea Creature Tracker: Attempting migration")
             modify { data ->
-                SeaCreatureManager.allFishingMobs.forEach { (newName, seaCreature) ->
+                SeaCreatureManager.allFishingMobs.forEach { [newName, seaCreature] ->
                     seaCreature.oldNames.forEach { oldName ->
                         data.amount[oldName]?.let { amount ->
                             data.amount.remove(oldName)

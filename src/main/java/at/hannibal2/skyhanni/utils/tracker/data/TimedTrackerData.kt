@@ -31,7 +31,7 @@ abstract class TimedTrackerData<T : SessionUptime> : TrackerData<T>() {
 
     fun getOrPutEntry(displayMode: DisplayMode, string: String): MutableMap.MutableEntry<String, TimedTrackerData<*>> {
         val display = sessionContainer.sessions.getOrPut(displayMode) { mutableMapOf() }
-        display.getOrPut(string) { createNewSession() }
+        if (string !in display) display[string] = createNewSession()
         return display.entries.first { it.key == string }
     }
 

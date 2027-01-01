@@ -128,7 +128,7 @@ object CrystalNucleusTracker : SkyHanniItemTracker<CrystalNucleusTracker.Data>("
         modify {
             it.runsCompleted++
         }
-        for ((internalName, amount) in event.loot) {
+        for ([internalName, amount] in event.loot) {
             addItem(internalName, amount, false)
         }
     }

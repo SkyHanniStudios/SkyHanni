@@ -12,14 +12,12 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GhostDropsJson
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.PurseChangeCause
 import at.hannibal2.skyhanni.events.PurseChangeEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.SackChangeEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.SkillExpGainEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -69,8 +67,8 @@ object GhostTracker : SkyHanniItemTracker<GhostTracker.Data>("Ghost Tracker") {
         }
 
     private val isMaxBestiary get() = currentBestiaryKills >= MAX_BESTIARY_KILLS
-    private var allowedDrops = setOf<NeuInternalName>()
-    private var allowedSackDrops = setOf<NeuInternalName>()
+    private var allowedDrops = emptySet<NeuInternalName>()
+    private var allowedSackDrops = emptySet<NeuInternalName>()
 
     // TODO: in the future get from neu bestiary data
     private const val MAX_BESTIARY_KILLS = 100_000
@@ -181,7 +179,7 @@ object GhostTracker : SkyHanniItemTracker<GhostTracker.Data>("Ghost Tracker") {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
+    @HandleEvent
     private fun onSecondPassed() {
         if (!isEnabled()) return
         if (!TabWidget.BESTIARY.isActive && lastNoWidgetWarningTime.passedSince() > 1.minutes) {
@@ -364,7 +362,7 @@ object GhostTracker : SkyHanniItemTracker<GhostTracker.Data>("Ghost Tracker") {
         override fun toString(): String = display
     }
 
-    @HandleEvent(ConfigLoadEvent::class)
+    @HandleEvent
     private fun onConfigLoad() {
         val ghostStorage = ghostStorage ?: return
         if (ghostStorage.migratedTotalKills) return

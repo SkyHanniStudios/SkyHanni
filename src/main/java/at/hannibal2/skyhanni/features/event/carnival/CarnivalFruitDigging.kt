@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.event.carnival
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.DataWatcherUpdatedEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
@@ -42,7 +41,7 @@ object CarnivalFruitDigging {
 
     private var isPlayingFruitDigging = false
     private var lastSquareDug: GamePos? = null
-    private var remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
+    private val remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
 
     private val solver = FruitDiggingSolver(GRID_LENGTH)
     private var recommendation: FruitDiggingSolver.Recommendation? = null
@@ -204,8 +203,8 @@ object CarnivalFruitDigging {
 
     private var gameGrid = GameGrid()
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
 
         if (config.remainingFruitDisplay) {
@@ -283,7 +282,7 @@ object CarnivalFruitDigging {
                 if (label.isEmpty()) continue
                 val textPos = pos.toLorenzVec().add(0.5, 1.1, 0.5)
                 val yOffsetStart = -5f * (label.size - 1)
-                label.forEachIndexed { i, (text, color) ->
+                label.forEachIndexed { i, [text, color] ->
                     event.drawString(textPos, text, seeThroughBlocks = true, yOffset = yOffsetStart + i * 10, color = color, scale = .3)
                 }
             }
@@ -443,7 +442,10 @@ object CarnivalFruitDigging {
     fun resetData() {
         isPlayingFruitDigging = false
         gameGrid = GameGrid()
-        remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
+        remainingFruit.clear()
+        Fruit.entries.associateWith { it.count }.forEach {
+            remainingFruit[it.key] = it.value
+        }
         lastSquareDug = null
         recommendation = null
         solverDirty = false

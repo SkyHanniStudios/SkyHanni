@@ -60,8 +60,8 @@ class GardenBpsTrackerConfig : TopLevelTrackerConfig<GardenTrackerSettings> {
         @HandleEvent
         private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
             val base = "garden.gardenBpsTracker"
-            event.move(150, "$base.showDisplay", "$base.enabled")
-            event.move(150, "$base.pos", "$base.position")
+            event.move(153, "$base.showDisplay", "$base.enabled")
+            event.move(153, "$base.pos", "$base.position")
         }
     }
 }

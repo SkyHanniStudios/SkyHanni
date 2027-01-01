@@ -122,7 +122,7 @@ object MythologicalCreatureTracker : SkyHanniTracker<MythologicalCreatureTracker
         addSearchString("§7Mythological Creature Tracker:")
         val total = data.count.sumAllValues()
         val foundCreatures = data.count.filterValues { it > 0 }.keys
-        for ((creatureType, amount) in data.count.entries.sortedByDescending { it.value }) {
+        for ([creatureType, amount] in data.count.entries.sortedByDescending { it.value }) {
             val percentageSuffix = if (config.showPercentage.get()) {
                 val percentage = (amount.toDouble() / total).formatPercentage()
                 " §7$percentage"
@@ -139,15 +139,15 @@ object MythologicalCreatureTracker : SkyHanniTracker<MythologicalCreatureTracker
 
         var addedCreaturesSince = false
 
-        for ((creatureTrackerId, since) in data.since.entries.sortedBy { it.value }) {
-            val creature = DianaApi.getCreatureByTrackerName(creatureTrackerId) ?: continue
-            if (!creature.rare || creatureTrackerId !in foundCreatures) continue
+        for ([creatureTrackerId, since] in data.since.entries.sortedBy { it.value }) {
+            val (rare, name) = DianaApi.getCreatureByTrackerName(creatureTrackerId) ?: continue
+            if (!rare || creatureTrackerId !in foundCreatures) continue
 
             if (!addedCreaturesSince) {
                 addSearchString("§7Creatures since:")
                 addedCreaturesSince = true
             }
-            addSearchString("§7- §e${creature.name}§7: §e${since.addSeparators()} ")
+            addSearchString("§7- §e$name§7: §e${since.addSeparators()} ")
         }
 
     }
@@ -164,7 +164,7 @@ object MythologicalCreatureTracker : SkyHanniTracker<MythologicalCreatureTracker
         val dianaJson = event.getConstant<DianaJson>("events/Diana")
 
         modify {
-            dianaJson.mythologicalCreatures.forEach { (_, creature) ->
+            dianaJson.mythologicalCreatures.forEach { [_, creature] ->
                 it.since.putIfAbsent(creature.trackerId, 0)
             }
         }
@@ -187,7 +187,7 @@ object MythologicalCreatureTracker : SkyHanniTracker<MythologicalCreatureTracker
 
     private fun fixPastData(jsonElement: JsonElement) =
         jsonElement.asJsonObject.also {
-            it.entrySet().forEach { (k, v) -> it.add(k, fixData(v)) }
+            it.entrySet().forEach { [k, v] -> it.add(k, fixData(v)) }
         }
 
 

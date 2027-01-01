@@ -175,7 +175,7 @@ object EnderNodeTracker : SkyHanniTracker<EnderNodeTracker.Data>("Ender Node Tra
         if (!ProfileStorageData.loaded) return emptyMap()
 
         val newProfit = mutableMapOf<EnderNode, Double>()
-        for ((item, amount) in storage.lootCount) {
+        for ([item, amount] in storage.lootCount) {
             val altPrice = if (!SkyBlockUtils.noTradeMode) getPricePer(item.internalName) else 0.0
             val price = when (item.isEnderArmor()) {
                 true -> 10_000.0
@@ -223,7 +223,7 @@ object EnderNodeTracker : SkyHanniTracker<EnderNodeTracker.Data>("Ender Node Tra
             },
             EnderNodeDisplayEntry.ENDERMAN_PET to { data, list, _ ->
                 val lootProfit = getLootProfit(data)
-                val (c, u, r, e, l) = EnderNode.petEntries.map { (data.lootCount[it] ?: 0).addSeparators() }
+                val [c, u, r, e, l] = EnderNode.petEntries.map { (data.lootCount[it] ?: 0).addSeparators() }
                 val profit = EnderNode.petEntries.sumOf { lootProfit[it] ?: 0.0 }.shortFormat()
                 list.addSearchString("§f$c§7-§a$u§7-§9$r§7-§5$e§7-§6$l §fEnderman Pet §7(§6$profit§7)")
             },

@@ -54,7 +54,7 @@ object HoppityEggLocator {
     private var warningPending = false
 
     var sharedEggLocation: LorenzVec? = null
-    var possibleEggLocations = listOf<LorenzVec>()
+    var possibleEggLocations = emptyList<LorenzVec>()
     var currentEggType: HoppityEggType? = null
     var currentEggNote: String? = null
 
@@ -117,7 +117,7 @@ object HoppityEggLocator {
     }
 
     private fun SkyHanniRenderWorldEvent.drawGuessLocations() {
-        for ((index, eggLocation) in possibleEggLocations.withIndex()) {
+        for ([index, eggLocation] in possibleEggLocations.withIndex()) {
             val name = if (possibleEggLocations.size == 1) {
                 "§aGuess"
             } else "§aGuess #${index + 1}"
@@ -264,7 +264,7 @@ object HoppityEggLocator {
             category = CommandCategory.DEVELOPER_TEST
             argCallback("target", BrigadierArguments.integer()) { target ->
                 HoppityEggLocations.apiEggLocations[SkyBlockUtils.currentIsland]?.let {
-                    for ((i, location) in it.values.withIndex()) {
+                    for ([i, location] in it.values.withIndex()) {
                         if (i == target) {
                             IslandGraphs.pathFind(location, "Hoppity Test", condition = { true })
                             return@argCallback

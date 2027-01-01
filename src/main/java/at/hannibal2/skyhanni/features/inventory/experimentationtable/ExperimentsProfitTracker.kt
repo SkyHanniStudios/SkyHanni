@@ -78,7 +78,7 @@ object ExperimentsProfitTracker : SkyHanniItemTracker<ExperimentsProfitTracker.D
         }
 
         override fun getCoinName(item: TrackedItem) = ""
-        override fun getCoinDescription(item: TrackedItem) = listOf<String>()
+        override fun getCoinDescription(item: TrackedItem) = emptyList<String>()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
@@ -106,7 +106,7 @@ object ExperimentsProfitTracker : SkyHanniItemTracker<ExperimentsProfitTracker.D
             }
             it.xpGained += event.enchantingXpGained ?: 0L
         }
-        event.loot.forEach { (item, count) ->
+        event.loot.forEach { [item, count] ->
             addItem(item, count, command = false)
         }
     }

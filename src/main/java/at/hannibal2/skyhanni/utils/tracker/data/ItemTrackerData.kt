@@ -42,7 +42,7 @@ abstract class ItemTrackerData<T : SessionUptime> : TrackerData<T>() {
         internalName: NeuInternalName,
         amount: Int,
         command: Boolean,
-        removalRunner: (NeuInternalName) -> Unit? = { removeItem(internalName) },
+        removalRunner: (NeuInternalName) -> Unit = { removeItem(internalName) },
     ) = apply {
         if (!command) timesGained++
         totalAmount += amount
@@ -51,7 +51,7 @@ abstract class ItemTrackerData<T : SessionUptime> : TrackerData<T>() {
     }
 
     @Expose
-    var items: MutableMap<NeuInternalName, TrackedItem> = HashMap()
+    val items: MutableMap<NeuInternalName, TrackedItem> = HashMap()
 
     data class TrackedItem(
         @Expose var timesGained: Long = 0,
