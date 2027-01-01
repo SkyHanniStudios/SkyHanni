@@ -293,26 +293,41 @@ object GraphNodeEditor {
         ChatUtils.chat("Set extra weight to §e$weight§e.")
     }
 
-    fun setRoute(route: String) {
+    fun setRoute(route: String, insertIndex: Int? = null) {
         val node = state.activeNode ?: run {
             ChatUtils.userError("No node selected!")
             return
         }
-        if (node.route == route && node.routeIndex != null) {
-            GraphEditor.feedback("This node is already on route $route §7#${node.routeIndex}")
+        val routeNodes = state.nodes
+            .filter { isSameRoute(it.route, route) }
+            .sortedBy { it.routeIndex ?: Int.MAX_VALUE }
+            .toMutableList()
+        if (isSameRoute(node.route, route) && node.routeIndex != null) {
+            val currentIndex = routeNodes.indexOf(node) + 1
+            val targetIndex = insertIndex?.coerceIn(1, routeNodes.size)
+            if (targetIndex == null || targetIndex == currentIndex) {
+                GraphEditor.feedback("This node is already on route ${node.route} §7#${node.routeIndex}")
+                return
+            }
+            GraphEditorHistory.save("moved route ${node.id}")
+            routeNodes.remove(node)
+            routeNodes.add(targetIndex - 1, node)
+            routeNodes.forEachIndexed { index, routeNode -> routeNode.routeIndex = index + 1 }
+            GraphEditor.feedback("Moved node in route ${node.route} §7#$targetIndex")
             return
         }
         GraphEditorHistory.save("set route ${node.id}")
+        val existingRoute = routeNodes.firstOrNull()?.route
         val oldRoute = node.route
-        val nextIndex = state.nodes
-            .filter { it.route == route }
-            .mapNotNull { it.routeIndex }
-            .maxOrNull()
-            ?.plus(1) ?: 1
-        node.route = route
-        node.routeIndex = nextIndex
-        oldRoute?.let { normalizeRouteIndexes(it) }
-        GraphEditor.feedback("Added node to route $route §7#${node.routeIndex}")
+        routeNodes.remove(node)
+        val targetIndex = insertIndex?.coerceIn(1, routeNodes.size + 1) ?: (routeNodes.size + 1)
+        routeNodes.add(targetIndex - 1, node)
+        node.route = existingRoute ?: route
+        routeNodes.forEachIndexed { index, routeNode -> routeNode.routeIndex = index + 1 }
+        if (oldRoute != null && !isSameRoute(oldRoute, route)) {
+            normalizeRouteIndexes(oldRoute)
+        }
+        GraphEditor.feedback("Added node to route ${node.route} §7#${node.routeIndex}")
     }
 
     fun removeRoute() {
@@ -331,12 +346,16 @@ object GraphNodeEditor {
         GraphEditor.feedback("Removed node from route $route")
     }
 
-    private fun normalizeRouteIndexes(route: String) {
+    fun normalizeRouteIndexes(route: String) {
         state.nodes
-            .filter { it.route == route }
+            .filter { isSameRoute(it.route, route) }
             .sortedBy { it.routeIndex ?: Int.MAX_VALUE }
             .forEachIndexed { index, node -> node.routeIndex = index + 1 }
     }
+
+    private fun isSameRoute(first: String?, second: String): Boolean =
+        first != null && GraphEditorErrorFinder.normalizeRouteName(first) ==
+            GraphEditorErrorFinder.normalizeRouteName(second)
 
     private fun isEnabled() = GraphEditor.isEnabled()
 }

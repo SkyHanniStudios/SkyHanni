@@ -23,6 +23,7 @@ import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RaycastUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -282,15 +283,20 @@ object GraphEditorInput {
 
     private fun saveAndExitRouteMode() {
         val routeText = textBox.finalText().trim()
-        val newRoute = routeText.takeIf { it.replace(Regex("§."), "").isNotBlank() }
+        val positionMatch = routeIndexPattern.matchEntire(routeText)
+        val routeName = (positionMatch?.groupValues?.get(1) ?: routeText).trim()
+        val insertIndex = positionMatch?.groupValues?.get(2)?.toIntOrNull()
+        val newRoute = routeName.takeIf { it.removeColor().isNotBlank() }
         state.inRouteMode = false
         if (newRoute == null) {
             GraphNodeEditor.removeRoute()
         } else {
-            GraphNodeEditor.setRoute(newRoute)
+            GraphNodeEditor.setRoute(newRoute, insertIndex)
         }
         GraphEditor.feedback("Exited Route Mode.")
     }
+
+    private val routeIndexPattern = Regex("""^(.+?)\s+#(-?\d+)$""")
 
     private var moveToStart: LorenzVec? = null
 

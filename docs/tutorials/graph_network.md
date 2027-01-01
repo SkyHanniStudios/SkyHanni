@@ -263,10 +263,13 @@ To add a node to a route:
 - Type the route name and press **Exit Key** (by default `Enter`).
 - The node gets the next free index of that route automatically, so the order is the order in which you assign the nodes.
 
+Type the route name with a position (for example `Spot #3`) to insert the node at that position; the following nodes shift up by one. A node already on the route moves to the typed position. Positions below 1 or behind the last node are treated as the first or last position, so no gap is created.
+
 Clear the text and press **Enter** to remove the node from the route again.
 Removing a node in the middle renumbers the remaining nodes of the route, so the indexes stay without gaps.
 
 When you save with the **Save Key**, the route name and index are written into the graph JSON as `Route` and `RouteIndex` of the node.
+The edited route only becomes the island's active graph if the **Use as Island Area** option is enabled while saving, which is off by default.
 Use `/shnavigateall <route name>` to test the route in game.
 
 ### Advanced Editing Tools

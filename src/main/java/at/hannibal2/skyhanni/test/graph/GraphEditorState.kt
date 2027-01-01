@@ -45,7 +45,7 @@ class GraphEditorState {
         set(value) {
             field = value
             if (value) {
-                activeNode?.route?.let { textBox.textBox = it }
+                textBox.textBox = activeNode?.route.orEmpty()
                 textBox.makeActive()
             } else {
                 textBox.clear()
