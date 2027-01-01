@@ -29,6 +29,7 @@ import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
@@ -58,8 +59,15 @@ class ConfigManager {
     private val jsonHolder: Map<ConfigFileType, Any> = enumMapOf()
 
     lateinit var processor: BlockingMoulConfigProcessor
-    private var disableSaving = false
     private val pendingSaves = ConcurrentHashMap<ConfigFileType, String>()
+
+    /** Session only, switched with `/shconfig autosave`. While off, only [saveAll] and [writeFileJson] can write the config files. */
+    @Volatile
+    var autoSave = true
+        set(value) {
+            field = value
+            logger.log("Auto save turned ${if (value) "on" else "off"}")
+        }
 
     private fun setConfigHolder(type: ConfigFileType, value: Any) {
         require(value.javaClass == type.clazz)
@@ -74,10 +82,9 @@ class ConfigManager {
         }
         SkyHanniMod.configDir.mkdirs()
 
-
         for (fileType in ConfigFileType.entries) {
             val clazzInstance = fileType.clazz.getDeclaredConstructor().newInstance()
-            setConfigHolder(fileType, firstLoadFile(fileType.file, fileType, clazzInstance))
+            setConfigHolder(fileType, firstLoadFile(fileType, clazzInstance))
         }
 
         recreateConfig()
@@ -142,14 +149,15 @@ class ConfigManager {
         }
     }
 
-    private fun firstLoadFile(file: File?, fileType: ConfigFileType, defaultValue: Any): Any {
+    private fun firstLoadFile(fileType: ConfigFileType, defaultValue: Any): Any {
         val fileName = fileType.fileName
+        val file = fileType.file
         logger.log("Trying to load $fileName from $file")
         var output: Any? = defaultValue
 
-        if (file!!.exists()) {
+        if (file.exists()) {
             try {
-                val text = StringFileHandler(file).load()
+                val text = fileType.fileHandler.load()
                 val lenientGson = BaseGsonBuilder.lenientGson().create()
                 logger.log("load-$fileName-now")
 
@@ -212,7 +220,8 @@ class ConfigManager {
     }
 
     fun saveConfig(fileType: ConfigFileType, reason: String, now: Boolean = false) {
-        if (now) {
+        // while auto save is off, every save stays pending until it is back on
+        if (now && autoSave) {
             pendingSaves.remove(fileType)
             writeConfig(fileType, reason)
         } else {
@@ -220,34 +229,54 @@ class ConfigManager {
         }
     }
 
+    /** Tries to write every config file, also while [autoSave] is off. Returns the file types whose main file could not be written. */
+    fun saveAll(reason: String): List<ConfigFileType> = ConfigFileType.entries.filterNot {
+        pendingSaves.remove(it)
+        writeConfig(it, reason)
+    }
+
+    /** Reads the file of [fileType] from disk, independent of the loaded config. */
+    fun readFileJson(fileType: ConfigFileType): JsonObject =
+        JsonParser.parseString(fileType.fileHandler.load()).asJsonObject
+
+    /** Replaces the file of [fileType] with [json]. The loaded config does not change. */
+    @Synchronized
+    fun writeFileJson(fileType: ConfigFileType, json: JsonObject) {
+        fileType.fileHandler.save(gson.toJson(json))
+    }
+
     fun savePendingConfigs() {
+        if (!autoSave) return
         for (fileType in ConfigFileType.entries) {
             pendingSaves.remove(fileType)?.let { writeConfig(fileType, it) }
         }
     }
 
+    // StringFileHandler writes every save of a file through the same temp file, so saves must not overlap
     @Synchronized
-    private fun writeConfig(fileType: ConfigFileType, reason: String) {
+    private fun writeConfig(fileType: ConfigFileType, reason: String): Boolean {
         val data = jsonHolder[fileType] ?: error("Could not find json object for $fileType")
         val json = lazy { gson.toJson(data) }
-        try {
-            saveFile(fileType.file, fileType.fileName, data, json, reason)
+        return try {
+            val saved = saveFile(fileType.file, fileType.fileName, data, json, reason)
             saveFile(fileType.backupFile, fileType.fileName, data, json, reason)
+            saved
         } catch (e: ConcurrentModificationException) {
             logger.log("Config changed while saving ${fileType.fileName}, retrying later: ${e.message}")
             pendingSaves.putIfAbsent(fileType, reason)
+            false
         }
     }
 
-    private fun saveFile(file: File, fileName: String, data: Any, json: Lazy<String>, reason: String) {
-        if (disableSaving) return
-        if (HypixelData.hypixelAlpha && !PlatformUtils.isDevEnvironment) return
+    private fun saveFile(file: File, fileName: String, data: Any, json: Lazy<String>, reason: String): Boolean {
+        if (HypixelData.hypixelAlpha && !PlatformUtils.isDevEnvironment) return false
         logger.log("saveConfig: $reason")
         try {
             logger.log("Saving $fileName file")
             file.parentFile.mkdirs()
             StringFileHandler(file).save(json.value)
             logger.log("Saved $fileName file successfully")
+            return true
         } catch (e: ClassCastException) {
             ErrorManager.logErrorWithData(
                 e,
@@ -260,10 +289,7 @@ class ConfigManager {
         } catch (e: IOException) {
             logger.logError("Could not save $fileName file to $file", e)
         }
-    }
-
-    fun disableSaving() {
-        disableSaving = true
+        return false
     }
 
     /**
@@ -316,6 +342,7 @@ enum class ConfigFileType(val fileName: String, val clazz: Class<*>, val propert
     ;
 
     val file: File by lazy { SkyHanniMod.configDir.resolve("$fileName.json") }
+    val fileHandler by lazy { StringFileHandler(file) }
     val backupFile get() = getBackupFile(file)
 }
 
