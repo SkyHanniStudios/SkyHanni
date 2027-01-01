@@ -24,28 +24,28 @@ enum class NonGodPotEffect(
 ) {
     SMOLDERING(
         "Smoldering Polarization I",
-        displayName = "§aSmoldering Polarization I",
+        displayName = "§aSmoldering Polarization",
         effectGainedMessage = "You ate a Re-heated Gummy Polar Bear!",
         effectDuration = 1.hours,
         effectChangeType = EffectDurationChangeType.ADD,
     ),
     GLOWY(
         "Mushed Glowy Tonic I",
-        displayName = "§2Mushed Glowy Tonic I",
+        displayName = "§2Mushed Glowy Tonic",
         effectGainedMessage = "BUFF! You have gained Mushed Glowy Tonic I!",
         effectDuration = 1.hours,
         effectChangeType = EffectDurationChangeType.SET,
     ),
     WISP(
         "Wisp's Ice-Flavored Water I",
-        displayName = "§bWisp's Ice-Flavored Water I",
+        displayName = "§bWisp's Ice-Flavored Water",
         effectGainedMessage = "BUFF! You splashed yourself with Wisp's Ice-Flavored Water I!",
         effectDuration = 5.minutes,
         effectChangeType = EffectDurationChangeType.SET,
     ),
     GOBLIN(
         "King's Scent I",
-        displayName = "§2King's Scent I",
+        displayName = "§2King's Scent",
         effectGainedMessage = "[NPC] King Yolkar: This egg will help me stomach my pain.",
         effectRemovedMessage = "The Goblin King's foul stench has dissipated!",
         effectDuration = 20.minutes,
@@ -54,7 +54,7 @@ enum class NonGodPotEffect(
 
     INVISIBILITY(
         "Invisibility I",
-        displayName = "§8Invisibility I",
+        displayName = "§8Invisibility",
     ), // when wearing sorrow armor
 
     REV(
@@ -90,7 +90,7 @@ enum class NonGodPotEffect(
     HOT_CHOCOLATE(
         "Hot Chocolate Mixin I",
         isMixin = true,
-        displayName = "§6Hot Chocolate Mixin I",
+        displayName = "§6Hot Chocolate Mixin",
     ),
     MASON_JAR(
         "Celestial Mason Jar I",
@@ -107,6 +107,11 @@ enum class NonGodPotEffect(
         isMixin = true,
         displayName = "§fMelon Juice Mixin",
     ),
+    BLIZZARD_IN_A_BOTTLE(
+        "Blizzard in a Bottle I",
+        isMixin = true,
+        displayName = "§1Blizzard in a Bottle",
+    ),
 
     DEEP_TERROR(
         "Deepterror",
@@ -117,7 +122,7 @@ enum class NonGodPotEffect(
     GREAT_SPOOK(
         "Great Spook I",
         inventoryItemName = ".*Great Spook Potion.*",
-        displayName = "Great Spook I",
+        displayName = "Great Spook",
         effectGainedMessage = "You consumed a Great Spook Potion!",
         effectDuration = 24.hours,
         effectChangeType = EffectDurationChangeType.SET,
@@ -125,7 +130,7 @@ enum class NonGodPotEffect(
 
     DOUCE_PLUIE_DE_STINKY_CHEESE(
         "Douce Pluie de Stinky Cheese I",
-        displayName = "§eDouce Pluie de Stinky Cheese I",
+        displayName = "§eDouce Pluie de Stinky Cheese",
         effectGainedMessage = "BUFF! You have gained Douce Pluie de Stinky Cheese I!",
         effectDuration = 1.hours,
         effectChangeType = EffectDurationChangeType.SET,
@@ -156,7 +161,7 @@ enum class NonGodPotEffect(
 
     CURSE_OF_GREED(
         "Curse of Greed I",
-        displayName = "§4Curse of Greed I",
+        displayName = "§4Curse of Greed",
     ),
 
     COLD_RESISTANCE_4(
@@ -166,23 +171,24 @@ enum class NonGodPotEffect(
 
     POWDER_PUMPKIN(
         "Powder Pumpkin I",
-        displayName = "§fPowder Pumpkin I",
+        displayName = "§fPowder Pumpkin",
     ),
     FILET_O_FORTUNE(
         "Filet O' Fortune I",
-        displayName = "§fFilet O' Fortune I",
+        displayName = "§fFilet O' Fortune",
     ),
     CHILLED_PRISTINE_POTATO(
         "Chilled Pristine Potato I",
-        displayName = "§fChilled Pristine Potato I",
+        displayName = "§fChilled Pristine Potato",
     ),
     FIESTA_FLASK(
         "Fiesta Flask I",
-        displayName = "§6Fiesta Flask I",
+        displayName = "§6Fiesta Flask",
     ),
     SCATHA_IN_A_BOTTLE(
         "Scatha-in-a-Bottle I",
-        displayName = "§dScatha-in-a-Bottle I",
+        isMixin = true,
+        displayName = "§dScatha-in-a-Bottle",
     ),
 
     LUSHLILAC_BONBON(
