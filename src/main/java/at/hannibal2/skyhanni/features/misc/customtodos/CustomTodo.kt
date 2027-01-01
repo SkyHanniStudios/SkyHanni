@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.CronExpression
 import at.hannibal2.skyhanni.utils.KSerializable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
@@ -15,8 +16,6 @@ import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRend
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.google.gson.annotations.Expose
-import org.apache.logging.log4j.core.util.CronExpression
-import java.util.Date
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
@@ -189,9 +188,7 @@ data class CustomTodo(
     }
 
     private fun getTimerCronString(readyAt: SimpleTimeMark): String? {
-        val date = Date(readyAt.toMillis())
-        val cron = CronExpression(this.cronExpression)
-        val timeMark = SimpleTimeMark(cron.getNextValidTimeAfter(date).time)
+        val timeMark = CronExpression(cronExpression).nextAfter(readyAt) ?: return null
         val nextTime = timeMark + this.timer.seconds
 
         if (timeMark.isInPast() && nextTime.isInFuture()) return "§aReady"
