@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.substringBeforeLastOrNull
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
@@ -71,12 +72,6 @@ object RepoPatternManager {
 
     private val localLoading: Boolean
         get() = config.forceLocal.get() || (!insideTest && PlatformUtils.isDevEnvironment) || SkyHanniRepoManager.isUsingBackup
-
-    private val testLogger by lazy { System.getLogger(RepoPatternManager::class.java.name) }
-
-    private fun logError(message: String, cause: Throwable? = null) =
-        if (insideTest) testLogger.log(System.Logger.Level.ERROR, message, cause)
-        else SkyHanniMod.logger.error(message, cause)
 
     /**
      * Crash if in a development environment.
@@ -192,7 +187,7 @@ object RepoPatternManager {
                 return
             }
         } catch (e: PatternSyntaxException) {
-            logError("Error while loading pattern from repo", e)
+            SkyHanniLogger.logger.error("Error while loading pattern from repo", e)
         }
         it.value = Pattern.compile(it.defaultPattern)
         it.isLoadedRemotely = false
@@ -220,7 +215,7 @@ object RepoPatternManager {
         }
 
         if (patternMap.mapTo(mutableSetOf()) { it.first } != patternMap.indices.toSet()) {
-            logError("Incorrect index set for $arrayPattern")
+            SkyHanniLogger.logger.error("Incorrect index set for $arrayPattern")
             setDefaultPatterns()
         }
 
@@ -231,7 +226,7 @@ object RepoPatternManager {
             arrayPattern.wasOverridden = patternStrings != arrayPattern.defaultPattern
             return
         } catch (e: PatternSyntaxException) {
-            logError("Error while loading pattern from repo", e)
+            SkyHanniLogger.logger.error("Error while loading pattern from repo", e)
         }
         setDefaultPatterns()
     }
