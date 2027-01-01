@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.config.features.dev
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator.at
 import at.hannibal2.skyhanni.data.repo.AbstractRepoConfig
 import at.hannibal2.skyhanni.data.repo.AbstractRepoLocationConfig
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
@@ -13,6 +14,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import org.jetbrains.annotations.VisibleForTesting
 
 class RepositoryConfig : AbstractRepoConfig {
     @Expose
@@ -44,9 +46,9 @@ class RepositoryConfig : AbstractRepoConfig {
         override var user: String = "SkyHanniStudios"
 
         @Expose
-        @ConfigOption(name = "Repository Name", desc = "The Repository Name, default: SkyHanni-REPO")
+        @ConfigOption(name = "Repository Name", desc = "The Repository Name, default: SkyHanni-Data")
         @ConfigEditorText
-        override var repoName: String = "SkyHanni-REPO"
+        override var repoName: String = "SkyHanni-Data"
 
         @Expose
         @ConfigOption(name = "Repository Branch", desc = "The Repository Branch, default: main")
@@ -57,7 +59,7 @@ class RepositoryConfig : AbstractRepoConfig {
         override val defaultUser = "SkyHanniStudios"
 
         @Transient
-        override val defaultRepoName = "SkyHanni-REPO"
+        override val defaultRepoName = "SkyHanni-Data"
 
         @Transient
         override val defaultBranch = "main"
@@ -65,12 +67,22 @@ class RepositoryConfig : AbstractRepoConfig {
         @SkyHanniModule
         companion object {
             @HandleEvent
-            private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+            @VisibleForTesting
+            @Suppress("PrivateEventListener")
+            internal fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
                 // The repo moved from hannibal002 to SkyHanniStudios. Only that owner is replaced, any other
                 // owner stays.
                 event.transform(148, "dev.repo.location.user") { element ->
                     val owner = element.takeIf { it.isJsonPrimitive }?.asString
                     if (owner.equals("hannibal002", ignoreCase = true)) JsonPrimitive("SkyHanniStudios") else element
+                }
+                // Only the official repo has the new name, a fork under another owner keeps its own.
+                event.transform(153, "dev.repo.location.repoName") { element ->
+                    val owner = event.old.at("dev.repo.location.user".split("."), false)?.takeIf { it.isJsonPrimitive }?.asString
+                    val repoName = element.takeIf { it.isJsonPrimitive }?.asString
+                    val isOfficialRepo = owner.equals("SkyHanniStudios", ignoreCase = true) &&
+                        repoName.equals("SkyHanni-REPO", ignoreCase = true)
+                    if (isOfficialRepo) JsonPrimitive("SkyHanni-Data") else element
                 }
             }
         }

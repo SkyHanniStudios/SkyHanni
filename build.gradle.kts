@@ -110,7 +110,7 @@ val mixinTestRuntime = configurations.create("mixinTestRuntime") {
 val includeBackupRepo = tasks.register<DownloadBackupRepo>("includeBackupRepo") {
     description = "Download the SH repo archive, bundled as the backup repo"
     this.user = "SkyHanniStudios"
-    this.repo = "SkyHanni-REPO"
+    this.repo = "SkyHanni-Data"
     this.branch = "main"
     this.resourcePath = "assets/skyhanni/shrepo.tar.gz"
     this.outputDirectory.set(layout.buildDirectory.dir("downloadedRepo"))
