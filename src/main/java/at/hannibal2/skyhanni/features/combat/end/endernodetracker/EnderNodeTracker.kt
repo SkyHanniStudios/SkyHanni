@@ -170,10 +170,16 @@ object EnderNodeTracker {
     }
 
     @HandleEvent
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         config.textFormat.afterChange {
-            tracker.update()
+            if (ProfileStorageData.loaded) {
+                tracker.update()
+            }
         }
+    }
+
+    @HandleEvent
+    private fun onProfileDataReady() {
         tracker.update()
     }
 

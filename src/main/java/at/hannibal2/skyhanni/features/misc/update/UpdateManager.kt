@@ -20,6 +20,7 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.ItemUtils
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
@@ -79,7 +80,8 @@ object UpdateManager {
     private var hasCheckedForUpdate = false
 
     @HandleEvent
-    private fun onTick() {
+    private fun onWorldChange() {
+        if (!SkyBlockUtils.onHypixel) return
         if (hasCheckedForUpdate) return
         checkUpdate()
     }

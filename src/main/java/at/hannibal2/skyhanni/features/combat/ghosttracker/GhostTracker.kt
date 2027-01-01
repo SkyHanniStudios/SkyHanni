@@ -373,7 +373,7 @@ object GhostTracker {
     }
 
     @HandleEvent
-    private fun onConfigLoad() {
+    private fun onProfileDataReady() {
         val storage = storage ?: return
         if (storage.migratedTotalKills) return
         tracker.modify {

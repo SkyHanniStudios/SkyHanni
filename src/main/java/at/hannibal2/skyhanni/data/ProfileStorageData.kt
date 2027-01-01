@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.config.storage.OrderedWaypointsRoutes
 import at.hannibal2.skyhanni.config.storage.PlayerSpecificStorage
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.model.TabWidget
-import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.ProfileDataReadyEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
@@ -27,97 +26,129 @@ import kotlin.time.Duration.Companion.seconds
 object ProfileStorageData {
 
     var playerSpecific: PlayerSpecificStorage? = null
+        private set
+
     var profileSpecific: ProfileSpecificStorage? = null
+        private set
+
     var loaded = false
+        private set
+
     var repoReady = false
-    private var firstLoad = true
+        private set
+
     private var noTabListTime = SimpleTimeMark.farPast()
 
     private var sackPlayers: SackData.PlayerSpecific? = null
     var sackProfiles: SackData.ProfileSpecific? = null
+        private set
 
     private var hypixelDataLoaded = false
 
     private var storagePlayer: StorageData.PlayerSpecific? = null
     var storageProfiles: StorageData.ProfileSpecific? = null
+        private set
 
     private var petPlayers: PetDataStorage.PlayerSpecific? = null
     var petProfiles: PetDataStorage.ProfileSpecific? = null
+        internal set
 
     var orderedWaypointsRoutes: OrderedWaypointsRoutes? = null
+        private set
 
-    @HandleEvent(priority = HandleEvent.HIGHEST)
-    fun onProfileJoin(event: ProfileJoinEvent) {
-        val playerSpecific = playerSpecific
-        val sackPlayers = sackPlayers
-        val storagePlayer = storagePlayer
-        val petPlayers = petPlayers
-        val orderedWaypointsRoutes = orderedWaypointsRoutes
-        val profileName = event.name
-        if (playerSpecific == null) {
-            DelayedRun.runDelayed(10.seconds) {
-                workaroundIn10SecondsProfileStorage(profileName)
-            }
-            return
-        }
-        if (sackPlayers == null) {
-            ErrorManager.skyHanniError("sackPlayers is null in ProfileJoinEvent!")
-        }
-        if (storagePlayer == null) {
-            ErrorManager.skyHanniError("storagePlayer is null in ProfileJoinEvent!")
-        }
-        if (petPlayers == null) {
-            ErrorManager.skyHanniError("petPlayers is null in ProfileJoinEvent!")
-        }
-        if (orderedWaypointsRoutes == null) {
-            ErrorManager.skyHanniError("orderedWaypointRoutes is null in ProfileJoinEvent!")
-        }
-        loadProfileSpecific(playerSpecific, sackPlayers, storagePlayer, petPlayers, profileName)
-        postConfigLoadEvent()
+    private var activeProfileName: String? = null
+    private var profileJoinAttempt = 0
+
+    private fun postProfileDataReadyIfPossible() {
+        if (!loaded || !repoReady) return
+
+        ProfileDataReadyEvent().post()
     }
 
-    private fun workaroundIn10SecondsProfileStorage(profileName: String) {
-        println("workaroundIn10SecondsProfileStorage")
-        val playerSpecific = playerSpecific
-        val sackPlayers = sackPlayers
-        val storagePlayer = storagePlayer
-        val petPlayers = petPlayers
-        val orderedWaypointsRoutes = orderedWaypointsRoutes
+    @HandleEvent
+    private fun onRepoReload() {
+        if (repoReady) return
+        repoReady = true
+        postProfileDataReadyIfPossible()
+    }
 
-        if (playerSpecific == null) {
+    @HandleEvent(priority = HandleEvent.HIGHEST)
+    private fun onProfileJoin(event: ProfileJoinEvent) {
+        activeProfileName = event.name
+        profileJoinAttempt++
+
+        // Never keep the previous profile active if the new one fails to load.
+        resetProfileData()
+
+        val attempt = profileJoinAttempt
+        if (tryLoadProfileSpecific(event.name)) return
+
+        DelayedRun.runDelayed(10.seconds) {
+            // Ignore retries belonging to an older profile join.
+            if (attempt != profileJoinAttempt) return@runDelayed
+
+            // Already loaded by onHypixelJoin, or the player has left Hypixel.
+            if (loaded || !SkyBlockUtils.onHypixel) return@runDelayed
+
+            if (tryLoadProfileSpecific(event.name)) return@runDelayed
+
             ErrorManager.skyHanniError(
-                "failed to load your profile data delayed ",
+                "Failed to load your profile data after delayed retry",
+                "profileName" to event.name,
                 "onHypixel" to SkyBlockUtils.onHypixel,
                 "HypixelData.hypixelLive" to HypixelData.hypixelLive,
                 "HypixelData.hypixelAlpha" to HypixelData.hypixelAlpha,
                 "sidebarLinesFormatted" to ScoreboardData.sidebarLinesFormatted,
+                "playerSpecific" to (playerSpecific != null),
+                "sackPlayers" to (sackPlayers != null),
+                "storagePlayer" to (storagePlayer != null),
+                "petPlayers" to (petPlayers != null),
+                "orderedWaypointsRoutes" to (orderedWaypointsRoutes != null),
             )
         }
-        if (sackPlayers == null) {
-            ErrorManager.skyHanniError("sackPlayers is null in ProfileJoinEvent!")
-        }
-        if (storagePlayer == null) {
-            ErrorManager.skyHanniError("storagePlayer is null in ProfileJoinEvent!")
-        }
-        if (petPlayers == null) {
-            ErrorManager.skyHanniError("petPlayers is null in ProfileJoinEvent!")
-        }
-        if (orderedWaypointsRoutes == null) {
-            ErrorManager.skyHanniError("orderedWaypointRoutes is null in ProfileJoinEvent!")
-        }
+    }
 
-        loadProfileSpecific(playerSpecific, sackPlayers, storagePlayer, petPlayers, profileName)
-        postConfigLoadEvent()
+    private fun resetProfileData() {
+        loaded = false
+
+        profileSpecific = null
+        sackProfiles = null
+        storageProfiles = null
+        petProfiles = null
+
+        noTabListTime = SimpleTimeMark.farPast()
+    }
+
+    private fun tryLoadProfileSpecific(profileName: String): Boolean {
+        if (activeProfileName != profileName) return false
+
+        val player = playerSpecific ?: return false
+        val sacks = sackPlayers ?: return false
+        val storage = storagePlayer ?: return false
+        val pets = petPlayers ?: return false
+
+        // Waypoints are also initialized with player-specific data.
+        if (orderedWaypointsRoutes == null) return false
+
+        loadProfileSpecific(
+            playerSpecific = player,
+            sackPlayer = sacks,
+            storagePlayer = storage,
+            petPlayer = pets,
+            profileName = profileName,
+        )
+
+        return true
     }
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.PROFILE)) return
         noTabListTime = if (event.isClear()) SimpleTimeMark.now() else SimpleTimeMark.farPast()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (noTabListTime.isFarPast() || noTabListTime.passedSince() < 10.seconds) return
 
         playerSpecific?.let {
@@ -151,41 +182,56 @@ object ProfileStorageData {
         }
     }
 
-    private fun postConfigLoadEvent() {
-        ConfigLoadEvent(firstLoad).post()
-        firstLoad = false
-    }
-
     private fun loadProfileSpecific(
         playerSpecific: PlayerSpecificStorage,
-        sackProfile: SackData.PlayerSpecific,
+        sackPlayer: SackData.PlayerSpecific,
         storagePlayer: StorageData.PlayerSpecific,
         petPlayer: PetDataStorage.PlayerSpecific,
         profileName: String,
     ) {
         noTabListTime = SimpleTimeMark.farPast()
-        profileSpecific = playerSpecific.profiles.getOrPut(profileName) { ProfileSpecificStorage() }
-        sackProfiles = sackProfile.profiles.getOrPut(profileName) { SackData.ProfileSpecific() }
-        storageProfiles = storagePlayer.profiles.getOrPut(profileName) { StorageData.ProfileSpecific() }
-        petProfiles = petPlayer.profiles.getOrPut(profileName) { PetDataStorage.ProfileSpecific() }
+
+        val newProfileSpecific = playerSpecific.profiles.getOrPut(profileName) { ProfileSpecificStorage() }
+        val newSackProfiles = sackPlayer.profiles.getOrPut(profileName) { SackData.ProfileSpecific() }
+        val newStorageProfiles = storagePlayer.profiles.getOrPut(profileName) { StorageData.ProfileSpecific() }
+        val newPetProfiles = petPlayer.profiles.getOrPut(profileName) { PetDataStorage.ProfileSpecific() }
+
+        profileSpecific = newProfileSpecific
+        sackProfiles = newSackProfiles
+        storageProfiles = newStorageProfiles
+        petProfiles = newPetProfiles
+
         loaded = true
-        postConfigLoadEvent()
-        if (repoReady) ProfileDataReadyEvent().post()
+
+        postProfileDataReadyIfPossible()
     }
 
     @HandleEvent
-    fun onHypixelJoin(event: HypixelJoinEvent) {
+    private fun onHypixelJoin(event: HypixelJoinEvent) {
         val playerUuid = PlayerUtils.getRawUuid()
-        playerSpecific = SkyHanniMod.feature.storage.players.getOrPut(playerUuid) { PlayerSpecificStorage() }
+        val newPlayer = SkyHanniMod.feature.storage.players.getOrPut(playerUuid) { PlayerSpecificStorage() }
+
+        // Rejoining keeps the current profile, as ProfileJoinEvent is not posted again for the same name.
+        if (playerSpecific != null && playerSpecific !== newPlayer) {
+            profileJoinAttempt++
+            activeProfileName = null
+            // Lets HypixelData announce the profile again, even if the new account uses the same name.
+            HypixelData.profileName = ""
+            resetProfileData()
+        }
+
+        playerSpecific = newPlayer
         sackPlayers = SkyHanniMod.sackData.players.getOrPut(playerUuid) { SackData.PlayerSpecific() }
         storagePlayer = SkyHanniMod.storageData.players.getOrPut(playerUuid) { StorageData.PlayerSpecific() }
         petPlayers = SkyHanniMod.petData.players.getOrPut(playerUuid) { PetDataStorage.PlayerSpecific() }
         orderedWaypointsRoutes = SkyHanniMod.orderedWaypointsRoutesData
-        postConfigLoadEvent()
+
+        // Covers a profile join that arrived before the player data was ready.
+        if (!loaded) activeProfileName?.let { tryLoadProfileSpecific(it) }
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         hypixelDataLoaded = false
     }
 

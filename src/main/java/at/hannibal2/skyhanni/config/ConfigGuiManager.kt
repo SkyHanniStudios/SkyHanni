@@ -3,7 +3,7 @@ package at.hannibal2.skyhanni.config
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import io.github.notenoughupdates.moulconfig.gui.MoulConfigEditor
 
@@ -13,16 +13,26 @@ object ConfigGuiManager {
     private val widenConfig get() = SkyHanniMod.feature.gui.widenConfig
 
     @HandleEvent
-    fun onConfigLoad() {
-        getEditorInstance().wide = widenConfig.get()
-        ConditionalUtils.onToggle(widenConfig) {
+    private fun onConfigLoad() {
+        widenConfig.onToggle {
             getEditorInstance().wide = widenConfig.get()
         }
     }
 
-    var editor: MoulConfigEditor<SkyHanniConfig>? = null
+    private var editor: MoulConfigEditor<SkyHanniConfig>? = null
 
-    fun getEditorInstance() = editor ?: MoulConfigEditor(SkyHanniMod.configManager.processor).also { editor = it }
+    fun getEditorInstance() = editor ?: createEditorInstance().also { editor = it }
+
+    internal fun resetEditorInstance() {
+        editor = null
+    }
+
+    private fun createEditorInstance(): MoulConfigEditor<SkyHanniConfig> {
+        val processor = SkyHanniMod.configManager.processor
+        val editor = MoulConfigEditor(processor)
+        editor.wide = widenConfig.get()
+        return editor
+    }
 
     fun openConfigGui(search: String? = null) {
         val editor = getEditorInstance()

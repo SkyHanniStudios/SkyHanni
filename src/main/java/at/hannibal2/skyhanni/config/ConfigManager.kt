@@ -14,6 +14,8 @@ import at.hannibal2.skyhanni.data.jsonobjects.local.FriendsJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.JacobContestsJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.KnownFeaturesJson
 import at.hannibal2.skyhanni.data.jsonobjects.local.VisualWordsJson
+import at.hannibal2.skyhanni.events.ConfigLoadEvent
+import at.hannibal2.skyhanni.events.StorageLoadEvent
 import at.hannibal2.skyhanni.features.misc.update.UpdateManager
 import at.hannibal2.skyhanni.features.pets.PetDisplayConfigGuiManager
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -55,7 +57,7 @@ class ConfigManager {
 
     private val logger = SkyHanniLogger("config_manager")
 
-    private val jsonHolder: Map<ConfigFileType, Any> = enumMapOf()
+    private val jsonHolder = enumMapOf<ConfigFileType, Any>()
 
     lateinit var processor: BlockingMoulConfigProcessor
     private var disableSaving = false
@@ -65,7 +67,12 @@ class ConfigManager {
         require(value.javaClass == type.clazz)
         @Suppress("UNCHECKED_CAST")
         (type.property as KMutableProperty0<Any>).set(value)
-        (jsonHolder as MutableMap<ConfigFileType, Any>)[type] = value
+        jsonHolder[type] = value
+        if (type == FEATURES) {
+            ConfigLoadEvent.post()
+        } else {
+            StorageLoadEvent(type).post()
+        }
     }
 
     fun firstLoad() {
@@ -272,7 +279,7 @@ class ConfigManager {
      * the same instances for the entire session.
      */
     fun recreateConfig() {
-        ConfigGuiManager.editor = null
+        ConfigGuiManager.resetEditorInstance()
         PetDisplayConfigGuiManager.invalidate()
         ConfigUtils.clearEditorCache()
         val features = SkyHanniMod.feature
