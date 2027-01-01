@@ -1,12 +1,12 @@
 package at.hannibal2.skyhanni.features.mining.fossilexcavator.solver
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.config.features.mining.glacite.FossilExcavatorSolverConfig.SolverMode
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 object FossilSolver {
     private val config get() = SkyHanniMod.feature.mining.fossilExcavator.solver
+
     data class SolverSnapshot(
         val clickablePositions: Map<FossilTile, Int> = emptyMap(),
         val totalPossibleFossils: Int = 0,
@@ -101,25 +101,19 @@ object FossilSolver {
         Triple(FossilTile(5, 3), 0.200, 10),
         Triple(FossilTile(4, 4), 0.750, 8),
         Triple(FossilTile(5, 5), 0.500, 2),
-        Triple(FossilTile(5, 4), 1.000, 1)
+        Triple(FossilTile(5, 4), 1.000, 1),
     )
 
-    private fun getCurrentSequence(): Set<Triple<FossilTile, Double, Int>> {
-        return when (config.mode) {
-            SolverMode.FOSSIL -> if (FossilSolverDisplay.maxCharges < 18) riskyStartingSequence else safeStartingSequence
-            SolverMode.AVOID -> worstStartingSequence
-        }
+    private fun getCurrentSequence(): Set<Triple<FossilTile, Double, Int>> = when (config.mode) {
+        FOSSIL -> if (FossilSolverDisplay.maxCharges < 18) riskyStartingSequence else safeStartingSequence
+        AVOID -> worstStartingSequence
     }
 
-    private fun isPositionInStartSequence(position: FossilTile): Boolean {
-        return getCurrentSequence().any { it.first == position }
-    }
+    private fun isPositionInStartSequence(position: FossilTile): Boolean = getCurrentSequence().any { it.first == position }
 
-    fun getChosenPosition(possibleClickPositions: Map<FossilTile, Int>): Map.Entry<FossilTile, Int>? {
-        return when (config.mode) {
-            SolverMode.FOSSIL -> possibleClickPositions.maxByOrNull { it.value }
-            SolverMode.AVOID -> possibleClickPositions.minByOrNull { it.value }
-        }
+    private fun getChosenPosition(possibleClickPositions: Map<FossilTile, Int>): Map.Entry<FossilTile, Int>? = when (config.mode) {
+        FOSSIL -> possibleClickPositions.maxByOrNull { it.value }
+        AVOID -> possibleClickPositions.minByOrNull { it.value }
     }
 
     private val solvingMutex = Mutex()
@@ -182,7 +176,7 @@ object FossilSolver {
 
         currentSnapshot = SolverSnapshot(
             clickablePositions = possibleClickPositions,
-            totalPossibleFossils = totalPossibleTiles
+            totalPossibleFossils = totalPossibleTiles,
         )
 
         val chosenPosition = getChosenPosition(possibleClickPositions) ?: run {
@@ -201,9 +195,7 @@ object FossilSolver {
         invalidPositions: Set<FossilTile>,
         foundPositions: Set<FossilTile>,
     ): Boolean {
-        if (fossil.tiles.any { !isValidPosition(it, invalidPositions) }) {
-            return false
-        }
+        if (fossil.tiles.any { !isValidPosition(it, invalidPositions) }) return false
 
         for (pos in foundPositions) {
             if (!fossil.tiles.contains(pos)) {

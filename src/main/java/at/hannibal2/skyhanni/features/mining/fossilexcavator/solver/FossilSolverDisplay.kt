@@ -3,11 +3,8 @@ package at.hannibal2.skyhanni.features.mining.fossilexcavator.solver
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.config.features.mining.glacite.FossilExcavatorSolverConfig.SolverMode
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
 import at.hannibal2.skyhanni.features.mining.fossilexcavator.FossilExcavatorApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -75,10 +72,10 @@ object FossilSolverDisplay {
     var possibleFossilTypes = emptySet<FossilType>()
 
     @HandleEvent
-    fun onWorldChange() = clearData()
+    private fun onWorldChange() = clearData()
 
     @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) = clearData()
+    private fun onInventoryClose() = clearData()
 
     // TODO reshape to a data class, use Resettable
     private fun clearData() {
@@ -95,7 +92,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         val slots = InventoryUtils.getItemsInOpenChest()
         val itemNames = slots.map { it.item.cleanName }
@@ -148,7 +145,7 @@ object FossilSolverDisplay {
         }
     }
 
-    fun shouldCancelClick(slotIndex: Int): Boolean {
+    private fun shouldCancelClick(slotIndex: Int): Boolean {
         val snapshot = FossilSolver.currentSnapshot
         val totalTiles = snapshot.totalPossibleFossils
         val guaranteedSlots = if (totalTiles > 0) {
@@ -157,21 +154,19 @@ object FossilSolverDisplay {
                 .keys
                 .map { it.toSlotIndex() }
                 .toSet()
-        } else {
-            emptySet()
-        }
+        } else emptySet()
 
         val hasGuaranteedSlot = guaranteedSlots.isNotEmpty()
         val isClickingGuaranteed: Boolean = slotIndex in guaranteedSlots
 
         return when (config.mode) {
-            SolverMode.AVOID -> isClickingGuaranteed
-            SolverMode.FOSSIL -> hasGuaranteedSlot && !isClickingGuaranteed
+            AVOID -> isClickingGuaranteed
+            FOSSIL -> hasGuaranteedSlot && !isClickingGuaranteed
         }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isEnabled()) return
         if (inExcavatorMenu) return
 
@@ -190,7 +185,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onForegroundDrawn(event: GuiContainerEvent.ForegroundDrawnEvent) {
+    private fun onForegroundDrawn(event: GuiContainerEvent.ForegroundDrawnEvent) {
         if (!isEnabled()) return
         if (inExcavatorMenu) return
         if (slotToClick == null) return
@@ -203,7 +198,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onRenderItemTip(event: RenderInventoryItemTipEvent) {
+    private fun onRenderItemTip(event: RenderInventoryItemTipEvent) {
         if (!isEnabled()) return
         if (!config.showPercentage) return
         if (slotToClick != event.slot.index) return
@@ -216,7 +211,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    private fun onChestGuiRender() {
         if (!isEnabled()) return
 
         // Render here so they can move it around. As if you press key while doing the excavator you lose the scrap
@@ -241,7 +236,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(36, "mining.fossilExcavator", "mining.fossilExcavator2.solver")
         event.move(37, "mining.fossilExcavator2", "mining.fossilExcavator")
     }
