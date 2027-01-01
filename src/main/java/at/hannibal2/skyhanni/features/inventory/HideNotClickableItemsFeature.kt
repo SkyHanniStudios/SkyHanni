@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.inventory
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.api.StorageApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.HypixelData
@@ -16,6 +17,7 @@ import at.hannibal2.skyhanni.features.mining.fossilexcavator.FossilExcavatorApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.features.rift.RiftApi.motesNpcPrice
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getNpcPrice
@@ -49,6 +51,7 @@ object HideNotClickableItemsFeature {
 
     private val hideNpcSellFilter = MultiFilter()
     private val hideInStorageFilter = MultiFilter()
+    private val storagePage = InventoryDetector(checkInventoryName = ::isStoragePage)
     private val itemsToSalvage = mutableListOf<String>()
     private val hidePlayerTradeFilter = MultiFilter()
     private val notAuctionableFilter = MultiFilter()
@@ -90,12 +93,13 @@ object HideNotClickableItemsFeature {
 
     @HandleEvent
     private fun onRepoReload(event: RepositoryReloadEvent) {
-        val hideNotClickable = event.getConstant<HideNotClickableItemsJson>("HideNotClickableItems")
-        hideNpcSellFilter.load(hideNotClickable.hideNpcSell)
-        hideInStorageFilter.load(hideNotClickable.hideInStorage)
-        hidePlayerTradeFilter.load(hideNotClickable.hidePlayerTrade)
-        notAuctionableFilter.load(hideNotClickable.notAuctionable)
-        updateSalvageList(hideNotClickable.salvage)
+        with(event.getConstant<HideNotClickableItemsJson>("HideNotClickableItems")) {
+            hideNpcSellFilter.load(hideNpcSell)
+            hideInStorageFilter.load(hideInStorage)
+            hidePlayerTradeFilter.load(hidePlayerTrade)
+            notAuctionableFilter.load(notAuctionable)
+            updateSalvageList(salvage)
+        }
     }
 
     private fun updateSalvageList(data: SalvageFilter) {
@@ -433,8 +437,13 @@ object HideNotClickableItemsFeature {
             (stack.getItemId() != "PET" && (stack.getInternalNameOrNull()?.getNpcPrice() ?: 0.0) > 0)
     }
 
+    private fun isStoragePage(inventoryName: String): Boolean {
+        val type = StorageApi.getStorageInventoryOrNull(inventoryName)?.type
+        return type == ENDER_CHEST || type == BACKPACK
+    }
+
     private fun ItemNotClickableEvent.hideInStorage(): Boolean {
-        if (!chestName.contains("Ender Chest") && !chestName.contains("Backpack") && chestName != "Storage") return false
+        if (!storagePage.isInside() && chestName != "Storage") return false
 
         if (ItemUtils.isSkyBlockMenuItem(stack)) {
             hideReason = "The SkyBlock Menu cannot be put into the storage!"

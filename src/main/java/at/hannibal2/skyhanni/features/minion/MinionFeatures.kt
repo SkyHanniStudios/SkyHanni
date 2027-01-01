@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.BlockClickEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
@@ -33,17 +32,18 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceTo
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
-import at.hannibal2.skyhanni.utils.NumberUtil.formatDouble
+import at.hannibal2.skyhanni.utils.NumberUtil.formatDoubleOrNull
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimal
 import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.RegexUtils.find
+import at.hannibal2.skyhanni.utils.RegexUtils.firstComponentMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -69,6 +69,7 @@ object MinionFeatures {
 
     const val MINION_FUEL_SLOT = 19
     const val MINION_PICKUP_SLOT = 53
+    const val MINION_HOPPER_SLOT = 28
 
     private val config get() = SkyHanniMod.feature.misc.minions
     private var lastClickedEntity: LorenzVec? = null
@@ -134,6 +135,15 @@ object MinionFeatures {
         "You applied the eyedrops on the minion and ran out!",
     )
 
+    /**
+     * REGEX-TEST: Held Coins: 151,389
+     * REGEX-TEST: Held Coins: 11,064,211.9
+     */
+    private val heldCoinsPattern by patternGroup.pattern(
+        "item.heldcoins",
+        "Held Coins: (?<coins>[\\d,.]+)",
+    )
+
     var lastMinion: LorenzVec? = null
     private var lastStorage: LorenzVec? = null
     var minionInventoryOpen = false
@@ -143,7 +153,7 @@ object MinionFeatures {
         get() = ProfileStorageData.profileSpecific?.minions
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onPlayerInteraction(event: PlayerInteractionEvent) {
+    private fun onPlayerInteraction(event: PlayerInteractionEvent) {
         if (event.action != ClickAction.RIGHT_CLICK_BLOCK) return
 
         val vec = event.face?.unitVec3i ?: return
@@ -167,14 +177,15 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    fun onBlockClick(event: BlockClickEvent) {
+    private fun onBlockClick(event: BlockClickEvent) {
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
 
         lastStorage = event.position
     }
 
+    @Suppress("MismatchedPrimaryFunctionName")
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    fun onRenderLastClickedMinion(event: SkyHanniRenderWorldEvent) {
+    private fun onRenderLastClickedMinion(event: SkyHanniRenderWorldEvent) {
         if (!config.lastClickedMinion.display) return
 
         val color = config.lastClickedMinion.color.toColor()
@@ -196,7 +207,7 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         val inventoryName = event.inventoryName
         if (!minionTitlePattern.find(inventoryName)) return
 
@@ -212,14 +223,14 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnIslands = [PRIVATE_ISLAND, HUB])
-    fun onInventoryUpdated(event: InventoryUpdatedEvent) {
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (minionInventoryOpen) {
             MinionOpenEvent(event.inventoryName, event.inventoryItems).post()
         }
     }
 
     @HandleEvent
-    fun onMinionOpen(event: MinionOpenEvent) {
+    private fun onMinionOpen(event: MinionOpenEvent) {
         removeBuggedMinions()
         val minions = minions ?: return
         val entity = lastClickedEntity ?: return
@@ -241,7 +252,7 @@ object MinionFeatures {
     }
 
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shfixminions") {
             description = "Removed bugged minion locations from your private island"
             category = CommandCategory.USERS_BUG_FIX
@@ -276,7 +287,7 @@ object MinionFeatures {
     }
 
     @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) {
+    private fun onInventoryClose(event: InventoryCloseEvent) {
         if (event.reopenSameName) return
 
         minionStorageInventoryOpen = false
@@ -301,7 +312,7 @@ object MinionFeatures {
     // Todo this calculation should not happen invariably when null.
     //  Use a "dirty" flag or something similar, and handle state management.
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onTick() {
+    private fun onTick() {
         if (display != null) return
 
         if (MinecraftCompat.screen is ContainerScreen && config.hopperProfitDisplay) {
@@ -318,12 +329,16 @@ object MinionFeatures {
         return list.joinToString(" ") + " $number"
     }
 
+    /** Coins held by the hopper of the open minion menu. */
+    fun getHeldCoinsOrNull(): Double? {
+        val hopper = InventoryUtils.getItemsInOpenChest().find { it.index == MINION_HOPPER_SLOT }?.item ?: return null
+        return heldCoinsPattern.firstComponentMatcher(hopper.getLoreComponent()) { group("coins").formatDoubleOrNull() }
+    }
+
     private fun updateCoinsPerDay(): String {
         val loc = lastMinion ?: return "§cNo last minion found! Try reopening the minion view."
-        val slot = InventoryUtils.getItemsInOpenChest().find { it.index == 28 } ?: return ""
-
-        val stack = slot.item
-        val line = stack.getLore().find { it.contains("Held Coins") } ?: return ""
+        val slot = InventoryUtils.getItemsInOpenChest().find { it.index == MINION_HOPPER_SLOT } ?: return ""
+        val coins = getHeldCoinsOrNull() ?: return ""
 
         val duration = minions?.get(loc)?.let {
             val lastClicked = it.lastClicked
@@ -333,19 +348,15 @@ object MinionFeatures {
             SimpleTimeMark.now() - lastClicked
         } ?: return "§cCan't calculate coins/day: No time data available!"
 
-        // §7Held Coins: §b151,389
-        // TODO use regex
-        val coins = line.split(": §b")[1].formatDouble()
-
         val coinsPerDay = (coins / (duration.inWholeMilliseconds)) * 1000 * 60 * 60 * 24
 
         val format = coinsPerDay.toInt().addSeparators()
-        return "§7Coins/day with ${stack.hoverName.formattedTextCompatLeadingWhiteLessResets()}§7: §6$format coins"
+        return "§7Coins/day with ${slot.item.hoverName.formattedTextCompatLeadingWhiteLessResets()}§7: §6$format coins"
     }
 
     // TODO reshape to data class, use Resettable
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         lastClickedEntity = null
         lastMinion = null
         lastMinionOpened = 0L
@@ -356,7 +367,7 @@ object MinionFeatures {
     private const val MINION_COIN_ACHIEVEMENT = "minion hopper"
 
     @HandleEvent
-    fun onAchievementRegistration(event: AchievementRegistrationEvent) {
+    private fun onAchievementRegistration(event: AchievementRegistrationEvent) {
         val achievement = Achievement(
             name = "Inflation Contributor".asComponent(),
             description = "Gain Coins from a single Minion Hopper".asComponent(),
@@ -367,7 +378,7 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
         val message = event.cleanMessage
         minionCoinPattern.matchMatcher(message) {
             if (System.currentTimeMillis() - lastInventoryClosed < 2_000) {
@@ -409,19 +420,20 @@ object MinionFeatures {
         }
     }
 
+    @Suppress("MismatchedPrimaryFunctionName")
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onRenderLastEmptied(event: SkyHanniRenderWorldEvent) {
+    private fun onRenderLastEmptied(event: SkyHanniRenderWorldEvent) {
         val playerLocation = LocationUtils.playerLocation()
         val minions = minions ?: return
-        for (minion in minions) {
-            val location = minion.key.up()
+        for ([minionLocation, minionConfig] in minions) {
+            val location = minionLocation.up()
             if (location.distanceToPlayer() > 50) continue
 
-            val lastEmptied = minion.value.lastClicked
+            val lastEmptied = minionConfig.lastClicked
             if (playerLocation.distance(location) >= config.emptiedTime.distance) continue
 
             if (config.nameDisplay) {
-                val displayName = minion.value.displayName
+                val displayName = minionConfig.displayName
                 val name = "§6" + if (config.nameOnlyTier) {
                     displayName.split(" ").last()
                 } else displayName
@@ -437,7 +449,7 @@ object MinionFeatures {
     }
 
     @HandleEvent(priority = HandleEvent.HIGH, onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onRenderLiving(event: EntityRenderCheckEvent<ArmorStand>) {
+    private fun onRenderLiving(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!config.hideMobsNametagNearby) return
 
         val entity = event.entity.takeIf {
@@ -453,7 +465,7 @@ object MinionFeatures {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    private fun onChestGuiRender() {
         if (!minionInventoryOpen || !config.hopperProfitDisplay) return
 
         val display = display ?: return
@@ -461,7 +473,7 @@ object MinionFeatures {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(3, "minions.lastClickedMinionDisplay", "minions.lastClickedMinion.display")
         event.move(3, "minions.lastOpenedMinionColor", "minions.lastClickedMinion.color")
         event.move(3, "minions.lastOpenedMinionTime", "minions.lastClickedMinion.time")
