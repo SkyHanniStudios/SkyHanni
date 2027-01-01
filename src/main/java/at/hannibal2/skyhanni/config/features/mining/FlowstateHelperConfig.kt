@@ -10,6 +10,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class FlowstateHelperConfig {
     @Expose
@@ -25,7 +26,7 @@ class FlowstateHelperConfig {
     @Expose
     @ConfigOption(name = "Appearance", desc = "Drag text to change the appearance.")
     @ConfigEditorDraggableList
-    val appearance: MutableList<FlowstateElements> = FlowstateElements.defaultOption.toMutableList()
+    val appearance: Property<MutableList<FlowstateElements>> = Property.of(FlowstateElements.defaultOption.toMutableList())
 
     @Expose
     @ConfigOption(name = "Dynamic Color", desc = "Makes the timer's color dynamic.")

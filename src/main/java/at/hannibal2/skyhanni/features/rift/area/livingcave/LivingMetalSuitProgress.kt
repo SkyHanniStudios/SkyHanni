@@ -64,7 +64,7 @@ object LivingMetalSuitProgress {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         val old = progressMap
         progressMap = buildMap {

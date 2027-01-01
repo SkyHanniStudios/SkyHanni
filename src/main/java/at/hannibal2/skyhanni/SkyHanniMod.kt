@@ -31,9 +31,11 @@ import at.hannibal2.skyhanni.events.utils.PreInitFinishedEvent
 import at.hannibal2.skyhanni.skyhannimodule.LoadedModules
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.MinecraftConsoleFilter
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.VersionConstants
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CompatCoroutineManager
@@ -88,11 +90,8 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     fun <T> CoroutineSettings.asyncUnScoped(block: suspend () -> T): Deferred<T?> =
         with(SkyHanniMod) { asyncUnScopedCoroutine(block) }
 
-    @HandleEvent
-    private fun onTick() {
+    private fun openScreen() {
         val screenToOpen = screenToOpen ?: return
-        screenTicks++
-        if (screenTicks != 5) return
         val title = InventoryUtils.openInventoryName()
         if (shouldCloseScreen) {
             MinecraftCompat.localPlayerOrThrow.closeContainer()
@@ -100,15 +99,15 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
         }
         shouldCloseScreen = true
         MinecraftCompat.screen = screenToOpen
-        screenTicks = 0
         this.screenToOpen = null
     }
 
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
-        if (event.repeatSeconds(60)) configManager.saveConfig(ConfigFileType.FEATURES, "auto-save-60s")
-        if (!event.repeatSeconds(10)) return
-        CoroutineSettings("config pending save").withIOContext().launch { configManager.savePendingConfigs() }
+        if (!event.repeatSeconds(60)) return
+        CoroutineSettings("config auto save").withIOContext().launch {
+            configManager.saveConfig(ConfigFileType.FEATURES, "auto-save-60s", now = true)
+        }
     }
 
     @HandleEvent
@@ -163,8 +162,11 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     val modules: MutableList<Any> = ArrayList()
 
     var screenToOpen: Screen? = null
+        set(value) {
+            field = value
+            if (value != null) DelayedRun.runDelayed(5.ticks, "open screen") { openScreen() }
+        }
     var shouldCloseScreen: Boolean = true
-    private var screenTicks = 0
 
     @HandleEvent
     private fun onCommandRegistration(event: CommandRegistrationEvent) {

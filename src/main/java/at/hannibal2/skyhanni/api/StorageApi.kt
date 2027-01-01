@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -25,20 +26,16 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.StringUtils.subMapOfStringsStartingWith
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.level.block.ChestBlock
 import java.util.NavigableMap
 import java.util.TreeMap
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.sync.Mutex
 
 @SkyHanniModule
 object StorageApi {
 
     private val storage: NavigableMap<String, SkyHanniInventoryContainer>
         get() = ProfileStorageData.storageProfiles?.data ?: TreeMap()
-
-    private var saveJob: Job? = null
-    private val saveMutex = Mutex()
 
     /**
      * REGEX-TEST: Ender Chest
@@ -104,39 +101,19 @@ object StorageApi {
         }
     }
 
-    private var shouldReCheck = false
-    private var shouldSave = false
-
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiContainerSlotClick(event: GuiContainerEvent.SlotClickEvent) {
-        if (currentStorage == null) return
-        shouldReCheck = true
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        if (!shouldReCheck) return
-        currentStorage?.items = InventoryUtils.getItemsInOpenChestWithNull().map { it.item }.drop(9)
-        shouldReCheck = false
-        shouldSave = true
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (!shouldSave || saveJob?.isActive == true) return
-        setupSaveJob()
-    }
-
-    private fun setupSaveJob() {
-        saveJob = SkyHanniMod.launchIOCoroutineWithMutex("storage api save", saveMutex) {
-            if (!shouldSave) return@launchIOCoroutineWithMutex
-            SkyHanniMod.configManager.saveConfig(ConfigFileType.STORAGE, "Updated Items")
-            shouldSave = false
+        val storage = currentStorage ?: return
+        DelayedRun.runNextTickEnd("storage api recheck") {
+            storage.items = event.container.slots.filter { it.container !is Inventory }.map { it.item }.drop(9)
+            queueSave()
         }
     }
 
+    private fun queueSave() = SkyHanniMod.configManager.saveConfig(ConfigFileType.STORAGE, "Updated Items")
+
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onMinutePassed(event: SecondPassedEvent) {
+    private fun onMinutePassed(event: SecondPassedEvent) {
         if (!event.repeatSeconds(60) || !isPrivateIslandStorageEnabled()) return
         mutableIslandChest.removeIf { [_, chest] ->
             if (chest.primaryCords == null) {
@@ -172,7 +149,7 @@ object StorageApi {
             old.items = saneInventory
         }
         currentStorage = stored
-        shouldSave = true
+        queueSave()
     }
 
     private fun handlePrivateIslandRead(inventory: Collection<SafeItemStack?>) {
@@ -194,7 +171,7 @@ object StorageApi {
             old.items = saneInventory
         }
         currentStorage = stored
-        shouldSave = true
+        queueSave()
     }
 
     private var lastChestClicked: LorenzVec? = null

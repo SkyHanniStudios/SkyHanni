@@ -213,8 +213,8 @@ object ExperimentsProfitTracker {
                 ),
             ).toSearchable(),
         )
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.experimentsDone, "experiment", duration, "Experiments"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.experimentsDone, "experiment", uptime, "Experiments"))
 
         val enchantingXpGained = data.xpGained
         add(

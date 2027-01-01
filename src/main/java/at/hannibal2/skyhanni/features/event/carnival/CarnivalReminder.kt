@@ -9,16 +9,19 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.TimeUtils.getCurrentLocalDate
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -31,7 +34,12 @@ object CarnivalReminder {
     private val config get() = SkyHanniMod.feature.event.carnival
     private val storage get() = ProfileStorageData.profileSpecific?.carnival
 
+    private val checkTask = ScheduledTask("carnival ticket reminder") { check() }
     private var nextCheckTime = SimpleTimeMark.farFuture()
+        set(value) {
+            field = value
+            scheduleCheck()
+        }
 
     private var claimedToday = false
 
@@ -56,10 +64,18 @@ object CarnivalReminder {
     )
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled() || nextCheckTime.isInFuture()) return
-        check()
-    }
+    private fun onConfigLoad() = config.reminderDailyTickets.onEnable(::scheduleCheck)
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleCheck()
+
+    @HandleEvent
+    private fun onBusyEnd() = scheduleCheck()
+
+    @HandleEvent
+    private fun onMayorChange() = scheduleCheck()
+
+    private fun scheduleCheck() = checkTask.schedule(nextCheckTime)
 
     @HandleEvent
     fun onProfileJoin(event: ProfileJoinEvent) {
@@ -85,12 +101,13 @@ object CarnivalReminder {
         claimedToday = !(lastClaimedDay == null || currentDay.isAfter(lastClaimedDay))
     }
 
-    fun check() {
+    private fun check() {
+        if (!isEnabled() || ReminderUtils.isBusy()) return
+        if (claimedToday) checkDate()
         if (claimedToday) {
-            checkDate()
+            nextCheckTime = getCurrentLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC).toOffsetDateTime().asTimeMark()
             return
         }
-        if (ReminderUtils.isBusy()) return
 
         ChatUtils.clickToActionOrDisable(
             "Carnival Tickets are ready to be claimed!",
@@ -101,7 +118,7 @@ object CarnivalReminder {
                 EntityMovementData.onNextTeleport(IslandType.HUB) {
                     IslandGraphs.node("Carnival Leader", GraphNodeTag.NPC).pathFind(
                         label = "§aCarnival Tickets",
-                        condition = { config.reminderDailyTickets },
+                        condition = { config.reminderDailyTickets.get() },
                     )
                 }
             },
@@ -109,5 +126,5 @@ object CarnivalReminder {
         nextCheckTime = 5.0.minutes.fromNow()
     }
 
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.reminderDailyTickets && CarnivalAPI.isActive
+    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.reminderDailyTickets.get() && CarnivalAPI.isActive
 }

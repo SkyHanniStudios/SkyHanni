@@ -87,7 +87,7 @@ object GriffinBurrowParticleFinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.HUB)
-    fun onTick() {
+    private fun onTick() {
         if (GriffinBurrowHelper.shouldBurrowParticlesBeVisible()) {
             for ([location, burrow] in burrows.toMutableMap()) {
                 if (burrow.lastSeen.passedSince() > 0.5.seconds) {

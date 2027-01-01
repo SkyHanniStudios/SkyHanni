@@ -9,13 +9,14 @@ import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.BossbarUpdateEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -118,14 +119,23 @@ object MiningEventTracker {
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!config.enabled) return
-        if (!config.outsideMining && !isMiningIsland()) return
-        if (!canRequestAt.isInPast()) return
+    private val fetchTask = ScheduledTask("mining event tracker fetch data") { launchFetch() }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.enabled, config.outsideMining) { fetchTask.schedule(canRequestAt) }
+    }
+
+    private fun launchFetch() {
+        if (!SkyBlockUtils.inSkyBlock || !config.enabled.get()) return
+        if (!config.outsideMining.get() && !isMiningIsland()) return
+        canRequestAt = SimpleTimeMark.now() + defaultCooldown
 
         SkyHanniMod.launchIOCoroutine("mining event tracker fetch data") {
             fetchData()
+        }.invokeOnCompletion {
+            fetchTask.schedule(canRequestAt)
+            MiningEventDisplay.scheduleUpdate()
         }
     }
 
@@ -140,7 +150,7 @@ object MiningEventTracker {
         if (eventName == "SLAYER QUEST") return
 
         val eventType = MiningEventType.fromEventName(eventName) ?: run {
-            if (!config.enabled) return
+            if (!config.enabled.get()) return
             ErrorManager.logErrorWithData(
                 Exception("UnknownMiningEvent"), "Unknown mining event detected from string $eventName",
                 "eventName" to eventName,
@@ -187,7 +197,7 @@ object MiningEventTracker {
         val [_, data] = ApiUtils.postJson(miningSendStatic, json).assertSuccessWithData() ?: return
 
         val formattedResponse = ConfigManager.gson.fromJson<MiningEventDataReceive>(data)
-        if (!formattedResponse.success && config.enabled) {
+        if (!formattedResponse.success && config.enabled.get()) {
             ErrorManager.logErrorWithData(
                 Exception("PostFailure"), "Sending mining event data was unsuccessful",
                 "cause" to formattedResponse.cause,
@@ -199,10 +209,10 @@ object MiningEventTracker {
     @HandleEvent
     fun onIslandChange(event: IslandChangeEvent) {
         if (apiError) canRequestAt = SimpleTimeMark.now()
+        fetchTask.schedule(canRequestAt)
     }
 
     private suspend fun fetchData() {
-        canRequestAt = SimpleTimeMark.now() + defaultCooldown
         val [_, receivedData] = ApiUtils.getJsonResponse(miningFetchStatic).assertSuccessWithData() ?: run {
             apiErrorCount++
             canRequestAt = SimpleTimeMark.now() + 20.minutes

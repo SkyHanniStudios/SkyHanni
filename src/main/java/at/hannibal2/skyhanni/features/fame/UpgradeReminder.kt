@@ -7,10 +7,11 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.RegexUtils.anyMatches
@@ -18,6 +19,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -66,12 +68,14 @@ object UpgradeReminder {
         get() = ProfileStorageData.profileSpecific?.communityShopProfileUpgrade
         set(value) {
             ProfileStorageData.profileSpecific?.communityShopProfileUpgrade = value
+            scheduleReminder()
         }
 
     private var currentAccountUpgrade: CommunityShopUpgrade?
         get() = ProfileStorageData.playerSpecific?.communityShopAccountUpgrade
         set(value) {
             ProfileStorageData.playerSpecific?.communityShopAccountUpgrade = value
+            scheduleReminder()
         }
 
     private var inInventory = false
@@ -80,17 +84,39 @@ object UpgradeReminder {
     private var lastReminderSend = SimpleTimeMark.farPast()
 
     // TODO: (for 0.27) merge this logic with reminder manager
-    @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        if (ReminderUtils.isBusy()) return
-        if (inInventory || SkyBlockUtils.graphArea == "Community Center") return
-        if (lastReminderSend.passedSince() < 30.seconds) return
+    private val reminderTask = ScheduledTask("community shop upgrade reminder") { remind() }
 
+    private fun scheduleReminder() {
+        val completionTime = listOfNotNull(currentProfileUpgrade, currentAccountUpgrade).filter { it.name != null }
+            .minOfOrNull { it.completionTime } ?: return reminderTask.cancel()
+        reminderTask.schedule(maxOf(completionTime, lastReminderSend + 30.seconds))
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.accountUpgradeReminder.onEnable(::scheduleReminder)
+        scheduleReminder()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleReminder()
+
+    @HandleEvent
+    private fun onBusyEnd() = scheduleReminder()
+
+    @HandleEvent
+    private fun onAreaChange(event: GraphAreaChangeEvent) {
+        if (event.previousArea == "Community Center") scheduleReminder()
+    }
+
+    private fun remind() {
+        if (!isEnabled() || ReminderUtils.isBusy()) return
+        if (inInventory || SkyBlockUtils.graphArea == "Community Center") return
         currentProfileUpgrade?.sendReminderIfClaimable()
         currentAccountUpgrade?.sendReminderIfClaimable()
 
         lastReminderSend = SimpleTimeMark.now()
+        scheduleReminder()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -134,7 +160,9 @@ object UpgradeReminder {
 
     @HandleEvent
     fun onInventoryClose(event: InventoryCloseEvent) {
+        if (!inInventory) return
         inInventory = false
+        scheduleReminder()
     }
 
     @HandleEvent
@@ -170,7 +198,7 @@ object UpgradeReminder {
         }
     }
 
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.accountUpgradeReminder
+    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.accountUpgradeReminder.get()
 
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {

@@ -5,10 +5,12 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
@@ -36,6 +38,19 @@ object ReminderManager {
 
     private val storage get() = SkyHanniMod.feature.storage.reminders
     private val config get() = SkyHanniMod.feature.misc.reminders
+
+    private val reminderTask = ScheduledTask("user reminders") { sendDueReminders() }
+
+    private fun scheduleNextReminder() {
+        val nextReminder = storage.values.minOfOrNull { maxOf(it.remindAt, it.lastReminder + config.interval.get().minutes) }
+        if (nextReminder == null) reminderTask.cancel() else reminderTask.schedule(nextReminder)
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.interval.onToggle(::scheduleNextReminder)
+        scheduleNextReminder()
+    }
 
     private fun getSortedReminders() = storage.entries.sortedBy { it.value.remindAt }
 
@@ -83,6 +98,7 @@ object ReminderManager {
         val remindAt = SimpleTimeMark.now().plus(time)
 
         storage[StringUtils.generateRandomId()] = Reminder(reminder, remindAt)
+        scheduleNextReminder()
         sendMessage("§6Reminder set for ${time.format()}")
     }
 
@@ -115,6 +131,7 @@ object ReminderManager {
         "[id]",
     ) { _, reminder ->
         storage.values.remove(reminder)
+        scheduleNextReminder()
         "§cReminder deleted."
     }
 
@@ -137,6 +154,7 @@ object ReminderManager {
         val time = parseDuration(arguments.first()) ?: return@actionReminder "§cInvalid time format!"
         reminder.remindAt = SimpleTimeMark.now().plus(time)
         reminder.lastReminder = SimpleTimeMark.farPast()
+        scheduleNextReminder()
         "§6Reminder moved to ${time.format()}"
     }
 
@@ -152,13 +170,13 @@ object ReminderManager {
         TextHelper.createDivider().send()
     }
 
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
+    private fun sendDueReminders() {
+        if (!SkyBlockUtils.onHypixel) return
         val remindersToSend = mutableListOf<Component>()
         val firedReasons = mutableListOf<String>()
 
         for ([id, reminder] in getSortedReminders()) {
-            if (!reminder.shouldRemind(config.interval.minutes)) continue
+            if (!reminder.shouldRemind(config.interval.get().minutes)) continue
             reminder.lastReminder = SimpleTimeMark.now()
             firedReasons.add(reminder.reason)
             var actionsComponent: Component? = null
@@ -202,6 +220,7 @@ object ReminderManager {
             val id = if (config.autoDeleteReminders) 0 else REMINDERS_MESSAGE_ID
             TextHelper.join(remindersToSend, separator = TextHelper.NEWLINE).send(id)
         }
+        scheduleNextReminder()
     }
 
     @HandleEvent

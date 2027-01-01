@@ -101,8 +101,8 @@ object InfernoMinionProfitTracker {
             ).toSearchable(),
         )
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, totalCollections, "collection", duration, "Collections"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, totalCollections, "collection", uptime, "Collections"))
 
         tracker.addPriceFromButton(this)
     }

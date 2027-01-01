@@ -6,6 +6,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class GreenhouseConfig {
 
@@ -16,7 +17,7 @@ class GreenhouseConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var showDisplay: Boolean = true
+    val showDisplay: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(

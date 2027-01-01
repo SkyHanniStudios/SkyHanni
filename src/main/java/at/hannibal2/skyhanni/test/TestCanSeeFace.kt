@@ -47,7 +47,6 @@ object TestCanSeeFace {
         var blockPos: LorenzVec? = null,
         var waitingForPunch: Boolean = false,
         var pointSet: FacePointSet = mutableMapOf(),
-        var finished: Boolean = false,
         var debugRenderable: Renderable? = null,
         var lastBlockStateHash: Int = 0,
     ) : Resettable {
@@ -176,7 +175,7 @@ object TestCanSeeFace {
     fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
         if (!enabled) return
         if (!config.refreshOnMove.get()) return
-        recalcContext(true)
+        recalcContext()
     }
 
     @HandleEvent
@@ -211,12 +210,6 @@ object TestCanSeeFace {
         if (!faceCheckContext.waitingForPunch) return
         faceCheckContext.resetFromClickedBlock(event)
         ChatUtils.chat("Starting face check for block at ${event.position}.", replaceSameMessage = true)
-        recalcContext(force = true)
-    }
-
-    @HandleEvent
-    fun onSecondPassed() {
-        if (!enabled) return
         recalcContext()
     }
 
@@ -237,10 +230,9 @@ object TestCanSeeFace {
         config.debugPosition.renderRenderable(renderable, "Can See Face Debug")
     }
 
-    private fun recalcContext(force: Boolean = false) {
+    private fun recalcContext() {
         val calculationStartTime = SimpleTimeMark.now()
         if (faceCheckContext.aabbs.isEmpty()) return
-        if (!force && faceCheckContext.finished) return
         faceCheckContext.refreshAABBsFromBlockState()
         faceCheckContext.pointSet.clear()
         for (aabb in faceCheckContext.aabbs) {
@@ -254,10 +246,9 @@ object TestCanSeeFace {
         }
         val calculationEndTime = SimpleTimeMark.now()
         regenDebugRenderable(calculationEndTime - calculationStartTime)
-        faceCheckContext.finished = true
         DelayedRun.runDelayed(config.refreshInterval.get().seconds) {
             if (!enabled) return@runDelayed
-            recalcContext(true)
+            recalcContext()
         }
     }
 

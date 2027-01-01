@@ -8,6 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class HoppityUnclaimedEggsConfig {
     @Expose
@@ -59,13 +60,13 @@ class HoppityUnclaimedEggsConfig {
     @ConfigOption(name = "Show Outside SkyBlock", desc = "Show on Hypixel even when not playing SkyBlock.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var showOutsideSkyblock: Boolean = false
+    val showOutsideSkyblock: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Warn When Unclaimed", desc = "Warn when all six eggs are ready to be found.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var warningsEnabled: Boolean = false
+    val warningsEnabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -74,7 +75,7 @@ class HoppityUnclaimedEggsConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var warnWhileBusy: Boolean = false
+    val warnWhileBusy: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

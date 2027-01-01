@@ -2,14 +2,16 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.minutes
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object CFUpgradeWarning {
@@ -21,23 +23,32 @@ object CFUpgradeWarning {
     private var lastUpgradeSlot = -1
     private var lastUpgradeLevel = 0
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
-        val profileStorage = profileStorage ?: return
+    private val warningTask = ScheduledTask("chocolate upgrade warning") { warn() }
 
-        val upgradeAvailableAt = profileStorage.bestUpgradeAvailableAt
-        if (upgradeAvailableAt.isInPast() && !upgradeAvailableAt.isFarPast()) {
-            checkUpgradeWarning()
-        }
+    fun scheduleWarning() {
+        val availableAt = profileStorage?.bestUpgradeAvailableAt?.takeUnless { it.isFarPast() } ?: return warningTask.cancel()
+        val warnInterval = config.timeBetweenWarnings.get().minutes.coerceAtLeast(1.seconds)
+        warningTask.schedule(maxOf(availableAt, lastUpgradeWarning + warnInterval))
     }
 
-    private fun checkUpgradeWarning() {
-        if (!CFApi.isEnabled()) return
-        if (!config.upgradeWarning) return
-        if (ReminderUtils.isBusy()) return
-        if (CFCustomReminder.isActive()) return
-        if (lastUpgradeWarning.passedSince() < config.timeBetweenWarnings.minutes) return
+    @HandleEvent
+    private fun onConfigLoad() {
+        with(CFApi.config) { ConditionalUtils.onToggle(enabled, customReminder.enabled, observer = ::scheduleWarning) }
+        ConditionalUtils.onToggle(config.upgradeWarning, config.timeBetweenWarnings, observer = ::scheduleWarning)
+        scheduleWarning()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleWarning()
+
+    @HandleEvent
+    private fun onBusyEnd() = scheduleWarning()
+
+    private fun warn() {
+        if (!CFApi.isEnabled() || !config.upgradeWarning.get()) return
+        if (ReminderUtils.isBusy() || CFCustomReminder.isActive()) return
         lastUpgradeWarning = SimpleTimeMark.now()
+        scheduleWarning()
         if (config.upgradeWarningSound) {
             SoundUtils.playBeepSound()
         }
@@ -53,6 +64,7 @@ object CFUpgradeWarning {
     @HandleEvent
     fun onProfileChange(event: ProfileJoinEvent) {
         lastUpgradeWarning = SimpleTimeMark.farPast()
+        scheduleWarning()
     }
 
     fun checkUpgradeChange(slot: Int, level: Int) {
@@ -61,5 +73,6 @@ object CFUpgradeWarning {
             lastUpgradeSlot = slot
             lastUpgradeLevel = level
         }
+        scheduleWarning()
     }
 }

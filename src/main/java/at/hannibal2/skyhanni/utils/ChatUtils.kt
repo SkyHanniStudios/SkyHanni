@@ -380,12 +380,14 @@ object ChatUtils {
     fun getTimeWhenNewlyQueuedMessageGetsExecuted() =
         (lastMessageSent + sendQueue.size * messageDelay).takeIf { !it.isInPast() } ?: SimpleTimeMark.now()
 
-    @HandleEvent
-    fun onTick() {
+    private val sendTask = ScheduledTask("chat send queue") { sendQueuedMessage() }
+
+    private fun sendQueuedMessage() {
         if (lastMessageSent.passedSince() > messageDelay) {
             val message = sendQueue.poll() ?: return
             MinecraftCompat.localPlayerOrThrow.connection.dispatchMessage(message)
         }
+        if (sendQueue.isNotEmpty()) sendTask.schedule(lastMessageSent + messageDelay)
     }
 
     fun sendMessageToServer(message: String) {
@@ -396,6 +398,7 @@ object ChatUtils {
             }
         }
         sendQueue.add(message)
+        sendTask.schedule(lastMessageSent + messageDelay)
     }
 
     private fun ClientPacketListener.dispatchMessage(message: String) {

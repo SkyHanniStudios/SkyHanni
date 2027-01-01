@@ -3,16 +3,49 @@ package at.hannibal2.skyhanni.utils
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.DelayedRun.withErrorHandling
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
 import net.minecraft.client.Minecraft
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.Duration
 
+/** Runs [block] once its time has passed, on the main thread. Calling [schedule] again moves that time. */
+class ScheduledTask internal constructor(private val block: () -> Unit, private var time: SimpleTimeMark?) {
+
+    constructor(label: String, block: () -> Unit) : this(block.withErrorHandling("ScheduledTask", label), null)
+
+    private var queued = time != null
+    val isPending @Synchronized get() = time != null
+
+    @Synchronized
+    fun schedule(time: SimpleTimeMark) {
+        this.time = time
+        if (!queued) queued = DelayedRun.queue(this)
+    }
+
+    @Synchronized
+    fun cancel() {
+        time = null
+    }
+
+    internal fun runIfDue(): Boolean {
+        val isDue = synchronized(this) {
+            if (time?.isInPast() == false) return false
+            queued = false
+            isPending.also { time = null }
+        }
+        if (isDue) block()
+        return true
+    }
+}
+
 @SkyHanniModule
 object DelayedRun {
 
-    private val tasks = mutableListOf<Pair<() -> Unit, SimpleTimeMark>>()
-    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Unit, SimpleTimeMark>>()
+    private val tasks = mutableListOf<ScheduledTask>()
+    private val futureTasks = ConcurrentLinkedQueue<ScheduledTask>()
+
+    internal fun queue(task: ScheduledTask): Boolean = futureTasks.add(task)
 
     /**
      * Runs [runnable] at the end of the next game tick after [duration] has passed,
@@ -20,7 +53,7 @@ object DelayedRun {
      */
     fun runDelayed(duration: Duration, label: String?, runnable: Runnable): SimpleTimeMark {
         val time = SimpleTimeMark.now() + duration
-        futureTasks.add((runnable::run).withErrorHandling("DelayedRun.runDelayed", label) to time)
+        futureTasks.add(ScheduledTask((runnable::run).withErrorHandling("DelayedRun.runDelayed", label), time))
         return time
     }
 
@@ -28,7 +61,7 @@ object DelayedRun {
 
     fun <T> runDelayedReturning(duration: Duration, label: String?, block: () -> T): Pair<SimpleTimeMark, () -> T> {
         val time = SimpleTimeMark.now() + duration
-        futureTasks.add(block.withErrorHandling("DelayedRun.runDelayedReturning", label) to time)
+        futureTasks.add(ScheduledTask(block.withErrorHandling("DelayedRun.runDelayedReturning", label), time))
         return time to block
     }
 
@@ -56,7 +89,7 @@ object DelayedRun {
      * modify during the current tick.
      */
     fun runNextTickEnd(label: String?, runnable: Runnable) =
-        futureTasks.add((runnable::run).withErrorHandling("DelayedRun.runNextTickEnd", label) to SimpleTimeMark.farPast())
+        futureTasks.add(ScheduledTask((runnable::run).withErrorHandling("DelayedRun.runNextTickEnd", label), SimpleTimeMark.farPast()))
 
     @JvmStatic
     fun runNextTickEnd(runnable: Runnable) = runNextTickEnd(null, runnable)
@@ -70,7 +103,7 @@ object DelayedRun {
         try {
             Minecraft.getInstance().execute(task)
         } catch (_: NullPointerException) {
-            futureTasks.add((task::run) to SimpleTimeMark.farPast())
+            futureTasks.add(ScheduledTask(task::run, SimpleTimeMark.farPast()))
         }
     }
 
@@ -110,11 +143,7 @@ object DelayedRun {
 
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onTick() {
-        tasks.removeIf { [block, time] ->
-            val inPast = time.isInPast()
-            if (inPast) block()
-            inPast
-        }
+        tasks.removeIf { it.runIfDue() }
         futureTasks.drainTo(tasks)
     }
 }

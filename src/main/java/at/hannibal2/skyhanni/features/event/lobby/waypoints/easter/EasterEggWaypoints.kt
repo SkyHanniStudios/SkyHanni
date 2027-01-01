@@ -46,7 +46,7 @@ object EasterEggWaypoints {
     private fun isActive(): Boolean = isEnabled() && config.allWaypoints || config.allEntranceWaypoints
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         active = isActive()
         if (!active) return
 

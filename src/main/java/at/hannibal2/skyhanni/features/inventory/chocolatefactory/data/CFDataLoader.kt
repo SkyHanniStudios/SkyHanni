@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFBarnManager
+import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFCustomReminder
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFStats
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFTimeTowerManager
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFUpgradeWarning
@@ -316,6 +317,7 @@ object CFDataLoader {
         profileStorage.lastDataSave = SimpleTimeMark.now()
 
         CFStats.updateDisplay()
+        CFCustomReminder.updateGoal()
 
         processInventory(list, inventory)
 

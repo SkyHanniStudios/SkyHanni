@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -28,6 +29,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SoundUtils
@@ -162,7 +164,7 @@ object CakeTracker {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!config.enabled) return
+        if (!config.enabled.get()) return
         cakePurchasedPattern.matchMatcher(event.message) {
             val year = group("year").formatInt()
             addCake(year)
@@ -179,11 +181,13 @@ object CakeTracker {
             config.displayType,
             config.displayOrderType,
         ) { invalidateCakeCache() }
+        config.enabled.onEnable(::updateCurrentYear)
+        updateCurrentYear()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onChestGuiRender() {
-        if (!config.enabled) return
+        if (!config.enabled.get()) return
 
         val inInvWithCakes = inCakeInventory && knownCakesInCurrentInventory.any()
         val inAuctionWithCakes = inAuctionHouse && (slotHighlightCache.isNotEmpty() || searchingForCakes)
@@ -194,7 +198,7 @@ object CakeTracker {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
-        if (!config.enabled) return
+        if (!config.enabled.get()) return
         if (inCakeInventory) checkInventoryCakes()
         if (!inAuctionHouse) return
 
@@ -208,7 +212,7 @@ object CakeTracker {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!config.enabled) return
+        if (!config.enabled.get()) return
         knownCakesInCurrentInventory = emptyList()
         checkCakeContainer(event)
         inAuctionHouse = checkAuctionCakes(event)
@@ -256,15 +260,15 @@ object CakeTracker {
         searchingForCakes = false
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (!config.enabled) return
+    private val cakeTimeTask = ScheduledTask("cake tracker year") { updateCurrentYear() }
+
+    private fun updateCurrentYear() {
+        if (!config.enabled.get()) return
         val sbTimeNow = SkyBlockTime.now()
-        if (currentYear == sbTimeNow.year) return
-        if (sbTimeNow.month == 12 && sbTimeNow.day >= 29) {
-            currentYear = sbTimeNow.year
-            recalculateMissingCakes()
-        } else currentYear = sbTimeNow.year - 1
+        val isCakeTime = sbTimeNow.month == 12 && sbTimeNow.day >= 29
+        currentYear = if (isCakeTime) sbTimeNow.year else sbTimeNow.year - 1
+        cakeTimeTask.schedule(SkyBlockTime(currentYear + 1, month = 12, day = 29).toTimeMark())
+        if (isCakeTime) recalculateMissingCakes()
     }
 
     private fun checkInventoryCakes() {

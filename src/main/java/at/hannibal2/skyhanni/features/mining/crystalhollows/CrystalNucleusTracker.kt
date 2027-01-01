@@ -178,8 +178,8 @@ object CrystalNucleusTracker {
                 ).toSearchable(),
             )
 
-            val duration = data.getTotalUptime()
-            addAll(tracker.addTotalProfit(profit, data.runsCompleted, "run", duration, "Runs"))
+            val uptime = data::getTotalUptime
+            addAll(tracker.addTotalProfit(profit, data.runsCompleted, "run", uptime, "Runs"))
         } else {
             addSearchString("§7Do a run to start tracking!")
         }

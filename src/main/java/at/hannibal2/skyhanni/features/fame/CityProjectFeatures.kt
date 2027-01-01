@@ -11,9 +11,11 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InventoryUtils.getUpperItems
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
@@ -30,6 +32,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SignUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -69,19 +72,32 @@ object CityProjectFeatures {
         "§aProject is (?:being built|released)!",
     )
 
+    private val reminderTask = ScheduledTask("city project reminder") { remind() }
+
+    private fun scheduleReminder() {
+        val participationTime = ProfileStorageData.playerSpecific?.nextCityProjectParticipationTime ?: return
+        if (!participationTime.isFarPast()) reminderTask.schedule(maxOf(participationTime, lastReminderSend + 30.seconds))
+    }
+
     @HandleEvent
-    private fun onSecondPassed() {
-        if (!config.dailyReminder) return
-        val playerSpecific = ProfileStorageData.playerSpecific ?: return
-        if (ReminderUtils.isBusy()) return
+    private fun onConfigLoad() {
+        config.dailyReminder.onEnable(::scheduleReminder)
+        scheduleReminder()
+    }
 
-        if (SkyBlockUtils.graphArea == "Community Center") return
+    @HandleEvent
+    private fun onBusyEnd() = scheduleReminder()
 
-        playerSpecific.nextCityProjectParticipationTime.let {
-            if (it.isFarPast() || it.isInFuture()) return
-        }
-        if (lastReminderSend.passedSince() < 30.seconds) return
+    @HandleEvent
+    private fun onAreaChange(event: GraphAreaChangeEvent) {
+        if (event.previousArea == "Community Center") scheduleReminder()
+    }
+
+    private fun remind() {
+        if (!SkyBlockUtils.onHypixel || !config.dailyReminder.get()) return
+        if (ReminderUtils.isBusy() || SkyBlockUtils.graphArea == "Community Center") return
         lastReminderSend = SimpleTimeMark.now()
+        scheduleReminder()
 
         ChatUtils.clickToActionOrDisable(
             "Daily City Project Reminder!",
@@ -93,7 +109,7 @@ object CityProjectFeatures {
 
                     IslandGraphs.node("City Project", GraphNodeTag.POI).pathFind(
                         label = "§aCity Project",
-                        condition = { config.dailyReminder },
+                        condition = { config.dailyReminder.get() },
                     )
                 }
             },
@@ -155,6 +171,7 @@ object CityProjectFeatures {
             nextTime = now
         }
         ProfileStorageData.playerSpecific?.nextCityProjectParticipationTime = nextTime
+        scheduleReminder()
     }
 
     private fun inCityProject(inventoryItems: Map<Int, SafeItemStack>): Boolean {

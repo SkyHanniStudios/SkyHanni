@@ -8,7 +8,6 @@ import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -25,7 +24,9 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.StringUtils.removeWordsAtEnd
@@ -78,14 +79,9 @@ object SlayerRngMeterDisplay {
 
     var rngScore = emptyMap<String, Map<NeuInternalName, Long>>()
 
-    @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-
-        if (!lastItemDroppedTime.isFarPast() && lastItemDroppedTime.passedSince() > 4.seconds) {
-            lastItemDroppedTime = SimpleTimeMark.farPast()
-            update()
-        }
+    private val clearDropTask = ScheduledTask("slayer rng meter drop clear") {
+        lastItemDroppedTime = SimpleTimeMark.farPast()
+        update()
     }
 
     @HandleEvent
@@ -160,6 +156,7 @@ object SlayerRngMeterDisplay {
                     },
                 )
                 lastItemDroppedTime = SimpleTimeMark.now()
+                clearDropTask.schedule(4.seconds.fromNow())
                 timesUpdatedSinceLastDrop = 0
             }
             if (blockChat) {

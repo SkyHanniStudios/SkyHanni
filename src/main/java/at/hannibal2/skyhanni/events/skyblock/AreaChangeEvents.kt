@@ -42,3 +42,7 @@ class ScoreboardAreaChangeEvent(val area: String, val previousArea: String?) : S
  */
 @PrimaryFunction("onAreaChange")
 class GraphAreaChangeEvent(val area: String, val previousArea: String?, val onlyInternal: Boolean) : SkyHanniEvent()
+
+/** Fired when the player stops being busy, for example after a dungeon run, a farming contest or a visit to the Rift. */
+@PrimaryFunction("onBusyEnd")
+object BusyEndEvent : SkyHanniEvent()

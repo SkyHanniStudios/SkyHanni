@@ -24,5 +24,5 @@ class GardenTrackerUptimeConfig {
         desc = "Pause Garden Trackers if you have not farmed this amount of time."
     )
     @ConfigEditorSlider(minValue = 15f, maxValue = 900f, minStep = 15f)
-    var afkTimeout: Int = 300
+    val afkTimeout: Property<Int> = Property.of(300)
 }

@@ -12,6 +12,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class HoppityEggsConfig {
     @Expose
@@ -70,7 +71,7 @@ class HoppityEggsConfig {
     @ConfigOption(name = "Hoppity Shop Reminder", desc = "Remind you to open the Hoppity Shop each year.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var hoppityShopReminder: Boolean = true
+    val hoppityShopReminder: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(

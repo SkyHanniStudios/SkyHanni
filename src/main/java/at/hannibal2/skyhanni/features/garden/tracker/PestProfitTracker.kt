@@ -328,8 +328,8 @@ object PestProfitTracker : SkyHanniBucketedItemTracker<PestType, PestProfitTrack
             )
         }
 
-        val duration = bucketData.getTotalUptime()
-        addAll(addTotalProfit(profit, bucketData.getTotalPestCount(), "kill", duration, "Kills"))
+        val uptime = bucketData::getTotalUptime
+        addAll(addTotalProfit(profit, bucketData.getTotalPestCount(), "kill", uptime, "Kills"))
 
         addPriceFromButton(this)
     }

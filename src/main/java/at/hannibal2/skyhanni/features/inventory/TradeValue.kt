@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.inventory
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.inventory.ChestValue.ChestItem
 import at.hannibal2.skyhanni.features.inventory.ChestValue.addToList
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValueCalculator
@@ -77,7 +77,7 @@ object TradeValue {
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!inventory.isInside()) return
         if (!event.isMod(2)) return
 

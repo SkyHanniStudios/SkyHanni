@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.features.garden.plot
 
 import at.hannibal2.skyhanni.features.garden.GardenApi
+import at.hannibal2.skyhanni.features.garden.pests.SprayDisplay
 import at.hannibal2.skyhanni.features.garden.pests.SprayType
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -34,6 +35,9 @@ class GardenPlot(val id: Int, var inventorySlot: Int, val box: AABB, val middle:
             !it.sprayHasNotified && it.sprayExpiryTime?.isInPast() == true
         } == true
 
+    val unnotifiedSprayExpiry: SimpleTimeMark?
+        get() = getData()?.takeIf { !it.sprayHasNotified }?.sprayExpiryTime
+
     var isBeingPasted: Boolean
         get() = this.getData()?.isBeingPasted ?: false
         set(value) {
@@ -62,6 +66,7 @@ class GardenPlot(val id: Int, var inventorySlot: Int, val box: AABB, val middle:
         get() = this.getData()?.greenhouse ?: false
         set(value) {
             this.getData()?.greenhouse = value
+            SprayDisplay.update()
         }
 
     val tpName get() = if (isBarn()) "barn" else name
@@ -76,6 +81,7 @@ class GardenPlot(val id: Int, var inventorySlot: Int, val box: AABB, val middle:
             sprayExpiryTime = SimpleTimeMark.Companion.now() + duration
             sprayHasNotified = false
         }
+        SprayDisplay.update()
     }
 
     fun isBarn() = id == 0
@@ -86,6 +92,7 @@ class GardenPlot(val id: Int, var inventorySlot: Int, val box: AABB, val middle:
             sprayExpiryTime = SimpleTimeMark.Companion.now()
             sprayHasNotified = true
         }
+        SprayDisplay.update()
     }
 
     fun isPlayerInside() = GardenPlotApi.getCurrentPlot() == this

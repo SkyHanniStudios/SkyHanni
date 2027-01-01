@@ -17,7 +17,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.BingoRanksJson
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.bingo.card.goals.BingoGoal
 import at.hannibal2.skyhanni.features.bingo.card.goals.GoalType
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -25,6 +24,7 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -43,6 +43,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 @SkyHanniModule
 object BingoApi {
@@ -60,6 +61,20 @@ object BingoApi {
     )
 
     private var lastFetchTime = SimpleTimeMark.farPast()
+    private var lastFetchAttempt = SimpleTimeMark.farPast()
+
+    private val fetchTask = ScheduledTask("bingo api fetch background") { fetchInBackground() }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleFetch()
+
+    private fun scheduleFetch() = fetchTask.schedule(maxOf(lastFetchTime + UPDATE_INTERVAL, lastFetchAttempt + 1.minutes))
+
+    private fun fetchInBackground() {
+        if (!SkyBlockUtils.inSkyBlock) return
+        lastFetchAttempt = SimpleTimeMark.now()
+        backgroundCoroutine.launchCoroutine { updateBingoData() }.invokeOnCompletion { scheduleFetch() }
+    }
 
     private var bingoEventStart = getStartOfMonth()
     private var bingoEventEnd = bingoEventStart + 7.days
@@ -207,14 +222,6 @@ object BingoApi {
                 "Updated Bingo event time from API (start=$bingoEventStart end=$bingoEventEnd)",
             )
             checkBingoNpcs()
-        }
-    }
-
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!event.repeatSeconds(60) || lastFetchTime.passedSince() < UPDATE_INTERVAL) return
-        backgroundCoroutine.launchCoroutine {
-            updateBingoData()
         }
     }
 

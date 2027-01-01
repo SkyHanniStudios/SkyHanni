@@ -7,11 +7,14 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -44,8 +47,21 @@ object GrowthCycle {
         "Next Stage: (?<time>(?:\\d\\d?[hms] ?)+)",
     )
 
-    private var display: Renderable? = null
+    private var nextCycle = SimpleTimeMark.farPast()
     private var hasNotified = true
+
+    private val readyTask = ScheduledTask("greenhouse growth stage") { notifyReady() }
+
+    private fun scheduleReady() {
+        if (!hasNotified) readyTask.schedule(nextCycle)
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        nextCycle = storage?.nextCycle ?: SimpleTimeMark.farPast()
+        config.showDisplay.onEnable(::scheduleReady)
+        scheduleReady()
+    }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
@@ -56,21 +72,15 @@ object GrowthCycle {
         nextStagePattern.firstMatcher(lore.map { it.string }) {
             val timeString = group("time")
             val duration = TimeUtils.getDurationOrNull(timeString) ?: return
-            storage?.nextCycle = duration.fromNow()
+            nextCycle = duration.fromNow()
+            storage?.nextCycle = nextCycle
             hasNotified = false
-            updateDisplay()
+            scheduleReady()
         }
     }
 
-    @HandleEvent
-    fun onSecondPassed() {
-        if (!config.showDisplay) return
-
-        updateDisplay()
-
-        val nextCycle = storage?.nextCycle ?: return
-        if (!nextCycle.isInPast() || hasNotified) return
-
+    private fun notifyReady() {
+        if (!SkyBlockUtils.onHypixel || !config.showDisplay.get()) return
         hasNotified = true
         SoundUtils.playPlingSound()
         ChatUtils.chat(
@@ -82,16 +92,8 @@ object GrowthCycle {
         )
     }
 
-    private fun updateDisplay() {
-        val nextCycle = storage?.nextCycle ?: return
-        if (nextCycle.passedSince() > 60.minutes) {
-            display = null
-            return
-        }
-        display = drawDisplay(nextCycle)
-    }
-
-    private fun drawDisplay(nextCycle: SimpleTimeMark): Renderable? {
+    private fun drawDisplay(): Renderable? {
+        if (nextCycle.passedSince() > 60.minutes) return null
         val timeUntil = nextCycle.timeUntil()
         val color = timeUntil.timerColor("§a")
         val formatted = if (nextCycle.isInPast()) {
@@ -105,9 +107,9 @@ object GrowthCycle {
 
     @HandleEvent
     fun onGuiRenderOverlay() {
-        if (!config.showDisplay) return
+        if (!config.showDisplay.get()) return
 
-        display?.let {
+        drawDisplay()?.let {
             config.position.renderRenderable(it, posLabel = "Growth Cycle Timer")
         }
     }

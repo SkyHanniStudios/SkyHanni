@@ -101,7 +101,7 @@ object Year400Features {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!config.teamFinder) return
         for (mob in MobData.players) {
             if (mob !in playerColors) {

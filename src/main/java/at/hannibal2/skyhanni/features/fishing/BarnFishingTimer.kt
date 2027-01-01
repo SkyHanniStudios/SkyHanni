@@ -11,10 +11,13 @@ import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.fishing.SeaCreatureEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.ServerTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
@@ -65,12 +68,18 @@ object BarnFishingTimer {
     private val totalMobs: Int get() = ownMobs + otherMobs
 
     private var enabledInIsland = false
+        set(value) {
+            if (field == value) return
+            field = value
+            update()
+        }
 
     private var oldestSeaCreature: LivingSeaCreatureData? = null
     private var oldestTime: ServerTimeMark = ServerTimeMark.farPast()
 
-    private var display: Renderable? = null
     private var lastWarning: ServerTimeMark = ServerTimeMark.farPast()
+    private var lastAlert = AlertReason.NO_ALERT
+    private val alertTask = ScheduledTask("barn fishing alert") { update() }
 
     @HandleEvent
     fun onSeaCreatureSpawn(event: SeaCreatureEvent.Spawn) = event.seaCreature.handleSpawn()
@@ -81,13 +90,17 @@ object BarnFishingTimer {
     @HandleEvent
     fun onSeaCreatureDeSpawn(event: SeaCreatureEvent.DeSpawn) = event.seaCreature.handleDeSpawn()
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() = update()
+    @HandleEvent
+    private fun onConfigLoad() {
+        with(config) {
+            ConditionalUtils.onToggle(enabled, timeAlert, alertTime, warnPersonalCap, warnGlobalCap) { update() }
+        }
+    }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiRenderOverlay() {
         if (!isEnabled()) return
-        display?.let {
+        buildDisplay()?.let {
             config.pos.renderRenderable(it, posLabel = "Fishing Timer")
         }
     }
@@ -112,16 +125,13 @@ object BarnFishingTimer {
     }
 
     private fun update() {
-        if (totalMobs == 0) {
-            if (display != null) reset()
-            return
-        }
+        if (totalMobs == 0) return reset()
         if (!isEnabled()) return
-        val timeSince = oldestTime.passedSince()
 
-        val reason = shouldWarn(timeSince)
+        val reason = shouldWarn(oldestTime.passedSince())
         if (reason.isAlert) {
             lastWarning = ServerTimeMark.now()
+            lastAlert = reason
             SoundUtils.plingSound.playSound()
             TitleManager.sendTitle("§c${reason.title}", duration = 2.seconds)
             ChatUtils.chat(
@@ -129,30 +139,46 @@ object BarnFishingTimer {
                 replaceSameMessage = true,
             )
         }
+        scheduleAlert()
+    }
 
+    private fun buildDisplay(): Renderable? {
+        if (totalMobs == 0) return null
+        val reason = lastAlert.takeIf { lastWarning.passedSince() < 1.seconds }
         val timeColor = if (reason == AlertReason.TIME) "§c" else "§a"
         val personalCapColor = if (reason == AlertReason.PERSONAL_CAP) "§c" else "§a"
         val globalCapColor = if (reason == AlertReason.GLOBAL_CAP) "§c" else "§a"
 
-        val formatTime = timeSince.format(showMilliSeconds = false)
+        val formatTime = oldestTime.passedSince().format(showMilliSeconds = false)
 
-        display = Renderable.text(
+        return Renderable.text(
             buildString {
                 append("$timeColor$formatTime §8(")
                 append("$personalCapColor$ownMobs§7/")
                 append("$globalCapColor$totalMobs §bsea creatures§8)")
             },
         )
+    }
 
+    private fun scheduleAlert() {
+        val capReached = (config.warnPersonalCap.get() && ownMobs >= PERSONAL_CAP) ||
+            (config.warnGlobalCap.get() && totalMobs >= GLOBAL_CAP)
+        val nextWarning = lastWarning + warningDelay
+        val nextAlert = when {
+            capReached -> nextWarning
+            config.timeAlert.get() -> maxOf(oldestTime + config.alertTime.get().seconds, nextWarning)
+            else -> return alertTask.cancel()
+        }
+        alertTask.schedule(nextAlert.timeUntil().coerceAtLeast(Duration.ZERO).fromNow())
     }
 
     private fun shouldWarn(timeSince: Duration): AlertReason {
         with(config) {
             return when {
                 lastWarning.passedSince() < warningDelay -> AlertReason.NO_ALERT
-                timeAlert && timeSince >= alertTime.seconds -> AlertReason.TIME
-                warnPersonalCap && ownMobs >= PERSONAL_CAP -> AlertReason.PERSONAL_CAP
-                warnGlobalCap && totalMobs >= GLOBAL_CAP -> AlertReason.GLOBAL_CAP
+                timeAlert.get() && timeSince >= alertTime.get().seconds -> AlertReason.TIME
+                warnPersonalCap.get() && ownMobs >= PERSONAL_CAP -> AlertReason.PERSONAL_CAP
+                warnGlobalCap.get() && totalMobs >= GLOBAL_CAP -> AlertReason.GLOBAL_CAP
                 else -> AlertReason.NO_ALERT
             }
         }
@@ -168,8 +194,8 @@ object BarnFishingTimer {
         otherMobs = 0
         oldestSeaCreature = null
         oldestTime = ServerTimeMark.farPast()
-        display = null
         lastWarning = ServerTimeMark.farPast()
+        alertTask.cancel()
     }
 
     @HandleEvent
@@ -181,7 +207,7 @@ object BarnFishingTimer {
             add("oldestSeaCreature $oldestSeaCreature")
             add("oldestTime $oldestTime")
             add("Time Passed since Last Warning ${lastWarning.passedSince()}")
-            add("display $display")
+            add("display ${buildDisplay()}")
 
         }
     }

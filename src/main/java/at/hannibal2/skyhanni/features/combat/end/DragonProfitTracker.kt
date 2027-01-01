@@ -75,7 +75,7 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
         addSearchString("§b§lDragon Profit Tracker")
         addBucketSelector(this, bucketData, "Dragon Type")
 
-        val duration = bucketData.getTotalUptime()
+        val uptime = bucketData::getTotalUptime
 
         var profit = drawItems(bucketData, { true }, this)
 
@@ -91,7 +91,7 @@ object DragonProfitTracker : SkyHanniBucketedItemTracker<DragonType, DragonProfi
         val dragonString = "${colorCode.getChatColor()}$displayName §r§bkills: $killAmount"
         addSearchString(dragonString)
 
-        addAll(addTotalProfit(profit, bucketData.getTotalDragonCount(), "Dragon", duration, "Dragons"))
+        addAll(addTotalProfit(profit, bucketData.getTotalDragonCount(), "Dragon", uptime, "Dragons"))
 
         addPriceFromButton(this)
     }

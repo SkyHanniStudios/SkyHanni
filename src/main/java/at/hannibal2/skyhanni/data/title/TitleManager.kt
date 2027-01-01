@@ -124,13 +124,14 @@ object TitleManager {
          * How long the title will 'stick around' for after the countdown is done.
          */
         loomDuration: Duration = 250.milliseconds,
+        liveSubtitle: (() -> String)? = null,
     ): TitleContext? {
         val parsedIntention: TitleIntention? = when (intention) {
             null -> null
             else -> intentionMapper[intention.name]
         }
 
-        val newTitle = TitleContext(titleText, subtitleText, parsedIntention, duration, weight).let {
+        val newTitle = TitleContext(titleText, subtitleText, parsedIntention, duration, weight, liveSubtitle = liveSubtitle).let {
             when (countDownDisplayType) {
                 null -> it
                 else -> it.fromTitleData(

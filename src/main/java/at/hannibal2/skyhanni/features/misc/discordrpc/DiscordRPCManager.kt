@@ -79,16 +79,18 @@ object DiscordRPCManager {
         }
         config.enabled.whenChanged { _, new ->
             with(SkyHanniMod) {
-                if (!new) stopCoroutine.launchUnScopedCoroutine(::stop)
+                if (new) autoStart()
+                else stopCoroutine.launchUnScopedCoroutine {
+                    stop()
+                    autoStart()
+                }
             }
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (!isEnabled() || !isConnected()) return cancelJobs()
-        if (presenceJob?.isActive == true) return
-        val progress = progressCategory.start("onSecondPassed")
+    private fun restartPresenceJob() {
+        if (!isEnabled() || !isConnected() || presenceJob?.isActive == true) return
+        val progress = progressCategory.start("presence job ended")
         setupPresenceJob(progress)
         progress.end("Successfully updated")
     }
@@ -96,10 +98,12 @@ object DiscordRPCManager {
     @HandleEvent
     fun onClientShutdown() = stop()
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        if (started || !isEnabled()) return
-        val progress = progressCategory.start("auto start in onTick")
+    @HandleEvent
+    private fun onIslandJoin() = autoStart()
+
+    private fun autoStart() {
+        if (started || !isEnabled() || !SkyBlockUtils.inSkyBlock) return
+        val progress = progressCategory.start("auto start")
         startCoroutine.launchUnScoped { start(progress) }
         started = true
     }
@@ -257,6 +261,11 @@ object DiscordRPCManager {
                     updatePresenceProgress = null
                     delay(5.seconds)
                 }
+            }
+        }.apply {
+            invokeOnCompletion { cause ->
+                if (cause != null || !isConnected()) return@invokeOnCompletion
+                DelayedRun.runDelayed(1.seconds, "discord RPC presence job restart") { restartPresenceJob() }
             }
         }
     }

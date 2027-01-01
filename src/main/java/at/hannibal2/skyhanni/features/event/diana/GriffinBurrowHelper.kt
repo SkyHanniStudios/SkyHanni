@@ -111,6 +111,10 @@ object GriffinBurrowHelper {
     )
 
     var targetLocation: LorenzVec? = null
+        private set(value) {
+            field = value
+            if (value == null) DianaFixChat.checkGuess()
+        }
 
     private val allGuessesTimers = mutableMapOf<GuessEntry, SimpleTimeMark>() // hypixel itself removes burrows after 30m
     private val allGuesses = ConcurrentLinkedQueue<GuessEntry>()

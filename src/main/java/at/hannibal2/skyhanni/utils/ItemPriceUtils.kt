@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
-import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.getBazaarData
 import at.hannibal2.skyhanni.features.inventory.bazaar.HypixelItemApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -146,11 +146,20 @@ object ItemPriceUtils {
     private var lowestBins: Map<NeuInternalName, Long> = mutableMapOf()
     private fun getShLowestBin(internalName: NeuInternalName): Long = lowestBins[internalName] ?: -1L
 
+    private val lowestBinTask = ScheduledTask("elitesb lowest bin item price fetch") { fetchLowestBins() }
+
+    private fun scheduleLowestBinFetch() = lowestBinTask.schedule(lastLowestBinRefresh + 2.minutes)
+
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (ApiUtils.isLowestBinApiDisabled()) return
-        if (lastLowestBinRefresh.passedSince() < 2.minutes) return
+    private fun onHypixelJoin(event: HypixelJoinEvent) = scheduleLowestBinFetch()
+
+    @HandleEvent(priority = HandleEvent.LOWEST)
+    private fun onRepoReload() = scheduleLowestBinFetch()
+
+    private fun fetchLowestBins() {
+        if (!SkyBlockUtils.onHypixel || ApiUtils.isLowestBinApiDisabled()) return
         lastLowestBinRefresh = SimpleTimeMark.now()
+        scheduleLowestBinFetch()
 
         SkyHanniMod.launchIOCoroutine("elitesb lowest bin item price fetch", timeout = 1.minutes) {
             val [_, data] = ApiUtils.getTypedJsonResponse<JsonObject>(lowBinStatic).assertSuccessWithData() ?: return@launchIOCoroutine

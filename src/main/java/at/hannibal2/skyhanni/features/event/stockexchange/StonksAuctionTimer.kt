@@ -9,14 +9,17 @@ import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatLong
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockTime
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.TimeUtils.timerColor
@@ -56,7 +59,27 @@ object StonksAuctionTimer {
 
     private var lastSeenRoundEnd = SimpleTimeMark.farPast()
     private var lastWarnedRoundEnd = SimpleTimeMark.farPast()
-    private var display: Renderable? = null
+    private var activeRoundEnd: SimpleTimeMark? = null
+    private var bidStatus = ""
+
+    private val roundTask = ScheduledTask("stonks auction round") { checkRound() }
+
+    fun scheduleRoundCheck() = roundTask.schedule(SimpleTimeMark.farPast())
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.oneMinuteWarning.onEnable(::scheduleRoundCheck)
+        scheduleRoundCheck()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleRoundCheck()
+
+    @HandleEvent
+    private fun onMayorChange() = scheduleRoundCheck()
+
+    @HandleEvent
+    private fun onRepoReload() = scheduleRoundCheck()
 
     // the value read from the menu until it expires, then the calendar estimate
     private fun roundEnd(storage: ProfileSpecificStorage.StonksAuctionStorage): SimpleTimeMark {
@@ -86,44 +109,48 @@ object StonksAuctionTimer {
             val storage = storage ?: return
             storage.lastBidRoundEnd = roundEnd(storage)
             storage.bidAmount = group("amount").formatLong()
+            updateBidStatus(storage)
         }
         bidIncreasedPattern.matchMatcher(message) {
             val storage = storage ?: return
             // the message only contains the increase, so the new total needs the earlier bid from this round
             if (!hasBidThisRound(storage, roundEnd(storage))) return
             storage.bidAmount += group("amount").formatLong()
+            updateBidStatus(storage)
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRenderOverlay() {
         if (!config.countdown) return
-        display?.let { config.countdownPosition.renderRenderable(it, posLabel = "Stonks Auction Timer") }
+        val roundEnd = activeRoundEnd?.takeIf { it.isInFuture() } ?: return
+        config.countdownPosition.renderRenderable(buildDisplay(roundEnd), posLabel = "Stonks Auction Timer")
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        if (!Perk.STOCK_EXCHANGE.isActive) {
-            display = null
-            return
-        }
+    private fun checkRound() {
+        if (!SkyBlockUtils.inSkyBlock) return
+        activeRoundEnd = null
+        if (!Perk.STOCK_EXCHANGE.isActive) return
         val storage = storage ?: return
         val roundEnd = roundEnd(storage)
-        if (!roundEnd.isInFuture()) {
-            display = null
-            return
-        }
+        activeRoundEnd = roundEnd
+        updateBidStatus(storage)
 
         updateNewRoundState(roundEnd)
         updateOneMinuteWarning(storage, roundEnd)
 
-        display = if (config.countdown) buildDisplay(storage, roundEnd) else null
+        val warningTime = roundEnd - 1.minutes
+        roundTask.schedule(if (warningTime.isInFuture()) warningTime else roundEnd)
     }
 
-    private fun buildDisplay(storage: ProfileSpecificStorage.StonksAuctionStorage, roundEnd: SimpleTimeMark): Renderable {
+    private fun updateBidStatus(storage: ProfileSpecificStorage.StonksAuctionStorage) {
+        val hasBid = hasBidThisRound(storage, roundEnd(storage))
+        bidStatus = if (hasBid) "§a✔ Bid: §e${storage.bidAmount.addSeparators()} Coins" else "§c✘ Not bid!"
+    }
+
+    private fun buildDisplay(roundEnd: SimpleTimeMark): Renderable {
         val timeUntil = roundEnd.timeUntil()
         val color = timeUntil.timerColor("§e")
-        val bidStatus = if (hasBidThisRound(storage, roundEnd)) "§a✔ Bid: §e${storage.bidAmount.addSeparators()} Coins" else "§c✘ Not bid!"
         val countdownLine = Renderable.text("§6Stonks Auction §7ends in $color${timeUntil.format(maxUnits = 2)}")
         val bidLine = Renderable.text(bidStatus)
         return Renderable.vertical(countdownLine, bidLine, horizontalAlign = HorizontalAlignment.CENTER)
@@ -140,7 +167,7 @@ object StonksAuctionTimer {
     }
 
     private fun updateOneMinuteWarning(storage: ProfileSpecificStorage.StonksAuctionStorage, roundEnd: SimpleTimeMark) {
-        if (!config.oneMinuteWarning) return
+        if (!config.oneMinuteWarning.get()) return
         if (roundEnd.timeUntil() > 1.minutes) return
         if (isSameRound(roundEnd, lastWarnedRoundEnd)) return
 

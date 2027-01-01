@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage.CFStorage.HitmanStatsStorage
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.summary.HoppityEventSummary
@@ -23,7 +24,6 @@ import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRender
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
-import kotlin.time.Duration
 
 @SkyHanniModule
 object CFStats {
@@ -31,41 +31,33 @@ object CFStats {
     private val config get() = CFApi.config
     private val profileStorage get() = CFApi.profileStorage
 
-    private var display: Renderable? = null
-
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        if (!CFApi.chocolateFactoryPaused) return
-        updateDisplay()
-    }
+    private var fixedStats = emptyMap<CFStat, String>()
+    private var timedStats = emptyMap<CFStat, () -> String?>()
 
     @HandleEvent
     fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
         if (!CFApi.inChocolateFactory && !CFApi.chocolateFactoryPaused) return
-        if (!config.statsDisplay) return
+        if (!config.statsDisplay || fixedStats.isEmpty()) return
 
-        display?.let {
-            config.position.renderRenderable(it, posLabel = "Chocolate Factory Stats")
-        }
+        config.position.renderRenderable(buildDisplay(), posLabel = "Chocolate Factory Stats")
     }
 
     fun updateDisplay() {
         val profileStorage = profileStorage ?: return
+        val position = CFApi.leaderboardPosition
+        val percentile = CFApi.leaderboardPercentile
+        val percentileText = percentile?.let { "§7Top §a$it%" }.orEmpty()
+        val leaderboard = "#${position?.addSeparators() ?: "???"} $percentileText"
+        CFApi.updatePosition(position, leaderboard)
+        HoppityEventSummary.updateCfPosition(position, percentile)
 
-        val map = buildMap {
+        fixedStats = buildMap {
             put(CFStat.HEADER, "§6§lChocolate Factory ${CFApi.currentPrestige.toRoman()}")
-
-            val maxSuffix = if (CFApi.isMax()) " §cMax!" else ""
-            put(CFStat.CURRENT, "§eCurrent Chocolate: §6${ChocolateAmount.CURRENT.formatted}$maxSuffix")
-            put(CFStat.THIS_PRESTIGE, "§eThis Prestige: §6${ChocolateAmount.PRESTIGE.formatted}")
-            put(CFStat.ALL_TIME, "§eAll-time: §6${ChocolateAmount.ALL_TIME.formatted}")
 
             addProduction()
 
             put(CFStat.MULTIPLIER, "§eChocolate Multiplier: §6${profileStorage.chocolateMultiplier}")
-            put(CFStat.BARN, "§eBarn: §6${CFBarnManager.barnStatus()}")
-
-            addLeaderboard()
+            put(CFStat.LEADERBOARD_POS, "§ePosition: §b$leaderboard")
 
             put(CFStat.EMPTY, "")
             put(CFStat.EMPTY_2, "")
@@ -73,120 +65,126 @@ object CFStats {
             put(CFStat.EMPTY_4, "")
             put(CFStat.EMPTY_5, "")
 
-            addTimeTower()
-
             put(
                 CFStat.RAW_PER_SECOND,
                 "§eRaw Per Second: §6${profileStorage.rawChocPerSecond.addSeparators()}",
             )
 
+            put(CFStat.HITMAN_HEADER, "§c§lRabbit Hitman")
+        }
+        timedStats = buildMap {
+            put(CFStat.CURRENT) {
+                val maxSuffix = if (CFApi.isMax()) " §cMax!" else ""
+                "§eCurrent Chocolate: §6${ChocolateAmount.CURRENT.formatted}$maxSuffix"
+            }
+            put(CFStat.THIS_PRESTIGE) { "§eThis Prestige: §6${ChocolateAmount.PRESTIGE.formatted}" }
+            put(CFStat.ALL_TIME) { "§eAll-time: §6${ChocolateAmount.ALL_TIME.formatted}" }
+            put(CFStat.BARN) { "§eBarn: §6${CFBarnManager.barnStatus()}" }
+
+            addTimeTower()
             addPrestige()
 
-            val upgradeAvailableAt = ChocolateAmount.CURRENT.formattedTimeUntilGoal(profileStorage.bestUpgradeCost)
-            put(CFStat.TIME_TO_BEST_UPGRADE, "§eBest Upgrade: $upgradeAvailableAt")
+            put(CFStat.TIME_TO_BEST_UPGRADE) {
+                "§eBest Upgrade: ${ChocolateAmount.CURRENT.formattedTimeUntilGoal(profileStorage.bestUpgradeCost)}"
+            }
 
-            addHitman()
+            addHitmanTimes(profileStorage.hitmanStats)
         }
-        val text = config.statsDisplayList.filter {
+    }
+
+    private fun buildDisplay() = createDisplay(
+        config.statsDisplayList.filter {
             it.shouldDisplay()
         }.flatMap {
-            map[it]?.let { text -> CFApi.partyModeReplace(text) }?.split("\n").orEmpty()
-        }
-        display = createDisplay(text)
-    }
-
-    private fun MutableMap<CFStat, String>.addLeaderboard() {
-        val position = CFApi.leaderboardPosition
-        val positionText = position?.addSeparators() ?: "???"
-        val percentile = CFApi.leaderboardPercentile
-        val percentileText = percentile?.let { "§7Top §a$it%" }.orEmpty()
-        val leaderboard = "#$positionText $percentileText"
-        CFApi.updatePosition(position, leaderboard)
-        HoppityEventSummary.updateCfPosition(position, percentile)
-        put(CFStat.LEADERBOARD_POS, "§ePosition: §b$leaderboard")
-    }
+            val text = fixedStats[it] ?: timedStats[it]?.invoke() ?: return@flatMap emptyList()
+            CFApi.partyModeReplace(text).split("\n")
+        },
+    )
 
     private fun SimpleTimeMark?.formatIfFuture(): String? = this?.takeIf { it.isInFuture() }?.timeUntil()?.format()
 
-    private fun MutableMap<CFStat, String>.addHitman() {
-        val profileStorage = profileStorage ?: return
-
-        val hitmanStats = profileStorage.hitmanStats
-        val availableHitmanEggs = hitmanStats.availableHitmanEggs.takeIf { it > 0 }?.toString() ?: "§7None"
-        val hitmanSingleSlotCd = hitmanStats.singleSlotCooldownMark.formatIfFuture() ?: "§aAll Ready"
-        val hitmanAllSlotsCd = hitmanStats.allSlotsCooldownMark.formatIfFuture() ?: "§aAll Ready"
-        val openSlotsNow = hitmanStats.getOpenSlots()
-        val purchasedSlots = hitmanStats.purchasedHitmanSlots
-
-        val [hitmanAllSlotsTime, allSlotsEventInhibited] = hitmanStats.getHitmanTimeToAll()
-        val hitmanAllClaimString = hitmanAllSlotsTime.takeIf { it > Duration.ZERO }?.format() ?: "§aAll Ready"
-        val hitmanAllClaimReady = "${if (allSlotsEventInhibited) "§c" else "§b"}$hitmanAllClaimString"
-
-        val [hitmanFullTime, hitmanFullEventInhibited] = hitmanStats.getTimeToFull()
-        val hitmanFullString = if (openSlotsNow == 0) "§7Cooldown..."
-        else hitmanFullTime.takeIf { it > Duration.ZERO }?.format() ?: "§cFull Now"
-        val hitmanSlotsFull = "${if (hitmanFullEventInhibited) "§c" else "§b"}$hitmanFullString"
-        put(CFStat.HITMAN_HEADER, "§c§lRabbit Hitman")
-        put(CFStat.AVAILABLE_HITMAN_EGGS, "§eAvailable Hitman Eggs: §6$availableHitmanEggs")
-        put(CFStat.OPEN_HITMAN_SLOTS, "§eOpen Hitman Slots: §6$openSlotsNow")
-        put(CFStat.HITMAN_SLOT_COOLDOWN, "§eHitman Slot Cooldown: §b$hitmanSingleSlotCd")
-        put(CFStat.HITMAN_ALL_SLOTS, "§eAll Hitman Slots Cooldown: §b$hitmanAllSlotsCd")
-
-        if (HoppityApi.isHoppityEvent()) {
-            put(CFStat.HITMAN_FULL_SLOTS, "§eFull Hitman Slots: §b$hitmanSlotsFull")
-            put(CFStat.HITMAN_28_SLOTS, "§e$purchasedSlots Hitman Claims: $hitmanAllClaimReady")
+    private fun MutableMap<CFStat, () -> String?>.addHitmanTimes(hitmanStats: HitmanStatsStorage) {
+        put(CFStat.AVAILABLE_HITMAN_EGGS) {
+            val availableHitmanEggs = hitmanStats.availableHitmanEggs.takeIf { it > 0 }?.toString() ?: "§7None"
+            "§eAvailable Hitman Eggs: §6$availableHitmanEggs"
+        }
+        put(CFStat.OPEN_HITMAN_SLOTS) { "§eOpen Hitman Slots: §6${hitmanStats.getOpenSlots()}" }
+        put(CFStat.HITMAN_SLOT_COOLDOWN) {
+            "§eHitman Slot Cooldown: §b${hitmanStats.singleSlotCooldownMark.formatIfFuture() ?: "§aAll Ready"}"
+        }
+        put(CFStat.HITMAN_ALL_SLOTS) {
+            "§eAll Hitman Slots Cooldown: §b${hitmanStats.allSlotsCooldownMark.formatIfFuture() ?: "§aAll Ready"}"
+        }
+        put(CFStat.HITMAN_28_SLOTS) {
+            if (!HoppityApi.isHoppityEvent()) return@put null
+            val [timeToAll, eventInhibited] = hitmanStats.getHitmanTimeToAll()
+            val color = if (eventInhibited) "§c" else "§b"
+            val claimTime = if (timeToAll.isPositive()) timeToAll.format() else "§aAll Ready"
+            "§e${hitmanStats.purchasedHitmanSlots} Hitman Claims: $color$claimTime"
+        }
+        put(CFStat.HITMAN_FULL_SLOTS) {
+            if (!HoppityApi.isHoppityEvent()) return@put null
+            val [timeToFull, eventInhibited] = hitmanStats.getTimeToFull()
+            val color = if (eventInhibited) "§c" else "§b"
+            val fullTime = when {
+                hitmanStats.getOpenSlots() == 0 -> "§7Cooldown..."
+                timeToFull.isPositive() -> timeToFull.format()
+                else -> "§cFull Now"
+            }
+            "§eFull Hitman Slots: §b$color$fullTime"
         }
     }
 
-    private fun MutableMap<CFStat, String>.addPrestige() {
-        val allTime = ChocolateAmount.ALL_TIME.chocolate()
-        val nextChocolateMilestone = CFApi.getNextMilestoneChocolate(allTime)
-        val amountUntilNextMilestone = nextChocolateMilestone - allTime
-        val amountFormat = amountUntilNextMilestone.addSeparators()
-        val maxMilestoneEstimate = ChocolateAmount.ALL_TIME.formattedTimeUntilGoal(nextChocolateMilestone)
-        val prestigeEstimate = ChocolateAmount.PRESTIGE.formattedTimeUntilGoal(CFApi.chocolateForPrestige)
-        val chocolateUntilPrestigeCalculation = CFApi.chocolateForPrestige - ChocolateAmount.PRESTIGE.chocolate()
+    private fun MutableMap<CFStat, () -> String?>.addPrestige() {
+        put(CFStat.TIME_TO_PRESTIGE) {
+            val allTime = ChocolateAmount.ALL_TIME.chocolate()
+            val nextMilestone = CFApi.getNextMilestoneChocolate(allTime)
+            when {
+                !CFApi.isMaxPrestige() ->
+                    "§eTime To Prestige: ${ChocolateAmount.PRESTIGE.formattedTimeUntilGoal(CFApi.chocolateForPrestige)}"
 
-        var chocolateUntilPrestige = "§6${chocolateUntilPrestigeCalculation.addSeparators()}"
+                nextMilestone >= allTime ->
+                    "§eTime To Next Milestone: ${ChocolateAmount.ALL_TIME.formattedTimeUntilGoal(nextMilestone)}"
 
-        if (chocolateUntilPrestigeCalculation <= 0) {
-            chocolateUntilPrestige = "§aPrestige Available"
+                else -> null
+            }
         }
-        val prestigeData = when {
-            !CFApi.isMaxPrestige() -> mapOf(
-                CFStat.TIME_TO_PRESTIGE to "§eTime To Prestige: $prestigeEstimate",
-                CFStat.CHOCOLATE_UNTIL_PRESTIGE to "§eChocolate To Prestige: §6$chocolateUntilPrestige",
-            )
+        put(CFStat.CHOCOLATE_UNTIL_PRESTIGE) {
+            val allTime = ChocolateAmount.ALL_TIME.chocolate()
+            val untilNextMilestone = CFApi.getNextMilestoneChocolate(allTime) - allTime
+            val untilPrestige = CFApi.chocolateForPrestige - ChocolateAmount.PRESTIGE.chocolate()
+            when {
+                !CFApi.isMaxPrestige() -> {
+                    val prestigeText = if (untilPrestige <= 0) "§aPrestige Available" else "§6${untilPrestige.addSeparators()}"
+                    "§eChocolate To Prestige: §6$prestigeText"
+                }
 
-            amountUntilNextMilestone >= 0 -> mapOf(
-                CFStat.TIME_TO_PRESTIGE to "§eTime To Next Milestone: $maxMilestoneEstimate",
-                CFStat.CHOCOLATE_UNTIL_PRESTIGE to "§eChocolate To Next Milestone: §6$amountFormat",
-            )
-
-            else -> emptyMap()
+                untilNextMilestone >= 0 -> "§eChocolate To Next Milestone: §6${untilNextMilestone.addSeparators()}"
+                else -> null
+            }
         }
-        putAll(prestigeData)
     }
 
-    private fun MutableMap<CFStat, String>.addTimeTower() {
-        val timeTowerInfo = if (CFTimeTowerManager.timeTowerActive()) {
-            "§d§lActive"
-        } else {
-            "§6${CFTimeTowerManager.timeTowerCharges()}"
+    private fun MutableMap<CFStat, () -> String?>.addTimeTower() {
+        put(CFStat.TIME_TOWER) {
+            val timeTowerInfo = if (CFTimeTowerManager.timeTowerActive()) {
+                "§d§lActive"
+            } else {
+                "§6${CFTimeTowerManager.timeTowerCharges()}"
+            }
+            "§eTime Tower: §6$timeTowerInfo"
         }
-        put(CFStat.TIME_TOWER, "§eTime Tower: §6$timeTowerInfo")
 
-        val timeTowerFull = CFTimeTowerManager.timeTowerFullTimeMark()
-        put(
-            CFStat.TIME_TOWER_FULL,
+        put(CFStat.TIME_TOWER_FULL) {
+            val timeTowerFull = CFTimeTowerManager.timeTowerFullTimeMark()
             if (CFTimeTowerManager.timeTowerFull()) {
                 "§eFull Tower Charges: §a§lNow\n" + "§eHappens at: §a§lNow"
             } else {
                 "§eFull Tower Charges: §b${
                     timeTowerFull.timeUntil().format()
                 }\n" + "§eHappens at: §b${timeTowerFull.formattedDate("EEEE, MMM d h:mm a")}"
-            },
-        )
+            }
+        }
     }
 
     private fun createDisplay(text: List<String>) = Renderable.clickable(

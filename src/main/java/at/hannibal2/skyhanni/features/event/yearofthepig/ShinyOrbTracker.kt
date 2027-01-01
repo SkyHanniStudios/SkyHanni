@@ -115,8 +115,8 @@ object ShinyOrbTracker {
         // Skill XP gains
         addSkillXpInfo(data.skillXpGained)
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.orbsCompleted, "orb used", duration, "Orbs used"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.orbsCompleted, "orb used", uptime, "Orbs used"))
     }
 
     @HandleEvent

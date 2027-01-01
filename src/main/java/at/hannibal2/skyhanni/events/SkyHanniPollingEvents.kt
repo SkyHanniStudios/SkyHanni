@@ -1,7 +1,6 @@
-package at.hannibal2.skyhanni.events.minecraft
+package at.hannibal2.skyhanni.events
 
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
 /**
@@ -13,11 +12,11 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
  * Nth tick, or [SecondPassedEvent] for per-second logic. Avoid [repeatSeconds] unless
  * absolutely necessary.
  *
- * Unlike [ServerTickEvent], this event fires on the main thread at the client tick rate,
+ * Unlike [SkyHanniServerTickEvent], this event fires on the main thread at the client tick rate,
  * which can differ from the server tick rate under lag. Do not use this for server-synchronized timing.
  *
  * @param tick total number of client ticks elapsed since the mod was loaded
- * @see ServerTickEvent
+ * @see SkyHanniServerTickEvent
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onTick")
@@ -48,8 +47,20 @@ class SkyHanniTickEvent(private val tick: Int) : SkyHanniEvent() {
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onServerTick")
-class ServerTickEvent(val tick: Int) : SkyHanniEvent() {
+class SkyHanniServerTickEvent(val tick: Int) : SkyHanniEvent() {
     fun isMod(i: Int, offset: Int = 0) = (tick + offset) % i == 0
 
     fun repeatSeconds(i: Int, offset: Int = 0) = isMod(i * 20, offset)
+}
+
+/**
+ * Fired once per second on the main thread while the player is on Hypixel.
+ *
+ * Use [repeatSeconds] for longer intervals.
+ *
+ * @param totalSeconds counter that starts at 0 and goes up by one each time this event fires
+ */
+@PrimaryFunction("onSecondPassed")
+class SecondPassedEvent(private val totalSeconds: Int) : SkyHanniEvent() {
+    fun repeatSeconds(i: Int) = totalSeconds % i == 0
 }

@@ -142,8 +142,8 @@ object CorpseTracker : SkyHanniBucketedItemTracker<CorpseType, CorpseTracker.Buc
             )
         }
 
-        val duration = bucketData.getTotalUptime()
-        addAll(addTotalProfit(profit, bucketData.getCorpseCount(), "corpse", duration, "Corpses"))
+        val uptime = bucketData::getTotalUptime
+        addAll(addTotalProfit(profit, bucketData.getCorpseCount(), "corpse", uptime, "Corpses"))
 
         addPriceFromButton(this)
     }

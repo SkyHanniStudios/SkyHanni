@@ -3,12 +3,13 @@ package at.hannibal2.skyhanni.features.garden.pests
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.IslandChangeEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi.plots
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.StringUtils.createCommaSeparatedList
 import at.hannibal2.skyhanni.utils.StringUtils.pluralize
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -20,37 +21,54 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 object SprayDisplay {
 
     private val config get() = PestApi.config.spray
-    private var display: Renderable? = null
-    private val currentSprayPlot get() = GardenPlotApi.getCurrentPlot()?.takeUnless { it.isBarn() || it.greenhouse }
+    private var onSprayablePlot = false
+    private var currentSpray: GardenPlotApi.SprayData? = null
+
+    private val expiryTask = ScheduledTask("spray expiry notification") { notifyExpired() }
+
+    fun update() {
+        if (!IslandType.GARDEN.isInIsland()) return
+        val plot = GardenPlotApi.getCurrentPlot()?.takeUnless { it.isBarn() || it.greenhouse }
+        onSprayablePlot = plot != null
+        currentSpray = plot?.currentSpray
+
+        val nextExpiry = plots.mapNotNull { it.unnotifiedSprayExpiry }.minOrNull() ?: return expiryTask.cancel()
+        expiryTask.schedule(nextExpiry)
+    }
+
+    private fun notifyExpired() {
+        if (!IslandType.GARDEN.isInIsland() || !config.expiryNotification.get()) return
+        sendExpiredPlotsToChat(false)
+        update()
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.expiryNotification.onEnable(::update)
+        update()
+    }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onTick(event: SkyHanniTickEvent) {
-        if (!event.isMod(5, 3)) return
+    private fun onIslandJoin() = update()
 
-        // Todo this calculation should not be running onTick
-        if (config.displayEnabled) display = currentSprayPlot?.let { plot ->
-            plot.currentSpray?.let {
-                val timer = it.expiry.timeUntil()
-                "§eSprayed with §a${it.type.displayName} §7- ${timer.timerColor("§b")}${timer.format()}"
-            } ?: if (config.showNotSprayed) "§cNot sprayed!" else ""
-        }?.let { Renderable.text(it) }
+    @HandleEvent
+    private fun onPlotChange() = update()
 
-        if (config.expiryNotification) {
-            sendExpiredPlotsToChat(false)
-        }
-    }
+    private fun displayText(): String = currentSpray?.takeIf { it.expiry.isInFuture() }?.let {
+        val timer = it.expiry.timeUntil()
+        "§eSprayed with §a${it.type.displayName} §7- ${timer.timerColor("§b")}${timer.format()}"
+    } ?: if (config.showNotSprayed) "§cNot sprayed!" else ""
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onIslandChange(event: IslandChangeEvent) {
-        if (!config.expiryNotification || event.newIsland != IslandType.GARDEN) return
+        if (!config.expiryNotification.get() || event.newIsland != IslandType.GARDEN) return
         sendExpiredPlotsToChat(true)
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     fun onGuiRenderOverlay() {
-        if (!config.displayEnabled) return
-        val display = display ?: return
-        config.displayPosition.renderRenderable(display, posLabel = "Active Plot Spray Display")
+        if (!config.displayEnabled || !onSprayablePlot) return
+        config.displayPosition.renderRenderable(Renderable.text(displayText()), posLabel = "Active Plot Spray Display")
     }
 
     private fun sendExpiredPlotsToChat(wasAway: Boolean) {

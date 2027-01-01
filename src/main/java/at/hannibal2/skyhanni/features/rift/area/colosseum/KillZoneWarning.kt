@@ -11,11 +11,13 @@ import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
 import at.hannibal2.skyhanni.utils.inPartialSeconds
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.util.Locale
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
@@ -37,8 +39,6 @@ object KillZoneWarning {
 
     private val sound by lazy { SoundUtils.createSound("entity.experience_orb.pickup", 0.0f, isWarning = true) }
 
-    private var lastMessageTime = SimpleTimeMark.farPast()
-    private var killDeadline = SimpleTimeMark.farPast()
     private var title: TitleContext? = null
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -46,28 +46,27 @@ object KillZoneWarning {
         if (!isEnabled()) return
         killZonePattern.matchMatcher(event.message) {
             sound.playSound()
-            lastMessageTime = SimpleTimeMark.now()
             val warningLevel = group("exclamation").length
-            killDeadline = lastMessageTime.plus(250.milliseconds * (12 - warningLevel))
+            showTitle(timeLeft = 250.milliseconds * (12 - warningLevel))
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onTick() {
-        if (!isEnabled()) return
-        if (lastMessageTime.passedSince() > 250.milliseconds) return
-        if (killDeadline.isInPast()) return
+    private fun showTitle(timeLeft: Duration) {
+        if (!timeLeft.isPositive()) return
+        val killDeadline = timeLeft.fromNow()
         title?.stop()
         title = TitleManager.sendTitle(
             "§cGet back in the arena!",
-            String.format(
-                Locale.US,
-                "§7%.2fs left",
-                killDeadline.timeUntil().inPartialSeconds,
-            ),
-            50.milliseconds,
+            duration = minOf(timeLeft, 300.milliseconds),
             addType = TitleAddType.FORCE_FIRST,
+            noDuplicates = false,
+            liveSubtitle = { killDeadline.formatTimeLeft() },
         )
+    }
+
+    private fun SimpleTimeMark.formatTimeLeft(): String {
+        val timeLeft = timeUntil().coerceAtLeast(Duration.ZERO)
+        return String.format(Locale.US, "§7%.2fs left", timeLeft.inPartialSeconds)
     }
 
     fun isEnabled() = RiftApi.inColosseum() && config.killZoneWarning

@@ -93,8 +93,8 @@ object HuntingProfitTracker {
             ).toSearchable(),
         )
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.totalMobsCaught, "shard", duration, "Shards"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.totalMobsCaught, "shard", uptime, "Shards"))
 
         tracker.addPriceFromButton(this)
     }

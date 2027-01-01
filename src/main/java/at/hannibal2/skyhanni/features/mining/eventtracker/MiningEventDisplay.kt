@@ -8,9 +8,12 @@ import at.hannibal2.skyhanni.config.features.mining.MiningEventConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.features.mining.eventtracker.MiningEventType.Companion.CompressFormat
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -26,24 +29,38 @@ object MiningEventDisplay {
 
     private val islandEventData = mutableMapOf<IslandType, MiningIslandEventInfo>()
 
-    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
-    fun onSecondPassed() = updateDisplay()
+    private val updateTask = ScheduledTask("mining event display update") { updateDisplay() }
+
+    fun scheduleUpdate() = updateTask.schedule(SimpleTimeMark.farPast())
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        with(config) {
+            ConditionalUtils.onToggle(showType, compressedFormat, islandAsIcon, passedEvents, observer = ::scheduleUpdate)
+        }
+    }
+
+    @HandleEvent
+    private fun onIslandChange() = scheduleUpdate()
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
     private fun onGuiRenderOverlay() {
         val shouldDisplay = if (SkyBlockUtils.inSkyBlock) {
-            MiningEventTracker.isMiningIsland() || config.outsideMining
+            MiningEventTracker.isMiningIsland() || config.outsideMining.get()
         } else {
             // The @HandleEvent predicate already ensures the OutsideSBFeature is enabled, so always show.
             true
         }
-        if (!config.enabled || !shouldDisplay) return
+        if (!config.enabled.get() || !shouldDisplay) return
 
         config.position.renderRenderables(display, posLabel = "Mining Event Tracker")
     }
 
     private fun updateDisplay() {
         display = updateEvents()
+        val nextEventEnd = islandEventData.values.flatMap { it.islandEvents }.map { it.endsAt.asTimeMark() }
+            .filter { it.isInFuture() }.minOrNull() ?: return
+        updateTask.schedule(nextEventEnd)
     }
 
     private fun updateEvents() = buildList {
@@ -64,7 +81,7 @@ object MiningEventDisplay {
             .associate { it.key to it.value }
 
         for ([islandType, eventDetails] in sortedIslandEventData) {
-            val shouldShow = when (config.showType) {
+            val shouldShow = when (config.showType.get()) {
                 MiningEventConfig.ShowType.DWARVEN -> islandType == IslandType.DWARVEN_MINES
                 MiningEventConfig.ShowType.CRYSTAL -> islandType == IslandType.CRYSTAL_HOLLOWS
                 MiningEventConfig.ShowType.CURRENT -> islandType.isInIsland()
@@ -79,7 +96,7 @@ object MiningEventDisplay {
 
             if (!shouldShow) continue
             val upcomingEvents = formatUpcomingEvents(eventDetails.islandEvents, eventDetails.lastEvent)
-            val islandName = if (config.islandAsIcon) {
+            val islandName = if (config.islandAsIcon.get()) {
                 Renderable.horizontal(getIslandIcon(islandType))
             } else {
                 Renderable.text("§a${islandType.displayName}§8:")
@@ -110,7 +127,7 @@ object MiningEventDisplay {
             }.map { it.getRenderable() }.toMutableList()
 
         if (upcoming.isEmpty()) upcoming.add(unknownDisplay)
-        if (config.passedEvents && upcoming.size < 4) lastEvent?.let { upcoming.add(0, it.getRenderableAsPast()) }
+        if (config.passedEvents.get() && upcoming.size < 4) lastEvent?.let { upcoming.add(0, it.getRenderableAsPast()) }
         return upcoming.flatMap { listOf(it, transitionDisplay) }.dropLast(1).toTypedArray()
         /* return upcoming.joinToString(" §8-> ") */
     }

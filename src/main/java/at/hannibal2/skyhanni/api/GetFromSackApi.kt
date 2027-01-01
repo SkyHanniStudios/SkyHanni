@@ -21,6 +21,7 @@ import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack.Companion.makePrimitiveStack
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -83,7 +84,9 @@ object GetFromSackApi {
 
     private var lastItemStack: PrimitiveItemStack? = null
 
-    private fun addToQueue(items: List<PrimitiveItemStack>) = queue.addAll(items)
+    private val sendTask = ScheduledTask("gfs command queue") { sendNextCommand() }
+
+    private fun addToQueue(items: List<PrimitiveItemStack>) = queue.addAll(items).also { scheduleNextCommand() }
 
     private fun addToInventory(items: List<PrimitiveItemStack>, slotId: Int) = inventoryMap.put(slotId, items)
 
@@ -98,14 +101,21 @@ object GetFromSackApi {
     /** Whether a command for this item went out recently, so the inventory does not reflect it yet. */
     fun wasRecentlySent(internalName: NeuInternalName): Boolean = internalName in recentlySent
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick() {
-        if (queue.isNotEmpty() && lastTimeOfCommand.passedSince() >= minimumDelay) {
-            val item = queue.poll()
+    private fun scheduleNextCommand() {
+        if (queue.isNotEmpty()) sendTask.schedule(lastTimeOfCommand + minimumDelay)
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleNextCommand()
+
+    private fun sendNextCommand() {
+        if (SkyBlockUtils.inSkyBlock) {
+            val item = queue.poll() ?: return
             // TODO find a better workaround
             ChatUtils.sendMessageToServer("/gfs ${item.internalName.asString().replace('-', ':')} ${item.amount}")
             recentlySent.add(item.internalName)
             lastTimeOfCommand = ChatUtils.getTimeWhenNewlyQueuedMessageGetsExecuted()
+            scheduleNextCommand()
         }
     }
 

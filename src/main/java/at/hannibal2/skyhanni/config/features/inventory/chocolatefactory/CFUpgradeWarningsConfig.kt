@@ -15,7 +15,7 @@ class CFUpgradeWarningsConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var upgradeWarning: Boolean = false
+    val upgradeWarning: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -32,7 +32,7 @@ class CFUpgradeWarningsConfig {
         desc = "How often the upgrade-available warning is repeated in minutes."
     )
     @ConfigEditorSlider(minValue = 0f, maxValue = 10f, minStep = 0.25f)
-    var timeBetweenWarnings: Float = 1f
+    val timeBetweenWarnings: Property<Float> = Property.of(1f)
 
     @Expose
     @ConfigOption(

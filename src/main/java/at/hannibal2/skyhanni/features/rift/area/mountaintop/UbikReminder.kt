@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -13,8 +12,10 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
@@ -63,9 +64,22 @@ object UbikReminder {
             onOpenInventory = {
                 if (!config.ubikReminder) return@InventoryDetector
                 storage?.ubikRemindTime = 2.hours.fromNow()
+                scheduleReminder()
             },
         ) { inventoryPattern }
     }
+
+    private val reminderTask = ScheduledTask("ubik reminder") { remind() }
+
+    private fun scheduleReminder() {
+        reminderTask.schedule(storage?.ubikRemindTime?.takeUnless { it.isFarFuture() } ?: return)
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() = scheduleReminder()
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleReminder()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -73,13 +87,13 @@ object UbikReminder {
 
         cooldownPattern.matchMatcher(event.cleanMessage) {
             storage?.ubikRemindTime = TimeUtils.getDuration(group("duration")).fromNow()
+            scheduleReminder()
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun remind() {
+        if (!SkyBlockUtils.inSkyBlock) return
         val storage = storage ?: return
-        if (storage.ubikRemindTime.isInFuture()) return
         if (config.ubikReminder) {
             ChatUtils.chat(
                 componentBuilder {

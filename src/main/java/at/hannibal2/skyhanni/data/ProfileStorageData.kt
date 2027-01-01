@@ -19,6 +19,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.PlayerUtils
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
@@ -115,18 +116,21 @@ object ProfileStorageData {
     fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.PROFILE)) return
         noTabListTime = if (event.isClear()) SimpleTimeMark.now() else SimpleTimeMark.farPast()
+        scheduleTabListCheck()
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (noTabListTime.isFarPast() || noTabListTime.passedSince() < 10.seconds) return
+    private val tabListCheck = ScheduledTask("profile widget check") { checkTabList() }
 
-        playerSpecific?.let {
-            // Do not try to load the data when Hypixel has not yet sent the profile loaded message
-            if (it.multipleProfiles && !hypixelDataLoaded) return
-        }
+    private fun scheduleTabListCheck() =
+        if (noTabListTime.isFarPast()) tabListCheck.cancel() else tabListCheck.schedule(noTabListTime + 10.seconds)
+
+    private fun checkTabList() {
+        if (noTabListTime.isFarPast() || !SkyBlockUtils.inSkyBlock) return
+        // Do not try to load the data when Hypixel has not yet sent the profile loaded message
+        if (playerSpecific?.multipleProfiles == true && !hypixelDataLoaded) return
 
         noTabListTime = SimpleTimeMark.now()
+        scheduleTabListCheck()
         val foundSkyBlockTabList = TabWidget.AREA.isActive
         if (foundSkyBlockTabList) {
             if (HypixelData.profileName.isNotEmpty()) {
@@ -193,5 +197,9 @@ object ProfileStorageData {
     fun profileJoinMessage() {
         hypixelDataLoaded = true
         playerSpecific?.multipleProfiles = true
+        scheduleTabListCheck()
     }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleTabListCheck()
 }

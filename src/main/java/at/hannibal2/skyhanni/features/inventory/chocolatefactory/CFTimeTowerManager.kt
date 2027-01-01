@@ -32,7 +32,7 @@ object CFTimeTowerManager {
     private const val HOVER_TEXT = "§eClick to run /cf!"
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         val profileStorage = profileStorage ?: return
 
         if (profileStorage.currentTimeTowerEnds.isInPast()) {

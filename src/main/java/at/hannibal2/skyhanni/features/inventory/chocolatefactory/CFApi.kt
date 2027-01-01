@@ -138,7 +138,7 @@ object CFApi {
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         DelayedRun.runNextTick {
             if (chocolateFactoryInventoryNamePattern.matches(event.inventoryName)) {
-                if (config.enabled) {
+                if (config.enabled.get()) {
                     chocolateFactoryPaused = true
                     CFStats.updateDisplay()
                 }
@@ -146,7 +146,7 @@ object CFApi {
             }
             if (!mainInventory.isInside()) return@runNextTick
 
-            if (config.enabled) {
+            if (config.enabled.get()) {
                 factoryUpgrades = emptyList()
                 DelayedRun.runNextTick {
                     CFDataLoader.updateInventoryItems(event.inventoryItems)
@@ -229,7 +229,7 @@ object CFApi {
         return chocolateMilestones.higher(amount) ?: 0
     }
 
-    fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled
+    fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled.get()
 
     fun isMaxPrestige() = currentPrestige >= maxPrestige
 

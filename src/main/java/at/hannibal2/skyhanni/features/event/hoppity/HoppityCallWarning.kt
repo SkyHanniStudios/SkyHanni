@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.event.hoppity
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -11,6 +10,8 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
@@ -41,8 +42,8 @@ object HoppityCallWarning {
     private val config get() = HoppityEggsManager.config.hoppityCallWarning
     private var warningSound = SoundUtils.createSound("block.note_block.pling", 1f, isWarning = true)
     private var activeWarning = false
-    private var nextWarningTime: Instant? = null
     private var finalWarningTime: Instant? = null
+    private val warningTask = ScheduledTask("hoppity call warning") { repeatWarning() }
     private val callLength = 7.seconds
 
     @HandleEvent
@@ -51,7 +52,6 @@ object HoppityCallWarning {
         ConditionalUtils.onToggle(soundProperty) {
             warningSound = SoundUtils.createSound(soundProperty.get(), 1f, isWarning = true)
         }
-        nextWarningTime = null
         finalWarningTime = null
     }
 
@@ -62,17 +62,10 @@ object HoppityCallWarning {
         if (pickupHoppityCallPattern.matches(event.cleanMessage)) stopWarningUser()
     }
 
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        if (!activeWarning) return
-        if (nextWarningTime == null || finalWarningTime == null) return
-        val currentTime = Instant.now()
-        if (currentTime.isAfter(nextWarningTime)) {
-            SoundUtils.repeatSound(100, 10, warningSound)
-            nextWarningTime = currentTime.plusMillis(100)
-        }
-        if (currentTime >= finalWarningTime) stopWarningUser()
+    private fun repeatWarning() {
+        if (isEnabled()) SoundUtils.repeatSound(100, 10, warningSound)
+        if (finalWarningTime?.isAfter(Instant.now()) == true) warningTask.schedule(1.seconds.fromNow())
+        else stopWarningUser()
     }
 
     @HandleEvent
@@ -103,15 +96,14 @@ object HoppityCallWarning {
         if (activeWarning) return
         activeWarning = true
         SoundUtils.repeatSound(100, 10, warningSound)
-        val currentTime = Instant.now()
-        nextWarningTime = currentTime.plusMillis(100)
-        finalWarningTime = finalWarningTime ?: currentTime.plusMillis(callLength.inWholeMilliseconds)
+        finalWarningTime = finalWarningTime ?: Instant.now().plusMillis(callLength.inWholeMilliseconds)
+        warningTask.schedule(1.seconds.fromNow())
     }
 
     private fun stopWarningUser() {
+        warningTask.cancel()
         activeWarning = false
         finalWarningTime = null
-        nextWarningTime = null
     }
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled

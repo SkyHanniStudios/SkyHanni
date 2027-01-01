@@ -10,20 +10,22 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object HoppityNpc {
@@ -47,19 +49,33 @@ object HoppityNpc {
         //  or the last year you have opened the shop before.
         //  that way we verbally punish non active users in a funny and non harmful way
         hoppityYearOpened = SkyBlockTime.now().year
+        scheduleReminder()
         inShop = true
     }
 
+    private val reminderTask = ScheduledTask("hoppity shop reminder") { remind() }
+
+    private fun scheduleReminder() {
+        val year = SkyBlockTime.now().year
+        val shopIsNew = HoppityApi.isHoppityEvent() && hoppityYearOpened != year
+        reminderTask.schedule(if (shopIsNew) lastReminderSent + 2.minutes else HoppityApi.getEventStartMark(year + 1) + 1.seconds)
+    }
+
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isReminderEnabled()) return
-        if (ReminderUtils.isBusy()) return
-        if (SkyBlockUtils.isStrandedProfile) return
+    private fun onConfigLoad() {
+        config.hoppityShopReminder.onEnable(::scheduleReminder)
+        scheduleReminder()
+    }
 
-        if (hoppityYearOpened == SkyBlockTime.now().year) return
-        if (!HoppityApi.isHoppityEvent()) return
-        if (lastReminderSent.passedSince() <= 2.minutes) return
+    @HandleEvent
+    private fun onIslandJoin() = scheduleReminder()
 
+    @HandleEvent
+    private fun onBusyEnd() = scheduleReminder()
+
+    private fun remind() {
+        if (!isReminderEnabled() || ReminderUtils.isBusy() || SkyBlockUtils.isStrandedProfile) return
+        if (!HoppityApi.isHoppityEvent() || CFApi.profileStorage == null) return
         ChatUtils.clickToActionOrDisable(
             "New rabbits are available at §aHoppity's Shop§e!",
             config::hoppityShopReminder,
@@ -69,13 +85,14 @@ object HoppityNpc {
                 EntityMovementData.onNextTeleport(IslandType.HUB) {
                     IslandGraphs.node("Hoppity", GraphNodeTag.NPC).pathFind(
                         label = "§aHoppity's Shop",
-                        condition = { config.hoppityShopReminder },
+                        condition = { config.hoppityShopReminder.get() },
                     )
                 }
             },
         )
 
         lastReminderSent = SimpleTimeMark.now()
+        scheduleReminder()
     }
 
     @HandleEvent
@@ -111,7 +128,7 @@ object HoppityNpc {
     }
 
     private fun isHighlightEnabled() = SkyBlockUtils.inSkyBlock && config.highlightHoppityShop
-    private fun isReminderEnabled() = SkyBlockUtils.inSkyBlock && config.hoppityShopReminder
+    private fun isReminderEnabled() = SkyBlockUtils.inSkyBlock && config.hoppityShopReminder.get()
 
     private fun clear() {
         inShop = false

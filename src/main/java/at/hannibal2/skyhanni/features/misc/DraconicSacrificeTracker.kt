@@ -99,8 +99,8 @@ object DraconicSacrificeTracker {
             ).toSearchable(),
         )
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.itemsSacrificed, "sacrifice", duration, "Sacrifices"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.itemsSacrificed, "sacrifice", uptime, "Sacrifices"))
 
         tracker.addPriceFromButton(this)
     }

@@ -55,7 +55,7 @@ object HighlightMiningCommissionMobs {
 
     @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         if (!event.repeatSeconds(2)) return
 

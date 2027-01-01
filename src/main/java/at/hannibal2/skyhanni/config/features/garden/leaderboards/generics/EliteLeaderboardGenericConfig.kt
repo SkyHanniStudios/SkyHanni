@@ -28,7 +28,7 @@ open class EliteLeaderboardGenericConfig<RankGoal : RankGoalGenericConfig, Displ
         desc = "Send a message in chat when you overtake a player on the leaderboard.",
     )
     @ConfigEditorBoolean
-    var showLbChange: Boolean = true
+    val showLbChange: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(

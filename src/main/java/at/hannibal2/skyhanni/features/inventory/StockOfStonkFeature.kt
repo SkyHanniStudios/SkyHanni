@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
+import at.hannibal2.skyhanni.features.event.stockexchange.StonksAuctionTimer
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.transformIf
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -147,5 +148,6 @@ object StockOfStonkFeature {
             storage.lastBidRoundEnd = newRoundEnd
             storage.bidAmount = it
         }
+        StonksAuctionTimer.scheduleRoundCheck()
     }
 }

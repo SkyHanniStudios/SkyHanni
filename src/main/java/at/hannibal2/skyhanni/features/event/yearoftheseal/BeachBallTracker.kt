@@ -26,6 +26,8 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.Searchable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
+import at.hannibal2.skyhanni.utils.renderables.primitives.empty
+import at.hannibal2.skyhanni.utils.renderables.primitives.live
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.renderables.toSearchable
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -147,25 +149,29 @@ object BeachBallTracker {
             addIconLine(ENCHANTED_RAW_FISH, "§e${avg.roundTo(1).addSeparators()} §7Treats per Ball", "Treats per Ball")
         }
 
-        val duration = data.getTotalUptime()
-        if (duration != 0.seconds) {
-            val perHour = data.fishyTreats / duration.inPartialHours
-            addIconLine(WATCH, "§e${perHour.roundTo(0).addSeparators()} §7Treats per Hour", "Treats per Hour")
-        }
+        val watch = Renderable.item(WATCH)
+        add(Renderable.live { treatsPerHour(data, watch) }.toSearchable("Treats per Hour"))
+    }
+
+    private fun treatsPerHour(data: Data, icon: Renderable): Renderable {
+        val uptime = data.getTotalUptime()
+        if (uptime == 0.seconds) return Renderable.empty()
+        val perHour = data.fishyTreats / uptime.inPartialHours
+        return iconLine(icon, "§e${perHour.roundTo(0).addSeparators()} §7Treats per Hour")
     }
 
     private fun MutableList<Searchable>.addIconLine(icon: NeuInternalName, text: String, searchText: String) {
-        add(
-            Renderable.horizontal(
-                listOf(
-                    Renderable.item(icon),
-                    Renderable.text(text),
-                ),
-                spacing = 2,
-                verticalAlign = RenderUtils.VerticalAlignment.CENTER,
-            ).toSearchable(searchText),
-        )
+        add(iconLine(Renderable.item(icon), text).toSearchable(searchText))
     }
+
+    private fun iconLine(icon: Renderable, text: String) = Renderable.horizontal(
+        listOf(
+            icon,
+            Renderable.text(text),
+        ),
+        spacing = 2,
+        verticalAlign = RenderUtils.VerticalAlignment.CENTER,
+    )
 
     init {
         RenderDisplayHelper(

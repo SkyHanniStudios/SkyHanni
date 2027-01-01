@@ -157,7 +157,7 @@ enum class MiningEventType(
     private val compactTextWithIcon = Renderable.horizontal(icon, compactText, spacing = 0)
     private val normalTextWithIcon = Renderable.horizontal(icon, normalText, spacing = 0)
 
-    fun getRenderable(): Renderable = when (config.compressedFormat) {
+    fun getRenderable(): Renderable = when (val _: CompressFormat = config.compressedFormat.get()) {
         CompressFormat.COMPACT_TEXT -> compactTextWithIcon
         CompressFormat.ICON_ONLY -> icon
         CompressFormat.TEXT_WITHOUT_ICON -> normalText

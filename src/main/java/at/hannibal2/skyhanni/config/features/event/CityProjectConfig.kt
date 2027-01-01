@@ -6,6 +6,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class CityProjectConfig {
     @Expose
@@ -24,7 +25,7 @@ class CityProjectConfig {
     @ConfigOption(name = "Daily Reminder", desc = "Remind every 24 hours to participate.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var dailyReminder: Boolean = true
+    val dailyReminder: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigLink(owner = CityProjectConfig::class, field = "showMaterials")

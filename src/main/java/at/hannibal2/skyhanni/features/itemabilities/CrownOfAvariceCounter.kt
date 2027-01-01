@@ -6,16 +6,18 @@ import at.hannibal2.skyhanni.config.features.itemability.CrownOfAvariceConfig.Cr
 import at.hannibal2.skyhanni.events.OwnInventoryArmorUpdateEvent
 import at.hannibal2.skyhanni.features.event.diana.DianaApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.AutoUpdatingItemStack
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.billion
 import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
-import at.hannibal2.skyhanni.utils.RecalculatingValue
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getCoinsOfAvarice
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemUuid
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -39,12 +41,10 @@ object CrownOfAvariceCounter {
 
     private val internalName = "CROWN_OF_AVARICE".toInternalName()
 
-    private var display: List<Renderable> = emptyList()
+    private val crownStack by AutoUpdatingItemStack("CROWN_OF_AVARICE")
+    private val afkTask = ScheduledTask("crown of avarice afk pause") { checkAfk() }
     private val MAX_AVARICE_COINS = 1.billion
-    private var inventoryOpen = false
-    private val isWearingCrown by RecalculatingValue(1.seconds) {
-        InventoryUtils.getHelmet()?.getInternalNameOrNull() == internalName
-    }
+    private var isWearingCrown = false
 
     private var currentUUID: String = ""
     private var totalCoins: Long? = null
@@ -62,29 +62,25 @@ object CrownOfAvariceCounter {
         )
     }
 
-    fun renderDisplay() {
-        val invCurrentlyOpen = InventoryUtils.inAnyInventory()
-        if (inventoryOpen != invCurrentlyOpen) {
-            inventoryOpen = invCurrentlyOpen
-            update()
-        }
-
-        config.position.renderRenderables(display, posLabel = "Crown of Avarice Counter")
-    }
-
+    fun renderDisplay() = config.position.renderRenderables(buildDisplay(), posLabel = "Crown of Avarice Counter")
 
     @HandleEvent
-    fun onSecondPassed() {
-        if (!isEnabled()) return
-        if (!isWearingCrown) return
-        // No need to update if paused, we'll unpause with onInventoryUpdated
-        if (sessionUptime.isPaused()) return
-        update()
+    private fun onConfigLoad() {
+        config.afkTimeout.onToggle(::checkAfk)
+    }
+
+    @HandleEvent
+    private fun onInventoryClose() = updateWearingCrown()
+
+    private fun updateWearingCrown() {
+        isWearingCrown = InventoryUtils.getHelmet()?.getInternalNameOrNull() == internalName
     }
 
     @HandleEvent
     fun onInventoryArmorUpdate(event: OwnInventoryArmorUpdateEvent) {
-        if (!isEnabled() || event.slot != 5) return
+        if (event.slot != 5) return
+        updateWearingCrown()
+        if (!isEnabled()) return
         val item = event.itemStack
         if (item.getInternalNameOrNull() != internalName) return
         val coins = item.getCoinsOfAvarice() ?: return
@@ -93,7 +89,6 @@ object CrownOfAvariceCounter {
         if (currentUUID != itemUUID) {
             currentUUID = itemUUID
             totalCoins = coins
-            update()
             return
         }
 
@@ -113,7 +108,7 @@ object CrownOfAvariceCounter {
         coinsEarned += coinsDifference ?: 0
         totalCoins = coins
 
-        update()
+        checkAfk()
     }
 
     fun isAvariceConsuming(): Boolean =
@@ -121,21 +116,21 @@ object CrownOfAvariceCounter {
 
     @HandleEvent
     private fun onIslandJoin() {
+        updateWearingCrown()
         if (config.resetOnWorldChange) reset()
         totalCoins = InventoryUtils.getHelmet()?.getCoinsOfAvarice()
     }
 
-    private fun update() {
-        if (sessionUptime.getLapTime()?.let { it > config.afkTimeout.seconds } != false) {
-            sessionUptime.pause(true)
-        }
-        display = buildDisplay()
+    private fun checkAfk() {
+        val lapTime = sessionUptime.getLapTime() ?: return
+        val untilAfk = config.afkTimeout.get().seconds - lapTime
+        if (untilAfk.isNegative()) sessionUptime.pause(true) else afkTask.schedule(untilAfk.fromNow())
     }
 
     private fun formatDisplay(lines: Map<CrownOfAvariceLines, Renderable>): List<Renderable> {
         val newList = mutableListOf<Renderable>()
         newList.addLine {
-            addItemStack(internalName.getItemStack())
+            addItemStack(crownStack)
             val format = totalCoins?.let {
                 if (config.shortFormat) it.shortFormat() else it.addSeparators()
             } ?: "0"
@@ -143,7 +138,7 @@ object CrownOfAvariceCounter {
         }
         newList.addAll(config.text.mapNotNull { lines[it] })
 
-        if (inventoryOpen) {
+        if (InventoryUtils.inAnyInventory()) {
             newList.addLine {
                 add(
                     if (coinsEarned == 0L) {
@@ -163,10 +158,7 @@ object CrownOfAvariceCounter {
                     } else {
                         Renderable.clickable(
                             text = "§6[Pause session]",
-                            onLeftClick = {
-                                pauseSession()
-                                update()
-                            },
+                            onLeftClick = ::pauseSession,
                             tips = listOf("§eClick to pause the current session!"),
                         )
                     },
@@ -219,7 +211,6 @@ object CrownOfAvariceCounter {
         coinsEarned = 0L
         sessionUptime = Stopwatch()
         coinsDifference = 0L
-        update()
     }
 
     private fun pauseSession() {

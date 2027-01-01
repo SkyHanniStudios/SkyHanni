@@ -10,18 +10,20 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.RenderData
 import at.hannibal2.skyhanni.data.TrackerManager
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.misc.items.EstimatedItemValue
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.Stopwatch
 import at.hannibal2.skyhanni.utils.TimeUtils.dayToLocalDate
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -40,6 +42,7 @@ import at.hannibal2.skyhanni.utils.renderables.Searchable
 import at.hannibal2.skyhanni.utils.renderables.buildSearchBox
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.empty
+import at.hannibal2.skyhanni.utils.renderables.primitives.live
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.renderables.toRenderable
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -72,21 +75,25 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
     private var dirty = false
     protected val textInput = SearchTextInput()
     private var lastUpdate: SimpleTimeMark = SimpleTimeMark.farPast()
+    private val afkTask = ScheduledTask("$name afk timeout") { checkAfk() }
+
+    init {
+        trackers.add(this)
+    }
 
     @SkyHanniModule
     companion object {
         internal val universalTracker get() = SkyHanniMod.feature.misc.tracker
         internal val storedTrackers get() = SkyHanniMod.feature.storage.trackerDisplayModes
-        private val unpausedTrackers: MutableSet<SkyHanniTracker<*, *>> = mutableSetOf()
+        private val trackers = mutableListOf<SkyHanniTracker<*, *>>()
 
         @HandleEvent
-        fun onTick(event: SkyHanniTickEvent) {
-            if (!event.isMod(10)) return
-
-            unpausedTrackers.toList().forEach { tracker ->
-                if (tracker.trackUptime) {
-                    tracker.checkAfk()
+        private fun onConfigLoad() {
+            trackers.forEach { tracker ->
+                ConditionalUtils.onToggle(universalTracker.afkTimeout, tracker.trackerSpecificConfig.trackerConfig.afkTimeout) {
+                    if (tracker.afkTask.isPending) tracker.checkAfk()
                 }
+                tracker.update()
             }
         }
     }
@@ -176,17 +183,12 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
         config.showUptime.get() && (!config.onlyShowSession.get() || displayMode != DisplayMode.TOTAL)
 
     private fun checkAfk() {
-        if (getCurrentStopwatch()?.isPaused() == true) {
-            return
-        }
         val sharedTracker = getSharedTracker() ?: return
         // Afk time should be the same for all valid displays
         val afkTime = sharedTracker.get(DisplayMode.TOTAL).getActiveStopwatch()?.getLapTime()
-        if (afkTime == null || afkTime > config.afkTimeout.seconds) {
-            pauseSessionUptime()
-            return
-        }
-        update()
+        val timeout = config.afkTimeout.get().seconds
+        if (afkTime == null || afkTime > timeout) pauseSessionUptime()
+        else afkTask.schedule((timeout - afkTime).fromNow())
     }
 
     private fun getDisplayModeTracker(mode: DisplayMode? = displayMode) = mode?.let { getSharedTracker()?.get(it) }
@@ -199,7 +201,7 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
         if (!this.trackUptime) return
         val sharedTracker = getSharedTracker() ?: return
         sharedTracker.modify { it.getActiveStopwatch()?.start(true) }
-        if (!customUptimeControl) unpausedTrackers.add(this)
+        if (!customUptimeControl) checkAfk()
         update()
     }
 
@@ -207,7 +209,7 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
         if (!this.trackUptime) return
         val sharedTracker = getSharedTracker() ?: return
         sharedTracker.modify { it.getActiveStopwatch()?.pause(false) }
-        if (!customUptimeControl) unpausedTrackers.remove(this)
+        afkTask.cancel()
         update()
     }
 
@@ -221,9 +223,13 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
     fun isPaused(): Boolean = getCurrentStopwatch()?.isPaused() == true
 
     fun buildSessionUptime(tracker: Data? = getDisplayModeTracker(getDisplayMode())): Renderable {
-        val sessionUptime = tracker?.getTotalUptime() ?: return Renderable.empty()
+        if (tracker == null) return Renderable.empty()
         val isTotalDisplay = displayMode == DisplayMode.TOTAL
         val pausedText = if (getCurrentStopwatch()?.isPaused() == true) " §c(Paused!)" else ""
+        return Renderable.live { buildUptimeText(tracker, isTotalDisplay, pausedText) }
+    }
+
+    private fun buildUptimeText(tracker: Data, isTotalDisplay: Boolean, pausedText: String): Renderable {
         val sessionList: List<String> = buildList {
             tracker.getSessionMap().entries.forEach {
                 if (it.value.getDuration() > 0.seconds) add("${it.key} Uptime: ${it.value.getDuration().format()}")
@@ -231,7 +237,7 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
         }
 
         return Renderable.hoverTips(
-            Renderable.text("§eTotal Uptime: §b${sessionUptime.format()}$pausedText"),
+            Renderable.text("§eTotal Uptime: §b${tracker.getTotalUptime().format()}$pausedText"),
             tips = buildList {
                 addAll(sessionList)
                 if (isTotalDisplay) {

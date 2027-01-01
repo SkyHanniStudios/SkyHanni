@@ -6,6 +6,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class SprayConfig {
 
@@ -34,7 +35,7 @@ class SprayConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var expiryNotification: Boolean = true
+    val expiryNotification: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "New Spray Notice", desc = "Send a message in chat if a new spray is detected when entering a plot.")

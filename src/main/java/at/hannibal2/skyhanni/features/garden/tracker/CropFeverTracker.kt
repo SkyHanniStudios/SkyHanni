@@ -8,9 +8,9 @@ import at.hannibal2.skyhanni.config.features.garden.CropFeverTrackerConfig.CropF
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.garden.CropCollectionApi.addCollectionCounter
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.features.garden.CropCollectionType
 import at.hannibal2.skyhanni.features.garden.CropType
@@ -168,7 +168,7 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!event.isMod(5) || blocksBrokenCache.isEmpty()) return
 
         val iterator = blocksBrokenCache.entries.iterator()
@@ -333,9 +333,9 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
                 }
 
                 CropFeverTrackerTextEntry.TOTAL_PROFIT -> {
-                    val duration = bucketData.getTotalUptime()
+                    val uptime = bucketData::getTotalUptime
                     addAll(
-                        addTotalProfit(profit, bucketData.getTotalFeverCount(), "fever", duration, "Fevers"),
+                        addTotalProfit(profit, bucketData.getTotalFeverCount(), "fever", uptime, "Fevers"),
                     )
                 }
 

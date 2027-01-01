@@ -6,12 +6,12 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EnchantedClockJson
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.misc.EnchantedClockHelper.BoostType.Companion.filterStatusSlots
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -19,6 +19,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
@@ -136,10 +137,28 @@ object EnchantedClockHelper {
         }
     }
 
+    private val reminderTask = ScheduledTask("enchanted clock reminder") { remind() }
+
+    private fun scheduleReminder() {
+        val nextReadyTime = storage?.filter { [type, status] ->
+            type in config.reminderBoosts.get() && !status.warned && status.state == State.CHARGING
+        }?.mapNotNull { it.value.availableAt }?.minOrNull() ?: return reminderTask.cancel()
+        reminderTask.schedule(nextReadyTime)
+    }
+
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.reminder, config.reminderBoosts, observer = ::scheduleReminder)
+        scheduleReminder()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleReminder()
+
+    private fun remind() {
         if (!isEnabled()) return
         val readyNowBoosts = loadBoostsReadyNow().takeIf { it.isNotEmpty() } ?: return
+        scheduleReminder()
 
         val boostListFormat = readyNowBoosts.joinToString(", ") { it.formattedName }
         val preamble = if (readyNowBoosts.size == 1) "boost is ready" else "boosts are ready"
@@ -161,7 +180,7 @@ object EnchantedClockHelper {
         val readyNowBoosts: MutableList<BoostType> = mutableListOf()
 
         for ([type, status] in storage.filter { !it.value.warned }) {
-            val inConfig = config.reminderBoosts.contains(type)
+            val inConfig = config.reminderBoosts.get().contains(type)
             val isProperState = status.state == State.CHARGING
             val inPast = status.availableAt?.isInPast() ?: false
             if (!inConfig || !isProperState || !inPast) continue
@@ -180,6 +199,7 @@ object EnchantedClockHelper {
     fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<EnchantedClockJson>("misc/EnchantedClock")
         BoostType.populateFromJson(data)
+        scheduleReminder()
     }
 
     @HandleEvent
@@ -189,6 +209,7 @@ object EnchantedClockHelper {
         val simpleType = boostType.toSimple() ?: return
         val storage = storage ?: return
         storage[simpleType] = Status(State.CHARGING, boostType.getCooldownFromNow(), exactTime = true)
+        scheduleReminder()
     }
 
     private fun SafeItemStack.getTypePair(): Pair<BoostType?, SimpleBoostType?> {
@@ -238,6 +259,7 @@ object EnchantedClockHelper {
 
             storage[simpleType] = Status(currentBoostState, parsedCooldown, exactTime = exactUpdate)
         }
+        scheduleReminder()
     }
 
     class Status(
@@ -258,5 +280,5 @@ object EnchantedClockHelper {
         override fun toString(): String = "§" + color.chatColorCode + displayName
     }
 
-    fun isEnabled() = SkyBlockUtils.inSkyBlock && config.reminder
+    fun isEnabled() = SkyBlockUtils.inSkyBlock && config.reminder.get()
 }

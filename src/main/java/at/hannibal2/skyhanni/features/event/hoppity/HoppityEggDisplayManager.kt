@@ -13,7 +13,6 @@ import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
-import at.hannibal2.skyhanni.utils.api.ApiUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
@@ -24,8 +23,6 @@ object HoppityEggDisplayManager {
 
     private val config get() = HoppityEggsManager.config
     private val unclaimedEggsConfig get() = config.unclaimedEggs
-
-    private var display = emptyList<Renderable>()
 
     private fun canChangeTransparency(entity: Player): Boolean {
         if (entity.isLocalPlayer) return false
@@ -49,13 +46,7 @@ object HoppityEggDisplayManager {
         }
     }
 
-    @HandleEvent
-    fun onSecondPassed() {
-        display = updateDisplay()
-    }
-
-    private fun updateDisplay(): List<Renderable> {
-        if (!HoppityEggsManager.isActive()) return emptyList()
+    private fun buildDisplay(): List<Renderable> {
         if (!unclaimedEggsConfig.enabled) return emptyList()
         if (ReminderUtils.isBusy() && !unclaimedEggsConfig.showWhileBusy) return emptyList()
 
@@ -78,19 +69,12 @@ object HoppityEggDisplayManager {
 
             if (!unclaimedEggsConfig.showCollectedLocationCount || !SkyBlockUtils.inSkyBlock) return@buildList
 
-            val totalEggs = HoppityEggLocations.islandLocations.size
+            val totalEggs = HoppityEggLocations.locationCount
             if (totalEggs > 0) {
-                val collectedEggs = if (ApiUtils.isLegacyHoppityLocationCountingDisabled()) {
-                    HoppityEggLocations.islandCollectedLocations.count { it in HoppityEggLocations.islandLocations }
-                } else {
-                    HoppityEggLocations.islandCollectedLocations.size.coerceAtMost(HoppityEggLocations.islandLocations.size)
-                }
+                val collectedEggs = HoppityEggLocations.collectedLocationCount
                 val percentage = collectedEggs.toDouble() / totalEggs.toDouble()
                 val collectedFormat = formatEggsCollected(percentage)
                 add("§7Locations: $collectedFormat$collectedEggs§7/§a$totalEggs")
-                if (percentage >= 1) {
-                    HoppityEggLocations.setFoundAll()
-                }
             }
         }.map { CFApi.partyModeReplace(it) }
 
@@ -112,7 +96,7 @@ object HoppityEggDisplayManager {
             inOwnInventory = true,
             condition = { HoppityEggsManager.isActive() },
             onRender = {
-                unclaimedEggsConfig.position.renderRenderables(display, posLabel = "Hoppity Eggs")
+                unclaimedEggsConfig.position.renderRenderables(buildDisplay(), posLabel = "Hoppity Eggs")
             },
         )
     }
