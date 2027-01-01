@@ -502,7 +502,9 @@ publishing.publications {
 detekt {
     buildUponDefaultConfig = true
     if (!providers.gradleProperty("detekt.analysisSessions").isPresent) {
-        analysisSessions = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+        val runtime = Runtime.getRuntime()
+        val heapMegabytes = runtime.maxMemory() / (1024 * 1024)
+        analysisSessions = minOf(runtime.availableProcessors() / 2L, heapMegabytes / 1536).toInt().coerceAtLeast(1)
     }
     config.setFrom(rootProject.layout.projectDirectory.file("detekt/detekt.yml"))
     baseline = file(rootProject.layout.projectDirectory.file("detekt/baseline-main.xml"))
@@ -542,7 +544,15 @@ tasks.withType<Detekt>().configureEach {
 
     val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
     val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings, BuildProgress.DETEKT_FILE_PROPERTY)
+    BuildProgress.watch(
+        this,
+        reportFile,
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+        BuildProgress.DETEKT_FILE_PROPERTY,
+        showMemory = true,
+    )
 
     val isDetektMain = name == "detektMain"
     val outputFileName = if (isDetektMain) "main" else "detekt"
