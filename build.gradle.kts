@@ -19,7 +19,6 @@ import skyhannibuildsystem.JavacProgressArgument
 import skyhannibuildsystem.DownloadBackupRepo
 import skyhannibuildsystem.NestedJarsFilter
 import skyhannibuildsystem.PublishToModrinth
-import skyhannibuildsystem.progress.DetektProgressListener
 import skyhannibuildsystem.progress.KspProgressProbe
 import com.google.devtools.ksp.gradle.KspAATask
 import kotlin.jvm.java
@@ -33,7 +32,7 @@ plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
     `maven-publish`
-    id("io.github.davidarthurcole.daetekt")
+    id("me.daecole.daetekt")
 }
 
 val target = ProjectTarget.entries.find { it.projectPath == project.path }!!
@@ -171,7 +170,6 @@ dependencies {
     ksp(buildSrcJar)
     buildProgressPlugin(buildSrcJar)
     buildProgressJavacPlugin(libs.kotlin.stdlib)
-    detektPlugins(buildSrcJar)
 
     ksp(libs.autoservice.ksp)
     implementation(libs.autoservice.annotations)
@@ -504,6 +502,11 @@ publishing.publications {
 
 detekt {
     buildUponDefaultConfig = true
+    if (!providers.gradleProperty("detekt.analysisSessions").isPresent) {
+        val runtime = Runtime.getRuntime()
+        val heapMegabytes = runtime.maxMemory() / (1024 * 1024)
+        analysisSessions = minOf(runtime.availableProcessors() / 2L, heapMegabytes / 1536).toInt().coerceAtLeast(1)
+    }
     config.setFrom(rootProject.layout.projectDirectory.file("detekt/detekt.yml"))
     baseline = file(rootProject.layout.projectDirectory.file("detekt/baseline-main.xml"))
     source.setFrom(
@@ -542,7 +545,15 @@ tasks.withType<Detekt>().configureEach {
 
     val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
     val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings, DetektProgressListener.SESSION_STATUS)
+    BuildProgress.watch(
+        this,
+        reportFile,
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+        BuildProgress.DETEKT_FILE_PROPERTY,
+        showMemory = true,
+    )
 
     val isDetektMain = name == "detektMain"
     val outputFileName = if (isDetektMain) "main" else "detekt"
