@@ -306,7 +306,7 @@ object VisitorApi {
                 val old = jsonElement.asString
                 val new = VisitorReward.entries.firstOrNull { old.startsWith(it.name) }
                 if (new == null) {
-                    println("error with migrating old VisitorReward entity: '$old'")
+                    SkyHanniLogger.logger.warn("error with migrating old VisitorReward entity: '$old'")
                     continue
                 }
                 drops.add(JsonPrimitive(new.name))

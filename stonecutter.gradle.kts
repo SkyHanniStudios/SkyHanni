@@ -107,12 +107,26 @@ allprojects {
             }
         }
 
+        // RenderChest
         exclusiveContent {
             forRepositories(
                 repositories.maven("https://maven.azureaaron.net/releases"),
             )
             filter {
                 includeGroupAndSubgroups("net.azureaaron")
+            }
+        }
+
+        // Daetekt
+        exclusiveContent {
+            forRepositories(
+                repositories.mavenLocal(),
+                // This is specifically necessary, since Google's cache does not frequently cache 'smaller' packages.
+                // This prevents 429s for very freshly released versions. -Dae
+                repositories.maven("https://repo1.maven.org/maven2"),
+            )
+            filter {
+                includeGroupAndSubgroups("me.daecole.daetekt")
             }
         }
     }
