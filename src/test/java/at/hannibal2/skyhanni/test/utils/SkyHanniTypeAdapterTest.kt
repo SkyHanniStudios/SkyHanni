@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardMode
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.FarmingWeight
-import at.hannibal2.skyhanni.data.jsonobjects.other.NbtBoolean
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.recipe.NeuRecipeComponent
 import at.hannibal2.skyhanni.data.model.graph.Graph
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
@@ -121,8 +120,6 @@ class SkyHanniTypeAdapterTest {
         assertRoundTrip("\"ENCHANTED_DIAMOND\"", "ENCHANTED_DIAMOND".toInternalName())
         assertRoundTrip("\"1.0:2.0:3.0\"", LorenzVec(1.0, 2.0, 3.0))
         assertRoundTrip("\"1.2.3\"", ModVersion(1, 2, 3))
-        assertRoundTrip("\"1b\"", NbtBoolean(true))
-        assertRoundTrip("\"0b\"", NbtBoolean(false))
     }
 
     @Test

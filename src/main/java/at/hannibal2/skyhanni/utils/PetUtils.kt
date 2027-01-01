@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.config.commands.CommandCategory
@@ -8,7 +9,6 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierArguments
 import at.hannibal2.skyhanni.data.PetData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.PetsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.AnimatedSkinJson
-import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuAnimatedSkullsJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuItemJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuPetData
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuPetsJson
@@ -24,21 +24,20 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
-import com.google.gson.JsonObject
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import kotlin.time.Duration.Companion.minutes
 
 @SkyHanniModule
 object PetUtils {
+    private val repoReloadCoroutine = CoroutineSettings("pet utils repo reload")
+
     // Late load from NEU repo
     private val petSkins = mutableMapOf<String, MutableList<NeuItemJson>>()
     private var basePetLeveling: List<Int> = emptyList()
     private var customPetLeveling: Map<String, NeuPetData> = emptyMap()
     private var petTypes: Map<String, String> = emptyMap()
-    private var animatedPetSkins: Map<String, AnimatedSkinJson> = emptyMap()
     private var displayNameMap: Map<String, String> = emptyMap()
-    private var petSkinVariants: Map<NeuInternalName, List<String>> = emptyMap()
     private var petInternalNames: Set<NeuInternalName> = emptySet()
-    private var petSkinNbtNames: Set<String> = emptySet()
     private var petItemResolution: Map<String, NeuInternalName> = emptyMap()
 
     // Late load from SH repo
@@ -49,20 +48,16 @@ object PetUtils {
         skinVariantIndex: Int? = null,
     ): AnimatedSkinJson? {
         val skinId = skinInternalName.asString()
-        val baseSkin = animatedPetSkins[skinId]
+        val baseSkin = AnimatedSkinUtils.petSkins[skinId]
         val axis = gameVariants.entries.firstOrNull { skinInternalName in it.value }?.key
         return when {
-            axis != null -> animatedPetSkins[axis.keyFor(skinId)] ?: baseSkin
+            axis != null -> AnimatedSkinUtils.petSkins[axis.keyFor(skinId)] ?: baseSkin
             skinVariantIndex == null || skinVariantIndex == -1 -> baseSkin
             else -> {
-                val variantIdentifier = petSkinVariants[skinInternalName]?.getOrNull(skinVariantIndex)
-                variantIdentifier?.let { animatedPetSkins[it] }
+                val variantIdentifier = AnimatedSkinUtils.petSkinVariants[skinInternalName]?.getOrNull(skinVariantIndex)
+                variantIdentifier?.let { AnimatedSkinUtils.petSkins[it] }
             }
         }
-    }
-
-    fun getVariantIndexOrNull(extraData: JsonObject): Int? = petSkinNbtNames.firstNotNullOfOrNull {
-        extraData.get(it)?.asInt
     }
 
     fun resolvePetItemOrNull(itemName: String): NeuInternalName? {
@@ -71,6 +66,7 @@ object PetUtils {
         fun NeuInternalName?.takeIfPetItem() = this?.takeIf {
             !it.isPet && it.getItemStackOrNull()?.getItemCategoryOrNull() == ItemCategory.PET_ITEM
         }
+
         val result = petItemResolution[itemName]
             ?: petItemResolution[cleanItemName]
             ?: NeuInternalName.fromItemNameOrNull(itemName).takeIfPetItem()
@@ -271,26 +267,21 @@ object PetUtils {
     // </editor-fold>
 
     @HandleEvent
-    private fun onRepoReload(event: RepositoryReloadEvent) {
-        val petSkinData = event.getConstant<PetsJson>("Pets")
+    private fun onRepoReload(event: RepositoryReloadEvent) = repoReloadCoroutine.launch {
+        val petSkinData = event.getConstantAsync<PetsJson>("Pets")
         gameVariants = SkinVariantAxis.entries.associateWith {
             petSkinData.skins.gameVariants[it.name.lowercase()].orEmpty()
         }
     }
 
     @HandleEvent
-    private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
-        val petData = event.getConstant<NeuPetsJson>("pets")
+    private fun onNeuRepoReload(event: NeuRepositoryReloadEvent) = repoReloadCoroutine.launch {
+        val petData = event.getConstantAsync<NeuPetsJson>("pets")
         basePetLeveling = petData.basePetLeveling
         customPetLeveling = petData.customPetLeveling
         petTypes = petData.petTypes
         petItemResolution = petData.petItemResolution
         displayNameMap = petData.displayNameMap
-
-        val skinData = event.getConstant<NeuAnimatedSkullsJson>("animatedskulls")
-        animatedPetSkins = skinData.skins
-        petSkinVariants = skinData.petSkinVariants
-        petSkinNbtNames = skinData.petSkinNbtNames
 
         val rawPetInternalNames = mutableSetOf<NeuInternalName>()
         petSkins.clear()

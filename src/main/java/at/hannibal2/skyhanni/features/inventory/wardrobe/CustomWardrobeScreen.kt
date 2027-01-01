@@ -22,7 +22,7 @@ class CustomWardrobeScreen(
         CustomWardrobe.renderableDimensions.second,
     )
 
-    override fun shouldShowItemList(): Boolean = CustomWardrobe.config.showReiItems
+    override fun shouldShowItemList(): Boolean = CustomWardrobe.config.showReiItems.get()
 
     override fun isSwitchingScreens(): Boolean = CustomWardrobe.switchingScreens
 
@@ -50,7 +50,7 @@ class CustomWardrobeScreen(
         CustomWardrobeKeybinds.handlePress()
     }
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: InputConstants.Key) {
         CustomWardrobeKeybinds.handlePress()
     }
 }
