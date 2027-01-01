@@ -37,7 +37,7 @@ object FixGhostEntities {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onPacketReceive(event: PacketReceivedEvent) {
+    private fun onPacketReceived(event: PacketReceivedEvent) {
         if (!config.fixGhostEntities) return
         // Disable in Kuudra for now - causes players to randomly disappear in supply phase
         // TODO: Remove once fixed
