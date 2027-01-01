@@ -20,6 +20,7 @@ import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
+import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.BlockUtils.isInLoadedChunk
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toChromaColor
@@ -37,11 +38,6 @@ import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedSet
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.addDoublePlant
-import at.hannibal2.skyhanni.utils.compat.addLeaves
-import at.hannibal2.skyhanni.utils.compat.addLeaves2
-import at.hannibal2.skyhanni.utils.compat.addRedFlower
-import at.hannibal2.skyhanni.utils.compat.addTallGrass
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawColor
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawColorOrOutline
@@ -51,6 +47,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.toLorenzVec
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.tags.BlockTags
 import net.minecraft.world.level.block.Blocks
 import java.awt.Color
 import java.util.concurrent.ConcurrentLinkedDeque
@@ -65,16 +62,15 @@ object GriffinBurrowHelper {
 
     private val config get() = SkyHanniMod.feature.event.diana
 
-    val allowedBlocksAboveGround = buildList {
-        add(Blocks.AIR)
-        add(Blocks.DANDELION)
-        add(Blocks.SPRUCE_FENCE)
-        addLeaves()
-        addLeaves2()
-        addTallGrass()
-        addDoublePlant()
-        addRedFlower()
-    }
+    private val allowedTagsAboveGround = setOf(BlockTags.LEAVES, BlockTags.FLOWERS)
+    private val allowedBlocksAboveGround = setOf(
+        Blocks.AIR,
+        Blocks.SPRUCE_FENCE,
+        Blocks.SHORT_GRASS,
+        Blocks.FERN,
+        Blocks.TALL_GRASS,
+        Blocks.LARGE_FERN,
+    )
 
     private val patternGroup = RepoPattern.group("event.diana.mythological.burrows")
 
@@ -423,7 +419,8 @@ object GriffinBurrowHelper {
             return true
         }
         val isGround = recentClickedBlocks.contains(pos) || pos.getBlockAt() == Blocks.GRASS_BLOCK
-        val isValidBlockAbove = pos.up().getBlockAt() in allowedBlocksAboveGround
+        val stateAbove = pos.up().getBlockStateAt()
+        val isValidBlockAbove = stateAbove.block in allowedBlocksAboveGround || allowedTagsAboveGround.any { stateAbove.`is`(it) }
         return isGround && isValidBlockAbove
     }
 

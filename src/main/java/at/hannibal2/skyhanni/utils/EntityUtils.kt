@@ -8,20 +8,16 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceTo
-import at.hannibal2.skyhanni.utils.LocationUtils.distanceToIgnoreY
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.deceased
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.findHealthReal
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getAllEquipment
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.getEntityLevel
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getHandItem
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getStandHelmet
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.orNull
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
-import at.hannibal2.skyhanni.utils.compat.normalizeAsArray
 import at.hannibal2.skyhanni.utils.render.FrustumUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.RemotePlayer
@@ -149,10 +145,6 @@ object EntityUtils {
         return getEntitiesInBox<T>(this, radius) { it.distanceTo(this) < radius && predicate(it) }
     }
 
-    @AllEntitiesGetter
-    inline fun <reified T : Entity> getEntitiesNearbyIgnoreY(location: LorenzVec, radius: Double): Sequence<T> =
-        getEntities<T>().filter { it.distanceToIgnoreY(location) < radius }
-
     fun LivingEntity.isAtFullHealth() = baseMaxHealth == findHealthReal().toInt()
 
     @Deprecated("Use specific methods instead, such as wearingSkullTexture or holdingSkullTexture")
@@ -162,9 +154,9 @@ object EntityUtils {
         return inventory.any { it != null && it.getSkullTexture() == skin }
     }
 
-    fun ArmorStand.getWornSkullTexture(): String? = getStandHelmet()?.getSkullTexture()
+    fun ArmorStand.getWornSkullTexture(): String? = getStandHelmet().getSkullTexture()
     fun ArmorStand.wearingSkullTexture(skin: String?) = skin != null && getWornSkullTexture() == skin
-    fun ArmorStand.holdingSkullTexture(skin: String?) = skin != null && getHandItem()?.getSkullTexture() == skin
+    fun ArmorStand.holdingSkullTexture(skin: String?) = skin != null && getHandItem().getSkullTexture() == skin
 
     internal fun Player.isNpc() = !isRealPlayer()
 
@@ -175,7 +167,7 @@ object EntityUtils {
             add(inventory.equipment.get(EquipmentSlot.LEGS).orNull())
             add(inventory.equipment.get(EquipmentSlot.CHEST).orNull())
             add(inventory.equipment.get(EquipmentSlot.HEAD).orNull())
-        }.normalizeAsArray()
+        }.toTypedArray()
     }
 
     fun Enderman.getBlockInHand(): BlockState? = carriedBlock
@@ -216,13 +208,13 @@ object EntityUtils {
     }
 
     fun Entity.canBeSeen(viewDistance: Number = 150.0, vecYOffset: Double = 0.5, ignoreFrustum: Boolean = false): Boolean {
-        if (deceased) return false
+        if (isRemoved) return false
         // TODO add cache that only updates e.g. 10 times a second
         if (!ignoreFrustum && !FrustumUtils.isVisible(boundingBox)) return false
         return getLorenzVec().up(vecYOffset).canBeSeen(viewDistance)
     }
 
-    fun getEntityByID(entityId: Int): Entity? = MinecraftCompat.localPlayerOrNull?.getEntityLevel()?.getEntity(entityId)
+    fun getEntityByID(entityId: Int): Entity? = MinecraftCompat.localPlayerOrNull?.level()?.getEntity(entityId)
 
     fun LivingEntity.isCorrupted() = baseMaxHealth == findHealthReal().toInt().derpy() * 3 || isRunicAndCorrupt()
     fun LivingEntity.isRunic() = baseMaxHealth == findHealthReal().toInt().derpy() * 4 || isRunicAndCorrupt()

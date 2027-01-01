@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.player.LocalPlayer
@@ -91,9 +90,7 @@ object EntityMovementData {
     private fun onTick() {
         addToTrack(MinecraftCompat.localPlayerOrThrow)
 
-        for (entity in entityLocation.keys) {
-            if (entity.deceased) continue
-
+        entityLocation.keys.filterNot { it.isRemoved }.forEach { entity ->
             val newLocation = entity.getLorenzVec()
             val oldLocation = entityLocation[entity]!!
             val distance = newLocation.distance(oldLocation)

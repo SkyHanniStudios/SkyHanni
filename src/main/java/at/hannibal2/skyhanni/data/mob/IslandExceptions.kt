@@ -147,7 +147,7 @@ object IslandExceptions {
 
         baseEntity is ZombifiedPiglin &&
             MobFilter.NPC_TURD_SKULL != null &&
-            baseEntity.getEntityHelmet()?.getSkullTexture() == MobFilter.NPC_TURD_SKULL ->
+            baseEntity.getEntityHelmet().getSkullTexture() == MobFilter.NPC_TURD_SKULL ->
             MobData.MobResult.found(Mob(baseEntity, MobCategory.DISPLAY_NPC, name = "Turd"))
 
         baseEntity is Ocelot -> if (MobFilter.createDisplayNpc(baseEntity)) {

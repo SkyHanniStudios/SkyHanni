@@ -35,12 +35,12 @@ import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
 import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
-import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import at.hannibal2.skyhanni.utils.renderables.RenderableTooltips
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import kotlin.reflect.full.createInstance
 import kotlin.reflect.full.declaredMemberProperties
 import kotlin.reflect.jvm.javaField
@@ -48,7 +48,7 @@ import kotlin.reflect.jvm.javaField
 class GuiPositionEditor(
     private val positions: List<Position>,
     private val border: Int,
-    private val oldScreen: SkyHanniGuiContainer? = null,
+    private val oldScreen: AbstractContainerScreen<*>? = null,
     private val chestGuiPositions: Set<Position> = emptySet(),
 ) : SkyHanniBaseScreen() {
 
@@ -303,7 +303,7 @@ class GuiPositionEditor(
 }
 
 private class OldScreenRenderContext(
-    private val oldScreen: SkyHanniGuiContainer?,
+    private val oldScreen: AbstractContainerScreen<*>?,
     private val getEditorScaledWidth: () -> Int,
     private val getEditorScaledHeight: () -> Int,
 ) {
@@ -337,7 +337,7 @@ private class OldScreenRenderContext(
         }
     }
 
-    private fun <T> withMetrics(oldScreen: SkyHanniGuiContainer, action: () -> T): T {
+    private fun <T> withMetrics(oldScreen: AbstractContainerScreen<*>, action: () -> T): T {
         return GuiScreenUtils.withScreenMetricsOverride(
             oldScreen.width,
             oldScreen.height,
@@ -346,10 +346,10 @@ private class OldScreenRenderContext(
         )
     }
 
-    private fun oldScreenScaleX(oldScreen: SkyHanniGuiContainer) = getEditorScaledWidth().toFloat() / oldScreen.width
-    private fun oldScreenScaleY(oldScreen: SkyHanniGuiContainer) = getEditorScaledHeight().toFloat() / oldScreen.height
+    private fun oldScreenScaleX(oldScreen: AbstractContainerScreen<*>) = getEditorScaledWidth().toFloat() / oldScreen.width
+    private fun oldScreenScaleY(oldScreen: AbstractContainerScreen<*>) = getEditorScaledHeight().toFloat() / oldScreen.height
 
-    private fun oldScreenScaleFactor(oldScreen: SkyHanniGuiContainer): Int {
+    private fun oldScreenScaleFactor(oldScreen: AbstractContainerScreen<*>): Int {
         val windowWidth = Minecraft.getInstance().window.width
         return ((windowWidth + oldScreen.width - 1) / oldScreen.width).coerceAtLeast(1)
     }

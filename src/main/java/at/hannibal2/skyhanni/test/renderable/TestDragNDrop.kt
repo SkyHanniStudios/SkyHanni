@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.test.renderable
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.compat.BlockCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.interactables.DragNDrop.draggable
@@ -13,13 +12,14 @@ import at.hannibal2.skyhanni.utils.renderables.interactables.toDragItem
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Blocks
 
 @SkyHanniModule(devOnly = true)
 object TestDragNDrop : RenderableTestSuite.TestRenderable("drag") {
 
     override fun renderable(): Renderable {
         val bone = SafeItemStack(Items.BONE, 1).toDragItem()
-        val leaf = SafeItemStack(BlockCompat.getAllLeaves().first(), 1).toDragItem()
+        val leaf = SafeItemStack(Blocks.OAK_LEAVES, 1).toDragItem()
 
         return with(Renderable) {
             vertical(

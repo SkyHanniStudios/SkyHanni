@@ -40,9 +40,6 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.addLavas
-import at.hannibal2.skyhanni.utils.compat.addWaters
-import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import at.hannibal2.skyhanni.utils.compat.getStringOrDefault
@@ -53,6 +50,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.projectile.FishingHook
+import net.minecraft.world.level.block.Blocks
 import kotlin.time.Duration.Companion.seconds
 
 @Suppress("MemberVisibilityCanBePrivate")
@@ -117,8 +115,8 @@ object FishingApi {
 
     const val BABY_SLUG_NAME = "Baby Magma Slug"
 
-    val lavaBlocks = buildList { addLavas() }
-    private val waterBlocks = buildList { addWaters() }
+    val lavaBlocks = setOf(Blocks.LAVA)
+    private val waterBlocks = setOf(Blocks.WATER)
 
     var lastCastTime = SimpleTimeMark.farPast()
         private set
@@ -216,7 +214,7 @@ object FishingApi {
             wearingEmberArmor = isWearingEmberArmor()
         }
 
-        val bobber = bobber?.takeIf { !it.deceased } ?: return
+        val bobber = bobber?.takeIf { !it.isRemoved } ?: return
 
         if (bobberHasTouchedLiquid) return
         val isWater = when {

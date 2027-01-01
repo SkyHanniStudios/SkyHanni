@@ -20,14 +20,16 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
-import at.hannibal2.skyhanni.utils.compat.getPlayerNames
-import at.hannibal2.skyhanni.utils.compat.getSidebarObjective
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket
+import net.minecraft.world.scores.DisplaySlot
+import net.minecraft.world.scores.Objective
+import net.minecraft.world.scores.PlayerScoreEntry
+import net.minecraft.world.scores.Scoreboard
 import net.minecraft.world.scores.criteria.ObjectiveCriteria
 
 @SkyHanniModule
@@ -146,6 +148,10 @@ object ScoreboardData {
         }
     }
 
+    fun Scoreboard.getSidebarObjective(): Objective? {
+        return this.getDisplayObjective(DisplaySlot.SIDEBAR)
+    }
+
     private fun cleanSB(scoreboard: String) = scoreboard.toCharArray().filter {
         // 10735 = Rift Blood Effigies symbol
         it.code in 21..126 || it.code == 167 || it.code == 10735
@@ -157,6 +163,23 @@ object ScoreboardData {
         val scores = scoreboard.listPlayerScores(objective)
         val list = scores.getPlayerNames(scoreboard)
         return list.map { it.formattedTextCompatLessResets() }
+    }
+
+    private fun Collection<PlayerScoreEntry>.getPlayerNames(scoreboard: Scoreboard): List<Component> = this.sortedBy { it.value }.map {
+        val team = scoreboard.getPlayersTeam(it.owner)
+        Component.empty().also { main ->
+            team?.playerPrefix?.apply {
+                if (siblings.isNotEmpty()) siblings.forEach { sibling -> main.append(sibling) }
+                else main.append(this)
+            }
+            // the soccer ball is because it is like that on 1.8
+            // this could be changed later but for now I think this is fine
+            main.append("⚽")
+            team?.playerSuffix?.apply {
+                if (siblings.isNotEmpty()) siblings.forEach { sibling -> main.append(sibling) }
+                else main.append(this)
+            }
+        }
     }
 
     /**

@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.addRedstoneOres
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.ClipContext
@@ -90,6 +89,4 @@ object BlockUtils {
         filter: Block,
     ): Map<LorenzVec, BlockState> =
         nearbyBlocks(center, distance, radius, condition = { it.block == filter })
-
-    val redstoneOreBlocks = buildList { addRedstoneOres() }
 }

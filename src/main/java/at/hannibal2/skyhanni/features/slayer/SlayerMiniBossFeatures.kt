@@ -10,7 +10,6 @@ import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.LorenzColor
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
 import net.minecraft.world.entity.Entity
@@ -51,9 +50,9 @@ object SlayerMiniBossFeatures {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
-        cocoons.removeIf { it.deceased }
-        miniBosses.removeIf { it.baseEntity.deceased }
+    private fun onSecondPassed() {
+        cocoons.removeIf { it.isRemoved }
+        miniBosses.removeIf { it.baseEntity.isRemoved }
     }
 
     @HandleEvent

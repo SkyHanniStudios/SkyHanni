@@ -45,7 +45,7 @@ object DungeonHideItems {
 
     private fun String?.matchesTexture(texture: String?) = texture != null && this == texture
 
-    private fun isSkeletonSkull(entity: ArmorStand): Boolean = entity.getStandHelmet()?.cleanName == "Skeleton Skull"
+    private fun isSkeletonSkull(entity: ArmorStand): Boolean = entity.getStandHelmet().cleanName == "Skeleton Skull"
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
     fun onCheckRender(event: EntityRenderCheckEvent<Entity>) {
@@ -65,13 +65,13 @@ object DungeonHideItems {
         if (entity !is ArmorStand) return
 
         val head = entity.getStandHelmet()
-        val skullTexture = head?.getSkullTexture()
+        val skullTexture = head.getSkullTexture()
         if (config.hideSuperboomTNT) {
             if (entity.name.formattedTextCompatLessResets().startsWith("§9Superboom TNT")) {
                 event.cancel()
             }
 
-            if (head != null && head.cleanName == "Superboom TNT") {
+            if (head.cleanName == "Superboom TNT") {
                 event.cancel()
                 hideParticles[entity] = SimpleTimeMark.now()
             }

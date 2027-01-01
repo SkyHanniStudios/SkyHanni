@@ -50,7 +50,6 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.deceased
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
@@ -442,7 +441,7 @@ object MinionFeatures {
 
         val entity = event.entity.takeIf {
             val nameMatch = it.customName?.string?.contains("❤") ?: false
-            it.hasCustomName() && !it.deceased && nameMatch
+            it.hasCustomName() && !it.isRemoved && nameMatch
         } ?: return
         val minions = minions ?: return
 

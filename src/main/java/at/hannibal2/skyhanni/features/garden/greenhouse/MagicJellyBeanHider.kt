@@ -19,7 +19,7 @@ object MagicJellyBeanHider {
     private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!isEnabled()) return
 
-        val head = event.entity.getStandHelmet()?.getSkullTexture() ?: return
+        val head = event.entity.getStandHelmet().getSkullTexture() ?: return
         if (head == jellyBeanSkullTexture) {
             event.cancel()
         }

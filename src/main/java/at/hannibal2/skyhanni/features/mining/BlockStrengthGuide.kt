@@ -38,7 +38,6 @@ import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.distribute
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
-import at.hannibal2.skyhanni.utils.compat.BlockCompat
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderAndScale
@@ -87,7 +86,7 @@ object BlockStrengthGuide {
             ),
         ),
         TITANIUM(
-            { BlockCompat.createSmoothDiorite() },
+            { SafeItemStack(Blocks.POLISHED_DIORITE) },
             setOf(OreBlock.HIGH_TIER_MITHRIL),
         ),
         GRAY_MITHRIL(
