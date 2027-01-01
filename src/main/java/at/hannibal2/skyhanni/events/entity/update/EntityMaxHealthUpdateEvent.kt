@@ -5,7 +5,7 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import net.minecraft.world.entity.LivingEntity
 
 @PrimaryFunction("onEntityMaxHealthUpdate")
-class EntityMaxHealthUpdateEvent(
-    entity: LivingEntity,
+class EntityMaxHealthUpdateEvent<T : LivingEntity>(
+    entity: T,
     val maxHealth: Int,
-) : SkyHanniLivingEntityEvent<LivingEntity>(entity)
+) : SkyHanniLivingEntityEvent<T>(entity)
