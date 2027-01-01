@@ -3,14 +3,12 @@ package at.hannibal2.skyhanni.features.garden.farming
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.garden.GardenToolChangeEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
-import kotlin.concurrent.fixedRateTimer
 
 @SkyHanniModule
 object GardenCropSpeed {
@@ -28,34 +26,23 @@ object GardenCropSpeed {
     private var blocksBroken = 0
     private var secondsStopped = 0
 
-    init {
-        // TODO use SecondPassedEvent + passedSince
-        val _ = fixedRateTimer(name = "skyhanni-crop-milestone-speed", daemon = true, period = 1000L) {
-            if (isEnabled()) {
-                checkSpeed()
-            }
-        }
-    }
+    // TODO get rid of polling (to and from, Dae)
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onSecondPassed() = checkSpeed()
 
     @HandleEvent
-    fun onProfileJoin(event: ProfileJoinEvent) {
+    private fun onProfileJoin(event: ProfileJoinEvent) {
         lastBrokenCrop = null
     }
 
-    @HandleEvent
-    fun onGardenToolChange(event: GardenToolChangeEvent) {
-        if (isEnabled()) {
-            resetSpeed()
-            update()
-        }
-    }
-
-    private fun update() {
+    @HandleEvent(onlyOnIsland = GARDEN)
+    private fun onGardenToolChange() {
+        resetSpeed()
         GardenCropMilestoneDisplay.update()
     }
 
     @HandleEvent
-    fun onCropClick(event: CropClickEvent) {
+    private fun onCropClick(event: CropClickEvent) {
         lastBrokenCrop = event.crop
         lastBrokenTime = SimpleTimeMark.now()
         blocksBroken++
@@ -113,8 +100,6 @@ object GardenCropSpeed {
         secondsStopped = 0
     }
 
-    fun isEnabled() = GardenApi.inGarden()
-
     fun CropType.getSpeed() = cropsPerSecond?.get(this)
 
     fun CropType.setSpeed(speed: Int) {
@@ -126,7 +111,7 @@ object GardenCropSpeed {
     fun isSpeedDataEmpty() = cropsPerSecond?.values?.sum()?.let { it == 0 } ?: true
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(3, "garden.blocksBrokenResetTime", "garden.cropMilestones.blocksBrokenResetTime")
     }
 }
