@@ -5,9 +5,11 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardMode
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.FarmingWeight
+import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelApiTrophyFish
 import at.hannibal2.skyhanni.data.jsonobjects.other.NbtBoolean
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.recipe.NeuRecipeComponent
 import at.hannibal2.skyhanni.data.model.graph.Graph
+import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFish
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.pests.PestType
@@ -94,6 +96,18 @@ class SkyHanniTypeAdapterTest {
         val type = object : TypeToken<Map<EliteLeaderboardType, Int>>() {}.type
 
         assertEquals(stored, gson.fromJson<Map<EliteLeaderboardType, Int>>(gson.toJson(stored, type), type))
+    }
+
+    @Test
+    fun `hypixel trophy fish reads api object`() {
+        val json = """{"total_caught":5,"blobfish":4,"blobfish_bronze":3,"blobfish_silver":1,"last_caught":"blobfish_bronze"}"""
+        val trophyFish = gson.fromJson(json, HypixelApiTrophyFish::class.java)
+        val blobfish = trophyFish.caught.getValue(TrophyFish.BLOBFISH)
+
+        assertEquals(5, trophyFish.totalCaught)
+        assertEquals(4, blobfish.totalCaught)
+        assertEquals(3, blobfish.tierCaught[TrophyRarity.BRONZE])
+        assertEquals(1, blobfish.tierCaught[TrophyRarity.SILVER])
     }
 
     @Test
