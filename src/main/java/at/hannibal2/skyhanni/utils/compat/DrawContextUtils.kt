@@ -49,6 +49,13 @@ object DrawContextUtils {
         }
     }
 
+    inline fun withContext(context: GuiGraphicsExtractor, block: () -> Unit) {
+        setContext(context)
+        runCatching {
+            pushPop(block)
+        }.also { clearContext() }.getOrThrow()
+    }
+
     fun translate(x: Double, y: Double) {
         drawContext.pose().translate(x.toFloat(), y.toFloat())
     }
@@ -142,6 +149,7 @@ object DrawContextUtils {
     fun loadIdentity() {
         drawContext.pose().identity()
     }
+
 
     fun addGuiElement(state: GuiElementRenderState) {
         drawContext.guiRenderState.addGuiElement(state)
