@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.data.GlobalRender;
+//? if < 26.4 {
+/*import at.hannibal2.skyhanni.data.GlobalRender;
 import at.hannibal2.skyhanni.data.GuiData;
 import at.hannibal2.skyhanni.data.ToolTipData;
 import at.hannibal2.skyhanni.data.model.TextInput;
@@ -69,7 +70,14 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         skyhanni$hook.onDrawScreenAfter(context, mouseX, mouseY, ci);
     }
 
-    @Inject(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER))
+    @Inject(
+        method = "extractContents",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            shift = At.Shift.AFTER
+        )
+    )
     private void renderBackgroundTexture(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         if (MinecraftCompat.getLocalWorldExists() && MinecraftCompat.getLocalPlayerExists()) {
             new DrawBackgroundEvent(context).post();
@@ -182,9 +190,7 @@ public abstract class MixinAbstractContainerScreen extends Screen {
         skyhanni$hook.onDrawSlotPost(slot);
     }
 
-    @WrapMethod(
-        method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V"
-    )
+    @WrapMethod(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V")
     private void onMouseClick(Slot slot, int slotId, int buttonNum, ContainerInput containerInput, Operation<Void> original) {
         skyhanni$hook.onMouseClick(original, slot, slotId, buttonNum, containerInput);
     }
@@ -200,4 +206,5 @@ public abstract class MixinAbstractContainerScreen extends Screen {
     private void renderTooltipBackgroundTexture(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         ToolTipData.INSTANCE.setLastSlot(this.hoveredSlot);
     }
-}
+}*/
+//? }

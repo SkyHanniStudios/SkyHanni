@@ -16,6 +16,6 @@ public abstract class MixinEntityRenderer {
         at = @At("RETURN")
     )
     private void onCreateRenderState(Entity entity, float partialTicks, CallbackInfoReturnable<EntityRenderState> cir) {
-        EntityRenderStateHook.onExtractRenderState(entity, cir.getReturnValue());
+        EntityRenderStateHook.extract(entity, cir.getReturnValue());
     }
 }

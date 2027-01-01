@@ -5,21 +5,28 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.VectorUtils.isEqualTo
-import com.mojang.blaze3d.platform.TextureUtil
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.render.GuiItemAtlas
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
 import net.minecraft.client.renderer.state.gui.GuiRenderState
-import net.minecraft.client.renderer.texture.AbstractTexture
-import net.minecraft.client.renderer.texture.Dumpable
 import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.Vec3
-import java.nio.file.Path
 import kotlin.math.abs
+
+//? if >= 26.4 {
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
+//? } else {
+/*import at.hannibal2.skyhanni.test.command.ErrorManager
+import com.mojang.blaze3d.platform.TextureUtil
+import net.minecraft.client.renderer.texture.AbstractTexture
+import net.minecraft.client.renderer.texture.Dumpable
+import java.nio.file.Path*/
+//? }
 
 @SkyHanniModule
 internal object SkyHanniItemRenderCoordinator {
@@ -39,7 +46,8 @@ internal object SkyHanniItemRenderCoordinator {
     private const val IDLE_EVICT_FRAMES = 100
     private const val SCALE_EPSILON = 0.01f
 
-    private class AtlasDump(view: GpuTextureView) : AbstractTexture(), Dumpable {
+    //? if < 26.4 {
+    /*private class AtlasDump(view: GpuTextureView) : AbstractTexture(), Dumpable {
         init {
             texture = view.texture()
             textureView = view
@@ -61,7 +69,8 @@ internal object SkyHanniItemRenderCoordinator {
                 )
             }
         }
-    }
+    }*/
+    //? }
 
     private class SizedAtlas(val atlas: GuiItemAtlas, slotSize: Int, var lastUsedFrame: Int) : AutoCloseable {
         val identifier: Identifier = SkyHanniMod.id("item_atlas_$slotSize")
@@ -71,7 +80,13 @@ internal object SkyHanniItemRenderCoordinator {
             if (dumpRegistered) return
             dumpRegistered = true
             ChatUtils.debug("Registering item atlas $identifier")
-            Minecraft.getInstance().textureManager.register(identifier, AtlasDump(view))
+            val textureManager = Minecraft.getInstance().textureManager
+            //? if >= 26.4 {
+            val resources = TextureResources(view.texture(), view, TextureUtils.repeatSampler())
+            textureManager.registerProvider(identifier, ExternalTextureProvider(resources))
+            //? } else {
+            /*textureManager.register(identifier, AtlasDump(view))*/
+            //? }
         }
 
         override fun close() {

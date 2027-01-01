@@ -10,9 +10,9 @@ import at.hannibal2.skyhanni.utils.render.item.SkyHanniItemRenderCoordinator
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniChromaUniform
 import at.hannibal2.skyhanni.utils.render.uniforms.SkyHanniShapeData
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import com.mojang.renderpearl.api.commands.RenderPass
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph.GlyphInstance
 import net.minecraft.client.renderer.state.gui.GlyphRenderState
@@ -66,9 +66,9 @@ object GuiRendererHook {
         )
     }
 
-    fun replacePipeline(state: GuiElementRenderState, original: Operation<RenderPipeline>): RenderPipeline {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get() || state !is GlyphRenderState) return original.call(state)
-        val glyphColor = (state.renderable as? GlyphInstance)?.style?.color ?: return original.call(state)
-        return if (glyphColor.name == "chroma") SkyHanniRenderPipeline.CHROMA_TEXT() else original.call(state)
+    fun replacePipeline(state: GuiElementRenderState, receiver: Any, original: Operation<RenderPipeline>): RenderPipeline {
+        if (!SkyHanniMod.feature.gui.chroma.enabled.get() || state !is GlyphRenderState) return original.call(receiver)
+        val glyphColor = (state.renderable as? GlyphInstance)?.style?.color ?: return original.call(receiver)
+        return if (glyphColor.name == "chroma") SkyHanniRenderPipeline.CHROMA_TEXT() else original.call(receiver)
     }
 }

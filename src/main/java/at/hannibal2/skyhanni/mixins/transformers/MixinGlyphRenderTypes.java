@@ -19,16 +19,16 @@ public abstract class MixinGlyphRenderTypes {
     @Unique
     private Identifier skyhanni$identifier;
 
-    @ModifyReturnValue(method = {"createForColorTexture", "createForIntensityTexture"}, at = @At("RETURN"))
-    private static GlyphRenderTypes ofMethods(GlyphRenderTypes original, @Local(argsOnly = true) Identifier identifier) {
+    @ModifyReturnValue(method = {"createForColorTexture", "createForGrayscaleTexture"}, at = @At("RETURN"))
+    private static GlyphRenderTypes ofMethods(GlyphRenderTypes original, @Local(argsOnly = true, name = "name") Identifier identifier) {
         ((MixinGlyphRenderTypes) (Object) original).skyhanni$identifier = identifier;
         return original;
     }
 
     @Inject(method = "select", at = @At("HEAD"), cancellable = true)
     private void getRenderLayer(CallbackInfoReturnable<RenderType> cir) {
-        if (ChromaFontManager.getGlyphIsChroma()) {
-            cir.setReturnValue(SkyHanniRenderLayers.INSTANCE.getChromaTexturedWithIdentifier(skyhanni$identifier));
-        }
+        if (!ChromaFontManager.getGlyphIsChroma()) return;
+        RenderType chroma = SkyHanniRenderLayers.INSTANCE.getChromaTexturedWithIdentifier(skyhanni$identifier);
+        if (chroma != null) cir.setReturnValue(chroma);
     }
 }

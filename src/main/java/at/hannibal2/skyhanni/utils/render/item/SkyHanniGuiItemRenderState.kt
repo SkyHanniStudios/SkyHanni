@@ -4,14 +4,12 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getSkullOwner
 import at.hannibal2.skyhanni.utils.ItemUtils.getSkullTexture
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.render.PoseStackUtils.mulPose
-import com.mojang.blaze3d.systems.RenderSystem
+import at.hannibal2.skyhanni.utils.render.SkyHanniRenderPipeline
+import at.hannibal2.skyhanni.utils.render.texture.TextureUtils.asTextureSetup
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.renderpearl.api.textures.FilterMode
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.GuiItemAtlas
 import net.minecraft.client.gui.render.GuiRenderer
-import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.state.gui.BlitRenderState
@@ -91,8 +89,8 @@ data class SkyHanniGuiItemRenderState(
 
     internal fun submitBlit(guiRenderState: GuiRenderState, slot: GuiItemAtlas.SlotView) = guiRenderState.addBlitToCurrentLayer(
         BlitRenderState(
-            RenderPipelines.GUI_TEXTURED,
-            TextureSetup.singleTexture(slot.textureView(), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
+            SkyHanniRenderPipeline.GUI_TEXTURED,
+            slot.textureView().asTextureSetup(),
             pose(),
             x0, y0, x1, y1,
             slot.u0(), slot.u1(), slot.v0(), slot.v1(),

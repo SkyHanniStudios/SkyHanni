@@ -3,7 +3,9 @@ package at.hannibal2.skyhanni.mixins.transformers;
 import at.hannibal2.skyhanni.mixins.hooks.GuiRendererHook;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,9 +23,18 @@ public abstract class MixinGuiRenderer {
 
     @WrapOperation(
         method = "addElementToMesh",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;")
+        at = @At(
+            value = "INVOKE",
+            //? if >= 26.4 {
+            target = "Lnet/minecraft/client/gui/GuiPipeline;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"
+            //? } else {
+            /*target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"*/
+            //? }
+        )
     )
-    private RenderPipeline replacePipeline(GuiElementRenderState state, Operation<RenderPipeline> original) {
-        return GuiRendererHook.INSTANCE.replacePipeline(state, original);
+    //~ if < 26.4 'GuiPipeline pipeline, Operation<RenderPipeline> original, @Local(argsOnly = true) GuiElementRenderState state' -> 'GuiElementRenderState state, Operation<RenderPipeline> original'
+    private RenderPipeline replacePipeline(GuiPipeline pipeline, Operation<RenderPipeline> original, @Local(argsOnly = true) GuiElementRenderState state) {
+        //~ if < 26.4 'state, pipeline,' -> 'state, state,'
+        return GuiRendererHook.INSTANCE.replacePipeline(state, pipeline, original);
     }
 }

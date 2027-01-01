@@ -1,12 +1,15 @@
 package at.hannibal2.skyhanni.utils.renderables
 
+//? if >= 26.4
+import at.hannibal2.skyhanni.mixins.hooks.EntityPortraitWidgetHook
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.utils.FakePlayer
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.screens.inventory.InventoryScreen
+//~ if < 26.4 'social.EntityPortraitWidget' -> 'inventory.InventoryScreen'
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget
 import net.minecraft.world.entity.LivingEntity
 import org.joml.Matrix3x2f
 import java.awt.Color
@@ -67,5 +70,11 @@ private fun drawEntityWithoutScissor(
     mouseY: Float,
     entity: LivingEntity,
 ) {
-    InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size, scale, mouseX, mouseY, entity)
+    //? if < 26.4 {
+    /*InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size, scale, mouseX, mouseY, entity)*/
+    //? } else {
+    EntityPortraitWidgetHook.withMouse(mouseX, mouseY) {
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(guiGraphics, x1, y1, x2, y2, size.toFloat(), scale, entity)
+    }
+    //? }
 }

@@ -17,7 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Gui.class)
 public abstract class MixinGui {
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
+    @Inject(
+        method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+        at = @At(
+            value = "INVOKE",
+            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)'
+            target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
+        )
+    )
     private void onRenderStartPhase(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci, @Local GuiGraphicsExtractor graphics) {
         if (MinecraftCompat.getLocalPlayerExists()) new RenderingTickEvent(graphics, true).post();
     }
@@ -27,7 +34,15 @@ public abstract class MixinGui {
         if (MinecraftCompat.getLocalPlayerExists()) new RenderingTickEvent(graphics, false).post();
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", shift = At.Shift.AFTER))
+    @Inject(
+        method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+        at = @At(
+            value = "INVOKE",
+            //~ if < 26.4 'GuiGraphicsExtractor;)' -> 'GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)'
+            target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            shift = At.Shift.AFTER
+        )
+    )
     private void onRenderTail(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci, @Local GuiGraphicsExtractor graphics) {
         GuiEditManager.renderLast(graphics);
     }

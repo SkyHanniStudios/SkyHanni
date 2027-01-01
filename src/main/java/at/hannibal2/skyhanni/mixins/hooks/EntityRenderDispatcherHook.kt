@@ -1,22 +1,21 @@
 package at.hannibal2.skyhanni.mixins.hooks
 
 import net.minecraft.client.renderer.entity.state.EntityRenderState
-import net.minecraft.world.entity.Entity
 
-private var savedEntity: Entity? = null
-private var savedEntityRenderState: EntityRenderState? = null
+object EntityRenderDispatcherHook {
 
-fun setEntity(state: EntityRenderState?) {
-    if (state == null) return
-    savedEntity = state.`skyhanni$getEntity`()
-    savedEntityRenderState = state
-}
+    private var savedEntityRenderState: EntityRenderState? = null
 
-fun getEntity(): Entity? = savedEntity
+    @JvmStatic
+    fun setEntityRenderState(state: EntityRenderState?) {
+        if (state == null) return
+        savedEntityRenderState = state
+    }
 
-fun getEntityRenderState(): EntityRenderState? = savedEntityRenderState
+    fun getEntityRenderState(): EntityRenderState? = savedEntityRenderState
 
-fun clearEntity() {
-    savedEntity = null
-    savedEntityRenderState = null
+    @JvmStatic
+    fun clearEntityRenderState() {
+        savedEntityRenderState = null
+    }
 }

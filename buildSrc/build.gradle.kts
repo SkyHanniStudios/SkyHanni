@@ -14,6 +14,7 @@ java {
 
 repositories {
     mavenCentral()
+    mavenLocal()
     maven("https://jitpack.io") {
         content {
             @Suppress("UnstableApiUsage")

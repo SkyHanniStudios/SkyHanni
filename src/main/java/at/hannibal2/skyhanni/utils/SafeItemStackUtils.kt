@@ -8,7 +8,7 @@ import net.minecraft.world.item.Item
 /**
  * Central compatibility helpers for Minecraft item component binding.
  *
- * Minecraft 26.1 can expose item registry holders before their default components are bound.
+ * Since 26.1, Minecraft can expose item registry holders before their default components are bound.
  * Callers that need component reads should go through these helpers instead of checking
  * version-specific registry state locally.
  */

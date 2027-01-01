@@ -32,8 +32,10 @@ class CustomWardrobeEditScreen(
         }
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
+    //~ if < 26.4 'graphics: GuiGraphicsExtractor)' -> 'graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)'
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
+        //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, partialTick)'
+        super.extractRenderState(graphics)
         DrawContextUtils.setContext(graphics)
         try {
             onDrawScreen()

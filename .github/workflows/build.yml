@@ -31,6 +31,7 @@ jobs:
                 minecraft_version:
                     - "26.2"
                     - "26.3"
+                    - "26.4"
         env:
             BUILD_STATE_PATHS: |
                 versions/${{ matrix.minecraft_version }}/build/classes

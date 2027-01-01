@@ -422,7 +422,7 @@ object WorldRenderUtils {
     ) {
         val segments = 64
 
-        val layer = SkyHanniRenderLayers.getFilled(throughWalls = false)
+        val layer = SkyHanniRenderLayers.getFilled(throughWalls = false, opaque = color.alpha == 255)
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
@@ -466,7 +466,7 @@ object WorldRenderUtils {
             return
         }
 
-        val layer = SkyHanniRenderLayers.getTriangles(throughWalls = !depth)
+        val layer = SkyHanniRenderLayers.getTriangles(throughWalls = !depth, opaque = color.alpha == 255)
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
@@ -517,7 +517,7 @@ object WorldRenderUtils {
         radius: Float,
         segments: Int = 32,
     ) {
-        val layer = SkyHanniRenderLayers.getQuads(throughWalls = false)
+        val layer = SkyHanniRenderLayers.getQuads(throughWalls = false, opaque = color.alpha == 255)
         submitCustomGeometry(layer) { buf ->
             matrices.pushPose()
 
@@ -1058,5 +1058,6 @@ object WorldRenderUtils {
     /**
      * Returns true if the camera is underwater.
      */
-    fun isRenderingUnderwater() = Minecraft.getInstance().gameRenderer.mainCamera().fluidInCamera == FogType.WATER
+    //~ if < 26.4 'fogType' -> 'fluidInCamera'
+    fun isRenderingUnderwater() = Minecraft.getInstance().gameRenderer.mainCamera().fogType == FogType.WATER
 }

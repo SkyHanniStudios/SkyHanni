@@ -15,6 +15,11 @@ import net.minecraft.world.inventory.Slot
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
+//? if >= 26.4 {
+import net.minecraft.client.gui.components.inventory.SlotGroup
+import net.minecraft.client.gui.components.inventory.SlotWidget
+//?}
+
 fun LocalPlayer.getItemOnCursor(): SafeItemStack? {
     val stack = this.containerMenu.carried
     if (stack.isEmpty) return null
@@ -26,20 +31,37 @@ val ContainerScreen.container: AbstractContainerMenu
 
 object InventoryCompat {
 
+    internal var scriptedClick = false
+        private set
+
     /**
      * Use [at.hannibal2.skyhanni.events.GuiKeyPressEvent.stackUnderCursor] instead when handling a
      * [at.hannibal2.skyhanni.events.GuiKeyPressEvent].
      */
     fun stackUnderCursor(): SafeItemStack? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        val stack = screen.hoveredSlot?.item
+        val stack = screen.slotUnderCursor()?.item
         if (stack != null) return stack
         return ReiCompat.getHoveredStackFromRei()
     }
 
     fun slotUnderCursor(): Slot? {
         val screen = MinecraftCompat.screen as? SkyHanniGuiContainer ?: return null
-        return screen.hoveredSlot
+        return screen.slotUnderCursor()
+    }
+
+    fun SkyHanniGuiContainer.slotUnderCursor(): Slot? {
+        //? if >= 26.4 {
+        // Supports Keyboard navigation
+        return this.children().flatMap {
+            when (it) {
+                is SlotWidget -> listOf(it)
+                is SlotGroup -> it.children()
+                else -> emptyList()
+            }
+        }.find { it.isHighlighted }?.slot()
+        //?} else
+        //return this.hoveredSlot
     }
 
     /**
@@ -57,9 +79,12 @@ object InventoryCompat {
     internal fun mouseClickInventorySlot(slot: Int, mouseButton: Int, mode: ContainerInput) {
         if (slot < 0) return
         val gui = MinecraftCompat.screen
-        if (gui is AbstractContainerScreen<*>) {
-            val slotObj = gui.menu.getSlot(slot)
-            gui.slotClicked(slotObj, slot, mouseButton, mode)
+        if (gui is AbstractContainerScreen<*>) try {
+            scriptedClick = true
+            //~ if < 26.4 'null' -> 'gui.menu.getSlot(slot)'
+            gui.slotClicked(null, slot, mouseButton, mode)
+        } finally {
+            scriptedClick = false
         }
     }
 
