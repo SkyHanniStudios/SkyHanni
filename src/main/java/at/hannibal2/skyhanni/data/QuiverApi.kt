@@ -40,7 +40,7 @@ import java.util.regex.Matcher
 object QuiverApi {
     private val storage get() = ProfileStorageData.profileSpecific
     var currentArrow: ArrowType?
-        get() = storage?.arrows?.currentArrow?.toInternalName()?.let { getArrowByNameOrNull(it) } ?: NONE_ARROW_TYPE
+        get() = storage?.arrows?.currentArrow?.toInternalName()?.let { getArrowByNameOrNull(it) } ?: noneArrowType
         set(value) {
             storage?.arrows?.currentArrow = value?.toString() ?: return
         }
@@ -57,7 +57,7 @@ object QuiverApi {
             arrowAmount[this.internalName] = value
         }
 
-    private var arrows: List<ArrowType> = listOf()
+    private var arrows: List<ArrowType> = emptyList()
 
     var wearingSkeletonMasterChestplate = false
         private set
@@ -66,11 +66,12 @@ object QuiverApi {
     const val MAX_ARROW_AMOUNT = 2880
     private val SKELETON_MASTER_CHESTPLATE = "SKELETON_MASTER_CHESTPLATE".toInternalName()
 
-    var NONE_ARROW_TYPE: ArrowType? = null
-    private var FLINT_ARROW_TYPE: ArrowType? = null
+    var noneArrowType: ArrowType? = null
+        private set
+    private var flintArrowType: ArrowType? = null
 
-    private val group = RepoPattern.group("data.quiver")
-    private val chatGroup = group.group("chat")
+    private val patternGroup = RepoPattern.group("data.quiver")
+    private val chatGroup = patternGroup.group("chat")
 
     /**
      * REGEX-TEST: §aYou set your selected arrow type to §r§fFlint Arrow§r§a!
@@ -121,13 +122,13 @@ object QuiverApi {
      * REGEX-TEST: BOSS_SPIRIT_BOW
      * REGEX-TEST: CRYPT_BOW
      */
-    private val fakeBowsPattern by group.pattern("fakebows", "BOSS_SPIRIT_BOW|CRYPT_BOW")
-    private val quiverInventoryNamePattern by group.pattern("quivername", "Quiver")
+    private val fakeBowsPattern by patternGroup.pattern("fakebows", "BOSS_SPIRIT_BOW|CRYPT_BOW")
+    private val quiverInventoryNamePattern by patternGroup.pattern("quivername", "Quiver")
 
     /**
      * REGEX-TEST: Active Arrow: Flint Arrow (2880)
      */
-    private val quiverInventoryPattern by group.pattern(
+    private val quiverInventoryPattern by patternGroup.pattern(
         "quiver.inventory",
         "Active Arrow: (?<type>.*) \\((?<amount>[\\d,]+)\\)",
     )
@@ -135,7 +136,7 @@ object QuiverApi {
     /**
      * REGEX-TEST: Arrows Remaining: 1,327
      */
-    private val quiverPreviewAmountPattern by group.pattern(
+    private val quiverPreviewAmountPattern by patternGroup.pattern(
         "quiver.preview.amount",
         "Arrows Remaining: (?<amount>[\\d,]+)",
     )
@@ -180,8 +181,8 @@ object QuiverApi {
         fillUpPattern.matchMatcher(message) {
             val flintAmount = group("flintAmount").formatInt()
 
-            FLINT_ARROW_TYPE?.let { it.amount += flintAmount }
-            if (currentArrow == FLINT_ARROW_TYPE) {
+            flintArrowType?.let { it.amount += flintAmount }
+            if (currentArrow == flintArrowType) {
                 postUpdateEvent()
             }
             return
@@ -200,7 +201,7 @@ object QuiverApi {
         }
 
         arrowResetPattern.matchMatcher(message) {
-            currentArrow = NONE_ARROW_TYPE
+            currentArrow = noneArrowType
             currentAmount = 0
 
             postUpdateEvent()
@@ -389,8 +390,8 @@ object QuiverApi {
         val arrowData = event.getConstant<ArrowTypeJson>("ArrowTypes")
         arrows = arrowData.arrows.map { ArrowType(it.value.arrow, it.key.toInternalName()) }
 
-        NONE_ARROW_TYPE = getArrowByNameOrNull("NONE".toInternalName())
-        FLINT_ARROW_TYPE = getArrowByNameOrNull("ARROW".toInternalName())
+        noneArrowType = getArrowByNameOrNull("NONE".toInternalName())
+        flintArrowType = getArrowByNameOrNull("ARROW".toInternalName())
     }
 
     class UnknownArrowType(message: String) : Exception(message)

@@ -117,7 +117,7 @@ object PestFinder {
 
     @HandleEvent
     private fun onIslandChange() {
-        display = listOf()
+        display = emptyList()
         update()
     }
 
@@ -216,7 +216,7 @@ object PestFinder {
     private fun onKeyPress(event: KeyPressEvent) {
         if (MinecraftCompat.screen != null) return
 
-        if (event.keyCode != config.teleportHotkey) return
+        if (event.key != config.teleportHotkey) return
         if (lastKeyPress.passedSince() < 2.seconds) return
         lastKeyPress = SimpleTimeMark.now()
 
@@ -229,7 +229,9 @@ object PestFinder {
             ChatUtils.userError("This command only works while on the Garden!")
         }
 
-        val plot = PestApi.getNearestInfestedPlot() ?: run {
+        val plot = PestApi.getNearestInfestedPlot(
+            ignoreSinglePestPlots = config.ignoreSinglePestPlots,
+        ) ?: run {
             if (config.backToGarden) return HypixelCommands.warp("garden")
 
             ChatUtils.userError("No infested plots detected to warp to!")

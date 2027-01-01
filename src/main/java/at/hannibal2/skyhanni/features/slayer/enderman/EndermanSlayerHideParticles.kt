@@ -3,16 +3,15 @@ package at.hannibal2.skyhanni.features.slayer.enderman
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.data.SlayerApi
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
 import net.minecraft.core.particles.ParticleTypes
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 
 @SkyHanniModule
 object EndermanSlayerHideParticles {
-
     @HandleEvent
     fun onParticle(event: ParticleEvent) {
         if (!isEnabled()) return
@@ -26,7 +25,7 @@ object EndermanSlayerHideParticles {
             else -> return
         }
 
-        if (EntityUtils.getEntitiesInBoundingBox<EnderMan>(event.location.boundingCenter(3.0)).isNotEmpty()) {
+        if (EntityUtils.getEntitiesInBoundingBox<Enderman>(event.location.boundingCenter(3.0)).isNotEmpty()) {
             event.cancel()
         }
     }

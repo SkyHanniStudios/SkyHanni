@@ -3,8 +3,8 @@ package at.hannibal2.skyhanni.features.slayer
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.ProfileStorageData
-import at.hannibal2.skyhanni.data.SlayerApi
 import at.hannibal2.skyhanni.data.jsonobjects.repo.neu.NeuRNGScore
+import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
@@ -76,7 +76,7 @@ object SlayerRngMeterDisplay {
     private var timesUpdatedTotal = 0
     private var timesUpdatedSinceLastDrop = 0
 
-    var rngScore = mapOf<String, Map<NeuInternalName, Long>>()
+    var rngScore = emptyMap<String, Map<NeuInternalName, Long>>()
 
     @HandleEvent
     fun onSecondPassed(event: SecondPassedEvent) {
@@ -157,7 +157,7 @@ object SlayerRngMeterDisplay {
                         append("dropped at ")
                         appendWithColor("$percentage ", ChatFormatting.YELLOW)
                         append("XP ($from/$to)")
-                    }
+                    },
                 )
                 lastItemDroppedTime = SimpleTimeMark.now()
                 timesUpdatedSinceLastDrop = 0
@@ -223,8 +223,9 @@ object SlayerRngMeterDisplay {
             val currentSlayer = getCurrentSlayer()
             storage.goalNeeded = rngScore[currentSlayer]?.get(internalName) ?: run {
                 ErrorManager.logErrorStateWithData(
-                    "Failed reading RNG Meter goal needed amount",
-                    "rngScore does not contain current slayer and current item data",
+                    "RNG Meter data for item $internalName on $currentSlayer not found in NEU repo. " +
+                        "Please report this on Discord.",
+                    "rngScore does not contain data for current slayer and item combination",
                     "internalName" to internalName,
                     "currentSlayer" to currentSlayer,
                     "rngScore" to rngScore,

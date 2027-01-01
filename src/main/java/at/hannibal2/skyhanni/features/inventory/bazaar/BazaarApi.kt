@@ -150,11 +150,8 @@ object BazaarApi {
     fun NeuInternalName.getOpenSellOfferAmount(): Int =
         BazaarOrderApi.getOpenAmount(this, SimpleTransactionType.SELL_OFFER)
 
-    fun searchForBazaarItem(internalName: NeuInternalName, amount: Int? = null) {
-        searchForBazaarItem(internalName.itemNameWithoutColor, amount)
-    }
-
-    fun searchForBazaarItem(displayName: String, amount: Int? = null) {
+    fun searchForBazaarItem(internalName: NeuInternalName, amount: Number? = null) {
+        val displayName = internalName.itemNameWithoutColor
         if (!SkyBlockUtils.inSkyBlock) return
         if (SkyBlockUtils.noTradeMode) return
         if (DungeonApi.inDungeon() || KuudraApi.inKuudra) return
@@ -163,12 +160,9 @@ object BazaarApi {
         currentSearchedItem = displayName.removeColor()
     }
 
-    fun searchForBazaarItemOrRecipe(internalName: NeuInternalName, amount: Int? = null) {
-        searchForBazaarItemOrRecipe(internalName.itemNameWithoutColor, amount)
-    }
-
-    fun searchForBazaarItemOrRecipe(displayName: String, amount: Int? = null) {
-        if (!SkyBlockUtils.noTradeMode) searchForBazaarItem(displayName, amount)
+    fun searchForBazaarItemOrRecipe(internalName: NeuInternalName, amount: Number? = null) {
+        val displayName = internalName.itemNameWithoutColor
+        if (!SkyBlockUtils.noTradeMode) searchForBazaarItem(internalName, amount)
         else HypixelCommands.recipe(displayName)
     }
 
@@ -254,7 +248,7 @@ object BazaarApi {
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
 
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             if (chest.slots.indexOf(slot) !in 9..44) {
                 continue
             }

@@ -114,8 +114,8 @@ object CityProjectFeatures {
 
         if (config.showMaterials) {
             // internal name -> amount
-            val materials = mutableMapOf<NeuInternalName, Int>()
-            for ((_, item) in event.inventoryItems) {
+            val materials = mutableMapOf<NeuInternalName, Long>()
+            for (item in event.inventoryItems.values) {
                 if (item.hoverName.string != "Contribute this component!") continue
                 fetchMaterials(item, materials)
             }
@@ -131,7 +131,7 @@ object CityProjectFeatures {
     private fun showWhenReady(inventoryItems: Map<Int, SafeItemStack>) {
         var nextTime = SimpleTimeMark.farFuture()
         val now = SimpleTimeMark.now()
-        for ((_, item) in inventoryItems) {
+        for (item in inventoryItems.values) {
 
             val lore = item.getLore()
             val completed = lore.lastOrNull()?.let { completedPattern.matches(it) } ?: false
@@ -164,50 +164,49 @@ object CityProjectFeatures {
         return true
     }
 
-    private fun buildDisplay(materials: MutableMap<NeuInternalName, Int>) = Renderable.vertical {
+    private fun buildDisplay(materials: Map<NeuInternalName, Long>) = Renderable.vertical {
         addString("§7City Project Materials")
 
         if (materials.isEmpty()) {
             addString("§cNo Materials to contribute.")
         } else {
-            for ((internalName, amount) in materials) {
+            for ([internalName, amount] in materials) {
                 add(materialRow(internalName, amount))
             }
         }
 
     }
 
-    private fun materialRow(internalName: NeuInternalName, amount: Int): Renderable {
+    private fun materialRow(internalName: NeuInternalName, amount: Long): Renderable {
         val stack = internalName.getItemStack()
-        val name = internalName.repoItemName
         val price = internalName.getPrice() * amount
 
         return Renderable.horizontal {
             addString(" §7- ")
             addItemStack(stack)
-            add(materialLink(name, amount))
+            add(materialLink(internalName, amount))
             addString(" §7(§6${price.shortFormat()}§7)")
         }
     }
 
-    private fun materialLink(name: String, amount: Int): Renderable = Renderable.optionalLink(
-        "$name §ex${amount.addSeparators()}",
+    private fun materialLink(item: NeuInternalName, amount: Long): Renderable = Renderable.optionalLink(
+        "${item.repoItemName} §ex${amount.addSeparators()}",
         {
             if (MinecraftCompat.screen is SignEditScreen) {
                 SignUtils.setTextIntoSign("$amount")
             } else {
-                BazaarApi.searchForBazaarItemOrRecipe(name, amount)
+                BazaarApi.searchForBazaarItemOrRecipe(item, amount)
             }
         },
     ) { inInventory }
 
-    private fun fetchMaterials(item: SafeItemStack, materials: MutableMap<NeuInternalName, Int>) {
+    private fun fetchMaterials(item: SafeItemStack, materials: MutableMap<NeuInternalName, Long>) {
         val completed = item.getLore().lastOrNull()?.let { completedPattern.matches(it) } ?: false
         if (completed) return
 
         for ((internalName, amount) in item.readLoreCosts()) {
             if (internalName == SkyblockCurrency.BITS.internalName) continue
-            materials.addOrPut(internalName, amount.toInt())
+            materials.addOrPut(internalName, amount)
         }
     }
 
@@ -229,7 +228,7 @@ object CityProjectFeatures {
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
 
-        for ((slot, stack) in chest.getUpperItems()) {
+        for ([slot, stack] in chest.getUpperItems()) {
             val lore = stack.getLore()
             if (lore.isEmpty()) continue
             val last = lore.last()

@@ -3,10 +3,9 @@ package at.hannibal2.skyhanni.features.event.carnival
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.DataWatcherUpdatedEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.EntityCustomNameUpdateEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
@@ -17,7 +16,6 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
-import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
@@ -43,7 +41,7 @@ object CarnivalFruitDigging {
 
     private var isPlayingFruitDigging = false
     private var lastSquareDug: GamePos? = null
-    private var remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
+    private val remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
 
     private val solver = FruitDiggingSolver(GRID_LENGTH)
     private var recommendation: FruitDiggingSolver.Recommendation? = null
@@ -205,8 +203,8 @@ object CarnivalFruitDigging {
 
     private var gameGrid = GameGrid()
 
-    @HandleEvent(GuiRenderEvent.GuiOverlayRenderEvent::class)
-    fun onGuiRenderOverlay() {
+    @HandleEvent
+    private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
 
         if (config.remainingFruitDisplay) {
@@ -284,7 +282,7 @@ object CarnivalFruitDigging {
                 if (label.isEmpty()) continue
                 val textPos = pos.toLorenzVec().add(0.5, 1.1, 0.5)
                 val yOffsetStart = -5f * (label.size - 1)
-                label.forEachIndexed { i, (text, color) ->
+                label.forEachIndexed { i, [text, color] ->
                     event.drawString(textPos, text, seeThroughBlocks = true, yOffset = yOffsetStart + i * 10, color = color, scale = .3)
                 }
             }
@@ -375,7 +373,7 @@ object CarnivalFruitDigging {
 
         // Armor stand appears when a fruit is dug or exposed by watermelon
         val entity = event.entity
-        val name = event.newName?.removeColor() ?: return
+        val name = event.cleanName ?: return
         if (name.isBlank()) return
 
         val pos = entity.blockPosition().toLorenzVec()
@@ -444,7 +442,10 @@ object CarnivalFruitDigging {
     fun resetData() {
         isPlayingFruitDigging = false
         gameGrid = GameGrid()
-        remainingFruit = Fruit.entries.associateWith { it.count }.toMutableMap()
+        remainingFruit.clear()
+        Fruit.entries.associateWith { it.count }.forEach {
+            remainingFruit[it.key] = it.value
+        }
         lastSquareDug = null
         recommendation = null
         solverDirty = false

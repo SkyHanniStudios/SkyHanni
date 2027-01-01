@@ -1,16 +1,27 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import net.minecraft.util.Util
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import java.io.File
 import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
+import kotlin.io.path.deleteRecursively
 import kotlin.time.Duration
 
-object OSUtils {
+//? if >= 26.3 {
+import com.mojang.blaze3d.Blaze3D
+import java.net.URI
+//?} else {
+/*import net.minecraft.util.Util
+*///?}
 
+object OSUtils {
     enum class OperatingSystem {
         LINUX,
         SOLARIS,
@@ -48,7 +59,10 @@ object OSUtils {
 
     @JvmStatic
     fun openBrowser(url: String) {
-        Util.getPlatform().openUri(url)
+        //? if >= 26.3 {
+        Blaze3D.openUri(URI(url))
+        //?} else
+        //Util.getPlatform().openUri(url)
     }
 
     @JvmStatic
@@ -71,12 +85,14 @@ object OSUtils {
 
     private fun File.isExpired(
         expiryDuration: Duration,
-        lastModifiedTime: SimpleTimeMark = lastModifiedTime(),
+        lastModifiedTime: SimpleTimeMark,
     ): Boolean = lastModifiedTime.passedSince() > expiryDuration
 
-    private fun File.lastModifiedTime(): SimpleTimeMark = try {
+    private fun File.lastModifiedTime(): SimpleTimeMark? = try {
         val attributes = Files.readAttributes(toPath(), BasicFileAttributes::class.java)
         SimpleTimeMark(attributes.lastModifiedTime().toMillis())
+    } catch (_: NoSuchFileException) {
+        null
     } catch (e: IOException) {
         ErrorManager.logErrorWithData(
             e,
@@ -102,14 +118,14 @@ object OSUtils {
      * @param expiryDuration the duration threshold used to determine if a file is expired.
      */
     fun deleteExpiredFiles(root: File, expiryDuration: Duration) {
-        SkyHanniMod.launchCoroutine("deleteExpiredFiles") {
+        CoroutineSettings("deleteExpiredFiles").launch {
             val allFiles = root.walk().filter { it.isFile }.toList()
             val lastModified = allFiles.associateWith { file ->
                 file.lastModifiedTime()
             }
 
             @Suppress("ConvertCallChainIntoSequence")
-            val recentDays = lastModified.mapNotNull { it.value.toLocalDate() }
+            val recentDays = lastModified.mapNotNull { it.value?.toLocalDate() }
                 .distinct()
                 .sortedDescending()
                 .take(3)
@@ -118,7 +134,7 @@ object OSUtils {
             root.walkBottomUp().forEach { file ->
                 when {
                     file.isFile -> {
-                        val lastModifiedTime = lastModified[file] ?: file.lastModifiedTime()
+                        val lastModifiedTime = lastModified[file] ?: file.lastModifiedTime() ?: return@forEach
                         if (lastModifiedTime.toLocalDate() in recentDays) return@forEach
 
                         if (file.isEmptyFile() || file.isExpired(expiryDuration, lastModifiedTime)) {
@@ -143,5 +159,44 @@ object OSUtils {
                 "path" to this.absolutePath,
             )
         }
+    }
+
+    /**
+     * Deletes the target directory recursively. Unlike [File.deleteRecursively], this does not
+     * follow symbolic links, so it will only delete the link, and not the contents of the target
+     * directory.
+     */
+    fun File.deleteRecursivelySafe(): Boolean =
+        runCatching {
+            toPath().deleteRecursively()
+        }.isSuccess
+
+    /**
+     * Moves a file from [source] to [target] atomically, replacing the target if it exists.
+     */
+    @Throws(IOException::class)
+    fun atomicMoveFile(source: Path, target: Path) {
+        try {
+            Files.move(
+                source,
+                target,
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(
+                source,
+                target,
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+    }
+
+    /**
+     * Moves a file from [source] to [target] atomically, replacing the target if it exists.
+     */
+    @Throws(IOException::class)
+    fun atomicMoveFile(source: File, target: File) {
+        atomicMoveFile(source.toPath(), target.toPath())
     }
 }

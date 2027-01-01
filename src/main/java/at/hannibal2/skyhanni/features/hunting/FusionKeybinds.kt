@@ -9,8 +9,7 @@ import at.hannibal2.skyhanni.utils.ConditionalUtils.afterChange
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
-import net.minecraft.world.inventory.ContainerInput
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -28,10 +27,10 @@ object FusionKeybinds {
 
         when {
             AttributeShardsData.fusionBoxInventory.isInside() && repeatHeld && !confirmHeld ->
-                InventoryUtils.clickSlot(47, mouseButton = 2, mode = ContainerInput.CLONE)
+                InventoryUtils.clickSlot(47, button = MIDDLE_CLICK)
 
             AttributeShardsData.confirmFusionInventory.isInside() && confirmHeld && !repeatHeld ->
-                InventoryUtils.clickSlot(33, mouseButton = 2, mode = ContainerInput.CLONE)
+                InventoryUtils.clickSlot(33, button = MIDDLE_CLICK)
         }
     }
 
@@ -51,15 +50,15 @@ object FusionKeybinds {
         val confirmFusionKeybind = config.confirmFusionKeybind.get()
 
         config.repeatFusionKeybind.afterChange {
-            if (this != GLFW.GLFW_KEY_UNKNOWN && this == confirmFusionKeybind) {
-                config.repeatFusionKeybind.set(GLFW.GLFW_KEY_UNKNOWN)
+            if (this != InputConstants.UNKNOWN && this == confirmFusionKeybind) {
+                config.repeatFusionKeybind.set(InputConstants.UNKNOWN)
                 warnDuplicateKeybinds()
             }
         }
 
         config.confirmFusionKeybind.afterChange {
-            if (this != GLFW.GLFW_KEY_UNKNOWN && this == repeatFusionKeybind) {
-                config.confirmFusionKeybind.set(GLFW.GLFW_KEY_UNKNOWN)
+            if (this != InputConstants.UNKNOWN && this == repeatFusionKeybind) {
+                config.confirmFusionKeybind.set(InputConstants.UNKNOWN)
                 warnDuplicateKeybinds()
             }
         }

@@ -27,17 +27,14 @@ object RenderEvents {
             RenderEvents::postGui
         )
 
-        PictureInPictureRendererRegistry.register { ctx ->
-            SkyHanniPipCoordinatorRenderer(
-                //? if < 26.2
-                //ctx.bufferSource()
-            )
+        PictureInPictureRendererRegistry.register { _ ->
+            SkyHanniPipCoordinatorRenderer()
         }
     }
 
     @HandleEvent
     fun onResourcePackReload() {
-        SkyHanniItemRenderCoordinator.invalidateAtlas()
+        SkyHanniItemRenderCoordinator.closeAtlases()
     }
 
     private fun postGui(context: GuiGraphicsExtractor, tick: DeltaTracker) {

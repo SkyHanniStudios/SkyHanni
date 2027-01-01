@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.utils
 
+import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.enoughupdates.EnoughUpdatesManager
 import at.hannibal2.skyhanni.api.enoughupdates.ItemResolutionQuery
 import at.hannibal2.skyhanni.api.event.HandleEvent
@@ -15,9 +16,9 @@ import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPriceOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getRepoItemNameFromJson
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.NeuItems.allItemsCache
 import at.hannibal2.skyhanni.utils.NeuItems.ambiguousDisplayNames
 import at.hannibal2.skyhanni.utils.PrimitiveItemStack.Companion.makePrimitiveStack
+import at.hannibal2.skyhanni.utils.RegexUtils.find
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.isVanillaItem
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -28,7 +29,6 @@ import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.compat.getVanillaItem
 import at.hannibal2.skyhanni.utils.json.fromJsonOrNull
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.JsonPrimitive
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
@@ -58,6 +58,9 @@ object NeuItems {
     /** Callers without color codes, e.g. chat messages, must be caught as well. */
     private var ambiguousDisplayNamesColorless = emptySet<String>()
 
+    /** False until the SkyHanni repo has filled [ignoreItemsFilter] and the display name lists above. */
+    private var repoListsLoaded = false
+
     /**
      * WRAPPED-REGEX-TEST: "§7[lvl 1➡100] "
      * WRAPPED-REGEX-TEST: "§7[Lvl {LVL}] "
@@ -65,9 +68,21 @@ object NeuItems {
      * WRAPPED-REGEX-TEST: "§f§f§7[lvl 1➡100] "
      * WRAPPED-REGEX-TEST: "§f§f§7[Lvl {LVL}] "
      */
-    private val neuPetLevelRegex by patternGroup.pattern(
+    private val neuPetLevelPattern by patternGroup.pattern(
         "pet-level",
         "(?i)(?:§.)+\\[lvl (?:\\d+➡\\d+|\\{lvl})\\] ",
+    )
+
+    /**
+     * Deliberately looser than [neuPetLevelPattern]: a marker that is still in the name is one
+     * that pattern did not match at the start of the name.
+     * REGEX-TEST: [lvl 1➡100]
+     * REGEX-TEST: [Lvl 1➡200]
+     * REGEX-TEST: [lvl {lvl}]
+     */
+    private val leftoverPetLevelPattern by patternGroup.pattern(
+        "pet-level-leftover",
+        "(?i)\\[lvl (?:\\d+➡\\d+|\\{lvl})\\]",
     )
 
     /** Keys are internal names as String */
@@ -79,7 +94,7 @@ object NeuItems {
     var commonItemAliases: ItemAliases = ItemAliases()
         private set
 
-    var allItemsCache = mapOf<String, NeuInternalName>() // item name -> internal name
+    var allItemsCache = emptyMap<String, NeuInternalName>() // item name -> internal name
         private set
 
     private val fallbackItem by lazy {
@@ -99,9 +114,10 @@ object NeuItems {
         ignoredDisplayNames = displayNameData.ignoredInternalNames
         ambiguousDisplayNames = displayNameData.ambiguousDisplayNames.mapTo(mutableSetOf()) { normalizeDisplayName(it) }
         ambiguousDisplayNamesColorless = ambiguousDisplayNames.mapTo(mutableSetOf()) { it.removeColor() }
+        repoListsLoaded = true
 
-        // The neu repo may have loaded first, in which case the name cache was built without the list above.
-        if (allInternalNames.isNotEmpty()) DelayedRun.runOrNextTick(::readAllNeuItems)
+        // The neu repo may have loaded first, in which case the name cache was built without the lists above.
+        DelayedRun.runOrNextTick(::readAllNeuItems)
     }
 
     @HandleEvent
@@ -121,12 +137,17 @@ object NeuItems {
     }
 
     private fun readAllNeuItems() {
+        if (EnoughUpdatesManager.inLoadingState()) return
+        val hadRepoLists = repoListsLoaded
+
         allInternalNames.clear()
         val tempAllItemCache = mutableMapOf<String, NeuInternalName>()
         val tempNoColor = TreeMap<String, NeuInternalName>()
         val duplicates = mutableMapOf<String, MutableList<NeuInternalName>>()
+        val nonPetsWithPetSuffix = mutableListOf<NeuInternalName>()
+        val leftoverLevelNames = mutableListOf<String>()
 
-        allNeuRepoItems().forEach { (internalName, itemInfo) ->
+        allNeuRepoItems().forEach { [internalName, itemInfo] ->
             allInternalNames[internalName.asString()] = internalName
 
             // Items sharing their display name with another item, where the other one is the one we want.
@@ -135,17 +156,20 @@ object NeuItems {
             // Every ignored item is named "§cBugged Item", see ItemUtils.getSpecialRepoItemName.
             if (ignoreItemsFilter.match(internalName.asString())) return@forEach
 
-            val cleanName = internalName.getRepoItemNameFromJson(itemInfo)?.lowercase()?.removePrefix(neuPetLevelRegex)?.takeIf {
-                it.isNotEmpty()
-            } ?: run {
+            // The " Pet" suffix is added by ItemUtils.getSpecialRepoItemName, and
+            // NeuInternalName.fromItemNameOrNull strips it from every query before the lookup.
+            // Stripping it from a non-pet would cache that item under a key no query can reach.
+            val isKnownPet = PetUtils.isKnownPetInternalName(internalName)
+            val cleanName = internalName.getRepoItemNameFromJson(itemInfo, replaceRomanNumerals = false)?.lowercase()
+                ?.removePrefix(neuPetLevelPattern)
+                ?.let { if (isKnownPet) it.removeSuffix(" pet") else it }?.takeIf { it.isNotEmpty() } ?: run {
                 ChatUtils.debug("skipped `$internalName` from readAllNeuItems")
                 return@forEach
             }
 
-            if (cleanName.contains("[lvl 1➡100]")) {
-                if (PlatformUtils.isDevEnvironment) error("wrong name: '$cleanName'")
-                else println("wrong name: '$cleanName'")
-            }
+            if (!isKnownPet && cleanName.endsWith(" pet")) nonPetsWithPetSuffix.add(internalName)
+
+            if (leftoverPetLevelPattern.find(cleanName)) leftoverLevelNames.add("${internalName.asString()}: '$cleanName'")
 
             val newCleanName = normalizeDisplayName(cleanName)
             if (newCleanName in ambiguousDisplayNames) return@forEach
@@ -163,6 +187,9 @@ object NeuItems {
         NeuInternalName.clearItemNameCache()
         ChatUtils.debug("Cleared the NEUItems stack resolution cache")
         reportDuplicateDisplayNames(duplicates)
+        reportNonPetsWithPetSuffix(nonPetsWithPetSuffix)
+        reportLeftoverLevelNames(leftoverLevelNames)
+        if (hadRepoLists) SkyblockCurrency.reportWrongInternalNames()
     }
 
     /**
@@ -172,10 +199,41 @@ object NeuItems {
     private fun reportDuplicateDisplayNames(duplicates: Map<String, List<NeuInternalName>>) {
         if (duplicates.isEmpty()) return
         ChatUtils.debug("Found ${duplicates.size} duplicate item display names, see console for details.")
-        for ((displayName, internalNames) in duplicates.toSortedMap()) {
+        for ([displayName, internalNames] in duplicates.toSortedMap()) {
             val all = internalNames.joinToString(", ") { it.asString() }
-            println("duplicate item display name '$displayName': $all")
+            SkyHanniMod.logger.warn("Duplicate item display name '$displayName': $all")
         }
+    }
+
+    /**
+     * Only known pets are expected to end in " Pet", ItemUtils.getSpecialRepoItemName adds the suffix there.
+     * Any other item named this way cannot be resolved through NeuInternalName.fromItemNameOrNull,
+     * since that strips the suffix from every query.
+     */
+    private fun reportNonPetsWithPetSuffix(nonPetsWithPetSuffix: List<NeuInternalName>) {
+        if (nonPetsWithPetSuffix.isEmpty()) return
+        ErrorManager.logErrorStateWithData(
+            "Found non-pet items ending in ' Pet', please report this in discord",
+            "Non-pet items ending in ' Pet' cannot be resolved via NeuInternalName.fromItemNameOrNull",
+            "internal names" to nonPetsWithPetSuffix.sorted().map { it.asString() },
+            betaOnly = true,
+        )
+    }
+
+    /**
+     * A pet level marker [neuPetLevelPattern] did not strip, either because it does not match
+     * or because the marker does not sit at the start of the name.
+     * [normalizeDisplayName] then drops the non-ASCII arrow, and the lookup side never applies
+     * that normalization to a query, so the item is cached under a key nothing can ask for.
+     */
+    private fun reportLeftoverLevelNames(leftoverLevelNames: List<String>) {
+        if (leftoverLevelNames.isEmpty()) return
+        ErrorManager.logErrorStateWithData(
+            "Found item names with a leftover pet level marker, please report this in discord",
+            "Item names still contain a pet level marker that neuPetLevelPattern did not strip",
+            "names" to leftoverLevelNames.sorted(),
+            betaOnly = true,
+        )
     }
 
     fun getInternalName(itemStack: SafeItemStack): NeuInternalName? = ItemResolutionQuery()
@@ -226,10 +284,6 @@ object NeuItems {
         }
         return isVanillaItem(vanillaName)
     }
-
-    private val generatorPattern = "GENERATOR_\\d+".toPattern()
-
-    fun NeuInternalName.isGenerator(): Boolean = generatorPattern.matches(this.asString())
 
     fun NeuInternalName.removePrefix(prefix: String): NeuInternalName {
         if (prefix.isEmpty()) return this

@@ -4,9 +4,9 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.core.config.Position
-import at.hannibal2.skyhanni.events.CheckRenderEntityEvent
-import at.hannibal2.skyhanni.events.entity.EntityCustomNameUpdateEvent
-import at.hannibal2.skyhanni.events.entity.EntityRemovedEvent
+import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
@@ -59,11 +59,12 @@ object FishingHookDisplay {
     @HandleEvent(onlyOnSkyblock = true)
     private fun onEntityCustomNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
         if (!isEnabled()) return
-        val newName = event.newName ?: return
+        val newName = event.newNameFormatted ?: return
         val bobber = FishingApi.bobber ?: return
 
         val displayText = timerPattern.matchMatcher(newName) {
-            if (groupOrNull("alert") != null) {
+            val time = groupOrNull("time")?.toFloatOrNull()
+            if (groupOrNull("alert") != null || (time != null && time <= config.customReelInTime)) {
                 config.customAlertText.replace("&", "§")
             } else {
                 newName
@@ -87,14 +88,14 @@ object FishingHookDisplay {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityRemoved(event: EntityRemovedEvent<ArmorStand>) {
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<ArmorStand>) {
         if (event.entity.id == timerDisplay?.id) {
             reset()
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onCheckRender(event: CheckRenderEntityEvent<ArmorStand>) {
+    private fun onCheckRender(event: EntityRenderCheckEvent<ArmorStand>) {
         if (!isEnabled()) return
         if (!config.hideArmorStand) return
         if (!isRendering) return

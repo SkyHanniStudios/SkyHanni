@@ -6,6 +6,8 @@ import at.hannibal2.skyhanni.data.jsonobjects.other.HypixelPlayerApiJson
 import at.hannibal2.skyhanni.events.ProfileViewerDataLoadedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.EnumUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.isInt
 import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.json.fromJson
@@ -55,14 +57,21 @@ object SkyBlockAPIEventWrappers {
             .create()
     }
 
+    // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
     @JvmStatic
-    fun onPvLoad(data: JsonObject) {
+    fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) {
+        val reason = EnumUtils.enumValueOfOrNull<ProfileViewerDataLoadedEvent.Reason>(
+            reasonStr.uppercase()
+        ) ?: OTHER
+
         try {
-            // SbPv only sends the active/selected profile, not all profiles
+            // Only sends the active/selected profile, not all profiles
             val profileData = hypixelApiGson.fromJson<HypixelApiProfile>(data)
             val playerData = HypixelPlayerApiJson(listOf(profileData))
 
-            ProfileViewerDataLoadedEvent(playerData).post()
+            DelayedRun.runOrNextTick {
+                ProfileViewerDataLoadedEvent(playerData, modid, reason).post()
+            }
         } catch (e: Exception) {
             ErrorManager.logErrorWithData(
                 e, "Error reading hypixel player api data",
@@ -70,5 +79,4 @@ object SkyBlockAPIEventWrappers {
             )
         }
     }
-
 }

@@ -5,20 +5,19 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.InventoryUtils.makeShiftClick
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 
 @SkyHanniModule
 object ShiftClickBrewing {
-    private const val closeButtonIndex = 49
+    private const val CLOSE_BUTTON_INDEX = 49
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!SkyHanniMod.feature.inventory.shiftClickBrewing) return
 
         if (event.gui !is ContainerScreen) return
 
-        if (event.slot == null || event.slotId == closeButtonIndex) return
+        if (event.slot == null || event.slotId == CLOSE_BUTTON_INDEX) return
 
         val chestName = InventoryUtils.openInventoryName()
         if (!chestName.startsWith("Brewing Stand")) return

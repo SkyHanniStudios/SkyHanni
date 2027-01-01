@@ -1,18 +1,21 @@
 package formatting
 
-import utils.DetektUtils.doWeNeedToCheckConfigProp
 import SkyHanniRule
-import potentialbugs.StorageNeedsExpose.Companion.CONFIG_PACKAGE
 import dev.detekt.api.Config
 import dev.detekt.api.RequiresAnalysisApi
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.expressions.returnType
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
+import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtProperty
+import potentialbugs.StorageNeedsExpose.Companion.CONFIG_PACKAGE
+import utils.DetektUtils.doWeNeedToCheckConfigProp
+import utils.DetektUtils.hasAnnotation
 
 class StorageVarOrVal(config: Config) : RequiresAnalysisApi, SkyHanniRule(
     config,
@@ -58,14 +61,26 @@ class StorageVarOrVal(config: Config) : RequiresAnalysisApi, SkyHanniRule(
     }
 
     private fun shouldBeVar(property: KtProperty): Boolean {
-        val isInfoText = property.annotationEntries.any { it.shortName?.asString() == "ConfigEditorInfoText" }
-        return !isInfoText && analyze(property) {
+        val isInfoText = property.hasAnnotation("ConfigEditorInfoText")
+        val isKeyMapping = property.hasAnnotation("ConfigEditorKeyMapping")
+
+        return analyze(property) {
             val type = property.returnType
             val classId = (type as? KaClassType)?.classId
-            classId in PRIMITIVE_CLASS_IDS ||
-                classId == StandardClassIds.String ||
-                type.expandedSymbol?.classKind == KaClassKind.ENUM_CLASS ||
-                classId == CHROMA_COLOUR_CLASS_ID
+
+            // Property<T> should always be val.
+            if (classId?.shortClassName?.asString() == "Property") {
+                return@analyze false
+            }
+
+            isKeyMapping || (
+                !isInfoText && (
+                    classId in PRIMITIVE_CLASS_IDS ||
+                        classId == StandardClassIds.String ||
+                        type.expandedSymbol?.classKind == KaClassKind.ENUM_CLASS ||
+                        classId == CHROMA_COLOUR_CLASS_ID
+                    )
+                )
         }
     }
 }

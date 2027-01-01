@@ -28,13 +28,13 @@ object DnaAnalyzerSolver {
     private var errorCount = 0
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onInventoryOpen(event: InventoryFullyOpenedEvent) {
+    private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         inInventory = event.inventoryName.endsWith(" DNA")
         errorCount = 0
     }
 
     @HandleEvent
-    fun onInventoryClose() {
+    private fun onInventoryClose() {
         inInventory = false
         fakeInventory = false
         currentBoard = null
@@ -63,7 +63,7 @@ object DnaAnalyzerSolver {
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!isEnabled()) return
         val initialBoard = MutableList(9) { MutableList(4) { Colors.GREEN } }
-        for ((i, stack) in event.inventoryItems) {
+        for ([i, stack] in event.inventoryItems) {
             if (i !in 9..44) continue
             val row = (i / 9) - 1
             val column = i % 9
@@ -84,8 +84,8 @@ object DnaAnalyzerSolver {
         currentBoard = DnaBoard(initialBoard)
     }
 
-    @HandleEvent(GuiContainerEvent.BackgroundDrawnEvent::class, onlyOnSkyblock = true)
-    fun onBackgroundDrawn() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onBackgroundDrawn() {
         if (!isEnabled()) return
         val board = currentBoard ?: return
 
@@ -131,7 +131,7 @@ object DnaAnalyzerSolver {
 
                 for (p in ROW_PERMUTATIONS.indices) {
                     val perm = ROW_PERMUTATIONS[p].map { column[it] }
-                    val (cst, sw) = getMinimumColumnSwaps(column, perm)
+                    val [cst, sw] = getMinimumColumnSwaps(column, perm)
                     cost[i][p] = cst
                     swapMap[i][p] = sw
                 }
@@ -190,7 +190,7 @@ object DnaAnalyzerSolver {
 
             while (i >= 0) {
                 val colIndex = firstMutable + i
-                for ((a, b) in swapMap[i][cur]) {
+                for ([a, b] in swapMap[i][cur]) {
                     result += (colIndex to a) to (colIndex to b)
                 }
                 cur = parent[i][cur]
@@ -263,7 +263,8 @@ object DnaAnalyzerSolver {
         RED,
         GREEN,
         BLUE,
-        YELLOW;
+        YELLOW,
+        ;
 
         companion object {
             fun SafeItemStack.toColor(): Colors? {

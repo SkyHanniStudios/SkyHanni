@@ -10,12 +10,10 @@ import at.hannibal2.skyhanni.config.commands.brigadier.BrigadierUtils
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.waypoints.SkyHanniWaypoint
-import at.hannibal2.skyhanni.data.model.waypoints.WaypointFormat
+import at.hannibal2.skyhanni.data.model.waypoints.WaypointFormats
 import at.hannibal2.skyhanni.data.model.waypoints.Waypoints
 import at.hannibal2.skyhanni.events.IslandChangeEvent
-import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.events.mining.GlaciteMineshaftDetectEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -29,13 +27,13 @@ import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.PlayerUtils.SNEAKING_EYE_HEIGHT
 import at.hannibal2.skyhanni.utils.PlayerUtils.STANDING_EYE_HEIGHT
 import at.hannibal2.skyhanni.utils.StringUtils
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawEdges
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import java.util.Locale
-import java.util.ServiceLoader
 import kotlinx.coroutines.Job
 
 @SkyHanniModule
@@ -43,19 +41,13 @@ object OrderedWaypoints {
     private val config get() = SkyHanniMod.feature.mining.orderedWaypoints
     private val storage get() = ProfileStorageData.orderedWaypointsRoutes
 
+    private val exportCoroutine = CoroutineSettings("ordered waypoints export").withIOContext()
+    private val loadCoroutine = CoroutineSettings("ordered waypoints load").withIOContext()
     private var orderedWaypointsList = Waypoints<SkyHanniWaypoint>()
     private val renderWaypoints: MutableList<Int> = mutableListOf()
     private var currentOrderedWaypointIndex = 0
     private var lastCloser = 0
     private var loadJob: Job? = null
-
-    @HandleEvent(HypixelJoinEvent::class)
-    fun onHypixelJoin() {
-        if (SkyHanniMod.orderedWaypointsRoutesData.routes == null) {
-            SkyHanniMod.orderedWaypointsRoutesData.routes = mutableMapOf()
-            saveConfig()
-        }
-    }
 
     fun saveConfig() {
         SkyHanniMod.configManager.saveConfig(ConfigFileType.ROUTES, "Save file")
@@ -144,7 +136,7 @@ object OrderedWaypoints {
         decideWaypoints()
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         currentOrderedWaypointIndex = 0
     }
@@ -160,9 +152,9 @@ object OrderedWaypoints {
                 arg(
                     "name", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { getRouteNames() },
                 ) { name ->
-                    coroutineSimpleCallback { load(getArg(name)) }
+                    loadCoroutine.coroutineSimpleCallback { load(getArg(name)) }
                 }
-                coroutineSimpleCallback { load("") }
+                loadCoroutine.coroutineSimpleCallback { load("") }
             }
             literal("unload", "clear") {
                 description = "Unloads the current ordered waypoints."
@@ -203,10 +195,10 @@ object OrderedWaypoints {
             }
             literal("export") {
                 description = "Exports the loaded ordered waypoints to clipboard."
-                arg("format", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { getWaypointFormats() }) { format ->
-                    callback { export(getArg(format)) }
+                arg("format", BrigadierArguments.string(), BrigadierUtils.dynamicSuggestionProvider { WaypointFormats.names() }) { format ->
+                    exportCoroutine.coroutineSimpleCallback { export(getArg(format)) }
                 }
-                simpleCallback { export("coleweight") }
+                exportCoroutine.coroutineSimpleCallback { export("coleweight") }
             }
             literal("save") {
                 description = "Saves the loaded ordered waypoints to your config."
@@ -253,6 +245,7 @@ object OrderedWaypoints {
 
     private fun getRouteNames() = ProfileStorageData.orderedWaypointsRoutes?.routes?.keys.orEmpty()
 
+    // TODO run setupLoadJob directly instead of launching a nested coroutine and joining it right away
     private suspend fun load(name: String) {
         if (loadJob?.isActive == true) {
             return ChatUtils.userError("A route is already being loaded. Please wait until it finishes.")
@@ -264,7 +257,7 @@ object OrderedWaypoints {
     }
 
     private fun setupLoadJob(name: String) {
-        val result = if (name == "") loadWaypoints(ClipboardUtils.readFromClipboard().orEmpty())
+        val result = if (name == "") WaypointFormats.load(ClipboardUtils.readFromClipboard().orEmpty())
         else storage?.routes?.get(name)?.let { it to "saved" } ?: return ChatUtils.userError(
             "Route $name doesn't exist.\n" +
                 "§cSaved Routes: ${storage?.routes?.keys?.toList()?.joinToString(", ")}\n" +
@@ -274,10 +267,10 @@ object OrderedWaypoints {
         if (result == null) return ChatUtils.userError(
             "There was an error parsing waypoints. " +
                 "Please make sure they are properly formatted and in a supported format.\n" +
-                "§cSupported Formats: ${getWaypointFormats().joinToString(", ")}",
+                "§cSupported Formats: ${WaypointFormats.names().joinToString(", ")}",
         )
 
-        val (loadedRoute, formatName) = result
+        val [loadedRoute, formatName] = result
         orderedWaypointsList = loadedRoute.deepCopy()
         currentOrderedWaypointIndex = orderedWaypointsList.minBy { waypoint -> waypoint.location.distanceSqToPlayer() }.number - 1
         renderWaypoints.clear()
@@ -369,21 +362,18 @@ object OrderedWaypoints {
         ChatUtils.chat("Inserted waypoint $number at ${pos.toCleanString()}.")
     }
 
-    private fun export(format: String) {
-        SkyHanniMod.launchIOCoroutine("ordered waypoints export format:$format") {
-            val route = if (format.isEmpty()) exportWaypoints(orderedWaypointsList, "coleweight")
-            else exportWaypoints(orderedWaypointsList, format.lowercase(Locale.getDefault()))
+    private suspend fun export(format: String) {
+        val route = if (format.isEmpty()) WaypointFormats.export(orderedWaypointsList, "coleweight")
+        else WaypointFormats.export(orderedWaypointsList, format.lowercase(Locale.getDefault()))
 
-            route?.let {
-                ClipboardUtils.copyToClipboard(it)
-                ChatUtils.chat("Route was copied to clipboard.")
-            } ?: run {
-                ChatUtils.userError(
-                    "Invalid waypoint format specified.\n" +
-                        "§cFormats: ${getWaypointFormats().joinToString { ", " }}",
-                )
-            }
-        }
+        route?.let {
+            val copied = ClipboardUtils.copyToClipboardAsync(it).await() ?: false
+            if (!copied) ChatUtils.chat("Failed to copy route to clipboard!")
+            else ChatUtils.chat("Route was copied to clipboard.")
+        } ?: ChatUtils.userError(
+            "Invalid waypoint format specified.\n" +
+                "§cFormats: ${WaypointFormats.names().joinToString(", ")}",
+        )
     }
 
     private fun save(name: String) {
@@ -472,19 +462,5 @@ object OrderedWaypoints {
 
     private fun incrementIndex(increment: Int) {
         currentOrderedWaypointIndex = Math.floorMod(currentOrderedWaypointIndex + increment, orderedWaypointsList.size)
-    }
-
-    private fun loadWaypoints(data: String): Pair<Waypoints<SkyHanniWaypoint>, String>? {
-        return ServiceLoader.load(WaypointFormat::class.java).firstNotNullOfOrNull { format ->
-            format.load(data)?.let { it to format.name }
-        }
-    }
-
-    private fun exportWaypoints(waypoints: Waypoints<SkyHanniWaypoint>, name: String): String? {
-        return ServiceLoader.load(WaypointFormat::class.java).firstOrNull { it.name == name }?.export(waypoints)
-    }
-
-    private fun getWaypointFormats(): List<String> {
-        return ServiceLoader.load(WaypointFormat::class.java).map { it.name }
     }
 }

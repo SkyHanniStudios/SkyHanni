@@ -46,11 +46,11 @@ object GardenPlotIcon {
         inInventory = event.inventoryName == "Configure Plots"
         if (!isEnabled()) return
 
-        for ((index, stack) in event.inventoryItems) {
+        for ([index, stack] in event.inventoryItems) {
             originalStack[index] = stack
         }
         val plotList = plotList ?: return
-        for ((index, internalName) in plotList) {
+        for ([index, internalName] in plotList) {
             val old = originalStack[index]!!
             val new = internalName.getItemStack()
             cachedStack[index] = new.editItemInfo(old.hoverName, old.getLoreComponent())
@@ -93,12 +93,12 @@ object GardenPlotIcon {
         lastClickedSlotId = event.slotId
         if (event.slotId == 53) {
             event.cancel()
-            if (event.clickedButton == 0) {
+            if (event.mouseType.isLeftClick()) {
                 if (editMode == 2)
                     editMode = 0
                 else
                     editMode++
-            } else if (event.clickedButton == 1) {
+            } else if (event.mouseType.isRightClick()) {
                 if (editMode == 0)
                     editMode = 2
                 else

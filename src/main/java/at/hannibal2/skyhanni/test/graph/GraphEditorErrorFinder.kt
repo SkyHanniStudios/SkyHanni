@@ -13,10 +13,13 @@ import at.hannibal2.skyhanni.features.misc.pathfind.IslandAreaBackend.getAreaTag
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ColorUtils.getFirstColorCode
 import at.hannibal2.skyhanni.utils.GraphUtils
 import at.hannibal2.skyhanni.utils.GraphUtils.distanceSqToPlayer
+import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
@@ -33,6 +36,7 @@ object GraphEditorErrorFinder {
 
     private var errorsInWorld = emptyMap<GraphNode, Set<String>>()
     private var renderedErrors = emptyList<Pair<GraphNode, Set<String>>>()
+    private var hasErrors = false
 
     private enum class ErrorCategory(val displayName: String) {
         CONFLICTING_TAGS("conflicting tags"),
@@ -41,6 +45,7 @@ object GraphEditorErrorFinder {
         DEPRECATED_TAGS("deprecated tags"),
         INVALID_NAMES("invalid names"),
         ONE_WAY_EDGES("one-way edges"),
+        INVALID_ROUTES("invalid routes"),
     }
 
     /** Collects all errors found during a single test run. A node can have more than one error. */
@@ -50,12 +55,22 @@ object GraphEditorErrorFinder {
 
         val totalErrors get() = categoryCounts.values.sum()
 
+        var foundError = false
+
         /** Duplicate messages on the same node are dropped and therefore not counted. */
         fun add(node: GraphNode, category: ErrorCategory, error: String) {
             if (!errors.getOrPut(node) { mutableSetOf() }.add(error)) return
             categoryCounts.addOrPut(category, 1)
+            foundError = true
         }
     }
+
+    /** Keeps the route fields non-null after validation */
+    private data class RouteNodeInfo(
+        val node: GraphNode,
+        val route: String,
+        val index: Int,
+    )
 
     fun runTests() {
         CoroutineSettings("graph editor error finder").launchCoroutine {
@@ -66,31 +81,39 @@ object GraphEditorErrorFinder {
     private fun asyncTest() {
         val graph = IslandGraphs.currentIslandGraph ?: return
         val errors = ErrorCollector()
-
         checkConflictingTags(graph, errors)
         checkConflictingAreas(graph, errors)
         checkMissingData(graph, errors)
         checkDeprecatedTags(graph, errors)
         checkInvalidNames(graph, errors)
-        checkHasSpawn(graph)
+        checkHasSpawn(graph, errors)
         checkOneWayEdges(graph, errors)
+        checkRoutes(graph, errors)
 
         errorsInWorld = errors.errors
         updateRenderedErrors()
-        reportErrorCount(errors)
+        sendErrorsInChat(errors)
         errors.errors.keys.minByOrNull {
             it.distanceSqToPlayer()
-        }?.pathFind("Graph Editor Error", Color.RED, condition = { isEnabled() })
+        }?.pathFind("Graph Editor Error", Color.RED, condition = { isEnabled() && errorsInWorld.isNotEmpty() })
     }
 
-    private fun reportErrorCount(errors: ErrorCollector) {
-        val totalErrors = errors.totalErrors
-        if (totalErrors == 0) return
-        val breakdown = errors.categoryCounts.entries.sortedByDescending { it.value }
-            .joinToString("\n") { (category, count) -> " §7${category.displayName}: §e${count.addSeparators()}" }
-        ChatUtils.chat(
-            "§cGraph errors: ${totalErrors.addSeparators()} on ${errors.errors.size.addSeparators()} nodes\n$breakdown",
-        )
+    private fun sendErrorsInChat(errors: ErrorCollector) {
+        if (!errors.foundError) {
+            if (hasErrors) {
+                ChatUtils.chat("§aGraph Editor errors are now gone.")
+                hasErrors = false
+            }
+            return
+        }
+        hasErrors = true
+        if (errors.errors.isNotEmpty()) {
+            val breakdown = errors.categoryCounts.entries.sortedByDescending { it.value }
+                .joinToString("\n") { [category, count] -> " §7${category.displayName}: §e${count.addSeparators()}" }
+            val totalErrorCount = errors.totalErrors.addSeparators()
+            val nodeCount = errors.errors.size.addSeparators()
+            ChatUtils.chat("§cGraph Editor errors: $totalErrorCount on $nodeCount nodes\n$breakdown")
+        }
     }
 
     private fun checkDeprecatedTags(graph: Graph, errors: ErrorCollector) {
@@ -121,9 +144,10 @@ object GraphEditorErrorFinder {
         }
     }
 
-    private fun checkHasSpawn(graph: Graph) {
+    private fun checkHasSpawn(graph: Graph, errors: ErrorCollector) {
         if (graph.none { it.hasTag(GraphNodeTag.POI) && it.name == "Spawn" }) {
-            ChatUtils.chat("§cGraph editor without spawn point!")
+            ChatUtils.chat("§cGraph Editor without spawn point!")
+            errors.foundError = true
         }
     }
 
@@ -188,6 +212,116 @@ object GraphEditorErrorFinder {
         }
     }
 
+    private fun checkRoutes(graph: Graph, errors: ErrorCollector) {
+        val nodesWithRouteInfo = mutableListOf<RouteNodeInfo>()
+
+        for (node in graph) {
+            val hasRoute = node.route != null
+            val hasRouteIndex = node.routeIndex != null
+
+            if (hasRoute != hasRouteIndex) {
+                errors.add(
+                    node,
+                    ErrorCategory.INVALID_ROUTES,
+                    "route and route index must either both be set or both be absent",
+                )
+            }
+
+            if (hasRoute && hasRouteIndex) {
+                nodesWithRouteInfo.add(RouteNodeInfo(node, node.route, node.routeIndex))
+            }
+        }
+
+        val routes = nodesWithRouteInfo.groupBy { it.route }
+
+        val tagNames = GraphNodeTag.entries
+            .map { normalizeRouteName(it.cleanName) }
+            .toSet()
+
+        for ([routeName, routeNodes] in routes) {
+            if (routeNodes.size == 1) {
+                errors.add(routeNodes.single().node, ErrorCategory.INVALID_ROUTES, "route has only one node")
+            }
+
+            val duplicateIndexes = routeNodes
+                .groupBy { it.index }
+                .filterValues { it.size > 1 }
+
+            for ([index, duplicateNodes] in duplicateIndexes) {
+                for (routeNode in duplicateNodes) {
+                    errors.add(
+                        routeNode.node,
+                        ErrorCategory.INVALID_ROUTES,
+                        "duplicate route index $index",
+                    )
+                }
+            }
+
+            if (duplicateIndexes.isEmpty()) {
+                val indexes = routeNodes.map { it.index }.sorted()
+                val expectedIndexes = (1..routeNodes.size).toList()
+
+                if (indexes != expectedIndexes) {
+                    for (routeNode in routeNodes) {
+                        errors.add(
+                            routeNode.node,
+                            ErrorCategory.INVALID_ROUTES,
+                            "route indexes must start at 1 and have no gaps",
+                        )
+                    }
+                }
+            }
+
+            val color = routeName.getFirstColorCode()?.let { colorCode ->
+                LorenzColor.entries.firstOrNull { it.chatColorCode == colorCode }
+            }
+
+            if (routeName.startsWith('§') && color == null) {
+                for (routeNode in routeNodes) {
+                    errors.add(
+                        routeNode.node,
+                        ErrorCategory.INVALID_ROUTES,
+                        "route name has an invalid color code",
+                    )
+                }
+            }
+
+            val normalizedRouteName = normalizeRouteName(routeName)
+
+            if (normalizedRouteName == "skip" || normalizedRouteName == "stop" || normalizedRouteName == "undo") {
+                for (routeNode in routeNodes) {
+                    errors.add(routeNode.node, ErrorCategory.INVALID_ROUTES, "route name cannot be skip/stop/undo")
+                }
+            }
+
+            if (normalizedRouteName in tagNames) {
+                for (routeNode in routeNodes) {
+                    errors.add(routeNode.node, ErrorCategory.INVALID_ROUTES, "route name cannot be equal to a tag")
+                }
+            }
+        }
+
+        val duplicateRouteNames = routes.entries
+            .groupBy { normalizeRouteName(it.key) }
+            .filterValues { it.size > 1 }
+
+        for ([_, duplicateRoutes] in duplicateRouteNames) {
+            for (routeNode in duplicateRoutes.flatMap { it.value }) {
+                errors.add(
+                    routeNode.node,
+                    ErrorCategory.INVALID_ROUTES,
+                    "route names must be unique apart from their color",
+                )
+            }
+        }
+    }
+
+    private fun normalizeRouteName(name: String): String =
+        name.removeColor()
+            .trim()
+            .replace(" ", "_")
+            .lowercase()
+
     private fun hasPathBack(start: GraphNode, target: GraphNode): Boolean {
         val queue = ArrayDeque<GraphNode>().apply { add(start) }
         val visited = mutableSetOf(start)
@@ -221,8 +355,8 @@ object GraphEditorErrorFinder {
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
 
-        for ((node, texts) in renderedErrors) {
-            for ((index, text) in texts.withIndex()) {
+        for ([node, texts] in renderedErrors) {
+            for ([index, text] in texts.withIndex()) {
                 event.drawDynamicText(node.position, text, 1.5, yOff = index * ERROR_LINE_HEIGHT)
             }
         }

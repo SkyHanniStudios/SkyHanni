@@ -27,12 +27,12 @@ enum class SkyblockSeason(
     AUTUMN(
         "§eAutumn",
         "§4Pests §7spawn §a15% §7more often.",
-        "§a15%+§",
+        "§a15%+§\uE07F",
         7
     ),
     WINTER(
         "§9Winter",
-        "§7Visitors give §a5% §7more §cCopper.",
+        "§7Visitors give §a5% §7more §cBrass.",
         "§a5%+§cC",
         10
     ),

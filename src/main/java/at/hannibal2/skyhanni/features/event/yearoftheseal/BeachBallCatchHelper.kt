@@ -2,7 +2,9 @@ package at.hannibal2.skyhanni.features.event.yearoftheseal
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
+import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toChromaColor
@@ -13,8 +15,11 @@ import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
+import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sumAllValues
@@ -25,10 +30,10 @@ import at.hannibal2.skyhanni.utils.render.LineDrawer
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
 import java.awt.Color
-import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object BeachBallCatchHelper {
@@ -40,10 +45,19 @@ object BeachBallCatchHelper {
     private val NORMAL_BEACH_BALL by SkullTextureHolder.texture("NORMAL_BEACH_BALL")
 //     private val GIANT_BEACH_BALL by SkullTextureHolder.texture("GIANT_BEACH_BALL")
 
-    fun check(entity: ArmorStand) {
+    /**
+     * REGEX-TEST: 62,085/1,710     Bounces: 8     297/297 Mana
+     */
+    private val bouncePattern by RepoPattern.pattern(
+        "event.year-of-the-seal.beachball.actionbar.bounces",
+        "Bounces: (?<count>[\\d,]+)",
+    )
+
+    private var bounceCount = 0
+
+    private fun check(entity: ArmorStand) {
         if (entity.wearingSkullTexture(NORMAL_BEACH_BALL)) {
             predictors.putIfAbsent(entity.id, Predictor(entity.getLorenzVec(), Variant.NORMAL))
-            println("normal detected")
             return
         }
 //         if (entity.wearingSkullTexture(GIANT_BEACH_BALL)) {
@@ -54,15 +68,23 @@ object BeachBallCatchHelper {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onEntityEnterWorld(event: EntityEnterWorldEvent<ArmorStand>) {
+    private fun onActionBarUpdate(event: ActionBarUpdateEvent) {
+        if (!isEnabled()) return
+        bouncePattern.findMatcher(event.actionBar.removeColor()) {
+            bounceCount = group("count").formatInt()
+        }
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<ArmorStand>) {
         if (!isEnabled()) return
         DelayedRun.runDelayed(2.ticks) { check(event.entity) }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
-        predictors.removeIf { (id, predict) ->
+        predictors.removeIf { [id, predict] ->
             val entity = EntityUtils.getEntityByID(id) ?: return@removeIf true
             predict.newData(entity.getLorenzVec())
             false
@@ -70,12 +92,21 @@ object BeachBallCatchHelper {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        if (!isEnabled()) return
+        val message = event.cleanMessage
+        if (BeachBallTracker.normalResultPattern.matches(message)) {
+            bounceCount = 0
+        }
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
         if (predictors.isEmpty()) return
         val color = config.bouncyBallLineColor.toColor()
-        LineDrawer.draw3D(event, 4, true) {
-            predictors.forEach { (_, predict) ->
+        LineDrawer.draw3D(event, lineWidth = 4, depth = true) {
+            predictors.values.forEach { predict ->
                 drawPath(predict.prePath, color.darker(), bezierPoint = -1.0)
                 drawPath(predict.predictedPath, color, bezierPoint = -1.0)
             }
@@ -86,17 +117,17 @@ object BeachBallCatchHelper {
     private fun SkyHanniRenderWorldEvent.renderLandingPosition() {
         if (!config.bouncyBallLandingSpot.get()) return
         val player = WorldRenderUtils.exactLocation(MinecraftCompat.localPlayerOrThrow, partialTicks).add(y = 1)
-        for ((e, predictor) in predictors.map { EntityUtils.getEntityByID(it.key) to it.value }) {
+        for ([e, predictor] in predictors.map { EntityUtils.getEntityByID(it.key) to it.value }) {
             val entity = e ?: continue
             val location = WorldRenderUtils.exactLocation(entity, partialTicks).copy(y = player.y)
             renderBlock(location, player, predictor)
-            renderString(predictor, location)
+            if (predictor.isOwn) renderString(location)
         }
     }
 
-    private fun SkyHanniRenderWorldEvent.renderString(predictor: Predictor, location: LorenzVec) {
-        val counter = predictor.bounceCounter
-        val (qualityColor, quality) = when {
+    private fun SkyHanniRenderWorldEvent.renderString(location: LorenzVec) {
+        val counter = bounceCount
+        val [qualityColor, quality] = when {
             counter <= 1 -> "§c" to null // aww man
             counter <= 5 -> "§f" to "DECENT"
             counter <= 15 -> "§a" to "GOOD"
@@ -126,13 +157,14 @@ object BeachBallCatchHelper {
         Variant.GIANT -> add(-0.9, -0.9, -0.9).boundingToOffset(1.8, 1.8, 1.8)
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onIslandChange() {
+    @HandleEvent
+    private fun onWorldChange() {
         predictors.clear()
+        bounceCount = 0
     }
 
     @HandleEvent
-    fun onConfigLoad() {
+    private fun onConfigLoad() {
         config.bouncyBallLine.onDisable { DelayedRun.runDelayed(3.ticks) { predictors.clear() } }
     }
 
@@ -154,50 +186,35 @@ object BeachBallCatchHelper {
             private set
 
         var prePath = emptyList<LorenzVec>()
+            private set
 
         private var updated = 0
-        var lastPosition: LorenzVec = start
+
+        var isOwn = false
+            private set
 
         init {
             newData(start)
         }
 
         fun newData(new: LorenzVec) {
-            updateDirection(new)
             data.add(new)
             if (new.distanceToPlayer() < 2.1) {
+                isOwn = true
                 startIndex = data.lastIndex
                 minY = new.y
             }
-            prePath = data.subList(startIndex, data.lastIndex)
-            predictedPath = if (predictedPath.isEmpty()) emptyList() else predictedPath.drop(1)
+            // Copied, since subList returns a live view that breaks once data grows again
+            prePath = data.subList(startIndex, data.lastIndex).toList()
+            predictedPath = predictedPath.drop(1)
             updated++
-            // Only update the path once every 3 ticks to reduce flickering of the path
-            if (updated <= 3) return
-            predictedPath = predict(startIndex, minY)
+            // Only update the path once every 4 ticks to reduce flickering of the path
+            if (updated < 4) return
+            predictedPath = predict()
             updated = 0
         }
 
-        var positive = true
-
-        var lastChange = SimpleTimeMark.now()
-        var bounceCounter = 0
-
-        private fun updateDirection(newPosition: LorenzVec) {
-            if (lastPosition.distance(newPosition) < 0.3) return
-            if (lastChange.passedSince() < 800.milliseconds) return
-            val diff = (newPosition - lastPosition).y
-            val isPositive = diff > 0
-            val wasPositive = positive
-            if (isPositive && !wasPositive) {
-                bounceCounter++
-                lastChange = SimpleTimeMark.now()
-            }
-            positive = isPositive
-            lastPosition = newPosition
-        }
-
-        fun predict(startIndex: Int, minY: Double): List<LorenzVec> {
+        private fun predict(): List<LorenzVec> {
             val presentValues = data.lastIndex - startIndex
 
             val modelList = mapOf<(List<LorenzVec>) -> Model, Int>(::SmallPoly to 1, ::AveragePoly to 2, ::SpreadPoly to 1)
@@ -218,9 +235,10 @@ object BeachBallCatchHelper {
             val xTarget = targets.mapKeys { it.key.x }.weightedAverage()
             val zTarget = targets.mapKeys { it.key.z }.weightedAverage()
 
+            val averageTarget = LorenzVec(xTarget, 0.0, zTarget)
             val target = predictions.minBy {
                 val last = it.key.last()
-                xTarget - last.x + zTarget - last.z
+                last.distanceSqIgnoreY(averageTarget)
             }
             return target.key
         }
@@ -237,6 +255,9 @@ object BeachBallCatchHelper {
         open fun yTransform(t: Int): Double = given[t].y
         open fun dX(start: Int, current: Int, minY: Double) = given[current].x - given[current - 1].x
         open fun dZ(start: Int, current: Int, minY: Double) = given[current].z - given[current - 1].z
+
+        // t must stay inside start + 1..current - 1, otherwise this reads before the last bounce or past the last data point
+        protected fun smoothedY(t: Int): Double = listOf(t - 1, t, t + 1).map { given[it].y }.average()
 
         override fun predict(start: Int, current: Int, minY: Double): List<LorenzVec> {
             val t1 = getT1(start, current, minY)
@@ -256,9 +277,11 @@ object BeachBallCatchHelper {
             val dx = dX(start, current, minY)
             val dz = dZ(start, current, minY)
 
-            val r = (current + 1..current + 300).asSequence().map { it to poly(it) }.takeWhileInclusive { it.second > minY }
-                .runningFold(given[t1]) { prev, (_, y) -> LorenzVec(prev.x + dx, y, prev.z + dz) }.toList()
-            return r
+            return (current + 1..current + 300).asSequence()
+                .map { it to poly(it) }
+                .takeWhileInclusive { it.second > minY }
+                .runningFold(given[t1]) { prev, [_, y] -> LorenzVec(prev.x + dx, y, prev.z + dz) }
+                .toList()
         }
     }
 
@@ -274,7 +297,7 @@ object BeachBallCatchHelper {
         override fun getT1(start: Int, current: Int, minY: Double): Int = current - 1
         override fun getT2(start: Int, current: Int, minY: Double): Int = current - 3
         override fun getT3(start: Int, current: Int, minY: Double): Int = current - 5
-        override fun yTransform(t: Int): Double = listOf(t - 1, t, t + 1).map { super.yTransform(t) }.average()
+        override fun yTransform(t: Int): Double = smoothedY(t)
         override fun dX(start: Int, current: Int, minY: Double): Double = listOf(
             given[current].x - given[current - 1].x,
             given[current - 1].x - given[current - 2].x,
@@ -282,9 +305,9 @@ object BeachBallCatchHelper {
         ).average()
 
         override fun dZ(start: Int, current: Int, minY: Double): Double = listOf(
-            given[current].x - given[current - 1].x,
-            given[current - 1].x - given[current - 2].x,
-            given[current - 2].x - given[current - 3].x,
+            given[current].z - given[current - 1].z,
+            given[current - 1].z - given[current - 2].z,
+            given[current - 2].z - given[current - 3].z,
         ).average()
     }
 
@@ -293,7 +316,7 @@ object BeachBallCatchHelper {
         override fun getT1(start: Int, current: Int, minY: Double): Int = current - 1
         override fun getT2(start: Int, current: Int, minY: Double): Int = (current - start) / 2 + start
         override fun getT3(start: Int, current: Int, minY: Double): Int = start + 1
-        override fun yTransform(t: Int): Double = listOf(t - 1, t, t + 1).map { super.yTransform(t) }.average()
+        override fun yTransform(t: Int): Double = smoothedY(t)
     }
 
     // TODO find correct d and g values

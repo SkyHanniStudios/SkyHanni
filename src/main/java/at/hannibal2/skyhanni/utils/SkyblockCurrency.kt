@@ -1,6 +1,5 @@
 package at.hannibal2.skyhanni.utils
 
-import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.CurrencyApi.getFromStorage
 import at.hannibal2.skyhanni.data.IslandType
@@ -10,7 +9,6 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
-import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatLong
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -36,6 +34,13 @@ enum class SkyblockCurrency(
     val color: LorenzColor,
     val coinValue: Double? = null,
     private val loreNames: Set<String>,
+    /** Set when [displayName] is the plural, as with "Bits". */
+    private val singularName: String? = null,
+    /**
+     * Set when [displayName] is the singular and its plural is not an s away, as with "Chocolate".
+     * Never set together with [singularName], [displayName] always covers the other form.
+     */
+    private val pluralName: String? = null,
     /** Set when the lore name alone is ambiguous and only unique on one island. */
     private val island: IslandType? = null,
     /** True when the amount belongs to the account instead of the current profile. */
@@ -53,12 +58,14 @@ enum class SkyblockCurrency(
         GOLD,
         coinValue = 1.0,
         loreNames = setOf("coin", "coins", "skyblock coin", "skyblock coins", "skyblock_coin", "skyblock_coins"),
+        singularName = "Coin",
         ownedAmount = { PurseApi.currentPurse.toLong() },
     ),
 
     // Bits Shop from Elisabeth
     BITS(
         "BITS".toInternalName(), "Bits", AQUA, loreNames = setOf("bit", "bits"),
+        singularName = "Bit",
         accountWide = true,
         ownedAmount = { BitsApi.bits.toLong() },
     ),
@@ -66,6 +73,7 @@ enum class SkyblockCurrency(
     // Pesthunter's Wares in Garden
     PESTS(
         "PESTS".toInternalName(), "Pests", DARK_GREEN, loreNames = setOf("pest", "pests"),
+        singularName = "Pest",
         ownedAmount = { getFromStorage() },
     ),
 
@@ -75,12 +83,15 @@ enum class SkyblockCurrency(
         "Chocolate",
         GOLD,
         loreNames = setOf("chocolate"),
+        pluralName = "Chocolate",
         ownedAmount = { ChocolateAmount.CURRENT.chocolate() + ChocolateAmount.chocolateSinceUpdate() },
     ),
 
+    // TODO Rename to Brass
     // SkyMart in Garden
     COPPER(
-        NeuInternalName.SKYBLOCK_COPPER, "Copper", RED, loreNames = setOf("copper"),
+        NeuInternalName.SKYBLOCK_COPPER, "Brass", RED, loreNames = setOf("brass"),
+        pluralName = "Brass",
         ownedAmount = { getFromStorage() },
     ),
 
@@ -101,12 +112,14 @@ enum class SkyblockCurrency(
     // Tony's Shop in the Farming Islands
     PELTS(
         "PELTS".toInternalName(), "Pelts", DARK_PURPLE, loreNames = setOf("pelt", "pelts"),
+        singularName = "Pelt",
         ownedAmount = { getFromStorage() },
     ),
 
     // Cosmetics in various shops
     GEMS(
         "GEMS".toInternalName(), "Gems", GREEN, loreNames = setOf("gem", "gems"),
+        singularName = "Gem",
         accountWide = true,
         ownedAmount = { getFromStorage() },
     ),
@@ -114,6 +127,7 @@ enum class SkyblockCurrency(
     // no shop sells for sowdust yet, this only tracks the amount
     SOWDUST(
         "SOWDUST".toInternalName(), "Sowdust", DARK_GREEN, loreNames = setOf("sowdust"),
+        pluralName = "Sowdust",
         ownedAmount = { getFromStorage() },
     ),
 
@@ -126,14 +140,52 @@ enum class SkyblockCurrency(
     // the lore only writes "Tokens", the island is what makes it unambiguous
     KUUDRA_TOKEN(
         "KUUDRA_TOKEN".toInternalName(), "Tokens", DARK_PURPLE, loreNames = setOf("token", "tokens"),
-        island = IslandType.KUUDRA_ARENA,
+        singularName = "Token",
+        island = KUUDRA_ARENA,
+        ownedAmount = { getFromStorage() },
+    ),
+
+    // Ticket Exchange from the Safari Manager, a ticket starts one Critter Safari
+    // and the lower tiers are spent to upgrade into the higher ones
+    SAFARI_TICKET_BASIC(
+        "SAFARI_TICKET_BASIC".toInternalName(), "Basic Safari Ticket", DARK_GREEN,
+        loreNames = setOf("basic safari ticket", "basic safari tickets"),
+        ownedAmount = { getFromStorage() },
+    ),
+    SAFARI_TICKET_ECONOMY(
+        "SAFARI_TICKET_ECONOMY".toInternalName(), "Economy Safari Ticket", BLUE,
+        loreNames = setOf("economy safari ticket", "economy safari tickets"),
+        ownedAmount = { getFromStorage() },
+    ),
+    SAFARI_TICKET_PREMIUM(
+        "SAFARI_TICKET_PREMIUM".toInternalName(), "Premium Safari Ticket", DARK_PURPLE,
+        loreNames = setOf("premium safari ticket", "premium safari tickets"),
+        ownedAmount = { getFromStorage() },
+    ),
+    SAFARI_TICKET_FIRST_CLASS(
+        "SAFARI_TICKET_FIRST_CLASS".toInternalName(), "First-Class Safari Ticket", GOLD,
+        loreNames = setOf("first-class safari ticket", "first-class safari tickets"),
+        ownedAmount = { getFromStorage() },
+    ),
+
+    // Carnival upgrades in the Hub
+    CARNIVAL_TOKEN(
+        "SKYBLOCK_CARNIVAL_POINT".toInternalName(), "Carnival Token", YELLOW,
+        loreNames = setOf("carnival token", "carnival tokens"),
+        ownedAmount = { getFromStorage() },
+    ),
+
+    // Grand Bakery from Feast Baker Scott in the Hub, earned by donating Seasonings during a Grand Feast
+    KERNEL(
+        NeuInternalName.SKYBLOCK_KERNEL, "Kernel", GOLD, loreNames = setOf("kernel", "kernels"),
         ownedAmount = { getFromStorage() },
     ),
 
     // TODO add these currencies, each one needs a real cost line from its shop first
     //  - North Stars, waiting on the winter event
-    //  - Carnival Tokens, waiting on the carnival event, the item is SKYBLOCK_CARNIVAL_POINT
     //  - Bingo Points, waiting on the bingo event
+    // not missing: essence has a bazaar price and its own map in CurrencyApi, and the powders and
+    // whispers only show up in the perk trees, which NpcTradeApi skips entirely
     ;
 
     val coloredName: String = color.getChatColor() + displayName
@@ -150,15 +202,18 @@ enum class SkyblockCurrency(
     private fun isAvailable(): Boolean = island?.isInIsland() ?: true
 
     /** Formats an amount the way it appears in a cost lore, for example "§b5,000 Bits". */
-    fun formatAmount(amount: Long): String = "${color.getChatColor()}${amount.addSeparators()} $displayName"
+    fun formatAmount(amount: Long): String {
+        // displayName is the plural when a singular is stated, otherwise pluralName, and null appends the s
+        val plural = if (singularName == null) pluralName else displayName
+        return color.getChatColor() + StringUtils.pluralize(amount, singularName ?: displayName, plural, withNumber = true)
+    }
 
     @SkyHanniModule
     companion object {
-
         /**
          * REGEX-TEST: 5,000 Bits
          * REGEX-TEST: 40 Pests
-         * REGEX-TEST: 250 Copper
+         * REGEX-TEST: 250 Brass
          * REGEX-TEST: 1,940,000 Coins
          * REGEX-TEST: 29.1 Coins
          * REGEX-TEST: 46,559,892,200 Chocolate
@@ -188,30 +243,29 @@ enum class SkyblockCurrency(
          * When the display name resolves to a repo item, [ItemNameResolver] answers before this
          * enum is ever reached, so the entry has to use that item's id. An invented id fails
          * silently instead: every comparison against it never matches.
+         *
+         * [NeuItems.allItemsCache] has to contain the complete NEU repo, filtered by the lists from the
+         * SkyHanni repo. Otherwise, this can report falsely.
          */
-        @HandleEvent
-        private fun onNeuRepoReload() {
-            // the item name lookup needs NeuItems.allItemsCache, which is filled by another handler of this event
-            DelayedRun.runNextTick {
-                val conflicts = entries.mapNotNull { currency ->
-                    val id = currency.internalName
-                    val resolved = ItemNameResolver.getInternalNameOrNull(currency.displayName)
-                    when {
-                        resolved != null && resolved != id -> "${currency.name} should use ${resolved.asString()}"
-                        resolved == null && id.getItemStackOrNull() != null ->
-                            "${currency.name} uses ${id.asString()}, which is a different repo item"
+        internal fun reportWrongInternalNames() {
+            val conflicts = entries.mapNotNull { currency ->
+                val id = currency.internalName
+                val resolved = ItemNameResolver.getInternalNameOrNull(currency.displayName)
+                when {
+                    resolved != null && resolved != id -> "${currency.name} should use ${resolved.asString()}"
+                    resolved == null && id.getItemStackOrNull() != null ->
+                        "${currency.name} uses ${id.asString()}, which is a different repo item"
 
-                        else -> null
-                    }
+                    else -> null
                 }
-                if (conflicts.isEmpty()) return@runNextTick
-
-                ErrorManager.logErrorStateWithData(
-                    "A SkyHanni currency uses a wrong id, please report this in discord",
-                    "SkyblockCurrency entries do not match the repo item behind their name",
-                    "conflicts" to conflicts,
-                )
             }
+            if (conflicts.isEmpty()) return
+
+            ErrorManager.logErrorStateWithData(
+                "A SkyHanni currency uses a wrong id, please report this in discord",
+                "SkyblockCurrency entries do not match the repo item behind their name",
+                "conflicts" to conflicts,
+            )
         }
     }
 }

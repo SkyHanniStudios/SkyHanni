@@ -1,3 +1,5 @@
+import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
+
 plugins {
     alias(libs.plugins.loom) apply false
     alias(libs.plugins.kotlin.jvm) apply false
@@ -6,14 +8,10 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
+val projectVersion = providers.fileContents(layout.projectDirectory.file("buildSrc/PROJECT_VERSION")).asText.map(String::trim)
+
 allprojects {
     group = "at.hannibal2.skyhanni"
-
-    val buildToolsPath = when (name) {
-        "SkyHanni" -> layout.projectDirectory.dir("buildTools")
-        "annotation-processors", "detekt" -> layout.projectDirectory.dir("../buildTools")
-        else -> layout.projectDirectory.dir("../../buildTools")
-    }
 
     /**
      * The version of the project.
@@ -21,7 +19,7 @@ allprojects {
      * Beta version
      * Bugfix version
      */
-    version = providers.fileContents(buildToolsPath.file("PROJECT_VERSION")).asText.map { it.trim() }.get()
+    version = projectVersion.get()
 
     repositories {
         mavenCentral()
@@ -33,8 +31,7 @@ allprojects {
                 maven("https://maven.fabricmc.net")
             }
             filter {
-                includeGroup("net.fabricmc")
-                includeGroup("net.fabricmc.fabric-api")
+                includeGroupAndSubgroups("net.fabricmc")
             }
         }
 
@@ -58,7 +55,7 @@ allprojects {
             }
         }
 
-        // libautoupdate and shots
+        // libautoupdate
         exclusiveContent {
             forRepository {
                 maven("https://repo.nea.moe/releases")
@@ -68,19 +65,18 @@ allprojects {
             }
         }
 
-        // moulconfig and a few detekt rules
+        // MoulConfig and a few Detekt rules
         exclusiveContent {
             forRepositories(
                 repositories.mavenLocal(),
                 repositories.maven("https://maven.notenoughupdates.org/releases"),
             )
             filter {
-                includeGroup("org.notenoughupdates")
-                includeGroup("org.notenoughupdates.moulconfig")
+                includeGroupAndSubgroups("org.notenoughupdates")
             }
         }
 
-        // Hypixel mod api
+        // Hypixel Mod API
         exclusiveContent {
             forRepository {
                 maven("https://repo.hypixel.net/repository/Hypixel")
@@ -100,37 +96,99 @@ allprojects {
             }
         }
 
-        // Rei for compat plugin
+        // REI for compat plugin
         exclusiveContent {
             forRepository {
                 maven("https://maven.shedaniel.me")
             }
             filter {
-                includeGroup("me.shedaniel")
                 includeGroup("dev.architectury")
-                includeGroup("me.shedaniel.cloth")
+                includeGroupAndSubgroups("me.shedaniel")
             }
         }
 
-        maven("https://jitpack.io") {
-            // NotEnoughUpdates (compiled against), Changelog builder, Preprocessor, Discord IPC
-            content {
-                includeGroupByRegex("(com|io)\\.github\\..*")
+        exclusiveContent {
+            forRepositories(
+                repositories.maven("https://maven.azureaaron.net/releases"),
+            )
+            filter {
+                includeGroupAndSubgroups("net.azureaaron")
             }
         }
     }
 }
 
-stonecutter active "26.2"
-
-stonecutter handlers {
-    configure("fsh", "vsh") {
-        commenter = line("//")
-    }
+val virtualEnumWriter = configurations.create("virtualEnumWriter") {
+    isCanBeConsumed = false
 }
+
+dependencies {
+    virtualEnumWriter(libs.kotlin.compiler.embeddable)
+}
+
+tasks.register<JavaExec>(VirtualEnumWriter.TASK) {
+    description = "Write the nested type and entry objects into every enum annotated with VirtualEnum"
+    val sources = layout.projectDirectory.dir("src/main/java")
+    val marker = layout.buildDirectory.file("virtual-enums/state")
+    inputs.files(fileTree(sources) { include("**/*.kt") })
+    onlyIf { sources.asFileTree.any { it.extension == "kt" && "@VirtualEnum" in it.readText() } }
+    outputs.file(marker)
+    mainClass.set(VirtualEnumWriter::class.java.name)
+    classpath(files(VirtualEnumWriter::class.java.protectionDomain.codeSource.location.toURI()), virtualEnumWriter)
+    args(sources.asFile.absolutePath, marker.get().asFile.absolutePath)
+    if (System.getenv("CI") != null) args(VirtualEnumWriter.CHECK)
+}
+
+stonecutter active "26.3"
 
 stonecutter parameters {
+    constants {
+        this["iris_compat"] = eval(current.version, "<= 26.3")
+        this["rei_compat"] = eval(current.version, "<= 26.3")
+        this["render_chest"] = eval(current.version, "<= 26.3")
+    }
+
     replacements {
+        string(current.parsed < "26.3") {
+            replace("import net.minecraft.world.entity.monster.Enderman;", "import net.minecraft.world.entity.monster.EnderMan;")
+            replace("import net.minecraft.world.entity.monster.Enderman", "import net.minecraft.world.entity.monster.EnderMan as Enderman")
+
+            val renderpearlApis = setOf(
+                "GpuFormat",
+                "buffers.GpuBuffer",
+                "buffers.GpuBufferSlice",
+                "pipeline.BindGroupLayout",
+                "pipeline.BlendFunction",
+                "pipeline.ColorTargetState",
+                "pipeline.DepthStencilState",
+                "pipeline.RenderPipeline",
+                "textures.FilterMode",
+                "textures.GpuSampler",
+                "textures.GpuTexture",
+                "textures.GpuTextureView",
+                "vertex.VertexFormat",
+            )
+            renderpearlApis.forEach { name ->
+                replace("com.mojang.renderpearl.api.$name", "com.mojang.blaze3d.$name")
+                replace("com/mojang/renderpearl/api/${name.descriptor}", "com/mojang/blaze3d/${name.descriptor}")
+            }
+
+            val renderpearlRenamedApis = mapOf(
+                "commands.RenderPass" to "systems.RenderPass",
+                "device.GpuDevice" to "systems.GpuDevice",
+                "pipeline.CompareOp" to "platform.CompareOp",
+                "pipeline.IndexType" to "IndexType",
+                "pipeline.PrimitiveTopology" to "PrimitiveTopology",
+                "pipeline.UniformType" to "shaders.UniformType",
+            )
+            renderpearlRenamedApis.forEach { (old, new) ->
+                replace("com.mojang.renderpearl.api.$old", "com.mojang.blaze3d.$new")
+                replace("com/mojang/renderpearl/api/${old.descriptor}", "com/mojang/blaze3d/${new.descriptor}")
+            }
+
+            replace(": ItemQuads", ": List<BakedQuad>")
+        }
+
         string(current.parsed < "26.2") {
             replace("net.minecraft.world.entity.monster.cubemob.MagmaCube", "net.minecraft.world.entity.monster.MagmaCube")
             replace("net.minecraft.world.entity.monster.cubemob.Slime", "net.minecraft.world.entity.monster.Slime")
@@ -162,6 +220,6 @@ stonecutter parameters {
             }
         }
     }
-
-    filters.include("**/*.fsh", "**/*.vsh")
 }
+
+private val String.descriptor get() = replace(".", "/")

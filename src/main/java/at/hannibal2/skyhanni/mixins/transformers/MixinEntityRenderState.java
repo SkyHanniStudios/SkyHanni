@@ -8,12 +8,8 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(EntityRenderState.class)
 public abstract class MixinEntityRenderState implements EntityRenderStateStore {
-
     @Unique
     Entity skyhanni$savedEntity = null;
-
-    @Unique
-    boolean skyhanni$usingCustomOutline = false;
 
     @Override
     public void skyhanni$setEntity(Entity entity) {
@@ -23,15 +19,5 @@ public abstract class MixinEntityRenderState implements EntityRenderStateStore {
     @Override
     public Entity skyhanni$getEntity() {
         return skyhanni$savedEntity;
-    }
-
-    @Override
-    public void skyhanni$setUsingCustomOutline() {
-        skyhanni$usingCustomOutline = true;
-    }
-
-    @Override
-    public boolean skyhanni$isUsingCustomOutline() {
-        return skyhanni$usingCustomOutline;
     }
 }

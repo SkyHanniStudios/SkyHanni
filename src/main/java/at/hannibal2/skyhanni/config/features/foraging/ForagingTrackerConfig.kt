@@ -7,6 +7,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -23,12 +24,19 @@ class ForagingTrackerConfig {
     @ConfigLink(owner = ForagingTrackerConfig::class, field = "enabled")
     val position: Position = Position(-300, 300)
 
-    @Expose
-    @ConfigOption(name = "Compact Gifts", desc = "Compact the chat messages when you receive a tree gift.")
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var compactGiftChats: Boolean = true
+    enum class TreeGiftDisplayMode(val displayName: String) {
+        FULL_GIFT("Full Gift"),
+        COMPACT_GIFT("Compact Gift"),
+        NO_GIFT("No Gift"),
+        ;
 
+        override fun toString() = displayName
+    }
+
+    @Expose
+    @ConfigOption(name = "Display Tree Gifts", desc = "Change how the Tree Gift messages are displayed in chat.")
+    @ConfigEditorDropdown
+    var displayTreeGifts: TreeGiftDisplayMode = TreeGiftDisplayMode.COMPACT_GIFT
 
     @Expose
     @ConfigOption(
@@ -48,13 +56,14 @@ class ForagingTrackerConfig {
 
     @Suppress("MaxLineLength")
     enum class TreeGiftBonusDropCategory(private val displayName: String) {
-        UNCOMMON_DROPS("§fUncommon Tree-Specific Drops\n§7(e.g. §aStretching Sticks§7)"),
-        ENCHANTED_BOOKS("§fUltimate Enchantments\n§7(§d§lFirst Impression I §7& §d§lMissile I §7Books)"),
-        MOBS("§fHuntable Mobs\n§7(Phantoms)"),
-        BOOSTERS("§fBoosters\n§7(Sweep and Foraging Wisdom)"),
-        SHARDS("§fDirect Shard Drops\n§7(§9Hummingbirds§7 and §6Chameleons§7)"),
-        RUNES("§fRunes\n§7(§fFading White §7and §aFading Green§7)"),
-        MISC("§cTree The Fish");
+        UNCOMMON_DROPS("§fUncommon Tree-Specific Drops\n§r(e.g. §aStretching Sticks§r)"),
+        ENCHANTED_BOOKS("§fUltimate Enchantments\n§r(§d§lFirst Impression I §r& §d§lMissile I §rBooks)"),
+        MOBS("§fHuntable Mobs\n§r(Phantoms)"),
+        BOOSTERS("§fBoosters\n§r(Sweep and Foraging Wisdom)"),
+        SHARDS("§fDirect Shard Drops\n§r(§9Hummingbirds§r and §6Chameleons§r)"),
+        RUNES("§fRunes\n§r(§fFading White §rand §aFading Green§r)"),
+        MISC("§cTree The Fish"),
+        ;
 
         override fun toString() = displayName
     }

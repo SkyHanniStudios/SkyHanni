@@ -2,8 +2,6 @@ package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.pet.PetStorageApi
-import at.hannibal2.skyhanni.data.WinterApi
 import at.hannibal2.skyhanni.data.jsonobjects.repo.SeaCreatureJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
@@ -11,132 +9,111 @@ import at.hannibal2.skyhanni.events.fishing.SeaCreatureFishEvent
 import at.hannibal2.skyhanni.features.fishing.seaCreatureXMLGui.SpecificSeaCreatures
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object SeaCreatureManager {
-
-    private var doubleHook = false
+    private var lastDoubleHookTime = SimpleTimeMark.farPast()
 
     private val seaCreatureMap = mutableMapOf<String, SeaCreature>()
-    var allFishingMobs = mapOf<String, SeaCreature>()
-    var allVariants = mapOf<String, List<String>>()
+    var allFishingMobs = emptyMap<String, SeaCreature>()
+    var allVariants = emptyMap<String, List<String>>()
 
     private val patternGroup = RepoPattern.group("fishing.seacreature")
 
     /**
-     * REGEX-TEST: §eIt's a §r§aDouble Hook§r§e! Woot woot!
-     * REGEX-TEST: §eIt's a §r§aDouble Hook§r§e!
+     * REGEX-TEST: It's a Double Hook! Woot woot!
+     * REGEX-TEST: It's a Double Hook!
      */
     private val doubleHookPattern by patternGroup.pattern(
-        "doublehook",
-        "§eIt's a §r§aDouble Hook§r§e!(?: Woot woot!)?",
-    )
-
-    /**
-     * REGEX-TEST: §e> Your bottle of thunder has fully charged!
-     */
-    private val thunderBottleChargedPattern by patternGroup.pattern(
-        "thundercharged",
-        "§e> Your bottle of thunder has fully charged!",
+        "doublehook.colorless",
+        "It's a Double Hook!(?: Woot woot!)?",
     )
 
     private val config get() = SkyHanniMod.feature.fishing
 
+    // Does not reset lastDoubleHookTime at the end due to intercepting messages
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (doubleHookPattern.matches(event.message)) {
+    private fun onChat(event: SkyHanniChatEvent.Allow) {
+        val message = event.cleanMessage
+        if (doubleHookPattern.matches(message)) {
             if (config.compactDoubleHook) {
                 event.blockedReason = "double_hook"
             }
-            doubleHook = true
+            lastDoubleHookTime = SimpleTimeMark.now()
             return
         }
-        if (isInterceptingColorCodeMessage(event.message)) return
-        if (isInterceptingCleanMessage(event.cleanMessage)) return
+        getSeaCreatureFromMessage(message)?.let {
+            val isDoubleHook = wasDoubleHookRecently()
+            SeaCreatureFishEvent(it, isDoubleHook).post()
 
-        getSeaCreatureFromMessage(event.cleanMessage)?.let {
-            SeaCreatureFishEvent(it, doubleHook).post()
             if (config.seaCreatureTracker.hideChat) {
                 event.blockedReason = "sea_creature_tracker"
+                lastDoubleHookTime = SimpleTimeMark.farPast()
             }
             return
         }
-
-        doubleHook = false
     }
 
     // if you can do it better make a pr
     @HandleEvent(onlyOnSkyblock = true)
-    fun onChat(event: SkyHanniChatEvent.Modify) {
-        if (doubleHookPattern.matches(event.message)) {
-            doubleHook = true
+    private fun onChat(event: SkyHanniChatEvent.Modify) {
+        val message = event.cleanMessage
+        if (doubleHookPattern.matches(message)) {
+            lastDoubleHookTime = SimpleTimeMark.now()
             return
         }
 
-        if (isInterceptingColorCodeMessage(event.message)) return
-        if (isInterceptingCleanMessage(event.cleanMessage)) return
+        // Does not reset lastDoubleHookTime on fail due to intercepting messages like:
+        // Auto pet rule, thunder bottle, reindrake empty line + global message
+        val seaCreature = getSeaCreatureFromMessage(message) ?: return
 
-        getSeaCreatureFromMessage(event.cleanMessage)?.let {
-            val original = event.chatComponent.copy()
-            var edited = original
+        val isDoubleHook = wasDoubleHookRecently()
 
-            if (config.shortenFishingMessage) {
-                val name = it.displayName
-                val aOrAn = StringUtils.optionalAn(name.removeColor())
-                edited = "§9You caught $aOrAn $name§9!".asComponent()
-            }
+        val original = event.chatComponent.copy()
+        var edited = original
 
-            if (config.compactDoubleHook && doubleHook) {
-                edited = when (config.compactDoubleHookPosition) {
-                    CompactDoubleHookPosition.LEFT ->
-                        "§e§lDOUBLE HOOK! ".asComponent().append(edited)
-                    CompactDoubleHookPosition.RIGHT ->
-                        edited.append(" §e§lDOUBLE HOOK!".asComponent())
-                }
-            }
-
-            if (original == edited) return
-            event.replaceComponent(edited, "sea_creature")
+        if (config.shortenFishingMessage) {
+            val name = seaCreature.displayName
+            val aOrAn = StringUtils.optionalAn(name.removeColor())
+            edited = "§9You caught $aOrAn $name§9!".asComponent()
         }
 
-        doubleHook = false
+        if (config.compactDoubleHook && isDoubleHook) {
+            edited = when (config.compactDoubleHookPosition) {
+                CompactDoubleHookPosition.LEFT ->
+                    "§e§lDOUBLE HOOK! ".asComponent().append(edited)
+
+                CompactDoubleHookPosition.RIGHT ->
+                    edited.append(" §e§lDOUBLE HOOK!".asComponent())
+            }
+        }
+
+        lastDoubleHookTime = SimpleTimeMark.farPast()
+        if (original == edited) return
+        event.replaceComponent(edited, "sea_creature")
     }
 
-    /**
-     * Autopet can be triggered via Sinkers as rod parts (Sponge, Prismarine, Icy) to trigger collection gain which goes between Double Hook! and the Catch message.
-     * The Thunder sea Creature gives charge when hooked, which can cause thunder bottles to charge and send the full charge message between Double Hook! and Catch message.
-     */
-    private fun isInterceptingColorCodeMessage(message: String): Boolean =
-        (PetStorageApi.isAutopetMessage(message) || thunderBottleChargedPattern.matches(message))
-
-    // TODO Unify when both use CleanMessage.
-
-    /**
-     * Reindrakes send an empty line, the global message & another empty line between Double Hook! and Catch message.
-     */
-    private fun isInterceptingCleanMessage(message: String): Boolean =
-        (WinterApi.isReindrakeSpawnMessage(message) || message.isEmpty())
-
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         seaCreatureMap.clear()
         allFishingMobs = emptyMap()
-        var counter = 0
 
         val data = event.getConstant<Map<String, SeaCreatureJson>>("SeaCreatures")
         val allFishingMobs = mutableMapOf<String, SeaCreature>()
 
         val variants = mutableMapOf<String, List<String>>()
 
-        for ((variantName, variant) in data) {
+        for ([variantName, variant] in data) {
             val chatColor = variant.chatColor
             val variantFishes = mutableListOf<String>()
             variants[variantName] = variantFishes
-            for ((name, seaCreature) in variant.seaCreatures) {
+            for ([name, seaCreature] in variant.seaCreatures) {
                 val chatMessage = seaCreature.chatMessage
                 val fishingExperience = seaCreature.fishingExperience
                 val rarity = seaCreature.rarity
@@ -151,13 +128,15 @@ object SeaCreatureManager {
                 }
                 allFishingMobs[name] = creature
                 variantFishes.add(name)
-                counter++
             }
         }
         SeaCreatureManager.allFishingMobs = allFishingMobs
         allVariants = variants
         SpecificSeaCreatures.saveSeaCreatures(SpecificSeaCreatures.updateList())
     }
+
+    private fun wasDoubleHookRecently(): Boolean =
+        lastDoubleHookTime.passedSince() <= 100.milliseconds
 
     private fun getSeaCreatureFromMessage(message: String): SeaCreature? {
         return seaCreatureMap.getOrDefault(message, null)

@@ -352,7 +352,7 @@ object ChatUtils {
 
     @HandleEvent(priority = HandleEvent.HIGH)
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        val (reason, predicate) = deleteNext ?: return
+        val [reason, predicate] = deleteNext ?: return
         this.deleteNext = null
 
         if (predicate(event.chatComponent)) {
@@ -476,7 +476,7 @@ object ChatUtils {
     fun GuiMessage.passedSinceSent() = (MinecraftCompat.hud.guiTicks - addedTime()).ticks
 
     fun consoleLog(text: String) {
-        SkyHanniMod.consoleLog(text)
+        SkyHanniMod.logger.info(text)
     }
 
     private fun getFormattedChatPrefix(prefixColor: Int?): Component {

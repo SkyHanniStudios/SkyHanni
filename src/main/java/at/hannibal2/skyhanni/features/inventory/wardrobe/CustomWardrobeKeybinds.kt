@@ -30,7 +30,7 @@ object CustomWardrobeKeybinds {
             .filterNot { config.onlyFavorites && !it.favorite }
             .filterNot { config.hideEmptySlots && it.armor.all { piece -> piece == null } }
 
-        for ((index, key) in keybinds.withIndex()) {
+        for ([index, key] in keybinds.withIndex()) {
             if (!key.isKeyHeld()) continue
             if (lastClick.passedSince() < 200.milliseconds) break
             val slot = slots.getOrNull(index) ?: continue

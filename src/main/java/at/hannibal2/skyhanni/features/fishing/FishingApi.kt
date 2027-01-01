@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.api.SkillApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
@@ -10,8 +9,8 @@ import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.WorldClickEvent
-import at.hannibal2.skyhanni.events.entity.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.fishing.BaitUpdateEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberInLiquidEvent
@@ -116,16 +115,18 @@ object FishingApi {
         "OBFUSCATED_FISH_2_DIAMOND",
     ).toInternalNames()
 
-    const val babySlugName = "Baby Magma Slug"
+    const val BABY_SLUG_NAME = "Baby Magma Slug"
 
     val lavaBlocks = buildList { addLavas() }
     private val waterBlocks = buildList { addWaters() }
 
     var lastCastTime = SimpleTimeMark.farPast()
         private set
-    var lastReelTime = SimpleTimeMark.farPast()
-        private set
     var lastCatchSound = SimpleTimeMark.farPast()
+        private set
+    var lastPlingSound = SimpleTimeMark.farPast()
+        private set
+    var lastFishingCatchEvent = SimpleTimeMark.farPast()
         private set
     var holdingRod = false
         private set
@@ -138,8 +139,8 @@ object FishingApi {
     var hasTrophyLine = false
         private set
 
-    private var lavaRods = listOf<NeuInternalName>()
-    private var waterRods = listOf<NeuInternalName>()
+    private var lavaRods = emptyList<NeuInternalName>()
+    private var waterRods = emptyList<NeuInternalName>()
     private val TREASURE_HOOK = "TREASURE_HOOK".toInternalName()
     private val TROPHY_LINE = "TROPHY_LINE".toInternalName()
     private val HOT_BAIT = "HOT_BAIT".toInternalName()
@@ -163,14 +164,39 @@ object FishingApi {
         private set
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onJoinWorld(event: EntityEnterWorldEvent<FishingHook>) {
-        if (!holdingRod) return
-        if (event.entity.playerOwner?.isLocalPlayer == false) return
+    private fun onJoinWorld(event: EntityEnterWorldEvent<FishingHook>) {
+        if (event.entity.playerOwner?.isLocalPlayer != true) return
 
         lastCastTime = SimpleTimeMark.now()
         bobber = event.entity
         bobberHasTouchedLiquid = false
         FishingBobberCastEvent(event.entity).post()
+    }
+
+    /*
+    * TODO: Either move to a system like MobDetection, where a central API constructs events
+    * in the correct order to account for Hypixel latency (see HoppityApi), or rework the
+    * logic to be order-independent and robust to events/packets arriving out of order.
+    */
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onLeaveWorld(event: EntityLeaveWorldEvent<FishingHook>) {
+        if (event.entity.playerOwner?.isLocalPlayer != true || !isFishing(true)) return
+
+        // If we've had an experience pickup preceded by note block pling,
+        // the most recent non-sc catch was > 0.5 seconds ago, and the most recent sc catch was
+        // > 0.5 seconds ago, we have a catch!
+        val fishingCatch =
+            lastCatchSound.passedSince() < 0.5.seconds &&
+                lastFishingCatchEvent.passedSince() > 0.5.seconds &&
+                SeaCreatureDetectionApi.lastSeaCreatureFished.passedSince() > 0.5.seconds
+        if (fishingCatch) {
+            FishingCatchEvent.post()
+            lastFishingCatchEvent = SimpleTimeMark.now()
+        }
+
+        // Reeling and recasting in the same tick can add the new bobber before the old one leaves
+        if (event.entity.uuid == bobber?.uuid)
+            resetBobber()
     }
 
     private fun resetBobber() {
@@ -179,23 +205,18 @@ object FishingApi {
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         resetBobber()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (event.isMod(5)) {
             wearingTrophyArmor = isWearingTrophyArmor()
             wearingEmberArmor = isWearingEmberArmor()
         }
 
-        val bobber = bobber ?: return
-        if (bobber.deceased) {
-            if (lastReelTime.passedSince() < 0.5.seconds && lastCatchSound.passedSince() < 0.5.seconds) FishingCatchEvent.post()
-            resetBobber()
-            return
-        }
+        val bobber = bobber?.takeIf { !it.deceased } ?: return
 
         if (bobberHasTouchedLiquid) return
         val isWater = when {
@@ -209,12 +230,12 @@ object FishingApi {
     }
 
     @HandleEvent
-    fun onProfileJoin(event: ProfileJoinEvent) {
+    private fun onProfileJoin(event: ProfileJoinEvent) {
         checkAndUpdateBaitFromInventory()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) {
+    private fun onOwnInventoryMenuUpdate(event: OwnInventoryMenuUpdateEvent) {
         extractAndPostBaitUpdate(event.itemStack)
     }
 
@@ -259,17 +280,24 @@ object FishingApi {
         return (screen is AbstractContainerScreen<*> || screen is AbstractSignEditScreen) && screen !is InventoryScreen
     }
 
+    /* Order for sounds for non-sea creature catches:
+     * 1. Note block pling (1F pitch and volume)
+     * 2. entity orb pickup (0.1F pitch, volume is random)
+    */
     @HandleEvent(onlyOnSkyblock = true)
-    fun onPlaySound(event: PlaySoundEvent) {
-        if (!holdingRod) return
-        if (event.soundName == "entity.experience_orb.pickup" && event.volume == .5F) lastCatchSound = SimpleTimeMark.now()
-    }
+    private fun onPlaySound(event: PlaySoundEvent) {
+        if (event.soundName == "block.note_block.pling" && event.pitch == 1F && event.volume == 1F && event.distanceToPlayer < 1.0) {
+            lastPlingSound = SimpleTimeMark.now()
+        }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onClick(event: WorldClickEvent) {
-        if (event.clickType != InteractClickType.RIGHT_CLICK || !holdingRod || !bobberHasTouchedLiquid) return
-        if (lastReelTime.passedSince() < .3.seconds) return
-        lastReelTime = SimpleTimeMark.now()
+        if (
+            lastPlingSound.passedSince() < 1.5.seconds &&
+            event.soundName == "entity.experience_orb.pickup" &&
+            event.volume == .1F &&
+            event.distanceToPlayer < 1.0
+        ) {
+            lastCatchSound = SimpleTimeMark.now()
+        }
     }
 
     fun SafeItemStack.isFishingRod() = getInternalName().isFishingRod()
@@ -293,7 +321,7 @@ object FishingApi {
     }
 
     @HandleEvent
-    fun onItemInHandChange(event: ItemInHandChangeEvent) {
+    private fun onItemInHandChange(event: ItemInHandChangeEvent) {
         val wasHoldingRod = holdingRod
         // TODO correct rod type per island water/lava
         holdingRod = event.newItem.isFishingRod()
@@ -313,7 +341,7 @@ object FishingApi {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<ItemsJson>("Items")
         lavaRods = data.lavaFishingRods
         waterRods = data.waterFishingRods
@@ -373,7 +401,7 @@ object FishingApi {
             }
             .groupingBy { it }
             .eachCount()
-            .any { (_, count) -> count >= 2 }
+            .any { (value) -> value >= 2 }
 
     fun isWearingEmberArmor(): Boolean =
         InventoryUtils.getArmor().all {
