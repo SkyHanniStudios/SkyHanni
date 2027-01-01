@@ -19,7 +19,6 @@ enum class OutsideSBFeature(private val displayName: String) {
     COMPOSTER_TIME("Composter Time"),
     YAW_AND_PITCH("Yaw and Pitch"),
     ATMOSPHERIC_FILTER("Atmospheric Filter"),
-    QUICK_MOD_MENU_SWITCH("Quick Mod Menu Switch"),
     FOLLOWING_LINE("Following Line"),
     ARROW_TRAIL("Arrow Trail"),
     HIGHLIGHT_PARTY_MEMBERS("Highlight Party Members"),
