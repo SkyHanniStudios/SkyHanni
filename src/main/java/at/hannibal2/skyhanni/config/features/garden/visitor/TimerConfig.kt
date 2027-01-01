@@ -20,27 +20,6 @@ class TimerConfig {
 
     @Expose
     @ConfigOption(
-        name = "Sixth Visitor Estimate",
-        desc = "Estimate when the sixth visitor in the queue will arrive.\n" +
-            "§eMay be inaccurate with co-op members farming simultaneously."
-    )
-    @SearchTag("6th")
-    @ConfigEditorBoolean
-    var sixthVisitorEnabled: Boolean = true
-
-    @Expose
-    @ConfigOption(
-        name = "Sixth Visitor Warning",
-        desc = "Notify when it is believed that the sixth visitor has arrived.\n" +
-            "§eMay be inaccurate with co-op members farming simultaneously."
-    )
-    @SearchTag("6th")
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var sixthVisitorWarning: Boolean = true
-
-    @Expose
-    @ConfigOption(
         name = "New Visitor Ping",
         desc = "Ping you when you are less than 10 seconds away from getting a new visitor.\n" +
             "§eUseful for getting Ephemeral Gratitudes during the Great Spook event."
