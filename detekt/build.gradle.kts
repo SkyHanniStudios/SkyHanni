@@ -1,5 +1,6 @@
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     kotlin("jvm")
@@ -15,6 +16,11 @@ dependencies {
     testImplementation(libs.detekt.test)
     detektPlugins(libs.detektrules.authors)
     detektPlugins(libs.detektrules.ktlint)
+}
+
+tasks.named<KotlinCompile>("compileKotlin") {
+    // Workaround to needing this annotation in both scopes
+    source(rootProject.layout.projectDirectory.file("src/main/java/at/hannibal2/skyhanni/skyhannimodule/RegexTest.kt"))
 }
 
 tasks.withType<Detekt>().configureEach {

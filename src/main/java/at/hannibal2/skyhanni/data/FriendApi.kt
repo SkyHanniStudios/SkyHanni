@@ -11,10 +11,12 @@ import at.hannibal2.skyhanni.events.FriendRequestDeclinedEvent
 import at.hannibal2.skyhanni.events.FriendRequestExpiredEvent
 import at.hannibal2.skyhanni.events.FriendRequestSentEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.PlayerUtils
+import at.hannibal2.skyhanni.utils.RegexUtils.firstComponentMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
@@ -31,66 +33,52 @@ import kotlin.time.Duration.Companion.minutes
 object FriendApi {
     private val patternGroup = RepoPattern.group("data.friends")
 
-    /**
-     * REGEX-TEST: §r§eYou removed §r§b[MVP§r§d+§r§b] Throwpo§r§e from your friends list!§r§9§m
-     */
+    @RegexTest("\nYou removed [MVP+] Throwpo from your friends list!\n")
     private val removedFriendPattern by patternGroup.pattern(
-        "remove",
-        ".*\n§r§eYou removed §r(?<name>.*)§e from your friends list!§r§9§m\n.*",
+        "remove.colorless",
+        ".*\nYou removed (?<name>.*) from your friends list!\n.*",
     )
 
-    /**
-     * REGEX-TEST: §aYou are now friends with §r§b[MVP§r§d+§r§b] Throwpo
-     */
+    @RegexTest("You are now friends with [MVP+] Throwpo")
     private val addedFriendPattern by patternGroup.pattern(
-        "add",
-        "§aYou are now friends with (?<name>.*)",
+        "add.colorless",
+        "You are now friends with (?<name>.*)",
     )
 
-    /**
-     * REGEX-TEST: §r§b[MVP§r§c+§r§b] hannibal2§r§e is no longer a best friend!§r§9§m
-     */
+    @RegexTest("\n[MVP+] hannibal2 is no longer a best friend!\n")
     private val noBestFriendPattern by patternGroup.pattern(
-        "removebest",
-        ".*\n§r(?<name>.*)§e is no longer a best friend!§r§9§m\n.*",
+        "removebest.colorless",
+        ".*\n(?<name>.*) is no longer a best friend!\n.*",
     )
 
-    /**
-     * REGEX-TEST: §r§b[MVP§r§c+§r§b] hannibal2§r§a is now a best friend!§r§9§m
-     */
+    @RegexTest("\n[MVP+] hannibal2 is now a best friend!\n")
     private val bestFriendPattern by patternGroup.pattern(
-        "addbest",
-        ".*\n(?<name>.*)§a is now a best friend!§r§9§m\n.*",
+        "addbest.colorless",
+        "(?:.*\n)?(?<name>.*) is now a best friend!\n.*",
     )
 
-    /**
-     * REGEX-TEST: §eClick here to view §bThrowpo§e's profile
-     */
+    @RegexTest("\nClick here to view Throwpo's profile")
     private val rawNamePattern by patternGroup.pattern(
-        "rawname",
-        "\n§eClick here to view §.(?<name>.*)§e's profile",
+        "rawname.colorless",
+        "\nClick here to view (?<name>.*)'s profile",
     )
 
-    /**
-     * REGEX-TEST: /viewprofile 503450fc-72c2-4e87-8243-94e264977437
-     */
+    @RegexTest("/viewprofile 503450fc-72c2-4e87-8243-94e264977437")
     private val readFriendListPattern by patternGroup.pattern(
         "readfriends",
         "/viewprofile (?<uuid>.*)",
     )
 
-    /**
-     * REGEX-TEST: The friend request to ouppy has expired.
-     * REGEX-TEST: Your friend request to Eisengolem has expired.
-     */
+    @RegexTest(
+        "The friend request to ouppy has expired.",
+        "Your friend request to Eisengolem has expired.",
+    )
     private val friendRequestExpiredPattern by patternGroup.pattern(
         "friend-request-expired",
         "(?:The|Your) friend request to (?<name>.*) has expired.",
     )
 
-    /**
-     * REGEX-TEST: You sent a friend request to enbylae!
-     */
+    @RegexTest("You sent a friend request to enbylae!")
     private val friendRequestSentPattern by patternGroup.pattern(
         "friend-request-sent",
         "You sent a friend request to (?<name>.*)!",
@@ -118,21 +106,21 @@ object FriendApi {
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         readFriendsList(event)
 
-        removedFriendPattern.matchMatcher(event.message) {
+        removedFriendPattern.matchMatcher(event.cleanMessage) {
             val name = group("name").cleanPlayerName()
             removedFriend(name)
         }
-        addedFriendPattern.matchMatcher(event.message) {
+        addedFriendPattern.matchMatcher(event.cleanMessage) {
             val name = group("name").cleanPlayerName()
             removePendingRequest(name)
             addFriend(name)
         }
 
-        noBestFriendPattern.matchMatcher(event.message) {
+        noBestFriendPattern.matchMatcher(event.cleanMessage) {
             val name = group("name").cleanPlayerName()
             setBestFriend(name, false)
         }
-        bestFriendPattern.matchMatcher(event.message) {
+        bestFriendPattern.matchMatcher(event.cleanMessage) {
             val name = group("name").cleanPlayerName()
             setBestFriend(name, true)
         }
@@ -205,15 +193,10 @@ object FriendApi {
         saveConfig()
     }
 
-    private fun readName(chatComponent: Component): String? {
-        val hoverEventSiblings = chatComponent.hover?.siblings ?: return null
-        for (component in hoverEventSiblings) {
-            val rawName = component.unformattedTextCompat()
-            rawNamePattern.matchMatcher(rawName) {
-                return group("name").cleanPlayerName()
-            }
+    private fun readName(chatComponent: Component): String? = chatComponent.hover?.siblings?.let { hoverEventSiblings ->
+        rawNamePattern.firstComponentMatcher(hoverEventSiblings) {
+            return group("name").cleanPlayerName()
         }
-
         return null
     }
 

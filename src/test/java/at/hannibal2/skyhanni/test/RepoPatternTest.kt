@@ -1,11 +1,18 @@
 package at.hannibal2.skyhanni.test
 
+import at.hannibal2.skyhanni.skyhannimodule.LoadedModules
+import at.hannibal2.skyhanni.skyhannimodule.RegexTest
+import at.hannibal2.skyhanni.utils.repopatterns.CommonPatternInfo
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPatternDump
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPatternManager
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import java.io.File
+import java.util.regex.Pattern
+import kotlin.reflect.full.declaredMemberProperties
+import kotlin.reflect.full.findAnnotation
 
 @Suppress("UNUSED_EXPRESSION")
 object RepoPatternTest {
@@ -490,6 +497,89 @@ object RepoPatternTest {
         }
 
         RepoPatternManager.inTestDuplicateUsage = true
+    }
+
+    @Test
+    fun testRegexTests() {
+        check(LoadedModules.modules.isNotEmpty()) { "No modules were loaded" }
+        val byOwner = RepoPatternManager.patternsByOwner()
+        val failures = byOwner.flatMap { [owner, infos] ->
+            val clazz = Class.forName(owner.first)
+            val notFound = listOf("${owner.first}\n\t${owner.second} was not found in the source")
+            val declaringClass = generateSequence<Class<*>>(clazz) { it.superclass }.firstOrNull { it.findProperty(owner.second) != null }
+                ?: return@flatMap notFound
+            val declaration = findDeclaration(declaringClass.name, owner.second) ?: return@flatMap notFound
+            val name = "${declaration.link}\n\t${owner.second}"
+            val patterns = infos.flatMap { it.patterns() }
+            val hasOneProperty = byOwner.keys.count { it.first == owner.first } == 1
+            val entryFailures = infos.filter { hasOneProperty && it.owner?.entry?.isNotEmpty() == true }.flatMap { info ->
+                val entry = info.owner?.entry.orEmpty()
+                clazz.getField(entry).getAnnotation(RegexTest::class.java).failures("$name ($entry)", info.patterns())
+            }
+            val annotation = declaringClass.findProperty(owner.second)?.findAnnotation<RegexTest>()
+            annotation.failures(name, patterns) + declaration.kDocTests().failures(name, patterns) + entryFailures
+        }
+        assert(failures.isEmpty()) { failures.joinToString("\n", prefix = "\n") }
+    }
+
+    private val sourceRoot by lazy {
+        generateSequence(File("").absoluteFile) { it.parentFile }.map { it.resolve("src/main/java") }.firstOrNull { it.isDirectory }
+    }
+
+    private val kDocTestRegex = Regex("""(WRAPPED-)?REGEX-(TEST|FAIL): (.*)""")
+    private val declarationRegex = Regex("""^\s*(?:\w+ )*(?:val|var|fun|class|object|interface) """)
+
+    private class SourceDeclaration(private val file: File, private val lines: List<String>, private val index: Int) {
+
+        val link get() = "file:///${file.invariantSeparatorsPath}:${index + 1}"
+
+        fun kDocTests(): RegexTest? {
+            val above = lines.take(index)
+            val start = above.indexOfLast { it.trim().startsWith("/**") }
+            val end = above.indexOfLast { "*/" in it }
+            if (start < 0 || end < start) return null
+            if (above.drop(end + 1).any(declarationRegex::containsMatchIn)) return null
+
+            val tests = above.subList(start, end + 1).mapNotNull { kDocTestRegex.find(it.substringBefore("*/"))?.groupValues }
+            fun texts(kind: String) = tests.filter { it[2] == kind }.map { groups ->
+                val text = groups[3]
+                if (groups[1].isEmpty()) text.trim() else text.substringAfter('"').substringBeforeLast('"')
+            }.toTypedArray()
+            return RegexTest(*texts("TEST"), fails = texts("FAIL"))
+        }
+    }
+
+    private fun Class<*>.findProperty(name: String) = this.kotlin.declaredMemberProperties.firstOrNull { it.name == name }
+
+    private fun findSource(ownerClass: String): File? {
+        val expected = sourceRoot?.resolve(ownerClass.substringBefore('$').replace('.', '/') + ".kt") ?: return null
+        if (expected.isFile) return expected
+        val declaration = Regex("""\b(?:class|object|interface) ${Regex.escape(expected.nameWithoutExtension)}\b""")
+        return expected.parentFile.listFiles().orEmpty().firstOrNull { it.extension == "kt" && declaration.containsMatchIn(it.readText()) }
+    }
+
+    private fun findDeclaration(ownerClass: String, property: String): SourceDeclaration? {
+        val file = findSource(ownerClass) ?: return null
+        val lines = file.readLines()
+        val nested = ownerClass.substringAfterLast('$', "")
+        val nestedDeclaration = Regex("""\b(?:class|object) ${Regex.escape(nested)}\b""")
+        val start = lines.indexOfFirst { nested.isNotEmpty() && nestedDeclaration.containsMatchIn(it) }.coerceAtLeast(0)
+        val declaration = Regex("""\bval ${Regex.escape(property)}\b""")
+        val index = lines.drop(start).indexOfFirst { declaration.containsMatchIn(it) }
+        return if (index < 0) null else SourceDeclaration(file, lines, start + index)
+    }
+
+    private fun CommonPatternInfo<*, *>.patterns(): List<Pattern> = when (val current = value) {
+        is Pattern -> listOf(current)
+        is List<*> -> current.filterIsInstance<Pattern>()
+        else -> emptyList()
+    }
+
+    private fun RegexTest?.failures(name: String, patterns: List<Pattern>): List<String> {
+        this ?: return emptyList()
+        val unmatched = matches.filter { test -> patterns.none { it.matcher(test).find() } }.map { "$name did not match `$it`" }
+        val matched = fails.filter { test -> patterns.any { it.matcher(test).find() } }.map { "$name matched `$it`, which is set to fail" }
+        return unmatched + matched
     }
 
 }

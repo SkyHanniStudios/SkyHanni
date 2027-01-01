@@ -327,6 +327,8 @@ tasks.test {
     dependsOn(mixinTest)
     exclude("at/hannibal2/skyhanni/test/MixinTest.class")
     exclude("at/hannibal2/skyhanni/test/RepoPatternDumpTest.class")
+    // Prevents locking on `FabricLauncher.isDevelopment()` in non-primary project. -Dae
+    if (target != primaryTarget) filter.excludeTestsMatching("at.hannibal2.skyhanni.test.RepoPatternTest.testRegexTests")
 }
 
 kotlin {
