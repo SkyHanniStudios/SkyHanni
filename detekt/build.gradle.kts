@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     kotlin("jvm")
     id("com.google.devtools.ksp")
-    id("io.github.davidarthurcole.daetekt")
+    id("me.daecole.daetekt")
 }
 
 val target = ProjectTarget.primary

@@ -113,7 +113,7 @@ class ConfigManager {
                     name = name.replace("at.hannibal2.skyhanni.config.", "")
                     val hasExplanatoryAnnotation = field.getAnnotation(NoConfigLink::class.java) != null
                     if (!hasExplanatoryAnnotation) {
-                        println("WEE WOO WEE WOO HIER FEHLT EIN @CONFIGLINK: $name")
+                        SkyHanniLogger.logger.error("WEE WOO WEE WOO HIER FEHLT EIN @CONFIGLINK: $name")
                         missingConfigLink = true
                     }
                 }
@@ -127,18 +127,20 @@ class ConfigManager {
             }
         }
         if (missingConfigLink) {
-            println("")
-            println(
-                "This crash is here to remind you to fix the missing " +
-                    "@ConfigLink annotation over your new config position config element.",
+            SkyHanniLogger.logger.error(
+                """
+
+                This crash is here to remind you to fix the missing
+                @ConfigLink annotation over your new config position config element.
+            
+                Steps to fix:
+                1. Search for `WEE WOO WEE WOO` in the console output.
+                2. Either add the Config Link.
+                3. Or add the @NoConfigLink annotation to the field.
+            
+                """.trimIndent()
             )
-            println("")
-            println("Steps to fix:")
-            println("1. Search for `WEE WOO WEE WOO` in the console output.")
-            println("2. Either add the Config Link.")
-            println("3. Or add the @NoConfigLink annotation to the field.")
-            println("")
-            PlatformUtils.shutdownMinecraft("Missing Config Link")
+            ErrorManager.crashInDevEnv("Missing Config Link")
         }
     }
 

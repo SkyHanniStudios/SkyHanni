@@ -10,8 +10,7 @@ import dev.detekt.api.SourceLocation
 import dev.detekt.api.TextLocation
 import dev.detekt.api.modifiedText
 import imports.ImportOrdering
-import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
-import org.jetbrains.kotlin.diagnostics.DiagnosticUtils.getLineAndColumnRangeInPsiFile
+import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.psi.KtAnnotated
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtElement
@@ -77,10 +76,12 @@ abstract class SkyHanniRule(config: Config, description: String, url: URI? = nul
     protected fun PsiElement.reportRange(range: TextRange, message: String, signature: PsiElement = this) {
         if (isCorrectionPass) return
         val file = containingFile as KtFile
-        val lineAndColumnRange = getLineAndColumnRangeInPsiFile(file, range)
+        val document = file.requireDocument()
+        val start = PsiDiagnosticUtils.offsetToLineAndColumn(document, range.startOffset)
+        val end = PsiDiagnosticUtils.offsetToLineAndColumn(document, range.endOffset)
         val location = Location(
-            source = SourceLocation(lineAndColumnRange.start.line, lineAndColumnRange.start.column),
-            endSource = SourceLocation(lineAndColumnRange.end.line, lineAndColumnRange.end.column),
+            source = SourceLocation(start.line, start.column),
+            endSource = SourceLocation(end.line, end.column),
             text = TextLocation(range.startOffset, range.endOffset),
             path = Path(file.virtualFilePath),
         )
@@ -202,13 +203,14 @@ abstract class SkyHanniRule(config: Config, description: String, url: URI? = nul
         lineIndex: Int,
         line: String,
         file: KtFile,
-        sourceFileLinesMapping: KtPsiSourceFileLinesMapping? = null,
     ) {
-        val robustSourceFileLinesMapping = sourceFileLinesMapping ?: KtPsiSourceFileLinesMapping(file)
-        val offset = robustSourceFileLinesMapping.getLineStartOffset(lineIndex)
+        if (isCorrectionPass) return
+        val offset = file.requireDocument().getLineStartOffset(lineIndex)
         val element = findFirstMeaningfulKtElementInParents(file, offset, line) ?: file
         element.reportRange(TextRange(offset, offset + line.length), message)
     }
+
+    private fun KtFile.requireDocument() = checkNotNull(viewProvider.document) { "No document for $virtualFilePath" }
 
     companion object {
         val CONVENTIONS_URI = URI("https://github.com/SkyHanniStudios/SkyHanni/blob/beta/CONTRIBUTING.md#coding-styles-and-conventions")

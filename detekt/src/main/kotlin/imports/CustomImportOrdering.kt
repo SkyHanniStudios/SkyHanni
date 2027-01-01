@@ -4,7 +4,6 @@ import SkyHanniRule
 import dev.detekt.api.Config
 import imports.ImportOrdering.ImportBlock
 import imports.ImportOrdering.ImportLine
-import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
 import org.jetbrains.kotlin.psi.KtFile
 
 /**
@@ -88,11 +87,10 @@ class CustomImportOrdering(config: Config) : SkyHanniRule(
     override fun visitKtFile(file: KtFile) {
         val fileLines = file.text.lines()
         val blocks = ImportOrdering.createImportBlocks(fileLines)
-        val sourceFileLinesMapping by lazy { KtPsiSourceFileLinesMapping(file) }
         val starts by lazy { lineStartOffsets(fileLines) }
 
         fun reportImports(message: String, importLines: List<ImportLine>) = importLines.forEach {
-            reportIssue(message, it.lineIndex, fileLines[it.lineIndex], file, sourceFileLinesMapping)
+            reportIssue(message, it.lineIndex, fileLines[it.lineIndex], file)
         }
 
         reportImports(
