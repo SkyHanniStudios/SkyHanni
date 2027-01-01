@@ -91,6 +91,7 @@ object HoppityEggLocations {
     @HandleEvent
     fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedNeuThisProfile || !HoppityEggsManager.config.waypoints.loadFromNeuPv) return
+        if (event.reason != OPEN) return
 
         val rawLocations = event.getCurrentPlayerData()?.events?.easter?.rabbits?.collectedLocations ?: return
         loadedNeuThisProfile = true
@@ -110,7 +111,7 @@ object HoppityEggLocations {
 
         val locationStr = StringUtils.pluralize(diff, "location", "locations")
 
-        val message = "Click here to load $diff more collected egg $locationStr from SkyBlock Profile Viewer!"
+        val message = "Click here to load $diff more collected egg $locationStr from ${event.modName}!"
 
         ChatUtils.clickableChat(
             message = message,

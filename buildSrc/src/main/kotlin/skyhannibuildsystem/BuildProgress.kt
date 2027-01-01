@@ -34,6 +34,7 @@ class BuildProgressWatcher(
     private val progressLogger: ProgressLogger,
     private val timingLogger: Logger?,
     private val fileProperty: String?,
+    private val showMemory: Boolean,
 ) : AutoCloseable {
 
     private val lock = Any()
@@ -53,7 +54,7 @@ class BuildProgressWatcher(
                     status = reported
                     timer.observe(status)
                 }
-                val line = "[${timer.describePhase(withMemory = fileProperty != null)}] $status"
+                val line = "[${timer.describePhase(withMemory = showMemory)}] $status"
                 if (line != shown) {
                     shown = line
                     progressLogger.progress(line)
@@ -126,6 +127,7 @@ object BuildProgress {
         objects: ObjectFactory,
         logTimings: Boolean,
         fileProperty: String? = null,
+        showMemory: Boolean = false,
     ) {
         val taskPath = task.path
         task.usesService(service)
@@ -133,7 +135,8 @@ object BuildProgress {
             val factory = objects.newInstance(ProgressLoggerFactoryAccessor::class.java).factory
             val progressLogger = factory.newOperation(BuildProgressWatcher::class.java)
             val timingLogger = logger.takeIf { logTimings }
-            service.get().start(taskPath, BuildProgressWatcher(taskPath, reportFile, progressLogger, timingLogger, fileProperty))
+            val watcher = BuildProgressWatcher(taskPath, reportFile, progressLogger, timingLogger, fileProperty, showMemory)
+            service.get().start(taskPath, watcher)
         }
         task.doLast { service.get().finish(taskPath) }
     }
