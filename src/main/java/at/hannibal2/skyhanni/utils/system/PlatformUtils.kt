@@ -11,6 +11,7 @@ import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.VersionConstants
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Path
+import kotlin.jvm.optionals.getOrNull
 import kotlin.system.exitProcess
 
 /**
@@ -107,6 +108,11 @@ object PlatformUtils {
     }
 
     fun Class<*>.getModInstance(): ModInstance? = getModFromPackage(canonicalName?.substringBeforeLast('.'))
+
+    fun getModName(modId: String): String? {
+        val container = FabricLoader.getInstance().getModContainer(modId).getOrNull() ?: return null
+        return container.metadata.name
+    }
 
     fun isModInstalled(modId: String): Boolean {
         return FabricLoader.getInstance().isModLoaded(modId)
