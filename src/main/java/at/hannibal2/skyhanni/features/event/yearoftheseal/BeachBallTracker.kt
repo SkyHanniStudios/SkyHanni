@@ -52,7 +52,7 @@ object BeachBallTracker {
      * REGEX-TEST: AW MAN! You kept the Bouncy Beach Ball in the air for 0 bounces and earned 1 Fishy Treat!
      * REGEX-TEST: INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!
      */
-    private val normalResultPattern by patternGroup.pattern(
+    val normalResultPattern by patternGroup.pattern(
         "result.normal",
         ".*You kept the Bouncy Beach Ball in the air for \\d+ bounces and earned (?<treats>\\d+) Fishy Treat.*",
     )
