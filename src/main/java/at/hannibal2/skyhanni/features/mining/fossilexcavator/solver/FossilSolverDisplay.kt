@@ -5,8 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
 import at.hannibal2.skyhanni.features.mining.fossilexcavator.FossilExcavatorApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -74,10 +72,10 @@ object FossilSolverDisplay {
     var possibleFossilTypes = emptySet<FossilType>()
 
     @HandleEvent
-    fun onWorldChange() = clearData()
+    private fun onWorldChange() = clearData()
 
     @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) = clearData()
+    private fun onInventoryClose() = clearData()
 
     // TODO reshape to a data class, use Resettable
     private fun clearData() {
@@ -90,10 +88,11 @@ object FossilSolverDisplay {
         isCompleted = false
         inventoryItemNames = emptyList()
         possibleFossilTypes = emptySet()
+        FossilSolver.currentSnapshot = FossilSolver.SolverSnapshot()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         val slots = InventoryUtils.getItemsInOpenChest()
         val itemNames = slots.map { it.item.cleanName }
@@ -141,27 +140,52 @@ object FossilSolverDisplay {
             }
         }
 
-        SkyHanniMod.launchCoroutine("fossil solver findBestTile") {
-            FossilSolver.findBestTile(fossilLocations, dirtLocations, percentage)
+        SkyHanniMod.launchCoroutine("fossil solver findTile") {
+            FossilSolver.findTile(fossilLocations, dirtLocations, percentage)
+        }
+    }
+
+    private fun shouldCancelClick(slotIndex: Int): Boolean {
+        val snapshot = FossilSolver.currentSnapshot
+        val totalTiles = snapshot.totalPossibleFossils
+        val guaranteedSlots = if (totalTiles > 0) {
+            snapshot.clickablePositions
+                .filterValues { it == totalTiles }
+                .keys
+                .map { it.toSlotIndex() }
+                .toSet()
+        } else emptySet()
+
+        val hasGuaranteedSlot = guaranteedSlots.isNotEmpty()
+        val isClickingGuaranteed: Boolean = slotIndex in guaranteedSlots
+
+        return when (config.mode) {
+            AVOID -> isClickingGuaranteed
+            FOSSIL -> hasGuaranteedSlot && !isClickingGuaranteed
         }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isEnabled()) return
         if (inExcavatorMenu) return
 
+        val slotIndex = event.slot?.containerSlot ?: return
+        if (config.blockClicks && shouldCancelClick(slotIndex)) {
+            event.cancel()
+            return
+        }
+
         event.makePickblock()
 
-        val slot = event.slot ?: return
-        if (slot.containerSlot == slotToClick) {
+        if (slotIndex == slotToClick) {
             slotToClick = null
             correctPercentage = null
         }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onForegroundDrawn(event: GuiContainerEvent.ForegroundDrawnEvent) {
+    private fun onForegroundDrawn(event: GuiContainerEvent.ForegroundDrawnEvent) {
         if (!isEnabled()) return
         if (inExcavatorMenu) return
         if (slotToClick == null) return
@@ -174,7 +198,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onRenderItemTip(event: RenderInventoryItemTipEvent) {
+    private fun onRenderItemTip(event: RenderInventoryItemTipEvent) {
         if (!isEnabled()) return
         if (!config.showPercentage) return
         if (slotToClick != event.slot.index) return
@@ -187,7 +211,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onChestGuiRender(event: GuiRenderEvent.ChestGuiOverlayRenderEvent) {
+    private fun onChestGuiRender() {
         if (!isEnabled()) return
 
         // Render here so they can move it around. As if you press key while doing the excavator you lose the scrap
@@ -212,7 +236,7 @@ object FossilSolverDisplay {
     }
 
     @HandleEvent
-    fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(36, "mining.fossilExcavator", "mining.fossilExcavator2.solver")
         event.move(37, "mining.fossilExcavator2", "mining.fossilExcavator")
     }
