@@ -42,6 +42,7 @@
    + Narrator destroys performance in SkyBlock.
 + Added Hide Close Particles option. - vNikki (https://github.com/SkyHanniStudios/SkyHanni/pull/6810)
    + Hides particles within 1.5 blocks of you while in first person, such as those from some dyes.
++ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
 
 ### Improvements
 
@@ -249,7 +250,6 @@
    + This happened every minute.
 + Fixed Fix Colored Particles making God Potion particles a single color instead of random colors. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6553)
 + Fixed Stonks Auction Timer not showing your bid until you hovered over the Stonks Auction item. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6699)
-+ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
 + Fixed several Changelog Viewer and Block Strength Guide issues. - hannibal2, Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6720)
    + /shchangelog command not working.
    + Changelog Viewer never showing the "version may not exist" hint.
