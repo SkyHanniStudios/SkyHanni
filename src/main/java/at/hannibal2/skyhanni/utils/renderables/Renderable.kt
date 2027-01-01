@@ -16,7 +16,7 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toInt
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.InputKeys
-import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClicked
+import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
@@ -59,13 +59,12 @@ interface Renderable {
     val horizontalAlign: HorizontalAlignment
     val verticalAlign: VerticalAlignment
 
-    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = currentRenderPassMousePosition?.let { [x, y] ->
-        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
-    } ?: false
+    fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = isBoxHovered(mouseOffsetX, width, mouseOffsetY, height)
 
-    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) = currentRenderPassMousePosition?.let { [x, y] ->
-        x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
-    } ?: false
+    fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) =
+        !hoverSuppressed && currentRenderPassMousePosition?.let { [x, y] ->
+            x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
+        } ?: false
 
     /**
      * Render the renderable. Enough said?
@@ -81,6 +80,7 @@ interface Renderable {
 
         val logger = SkyHanniLogger("debug/renderable")
         var currentRenderPassMousePosition: Pair<Int, Int>? = null
+        private var hoverSuppressed = false
 
         private val scrollbarTrackColor: ChromaColour = ChromaColour.fromStaticRGB(40, 40, 60, 200)
         private val scrollbarThumbColor: ChromaColour = ChromaColour.fromStaticRGB(100, 100, 200, 200)
@@ -220,7 +220,7 @@ interface Renderable {
             private fun handleClickChecks() {
                 var processed = false
                 for ([key, onKeyClicked] in onAnyClick) {
-                    if (key.isKeyClicked()) {
+                    if (key.isKeyClickedThisFrame()) {
                         onKeyClicked()
                         processed = true
                     }
@@ -523,7 +523,7 @@ interface Renderable {
                     textInput.handle()
                     val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
                     if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) &&
-                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClicked()
+                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClickedThisFrame()
                     ) {
                         textInput.clear()
                     }
@@ -663,7 +663,7 @@ interface Renderable {
 
             override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
                 if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClicked()) {
+                    if (button.isKeyClickedThisFrame()) {
                         state = !state
                         onClick(state)
                     }
@@ -896,7 +896,12 @@ interface Renderable {
             if (topTipHeight > 0) renderAtY(scrollUpTip, mouseOffsetX, mouseOffsetY, width, 0.0)
 
             if (contentHeight > 0) {
+                val wasHoverSuppressed = hoverSuppressed
+                val mouseInContent = currentRenderPassMousePosition?.let { [x, y] ->
+                    x - mouseOffsetX in 0 until width && y - mouseOffsetY in topTipHeight until contentBottom
+                } ?: false
                 GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)
+                if (!mouseInContent) hoverSuppressed = true
                 try {
                     val scrollOffset = scroll.asDouble()
                     val visibleEnd = scrollOffset + contentHeight
@@ -914,6 +919,7 @@ interface Renderable {
                         virtualY = renderableEnd
                     }
                 } finally {
+                    hoverSuppressed = wasHoverSuppressed
                     GuiRenderUtils.disableScissor()
                 }
             }

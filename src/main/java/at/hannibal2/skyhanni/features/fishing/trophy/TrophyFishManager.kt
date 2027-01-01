@@ -84,6 +84,7 @@ object TrophyFishManager {
     @HandleEvent
     private fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedPV || !config.loadFromNeuPV) return
+        if (event.reason != OPEN) return
 
         val caughtTrophyFish = event.getCurrentPlayerData()?.trophyFish?.caught ?: return
 
@@ -106,12 +107,12 @@ object TrophyFishManager {
             }
         }
         if (changed) {
-            val message = "Click here to load Trophy Fishing data from SkyBlock Profile Viewer!"
+            val message = "Click here to load Trophy Fishing data from ${event.modName}!"
 
             ChatUtils.clickableChat(
                 message,
                 onClick = {
-                    updateFromPv(savedFishes, pvData)
+                    updateFromPv(event.modName, savedFishes, pvData)
                 },
                 "§eClick to load!",
                 oneTimeClick = true,
@@ -170,6 +171,7 @@ object TrophyFishManager {
     }
 
     private fun updateFromPv(
+        modName: String,
         savedFishes: Map<String, MutableMap<TrophyRarity, Int>>,
         pvData: List<Triple<String, TrophyRarity, Int>>,
     ) {
@@ -179,12 +181,12 @@ object TrophyFishManager {
             val current = saved[rarity] ?: 0
             if (newValue > current) {
                 saved[rarity] = newValue
-                val message = "Updated trophy fishing data from SkyBlock Profile Viewer:  $name $rarity: $current -> $newValue"
+                val message = "Updated trophy fishing data from $modName:  $name $rarity: $current -> $newValue"
                 ChatUtils.debug(message)
             }
         }
         TrophyFishDisplay.update()
-        val message = "Updated Trophy Fishing data via SkyBlock Profile Viewer!"
+        val message = "Updated Trophy Fishing data via $modName!"
         ChatUtils.chat(message)
     }
 

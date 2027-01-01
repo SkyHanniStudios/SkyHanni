@@ -32,6 +32,12 @@ jobs:
                     repository: ${{ github.event.pull_request.head.repo.full_name }}
 
             -   uses: ./.github/actions/setup-normal-workspace
+            -   name: Restore and save the detekt result cache
+                uses: actions/cache@v6
+                with:
+                    path: versions/26.3/build/detekt-cache
+                    key: detekt-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+                    restore-keys: detekt-${{ runner.os }}-
             -   name: Run detekt main (w/ typing analysis) w/gradle retry
                 id: run_detekt
                 uses: ./.github/actions/gradle-retry

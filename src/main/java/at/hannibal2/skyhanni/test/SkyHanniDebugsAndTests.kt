@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
+import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
@@ -58,6 +59,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -206,7 +208,7 @@ object SkyHanniDebugsAndTests {
             if (obj is Position && field.name == "internalName") continue
             val value = field.get(obj)
             val newName = "$path.${field.name}"
-            if (value == null) println("config null at $newName")
+            if (value == null) SkyHanniLogger.logger.warn("config null at $newName")
             else findNull(value, newName)
         }
     }
@@ -278,11 +280,11 @@ object SkyHanniDebugsAndTests {
             val javaClass = original.javaClass
             val simpleName = javaClass.simpleName
             SkyHanniEvents.unregister(original)
-            println("Unregistered listener $simpleName")
+            SkyHanniLogger.logger.info("Unregistered listener $simpleName")
             modules.remove(original)
             modules.add(original)
             SkyHanniEvents.register(original)
-            println("Registered listener $simpleName")
+            SkyHanniLogger.logger.info("Registered listener $simpleName")
         }
         ChatUtils.chat("Reloaded ${modules.size} listener classes.")
     }
@@ -296,7 +298,7 @@ object SkyHanniDebugsAndTests {
                     val javaClass = original.javaClass
                     val simpleName = javaClass.simpleName
                     SkyHanniEvents.unregister(original)
-                    println("Unregistered listener $simpleName")
+                    SkyHanniLogger.logger.info("Unregistered listener $simpleName")
                 }
                 ChatUtils.clickableChat(
                     "Stopped ${modules.size} listener classes. " +
@@ -356,6 +358,21 @@ object SkyHanniDebugsAndTests {
         val rawInternalName = internalName.asString()
         OSUtils.copyToClipboard(rawInternalName)
         ChatUtils.chat("§eCopied internal name §7$rawInternalName §eto the clipboard!")
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onKeyDown(event: KeyDownEvent) {
+        val area = HypixelData.skyBlockArea ?: return
+        if (event.key != debugConfig.copySubLocation || MinecraftCompat.screen != null) return
+
+        CoroutineSettings("copy sub-location to clipboard").launchCoroutine {
+            val copied = OSUtils.copyToClipboardAsync(area) ?: false
+            if (copied) {
+                ChatUtils.chat("§eCopied sub-location §7$area §eto the clipboard!")
+            } else {
+                ChatUtils.chat("§cFailed to copy sub-location to the clipboard.")
+            }
+        }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -577,9 +594,9 @@ object SkyHanniDebugsAndTests {
             description = "Find config elements that are null and prints them into the console"
             category = CommandCategory.DEVELOPER_TEST
             simpleCallback {
-                println("start null finder")
+                SkyHanniLogger.logger.info("start null finder")
                 findNull(SkyHanniMod.feature, "config")
-                println("stop null finder")
+                SkyHanniLogger.logger.info("stop null finder")
             }
         }
         event.registerBrigadier("shtestwaypoint") {
