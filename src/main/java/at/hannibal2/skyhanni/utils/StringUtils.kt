@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
+import at.hannibal2.skyhanni.events.chat.AbstractChatEvent
 import at.hannibal2.skyhanni.utils.ColorUtils.getFirstColorCode
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.RegexUtils.findAll
@@ -335,7 +335,7 @@ object StringUtils {
             "at.hannibal2.skyhanni.utils.chat.ChatComponentUtils.applyIfPossible",
         ),
     )
-    fun SystemMessageEvent.Modify.applyIfPossible(
+    fun AbstractChatEvent.Modify.applyIfPossible(
         transformationReason: String? = null,
         transform: (String) -> String,
     ) = with(ChatComponentUtils) { applyIfPossible(transformationReason, transform) }
