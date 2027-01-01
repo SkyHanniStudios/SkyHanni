@@ -150,6 +150,8 @@ object OtherInventoryData {
                     val itemStack = packet.item
                     if (itemStack.isNotEmpty()) {
                         it.items[slot] = itemStack
+                    } else {
+                        it.items.remove(slot)
                     }
                 } else {
                     done(it)
