@@ -400,7 +400,7 @@ object SackApi {
     }
 
     @HandleEvent(priority = HandleEvent.HIGH)
-    private fun onProfileJoin() {
+    private fun onConfigLoad() {
         sackData = ProfileStorageData.sackProfiles?.sackContents ?: return
     }
 

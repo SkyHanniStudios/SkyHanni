@@ -3,9 +3,10 @@ package at.hannibal2.skyhanni.features.inventory.sacks
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.SackApi
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarApi.isBazaarItem
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.ItemPriceSource
@@ -51,16 +52,22 @@ object OutsideSackValue {
     }
 
     @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (event.repeatSeconds(5)) {
-            update()
-        }
-    }
+    private fun onSackDataUpdate() = DelayedRun.runOrNextTick(::update)
 
     @HandleEvent
-    private fun onSackChange() {
+    private fun onItemPricesUpdate() = update()
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        SkyHanniMod.feature.misc.replaceRomanNumerals.onToggle { DelayedRun.runNextTick(::update) }
         update()
     }
+
+    @HandleEvent(priority = HandleEvent.LOWEST)
+    private fun onRepoReload() = DelayedRun.runOrNextTick(::update)
+
+    @HandleEvent(priority = HandleEvent.LOWEST)
+    private fun onNeuRepoReload() = DelayedRun.runOrNextTick(::update)
 
     @HandleEvent
     private fun onInventoryOpen() {

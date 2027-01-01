@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.achievements
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.achievements.Achievement
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import kotlin.time.Duration.Companion.days
@@ -24,9 +23,16 @@ object CookieAchievement {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onBoosterCookieUpdate() = checkExpiry()
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onIslandJoin() = checkExpiry()
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onConfigLoad() = checkExpiry()
+
+    private fun checkExpiry() {
         if (AchievementManager.isCompleted(COOKIE_ACHIEVEMENT)) return
-        if (!event.repeatSeconds(100)) return
         val time = BitsApi.cookieBuffTime ?: return
         if (time.timeUntil() > 180.days) {
             AchievementManager.completeAchievement(COOKIE_ACHIEVEMENT)

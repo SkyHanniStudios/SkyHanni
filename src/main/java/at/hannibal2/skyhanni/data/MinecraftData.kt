@@ -3,12 +3,15 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.SkyHanniServerTickEvent
+import at.hannibal2.skyhanni.events.minecraft.ExperienceUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import net.minecraft.network.protocol.common.ClientboundPingPacket
+import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket
 
 @SkyHanniModule
 object MinecraftData {
@@ -29,6 +32,12 @@ object MinecraftData {
         lastPingParameter = packet.id
 
         SkyHanniServerTickEvent(++totalServerTicks).post()
+    }
+
+    @HandleEvent
+    private fun onExperiencePacket(event: PacketReceivedEvent) {
+        if (event.packet !is ClientboundSetExperiencePacket) return
+        DelayedRun.runNextTickEnd { ExperienceUpdateEvent.post() }
     }
 
     private var lastPingParameter = 0

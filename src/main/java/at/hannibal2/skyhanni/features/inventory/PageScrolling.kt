@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.events.InventoryOpenEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -56,8 +57,14 @@ object PageScrolling {
     private var currentlyScrollable = false
     private var cooldown = SimpleTimeMark.farPast()
 
-    @HandleEvent
-    private fun onTick() {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onMouseScroll() {
+        tryScroll()
+        DelayedRun.runNextTick(::tryScroll)
+        DelayedRun.runNextTickEnd(::tryScroll)
+    }
+
+    private fun tryScroll() {
         if (!isEnabled()) return
         if (!currentlyScrollable && cooldown.isInFuture()) return
         if (!scroll.isMouseEventValid()) return
@@ -86,6 +93,7 @@ object PageScrolling {
     fun onInventoryOpen(event: InventoryOpenEvent) {
         if (!isEnabled()) return
         currentlyScrollable = true
+        DelayedRun.runOrNextTick(::tryScroll)
     }
 
     fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enable && InventoryUtils.inInventory()

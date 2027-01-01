@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.ActionBarValueUpdateEvent
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.entity.EntityHealthRenderEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -15,12 +14,14 @@ import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
-import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Player
@@ -47,7 +48,7 @@ object RiftTimer {
     private var maxTime = 0.seconds
     private var currentTime = 0.seconds
     private var latestTime = 0.seconds
-    private val changes = mutableMapOf<Long, String>()
+    private val changes = mutableMapOf<SimpleTimeMark, Renderable>()
 
     @HandleEvent
     fun onWorldChange() {
@@ -73,11 +74,11 @@ object RiftTimer {
     // prevents rift time from pausing during Rift Race
     // (hypixel hides the action bar during the race)
     @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
+    private fun onExperienceUpdate() = updateRaceTime()
+
+    fun updateRaceTime() {
         if (!isEnabled() || !RiftApi.inRiftRace) return
-        if (!event.isMod(5)) return
-        val newTime = TimeUtils.getDuration(MinecraftCompat.localPlayerOrThrow.experienceLevel.toString() + " s")
-        currentTime = newTime
+        currentTime = MinecraftCompat.localPlayerOrThrow.experienceLevel.seconds
         update()
     }
 
@@ -98,13 +99,7 @@ object RiftTimer {
         val color = if (currentTime <= 1.minutes) "§c" else if (currentTime <= 5.minutes) "§e" else "§b"
         val firstLine = "§eRift Timer: $color$currentFormat$maxTimeFormat$percentageFormat"
 
-        display = buildList {
-            addString(firstLine)
-            changes.keys.removeIf { System.currentTimeMillis() > it + 4_000 }
-            for (entry in changes.values) {
-                addString(entry)
-            }
-        }
+        display = listOf(Renderable.text(firstLine))
     }
 
     private fun addDiff(diff: Duration) {
@@ -114,7 +109,8 @@ object RiftTimer {
             "§c-${(-diff).format()}"
         } else return
 
-        changes[System.currentTimeMillis()] = diffFormat
+        changes.keys.removeIf { it.isInPast() }
+        changes[4.seconds.fromNow()] = Renderable.text(diffFormat)
     }
 
     @HandleEvent
@@ -127,6 +123,7 @@ object RiftTimer {
                 update()
             }
         }
+        ConditionalUtils.onToggle(config.enabled) { updateRaceTime() }
     }
 
     @HandleEvent
@@ -134,7 +131,8 @@ object RiftTimer {
         if (!isEnabled() || RiftApi.inMirrorVerse) return
 
         val display = display.takeIfNotEmpty() ?: return
-        config.timerPosition.renderRenderables(display, posLabel = "Rift Timer")
+        val recentChanges = changes.filterKeys { it.isInFuture() }.values
+        config.timerPosition.renderRenderables(display + recentChanges, posLabel = "Rift Timer")
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -147,5 +145,5 @@ object RiftTimer {
         event.text = Component.literal("${time.seconds.format()} §a${SkyblockStat.RIFT_TIME.hypixelIcon}")
     }
 
-    fun isEnabled() = RiftApi.inRift() && config.enabled
+    fun isEnabled() = RiftApi.inRift() && config.enabled.get()
 }

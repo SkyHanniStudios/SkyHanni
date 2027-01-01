@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
 import at.hannibal2.skyhanni.features.garden.MouseSensitivityReducer;
-import at.hannibal2.skyhanni.utils.DelayedRun;
 import at.hannibal2.skyhanni.utils.compat.MouseCompat;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -30,8 +29,7 @@ public abstract class MixinMouseHandler {
 
     @Inject(method = "onScroll", at = @At("HEAD"))
     private void onScroll(long window, double horizontal, double vertical, CallbackInfo ci) {
-        MouseCompat.setScroll(vertical);
-        DelayedRun.runNextTickEnd(() -> MouseCompat.setScroll(0));
+        MouseCompat.handleScroll(vertical);
     }
 
     @Inject(method = "onButton", at = @At("HEAD"))

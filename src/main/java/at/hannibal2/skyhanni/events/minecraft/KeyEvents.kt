@@ -26,3 +26,7 @@ class KeyPressEvent(key: InputConstants.Key) : AbstractKeyEvent(key)
 /** Fired when a key is released. */
 @PrimaryFunction("onKeyUp")
 class KeyUpEvent(key: InputConstants.Key) : AbstractKeyEvent(key)
+
+/** Fired for every mouse wheel input. The scroll value stays readable in MouseCompat until the end of the next tick. */
+@PrimaryFunction("onMouseScroll")
+object MouseScrollEvent : SkyHanniEvent()
