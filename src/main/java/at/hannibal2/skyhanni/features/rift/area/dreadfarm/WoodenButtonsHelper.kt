@@ -3,12 +3,14 @@ package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandGraphs
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.RiftWoodenButtonsJson
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
@@ -18,6 +20,8 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -51,6 +55,7 @@ object WoodenButtonsHelper {
     private var lastHitButton: LorenzVec? = null
     private var currentSpot: GraphNode? = null
     private var lastBlowgunFire = SimpleTimeMark.farPast()
+    private val poweredButtons = mutableSetOf<LorenzVec>()
 
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
@@ -62,22 +67,29 @@ object WoodenButtonsHelper {
                 }
             }
         }
+        DelayedRun.runNextTick(::findClosestSpot)
     }
 
     @HandleEvent
     fun onWorldChange() {
         hitButtons.clear()
+        poweredButtons.clear()
         RiftApi.allButtonsHit = false
         currentSpot = null
     }
 
-    @HandleEvent
-    fun onTick() {
-        findClosestSpot()
-        checkBlowgunActivatedButtons()
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onPlayerEyeMove() {
+        if (poweredButtons.isNotEmpty()) checkPoweredButtons()
     }
 
-    private fun findClosestSpot() {
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onClosestGraphNodeChange() = findClosestSpot()
+
+    @HandleEvent
+    private fun onConfigLoad() = config.showButtonsHelper.onToggle(::findClosestSpot)
+
+    fun findClosestSpot() {
         if (!showButtons()) return
         val graph = IslandGraphs.currentIslandGraph ?: return
 
@@ -93,7 +105,7 @@ object WoodenButtonsHelper {
                     it.position,
                     "Button Spot",
                     config.color.toColor(),
-                    condition = { config.showPathFinder && config.showButtonsHelper },
+                    condition = { config.showPathFinder && config.showButtonsHelper.get() },
                 )
             }
         }
@@ -116,27 +128,40 @@ object WoodenButtonsHelper {
         if (event.clickType != InteractClickType.RIGHT_CLICK) return
         if (!event.itemInHand.isBlowgun) return
         lastBlowgunFire = SimpleTimeMark.now()
+        poweredButtons += buttonLocations.values.flatten().filter { it.isPoweredButton() }
+        checkPoweredButtons()
     }
 
-    private fun checkBlowgunActivatedButtons() {
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onServerBlockChange(event: ServerBlockChangeEvent) {
         if (lastBlowgunFire.passedSince() > 2.5.seconds) return
-        buttonLocations.values.flatten().forEach { buttonLocation ->
-            val blockState = buttonLocation.getBlockStateAt()
-            if (blockState.block is ButtonBlock &&
-                blockState.getValue(ButtonBlock.POWERED) == true &&
-                buttonLocation.canBeSeen(1..3) &&
-                lastHitButton != buttonLocation &&
-                !hitButtons.contains(buttonLocation)
-            ) {
-                lastHitButton = buttonLocation
-                addLastHitButton()
-            }
+        DelayedRun.runNextTickEnd {
+            val location = event.location
+            if (location.isPoweredButton() && buttonLocations.values.any { location in it }) poweredButtons += location
+            checkPoweredButtons()
+        }
+    }
+
+    private fun LorenzVec.isPoweredButton(): Boolean {
+        val blockState = getBlockStateAt()
+        return blockState.block is ButtonBlock && blockState.getValue(ButtonBlock.POWERED)
+    }
+
+    private fun checkPoweredButtons() {
+        if (lastBlowgunFire.passedSince() > 2.5.seconds) return poweredButtons.clear()
+        poweredButtons.removeIf { !it.isPoweredButton() }
+        for (button in poweredButtons.filter { it.canBeSeen(1..3) }) {
+            poweredButtons -= button
+            if (button == lastHitButton || button in hitButtons) continue
+            lastHitButton = button
+            addLastHitButton()
         }
     }
 
     private fun addLastHitButton() {
         if (lastHitButton !in hitButtons) {
             lastHitButton?.let { hitButtons.add(it) }
+            findClosestSpot()
         }
     }
 
@@ -182,5 +207,5 @@ object WoodenButtonsHelper {
     }
 
     private fun checkButtons() = RiftApi.inRift() && !RiftApi.allButtonsHit
-    fun showButtons() = checkButtons() && RiftApi.trackingButtons && config.showButtonsHelper
+    fun showButtons() = checkButtons() && RiftApi.trackingButtons && config.showButtonsHelper.get()
 }

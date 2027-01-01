@@ -1,5 +1,6 @@
 package at.hannibal2.skyhanni.events.entity.generic
 
+import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.LorenzVec
 import net.minecraft.world.entity.LivingEntity
@@ -18,3 +19,7 @@ class EntityMoveEvent<T : LivingEntity>(
     val newLocation: LorenzVec,
     val distance: Double,
 ) : SkyHanniLivingEntityEvent<T>(entity)
+
+/** Fired when the player's eyes moved, sneaking included. Only for line of sight checks, use EntityMoveEvent for everything else. */
+@PrimaryFunction("onPlayerEyeMove")
+object PlayerEyeMoveEvent : SkyHanniEvent()

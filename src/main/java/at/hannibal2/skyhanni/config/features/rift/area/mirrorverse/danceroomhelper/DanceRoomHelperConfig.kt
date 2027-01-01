@@ -9,6 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class DanceRoomHelperConfig {
     @Expose
@@ -23,7 +24,7 @@ class DanceRoomHelperConfig {
     @Expose
     @ConfigOption(name = "Lines to Show", desc = "How many tasks you should see.")
     @ConfigEditorSlider(minStep = 1f, maxValue = 49f, minValue = 1f)
-    var lineToShow: Int = 3
+    val lineToShow: Property<Int> = Property.of(3)
 
     @Expose
     @ConfigOption(name = "Space", desc = "Change the space between each line.")

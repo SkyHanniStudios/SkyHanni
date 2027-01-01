@@ -21,7 +21,7 @@ class TunnelMapsConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var enable: Boolean = true
+    val enable: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigLink(owner = TunnelMapsConfig::class, field = "enable")

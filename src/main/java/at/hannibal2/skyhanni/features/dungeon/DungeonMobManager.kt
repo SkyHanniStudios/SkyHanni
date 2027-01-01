@@ -78,7 +78,7 @@ object DungeonMobManager {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
-    fun onTick() {
+    private fun onTick() {
         handleInvisibleStar()
     }
 

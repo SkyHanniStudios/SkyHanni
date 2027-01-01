@@ -127,7 +127,7 @@ object CenturyPartyInvitation {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         for (mob in MobData.players) {
             if (mob !in playerColors) {

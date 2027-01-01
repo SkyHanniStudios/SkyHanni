@@ -193,14 +193,6 @@ class DebugConfig {
 
     @Expose
     @ConfigOption(
-        name = "SkyHanni Event Counter",
-        desc = "Count once per second how many SkyHanni events get triggered, show the total amount in console output.",
-    )
-    @ConfigEditorBoolean
-    var eventCounter: Boolean = false
-
-    @Expose
-    @ConfigOption(
         name = "Bypass Advanced Tab List",
         desc = "The Advanced Player Tab list is disabled while pressing this hotkey.",
     )

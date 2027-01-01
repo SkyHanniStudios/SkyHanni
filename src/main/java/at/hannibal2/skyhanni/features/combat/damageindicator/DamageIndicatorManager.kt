@@ -148,13 +148,6 @@ object DamageIndicatorManager {
         data.removeIf { it.value.bossType == type }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onServerTick() {
-        data.forEach {
-            it.value.serverTicksAlive++
-        }
-    }
-
     @HandleEvent
     private fun onWorldChange() {
         mobFinder = MobFinder()

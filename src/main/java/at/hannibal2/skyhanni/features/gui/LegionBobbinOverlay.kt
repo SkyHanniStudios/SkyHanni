@@ -79,7 +79,7 @@ object LegionBobbinOverlay {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(bobbersDistance).size
         val players = EntityUtils.getEntitiesNearby<Player>(legionDistance).count {
@@ -90,7 +90,7 @@ object LegionBobbinOverlay {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         val armor = InventoryUtils.getArmor()
         var newLegionBuff = 0.0

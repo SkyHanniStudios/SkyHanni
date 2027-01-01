@@ -8,6 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class TimiteConfig {
 
@@ -15,7 +16,7 @@ class TimiteConfig {
     @ConfigOption(name = "Enabled", desc = "Helps you with mining Timite and Obsolite.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = true
+    val enabled: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Timite Evolution Timer", desc = "Count down the time until Timite evolves with the time gun.")
@@ -25,7 +26,7 @@ class TimiteConfig {
     @Expose
     @ConfigOption(name = "Expiry Timer", desc = "Count down the time until Timite/Obsolite expires.")
     @ConfigEditorBoolean
-    var expiryTimer: Boolean = true
+    val expiryTimer: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Timite Tracker", desc = "Tracks collected Timite ores and shows mote profit.")

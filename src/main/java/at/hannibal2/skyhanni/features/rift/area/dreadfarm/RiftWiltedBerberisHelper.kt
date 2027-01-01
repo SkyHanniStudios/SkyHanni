@@ -6,20 +6,20 @@ import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.WiltedBerberisLocationsJson
 import at.hannibal2.skyhanni.events.BlockClickEvent
+import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toChromaColor
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
-import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -29,6 +29,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.expandBlock
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.world.level.block.Blocks
 import java.awt.Color
@@ -58,6 +59,7 @@ object RiftWiltedBerberisHelper {
         var moving = true
         var y = 0.0
         var lastTime = SimpleTimeMark.now()
+        val isExpired get() = lastTime.passedSince() > 500.milliseconds
     }
 
     private class BerberisSequence(fieldCenter: LorenzVec) {
@@ -117,14 +119,22 @@ object RiftWiltedBerberisHelper {
         fieldSequences = fieldCenters.keys.associateWith { BerberisSequence(it) }
     }
 
+    @HandleEvent
+    private fun onConfigLoad() = ConditionalUtils.onToggle(config.enabled, config.respawnSequence, observer = ::update)
+
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) = update()
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onScoreboardAreaChange() = update()
+
+    @HandleEvent
+    private fun onItemInHandChange(event: ItemInHandChangeEvent) {
+        hasFarmingToolInHand = event.newItem == RiftApi.farmingTool
+    }
+
+    private fun update() {
         if (!isEnabled()) return
-        if (!event.isMod(5)) return
-
-        list.removeIf { it.lastTime.passedSince() > 500.milliseconds }
-
-        hasFarmingToolInHand = InventoryUtils.getItemInHand()?.getInternalName() == RiftApi.farmingTool
 
         if (PlayerUtils.onGround()) {
             isOnFarmland = LocationUtils.getBlockBelowPlayer().getBlockAt() == Blocks.FARMLAND
@@ -132,7 +142,7 @@ object RiftWiltedBerberisHelper {
 
         // TODO: when warping back into the lobby after only seeing a partial sequence and the first being broken, the sequence is stuck
         //  with invalid renders, could not recreate
-        if (!config.respawnSequence) return
+        if (!config.respawnSequence.get()) return
         for ([center, seq] in fieldSequences) {
             if (seq.sequence.isEmpty()) continue
             updateFieldProximity(center, seq)
@@ -152,7 +162,7 @@ object RiftWiltedBerberisHelper {
     }
 
     private fun nearestBerberis(location: LorenzVec): WiltedBerberis? =
-        list.filter { it.currentParticles.distanceSq(location) < 8 }
+        list.filter { !it.isExpired && it.currentParticles.distanceSq(location) < 8 }
             .minByOrNull { it.currentParticles.distanceSq(location) }
 
     private fun nearestFieldCenter(location: LorenzVec, maxDistance: Double = 50.0): LorenzVec? =
@@ -185,6 +195,7 @@ object RiftWiltedBerberisHelper {
         }
 
         if (berberis == null) {
+            list.removeIf { it.isExpired }
             list.add(WiltedBerberis(location))
             return
         }
@@ -213,7 +224,7 @@ object RiftWiltedBerberisHelper {
     }
 
     private fun handleRespawnParticle(location: LorenzVec) {
-        if (!config.respawnSequence) return
+        if (!config.respawnSequence.get()) return
 
         val roundedLocation = location.roundToBlock()
         if (roundedLocation.add(y = -1).getBlockAt() != Blocks.FARMLAND) return
@@ -228,6 +239,7 @@ object RiftWiltedBerberisHelper {
 
         if (seq.sequence.lastOrNull() == roundedLocation) return
         seq.sequence.add(roundedLocation)
+        updateFieldProximity(center, seq)
 
         if (seq.sequence.size == seq.expectedCount) {
             seq.isValid = true
@@ -247,7 +259,7 @@ object RiftWiltedBerberisHelper {
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onBlockClick(event: BlockClickEvent) {
-        if (!isEnabled() || !config.respawnSequence) return
+        if (!isEnabled() || !config.respawnSequence.get()) return
         if (event.clickType != InteractClickType.LEFT_CLICK) return
         if (event.blockState.block != Blocks.DEAD_BUSH) return
 
@@ -262,7 +274,8 @@ object RiftWiltedBerberisHelper {
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     fun onBlockChange(event: ServerBlockChangeEvent) {
-        if (!isEnabled() || !config.respawnSequence) return
+        if (event.old == "farmland" || event.new == "farmland") DelayedRun.runNextTickEnd(::update)
+        if (!isEnabled() || !config.respawnSequence.get()) return
         if (event.old != "dead_bush" || event.new != "air") return
 
         for (seq in fieldSequences.values) {
@@ -281,7 +294,7 @@ object RiftWiltedBerberisHelper {
 
         if (config.onlyOnFarmland && !isOnFarmland) return
 
-        if (config.respawnSequence) {
+        if (config.respawnSequence.get()) {
             for (seq in fieldSequences.values) {
                 if (!seq.isRendering || seq.isAway) continue
                 val current = seq.currentTarget ?: continue
@@ -291,7 +304,7 @@ object RiftWiltedBerberisHelper {
 
         // Suppress particles whenever the sequence renderer is active
         // TODO: for some reason not working on partial sequences even if condition true while debugging
-        val sequenceIsGuiding = config.respawnSequence &&
+        val sequenceIsGuiding = config.respawnSequence.get() &&
             fieldSequences.values.any { it.isRendering && !it.isAway && it.currentTarget != null }
         if (sequenceIsGuiding) return
 
@@ -299,6 +312,7 @@ object RiftWiltedBerberisHelper {
     }
 
     private fun WiltedBerberis.renderParticleBerberis(event: SkyHanniRenderWorldEvent) {
+        if (isExpired) return
         if (currentParticles.distanceToPlayer() > 20) return
         if (y == 0.0) return
 
@@ -410,7 +424,7 @@ object RiftWiltedBerberisHelper {
         return LorenzVec(x, y, z)
     }
 
-    private fun isEnabled() = RiftApi.inDreadfarm() && config.enabled
+    private fun isEnabled() = RiftApi.inDreadfarm() && config.enabled.get()
 
     private fun isMuteOthersSoundsEnabled() = config.muteOthersSounds &&
         (RiftApi.inDreadfarm() || RiftApi.inWestVillage()) &&

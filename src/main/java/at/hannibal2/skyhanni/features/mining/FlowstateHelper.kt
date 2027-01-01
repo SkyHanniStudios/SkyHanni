@@ -80,7 +80,7 @@ object FlowstateHelper {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
 
         attemptClearDisplay()

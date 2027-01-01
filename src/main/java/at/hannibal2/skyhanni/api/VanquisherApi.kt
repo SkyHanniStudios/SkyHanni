@@ -70,7 +70,6 @@ object VanquisherApi {
     }
 
     private val vanquisherShortTimeout = 2.seconds
-    private val vanquisherLongTimeout = 5.seconds
 
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
     fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -131,21 +130,6 @@ object VanquisherApi {
         val data = vanquishers.remove(mob) ?: return
         data.postDespawn()
         if (!mob.isAlive) VanquisherEvent.Death(data).post()
-    }
-
-    @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    fun onSecondPassed() {
-        if ((lastPossibleSpawnEntity != null || lastSpawnEntityPos != null || lastSoundPos != null) &&
-            lastOwnTime.passedSince() > vanquisherLongTimeout
-        ) {
-            lastPossibleSpawnEntity = null
-            lastSpawnEntityPos = null
-            lastSoundPos = null
-        }
-
-        if (spawnEntity != null && lastOwnTime.passedSince() > 8.seconds) {
-            spawnEntity = null
-        }
     }
 
     @HandleEvent

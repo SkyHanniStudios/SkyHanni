@@ -8,11 +8,13 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.MetalDetectorChestsJson
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -38,6 +40,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.ChatFormatting
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.level.block.Blocks
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -116,6 +119,7 @@ object MetalDetectorSolver {
             if (baseCoordinates == null) findBaseCoordinates()
             val baseCoordinatesNonNull = baseCoordinates ?: return
 
+            DelayedRun.runNextTick(::updateIgnoredLocation)
             predictedChestLocations.clear()
             chestLocations.forEach {
                 val loc = baseCoordinatesNonNull.plus(it.negated())
@@ -166,6 +170,7 @@ object MetalDetectorSolver {
 
         playedPling = false
         predictedChestLocations.clear()
+        updateIgnoredLocation()
         val timeTaken = lastTreasureFound.passedSince()
 
         if (config.showTimeTaken && !lastTreasureFound.isFarPast()) {
@@ -208,7 +213,15 @@ object MetalDetectorSolver {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
-    fun onTick() {
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) = updateIgnoredLocation()
+
+    @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
+    private fun onScoreboardAreaChange() = updateIgnoredLocation()
+
+    @HandleEvent
+    private fun onConfigLoad() = config.metalDetectorSolver.onToggle(::updateIgnoredLocation)
+
+    private fun updateIgnoredLocation() {
         if (!isEnabled()) return
         if (predictedChestLocations.size == 1) {
             val distanceSq = predictedChestLocations[0].distanceSqToPlayer()
@@ -260,5 +273,5 @@ object MetalDetectorSolver {
         return currentPosition
     }
 
-    fun isEnabled() = MiningApi.inMinesOfDivan() && config.metalDetectorSolver
+    fun isEnabled() = MiningApi.inMinesOfDivan() && config.metalDetectorSolver.get()
 }

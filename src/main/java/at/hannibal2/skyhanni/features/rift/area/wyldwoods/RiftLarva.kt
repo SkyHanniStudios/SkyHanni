@@ -30,7 +30,7 @@ object RiftLarva {
     private val LARVA_HOOK = "LARVA_HOOK".toInternalName()
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
 
         checkHand()

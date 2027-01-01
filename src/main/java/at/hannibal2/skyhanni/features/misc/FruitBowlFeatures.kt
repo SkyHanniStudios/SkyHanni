@@ -125,7 +125,7 @@ object FruitBowlFeatures {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!config.playerHighlighter) return
         for (mob in MobData.players) {
             if (mob !in highlightedPlayers) {

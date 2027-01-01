@@ -77,7 +77,7 @@ object PowderTracker {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         calculateResourceHour(gemstoneInfo)
         calculateResourceHour(mithrilInfo)

@@ -9,8 +9,8 @@ import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.event.lobby.waypoints.EventWaypoint
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -23,8 +23,11 @@ import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object HalloweenBasketWaypoints {
@@ -62,20 +65,22 @@ object HalloweenBasketWaypoints {
         "^§a§lCongratulations! You found all Candy Baskets!$",
     )
 
+    private val closestUpdate = ThrottledRun(2.seconds, ::updateClosest)
+
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!event.repeatSeconds(2)) return
+    private fun onClosestGraphNodeChange() = closestUpdate.request()
+
+    @HandleEvent
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+        if (!isActive || !isEnabled() || isNavigating) return
+        if ((closestBasket ?: return).position.distanceToPlayer() > 5) startPathfinding()
+    }
+
+    private fun updateClosest() {
         if (!isActive || !isEnabled()) return
 
         val newClosest = getClosest()
-        if (newClosest == closestBasket) {
-            newClosest?.let {
-                if (!isNavigating && it.position.distanceToPlayer() > 5) {
-                    startPathfinding()
-                }
-            }
-            return
-        }
+        if (newClosest == closestBasket) return
 
         closestBasket = newClosest
         if (config.pathfind.get() && config.enabled.get()) startPathfinding()

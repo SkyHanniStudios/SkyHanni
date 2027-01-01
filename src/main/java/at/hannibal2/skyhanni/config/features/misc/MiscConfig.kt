@@ -417,7 +417,7 @@ class MiscConfig {
         desc = "Uses a fast pathfinder route to get to all Fairy Souls on the current island.",
     )
     @ConfigEditorBoolean
-    var fastFairySouls: Boolean = false
+    val fastFairySouls: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -426,7 +426,7 @@ class MiscConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var spiderRelicPathfinder: Boolean = false
+    val spiderRelicPathfinder: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

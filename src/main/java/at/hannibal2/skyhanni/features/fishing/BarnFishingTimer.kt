@@ -82,7 +82,7 @@ object BarnFishingTimer {
     fun onSeaCreatureDeSpawn(event: SeaCreatureEvent.DeSpawn) = event.seaCreature.handleDeSpawn()
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() = update()
+    private fun onSecondPassed() = update()
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiRenderOverlay() {

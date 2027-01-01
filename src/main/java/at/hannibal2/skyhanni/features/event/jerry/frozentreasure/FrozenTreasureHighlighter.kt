@@ -33,7 +33,7 @@ object FrozenTreasureHighlighter {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.WINTER)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
 
         for (armorStand in EntityUtils.getEntitiesNearby<ArmorStand>(50.0)) {

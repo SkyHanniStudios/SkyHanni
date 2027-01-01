@@ -7,11 +7,15 @@ import at.hannibal2.skyhanni.data.WinterApi
 import at.hannibal2.skyhanni.data.jsonobjects.repo.EventWaypointsJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.event.lobby.waypoints.EventWaypoint
 import at.hannibal2.skyhanni.features.event.lobby.waypoints.loadEventWaypoints
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
@@ -19,6 +23,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 
 // todo: create abstract class for this and BasketWaypoints
 @SkyHanniModule
@@ -47,9 +52,17 @@ object PresentWaypoints {
     )
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onConfigLoad() = ConditionalUtils.onToggle(config.allWaypoints, config.allEntranceWaypoints, observer = ::updateClosest)
+
+    @HandleEvent
+    private fun onServerChange(event: HypixelApiServerChangeEvent) = DelayedRun.runNextTick(::updateClosest)
+
+    @HandleEvent
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) = updateClosest()
+
+    private fun updateClosest() {
         if (!isEnabled()) return
-        closest = null
+        closest = presentSet?.filterNot { it.isFound }?.minByOrNull { it.position.distanceSqToPlayer() }
     }
 
     @HandleEvent
@@ -70,7 +83,7 @@ object PresentWaypoints {
         presentSet?.minByOrNull { it.position.distanceSqToPlayer() }?.let { present ->
             present.isFound = true
             markEntranceAsFound(present)
-            if (closest == present) closest = null
+            updateClosest()
         }
     }
 
@@ -81,25 +94,17 @@ object PresentWaypoints {
     private fun handleAllPresentsFound() {
         // If all presents are found, disable the feature
         ChatUtils.chat("Congratulations! As all presents are found, we are disabling the Christmas Present Waypoints feature.")
-        config.allWaypoints = false
-        config.allEntranceWaypoints = false
+        config.allWaypoints.set(false)
+        config.allEntranceWaypoints.set(false)
     }
 
     // </editor-fold>
 
     @HandleEvent
-    fun onTick() {
-        if (!isEnabled() && config.onlyClosest && HypixelData.lobbyName.isNotEmpty() && closest == null) return
-        val notFoundPresents = presentSet?.filterNot { it.isFound }
-        if (notFoundPresents?.isEmpty() == true) return
-        closest = notFoundPresents?.minByOrNull { it.position.distanceSqToPlayer() } ?: return
-    }
-
-    @HandleEvent
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isEnabled()) return
-        presentSet?.let { event.drawWaypoints(it, config.allWaypoints, LorenzColor.GOLD, "§6") }
-        presentEntranceSet?.let { event.drawWaypoints(it, config.allEntranceWaypoints, LorenzColor.YELLOW, "§e") }
+        presentSet?.let { event.drawWaypoints(it, config.allWaypoints.get(), LorenzColor.GOLD, "§6") }
+        presentEntranceSet?.let { event.drawWaypoints(it, config.allEntranceWaypoints.get(), LorenzColor.YELLOW, "§e") }
     }
 
     private fun SkyHanniRenderWorldEvent.drawWaypoints(
@@ -120,8 +125,9 @@ object PresentWaypoints {
         val data = event.getConstant<EventWaypointsJson>("EventWaypoints")
         presentLocations = loadEventWaypoints(data.presents)
         presentEntranceLocations = loadEventWaypoints(data.presentsEntrances)
+        DelayedRun.runNextTick(::updateClosest)
     }
 
     private fun isEnabled(): Boolean =
-        SkyBlockUtils.inHypixelLobby && (config.allWaypoints || config.allEntranceWaypoints) && WinterApi.isDecember()
+        SkyBlockUtils.inHypixelLobby && (config.allWaypoints.get() || config.allEntranceWaypoints.get()) && WinterApi.isDecember()
 }

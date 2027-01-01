@@ -7,6 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorInfoText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class EnigmaSoulConfig {
     @Expose
@@ -42,5 +43,5 @@ class EnigmaSoulConfig {
         desc = "Help find all 56 wooden buttons required for the Buttons soul when tracking it."
     )
     @ConfigEditorBoolean
-    var showButtonsHelper: Boolean = true
+    val showButtonsHelper: Property<Boolean> = Property.of(true)
 }

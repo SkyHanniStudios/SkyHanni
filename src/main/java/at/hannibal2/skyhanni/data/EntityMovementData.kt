@@ -6,8 +6,10 @@ import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.SkyHanniWarpEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.PlayerEyeMoveEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -44,6 +46,7 @@ object EntityMovementData {
     }
 
     private val entityLocation = mutableMapOf<LivingEntity, LorenzVec>()
+    private var lastEyeLocation: LorenzVec? = null
 
     fun addToTrack(entity: LivingEntity) {
         if (entity !in entityLocation) {
@@ -57,6 +60,7 @@ object EntityMovementData {
 
     @HandleEvent
     private fun onIslandJoin(event: IslandJoinEvent) {
+        lastEyeLocation = null
         val nextData = nextTeleport ?: return
         if (nextData.island != event.island) return
         val passedSince = nextData.startTime.passedSince()
@@ -87,7 +91,7 @@ object EntityMovementData {
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
+    @HandleEvent
     private fun onTick() {
         addToTrack(MinecraftCompat.localPlayerOrThrow)
 
@@ -102,6 +106,11 @@ object EntityMovementData {
                 EntityMoveEvent(entity, oldLocation, newLocation, distance).post()
             }
         }
+
+        val eyeLocation = LocationUtils.playerEyeLocation()
+        if (eyeLocation == lastEyeLocation) return
+        lastEyeLocation = eyeLocation
+        PlayerEyeMoveEvent.post()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -115,5 +124,6 @@ object EntityMovementData {
     @HandleEvent
     private fun onWorldChange() {
         entityLocation.clear()
+        lastEyeLocation = null
     }
 }

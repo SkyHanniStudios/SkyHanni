@@ -81,7 +81,7 @@ object UpgradeReminder {
 
     // TODO: (for 0.27) merge this logic with reminder manager
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         if (ReminderUtils.isBusy()) return
         if (inInventory || SkyBlockUtils.graphArea == "Community Center") return
