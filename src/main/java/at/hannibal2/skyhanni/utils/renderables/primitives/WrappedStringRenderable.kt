@@ -13,28 +13,21 @@ import java.awt.Color
 class WrappedStringRenderable private constructor(
     text: String,
     setWidth: Int,
-    val scale: Double = 1.0,
-    val color: Color = Color.WHITE,
-    override val horizontalAlign: RenderUtils.HorizontalAlignment = RenderUtils.HorizontalAlignment.LEFT,
-    override val verticalAlign: RenderUtils.VerticalAlignment = RenderUtils.VerticalAlignment.CENTER,
-    private val internalAlign: RenderUtils.HorizontalAlignment = RenderUtils.HorizontalAlignment.LEFT,
-) : Renderable {
+    config: WrappedTextRenderableConfig,
+) : ScaledTextRenderable(config) {
 
+    private val internalAlign = config.internalAlign
     private val fontRenderer: Font by lazy { Minecraft.getInstance().font }
     val map by lazy {
         text.splitLines((setWidth / scale).toInt()).split("\n").associateWith { fontRenderer.width(it) }
     }
 
-    override val width by lazy { (rawWidth * scale).toInt() + 1 }
-
-    private val rawWidth by lazy {
+    override val textWidth by lazy {
         if (map.size == 1) map.entries.first().value
         else map.maxOf { it.value }
     }
 
-    override val height by lazy { map.size * ((9 * scale).toInt() + 1) }
-
-    private val inverseScale = 1 / scale
+    override val height by lazy { map.size * lineHeight }
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         DrawContextUtils.translate(1.0, 1.0)
@@ -42,7 +35,7 @@ class WrappedStringRenderable private constructor(
         map.entries.forEachIndexed { index, [text, size] ->
             GuiRenderUtils.drawString(
                 text,
-                RenderableUtils.calculateAlignmentXOffset(size, rawWidth, internalAlign).toFloat(),
+                RenderableUtils.calculateAlignmentXOffset(size, textWidth, internalAlign).toFloat(),
                 index * 10f,
                 color.rgb,
             )
@@ -52,6 +45,16 @@ class WrappedStringRenderable private constructor(
     }
 
     companion object {
+        fun Renderable.Companion.wrappedText(text: String, setWidth: Int): WrappedStringRenderable =
+            WrappedStringRenderable(text, setWidth, WrappedTextRenderableConfig())
+
+        fun Renderable.Companion.wrappedText(
+            text: String,
+            setWidth: Int,
+            config: WrappedTextRenderableConfig.() -> Unit,
+        ): WrappedStringRenderable = WrappedStringRenderable(text, setWidth, WrappedTextRenderableConfig().apply(config))
+
+        @Deprecated("Use Renderable.wrappedText with a config block instead")
         fun Renderable.Companion.wrappedText(
             text: String,
             setWidth: Int,
@@ -60,6 +63,16 @@ class WrappedStringRenderable private constructor(
             horizontalAlign: RenderUtils.HorizontalAlignment = RenderUtils.HorizontalAlignment.LEFT,
             verticalAlign: RenderUtils.VerticalAlignment = RenderUtils.VerticalAlignment.CENTER,
             internalAlign: RenderUtils.HorizontalAlignment = RenderUtils.HorizontalAlignment.LEFT,
-        ) = WrappedStringRenderable(text, setWidth, scale, color, horizontalAlign, verticalAlign, internalAlign)
+        ): WrappedStringRenderable = Renderable.wrappedText(text, setWidth) {
+            this.scale = scale
+            this.color = color
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            this.internalAlign = internalAlign
+        }
     }
+}
+
+class WrappedTextRenderableConfig : TextRenderableConfig() {
+    var internalAlign: RenderUtils.HorizontalAlignment = RenderUtils.HorizontalAlignment.LEFT
 }

@@ -2,6 +2,8 @@ package at.hannibal2.skyhanni.utils.renderables.primitives
 
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
+import at.hannibal2.skyhanni.utils.renderables.AlignmentConfig
+import at.hannibal2.skyhanni.utils.renderables.DefaultAlignment
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import net.minecraft.client.Minecraft
@@ -11,72 +13,118 @@ import java.awt.Color
 // Extension Functions are not inside their Companion Objects, as it would be ambiguous on import.
 // Therefore, they are in the top level and the constructors are just internal not private as they should be.
 
+fun Renderable.Companion.text(text: String): StringRenderable = StringRenderable(text, TextRenderableConfig())
+
+fun Renderable.Companion.text(text: String, config: TextRenderableConfig.() -> Unit): StringRenderable =
+    StringRenderable(text, TextRenderableConfig().apply(config))
+
+fun Renderable.Companion.text(builder: StringBuilder.() -> Unit): StringRenderable = Renderable.text(buildString(builder))
+
+fun Renderable.Companion.text(text: Component): TextRenderable = TextRenderable(text, TextRenderableConfig())
+
+fun Renderable.Companion.text(text: Component, config: TextRenderableConfig.() -> Unit): TextRenderable =
+    TextRenderable(text, TextRenderableConfig().apply(config))
+
+@Deprecated("Use Renderable.text with a config block instead")
 fun Renderable.Companion.text(
     text: String,
     scale: Double = 1.0,
     color: Color = Color.WHITE,
     horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
     verticalAlign: VerticalAlignment = VerticalAlignment.CENTER,
-) = StringRenderable(text, scale, color, horizontalAlign, verticalAlign)
+): StringRenderable = Renderable.text(text) {
+    this.scale = scale
+    this.color = color
+    this.horizontalAlign = horizontalAlign
+    this.verticalAlign = verticalAlign
+}
 
+@Deprecated("Use Renderable.text with a config block instead")
 fun Renderable.Companion.text(
     scale: Double = 1.0,
     color: Color = Color.WHITE,
     horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
     verticalAlign: VerticalAlignment = VerticalAlignment.CENTER,
     builder: StringBuilder.() -> Unit = {},
-) = StringBuilder().let {
-    builder.invoke(it)
-    StringRenderable(it.toString(), scale, color, horizontalAlign, verticalAlign)
+): StringRenderable = Renderable.text(buildString(builder)) {
+    this.scale = scale
+    this.color = color
+    this.horizontalAlign = horizontalAlign
+    this.verticalAlign = verticalAlign
 }
 
+@Deprecated("Use Renderable.text with a config block instead")
 fun Renderable.Companion.text(
     text: Component,
     scale: Double = 1.0,
     color: Color = Color.WHITE,
     horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
     verticalAlign: VerticalAlignment = VerticalAlignment.CENTER,
-) = TextRenderable(text, scale, color, horizontalAlign, verticalAlign)
+): TextRenderable = Renderable.text(text) {
+    this.scale = scale
+    this.color = color
+    this.horizontalAlign = horizontalAlign
+    this.verticalAlign = verticalAlign
+}
+
+abstract class ScaledTextRenderable internal constructor(private val config: TextRenderableConfig) : Renderable {
+    val scale: Double = config.scale
+    val color: Color = config.color
+
+    protected val inverseScale = 1 / scale
+    protected val lineHeight = (9 * scale).toInt() + 1
+    protected abstract val textWidth: Int
+
+    override val width by lazy { (textWidth * scale).toInt() + 1 }
+    override val height get() = lineHeight
+    override val horizontalAlign get() = config.horizontalAlign
+    override val verticalAlign get() = config.verticalAlign
+}
 
 class StringRenderable internal constructor(
     val text: String,
-    val scale: Double = 1.0,
-    val color: Color = Color.WHITE,
-    override val horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-    override val verticalAlign: VerticalAlignment = VerticalAlignment.CENTER,
-) : Renderable {
-    override val width by lazy { (Minecraft.getInstance().font.width(text) * scale).toInt() + 1 }
-    override val height = (9 * scale).toInt() + 1
+    config: TextRenderableConfig,
+) : ScaledTextRenderable(config) {
+    override val textWidth get() = Minecraft.getInstance().font.width(text)
 
-    private val inverseScale = 1 / scale
+    @Deprecated("Use Renderable.text instead")
+    internal constructor(
+        text: String,
+        scale: Double = 1.0,
+        color: Color = Color.WHITE,
+        horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
+        verticalAlign: VerticalAlignment = VerticalAlignment.CENTER,
+    ) : this(
+        text,
+        TextRenderableConfig().apply {
+            this.scale = scale
+            this.color = color
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+        },
+    )
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         RenderableUtils.renderString(text, scale, color, inverseScale)
     }
 
     companion object {
-        fun from(text: String) = StringRenderable(text)
+        fun from(text: String) = Renderable.text(text)
     }
 }
 
 class TextRenderable internal constructor(
     val text: Component,
-    val scale: Double = 1.0,
-    val color: Color = Color.WHITE,
-    override val horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-    override val verticalAlign: VerticalAlignment = VerticalAlignment.CENTER,
-) : Renderable {
-
-    companion object {
-        operator fun Renderable.invoke(string: String): TextRenderable = TextRenderable(Component.literal(string))
-    }
-
-    override val width by lazy { (Minecraft.getInstance().font.width(text) * scale).toInt() + 1 }
-    override val height = (9 * scale).toInt() + 1
-
-    private val inverseScale = 1 / scale
+    config: TextRenderableConfig,
+) : ScaledTextRenderable(config) {
+    override val textWidth get() = Minecraft.getInstance().font.width(text)
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
         RenderableUtils.renderString(text, scale, color, inverseScale)
     }
+}
+
+open class TextRenderableConfig : AlignmentConfig by DefaultAlignment(verticalAlign = VerticalAlignment.CENTER) {
+    var scale: Double = 1.0
+    var color: Color = Color.WHITE
 }
