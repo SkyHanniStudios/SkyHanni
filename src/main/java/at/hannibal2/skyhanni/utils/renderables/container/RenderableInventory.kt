@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.utils.compat.createResourceLocation
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.empty
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
@@ -96,7 +97,7 @@ object RenderableInventory {
         val finalList = uvList.map { uvRow ->
             uvRow.map { uv ->
                 val uvArray = uv.getUvCoords()
-                drawInsideFixedSizedImage(
+                background(
                     if (uv == SlotsUv.CENTER)
                         items[index++]?.let {
                             item(it) {
@@ -107,15 +108,12 @@ object RenderableInventory {
                             }
                         } ?: emptySlot
                     else Renderable.empty(),
-                    inventoryTextures,
-                    (uv.width() * scale).toInt(),
-                    (uv.height() * scale).toInt(),
-                    padding = scale.toInt(),
-                    uMin = uvArray[0],
-                    uMax = uvArray[1],
-                    vMin = uvArray[2],
-                    vMax = uvArray[3],
-                )
+                ) {
+                    fixedWidth = (uv.width() * scale).toInt()
+                    fixedHeight = (uv.height() * scale).toInt()
+                    padding = scale.toInt()
+                    image(inventoryTextures, uMin = uvArray[0], uMax = uvArray[1], vMin = uvArray[2], vMax = uvArray[3])
+                }
             }
         }
 

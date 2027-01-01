@@ -1,8 +1,8 @@
 package at.hannibal2.skyhanni.utils.renderables.container
 
 import at.hannibal2.skyhanni.utils.RenderUtils
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.RenderableUtils
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
 
 open class VerticalContainerRenderable protected constructor(
@@ -17,13 +17,13 @@ open class VerticalContainerRenderable protected constructor(
     override val height = renderables.sumOf { it.height } + spacing * (renderables.size - 1)
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-        var y = mouseOffsetY
-        renderables.forEach {
-            it.renderXAligned(mouseOffsetX, y, width)
-            y += it.height + spacing
-            DrawContextUtils.translate(0f, (it.height + spacing).toFloat())
+        var y = 0
+        for (renderable in renderables) {
+            RenderableUtils.withOffset(mouseOffsetX, mouseOffsetY, y = y) { offsetX, offsetY ->
+                renderable.renderXAligned(offsetX, offsetY, width)
+            }
+            y += renderable.height + spacing
         }
-        DrawContextUtils.translate(0f, (-height - spacing).toFloat())
     }
 
     companion object {

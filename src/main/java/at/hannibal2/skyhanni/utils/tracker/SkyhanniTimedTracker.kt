@@ -18,7 +18,6 @@ import at.hannibal2.skyhanni.utils.renderables.buildSearchBox
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
-import at.hannibal2.skyhanni.utils.renderables.toRenderable
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
 
@@ -130,7 +129,7 @@ class SkyhanniTimedTracker<Data : TrackerData<*>, Type : TimedGenericIndividualC
         return if (config.trackerSearchEnabled.get()) {
             buildFinalDisplay(displayLines.buildSearchBox(textInput))
         } else {
-            buildFinalDisplay(Renderable.vertical(displayLines.toRenderable()))
+            buildFinalDisplay(Renderable.vertical(displayLines))
         }
     }
 

@@ -65,6 +65,15 @@ open class TextInput {
         updateEvents[key] = event
     }
 
+    fun onTextChange(key: Int, action: (text: String) -> Unit) {
+        var lastText = textBox
+        registerToEvent(key) {
+            if (textBox == lastText) return@registerToEvent
+            lastText = textBox
+            action(textBox)
+        }
+    }
+
     fun removeFromEvent(key: Int) {
         updateEvents.remove(key)
     }

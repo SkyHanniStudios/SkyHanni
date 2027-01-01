@@ -15,6 +15,7 @@ import at.hannibal2.skyhanni.utils.compat.SkyHanniGuiContainer
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -147,12 +148,11 @@ open class TitleContext(
         DrawContextUtils.pushPop {
             DrawContextUtils.translate(0f, -translation)
             // TODO use Renderable.withMousePosition
-            Renderable.drawInsideRoundedRect(
-                stringRenderable,
-                ColorUtils.TRANSPARENT_COLOR,
-                horizontalAlign = RenderUtils.HorizontalAlignment.CENTER,
-                verticalAlign = RenderUtils.VerticalAlignment.CENTER,
-            ).renderXYAligned(0, 125, gui.width, gui.height)
+            Renderable.background(stringRenderable) {
+                horizontalAlign = RenderUtils.HorizontalAlignment.CENTER
+                verticalAlign = RenderUtils.VerticalAlignment.CENTER
+                fill(ColorUtils.TRANSPARENT_COLOR)
+            }.renderXYAligned(0, 125, gui.width, gui.height)
 
             DrawContextUtils.translate(0f, translation)
         }
