@@ -366,6 +366,11 @@ not known to be protected as unprotected.
 Because of that, a "crash" means the client actually terminated, while a caught exception shown as a red chat message is an "error". Keep
 the two apart in pull request titles, changelog entries and issues, since calling an error a crash overstates how bad it is.
 
+## Hypixel API Usage
+
+Features that use Hypixel API data must follow the [Hypixel Public API policy](https://developer.hypixel.net/policies/). Only call
+endpoints that work without an API key, since SkyHanni does not have one.
+
 ## Additional Useful Development Tools
 
 ### DevAuth
@@ -421,7 +426,7 @@ This start script will automatically download all required libraries.
 
 SkyHanni reads the [NEU Item Repo](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) for item internal names, display names
 and recipes. NEU is not a dependency of SkyHanni.
-A copy of its files is stored on the computer under `.minecraft\skyhanni\neurepo`, next to the SkyHanni repo.
+A copy of its files is stored on the computer inside `.minecraft\skyhanni\neurepo.tar.gz`, next to the SkyHanni repo.
 
 ### Config
 
@@ -463,11 +468,15 @@ SkyHanni uses KSP to generate code at compile time. The processors live in `buil
 
 SkyHanni uses a repo system to easily change static variables without the need for a mod update.
 The repo is located at https://github.com/SkyHanniStudios/SkyHanni-REPO.
-A copy of all JSON files is stored on the computer under `.minecraft\skyhanni\shrepo`.
+A copy of all JSON files is stored on the computer inside `.minecraft\skyhanni\shrepo.tar.gz`.
 On every game start, the copy gets updated (if outdated and if not manually disabled).
 If you add stuff to the repo make sure it gets serialized. See
 the [JsonObjects](src/main/java/at/hannibal2/skyhanni/data/jsonobjects/repo)
-folder for how to properly do this. You also may have to disable repo auto update in game.
+folder for how to properly do this.
+To test repo changes locally, enable the debug option `Load Repos From Disk`. On the next load it extracts the repo into
+`.minecraft\skyhanni\shrepo`, where you can edit the files and apply them with `/shreloadlocalrepo`.
+Every new download, `/shupdaterepo` and the backup repo overwrite that folder, so you may have to disable repo auto update in game
+to keep your edits.
 
 If your PR adds or changes data in the repo, open a separate PR on the [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
 repository as well.
