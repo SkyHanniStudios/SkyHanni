@@ -43,40 +43,31 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
         require(!hasGreedyArg) { "Cannot add an argument/literal to a builder that has a greedy argument." }
 
     /** Executes the code block when the command is executed. */
-    fun callback(block: ArgContext.() -> Unit) {
-        this.builder.executes {
-            try {
-                block(ArgContext(it))
-            } catch (e: Exception) {
-                ErrorManager.logErrorWithData(e)
-            }
-            1
+    fun callback(block: ArgContext.() -> Unit): B? = this.builder.executes {
+        try {
+            block(ArgContext(it))
+        } catch (e: Exception) {
+            ErrorManager.logErrorWithData(e)
         }
+        1
     }
 
     /** Alternative to [callback] when no arguments are needed. */
-    fun simpleCallback(block: () -> Unit) {
-        this.builder.executes {
-            try {
-                block()
-            } catch (e: Exception) {
-                ErrorManager.logErrorWithData(e)
-            }
-            1
+    fun simpleCallback(block: () -> Unit): B? = this.builder.executes {
+        try {
+            block()
+        } catch (e: Exception) {
+            ErrorManager.logErrorWithData(e)
         }
+        1
     }
 
     /** Alternative to [simpleCallback] when a block needs to be executed in a coroutine. */
-    fun coroutineSimpleCallback(
-        config: CoroutineSettings = CoroutineSettings("$this command callback"),
-        block: suspend ArgContext.() -> Unit,
-    ) {
-        this.builder.executes {
-            config.launch {
-                block(ArgContext(it))
-            }
-            1
+    fun CoroutineSettings.coroutineSimpleCallback(block: suspend ArgContext.() -> Unit): B? = builder.executes {
+        this.launch {
+            block(ArgContext(it))
         }
+        1
     }
 
     /**
@@ -117,7 +108,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
         checkGreedy()
         for (name in names) {
             if (name.hasWhitespace()) {
-                val (prevLiteral, nextLiteral) = name.splitLastWhitespace()
+                val [prevLiteral, nextLiteral] = name.splitLastWhitespace()
                 literal(prevLiteral) {
                     literal(nextLiteral) {
                         action(this)
@@ -170,7 +161,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
             internalArg(name, argument, suggestions) { action(BrigadierArgument.of(name)) }
             return
         }
-        val (literalNames, argName) = name.splitLastWhitespace()
+        val [literalNames, argName] = name.splitLastWhitespace()
         literal(literalNames) {
             internalArg(argName, argument, suggestions) { action(BrigadierArgument.of<T>(argName)) }
         }
@@ -190,7 +181,7 @@ open class BrigadierBuilder<B : ArgumentBuilder<FabricClientCommandSource, B>>(
     ) {
         checkGreedy()
         if (name.hasWhitespace()) {
-            val (prevLiteral, nextLiteral) = name.splitLastWhitespace()
+            val [prevLiteral, nextLiteral] = name.splitLastWhitespace()
             literal(prevLiteral) {
                 internalArg(nextLiteral, argument, suggestions, action)
             }

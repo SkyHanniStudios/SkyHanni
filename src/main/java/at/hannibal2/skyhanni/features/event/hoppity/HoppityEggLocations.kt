@@ -91,6 +91,7 @@ object HoppityEggLocations {
     @HandleEvent
     fun onProfileViewerDataLoaded(event: ProfileViewerDataLoadedEvent) {
         if (loadedNeuThisProfile || !HoppityEggsManager.config.waypoints.loadFromNeuPv) return
+        if (event.reason != OPEN) return
 
         val rawLocations = event.getCurrentPlayerData()?.events?.easter?.rabbits?.collectedLocations ?: return
         loadedNeuThisProfile = true
@@ -99,7 +100,7 @@ object HoppityEggLocations {
 
         val collectedEggsApiData = mutableMapOf<IslandType, MutableSet<LorenzVec>>()
 
-        for ((island, locationNameToCoords) in apiEggLocations) {
+        for ([island, locationNameToCoords] in apiEggLocations) {
             val coords = apiCollectedLocations.mapNotNull { locationNameToCoords[it] }
             collectedEggsApiData[island] = coords.toMutableSet()
         }
@@ -110,7 +111,7 @@ object HoppityEggLocations {
 
         val locationStr = StringUtils.pluralize(diff, "location", "locations")
 
-        val message = "Click here to load $diff more collected egg $locationStr from SkyBlock Profile Viewer!"
+        val message = "Click here to load $diff more collected egg $locationStr from ${event.modName}!"
 
         ChatUtils.clickableChat(
             message = message,
@@ -123,7 +124,7 @@ object HoppityEggLocations {
     }
 
     private fun loadApiCollectedEggs(locations: Map<IslandType, Set<LorenzVec>>) {
-        for ((island, coordinates) in locations.entries) {
+        for ([island, coordinates] in locations.entries) {
             coordinates.forEach { saveEggLocation(island, it) }
         }
     }
@@ -142,7 +143,7 @@ object HoppityEggLocations {
         if (!showEggLocationsDebug) return
         val apiLocations = apiEggLocations[SkyBlockUtils.currentIsland] ?: return
         val collectedLocations = islandCollectedLocations
-        for ((name, location) in apiLocations) {
+        for ([name, location] in apiLocations) {
             val isCollected = collectedLocations.contains(location)
             val color = if (isCollected) LorenzColor.GREEN.toChromaColor() else LorenzColor.RED.toChromaColor()
 

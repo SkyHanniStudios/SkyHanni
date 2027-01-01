@@ -33,6 +33,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.MinecraftConsoleFilter
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.VersionConstants
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CompatCoroutineManager
@@ -43,9 +44,6 @@ import at.hannibal2.skyhanni.utils.system.ModVersion
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.resources.Identifier
-import org.apache.logging.log4j.Level
-import org.apache.logging.log4j.LogManager
-import org.apache.logging.log4j.Logger
 import java.io.File
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +71,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
         try {
             SkyHanniRepoManager.initRepo()
         } catch (e: Exception) {
-            Exception("Error reading repo data", e).printStackTrace()
+            SkyHanniLogger.logger.error("Error reading repo data", e)
         }
         InitFinishedEvent.post()
     }
@@ -117,7 +115,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     private fun onClientShutdown() {
         configManager.saveConfig(ConfigFileType.FEATURES, "shutdown-hook", now = true)
         configManager.savePendingConfigs()
-        SkyHanniItemRenderCoordinator.closeAtlas()
+        SkyHanniItemRenderCoordinator.closeAtlases()
     }
 
     const val MODID: String = "skyhanni"
@@ -149,7 +147,6 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     lateinit var seenContributorStorage: SeenContributorStorage
 
     lateinit var configManager: ConfigManager
-    val logger: Logger = LogManager.getLogger("SkyHanni")
 
     val dataDir: File by lazy {
         PlatformUtils.gameDir.resolve(MODID).toFile()
@@ -168,9 +165,6 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     var screenToOpen: Screen? = null
     var shouldCloseScreen: Boolean = true
     private var screenTicks = 0
-    fun consoleLog(message: String) {
-        logger.log(Level.INFO, message)
-    }
 
     @HandleEvent
     private fun onCommandRegistration(event: CommandRegistrationEvent) {
