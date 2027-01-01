@@ -53,7 +53,7 @@ object MineshaftWaypointManager {
         ladderLocation = null
     }
 
-    // This isnt limited to Mineshafts because, the armor stand could be send before the island is detected.
+    // This isn't limited to Mineshafts because the armor stand could be sent before the island is detected.
     @HandleEvent
     private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
         if (!exitArmorStandPattern.matches(event.cleanName)) return
