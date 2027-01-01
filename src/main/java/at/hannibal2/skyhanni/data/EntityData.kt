@@ -5,51 +5,56 @@ import at.hannibal2.skyhanni.data.ElectionApi.derpy
 import at.hannibal2.skyhanni.events.entity.EntityHealthRenderEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityAttributeUpdateEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.AllEntitiesGetter
-import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.baseMaxHealth
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.ai.attributes.Attributes
 import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object EntityData {
 
     private val maxHealthMap = mutableMapOf<Int, Int>()
+    private val maxHealthDirty = mutableSetOf<LivingEntity>()
     private val nametagCache = TimeLimitedCache<Entity, Component>(50.milliseconds, useWeakKeys = true)
     private val healthDisplayCache = TimeLimitedCache<Entity, Pair<Component, Component>>(50.milliseconds, useWeakKeys = true)
     private val lastVisibilityCheck = TimeLimitedCache<Entity, Boolean>(200.milliseconds, useWeakKeys = true)
 
-    // TODO replace with packet detection
-    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onTick() {
-        for (entity in EntityUtils.getEntities<LivingEntity>()) { // this completely ignores the ignored entities list?
-            val maxHealth = entity.baseMaxHealth
-            val id = entity.id
-            val oldMaxHealth = maxHealthMap.getOrDefault(id, -1)
-            if (oldMaxHealth != maxHealth) {
-                maxHealthMap[id] = maxHealth
-                EntityMaxHealthUpdateEvent(entity, maxHealth.derpy()).post()
-            }
-        }
+    private fun onTick() = maxHealthDirty.toList().also { maxHealthDirty.clear() }.forEach { entity ->
+        val maxHealth = entity.baseMaxHealth
+        if (maxHealthMap.put(entity.id, maxHealth) != maxHealth) EntityMaxHealthUpdateEvent(entity, maxHealth.derpy()).post()
     }
 
     @HandleEvent
-    fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<LivingEntity>) {
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<LivingEntity>) {
+        maxHealthDirty += event.entity
+    }
+
+    @HandleEvent
+    private fun onEntityAttributeUpdate(event: EntityAttributeUpdateEvent<LivingEntity>) {
+        if (event.attribute.`is`(Attributes.MAX_HEALTH)) maxHealthDirty += event.entity
+    }
+
+    @HandleEvent
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<LivingEntity>) {
         maxHealthMap -= event.entity.id
+        maxHealthDirty -= event.entity
     }
 
     @HandleEvent
-    fun onWorldChange() {
+    private fun onWorldChange() {
         maxHealthMap.clear()
+        maxHealthDirty.clear()
     }
 
     @HandleEvent
@@ -63,25 +68,21 @@ object EntityData {
     }
 
     @JvmStatic
-    fun despawnEntity(entity: Entity) {
-        EntityLeaveWorldEvent(entity).post()
+    fun getHealthDisplay(entity: Entity, text: Component): Component = healthDisplayCache[entity]?.takeIf {
+        it.first == text
+    }?.second ?: EntityHealthRenderEvent(entity, text).apply { post() }.text.also {
+        healthDisplayCache[entity] = text to it
     }
 
-    @JvmStatic
-    fun getHealthDisplay(entity: Entity, text: Component): Component {
-        healthDisplayCache[entity]?.takeIf { it.first == text }?.let { return it.second }
-        val result = EntityHealthRenderEvent(entity, text).apply { post() }.text
-        healthDisplayCache[entity] = text to result
-        return result
-    }
+    @PublishedApi
+    internal data class EntityCamState(val entity: Entity, val camX: Double, val camY: Double, val camZ: Double)
 
+    @PublishedApi
     @JvmStatic
-    fun shouldRender(entity: Entity, camX: Double, camY: Double, camZ: Double): Boolean {
-        if (GlobalRender.renderDisabled) return true
-        return lastVisibilityCheck.getOrPut(entity) {
+    internal fun EntityCamState.shouldRender(): Boolean = GlobalRender.renderDisabled ||
+        lastVisibilityCheck.getOrPut(entity) {
             !EntityRenderCheckEvent(entity, camX, camY, camZ).post().isCancelled
         }
-    }
 
     @JvmStatic
     fun onDisplayRenderStateUpdate(display: Display) {
