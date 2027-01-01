@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketSentEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
 import at.hannibal2.skyhanni.utils.compat.unformattedTextCompat
@@ -48,11 +49,10 @@ object OtherInventoryData {
         currentInventory = null
     }
 
-    @HandleEvent
-    private fun onTick() {
-        lateEvent?.let {
-            it.post()
-            lateEvent = null
+    private fun queueUpdate(inventory: Inventory) {
+        lateEvent = InventoryUpdatedEvent(inventory)
+        DelayedRun.runNextTickEnd {
+            lateEvent?.also { lateEvent = null }?.post()
         }
     }
 
@@ -113,7 +113,7 @@ object OtherInventoryData {
                             it.items[slot] = itemStack
                         }
                     }
-                    lateEvent = InventoryUpdatedEvent(it)
+                    queueUpdate(it)
                 }
                 return
             }
@@ -136,10 +136,8 @@ object OtherInventoryData {
                     val slot = packet.slot
                     if (slot < it.slotCount) {
                         val itemStack = packet.item
-                        if (itemStack.isNotEmpty()) {
-                            it.items[slot] = itemStack
-                            lateEvent = InventoryUpdatedEvent(it)
-                        }
+                        if (itemStack.isNotEmpty()) it.items[slot] = itemStack else it.items.remove(slot)
+                        queueUpdate(it)
                     }
                 }
                 return

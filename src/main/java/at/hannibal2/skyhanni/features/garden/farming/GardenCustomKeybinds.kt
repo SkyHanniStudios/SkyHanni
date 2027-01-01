@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.garden.farming
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.garden.pests.PestApi
@@ -66,11 +67,8 @@ object GardenCustomKeybinds {
     }
 
     @HandleEvent
-    private fun onTick() {
-        if (!isEnabled()) return
-        val screen = MinecraftCompat.screen ?: return
-        if (screen !is SignEditScreen) return
-        lastWindowOpenTime = SimpleTimeMark.now()
+    private fun onGuiScreenOpen(event: GuiScreenOpenEvent) {
+        if (event.previousGui is SignEditScreen && isEnabled()) lastWindowOpenTime = SimpleTimeMark.now()
     }
 
     @HandleEvent

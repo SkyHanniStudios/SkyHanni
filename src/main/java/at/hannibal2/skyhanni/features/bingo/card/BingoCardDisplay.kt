@@ -61,7 +61,7 @@ object BingoCardDisplay {
             ChatUtils.userError("This command only works on a bingo profile!")
             return
         }
-        if (!config.enabled) {
+        if (!config.enabled.get()) {
             ChatUtils.userError("Bingo Card is disabled in the config!")
             return
         }
@@ -76,7 +76,7 @@ object BingoCardDisplay {
         }
     }
 
-    private fun isEnabled() = config.enabled && SkyBlockUtils.isBingoProfile
+    private fun isEnabled() = config.enabled.get() && SkyBlockUtils.isBingoProfile
 
     @HandleEvent
     private fun onSecondPassed() {

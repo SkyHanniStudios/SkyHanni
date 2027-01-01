@@ -9,6 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class VisitorConfig {
     @Expose
@@ -109,7 +110,7 @@ class VisitorConfig {
     @ConfigOption(name = "Highlight Visitors in SkyBlock", desc = "Highlight visitors outside of the Garden.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var highlightVisitors: Boolean = false
+    val highlightVisitors: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

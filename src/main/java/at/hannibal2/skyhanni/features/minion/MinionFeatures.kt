@@ -30,6 +30,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -47,11 +48,11 @@ import at.hannibal2.skyhanni.utils.RegexUtils.find
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.deceased
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawString
@@ -60,7 +61,6 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import at.hannibal2.skyhanni.utils.toLorenzVec
-import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.level.block.Blocks
 
@@ -238,6 +238,12 @@ object MinionFeatures {
         lastClickedEntity = null
         minionInventoryOpen = true
         lastMinionOpened = 0
+        val hopper = event.inventoryItems[28]
+        DelayedRun.runOrNextTick {
+            if (minionInventoryOpen && IslandType.PRIVATE_ISLAND.isInIsland() && config.hopperProfitDisplay) {
+                display = Renderable.text(updateCoinsPerDay(hopper))
+            }
+        }
     }
 
     @HandleEvent
@@ -298,17 +304,6 @@ object MinionFeatures {
         }
     }
 
-    // Todo this calculation should not happen invariably when null.
-    //  Use a "dirty" flag or something similar, and handle state management.
-    @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    private fun onTick() {
-        if (display != null) return
-
-        if (MinecraftCompat.screen is ContainerScreen && config.hopperProfitDisplay) {
-            display = if (minionInventoryOpen) Renderable.text(updateCoinsPerDay()) else null
-        }
-    }
-
     private fun getMinionName(oldName: String, newTier: Int = 0): String {
         var list = oldName.split(" ").toList()
         val last = list.last()
@@ -318,12 +313,10 @@ object MinionFeatures {
         return list.joinToString(" ") + " $number"
     }
 
-    private fun updateCoinsPerDay(): String {
+    private fun updateCoinsPerDay(hopper: SafeItemStack?): String {
         val loc = lastMinion ?: return "§cNo last minion found! Try reopening the minion view."
-        val slot = InventoryUtils.getItemsInOpenChest().find { it.index == 28 } ?: return ""
-
-        val stack = slot.item
-        val line = stack.getLore().find { it.contains("Held Coins") } ?: return ""
+        hopper ?: return ""
+        val line = hopper.getLore().find { it.contains("Held Coins") } ?: return ""
 
         val duration = minions?.get(loc)?.let {
             val lastClicked = it.lastClicked
@@ -340,7 +333,7 @@ object MinionFeatures {
         val coinsPerDay = (coins / (duration.inWholeMilliseconds)) * 1000 * 60 * 60 * 24
 
         val format = coinsPerDay.toInt().addSeparators()
-        return "§7Coins/day with ${stack.hoverName.formattedTextCompatLeadingWhiteLessResets()}§7: §6$format coins"
+        return "§7Coins/day with ${hopper.hoverName.formattedTextCompatLeadingWhiteLessResets()}§7: §6$format coins"
     }
 
     // TODO reshape to data class, use Resettable

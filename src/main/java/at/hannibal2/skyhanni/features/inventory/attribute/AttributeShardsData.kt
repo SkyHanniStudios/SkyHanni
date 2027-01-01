@@ -13,6 +13,7 @@ import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.NeuRepositoryReloadEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.item.AttributeShardUpdateEvent
 import at.hannibal2.skyhanni.events.item.ShardEvent
 import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.events.item.ShardSource
@@ -390,6 +391,7 @@ object AttributeShardsData {
         attributeAbilityNameToShard = attributeInfo.map { [name, info] ->
             info.abilityName to name
         }.toMap()
+        AttributeShardUpdateEvent.post()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -514,6 +516,7 @@ object AttributeShardsData {
         }
 
         AttributeShardOverlay.updateDisplay()
+        AttributeShardUpdateEvent.post()
     }
 
     private fun addAllMissingShards() {
@@ -547,6 +550,7 @@ object AttributeShardsData {
 
         syncHuntingBoxAmounts(event.inventoryName, shardsInBox, searchActive)
         HuntingBoxValue.processInventory(items)
+        AttributeShardUpdateEvent.post()
     }
 
     private fun readShardInHuntingBox(internalName: NeuInternalName, item: SafeItemStack): String {
@@ -601,6 +605,7 @@ object AttributeShardsData {
         val attributeName = shardInternalNameToShardName(event.shardInternalName)
         val existing = storage?.get(attributeName)?.amountInBox ?: 0
         setAmountInBox(attributeName, (existing + event.amount).coerceAtLeast(0))
+        AttributeShardUpdateEvent.post()
     }
 
     private fun processShard(
@@ -726,6 +731,7 @@ object AttributeShardsData {
 
     fun resetHuntingBoxShards() {
         storage?.forEach { it.value.amountInBox = 0 }
+        AttributeShardUpdateEvent.post()
         ChatUtils.clickableChat(
             "Reset hunting box shards data. Open the hunting box or click here to update the saved data.",
             { HypixelCommands.huntingBox() },

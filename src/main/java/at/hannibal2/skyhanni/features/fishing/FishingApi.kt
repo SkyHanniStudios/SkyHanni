@@ -9,7 +9,6 @@ import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.fishing.BaitUpdateEvent
@@ -209,13 +208,14 @@ object FishingApi {
         resetBobber()
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (event.isMod(5)) {
-            wearingTrophyArmor = isWearingTrophyArmor()
-            wearingEmberArmor = isWearingEmberArmor()
-        }
+    @HandleEvent
+    private fun onOwnInventoryChange() {
+        wearingTrophyArmor = isWearingTrophyArmor()
+        wearingEmberArmor = isWearingEmberArmor()
+    }
 
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onTick() {
         val bobber = bobber?.takeIf { !it.deceased } ?: return
 
         if (bobberHasTouchedLiquid) return

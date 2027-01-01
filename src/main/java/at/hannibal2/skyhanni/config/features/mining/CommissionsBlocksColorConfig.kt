@@ -16,7 +16,7 @@ class CommissionsBlocksColorConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Sneak Toggle", desc = "Quickly disable or enable this feature via sneaking.")

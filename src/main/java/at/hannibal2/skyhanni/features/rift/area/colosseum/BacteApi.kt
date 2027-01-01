@@ -5,12 +5,13 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.MobEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.world.entity.decoration.ArmorStand
 
 @SkyHanniModule
 object BacteApi {
@@ -63,6 +64,7 @@ object BacteApi {
     fun onMobSpawn(event: MobEvent.Spawn.SkyblockMob) {
         if (event.mob.name != "Bacte") return
         bacte = event.mob
+        updatePhase()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -74,7 +76,11 @@ object BacteApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
+        if (event.entity == bacte?.armorStand) updatePhase()
+    }
+
+    private fun updatePhase() {
         val bacte = bacte ?: return
 
         val name = bacte.armorStand?.name?.formattedTextCompatLessResets() ?: return

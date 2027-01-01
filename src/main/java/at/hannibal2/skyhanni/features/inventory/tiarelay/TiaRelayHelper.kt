@@ -6,11 +6,11 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
-import at.hannibal2.skyhanni.utils.InventoryUtils
+import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.sorted
@@ -20,7 +20,11 @@ import kotlin.time.Duration.Companion.minutes
 object TiaRelayHelper {
 
     private val config get() = SkyHanniMod.feature.inventory.helper.tiaRelay
-    private var inInventory = false
+    private val relayInventory = InventoryDetector(
+        checkInventoryName = { it.contains("Network Relay") },
+        onCloseInventory = { event -> if (!event.reopenSameName) DelayedRun.runOrNextTick(::clearResults) },
+    )
+    private val inInventory get() = relayInventory.isInside()
 
     private var lastClickSlot = 0
     private var lastClickTime = SimpleTimeMark.farPast()
@@ -53,17 +57,9 @@ object TiaRelayHelper {
         tryResult()
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!config.soundHelper) return
-
-        if (InventoryUtils.openInventoryName().contains("Network Relay")) {
-            inInventory = true
-        } else {
-            inInventory = false
-            sounds.clear()
-            resultDisplay.clear()
-        }
+    private fun clearResults() {
+        sounds.clear()
+        resultDisplay.clear()
     }
 
     private fun tryResult() {

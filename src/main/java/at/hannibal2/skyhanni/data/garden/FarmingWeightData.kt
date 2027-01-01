@@ -16,7 +16,6 @@ import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardMode
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteLeaderboardType
 import at.hannibal2.skyhanni.data.jsonobjects.elitedev.EliteWeightsJson
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropCollectionAddEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -70,6 +69,7 @@ object FarmingWeightData {
             if (!GardenApi.inGarden()) return@onEnable
             ChatUtils.debug("Updating EliteSkyBlock collections because leaderboard features were toggled on")
             updateCollections()
+            fetchCropWeights()
         }
     }
 
@@ -83,6 +83,7 @@ object FarmingWeightData {
         if (!isEnabled()) return
         ChatUtils.debug("Updating EliteSkyBlock collections on Garden join")
         updateCollections()
+        fetchCropWeights()
     }
 
     @HandleEvent
@@ -97,12 +98,10 @@ object FarmingWeightData {
         if (weightGain >= 5.0) shouldRecalculateWeight = true // weight desyncs over time due to mushroom weight calc
     }
 
-    @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled()) return
-        if (!event.isMod(5)) return
+    private fun fetchCropWeights() {
+        if (!GardenApi.inGarden() || !isEnabled()) return
         if (attemptingCropWeightFetch || hasFetchedCropWeights) return
-
+        attemptingCropWeightFetch = true
         cropWeightsCoroutine.launch {
             getCropWeights()
         }
@@ -234,6 +233,7 @@ object FarmingWeightData {
         apiError = false
         profileId = ""
         shouldRecalculateWeight = false
+        fetchCropWeights()
     }
 
     fun CropType.getFactor(): Double {
@@ -264,7 +264,6 @@ object FarmingWeightData {
     )
 
     private suspend fun getCropWeights() {
-        attemptingCropWeightFetch = true
         val apiResponse = ApiUtils.getJsonResponse(weightStatic).assertSuccess() ?: return
         val apiResponseData = apiResponse.data ?: return
         val apiData = ConfigManager.gson.fromJson<EliteWeightsJson>(apiResponseData)

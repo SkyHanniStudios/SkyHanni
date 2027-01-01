@@ -3,9 +3,9 @@ package at.hannibal2.skyhanni.features.nether
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.getWornSkullTexture
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -28,21 +28,17 @@ object AtomHitBox {
         if (!config.enabled) return
         atomsList.removeIfKey { !it.isAlive }
         for ([entity, atom] in atomsList) {
-            if (entity.distanceToPlayer() > 50) continue
+            if (!atom.isSelected() || entity.distanceToPlayer() > 50) continue
             event.drawHitbox(entity.boundingBox, atom.color)
             event.drawString(entity.getLorenzVec() - LorenzVec(0, 1, 0), atom.displayName)
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    private fun onTick() {
-        if (!config.enabled) return
-
-        for (entity in EntityUtils.getEntitiesNearby<ArmorStand>(50.0)) {
-            val atom = entity.getWornSkullTexture()?.let(AtomType::fromTexture) ?: continue
-            if (!atom.isSelected()) continue
-            atomsList[entity] = atom
-        }
+    @HandleEvent
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
+        if (!event.isHead) return
+        val atom = event.entity.getWornSkullTexture()?.let(AtomType::fromTexture) ?: return
+        atomsList[event.entity] = atom
     }
 
     @HandleEvent

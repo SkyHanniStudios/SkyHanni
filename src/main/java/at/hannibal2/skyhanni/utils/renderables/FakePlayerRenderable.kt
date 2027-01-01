@@ -29,7 +29,7 @@ fun Renderable.Companion.fakePlayer(
     override val verticalAlign = VerticalAlignment.TOP
 
     override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-        if (color != null) RenderLivingEntityHelper.setEntityColor(player, color, colorCondition)
+        if (color != null) RenderLivingEntityHelper.setEntityColor(player, color, condition = colorCondition)
         val mouse = currentRenderPassMousePosition ?: return
         DrawContextUtils.pushPop {
             val peeked = DrawContextUtils.drawContext.pose().get(Matrix3x2f())

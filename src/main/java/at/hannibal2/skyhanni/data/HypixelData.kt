@@ -8,15 +8,18 @@ import at.hannibal2.skyhanni.data.model.TabWidget
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
+import at.hannibal2.skyhanni.events.bingo.BingoProfileChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
+import at.hannibal2.skyhanni.events.minecraft.ScoreboardTitleUpdateEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.bingo.BingoApi
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.RegexUtils.allMatchesComponent
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -29,6 +32,7 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.getSidebarObjective
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 
 /**
  * This class handles "am I on hypixel", and similar states.
@@ -80,12 +84,14 @@ object HypixelData {
     var ironman = false
     var stranded = false
     var bingo = false
+    private var wasBingoProfile = false
 
     var profileName = ""
     var joinedWorld = SimpleTimeMark.farPast()
 
     var skyBlockArea: String? = null
     var skyBlockAreaWithSymbol: String? = null
+    private var scoreboardArea: String? = null
 
     var playerAmountOnIsland = 0
 
@@ -138,14 +144,16 @@ object HypixelData {
     @HandleEvent
     private fun onWorldChange() {
         joinedWorld = SimpleTimeMark.now()
-        skyBlockArea = null
-        skyBlockAreaWithSymbol = null
+        resetArea()
     }
 
     @HandleEvent
-    private fun onDisconnect() {
+    private fun onDisconnect() = resetArea()
+
+    private fun resetArea() {
         skyBlockArea = null
         skyBlockAreaWithSymbol = null
+        scoreboardArea = null
     }
 
     @HandleEvent
@@ -180,33 +188,44 @@ object HypixelData {
     }
 
     // TODO rewrite everything in here
+    @HandleEvent(priority = HandleEvent.HIGHEST)
+    private fun onScoreboardUpdate() = readScoreboard()
+
     @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (SkyBlockUtils.onHypixel && SkyBlockUtils.inSkyBlock) {
-            loop@ for (line in ScoreboardData.sidebarLinesFormatted) {
-                skyblockAreaPattern.matchMatcher(line) {
-                    val originalLocation = group("area").removeColor()
-                    val area = LocationFixData.fixLocation(HypixelLocationApi.island) ?: originalLocation
-                    skyBlockAreaWithSymbol = line.trim()
-                    if (area != skyBlockArea) {
-                        val previousArea = skyBlockArea
-                        skyBlockArea = area
-                        ScoreboardAreaChangeEvent(area, previousArea).post()
-                    }
-                    break@loop
-                }
-            }
+    private fun onScoreboardTitleUpdate(event: ScoreboardTitleUpdateEvent) {
+        DelayedRun.runNextTickEnd(::updateSpecialModes)
+    }
 
-            checkProfileName()
+    @HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST)
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) = updateArea()
+
+    private fun readScoreboard() {
+        if (SkyBlockUtils.inSkyBlock) skyblockAreaPattern.firstMatcher(ScoreboardData.sidebarLinesFormatted) {
+            scoreboardArea = group("area").removeColor()
+            skyBlockAreaWithSymbol = group().trim()
+            updateArea()
         }
+        updateSpecialModes()
+    }
 
+    private fun updateArea() {
+        val area = LocationFixData.fixLocation(HypixelLocationApi.island) ?: scoreboardArea ?: return
+        if (area == skyBlockArea) return
+        val previousArea = skyBlockArea
+        skyBlockArea = area
+        ScoreboardAreaChangeEvent(area, previousArea).post()
+    }
+
+    private fun updateSpecialModes() {
         if (!SkyBlockUtils.onHypixel) return
+        if (HypixelLocationApi.inSkyblock) checkSpecialModes()
+        checkBingoProfile()
+    }
 
-        if (!event.isMod(5)) return
-
-        if (HypixelLocationApi.inSkyblock) {
-            checkSpecialModes()
-        }
+    fun checkBingoProfile() {
+        if (SkyBlockUtils.isBingoProfile == wasBingoProfile) return
+        wasBingoProfile = !wasBingoProfile
+        BingoProfileChangeEvent.post()
     }
 
     @HandleEvent
@@ -217,15 +236,6 @@ object HypixelData {
             TabWidget.COOP -> countPlayersOnIsland(event)
             TabWidget.ISLAND -> countPlayersOnIsland(event)
             else -> Unit
-        }
-    }
-
-    private fun checkProfileName() {
-        if (profileName.isNotEmpty()) return
-
-        TabWidget.PROFILE.matchMatcherFirstLine {
-            profileName = group("profile").lowercase().trim()
-            ProfileJoinEvent(profileName).post()
         }
     }
 
@@ -266,6 +276,7 @@ object HypixelData {
     @HandleEvent
     private fun onIslandJoin() {
         tabListDataDirty = true
+        readScoreboard()
     }
 
     private fun checkIsland(event: WidgetUpdateEvent) {

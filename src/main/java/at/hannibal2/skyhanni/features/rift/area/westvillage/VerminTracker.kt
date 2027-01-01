@@ -19,6 +19,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchAll
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addSearchString
 import at.hannibal2.skyhanni.utils.compat.getIntOrDefault
@@ -29,6 +30,7 @@ import at.hannibal2.skyhanni.utils.tracker.SkyHanniTracker
 import at.hannibal2.skyhanni.utils.tracker.TrackerData
 import com.google.gson.annotations.Expose
 import java.util.regex.Pattern
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object VerminTracker {
@@ -92,10 +94,10 @@ object VerminTracker {
         SILVERFISH(3, "§aSilverfish", silverfishPattern),
     }
 
+    private val vacuumChecker = ThrottledRun(1.seconds, ::checkVacuum)
+
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onSecondPassed() {
-        checkVacuum()
-    }
+    private fun onOwnInventoryChange() = vacuumChecker.request()
 
     private fun checkVacuum() {
         hasVacuum = InventoryUtils.getItemsInOwnInventory()

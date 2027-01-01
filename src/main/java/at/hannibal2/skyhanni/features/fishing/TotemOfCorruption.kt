@@ -5,11 +5,13 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.fishing.TotemOfCorruptionConfig.OutlineType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.ParticleEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
@@ -20,6 +22,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playBeepSound
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.TimeUnit
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
@@ -79,9 +82,19 @@ object TotemOfCorruption {
         config.position.renderRenderables(display, posLabel = "Totem of Corruption")
     }
 
+    private val updater = ThrottledRun(2.seconds, ::update)
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
+        if (timeRemainingPattern.matches(event.cleanName)) updater.request()
+    }
+
     @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!event.repeatSeconds(2)) return
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<ArmorStand>) {
+        if (allTotems.any { it.uuid == event.entity.uuid }) DelayedRun.runNextTick(updater::request)
+    }
+
+    private fun update() {
         if (!isOverlayEnabled()) return
 
         allTotems = getAllTotems()
@@ -136,6 +149,7 @@ object TotemOfCorruption {
             display = emptyList()
             totems = emptyList()
             allTotems = emptyList()
+            updater.request()
         }
     }
 

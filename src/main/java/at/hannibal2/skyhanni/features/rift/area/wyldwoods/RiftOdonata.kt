@@ -2,7 +2,7 @@ package at.hannibal2.skyhanni.features.rift.area.wyldwoods
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
@@ -13,8 +13,6 @@ import at.hannibal2.skyhanni.utils.ColorUtils.toColor
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntities
 import at.hannibal2.skyhanni.utils.EntityUtils.holdingSkullTexture
-import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -29,14 +27,8 @@ object RiftOdonata {
     private val emptyBottle = "EMPTY_ODONATA_BOTTLE".toInternalName()
 
     @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (isEnabled()) {
-            checkHand()
-        }
-    }
-
-    private fun checkHand() {
-        hasBottleInHand = InventoryUtils.getItemInHand()?.getInternalName() == emptyBottle
+    private fun onItemInHandChange(event: ItemInHandChangeEvent) {
+        hasBottleInHand = event.newItem == emptyBottle
     }
 
     @HandleEvent

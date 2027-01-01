@@ -5,6 +5,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class WyldWoodsConfig {
     @Expose
@@ -15,7 +16,7 @@ class WyldWoodsConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var shyWarning: Boolean = true
+    val shyWarning: Property<Boolean> = Property.of(true)
 
     @ConfigOption(name = "Larvas", desc = "")
     @Accordion

@@ -17,6 +17,8 @@ import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -62,10 +64,26 @@ object HoeLevelDisplay {
         "OVERFLOW! Your (?<tool>.+) has just dropped a Tool Exp Capsule!",
     )
 
-    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    private fun onTick() {
-        if (!isEnabled()) return
-        display = getDisplay()?.map(Renderable::text)
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN, priority = HandleEvent.LOW)
+    private fun onItemInHandChange() = update()
+
+    @HandleEvent
+    private fun onGardenToolChange() = update()
+
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN, priority = HandleEvent.LOW)
+    private fun onIslandJoin() = update()
+
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN, priority = HandleEvent.LOWEST)
+    private fun onCropClick() = update()
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.enabled, config.overflow) { update() }
+        update()
+    }
+
+    private fun update() {
+        display = if (isEnabled()) getDisplay()?.map(Renderable::text) else null
     }
 
     private fun getDisplay(): List<String>? = buildList {
@@ -76,12 +94,8 @@ object HoeLevelDisplay {
         val hoeLevels = hoeLevels ?: return null
         val next = if (hoeLevel <= hoeLevels.size) hoeLevels[hoeLevel - 1] else hoeOverflow
 
-        if (hoeLevel > hoeLevels.size && config.overflow) {
-            val uuid = heldItem.getItemUuid()
-            val overflowLevel = getOverflowHoeLevel(uuid)
-            if (overflowLevel != null) {
-                hoeLevel += overflowLevel
-            }
+        if (hoeLevel > hoeLevels.size && config.overflow.get()) {
+            hoeLevel += gardenStorage?.overflowHoeLevels?.get(heldItem.getItemUuid()) ?: 0
         }
         add("§7Level §8$hoeLevel➜§3${hoeLevel + 1}")
 
@@ -109,7 +123,7 @@ object HoeLevelDisplay {
         val heldItemName = heldItem.cleanName
         if (!heldItemName.contains(leveledUpTool)) return
         val overflowLevel = addOverflowHoeLevel(heldItem.getItemUuid())
-        if (isEnabled() && config.overflow && overflowLevel != null) {
+        if (isEnabled() && config.overflow.get() && overflowLevel != null) {
             val currentLevel = heldItem.getHoeLevel() ?: return
             val newComponent = event.chatComponent.copy().append(" §8(§3Level ${currentLevel + overflowLevel}§8)")
             event.replaceComponent(newComponent, "hoe_level")
@@ -133,6 +147,7 @@ object HoeLevelDisplay {
         val currentLevel = getOverflowHoeLevel(uuid) ?: return null
         val newLevel = currentLevel + 1
         storage[uuid] = newLevel
+        update()
         if (newLevel >= 1000) AchievementManager.completeAchievement(HOE_ACHIEVEMENT)
         return newLevel
     }
@@ -146,7 +161,7 @@ object HoeLevelDisplay {
 
     @HandleEvent
     fun onUserLuck(event: UserLuckCalculateEvent) {
-        if (!config.overflow) return
+        if (!config.overflow.get()) return
         val luck = calculateLuck()
         if (luck < 1) return
         event.addLuck(luck)
@@ -238,6 +253,7 @@ object HoeLevelDisplay {
                     }
                     val storage = gardenStorage?.overflowHoeLevels ?: errorStorage(item)
                     storage[uuid] = newLevel - MAX_LEVEL
+                    update()
                     ChatUtils.chat(
                         componentBuilder {
                             append("Updated overflow level for ")
@@ -259,7 +275,8 @@ object HoeLevelDisplay {
         val data = event.getConstant<GardenJson>("Garden")
         hoeLevels = data.hoeExpLevels
         hoeOverflow = data.hoeExpOverflow
+        DelayedRun.runOrNextTick(::update)
     }
 
-    fun isEnabled() = config.enabled
+    fun isEnabled() = config.enabled.get()
 }

@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.garden.cropmilestones.CropMilestonesApi.getMilestoneCounter
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropMilestoneUpdateEvent
 import at.hannibal2.skyhanni.features.garden.CropType
@@ -15,7 +14,6 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 
@@ -42,17 +40,6 @@ object CropSpeedMeter {
             snapshot = emptyList()
         }
         breakBlock()
-    }
-
-    @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled()) return
-        if (!event.isMod(15)) return
-
-        updateDisplay()
-    }
-
-    private fun updateDisplay() {
         display = renderDisplay()
     }
 
@@ -87,6 +74,7 @@ object CropSpeedMeter {
             startCrops = counters
             currentCrop = null
             snapshot = emptyList()
+            display = renderDisplay()
             return
         }
 
@@ -109,7 +97,7 @@ object CropSpeedMeter {
             list.add("§cOpen /cropmilestones again to recalculate!")
 
             snapshot = list
-            updateDisplay()
+            display = renderDisplay()
         }
     }
 
@@ -121,7 +109,6 @@ object CropSpeedMeter {
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!isEnabled()) return
 
-        val display = display.takeIfNotEmpty() ?: return
         GardenApi.config.cropSpeedMeterPos.renderRenderables(display, posLabel = "Crop Speed Meter")
     }
 
@@ -136,6 +123,7 @@ object CropSpeedMeter {
                 enabled = !enabled
                 ChatUtils.chat("Crop Speed Meter " + if (enabled) "§aEnabled" else "§cDisabled")
                 startCrops = emptyMap()
+                display = renderDisplay()
             }
         }
     }

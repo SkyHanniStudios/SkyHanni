@@ -1,15 +1,16 @@
 package at.hannibal2.skyhanni.features.garden.contest
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.garden.farming.FarmingContestEvent
 import at.hannibal2.skyhanni.features.garden.CropType
-import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
@@ -85,17 +86,19 @@ object FarmingContestApi {
         ContestBracket.entries.forEach { it.bracketPattern }
     }
 
-    @HandleEvent
-    private fun onSecondPassed() {
-        if (internalContest && startTime.passedSince() > 20.minutes) {
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onScoreboardUpdate() = checkActiveContest()
+
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onIslandJoin() = checkActiveContest()
+
+    private fun startTimeout() {
+        startTime = SimpleTimeMark.now()
+        DelayedRun.runDelayed(20.minutes) {
+            if (!internalContest || startTime.passedSince() < 20.minutes) return@runDelayed
             FarmingContestEvent(contestCrop!!, FarmingContestPhase.STOP).post()
             internalContest = false
         }
-
-        @Suppress("IsInIslandEarlyReturn")
-        if (!GardenApi.inGarden()) return
-
-        checkActiveContest()
     }
 
     private fun checkActiveContest() {
@@ -105,7 +108,7 @@ object FarmingContestApi {
         if (inContest != currentContest) {
             if (currentContest) {
                 FarmingContestEvent(currentCrop, FarmingContestPhase.START).post()
-                startTime = SimpleTimeMark.now()
+                startTimeout()
             } else {
                 if (startTime.passedSince() > 2.minutes) {
                     FarmingContestEvent(contestCrop!!, FarmingContestPhase.STOP).post()
@@ -115,7 +118,7 @@ object FarmingContestApi {
         } else {
             if (currentCrop != contestCrop && currentCrop != null) {
                 FarmingContestEvent(currentCrop, FarmingContestPhase.CHANGE).post()
-                startTime = SimpleTimeMark.now()
+                startTimeout()
             }
         }
         contestCrop = currentCrop

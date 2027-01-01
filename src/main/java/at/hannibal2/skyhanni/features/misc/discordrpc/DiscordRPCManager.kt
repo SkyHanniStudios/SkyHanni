@@ -79,7 +79,10 @@ object DiscordRPCManager {
         }
         config.enabled.whenChanged { _, new ->
             with(SkyHanniMod) {
-                if (!new) stopCoroutine.launchUnScopedCoroutine(::stop)
+                if (new) autoStart() else stopCoroutine.launchUnScopedCoroutine {
+                    stop()
+                    autoStart()
+                }
             }
         }
     }
@@ -96,9 +99,11 @@ object DiscordRPCManager {
     @HandleEvent
     fun onClientShutdown() = stop()
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick() {
-        if (started || !isEnabled()) return
+    @HandleEvent
+    private fun onIslandJoin() = autoStart()
+
+    private fun autoStart() {
+        if (started || !isEnabled() || !SkyBlockUtils.inSkyBlock) return
         val progress = progressCategory.start("auto start in onTick")
         startCoroutine.launchUnScoped { start(progress) }
         started = true
@@ -310,6 +315,7 @@ object DiscordRPCManager {
             }
         }
         progress.end("end restart")
+        autoStart()
     }
 
     private fun startCommand() {

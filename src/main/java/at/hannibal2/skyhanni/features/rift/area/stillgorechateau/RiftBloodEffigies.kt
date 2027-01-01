@@ -2,16 +2,16 @@ package at.hannibal2.skyhanni.features.rift.area.stillgorechateau
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.jsonobjects.repo.RiftEffigiesJson
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.RawScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
-import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
@@ -80,8 +80,8 @@ object RiftBloodEffigies {
         "Effigies: (?<hearts>(?:(?:§[7c])?⧯)*)",
     )
 
-    private fun getIndex(entity: ArmorStand): Int? =
-        locations.minByOrNull { it.distanceSq(entity.getLorenzVec()) }?.let { locations.indexOf(it) }
+    private fun getEffigy(entity: ArmorStand): Effigy? =
+        effigies[locations.indices.minByOrNull { locations[it].distanceSq(entity.getLorenzVec()) }]
 
     @HandleEvent
     fun onWorldChange() {
@@ -143,27 +143,17 @@ object RiftBloodEffigies {
         }
     }
 
-    @HandleEvent
-    private fun onSecondPassed() {
-        if (!isEnabled()) return
-
-        eLoop@for (entity in LocationUtils.playerLocation().getEntitiesNearby<ArmorStand>(15.0)) {
-            effigiesTimerPattern.matchMatcher(entity.name.formattedTextCompatLessResets()) {
-                val index = getIndex(entity) ?: continue@eLoop
-                val time = TimeUtils.getDuration(group("time"))
-                effigies[index]?.let {
-                    it.state = EffigyState.BROKEN
-                    it.respawnTime = SimpleTimeMark.now() + time
-                }
-                continue@eLoop
-            }
-
-            if (effigiesBreakPattern.matches(entity.name.formattedTextCompatLessResets())) {
-                val index = getIndex(entity) ?: continue
-                effigies[index]?.state = EffigyState.NOT_BROKEN
-                continue
-            }
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
+        val name = event.entity.name.formattedTextCompatLessResets()
+        effigiesTimerPattern.matchMatcher(name) {
+            val effigy = getEffigy(event.entity) ?: return
+            effigy.state = EffigyState.BROKEN
+            effigy.respawnTime = SimpleTimeMark.now() + TimeUtils.getDuration(group("time"))
+            return
         }
+
+        if (effigiesBreakPattern.matches(name)) getEffigy(event.entity)?.state = EffigyState.NOT_BROKEN
     }
 
     @HandleEvent

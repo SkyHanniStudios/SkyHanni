@@ -12,13 +12,14 @@ import at.hannibal2.skyhanni.events.BlockClickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
+import at.hannibal2.skyhanni.utils.RegexUtils.firstMatchGroup
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SafeItemStack
@@ -26,6 +27,7 @@ import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.BlockCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -39,7 +41,9 @@ import kotlin.time.Duration.Companion.seconds
 object FrogMaskFeatures {
     private val config get() = SkyHanniMod.feature.misc.frogMaskFeatures
 
-    private var display: Renderable? = null
+    private var helmetRegion: String? = null
+    private var wrongRegion: String? = null
+    private var isWearingMask = false
 
     private var lastWarning = SimpleTimeMark.farPast()
     private var lastLogClick = SimpleTimeMark.farPast()
@@ -59,55 +63,53 @@ object FrogMaskFeatures {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRenderOverlay() {
-        if (!isEnabled()) return
+        if (!shouldShowDisplay()) return
+        val region = helmetRegion ?: return
 
-        display?.let {
-            config.position.renderRenderable(it, posLabel = "Frog Mask Display")
-        }
+        config.position.renderRenderable(createDisplay(region), posLabel = "Frog Mask Display")
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        if (!isEnabled()) return
-        display = null
-
-        val frogMask = findFrogMask() ?: return
-        activeRegionPattern.firstMatcher(frogMask.getLore()) {
-            val helmetRegion = group("region")
-
-            if (config.warning.enabled) handleWarning(helmetRegion)
-            if (shouldShowDisplay()) handleDisplay(helmetRegion)
-        }
+    private val maskChecker = ThrottledRun(1.seconds) {
+        isWearingMask = InventoryUtils.getHelmet()?.getInternalNameOrNull() == FROG_MASK
+        helmetRegion = findFrogMask()?.let { activeRegionPattern.firstMatchGroup(it.getLore(), "region") }
+        updateWrongRegion()
     }
 
-    private fun findFrogMask(): SafeItemStack? {
-        val helmet = InventoryUtils.getHelmet()
-        if (helmet?.getInternalNameOrNull() == FROG_MASK) {
-            return helmet
-        }
-        return InventoryUtils.getItemsInOwnInventory().firstOrNull { it.getInternalNameOrNull() == FROG_MASK }
-    }
+    @HandleEvent
+    private fun onOwnInventoryChange() = maskChecker.request()
 
-    private fun handleWarning(helmetRegion: String) {
-        if (!IslandType.THE_PARK.isInIsland()) return
-        val inWrongArea = SkyBlockUtils.graphArea != helmetRegion.removeColor()
-        val timeToWarn = lastWarning.passedSince() > config.warning.cooldown.seconds
-
-        if (!inWrongArea || !timeToWarn) return
-
-        when (config.warning.warningType) {
-            WarningType.BEING -> {
-                remindWrongRegion(helmetRegion)
-                lastWarning = SimpleTimeMark.now()
+    @HandleEvent
+    private fun onConfigLoad() {
+        with(config.warning) {
+            ConditionalUtils.onToggle(enabled, warningType) { warnWrongRegion() }
+            ConditionalUtils.onToggle(cooldown) {
+                DelayedRun.runDelayed((lastWarning + cooldown.get().seconds).timeUntil(), ::warnWrongRegion)
             }
+        }
+    }
 
-            WarningType.FORAGING -> {
-                if (isForaging()) {
-                    remindWrongRegion(helmetRegion)
-                    lastWarning = SimpleTimeMark.now()
-                }
-            }
+    @HandleEvent
+    private fun onAreaChange() = updateWrongRegion()
 
+    @HandleEvent
+    private fun onIslandJoin() = updateWrongRegion()
+
+    private fun findFrogMask(): SafeItemStack? =
+        if (isWearingMask) InventoryUtils.getHelmet()
+        else InventoryUtils.getItemsInOwnInventory().firstOrNull { it.getInternalNameOrNull() == FROG_MASK }
+
+    private fun updateWrongRegion() {
+        wrongRegion = helmetRegion?.takeIf { IslandType.THE_PARK.isInIsland() && SkyBlockUtils.graphArea != it.removeColor() }
+        warnWrongRegion()
+    }
+
+    private fun warnWrongRegion() {
+        val region = wrongRegion ?: return
+        if (!config.warning.enabled.get() || lastWarning.passedSince() < config.warning.cooldown.get().seconds) return
+
+        when (val _: WarningType = config.warning.warningType.get()) {
+            WarningType.BEING -> remindWrongRegion(region)
+            WarningType.FORAGING -> if (isForaging()) remindWrongRegion(region)
             WarningType.NEVER -> return
         }
     }
@@ -115,18 +117,16 @@ object FrogMaskFeatures {
     private fun remindWrongRegion(helmetRegion: String) {
         TitleManager.sendTitle("§cWrong Region!")
         ChatUtils.chat("Your Frog Mask currently boosts $helmetRegion§e!")
+        lastWarning = SimpleTimeMark.now()
+        DelayedRun.runDelayed(config.warning.cooldown.get().seconds, ::warnWrongRegion)
     }
 
-    private fun handleDisplay(helmetRegion: String) {
+    private fun createDisplay(helmetRegion: String): Renderable {
         val now = SkyBlockTime.now()
         val nextDay = SkyBlockTime(year = now.year, month = now.month, day = now.day + 1).toTimeMark()
-        updateDisplay(helmetRegion, nextDay)
-    }
-
-    private fun updateDisplay(helmetRegion: String, nextDay: SimpleTimeMark) {
         val timeRemaining = nextDay.timeUntil()
 
-        display = Renderable.horizontal(
+        return Renderable.horizontal(
             frogMaskRenderable,
             Renderable.text("§5Frog Mask§6 - $helmetRegion §6for §b${timeRemaining.format()}"),
             spacing = 1,
@@ -154,16 +154,17 @@ object FrogMaskFeatures {
         if (event.position.getBlockAt() !in logTypes) return
 
         lastLogClick = SimpleTimeMark.now()
+        warnWrongRegion()
     }
 
     private fun isForaging() = lastLogClick.passedSince() < 5.seconds
 
-    private fun isEnabled() = config.warning.enabled || shouldShowDisplay()
+    private fun isEnabled() = config.warning.enabled.get() || shouldShowDisplay()
     private fun shouldShowDisplay(): Boolean = when (config.display) {
         FrogMaskFeaturesConfig.FrogMaskCondition.DISABLED -> false
         FrogMaskFeaturesConfig.FrogMaskCondition.ALWAYS -> true
         FrogMaskFeaturesConfig.FrogMaskCondition.PARK -> IslandType.THE_PARK.isInIsland()
-        FrogMaskFeaturesConfig.FrogMaskCondition.WORN -> InventoryUtils.getHelmet()?.getInternalName() == FROG_MASK
-        FrogMaskFeaturesConfig.FrogMaskCondition.WORN_IN_PARK -> InventoryUtils.getHelmet()?.getInternalName() == FROG_MASK
+        FrogMaskFeaturesConfig.FrogMaskCondition.WORN -> isWearingMask
+        FrogMaskFeaturesConfig.FrogMaskCondition.WORN_IN_PARK -> isWearingMask
     }
 }

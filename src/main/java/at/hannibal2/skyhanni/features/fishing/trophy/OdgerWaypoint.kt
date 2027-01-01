@@ -4,7 +4,6 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -13,6 +12,8 @@ import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.ThrottledRun
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 
@@ -24,13 +25,13 @@ object OdgerWaypoint {
 
     private var trophyFishInInventory = false
 
-    // todo change to onOwnInventoryChange rather than every tick
-    @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled() || !event.isMod(10)) return
+    private val inventoryChecker = ThrottledRun(10.ticks) {
         trophyFishInInventory = InventoryUtils.getItemsInOwnInventory()
             .any { it.getItemCategoryOrNull() == ItemCategory.TROPHY_FISH }
     }
+
+    @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
+    private fun onOwnInventoryChange() = inventoryChecker.request()
 
     @HandleEvent
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {

@@ -19,7 +19,7 @@ class FruitBowlConfig {
     @Expose
     @ConfigEditorBoolean
     @FeatureToggle
-    var playerHighlighter: Boolean = true
+    val playerHighlighter: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Can Click", desc = "Color for players you have not yet clicked at.")

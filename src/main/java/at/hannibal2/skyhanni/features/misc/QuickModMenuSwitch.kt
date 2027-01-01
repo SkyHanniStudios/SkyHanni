@@ -7,11 +7,12 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ModGuiSwitcherJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
 import at.hannibal2.skyhanni.events.render.gui.ScreenDrawnEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ReflectionUtils.getPrivateFieldValue
 import at.hannibal2.skyhanni.utils.ReflectionUtils.getPublicFieldValue
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
@@ -47,9 +48,15 @@ object QuickModMenuSwitch {
     }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.QUICK_MOD_MENU_SWITCH])
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (!config.enabled || !event.isMod(5)) return
-        update()
+    private fun onGuiScreenOpen(event: GuiScreenOpenEvent) = queueUpdate()
+
+    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.QUICK_MOD_MENU_SWITCH])
+    private fun onKeyDown() {
+        if (MinecraftCompat.screen != null) queueUpdate()
+    }
+
+    private fun queueUpdate() {
+        if (config.enabled) DelayedRun.runNextTickEnd(::update)
     }
 
     class Mod(val name: String, val description: List<String>, val command: String, private val guiPath: List<String>) {

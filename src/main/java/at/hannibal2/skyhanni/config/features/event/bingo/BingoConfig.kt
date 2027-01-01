@@ -13,6 +13,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class BingoConfig {
     @Expose
@@ -33,7 +34,7 @@ class BingoConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var minionCraftHelperEnabled: Boolean = true
+    val minionCraftHelperEnabled: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(
@@ -42,7 +43,7 @@ class BingoConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var minionCraftHelperProgressFirst: Boolean = false
+    val minionCraftHelperProgressFirst: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigLink(owner = BingoConfig::class, field = "minionCraftHelperEnabled")

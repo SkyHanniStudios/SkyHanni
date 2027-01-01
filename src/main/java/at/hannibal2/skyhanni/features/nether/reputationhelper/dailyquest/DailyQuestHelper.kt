@@ -11,7 +11,6 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.TrophyFishCaughtEvent
@@ -45,6 +44,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeWordsAtEnd
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
@@ -118,17 +118,16 @@ object DailyQuestHelper {
         QuestLoader.loadFromTabList()
     }
 
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-
-        if (event.repeatSeconds(3)) {
-            checkInventoryForFetchItem()
-        }
+    private val fetchItemChecker = ThrottledRun(3.seconds) {
+        if (isEnabled()) checkInventoryForFetchItem()
     }
+
+    @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
+    private fun onOwnInventoryChange() = fetchItemChecker.request()
 
     fun update() {
         CrimsonIsleReputationHelper.update()
+        DelayedRun.runOrNextTick(fetchItemChecker::request)
     }
 
     @HandleEvent

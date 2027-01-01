@@ -6,10 +6,12 @@ import at.hannibal2.skyhanni.config.features.rift.area.mountaintop.SunGeckoConfi
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
+import at.hannibal2.skyhanni.events.DataWatcherUpdatedEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.events.skyblock.ScoreboardAreaChangeEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -22,12 +24,13 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
-import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat.Companion.isStainedGlass
 import at.hannibal2.skyhanni.utils.renderables.Renderable
+import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.world.entity.LivingEntity
 import java.awt.Color
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -37,7 +40,9 @@ import kotlin.time.Duration.Companion.seconds
 object SunGeckoHelper {
     private val config: SunGeckoConfig get() = SkyHanniMod.feature.rift.area.mountaintop.sunGecko
 
-    private val display = mutableListOf<Renderable>()
+    private var healthDisplay = emptyList<Renderable>()
+    private var modifierDisplay = emptyList<Renderable>()
+    private var hasComboManiaTalisman = false
     private val modifiers: MutableSet<Modifiers> = mutableSetOf()
     private val patternGroup = RepoPattern.group("rift.area.mountaintop.sun-gecko")
 
@@ -86,7 +91,6 @@ object SunGeckoHelper {
     private var currentBoss: Mob? = null
 
     private fun reset() {
-        display.clear()
         healthLeft = 250
         totalHealth = 250
         actionBarFormatted = ""
@@ -99,7 +103,15 @@ object SunGeckoHelper {
     }
 
     private fun updateDisplay() {
-        display.clear()
+        healthDisplay = createHealthDisplay()
+        modifierDisplay = buildList {
+            addString("§6Modifiers:")
+            if (modifiers.isEmpty()) addString("§eNone")
+            modifiers.forEach { addString("§e${it.formattedName}") }
+        }
+    }
+
+    private fun createHealthDisplay(): List<Renderable> = buildList {
         var displayHealthLeft = healthLeft
         var displayTotalHealth = totalHealth
         if (Modifiers.REVIVAL in modifiers) {
@@ -113,36 +125,24 @@ object SunGeckoHelper {
         }
 
         val health = "$healthColor$displayHealthLeft§f/§a$displayTotalHealth§c❤"
-        display.addString("§eSun Gecko $health")
-        display.addString("$actionBarFormatted §e§lCombo: x$combo")
+        addString("§eSun Gecko $health")
+        addString("$actionBarFormatted §e§lCombo: x$combo")
+    }
 
+    private fun createComboTimer(): Renderable {
         // this is just a total guess, but it looks right enough
         // I think its inconsistent because of how often the action bar updates
         var expiryTime = 4.seconds + 700.milliseconds
-        if (InventoryUtils.isItemInInventory(COMBO_MANIA_TALISMAN)) {
+        if (hasComboManiaTalisman) {
             expiryTime += 500.milliseconds
         }
         if (modifiers.contains(Modifiers.COLLECTIVE)) {
             expiryTime += (modifiers.size * 200).milliseconds
         }
         val timeLeft = timeSinceLastHit + expiryTime
-        if (timeLeft.timeUntil().inWholeMilliseconds > expiryTime.inWholeMilliseconds - 800.milliseconds.inWholeMilliseconds ||
-            timeLeft.isInPast()
-        ) {
-            display.addString("§aCombo Timer: ${expiryTime.format()}/${expiryTime.format()}")
-        } else {
-            display.addString("§aCombo Timer: ${timeLeft.timeUntil().format(showMilliSeconds = true)}/${expiryTime.format()}")
-        }
-
-        if (config.showModifiers) {
-            display.addString("§6Modifiers:")
-            if (modifiers.isEmpty()) {
-                display.addString("§eNone")
-            }
-            for (modifier in modifiers) {
-                display.addString("§e${modifier.formattedName}")
-            }
-        }
+        val isFull = timeLeft.isInPast() || timeLeft.timeUntil() > expiryTime - 800.milliseconds
+        val formattedTimeLeft = if (isFull) expiryTime.format() else timeLeft.timeUntil().format(showMilliSeconds = true)
+        return Renderable.text("§aCombo Timer: $formattedTimeLeft/${expiryTime.format()}")
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -168,15 +168,22 @@ object SunGeckoHelper {
                     currentBoss = mob
                 }
             }
+            sampleBoss()
         }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onTick() {
+    private fun onDataWatcherUpdate(event: DataWatcherUpdatedEvent<LivingEntity>) {
+        if (event.entity == currentBoss?.baseEntity) sampleBoss()
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onEntityMaxHealthUpdate(event: EntityMaxHealthUpdateEvent) {
+        if (event.entity == currentBoss?.baseEntity) sampleBoss()
+    }
+
+    private fun sampleBoss() {
         if (!isEnabled() || !inTimeChamber) return
-
-        updateDisplay()
-
         if (currentBoss?.baseEntity?.isAlive == false) {
             currentBoss = null
         }
@@ -190,14 +197,20 @@ object SunGeckoHelper {
         }
         healthLeft = health
         totalHealth = boss.maxHealth
+        updateDisplay()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     private fun onGuiRenderOverlay() {
         if (!isEnabled() || !inTimeChamber) return
 
-        val display = display.takeIfNotEmpty() ?: return
+        val display = healthDisplay + createComboTimer() + if (config.showModifiers) modifierDisplay else emptyList()
         config.position.renderRenderables(display, 0, "Sun Gecko Helper")
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onOwnInventoryChange() {
+        hasComboManiaTalisman = InventoryUtils.isItemInInventory(COMBO_MANIA_TALISMAN)
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -212,6 +225,7 @@ object SunGeckoHelper {
             if (!stack.isStainedGlass(ColoredBlockCompat.LIME)) continue
             modifiers.add(modifier)
         }
+        updateDisplay()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -249,6 +263,7 @@ object SunGeckoHelper {
                 comboHitCount = 1
             }
             actionBarFormatted = "§a$comboHitCount/$totalHits"
+            updateDisplay()
         }
     }
 
@@ -259,6 +274,7 @@ object SunGeckoHelper {
             if (line.startsWith(" Big damage in: §d")) {
                 modifiers.add(Modifiers.TIME_SLICED)
                 timeSliceDuration = TimeUtils.getDuration(line.replace(" Big damage in: §d", ""))
+                updateDisplay()
             }
         }
     }
@@ -279,6 +295,7 @@ object SunGeckoHelper {
                     modifiers.add(modifier)
                 }
             }
+            updateDisplay()
         }
     }
 
@@ -288,6 +305,7 @@ object SunGeckoHelper {
         if (!isEnabled()) return
         reset()
         inTimeChamber = event.area == "Time Chamber"
+        updateDisplay()
     }
 
     private fun isEnabled() = config.enabled && RiftApi.inMountainTop()

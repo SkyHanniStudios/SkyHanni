@@ -3,12 +3,14 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.OwnInventoryArmorUpdateEvent
+import at.hannibal2.skyhanni.events.OwnInventoryChangeEvent
 import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.inventory.ItemAddInInventoryEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.events.minecraft.packet.PacketSentEvent
+import at.hannibal2.skyhanni.mixins.hooks.HeldItemHook
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
@@ -19,6 +21,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
@@ -27,8 +30,10 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessRes
 import at.hannibal2.skyhanni.utils.compat.getItemOnCursor
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
-import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -37,7 +42,8 @@ import kotlin.time.Duration.Companion.seconds
 object OwnInventoryData {
 
     private var inventorySnapshot = InventorySnapshot()
-    private var dirty = false
+    private var checkQueued = false
+    private var lastStacks = emptyList<Pair<SafeItemStack?, Int?>>()
 
     /**
      * REGEX-TEST: §aMoved §r§e10 Wheat§r§a from your Sacks to your inventory.
@@ -51,12 +57,7 @@ object OwnInventoryData {
     fun onItemPickupReceivePacket(event: PacketReceivedEvent) {
         val packet = event.packet
         when (packet) {
-            is ClientboundTakeItemEntityPacket -> {
-                dirty = true
-            }
             is ClientboundContainerSetSlotPacket -> {
-                dirty = true
-
                 if (packet.containerId != 0) return
 
                 val slot = packet.slot
@@ -88,28 +89,54 @@ object OwnInventoryData {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onClickEntity(event: PacketSentEvent) {
-        val packet = event.packet
-
-        if (packet is ServerboundContainerClickPacket) {
-            dirty = true
+        when (event.packet) {
+            is ServerboundContainerClickPacket,
+            is ServerboundPlayerActionPacket,
+            is ServerboundUseItemPacket,
+            is ServerboundUseItemOnPacket,
+            -> queueCheck()
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick() {
-        if (inventorySnapshot.isEmpty()) {
-            inventorySnapshot = getCurrentItems()
-        }
+    fun queueCheck() {
+        if (checkQueued) return
+        checkQueued = true
+        DelayedRun.runNextTickEnd(::checkInventory)
+    }
 
-        if (!dirty) return
-        dirty = false
+    private fun checkInventory() {
+        checkQueued = false
+        if (!SkyBlockUtils.inSkyBlock) return
+        MinecraftCompat.localPlayerOrNull?.inventory?.let(HeldItemHook::check)
+        val stacks = getStacksWithCount()
+        if (stacks == lastStacks) return
+        lastStacks = stacks
+        OwnInventoryChangeEvent.post()
 
         val newSnapshot = getCurrentItems()
-        for ([internalName, amount] in calculateAddedItems(inventorySnapshot, newSnapshot)) {
-            addItem(internalName, amount)
+        if (!inventorySnapshot.isEmpty()) {
+            for ([internalName, amount] in calculateAddedItems(inventorySnapshot, newSnapshot)) {
+                addItem(internalName, amount)
+            }
         }
         inventorySnapshot = newSnapshot
     }
+
+    private fun getStacksWithCount(): List<Pair<SafeItemStack?, Int?>> {
+        val stacks = InventoryUtils.getItemsInOwnInventoryWithNull().orEmpty().toList() + InventoryUtils.getArmor()
+        return stacks.map { it to it?.count }
+    }
+
+    private fun resendChange() {
+        lastStacks = emptyList()
+        queueCheck()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = resendChange()
+
+    @HandleEvent
+    private fun onConfigLoad() = resendChange()
 
     private fun getCurrentItems(): InventorySnapshot {
         val inventoryItems = mutableMapOf<NeuInternalName, Int>()
@@ -129,6 +156,7 @@ object OwnInventoryData {
     @HandleEvent
     fun onWorldChange() {
         inventorySnapshot = InventorySnapshot()
+        resendChange()
     }
 
     internal data class InventorySnapshot(

@@ -6,9 +6,12 @@ import at.hannibal2.skyhanni.events.IslandJoinEvent
 import at.hannibal2.skyhanni.events.SkyHanniWarpEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.minecraft.packet.PacketSentEvent
+import at.hannibal2.skyhanni.events.player.PlayerSneakEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
@@ -16,6 +19,7 @@ import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket
 import net.minecraft.world.entity.LivingEntity
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -44,6 +48,7 @@ object EntityMovementData {
     }
 
     private val entityLocation = mutableMapOf<LivingEntity, LorenzVec>()
+    private var lastSneaking = false
 
     fun addToTrack(entity: LivingEntity) {
         if (entity !in entityLocation) {
@@ -88,10 +93,19 @@ object EntityMovementData {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
+    private fun onInputPacket(event: PacketSentEvent) {
+        if (event.packet !is ServerboundPlayerInputPacket) return
+        val sneaking = PlayerUtils.isSneaking()
+        if (sneaking == lastSneaking) return
+        lastSneaking = sneaking
+        PlayerSneakEvent(sneaking).post()
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         addToTrack(MinecraftCompat.localPlayerOrThrow)
 
-        for (entity in entityLocation.keys) {
+        for (entity in entityLocation.keys.toList()) {
             if (entity.deceased) continue
 
             val newLocation = entity.getLorenzVec()

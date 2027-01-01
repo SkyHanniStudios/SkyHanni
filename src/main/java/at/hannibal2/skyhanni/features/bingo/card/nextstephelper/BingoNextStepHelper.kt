@@ -7,8 +7,7 @@ import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.SkillExperience
-import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.CollectionUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.bingo.BingoApi
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.ChatMessageStep
@@ -23,6 +22,8 @@ import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.Progressio
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.steps.SkillLevelStep
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
@@ -32,6 +33,8 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.ThrottledRun
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
@@ -40,6 +43,9 @@ object BingoNextStepHelper {
 
     private val config get() = SkyHanniMod.feature.event.bingo.bingoCard
     private var dirty = true
+    private val stepChecker = ThrottledRun(5.ticks) {
+        if (isEnabled()) updateCurrentSteps()
+    }
 
     private val patternGroup = RepoPattern.group("bingo.steps")
     private val crystalObtainedPattern by patternGroup.pattern(
@@ -91,6 +97,7 @@ object BingoNextStepHelper {
         }
 
         currentHelp = drawDisplay(output)
+        stepChecker.request()
 
         output?.let { SkyHanniLogger.logger.info(it.toString()) }
     }
@@ -146,20 +153,38 @@ object BingoNextStepHelper {
     }
 
     @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onConfigLoad() {
+        config.enabled.onEnable(::refresh)
+    }
+
+    @HandleEvent
+    private fun onBingoCardUpdate() {
+        DelayedRun.runOrNextTick(::refresh)
+    }
+
+    @HandleEvent
+    private fun onBingoProfileChange() = refresh()
+
+    @HandleEvent
+    private fun onIslandJoin() = refresh()
+
+    @HandleEvent
+    private fun onOwnInventoryChange() = stepChecker.request()
+
+    @HandleEvent
+    private fun onSkillExperienceUpdate() = stepChecker.request()
+
+    @HandleEvent
+    private fun onCollectionUpdate(event: CollectionUpdateEvent) {
+        DelayedRun.runOrNextTick(stepChecker::request)
+    }
+
+    private fun refresh() {
         if (!isEnabled()) return
 
         update()
         updateIslandsVisited()
-    }
-
-    @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled()) return
-
-        if (event.isMod(5)) {
-            updateCurrentSteps()
-        }
+        stepChecker.request()
     }
 
     private var nextMessageIsCrystal = false
@@ -473,7 +498,7 @@ object BingoNextStepHelper {
         return this
     }
 
-    private fun isEnabled() = SkyBlockUtils.isBingoProfile && config.enabled
+    private fun isEnabled() = SkyBlockUtils.isBingoProfile && config.enabled.get()
 
     @HandleEvent
     fun onCommandRegistration(event: CommandRegistrationEvent) {

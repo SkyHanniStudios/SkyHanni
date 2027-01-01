@@ -2,14 +2,20 @@ package at.hannibal2.skyhanni.features.nether
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.data.EntityMovementData
 import at.hannibal2.skyhanni.data.IslandGraphs
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesInBoundingBox
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
 import at.hannibal2.skyhanni.utils.GraphUtils
@@ -17,6 +23,8 @@ import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.ThrottledRun
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.navigation.NavigationUtils
 import at.hannibal2.skyhanni.utils.render.LineDrawer
@@ -24,6 +32,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.draw3DLine
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawFilledBoundingBox
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactPlayerEyeLocation
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.expandBlock
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.cubemob.Slime
@@ -54,12 +63,15 @@ object MatriarchHelper {
 
     private var exitNode: GraphNode? = null
 
+    private val moveUpdater = ThrottledRun(1.ticks, ::update)
+
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<ArmorStand>) {
         if (!event.isHead) return
         val entity = event.entity
         if (!entity.wearingSkullTexture(HEAVY_PEARL_TEXTURE)) return
         if (pearls.none { it.armorStand == entity }) candidates.add(entity)
+        update()
     }
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
@@ -70,16 +82,32 @@ object MatriarchHelper {
             is Slime -> pearls.removeIf { it.slime == entity }
             else -> return
         }
+        update()
     }
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
-    private fun onTick() {
-        if (!isEnabled() || SkyBlockUtils.graphArea != AREA_NAME) return
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<Slime>) {
+        DelayedRun.runNextTick(::update)
+    }
+
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onEntityMove(event: EntityMoveEvent<LivingEntity>) {
+        val entity = event.entity
+        if (entity is LocalPlayer || pearls.any { it.slime == entity }) moveUpdater.request()
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.enabled, config.line, config.simpleLine, config.useShortestDistance) { update() }
+    }
+
+    private fun update() {
+        if (!isEnabled() || !IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.graphArea != AREA_NAME) return
         checkCandidates()
-        if (!config.line) return
+        if (!config.line.get()) return
         pearlWaypoints.clear()
         pearlWaypoints.addAll(accessPearls())
-        if (config.simpleLine) return
+        if (config.simpleLine.get()) return
         path.clear()
         path.addAll(pearlWaypoints)
         val exitNode = getExitNode() ?: return
@@ -112,6 +140,7 @@ object MatriarchHelper {
             }
             iterator.remove()
             pearls.add(Pearl(armorStand, slime, node))
+            EntityMovementData.addToTrack(slime)
         }
         if (pearls.size > 3) {
             ErrorManager.logErrorStateWithData(
@@ -123,7 +152,7 @@ object MatriarchHelper {
         }
     }
 
-    private fun accessPearls(): List<LorenzVec> = if (config.useShortestDistance) {
+    private fun accessPearls(): List<LorenzVec> = if (config.useShortestDistance.get()) {
         if (pearls.size != lastTspPearls) {
             lastTspPearls = pearls.size
             tspCache = NavigationUtils.getRouteLocations(pearls.map { it.node }, maxIterations = 5)
@@ -138,7 +167,7 @@ object MatriarchHelper {
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onAreaChange() {
-        if (SkyBlockUtils.graphArea != AREA_NAME) reset()
+        if (SkyBlockUtils.graphArea != AREA_NAME) reset() else update()
     }
 
     @HandleEvent
@@ -166,10 +195,10 @@ object MatriarchHelper {
                 event.drawFilledBoundingBox(it.slime.boundingBox.expandBlock(), color, 1f)
             }
         }
-        if (config.line) {
+        if (config.line.get()) {
             val color = config.lineColor.toColor()
             var prePoint = event.exactPlayerEyeLocation()
-            if (config.simpleLine) {
+            if (config.simpleLine.get()) {
                 pearlWaypoints.forEach { point ->
                     event.draw3DLine(prePoint, point, color, 10, true)
                     prePoint = point
@@ -188,7 +217,8 @@ object MatriarchHelper {
     private fun onIslandGraphReload() {
         exitNode = null
         reset()
+        update()
     }
 
-    private fun isEnabled() = config.enabled
+    private fun isEnabled() = config.enabled.get()
 }

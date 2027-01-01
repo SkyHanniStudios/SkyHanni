@@ -2,13 +2,15 @@ package at.hannibal2.skyhanni.features.combat.end
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -19,6 +21,10 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object ProfitPerDragon {
     var finishedLoot = true
+        set(value) {
+            field = value
+            if (!value) DelayedRun.runNextTick { lootScanner.request() }
+        }
 
     private val scannedLootUUIDs = mutableSetOf<UUID>()
     private val dragonLoot = mutableMapOf<NeuInternalName, Int>()
@@ -132,13 +138,12 @@ object ProfitPerDragon {
         else -> 0
     }
 
-    private var lastScanned = SimpleTimeMark.farPast()
+    private val lootScanner = ThrottledRun(1.seconds) {
+        if (IslandType.THE_END.isInIsland() && !DragonFeatures.eggSpawned && !finishedLoot) scanForLoot()
+    }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
-    private fun onTick() {
-        if (lastScanned.passedSince() >= 1.seconds && !DragonFeatures.eggSpawned && !finishedLoot) {
-            scanForLoot()
-            lastScanned = SimpleTimeMark.now()
-        }
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
+        if (!finishedLoot) lootScanner.request()
     }
 }

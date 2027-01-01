@@ -5,9 +5,9 @@ import at.hannibal2.skyhanni.api.pet.PetStorageApi
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
@@ -57,10 +57,11 @@ object PetAchievements {
         event.register(turtleAchievement, TURTLE_ACHIEVEMENT)
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed(event: SecondPassedEvent) {
+    @HandleEvent
+    private fun onOwnInventoryChange() = checkTurtle()
+
+    private fun checkTurtle() {
         if (AchievementManager.isCompleted(TURTLE_ACHIEVEMENT)) return
-        if (!event.repeatSeconds(10)) return
         val pets = ProfileStorageData.petProfiles?.pets ?: return
         if (InventoryUtils.getHelmet()?.getInternalNameOrNull() != SLIME_HAT) return
         for (pet in pets) {
@@ -73,6 +74,7 @@ object PetAchievements {
     @HandleEvent(onlyOnSkyblock = true)
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         if (!PetStorageApi.inMainPetMenuName()) return
+        DelayedRun.runNextTickEnd(::checkTurtle)
         val pets = ProfileStorageData.petProfiles?.pets ?: return
         for (pet in pets) {
             val xp = pet.exp ?: 0.0

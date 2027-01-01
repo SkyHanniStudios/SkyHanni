@@ -5,14 +5,15 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.EntityUtils.getBlockInHand
 import at.hannibal2.skyhanni.utils.EntityUtils.hasSkullTexture
@@ -181,29 +182,10 @@ object EndermanSlayerFeatures {
         }
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.THE_END)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        nukekubiSkulls.removeAll {
-            if (it.deceased) {
-                RenderLivingEntityHelper.removeEntityColor(it)
-            }
-            it.deceased
-        }
-        flyingBeacons.removeAll {
-            if (it.deceased) {
-                RenderLivingEntityHelper.removeEntityColor(it)
-            }
-            it.deceased
-        }
-
-        // Removing the beacon if It's still there after 7 seconds.
-        // This is just a workaround for the cases where the ServerBlockChangeEvent don't detect the beacon despawn info.
-        val toRemove = sittingBeacon.filter { it.value.passedSince() > 7.seconds }
-        if (toRemove.isNotEmpty()) {
-            sittingBeacon = sittingBeacon.editCopy {
-                toRemove.keys.forEach { remove(it) }
-            }
-        }
+    @HandleEvent
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<ArmorStand>) {
+        nukekubiSkulls -= event.entity
+        flyingBeacons -= event.entity
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
@@ -217,6 +199,11 @@ object EndermanSlayerFeatures {
                 flyingBeacons.remove(armorStand)
                 RenderLivingEntityHelper.removeEntityColor(armorStand)
                 sittingBeacon = sittingBeacon.editCopy { this[location] = SimpleTimeMark.now() }
+                // Removing the beacon if It's still there after 7 seconds.
+                // This is just a workaround for the cases where the ServerBlockChangeEvent don't detect the beacon despawn info.
+                DelayedRun.runDelayed(7.seconds) {
+                    sittingBeacon = sittingBeacon.filterValues { it.passedSince() < 7.seconds }
+                }
                 logger.log("Replaced flying beacon with sitting beacon at $location")
             }
         } else {

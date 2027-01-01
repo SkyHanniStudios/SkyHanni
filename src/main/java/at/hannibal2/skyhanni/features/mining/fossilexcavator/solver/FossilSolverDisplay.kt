@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
+import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.RenderInventoryItemTipEvent
 import at.hannibal2.skyhanni.features.mining.fossilexcavator.FossilExcavatorApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -20,6 +21,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -92,27 +94,25 @@ object FossilSolverDisplay {
         possibleFossilTypes = emptySet()
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    private fun onTick() {
+    @HandleEvent(priority = HandleEvent.LOW, onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!isEnabled()) return
-        val slots = InventoryUtils.getItemsInOpenChest()
-        val itemNames = slots.map { it.item.cleanName }
+        val items = event.inventoryItems.toSortedMap()
+        val itemNames = items.values.map { it.cleanName }
         if (itemNames != inventoryItemNames) {
             inventoryItemNames = itemNames
             if (inExcavatorMenu) return
 
-            updateData()
+            updateData(items)
         }
     }
 
-    private fun updateData() {
+    private fun updateData(items: Map<Int, SafeItemStack>) {
         val fossilLocations = mutableSetOf<Int>()
         val dirtLocations = mutableSetOf<Int>()
 
         var foundChargesRemaining = false
-        for (slot in InventoryUtils.getItemsInOpenChest()) {
-            val stack = slot.item
-            val slotIndex = slot.containerSlot
+        for ([slotIndex, stack] in items) {
             val stackName = stack.cleanName
             val isDirt = stackName == "Dirt"
             val isFossil = stackName == "Fossil"

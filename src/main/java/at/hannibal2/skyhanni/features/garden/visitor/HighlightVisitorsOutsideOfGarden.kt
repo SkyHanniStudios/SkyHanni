@@ -6,11 +6,14 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenVisitor
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityClickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.getEntitiesNearby
 import at.hannibal2.skyhanni.utils.EntityUtils.getSkinTexture
@@ -44,6 +47,7 @@ object HighlightVisitorsOutsideOfGarden {
                 visitor.skinOrType = visitor.skinOrType?.replace("\\n", "")?.replace("\n", "")
             }
         }
+        DelayedRun.runOrNextTick(::highlightAll)
     }
 
     private fun getSkinOrTypeFor(entity: Entity): String {
@@ -63,17 +67,24 @@ object HighlightVisitorsOutsideOfGarden {
         }
     }
 
-    // TODO: optimize to not get entities every second
-    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    private fun onSecondPassed() {
-        if (!config.highlightVisitors) return
+    private fun onConfigLoad() {
+        config.highlightVisitors.onEnable { highlightAll() }
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = highlightAll()
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<LivingEntity>) = highlight(event.entity)
+
+    @OptIn(AllEntitiesGetter::class)
+    private fun highlightAll() = EntityUtils.getEntities<LivingEntity>().forEach(::highlight)
+
+    private fun highlight(entity: LivingEntity) {
+        if (!config.highlightVisitors.get() || entity is ArmorStand || !isVisitor(entity)) return
         val color = LorenzColor.DARK_RED.toColor().addAlpha(50)
-        EntityUtils.getEntities<LivingEntity>()
-            .filter { it !is ArmorStand && isVisitor(it) }
-            .forEach {
-                RenderLivingEntityHelper.setEntityColor(it, color) { config.highlightVisitors }
-            }
+        RenderLivingEntityHelper.setEntityColor(entity, color, isPinned = true) { config.highlightVisitors.get() }
     }
 
     private val shouldBlock

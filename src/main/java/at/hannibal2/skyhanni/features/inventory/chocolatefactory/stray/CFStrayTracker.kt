@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
+import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.hoppity.EggFoundEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityEggType
@@ -12,7 +13,6 @@ import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.DelayedRun
-import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.toSingleLineLore
 import at.hannibal2.skyhanni.utils.LorenzRarity
@@ -272,13 +272,14 @@ object CFStrayTracker {
     }
 
     @HandleEvent
-    private fun onSecondPassed() {
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!isEnabled()) return
-        InventoryUtils.getItemsInOpenChest().filter {
-            claimedStraysSlots.contains(it.containerSlot)
-        }.forEach {
-            if (!strayCaughtPattern.matches(it.item.hoverName.formattedTextCompatLeadingWhiteLessResets())) {
-                claimedStraysSlots.removeAt(claimedStraysSlots.indexOf(it.containerSlot))
+        DelayedRun.runOrNextTick {
+            for ([slot, item] in event.inventoryItems) {
+                if (slot !in claimedStraysSlots) continue
+                if (!strayCaughtPattern.matches(item.hoverName.formattedTextCompatLeadingWhiteLessResets())) {
+                    claimedStraysSlots.remove(slot)
+                }
             }
         }
     }

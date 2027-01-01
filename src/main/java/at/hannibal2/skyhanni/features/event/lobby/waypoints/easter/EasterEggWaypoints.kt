@@ -6,8 +6,11 @@ import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.hypixel.modapi.HypixelApiServerChangeEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -23,7 +26,7 @@ object EasterEggWaypoints {
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!config.allWaypoints && !config.allEntranceWaypoints) return
+        if (!config.allWaypoints.get() && !config.allEntranceWaypoints.get()) return
         if (!isEgg) return
 
         if (!isEnabled()) return
@@ -37,16 +40,34 @@ object EasterEggWaypoints {
             egg.found = true
             if (closest == egg) {
                 closest = null
+                update()
             }
         }
     }
 
     var active = false
 
-    private fun isActive(): Boolean = isEnabled() && config.allWaypoints || config.allEntranceWaypoints
+    private fun isActive(): Boolean = isEnabled() && config.allWaypoints.get() || config.allEntranceWaypoints.get()
 
     @HandleEvent
-    private fun onSecondPassed() {
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.allWaypoints, config.allEntranceWaypoints, config.onlyClosest) { update() }
+    }
+
+    @HandleEvent
+    private fun onScoreboardUpdate() = update()
+
+    @HandleEvent
+    private fun onServerChange(event: HypixelApiServerChangeEvent) {
+        DelayedRun.runNextTick(::update)
+    }
+
+    @HandleEvent
+    private fun onIslandGraphReload() {
+        DelayedRun.runNextTick(::update)
+    }
+
+    private fun update() {
         active = isActive()
         if (!active) return
 
@@ -58,12 +79,11 @@ object EasterEggWaypoints {
 
 
         if (!isEgg) return
-        if (!config.onlyClosest) return
-        if (closest != null) return
+        if (!config.onlyClosest.get()) return
+        if (closest != null || IslandGraphs.currentIslandGraph == null) return
         val notFoundEggs = EasterEgg.entries.filter { !it.found }
         if (notFoundEggs.isEmpty()) return
         val nextEgg = notFoundEggs.minByOrNull { it.waypoint.distanceSqToPlayer() } ?: error("next easter egg is null")
-        if (IslandGraphs.currentIslandGraph == null) return
         closest = nextEgg
 
         IslandGraphs.pathFind(
@@ -79,7 +99,7 @@ object EasterEggWaypoints {
         if (!isEnabled()) return
         if (!isEgg) return
 
-        if (config.allWaypoints) {
+        if (config.allWaypoints.get()) {
             for (egg in EasterEgg.entries) {
                 if (!egg.shouldShow()) continue
                 event.drawWaypointFilled(egg.waypoint, LorenzColor.AQUA.toColor())
@@ -87,7 +107,7 @@ object EasterEggWaypoints {
             }
         }
 
-        if (config.allEntranceWaypoints) {
+        if (config.allEntranceWaypoints.get()) {
             for (eggEntrance in EggEntrance.entries) {
                 if (!eggEntrance.easterEgg.any { it.shouldShow() }) continue
                 event.drawWaypointFilled(eggEntrance.waypoint, LorenzColor.YELLOW.toColor())
@@ -101,7 +121,7 @@ object EasterEggWaypoints {
             return false
         }
 
-        return if (config.onlyClosest) closest == this else true
+        return if (config.onlyClosest.get()) closest == this else true
     }
 
     // TODO use regex with the help of knowing the original lore. Will most likely need to wait until next egg event
