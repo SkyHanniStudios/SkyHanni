@@ -97,7 +97,7 @@ object ItemNameResolver {
     }
 
     fun enchantedBookCommandId(internalName: String): String {
-        val (name, level) = internalName.split(";", limit = 2)
+        val [name, level] = internalName.split(";", limit = 2)
         return "ENCHANTED_BOOK_${name}_$level"
     }
 

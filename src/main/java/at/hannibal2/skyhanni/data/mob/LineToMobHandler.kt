@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.data.mob
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
 import io.github.notenoughupdates.moulconfig.ChromaColour
@@ -33,7 +32,7 @@ object LineToMobHandler {
     }
 
     // TODO remove workaround once we can confirm why lines show up after world switch
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         lines.clear()
     }
@@ -42,7 +41,7 @@ object LineToMobHandler {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (lines.isEmpty()) return
 
-        for ((mob, settings) in lines) {
+        for ([mob, settings] in lines) {
             if (!settings.condition() || !mob.canBeSeen()) continue
             event.drawLineToCrosshair(
                 mob.centerCords,

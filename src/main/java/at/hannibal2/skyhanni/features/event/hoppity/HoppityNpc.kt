@@ -92,7 +92,7 @@ object HoppityNpc {
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!inShop) return
         slotsToHighlight.clear()
-        for ((slot, item) in event.inventoryItems) {
+        for ([slot, item] in event.inventoryItems) {
             if (item.getLore().contains("§eClick to trade!")) {
                 slotsToHighlight.add(slot)
             }
