@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
@@ -22,7 +21,6 @@ object CFUpgradeWarning {
     private var lastUpgradeSlot = -1
     private var lastUpgradeLevel = 0
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed(event: SecondPassedEvent) {
         val profileStorage = profileStorage ?: return

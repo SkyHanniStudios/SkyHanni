@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.cosmetics
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -32,7 +31,7 @@ object ArrowTrail {
     private val listYourArrow: MutableList<Line> = LinkedList<Line>()
 
     // TODO: This should probably be done using entity add events, and only iterating through the known arrows on tick
-    @OptIn(AllEntitiesGetter::class, PollingHandler::class)
+    @OptIn(AllEntitiesGetter::class)
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ARROW_TRAIL])
     private fun onTick() {
         if (!config.enabled) return

@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.hoppity
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -277,7 +276,6 @@ object HoppityEggsManager {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         checkSpawned()

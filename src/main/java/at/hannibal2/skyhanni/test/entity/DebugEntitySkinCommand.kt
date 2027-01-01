@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.test.entity
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -48,7 +47,6 @@ object DebugEntitySkinCommand {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         skinToFind?.let { updateSkinEntities(it) }

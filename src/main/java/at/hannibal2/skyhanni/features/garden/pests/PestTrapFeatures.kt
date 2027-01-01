@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.pests
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.garden.pests.PestTrapConfig
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
@@ -104,7 +103,6 @@ object PestTrapFeatures {
         if (event.noBaitTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.NO_BAIT)
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = GARDEN)
     private fun onSecondPassed() {
         val applicableWarnings = allActiveWarnings.filter { it in userEnabledWarnings }

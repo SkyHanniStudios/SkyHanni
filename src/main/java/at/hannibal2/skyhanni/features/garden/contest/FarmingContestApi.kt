@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.contest
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.model.SkyblockStat
@@ -86,7 +85,6 @@ object FarmingContestApi {
         ContestBracket.entries.forEach { it.bracketPattern }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (internalContest && startTime.passedSince() > 20.minutes) {

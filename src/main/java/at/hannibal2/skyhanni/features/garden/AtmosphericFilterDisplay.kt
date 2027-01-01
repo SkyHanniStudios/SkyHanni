@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -19,7 +18,6 @@ object AtmosphericFilterDisplay {
     private val config get() = SkyHanniMod.feature.garden.atmosphericFilterDisplay
     private var display: Renderable? = null
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ATMOSPHERIC_FILTER])
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return

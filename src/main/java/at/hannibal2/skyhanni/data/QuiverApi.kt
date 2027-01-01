@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ArrowTypeJson
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
@@ -376,7 +375,6 @@ object QuiverApi {
         QuiverUpdateEvent(arrowType, currentAmount).post()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return

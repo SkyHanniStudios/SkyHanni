@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.event.hoppity
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.EntityMovementData
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.IslandGraphs.pathFind
@@ -51,7 +50,6 @@ object HoppityNpc {
         inShop = true
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isReminderEnabled()) return

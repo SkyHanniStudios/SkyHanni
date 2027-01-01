@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.misc
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.GlobalRender
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PartyApi
@@ -36,7 +35,7 @@ object HideFarEntities {
     private var neverHide = emptySet<Int>()
 
     // TODO: use entity events
-    @OptIn(AllEntitiesGetter::class, PollingHandler::class)
+    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
         if (GlobalRender.renderDisabled) return

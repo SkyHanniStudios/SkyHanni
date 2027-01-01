@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.pests
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.SkyHanniTickEvent
@@ -24,7 +23,6 @@ object SprayDisplay {
     private var display: Renderable? = null
     private val currentSprayPlot get() = GardenPlotApi.getCurrentPlot()?.takeUnless { it.isBarn() || it.greenhouse }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     private fun onTick(event: SkyHanniTickEvent) {
         if (!event.isMod(5, 3)) return

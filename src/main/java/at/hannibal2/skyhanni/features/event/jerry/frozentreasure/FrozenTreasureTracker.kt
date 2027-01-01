@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.jerry.frozentreasure
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -66,7 +65,6 @@ object FrozenTreasureTracker {
         tracker.update()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.WINTER)
     private fun onSecondPassed() {
         val difference = estimatedIce - lastEstimatedIce

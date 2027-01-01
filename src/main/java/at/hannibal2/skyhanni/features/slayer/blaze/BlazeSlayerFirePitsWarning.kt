@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.slayer.blaze
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -27,7 +26,6 @@ object BlazeSlayerFirePitsWarning {
         lastFirePitsWarning = SimpleTimeMark.now()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return

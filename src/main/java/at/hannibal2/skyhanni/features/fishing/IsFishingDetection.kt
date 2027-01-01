@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.fishing.FishingBobberInLiquidEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils
@@ -32,7 +31,6 @@ object IsFishingDetection {
         lastRodCastTime = SimpleTimeMark.now()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         if (inRodCastArea()) {

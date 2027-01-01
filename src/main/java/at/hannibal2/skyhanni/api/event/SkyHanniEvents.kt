@@ -183,7 +183,6 @@ object SkyHanniEvents {
 
     val seconds = listOf(10, 60, 60 * 5)
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
         try {
@@ -263,7 +262,6 @@ object SkyHanniEvents {
             if (superClass == GenericSkyHanniEvent::class.java) break
             if (superClass == RenderingSkyHanniEvent::class.java) break
             if (superClass == CancellableSkyHanniEvent::class.java) break
-            if (superClass == PollingEvent::class.java) break
             classes.add(superClass)
             current = superClass
         }

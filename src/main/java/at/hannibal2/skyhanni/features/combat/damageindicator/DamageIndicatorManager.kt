@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.combat.damageindicator
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.combat.damageindicator.DamageIndicatorConfig.NameVisibility
 import at.hannibal2.skyhanni.data.ScoreboardData
@@ -412,7 +411,6 @@ object DamageIndicatorManager {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         if (!isEnabled()) return

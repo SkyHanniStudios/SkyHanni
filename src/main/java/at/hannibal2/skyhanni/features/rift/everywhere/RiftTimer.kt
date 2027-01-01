@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.rift.everywhere
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.ActionBarStatsData
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.model.SkyblockStat
@@ -73,7 +72,6 @@ object RiftTimer {
 
     // prevents rift time from pausing during Rift Race
     // (hypixel hides the action bar during the race)
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled() || !RiftApi.inRiftRace) return

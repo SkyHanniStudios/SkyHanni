@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.rift.everywhere.motes
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.rift.motes.RiftInventoryValueConfig.NumberFormatEntry
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
@@ -57,7 +56,6 @@ object ShowMotesNpcSellPrice {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
         if (!isInventoryValueEnabled()) return

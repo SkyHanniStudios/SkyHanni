@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.achievements
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.BitsApi
 import at.hannibal2.skyhanni.data.achievements.Achievement
 import at.hannibal2.skyhanni.events.SecondPassedEvent
@@ -24,7 +23,6 @@ object CookieAchievement {
         event.register(achievement, COOKIE_ACHIEVEMENT)
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (AchievementManager.isCompleted(COOKIE_ACHIEVEMENT)) return

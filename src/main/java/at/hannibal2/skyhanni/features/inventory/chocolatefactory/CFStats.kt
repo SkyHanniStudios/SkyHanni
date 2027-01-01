@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.inventory.chocolatefactory
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
@@ -34,7 +33,6 @@ object CFStats {
 
     private var display: Renderable? = null
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed() {
         if (!CFApi.chocolateFactoryPaused) return

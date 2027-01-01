@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.diana
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
@@ -87,7 +86,6 @@ object GriffinBurrowParticleFinder {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.HUB)
     private fun onTick() {
         if (GriffinBurrowHelper.shouldBurrowParticlesBeVisible()) {

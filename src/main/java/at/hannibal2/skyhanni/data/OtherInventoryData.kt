@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
@@ -49,7 +48,6 @@ object OtherInventoryData {
         currentInventory = null
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         lateEvent?.let {

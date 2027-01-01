@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.achievements
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.api.pet.PetStorageApi
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.achievements.Achievement
@@ -58,7 +57,6 @@ object PetAchievements {
         event.register(turtleAchievement, TURTLE_ACHIEVEMENT)
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (AchievementManager.isCompleted(TURTLE_ACHIEVEMENT)) return

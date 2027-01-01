@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.jerry.frozentreasure
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.WinterApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -33,7 +32,6 @@ object FrozenTreasureHighlighter {
         return IslandType.WINTER.isInIsland() && WinterApi.inGlacialCave() && config.enabled
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.WINTER)
     private fun onTick() {
         if (!isEnabled()) return

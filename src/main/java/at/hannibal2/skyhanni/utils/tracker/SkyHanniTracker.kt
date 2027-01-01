@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.utils.tracker
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.features.misc.tracker.TrackerGenericConfig
 import at.hannibal2.skyhanni.config.features.misc.tracker.individual.GenericIndividualTrackerConfig
@@ -80,7 +79,6 @@ open class SkyHanniTracker<Data : TrackerData<*>, Config : GenericIndividualTrac
         internal val storedTrackers get() = SkyHanniMod.feature.storage.trackerDisplayModes
         private val unpausedTrackers: MutableSet<SkyHanniTracker<*, *>> = mutableSetOf()
 
-        @OptIn(PollingHandler::class)
         @HandleEvent
         private fun onTick(event: SkyHanniTickEvent) {
             if (!event.isMod(10)) return

@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.events
 
-import at.hannibal2.skyhanni.api.event.PollingEvent
+import at.hannibal2.skyhanni.api.event.SkyHanniEvent
 import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 
 /**
@@ -20,7 +20,7 @@ import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onTick")
-class SkyHanniTickEvent(private val tick: Int) : PollingEvent() {
+class SkyHanniTickEvent(private val tick: Int) : SkyHanniEvent() {
 
     fun isMod(i: Int, offset: Int = 0) = (tick + offset) % i == 0
 
@@ -47,7 +47,7 @@ class SkyHanniTickEvent(private val tick: Int) : PollingEvent() {
  * @see SecondPassedEvent
  */
 @PrimaryFunction("onServerTick")
-class SkyHanniServerTickEvent(val tick: Int) : PollingEvent() {
+class SkyHanniServerTickEvent(val tick: Int) : SkyHanniEvent() {
     fun isMod(i: Int, offset: Int = 0) = (tick + offset) % i == 0
 
     fun repeatSeconds(i: Int, offset: Int = 0) = isMod(i * 20, offset)
@@ -61,6 +61,6 @@ class SkyHanniServerTickEvent(val tick: Int) : PollingEvent() {
  * @param totalSeconds counter that starts at 0 and goes up by one each time this event fires
  */
 @PrimaryFunction("onSecondPassed")
-class SecondPassedEvent(private val totalSeconds: Int) : PollingEvent() {
+class SecondPassedEvent(private val totalSeconds: Int) : SkyHanniEvent() {
     fun repeatSeconds(i: Int) = totalSeconds % i == 0
 }

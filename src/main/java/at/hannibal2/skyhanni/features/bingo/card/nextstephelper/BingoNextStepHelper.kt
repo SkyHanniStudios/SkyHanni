@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.bingo.card.nextstephelper
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.CollectionApi
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
@@ -143,7 +142,6 @@ object BingoNextStepHelper {
         reset()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
@@ -152,7 +150,6 @@ object BingoNextStepHelper {
         updateIslandsVisited()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return

@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.fishing
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.mob.Mob
@@ -188,7 +187,6 @@ object SeaCreatureDetectionApi {
         for (data in seaCreatures.values) data.updateWorld(event)
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         for (data in seaCreatures.values) data.updateNonWorld()
@@ -209,7 +207,6 @@ object SeaCreatureDetectionApi {
 
     // This should hopefully make it so that if a sea creature dies while the player isn't in the area and the despawn timer
     // isn't up yet, it will be assumed that it died
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed() {
         val playerPos = LocationUtils.playerLocation()

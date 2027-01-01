@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.rift.area.mirrorverse
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.MinecraftData
@@ -108,7 +107,6 @@ object DanceRoomHelper {
         countdownTicks = 0
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     private fun onTick(event: SkyHanniTickEvent) {
         // We want this to run even if not enabled, so that the Hide Other Players feature
@@ -172,7 +170,6 @@ object DanceRoomHelper {
         instructions = event.getConstant<DanceRoomInstructionsJson>("DanceRoomInstructions").instructions
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onServerTick() {
         if (!inRoom) return

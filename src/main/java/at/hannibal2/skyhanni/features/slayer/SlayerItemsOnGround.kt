@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.slayer
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -23,7 +22,6 @@ object SlayerItemsOnGround {
 
     private val itemsOnGround = TimeLimitedCache<ItemEntity, String>(2.seconds, useWeakKeys = true)
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         if (!isEnabled()) return

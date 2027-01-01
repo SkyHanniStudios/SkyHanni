@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.SackData
 import at.hannibal2.skyhanni.config.StorageData
 import at.hannibal2.skyhanni.config.storage.OrderedWaypointsRoutes
@@ -117,7 +116,6 @@ object ProfileStorageData {
         noTabListTime = if (event.isClear()) SimpleTimeMark.now() else SimpleTimeMark.farPast()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed() {
         if (noTabListTime.isFarPast() || noTabListTime.passedSince() < 10.seconds) return

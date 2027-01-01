@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.nether
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
@@ -73,7 +72,6 @@ object MatriarchHelper {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onTick() {
         if (!isEnabled() || SkyBlockUtils.graphArea != AREA_NAME) return

@@ -11,7 +11,6 @@ import com.google.devtools.ksp.symbol.FileLocation
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
-import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import java.io.File
@@ -21,15 +20,11 @@ import java.io.OutputStreamWriter
 private const val HANDLE_EVENT = "at.hannibal2.skyhanni.api.event.HandleEvent"
 internal const val PRIMARY_FUNCTION = "at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction"
 private const val SKYHANNI_MODULE = "at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule"
-private const val OPT_IN = "kotlin.OptIn"
-private const val POLLING_EVENT = "at.hannibal2.skyhanni.api.event.PollingEvent"
-private const val POLLING_HANDLER = "at.hannibal2.skyhanni.api.event.PollingHandler"
 
 class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(environment) {
 
     private val buildPaths = options[BUILD_PATHS_OPTION]
     private var skyHanniEvent: KSType? = null
-    private var pollingEvent: KSType? = null
 
     private val cache = KspIncrementalCache(options[CACHE_DIR_OPTION], mcVersion, "ksp-module-state")
     private val failedFilePaths = mutableSetOf<String>()
@@ -44,25 +39,15 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
         val symbols = processBuildPaths(
             resolver.getSymbolsWithAnnotation(SKYHANNI_MODULE).toList(),
         )
-        val primaryFunctions = resolver.getSymbolsWithAnnotation(PRIMARY_FUNCTION)
+        val primaryFunctionNames = resolver.getSymbolsWithAnnotation(PRIMARY_FUNCTION)
             .filterIsInstance<KSClassDeclaration>()
             .mapNotNull { symbol ->
                 val annotation = symbol.annotations.firstOrNull { it.getQualifiedName() == PRIMARY_FUNCTION }
-                (annotation?.arguments?.firstOrNull()?.value as? String)?.let { it to symbol }
+                annotation?.arguments?.firstOrNull()?.value as? String
             }
-            .toMap()
-        val primaryFunctionNames = primaryFunctions.keys
+            .toSet()
 
-        val handlers = processBuildPaths(
-            resolver.getSymbolsWithAnnotation(HANDLE_EVENT)
-                .filterIsInstance<KSFunctionDeclaration>()
-                .toList(),
-        )
-        validateModuleMembership(handlers)
-        pollingEvent = resolver.getClassDeclarationByName(POLLING_EVENT)?.asStarProjectedType()
-        val pollingFunctionNames = primaryFunctions
-            .filterValues { pollingEvent?.isAssignableFrom(it.asStarProjectedType()) == true }.keys
-        validatePollingOptIn(handlers, pollingFunctionNames)
+        validateModuleMembership(resolver)
 
         val filePaths = symbols.mapNotNull { it.containingFile?.filePath }.toSet()
         val dirtyFilePaths = cache.evaluate(filePaths)
@@ -102,8 +87,13 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
      * This runs on every build and ignores [KspIncrementalCache], because files that contain `@HandleEvent`
      * but no `@SkyHanniModule` are never tracked by the cache and could therefore never be reported.
      */
-    private fun validateModuleMembership(handlers: List<KSFunctionDeclaration>) {
-        for (function in handlers) {
+    private fun validateModuleMembership(resolver: Resolver) {
+        val functions = processBuildPaths(
+            resolver.getSymbolsWithAnnotation(HANDLE_EVENT)
+                .filterIsInstance<KSFunctionDeclaration>()
+                .toList(),
+        )
+        for (function in functions) {
             val parent = function.parentDeclaration as? KSClassDeclaration
             if (parent?.annotations.orEmpty().any { it.getQualifiedName() == SKYHANNI_MODULE }) continue
             val name = (function.qualifiedName ?: function.simpleName).asString()
@@ -114,32 +104,6 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
             )
         }
     }
-
-    private fun validatePollingOptIn(handlers: List<KSFunctionDeclaration>, pollingFunctionNames: Set<String>) {
-        for (function in handlers) {
-            if (function.parameters.isNotEmpty() || function.extensionReceiver != null) continue
-            if (function.simpleName.asString() !in pollingFunctionNames) continue
-            if (!function.hasPollingOptIn()) reportMissingPollingOptIn(function)
-        }
-    }
-
-    private fun reportMissingPollingOptIn(function: KSFunctionDeclaration) {
-        val name = (function.qualifiedName ?: function.simpleName).asString()
-        reportInvalidHandler("Function $name handles a PollingEvent, so it must be marked with @OptIn(PollingHandler::class)", function)
-    }
-
-    private fun KSFunctionDeclaration.hasPollingOptIn(): Boolean {
-        val scopes: Sequence<KSAnnotated> = generateSequence<KSDeclaration>(this) { it.parentDeclaration } + listOfNotNull(containingFile)
-        return scopes.flatMap { it.annotations }.filter { it.getQualifiedName() == OPT_IN }.any { it.listsPollingHandler() }
-    }
-
-    private fun KSAnnotation.listsPollingHandler(): Boolean = arguments.flatMap { argument ->
-        when (val value = argument.value) {
-            is KSType -> listOf(value)
-            is List<*> -> value.filterIsInstance<KSType>()
-            else -> emptyList()
-        }
-    }.any { it.declaration.qualifiedName?.asString() == POLLING_HANDLER }
 
     /**
      * Validates that a symbol is a valid `@SkyHanniModule` target.
@@ -201,15 +165,12 @@ class ModuleProcessor(environment: SymbolProcessorEnvironment) : BaseProcessor(e
                 )
             }
 
-            1 -> when {
-                eventParameterType == null || !event.isAssignableFrom(eventParameterType) -> reportInvalidHandler(
+            1 -> if (eventParameterType == null || !event.isAssignableFrom(eventParameterType)) {
+                reportInvalidHandler(
                     "Function $name must have an event assignable from SkyHanniEvent " +
                         "because it is annotated with @HandleEvent",
                     function,
                 )
-
-                pollingEvent?.isAssignableFrom(eventParameterType) == true && !function.hasPollingOptIn() ->
-                    reportMissingPollingOptIn(function)
             }
 
             else -> reportInvalidHandler(

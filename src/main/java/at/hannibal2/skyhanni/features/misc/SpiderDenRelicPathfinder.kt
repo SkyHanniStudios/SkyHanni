@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.misc
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandGraphs
@@ -144,7 +143,6 @@ object SpiderDenRelicPathfinder {
         else data = null
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     private fun onTick(event: SkyHanniTickEvent) {
         if (!config.spiderRelicPathfinder) return
@@ -154,7 +152,6 @@ object SpiderDenRelicPathfinder {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     private fun onSecondPassed() {
         if (!config.spiderRelicPathfinder) return

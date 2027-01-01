@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.hunting
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -35,7 +34,7 @@ object LassoDisplay {
     }
 
     // TODO: use entity events
-    @OptIn(AllEntitiesGetter::class, PollingHandler::class)
+    @OptIn(AllEntitiesGetter::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick() {
         if (!config.lassoDisplay) return

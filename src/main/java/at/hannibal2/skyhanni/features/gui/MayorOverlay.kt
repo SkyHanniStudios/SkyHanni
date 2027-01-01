@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.gui
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.ElectionApi
 import at.hannibal2.skyhanni.data.Perk
@@ -78,7 +77,6 @@ enum class MayorOverlay(private val configLine: String, private val createLines:
     companion object {
         var display: Renderable? = null
 
-        @OptIn(PollingHandler::class)
         @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MAYOR_OVERLAY])
         private fun onSecondPassed(event: SecondPassedEvent) {
             if (!config.enabled) return

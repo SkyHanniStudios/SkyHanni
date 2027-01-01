@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.rift.area.dreadfarm
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
@@ -118,7 +117,6 @@ object RiftWiltedBerberisHelper {
         fieldSequences = fieldCenters.keys.associateWith { BerberisSequence(it) }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
     private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return

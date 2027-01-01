@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.farming.lane
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
@@ -65,7 +64,6 @@ object FarmingLaneFeatures {
         display = emptyList()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = GARDEN)
     private fun onTick() {
         if (!config.distanceDisplay && !config.laneSwitchNotification.enabled) return

@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.fame
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.EntityMovementData
 import at.hannibal2.skyhanni.data.IslandGraphs
@@ -70,7 +69,6 @@ object CityProjectFeatures {
         "§aProject is (?:being built|released)!",
     )
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!config.dailyReminder) return

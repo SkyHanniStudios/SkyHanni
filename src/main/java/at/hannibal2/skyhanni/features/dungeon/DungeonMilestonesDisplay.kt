@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.dungeon
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SkyHanniTickEvent
@@ -40,7 +39,6 @@ object DungeonMilestonesDisplay {
 
     // Todo I like the ingenuity of the fade-out effect here, but this should probably be made
     //  into a reusable decorator of TextRenderable/StringRenderable
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick(event: SkyHanniTickEvent) {
         if (!event.isMod(5) || displayString.isEmpty()) return

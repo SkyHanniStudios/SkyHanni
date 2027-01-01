@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.test.command.record
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -21,7 +20,6 @@ object RecordCommandManager {
     @HandleEvent
     private fun onGuiRenderOverlay() = recorders.forEach { it.onGuiRenderOverlay() }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() = recorders.forEach { it.onTick() }
 

@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.utils.blockhighlight
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
@@ -71,7 +70,6 @@ class SkyHanniBlockHighlighter<T : AbstractHighlightedBlock>(
 
         private val blockHighlighters = mutableListOf<SkyHanniBlockHighlighter<AbstractHighlightedBlock>>()
 
-        @OptIn(PollingHandler::class)
         @HandleEvent(priority = HandleEvent.HIGHEST)
         private fun onTick() {
             blockHighlighters.forEach { it.checkAllBlocks() }

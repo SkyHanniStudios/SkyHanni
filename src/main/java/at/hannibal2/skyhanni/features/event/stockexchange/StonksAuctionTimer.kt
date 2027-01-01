@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.event.stockexchange
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.storage.ProfileSpecificStorage
 import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.ProfileStorageData
@@ -102,7 +101,6 @@ object StonksAuctionTimer {
         display?.let { config.countdownPosition.renderRenderable(it, posLabel = "Stonks Auction Timer") }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onSecondPassed() {
         if (!Perk.STOCK_EXCHANGE.isActive) {

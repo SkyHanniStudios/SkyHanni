@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.ElectionApi.derpy
 import at.hannibal2.skyhanni.events.entity.EntityHealthRenderEvent
 import at.hannibal2.skyhanni.events.entity.EntityNameTagRenderEvent
@@ -29,7 +28,7 @@ object EntityData {
     private val lastVisibilityCheck = TimeLimitedCache<Entity, Boolean>(200.milliseconds, useWeakKeys = true)
 
     // TODO replace with packet detection
-    @OptIn(AllEntitiesGetter::class, PollingHandler::class)
+    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
     private fun onTick() {
         for (entity in EntityUtils.getEntities<LivingEntity>()) { // this completely ignores the ignored entities list?

@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.api.pet
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigFileType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PetData
@@ -254,7 +253,6 @@ object PetStorageApi {
 
     private fun SafeItemStack.isCurrentPetStack() = getLore().any { it.contains("Click to despawn") }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!jsonNeedsSave || lastSaved.passedSince() < 30.seconds) return

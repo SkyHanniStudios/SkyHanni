@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.slayer.spider
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
@@ -32,7 +31,6 @@ object SpiderEggSacHighlighter {
         "\\d+s \\d+/\\d+",
     )
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick(event: SkyHanniTickEvent) {
         if (!event.isMod(5)) return

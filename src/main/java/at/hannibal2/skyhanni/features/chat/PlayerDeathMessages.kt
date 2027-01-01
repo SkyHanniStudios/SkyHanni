@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.chat
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.events.player.PlayerDeathEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.misc.MarkedPlayerManager
@@ -23,7 +22,6 @@ object PlayerDeathMessages {
 
     private val lastTimePlayerSeen = mutableMapOf<String, SimpleTimeMark>()
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!shouldHideFarDeaths()) return

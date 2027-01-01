@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.hunting
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ParticleEvent
@@ -51,7 +50,6 @@ object InvisibugHighlighter {
 
     private val renderOffset = LorenzVec(0.4, -0.2, 0.4)
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.GALATEA)
     private fun onTick(event: SkyHanniTickEvent) {
         if (!event.isMod(5)) return

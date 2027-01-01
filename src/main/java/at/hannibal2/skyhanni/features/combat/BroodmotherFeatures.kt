@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.combat
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
@@ -175,7 +174,6 @@ object BroodmotherFeatures {
         config.countdownPosition.renderRenderable(display, posLabel = "Broodmother Countdown")
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isCountdownEnabled()) return

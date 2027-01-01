@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.pests
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.garden.pests.MantidDisplayConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -50,7 +49,6 @@ object MantidKillDisplay {
         resetKills()
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
     private fun onSecondPassed() {
         checkForExpired()

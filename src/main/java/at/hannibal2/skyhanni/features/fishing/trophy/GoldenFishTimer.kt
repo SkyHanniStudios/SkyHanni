@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.fishing.trophy
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.features.fishing.trophyfishing.GoldenFishTimerConfig
 import at.hannibal2.skyhanni.data.IslandType
@@ -287,7 +286,6 @@ object GoldenFishTimer {
         return "§b${chance.coerceAtMost(1.0).formatPercentage()}"
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!isEnabled()) return
@@ -313,7 +311,6 @@ object GoldenFishTimer {
         SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         if (!isActive()) return

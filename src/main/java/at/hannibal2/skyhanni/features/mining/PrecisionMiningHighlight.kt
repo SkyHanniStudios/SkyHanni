@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.mining
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.IslandTypeTag
 import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
@@ -56,7 +55,6 @@ object PrecisionMiningHighlight {
         event.drawFilledBoundingBox(particleBoundingBox, color.toChromaColor())
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         lastParticle ?: return

@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.mining
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.data.MiningApi.inCrystalHollows
 import at.hannibal2.skyhanni.data.MiningApi.inDwarvenMines
 import at.hannibal2.skyhanni.data.MiningApi.inGlacite
@@ -89,7 +88,6 @@ object MiningCommissionsBlocksColor {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         val newEnabled = (inCrystalHollows || inGlacite) && config.enabled

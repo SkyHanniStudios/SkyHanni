@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.garden.visitor
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.features.garden.visitor.VisitorConfig.VisitorBlockBehaviour
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.GardenVisitor
@@ -65,7 +64,7 @@ object HighlightVisitorsOutsideOfGarden {
     }
 
     // TODO: optimize to not get entities every second
-    @OptIn(AllEntitiesGetter::class, PollingHandler::class)
+    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
     private fun onSecondPassed() {
         if (!config.highlightVisitors) return

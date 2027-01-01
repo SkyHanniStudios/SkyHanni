@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.misc.limbo
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
@@ -71,7 +70,6 @@ object LimboTimeTracker {
         updateLimboState(wasInLimbo)
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         val wasInLimbo = inLimbo
@@ -82,7 +80,6 @@ object LimboTimeTracker {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onSecondPassed() {
         val personalBest = storage?.personalBest ?: 0

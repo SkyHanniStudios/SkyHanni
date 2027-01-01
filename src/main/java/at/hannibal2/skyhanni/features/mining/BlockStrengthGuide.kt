@@ -1,7 +1,6 @@
 package at.hannibal2.skyhanni.features.mining
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.hotx.HotmData
@@ -513,7 +512,6 @@ object BlockStrengthGuide {
         }
     }
 
-    @OptIn(PollingHandler::class)
     @HandleEvent
     private fun onTick() {
         val now = KeyboardManager.isModifierKeyDown()

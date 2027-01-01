@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.itemabilities
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.api.event.PollingHandler
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.SkyHanniTickEvent
@@ -29,7 +28,6 @@ object ChickenHeadTimer {
     private val cooldown = 5.seconds
 
     // Todo (I'm pretty sure?) we have an event that triggers when inv slots change
-    @OptIn(PollingHandler::class)
     @HandleEvent(onlyOnSkyblock = true)
     private fun onTick(event: SkyHanniTickEvent) {
         if (!config.displayTimer || !event.isMod(5)) return
