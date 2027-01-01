@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
+import at.hannibal2.skyhanni.features.rift.everywhere.RiftTimer
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.isNpc
@@ -96,6 +97,7 @@ object RiftGunthersRace {
 
         raceStartedPattern.matchMatcher(event.message) {
             RiftApi.inRiftRace = true
+            RiftTimer.updateRaceTime()
         }
         raceCancelledPattern.matchMatcher(event.message) {
             parkourHelper?.reset()

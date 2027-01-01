@@ -20,7 +20,7 @@ object ReminderHudDisplay {
     private var display: Renderable? = null
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!config.showHud) return
         val reminders = storage.values.sortedBy { it.remindAt }
         if (reminders.isEmpty()) {

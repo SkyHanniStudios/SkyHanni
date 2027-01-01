@@ -89,7 +89,7 @@ object MiningCommissionsBlocksColor {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         val newEnabled = (inCrystalHollows || inGlacite) && config.enabled
         var reload = false
         if (newEnabled != enabled) {

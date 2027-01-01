@@ -301,7 +301,7 @@ object MinionFeatures {
     // Todo this calculation should not happen invariably when null.
     //  Use a "dirty" flag or something similar, and handle state management.
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onTick() {
+    private fun onTick() {
         if (display != null) return
 
         if (MinecraftCompat.screen is ContainerScreen && config.hopperProfitDisplay) {

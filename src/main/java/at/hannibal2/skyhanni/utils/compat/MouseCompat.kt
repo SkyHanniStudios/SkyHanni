@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.utils.compat
 
 import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
+import at.hannibal2.skyhanni.events.minecraft.MouseScrollEvent
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InputKeys
 import net.minecraft.client.Minecraft
@@ -63,6 +64,13 @@ object MouseCompat {
         val options = Minecraft.getInstance().options
         val scrollAmount = if (options.discreteMouseScroll().get()) delta.sign else delta
         return scrollAmount * options.mouseWheelSensitivity().get()
+    }
+
+    @JvmStatic
+    fun handleScroll(vertical: Double) {
+        scroll = vertical
+        MouseScrollEvent.post()
+        DelayedRun.runNextTickEnd { scroll = 0.0 }
     }
 
     fun hasScrollDelta(): Boolean = scroll != 0.0

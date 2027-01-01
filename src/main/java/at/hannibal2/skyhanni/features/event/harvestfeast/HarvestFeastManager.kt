@@ -128,7 +128,7 @@ object HarvestFeastManager {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (displayDirty) updateDisplay()
         fetch()
     }

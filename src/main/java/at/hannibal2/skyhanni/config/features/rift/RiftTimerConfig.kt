@@ -16,7 +16,7 @@ class RiftTimerConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = true
+    val enabled: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Max Time", desc = "Show max time.")

@@ -61,7 +61,7 @@ object GuiEditManager {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         lastMovedGui?.let {
             GuiPositionMovedEvent(it).post()
             lastMovedGui = null

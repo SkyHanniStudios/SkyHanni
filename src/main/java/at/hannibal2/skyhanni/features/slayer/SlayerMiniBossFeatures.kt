@@ -51,7 +51,7 @@ object SlayerMiniBossFeatures {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         cocoons.removeIf { it.deceased }
         miniBosses.removeIf { it.baseEntity.deceased }
     }

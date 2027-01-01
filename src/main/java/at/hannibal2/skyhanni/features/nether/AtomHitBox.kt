@@ -35,7 +35,7 @@ object AtomHitBox {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    fun onTick() {
+    private fun onTick() {
         if (!config.enabled) return
 
         for (entity in EntityUtils.getEntitiesNearby<ArmorStand>(50.0)) {

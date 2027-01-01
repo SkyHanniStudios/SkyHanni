@@ -30,7 +30,7 @@ object EntityData {
     // TODO replace with packet detection
     @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         for (entity in EntityUtils.getEntities<LivingEntity>()) { // this completely ignores the ignored entities list?
             val maxHealth = entity.baseMaxHealth
             val id = entity.id

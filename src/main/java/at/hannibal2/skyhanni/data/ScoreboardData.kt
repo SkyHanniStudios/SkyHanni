@@ -128,7 +128,7 @@ object ScoreboardData {
     }
 
     @HandleEvent(priority = HandleEvent.HIGHEST)
-    fun onTick() {
+    private fun onTick() {
         if (!dirty) return
         dirty = false
         monitor()

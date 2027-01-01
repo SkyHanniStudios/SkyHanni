@@ -25,10 +25,15 @@ object XpAchievement {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onExperienceUpdate() = checkLevel()
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onIslandJoin() = checkLevel()
+
+    private fun checkLevel() {
         if (AchievementManager.isCompleted(XP_ACHIEVEMENT)) return
         if (ignoredAreas.isInAnyIsland()) return
-        if (MinecraftCompat.localPlayerOrThrow.experienceLevel == 1000) {
+        if (MinecraftCompat.localPlayerOrNull?.experienceLevel == 1000) {
             AchievementManager.completeAchievement(XP_ACHIEVEMENT)
         }
     }

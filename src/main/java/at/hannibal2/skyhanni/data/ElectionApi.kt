@@ -128,7 +128,7 @@ object ElectionApi {
     fun mayorNameWithColorCode(input: String) = mayorNameToColorCode(input) + input
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!SkyBlockUtils.onHypixel) return
         if (event.repeatSeconds(2)) {
             checkHypixelApi()
