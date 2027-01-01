@@ -19,3 +19,5 @@ at/hannibal2/skyhanni/ io.github.notenoughupdates.moulconfig.annotations.ConfigE
 # Use Kotlin version(s) instead. -Dae
 at/hannibal2/skyhanni/ java.util.concurrent.atomic.
 at/hannibal2/skyhanni/ java.util.Base64
+# Use SLF4J
+at/hannibal2/skyhanni/ org.apache.logging.log4j.Logger
