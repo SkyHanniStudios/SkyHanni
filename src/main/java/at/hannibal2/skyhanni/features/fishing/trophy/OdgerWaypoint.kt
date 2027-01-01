@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.features.fishing.trophy
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.events.OwnInventoryItemUpdateEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
@@ -39,7 +38,15 @@ object OdgerWaypoint {
     }
 
     @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
-    private fun onOwnInventoryItemUpdate(event: OwnInventoryItemUpdateEvent) {
+    private fun onIslandJoin() = updateTrophyFishInInventory()
+
+    @HandleEvent
+    private fun onProfileJoin() = updateTrophyFishInInventory()
+
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onOwnInventoryItemUpdate() = updateTrophyFishInInventory()
+
+    private fun updateTrophyFishInInventory() {
         trophyFishInInventory = InventoryUtils.getItemsInOwnInventory().any {
             it.getItemCategoryOrNull() == ItemCategory.TROPHY_FISH
         }

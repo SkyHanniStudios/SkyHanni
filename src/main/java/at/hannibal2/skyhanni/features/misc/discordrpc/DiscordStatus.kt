@@ -29,6 +29,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils.extraAttributes
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatPercentage
 import at.hannibal2.skyhanni.utils.PlayerUtils
+import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
 import at.hannibal2.skyhanni.utils.SkyBlockTime
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
@@ -36,7 +37,6 @@ import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.TimeUtils.formatted
-import at.hannibal2.skyhanni.utils.compat.getCompoundOrDefault
 import at.hannibal2.skyhanni.utils.compat.getIntOrDefault
 import kotlin.time.Duration.Companion.minutes
 
@@ -266,7 +266,6 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
             val extraAttributes = itemInHand?.extraAttributes
             var stackingReturn = AutoStatus.STACKING.placeholderText
             if (extraAttributes != null) {
-                val enchantments = extraAttributes.getCompoundOrDefault("enchantments")
                 var stackingEnchant = ""
                 for ([name, enchant] in DiscordRPCManager.stackingEnchants) {
                     if (enchant.nbtNum in extraAttributes) {
@@ -276,7 +275,7 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
                 }
                 val stackingData = DiscordRPCManager.stackingEnchants[stackingEnchant] ?: Enchant.Stacking()
                 val levels = stackingData.stackLevel
-                val level = enchantments.getIntOrDefault(stackingEnchant)
+                val level = itemInHand.getHypixelEnchantments()?.get(stackingEnchant) ?: 0
                 val amount = extraAttributes.getIntOrDefault(stackingData.nbtNum)
                 val stackingPercent = getProgressPercent(amount, levels)
 
@@ -285,7 +284,6 @@ enum class DiscordStatus(private val displayMessageSupplier: DiscordStatus.() ->
                     else "$itemName: ${stackingEnchant.firstLetterUppercase()} $level ($stackingPercent)" // Hecatomb 100: (55.55%)
             }
             stackingReturn
-
         },
     ),
 

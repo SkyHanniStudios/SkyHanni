@@ -28,12 +28,12 @@ object TrophyFishFillet {
             it.isTrophyFish()
         } ?: return
         val [fish, rarity] = TrophyFish.getByInternalNameOrNull(itemInternalName) ?: return
-        val baseFilletValue = fish.getFilletPer(rarity)
 
         val multiplier = if (InputKeys.KEY_LSHIFT.isKeyHeld()) event.itemStack.count else 1
-        val filletPrice = multiplier * baseFilletValue * MAGMA_FISH.getPrice()
+        val filletValue = fish.getFilletPer(rarity) * multiplier
+        val filletPrice = filletValue * MAGMA_FISH.getPrice()
 
-        event.toolTip.add("§7Fillet: §8${baseFilletValue.addSeparators()} Magmafish §7(§6${filletPrice.shortFormat()}§7)")
+        event.toolTip.add("§7Fillet: §8${filletValue.addSeparators()} Magmafish §7(§6${filletPrice.shortFormat()}§7)")
     }
 
     @HandleEvent

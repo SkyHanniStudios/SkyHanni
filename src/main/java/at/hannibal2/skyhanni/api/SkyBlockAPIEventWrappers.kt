@@ -16,21 +16,24 @@ object SkyBlockAPIEventWrappers {
 
     // Called from fabric.mod.json via skyblockapi:imc/pv-profile/v2
     @JvmStatic
-    fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) = runCatching {
-        val reason = EnumUtils.enumValueOfOrNull<ProfileViewerDataLoadedEvent.Reason>(reasonStr.uppercase()) ?: OTHER
+    fun onPvLoad(data: JsonObject, modid: String, reasonStr: String) {
+        val reason = EnumUtils.enumValueOfOrNull<ProfileViewerDataLoadedEvent.Reason>(
+            reasonStr.uppercase()
+        ) ?: OTHER
 
-        // Only sends the active/selected profile, not all profiles
-        val profileData = ConfigManager.gson.fromJson<HypixelApiProfile>(data)
-        val playerData = HypixelPlayerApiJson(listOf(profileData))
+        try {
+            // Only sends the active/selected profile, not all profiles
+            val profileData = ConfigManager.gson.fromJson<HypixelApiProfile>(data)
+            val playerData = HypixelPlayerApiJson(listOf(profileData))
 
-        DelayedRun.runOrNextTick {
-            ProfileViewerDataLoadedEvent(playerData, modid, reason).post()
+            DelayedRun.runOrNextTick {
+                ProfileViewerDataLoadedEvent(playerData, modid, reason).post()
+            }
+        } catch (e: Exception) {
+            ErrorManager.logErrorWithData(
+                e, "Error reading hypixel player api data",
+                "data" to data,
+            )
         }
-    }.onFailure { error ->
-        ErrorManager.logErrorWithData(
-            error,
-            "Error reading hypixel player api data",
-            "data" to data,
-        )
     }
 }
