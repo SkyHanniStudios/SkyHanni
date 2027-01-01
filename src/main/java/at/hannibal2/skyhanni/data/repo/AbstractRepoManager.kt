@@ -46,13 +46,18 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     abstract val commonShortNameCased: String
 
     /**
-     * The resource path of the backup repo. (e.g., "assets/skyhanni/repo.tar.gz")
+     * The resource path of the backup repo. (e.g., "assets/skyhanni/shrepo.tar.gz")
      * This MUST be provided for the backup repo to work.
      */
     open val backupRepoResourcePath: String? = null
 
+    /** Base name of the repo's files: its archive, commit file, log file and the `loadRepoFromDisk` folder. */
     abstract val repoFolderName: String
 
+    /**
+     * Directory the legacy repo and commit file are deleted from, relative to the working directory and not to
+     * [SkyHanniMod.configDir]. Null skips this cleanup.
+     */
     open val legacyConfigDirectory: File? = null
 
     abstract val config: AbstractRepoConfig
