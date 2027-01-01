@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.features.garden.pests
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.features.garden.pests.PestTrapConfig
+import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
 import at.hannibal2.skyhanni.events.garden.pests.PestTrapDataEvent
@@ -15,6 +16,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.SoundUtils.playSound
@@ -68,11 +70,25 @@ object PestTrapFeatures {
         }
         ConditionalUtils.onToggle(reminderInterval) {
             nextWarningMark = getNextWarningMark()
+            scheduleWarning()
         }
         ConditionalUtils.onToggle(config.warningConfig.warningDisplayType) {
             nextWarningMark = SimpleTimeMark.now() + 5.seconds
+            scheduleWarning()
         }
+        ConditionalUtils.onToggle(config.warningConfig.enabledWarnings, observer = ::scheduleWarning)
     }
+
+    @HandleEvent(onlyOnIsland = IslandType.GARDEN)
+    private fun onIslandJoin() = scheduleWarning()
+
+    private val warningTask = ScheduledTask("pest trap warning") { warn() }
+
+    private fun scheduleWarning() {
+        if (applicableWarnings().isEmpty()) warningTask.cancel() else warningTask.schedule(nextWarningMark)
+    }
+
+    private fun applicableWarnings() = allActiveWarnings.filter { it in userEnabledWarnings }
 
     private fun WarningReason.getDescriptiveWarning(): String = when (this) {
         WarningReason.TRAP_FULL -> {
@@ -101,18 +117,18 @@ object PestTrapFeatures {
         if (event.trapsPlaced < maxTraps) allActiveWarnings.add(WarningReason.UNPLACED_TRAPS)
         if (event.fullTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.TRAP_FULL)
         if (event.noBaitTraps.isNotEmpty()) allActiveWarnings.add(WarningReason.NO_BAIT)
+        scheduleWarning()
     }
 
-    @HandleEvent(onlyOnIsland = GARDEN)
-    private fun onSecondPassed() {
-        val applicableWarnings = allActiveWarnings.filter { it in userEnabledWarnings }
-        if (applicableWarnings.isEmpty() || nextWarningMark.isInFuture()) return
-        val activeWarnings = applicableWarnings.map { it.getDescriptiveWarning() }
+    private fun warn() {
+        if (!IslandType.GARDEN.isInIsland()) return
+        val activeWarnings = applicableWarnings().map { it.getDescriptiveWarning() }
 
         warningSound?.playSound()
         if (titleWarnEnabled) TitleManager.sendTitle(activeWarnings.first())
         if (chatWarnEnabled) activeWarnings.forEach { ChatUtils.chat(it, replaceSameMessage = true) }
 
         nextWarningMark = getNextWarningMark()
+        scheduleWarning()
     }
 }

@@ -128,8 +128,8 @@ object DianaProfitTracker {
             ).toSearchable(),
         )
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.burrowsDug, "burrow", duration, "Burrows", false))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.burrowsDug, "burrow", uptime, "Burrows", false))
 
         tracker.addPriceFromButton(this)
     }

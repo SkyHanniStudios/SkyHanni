@@ -40,7 +40,7 @@ class BarnTimerConfig {
     @Expose
     @ConfigOption(name = "Warn Personal Cap", desc = "Warns you when you reach your personal sea creature cap.")
     @ConfigEditorBoolean
-    var warnPersonalCap: Boolean = true
+    val warnPersonalCap: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(
@@ -48,12 +48,12 @@ class BarnTimerConfig {
         desc = "Warns you when you reach the global sea creature cap (Only works if all mobs are in range)."
     )
     @ConfigEditorBoolean
-    var warnGlobalCap: Boolean = true
+    val warnGlobalCap: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Time Alert", desc = "Warns you when the fishing timer reaches a certain value.")
     @ConfigEditorBoolean
-    var timeAlert: Boolean = true
+    val timeAlert: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(
@@ -62,7 +62,7 @@ class BarnTimerConfig {
             "§cNote: sea creatures despawn after 6 minutes, (360s).",
     )
     @ConfigEditorSlider(minValue = 240f, maxValue = 360f, minStep = 1f)
-    var alertTime: Int = 300
+    val alertTime: Property<Int> = Property.of(300)
 
     @Expose
     @ConfigOption(name = "Winter Fishing", desc = "Show the Barn Fishing Timer on the Jerry's Workshop island.")

@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.data.model
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.IslandChangeEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -12,6 +11,8 @@ import at.hannibal2.skyhanni.utils.ConditionalUtils.transformIf
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
@@ -461,13 +462,18 @@ enum class TabWidget(
         private val FORCE_UPDATE_DELAY = 2.seconds
         private var lastTabComponents: List<Component> = emptyList()
 
-        @HandleEvent(onlyOnSkyblock = true)
-        private fun onSecondPassed(event: SecondPassedEvent) {
-            if (sentSinceWorldChange) return
-            if (SkyBlockUtils.lastWorldSwitch.passedSince() < FORCE_UPDATE_DELAY) return
+        private val forceUpdateTask = ScheduledTask("force widget update") { forceUpdate() }
+
+        private fun forceUpdate() {
+            if (sentSinceWorldChange || !SkyBlockUtils.inSkyBlock) return
             sentSinceWorldChange = true
             update(lastTabComponents)
             ChatUtils.debug("Forcefully Updated Widgets")
+        }
+
+        @HandleEvent
+        private fun onIslandJoin() {
+            if (!forceUpdateTask.isPending) forceUpdate()
         }
 
         @HandleEvent(priority = HandleEvent.HIGH)
@@ -528,6 +534,7 @@ enum class TabWidget(
         @HandleEvent
         private fun onWorldChange() {
             sentSinceWorldChange = false
+            forceUpdateTask.schedule(FORCE_UPDATE_DELAY.fromNow())
         }
 
         @HandleEvent(priority = HandleEvent.LOW)

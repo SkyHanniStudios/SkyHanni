@@ -7,6 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class CarnivalConfig {
     @Expose
@@ -26,7 +27,7 @@ class CarnivalConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var reminderDailyTickets: Boolean = true
+    val reminderDailyTickets: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Show Goals", desc = "Displays the remaining goals for this Carnival event.")

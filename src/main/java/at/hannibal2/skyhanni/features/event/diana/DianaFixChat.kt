@@ -5,11 +5,11 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ItemClickEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.diana.BurrowGuessEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import kotlin.time.Duration.Companion.minutes
@@ -30,21 +30,11 @@ object DianaFixChat {
     private var lastGuessPoint = SimpleTimeMark.farPast()
     private var foundGuess = false
 
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        if (lastSpadeUse.passedSince() > 1.minutes) return
-
-        if (foundGuess) {
-            lastErrorTime = SimpleTimeMark.farPast()
-            return
-        }
+    fun checkGuess() {
+        if (!isEnabled() || foundGuess || lastErrorTime == lastSpadeUse) return
+        if (lastSpadeUse.passedSince() !in 3.seconds..1.minutes) return
         // particles don't work if a valid target point is close
         if (GriffinBurrowHelper.targetLocation != null) return
-        val spadeUse = lastSpadeUse.passedSince()
-        if (spadeUse <= 3.seconds) return
-
-        if (lastErrorTime == lastSpadeUse) return
         lastErrorTime = lastSpadeUse
 
         noGuessFound()
@@ -91,6 +81,7 @@ object DianaFixChat {
         if (lastSpadeUse.passedSince() > 5.seconds) {
             lastSpadeUse = SimpleTimeMark.now()
             foundGuess = false
+            DelayedRun.runDelayed(3.seconds, "diana guess check") { checkGuess() }
         }
     }
 

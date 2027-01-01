@@ -6,12 +6,12 @@ import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.CFDataLoader
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.data.ChocolateAmount
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -22,7 +22,9 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -32,6 +34,7 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessRes
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object CFCustomReminder {
@@ -49,11 +52,42 @@ object CFCustomReminder {
             CFApi.profileStorage?.targetName = value
         }
 
-    fun isActive() = targetGoal != null && configReminder.enabled
+    fun isActive() = targetGoal != null && configReminder.enabled.get()
 
-    private var display = emptyList<Renderable>()
-
+    private var goalReachedAt: SimpleTimeMark? = null
     private var lastUpgradeWarning = SimpleTimeMark.farPast()
+
+    private val reminderTask = ScheduledTask("chocolate custom reminder") { warn() }
+
+    fun updateGoal() {
+        goalReachedAt = targetGoal?.let { goal ->
+            val duration = ChocolateAmount.CURRENT.timeUntilGoal(goal)
+            if (duration.isInfinite()) SimpleTimeMark.farFuture() else duration.fromNow()
+        }
+        scheduleWarning()
+    }
+
+    private fun scheduleWarning() {
+        val reachedAt = goalReachedAt?.takeUnless { it.isFarFuture() } ?: return reminderTask.cancel()
+        val warnInterval = configUpgradeWarnings.timeBetweenWarnings.get().minutes.coerceAtLeast(1.seconds)
+        reminderTask.schedule(maxOf(reachedAt, lastUpgradeWarning + warnInterval))
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        configReminder.enabled.onToggle(::scheduleWarning)
+        configUpgradeWarnings.timeBetweenWarnings.onToggle(::scheduleWarning)
+        updateGoal()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleWarning()
+
+    @HandleEvent
+    private fun onBusyEnd() = scheduleWarning()
+
+    @HandleEvent
+    private fun onInventoryClose() = scheduleWarning()
 
     private val patternGroup = RepoPattern.group("inventory.chocolate.factory")
 
@@ -86,12 +120,6 @@ object CFCustomReminder {
                 event.blockedReason = "custom_reminder"
             }
         }
-    }
-
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        update()
     }
 
     @HandleEvent(receiveCancelled = true)
@@ -137,7 +165,7 @@ object CFCustomReminder {
         if (!inChocolateMenu()) return
         if (ReminderUtils.isBusy()) return
 
-        configReminder.position.renderRenderables(display, posLabel = "Chocolate Factory Custom Reminder")
+        configReminder.position.renderRenderables(buildDisplay(), posLabel = "Chocolate Factory Custom Reminder")
     }
 
     @HandleEvent
@@ -147,7 +175,7 @@ object CFCustomReminder {
         if (MinecraftCompat.screen is ContainerScreen) return
         if (ReminderUtils.isBusy()) return
 
-        configReminder.position.renderRenderables(display, posLabel = "Chocolate Factory Custom Reminder")
+        configReminder.position.renderRenderables(buildDisplay(), posLabel = "Chocolate Factory Custom Reminder")
     }
 
     @HandleEvent
@@ -165,30 +193,18 @@ object CFCustomReminder {
         }
         targetGoal = target
         targetName = name
-        update()
+        updateGoal()
     }
 
-    private fun update() {
-        display = mutableListOf<Renderable>().also { list ->
-            getTargetDescription()?.let {
-                list.add(
-                    Renderable.clickable(
-                        it,
-                        tips = listOf("§eClick to remove the goal!"),
-                        onLeftClick = {
-                            reset()
-                        },
-                    ),
-                )
-            }
-        }
-    }
+    private fun buildDisplay() = listOfNotNull(
+        getTargetDescription()?.let {
+            Renderable.clickable(it, tips = listOf("§eClick to remove the goal!"), onLeftClick = ::reset)
+        },
+    )
 
     private fun getTargetDescription(): String? {
-        val goal = targetGoal ?: return null
-        val duration = ChocolateAmount.CURRENT.timeUntilGoal(goal)
+        val duration = goalReachedAt?.timeUntil() ?: return null
         if (duration.isNegative()) {
-            warn()
             return "§aGoal Reached! §eBuy §f$targetName"
         }
         val format = duration.format(maxUnits = 2)
@@ -196,11 +212,9 @@ object CFCustomReminder {
     }
 
     private fun warn() {
-        if (ReminderUtils.isBusy()) return
-        if (inChocolateMenu()) return
-
-        if (lastUpgradeWarning.passedSince() < configUpgradeWarnings.timeBetweenWarnings.minutes) return
+        if (!isEnabled() || ReminderUtils.isBusy() || inChocolateMenu()) return
         lastUpgradeWarning = SimpleTimeMark.now()
+        scheduleWarning()
 
         if (configUpgradeWarnings.upgradeWarningSound) {
             SoundUtils.playBeepSound()
@@ -216,9 +230,9 @@ object CFCustomReminder {
     private fun reset() {
         targetGoal = null
         targetName = ""
-
-        display = emptyList()
+        updateGoal()
+        CFUpgradeWarning.scheduleWarning()
     }
 
-    fun isEnabled() = SkyBlockUtils.inSkyBlock && configReminder.enabled
+    fun isEnabled() = SkyBlockUtils.inSkyBlock && configReminder.enabled.get()
 }

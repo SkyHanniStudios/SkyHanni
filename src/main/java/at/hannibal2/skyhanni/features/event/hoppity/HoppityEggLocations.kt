@@ -19,6 +19,7 @@ import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
+import at.hannibal2.skyhanni.utils.api.ApiUtils
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawColor
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 
@@ -40,25 +41,43 @@ object HoppityEggLocations {
         return collectedEggStorage[islandType].orEmpty()
     }
 
-    var foundAllOnThisIsland = false
+    var locationCount = 0
+        private set
+    var collectedLocationCount = 0
         private set
 
-    fun setFoundAll() {
-        foundAllOnThisIsland = true
+    val foundAllOnThisIsland: Boolean
+        get() {
+            val config = HoppityEggsManager.config.unclaimedEggs
+            if (!config.enabled || !config.showCollectedLocationCount) return false
+            return locationCount > 0 && collectedLocationCount >= locationCount
+        }
+
+    private fun updateLocationCounts() {
+        val locations = islandLocations
+        val collected = islandCollectedLocations
+        locationCount = locations.size
+        collectedLocationCount = if (ApiUtils.isLegacyHoppityLocationCountingDisabled()) {
+            collected.count { it in locations }
+        } else {
+            collected.size.coerceAtMost(locations.size)
+        }
     }
 
     @HandleEvent
-    fun onIslandChange() {
-        foundAllOnThisIsland = false
-    }
+    private fun onConfigLoad() = updateLocationCounts()
+
+    @HandleEvent
+    fun onIslandChange() = updateLocationCounts()
 
     fun hasCollectedEgg(location: LorenzVec): Boolean = islandCollectedLocations.contains(location)
 
-    @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    @HandleEvent(priority = HandleEvent.LOWEST)
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         // TODO: split Chocolate Factory and Hoppity repo data
         val data = event.getConstant<HoppityEggLocationsJson>("HoppityEggLocations")
         apiEggLocations = data.apiEggLocations
+        updateLocationCounts()
     }
 
     fun saveNearestEgg() {
@@ -79,6 +98,7 @@ object HoppityEggLocations {
     private fun saveEggLocation(island: IslandType, location: LorenzVec) {
         val locations = collectedEggStorage.getOrPut(island) { mutableSetOf() }
         locations += location
+        updateLocationCounts()
     }
 
     private var loadedNeuThisProfile = false

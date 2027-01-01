@@ -29,6 +29,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.findMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
@@ -117,8 +118,22 @@ object TrevorFeatures {
     private var nextReadyTime = SimpleTimeMark.farPast()
     private val timeUntilNextReady get() = nextReadyTime.timeUntil().roundedUpSeconds.coerceAtLeast(0)
     private var trapperReady: Boolean = true
-    private var currentStatus = TrapperStatus.READY
-    private var currentLabel = "§2Ready"
+        set(value) {
+            field = value
+            scheduleReady()
+        }
+    private val currentStatus: TrapperStatus
+        get() = when {
+            !trapperReady -> ACTIVE
+            nextReadyTime.isInFuture() -> WAITING
+            else -> READY
+        }
+    private val currentLabel
+        get() = when (currentStatus) {
+            ACTIVE -> "§cActive Quest"
+            WAITING -> if (timeUntilNextReady == 1) "§31 second left" else "§3$timeUntilNextReady seconds left"
+            READY -> "§2Ready"
+        }
     private var timeLastWarped = SimpleTimeMark.farPast()
     private var lastChatPrompt = ""
     private var lastChatPromptTime = SimpleTimeMark.farPast()
@@ -131,15 +146,17 @@ object TrevorFeatures {
     var inTrapperDen = false
     var lastTitle: TitleContext? = null
 
-    @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
-    private fun onTick() {
-        updateTrapper()
+    private val readyTask = ScheduledTask("trapper ready") { notifyReady() }
+
+    private fun scheduleReady() {
+        if (trapperReady && !nextReadyTime.isFarPast()) readyTask.schedule(nextReadyTime)
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
+    private fun onIslandJoin() = scheduleReady()
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
     private fun onSecondPassed() {
-        TrevorTracker.update()
-        TrevorTracker.calculatePeltsPerHour()
         if (config.solver && questActive) {
             TrevorSolver.findMob()
         }
@@ -159,20 +176,10 @@ object TrevorFeatures {
             }
             trapperReady = true
             TrevorSolver.mobLocation = TrapperMobArea.NONE
-            if (nextReadyTime.isInPast()) {
-                currentStatus = TrapperStatus.READY
-                currentLabel = "§2Ready"
-            } else {
-                currentStatus = TrapperStatus.WAITING
-                currentLabel = if (timeUntilNextReady == 1) "§31 second left" else "§3$timeUntilNextReady seconds left"
-            }
-            TrevorSolver.mobLocation = TrapperMobArea.NONE
         }
 
         trapperPattern.matchMatcher(formattedMessage) {
             nextReadyTime = 20.seconds.fromNow()
-            currentStatus = TrapperStatus.ACTIVE
-            currentLabel = "§cActive Quest"
             trapperReady = false
             TrevorTracker.startQuest(this)
             lastChatPromptTime = SimpleTimeMark.farPast()
@@ -220,8 +227,6 @@ object TrevorFeatures {
             val formattedLine = line.string.drop(1)
             if (formattedLine.startsWith("Time Left: ")) {
                 trapperReady = false
-                currentStatus = TrapperStatus.ACTIVE
-                currentLabel = "§cActive Quest"
                 active = true
             }
 
@@ -258,24 +263,13 @@ object TrevorFeatures {
         config.cooldownGuiPosition.renderRenderable(display, posLabel = "Trapper Cooldown GUI")
     }
 
-    private fun updateTrapper() {
-        if (trapperReady && nextReadyTime.isInFuture()) {
-            currentStatus = TrapperStatus.WAITING
-            currentLabel = if (timeUntilNextReady == 1) "§31 second left" else "§3$timeUntilNextReady seconds left"
-        }
-
-        if (nextReadyTime.isInPast() && trapperReady) {
-            if (!nextReadyTime.isFarPast()) {
-                nextReadyTime = SimpleTimeMark.farPast()
-                if (config.readyTitle) {
-                    lastTitle?.stop()
-                    lastTitle = TitleManager.sendTitle("§2Trapper Ready")
-                    SoundUtils.playBeepSound()
-                }
-            }
-            currentStatus = TrapperStatus.READY
-            currentLabel = "§2Ready"
-        }
+    private fun notifyReady() {
+        if (!trapperReady || !IslandType.THE_FARMING_ISLANDS.isInIsland()) return
+        nextReadyTime = SimpleTimeMark.farPast()
+        if (!config.readyTitle) return
+        lastTitle?.stop()
+        lastTitle = TitleManager.sendTitle("§2Trapper Ready")
+        SoundUtils.playBeepSound()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
@@ -363,8 +357,6 @@ object TrevorFeatures {
     private fun resetTrapper() {
         TrevorSolver.resetLocation()
         TalbotCircles.resetCircles()
-        currentStatus = TrapperStatus.READY
-        currentLabel = "§2Ready"
         questActive = false
         inBetweenQuests = false
         trevorEntity = null

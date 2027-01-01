@@ -21,9 +21,6 @@ object RecordCommandManager {
     private fun onGuiRenderOverlay() = recorders.forEach { it.onGuiRenderOverlay() }
 
     @HandleEvent
-    private fun onTick() = recorders.forEach { it.onTick() }
-
-    @HandleEvent
     private fun onCommandRegistration(event: CommandRegistrationEvent) = recorders.forEach { it.onCommandRegistration(event) }
 
     @HandleEvent

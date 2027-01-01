@@ -137,8 +137,8 @@ object FishingProfitTracker {
             ).toSearchable(),
         )
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.totalCatchAmount, "catch", duration, "Catches"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.totalCatchAmount, "catch", uptime, "Catches"))
 
         tracker.addPriceFromButton(this)
     }

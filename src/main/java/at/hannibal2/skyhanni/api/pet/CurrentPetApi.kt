@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.PetUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -68,6 +69,8 @@ object CurrentPetApi {
     fun assertFoundCurrentData(petData: PetData, source: PetDataAssertionSource) {
         if (source == PetDataAssertionSource.TAB && shouldDelayTabAssertion()) {
             pendingTabPetData = petData
+            val delayedBy = lastAssertion.filterKeys { it == PetDataAssertionSource.AUTOPET || it == PetDataAssertionSource.MENU }
+            pendingTabTask.schedule(delayedBy.values.max() + 5.seconds)
             return
         }
         pendingTabPetData = null
@@ -94,12 +97,8 @@ object CurrentPetApi {
     private fun wasRecentlyAsserted(source: PetDataAssertionSource): Boolean =
         lastAssertion[source]?.passedSince()?.let { it <= 5.seconds } ?: false
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        val petData = pendingTabPetData ?: return
-        if (shouldDelayTabAssertion()) return
-        pendingTabPetData = null
-        assertFoundCurrentData(petData, PetDataAssertionSource.TAB)
+    private val pendingTabTask = ScheduledTask("pending tab pet") {
+        pendingTabPetData?.let { assertFoundCurrentData(it, PetDataAssertionSource.TAB) }
     }
 
     fun clearCurrentPet() {

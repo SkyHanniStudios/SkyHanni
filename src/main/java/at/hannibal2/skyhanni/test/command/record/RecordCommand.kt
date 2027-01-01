@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -48,8 +49,12 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
 
     private var lastKeyToggle: SimpleTimeMark = SimpleTimeMark.farPast()
     private var isRecording = false
-    private var display: List<Renderable> = emptyList()
+    private val clipboardTask = ScheduledTask("record $commonNamePlural clipboard") { tryPutRecordedInClipboard() }
     private var cutOffTime = SimpleTimeMark.farPast()
+        set(value) {
+            field = value
+            clipboardTask.schedule(value + 0.1.seconds)
+        }
     private var startTime = SimpleTimeMark.farPast()
 
     private val ignoredTypes: MutableList<K> = mutableListOf()
@@ -61,6 +66,11 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
     private val maxListLength get() = config.maxListLength
 
     protected val isActive get() = !cutOffTime.isInPast()
+
+    protected fun getRecentEvents(): List<T> {
+        val cutoff = SimpleTimeMark.now() - recencyWindow.seconds
+        return recordedEvent.takeWhile { it.time > cutoff }.map { it.event }
+    }
 
     protected fun handleIgnorable(ignorable: K) = if (ignorable in ignoredTypes) {
         ignoredTypes.remove(ignorable)
@@ -106,6 +116,7 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
     }
 
     private fun tryPutRecordedInClipboard() {
+        if (!isRecording) return
         // The function must run after cutOffTime has passed to ensure thread safety
         if (cutOffTime.passedSince() <= 0.1.seconds) return
 
@@ -144,28 +155,8 @@ abstract class RecordCommand<T : SkyHanniEvent, K>(
 
     internal fun onGuiRenderOverlay() {
         if (cutOffTime.isInPast()) return
+        val display = getRecentEvents().take(maxListLength).reversed().map { it.formatForDisplay() }
         config.position.renderRenderables(display, posLabel = "Record $commonName log")
-    }
-
-    /**
-     * Called during the tick update with events within the recency window.
-     * Override to perform extension-specific tick processing.
-     *
-     * @param recent The list of recent events within the recency window.
-     */
-    protected open fun onTickExtensions(recent: List<T>) {}
-
-    internal fun onTick() {
-        if (!isRecording) return
-
-        val cutoff = SimpleTimeMark.now() - recencyWindow.seconds
-        val recordedToDisplay = recordedEvent.takeWhile { it.time > cutoff }
-        display = recordedToDisplay.take(maxListLength).reversed().map { (event) ->
-            event.formatForDisplay()
-        }
-        onTickExtensions(recordedToDisplay.map { it.event })
-
-        tryPutRecordedInClipboard()
     }
 
     internal fun onCommandRegistration(event: CommandRegistrationEvent) {

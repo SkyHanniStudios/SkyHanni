@@ -6,6 +6,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class CreationCooldownConfig {
 
@@ -31,7 +32,7 @@ class CreationCooldownConfig {
     @Expose
     @ConfigOption(name = "Send Chat Message", desc = "Send a chat message when creation cooldown is over.")
     @ConfigEditorBoolean
-    var sendChatMessage: Boolean = false
+    val sendChatMessage: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

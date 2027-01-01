@@ -179,7 +179,7 @@ object DarkMonolithFeatures {
         val profit = tracker.drawItems(data, { true }, this)
         add(Renderable.text("§7Monoliths looted: §d${data.monolithsLooted}").toSearchable())
         addAll(
-            tracker.addTotalProfit(profit, data.monolithsLooted, "loot", data.getTotalUptime()),
+            tracker.addTotalProfit(profit, data.monolithsLooted, "loot", data::getTotalUptime),
         )
         tracker.addPriceFromButton(this)
     }

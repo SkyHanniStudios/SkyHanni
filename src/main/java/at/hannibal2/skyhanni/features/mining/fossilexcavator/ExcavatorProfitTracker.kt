@@ -80,8 +80,8 @@ object ExcavatorProfitTracker {
             addGlacitePowder(data)
         }
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.timesExcavated, "excavation", duration, "Excavations"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.timesExcavated, "excavation", uptime, "Excavations"))
 
         tracker.addPriceFromButton(this)
     }

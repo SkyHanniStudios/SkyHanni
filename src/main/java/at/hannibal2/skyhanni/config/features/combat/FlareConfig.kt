@@ -10,13 +10,14 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class FlareConfig {
     @Expose
     @ConfigOption(name = "Enable", desc = "Show current active flares.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Alert Type", desc = "What type of alert should be sent when a flare is about to expire.")
@@ -44,7 +45,7 @@ class FlareConfig {
         desc = "Select the time in seconds when a flare is about to expire to warn you."
     )
     @ConfigEditorSlider(minValue = 1f, maxValue = 60f, minStep = 1f)
-    var warnWhenAboutToExpire: Int = 5
+    val warnWhenAboutToExpire: Property<Int> = Property.of(5)
 
     @Expose
     @ConfigOption(name = "Flash Screen", desc = "Flashes the screen when a flare is about to expire.")

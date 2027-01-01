@@ -37,7 +37,7 @@ open class TrackerGenericConfig {
             "\nDoes not apply to garden trackers."
     )
     @ConfigEditorSlider(minValue = 15f, maxValue = 900f, minStep = 15f)
-    var afkTimeout: Int = 60
+    val afkTimeout: Property<Int> = Property.of(60)
 
     @Expose
     @ConfigOption(name = "Tracker Search", desc = "Add a search bar to tracker GUIs.")
@@ -56,7 +56,7 @@ open class TrackerGenericConfig {
     private fun syncGenericSettings() {
         val config = SkyHanniMod.feature.misc
         onlyShowSession.set(config.tracker.onlyShowSession.get())
-        afkTimeout = config.tracker.afkTimeout
+        afkTimeout.set(config.tracker.afkTimeout.get())
         showUptime.set(config.tracker.showUptime.get())
         defaultDisplayMode.set(config.tracker.defaultDisplayMode.get())
         trackerSearchEnabled.set(config.tracker.trackerSearchEnabled.get())

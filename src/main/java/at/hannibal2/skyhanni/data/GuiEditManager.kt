@@ -9,6 +9,7 @@ import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.SignUtils.isGardenSign
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -58,14 +59,6 @@ object GuiEditManager {
         lastHotkeyPressed = SimpleTimeMark.now()
 
         openGuiPositionEditor(hotkeyReminder = false)
-    }
-
-    @HandleEvent
-    private fun onTick() {
-        lastMovedGui?.let {
-            GuiPositionMovedEvent(it).post()
-            lastMovedGui = null
-        }
     }
 
     @JvmStatic
@@ -147,6 +140,10 @@ object GuiEditManager {
     fun Position.getAbsY() = getAbsY0(getDummySize(true).y)
 
     fun handleGuiPositionMoved(guiName: String) {
+        if (lastMovedGui == null) DelayedRun.runNextTickEnd("gui position moved") {
+            lastMovedGui?.let { GuiPositionMovedEvent(it).post() }
+            lastMovedGui = null
+        }
         lastMovedGui = guiName
     }
 }

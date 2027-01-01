@@ -6,6 +6,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class RemindersConfig {
     @Expose
@@ -22,7 +23,7 @@ class RemindersConfig {
         desc = "The interval in minutes in which reminders are shown again, after they have been shown once."
     )
     @ConfigEditorSlider(minValue = 1f, maxValue = 60f, minStep = 1f)
-    var interval: Float = 5f
+    val interval: Property<Float> = Property.of(5f)
 
     @Expose
     @ConfigOption(name = "Show Title", desc = "Show a title on screen when a reminder is due.")

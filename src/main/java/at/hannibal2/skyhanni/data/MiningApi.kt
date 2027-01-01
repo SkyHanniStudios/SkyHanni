@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.mining.OreBlock
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockStateAt
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
@@ -29,10 +30,10 @@ import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.countBy
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.removeIf
+import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.milliseconds
@@ -121,8 +122,9 @@ object MiningApi {
     }
 
     // normal mining
-    private val recentClickedBlocks = ConcurrentHashMap<LorenzVec, SimpleTimeMark>()
+    private val recentClickedBlocks = TimeLimitedCache<LorenzVec, SimpleTimeMark>(10.seconds)
     private val surroundingMinedBlocks = ConcurrentLinkedQueue<Pair<MinedBlock, LorenzVec>>()
+        get() = field.apply { removeIf { it.first.time.passedSince() >= 5.seconds } }
 
     private var lastClickedPos: LorenzVec? = null
     private var lastClicked = SimpleTimeMark.farPast()
@@ -292,6 +294,7 @@ object MiningApi {
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
         if (pickobulusUsePattern.matches(event.message)) {
             lastPickobulusUse = SimpleTimeMark.now()
+            DelayedRun.runDelayed(5.seconds, "pickobulus timeout") { checkTimeouts() }
             return
         }
         if (pickobulusFailPattern.matches(event.message)) {
@@ -358,8 +361,13 @@ object MiningApi {
         ignoreInit = true
         waitingForInitSound = false
         waitingForEffMinerBlock = true
-        lastInitSound = SimpleTimeMark.now()
+        startOreWindow()
         return false
+    }
+
+    private fun startOreWindow() {
+        lastInitSound = SimpleTimeMark.now()
+        DelayedRun.runDelayed(200.milliseconds, "ore mined window") { checkTimeouts() }
     }
 
     private fun PlaySoundEvent.noOrbSound(): Boolean {
@@ -369,7 +377,7 @@ object MiningApi {
         waitingForInitSound = false
         waitingForEffMinerBlock = true
         initBlockPos = location.roundToBlock()
-        lastInitSound = SimpleTimeMark.now()
+        startOreWindow()
         return false
     }
 
@@ -428,14 +436,9 @@ object MiningApi {
         return true
     }
 
-    @HandleEvent
-    private fun onTick() {
+    private fun checkTimeouts() {
         if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
         if (currentAreaOreBlocks.isEmpty()) return
-
-        // if somehow you take more than 10 seconds to mine a single block, congrats
-        recentClickedBlocks.removeIf { it.value.passedSince() >= 10.seconds }
-        surroundingMinedBlocks.removeIf { it.first.time.passedSince() >= 5.seconds }
 
         if (!waitingForInitSound && lastInitSound.passedSince() > 200.milliseconds) {
             if (ignoreInit) runEvent()
@@ -597,6 +600,7 @@ object MiningApi {
         inSpidersDen = IslandType.SPIDER_DEN.isInIsland()
 
         currentAreaOreBlocks = OreBlock.entries.filter { it.checkArea() }.toSet()
+        checkTimeouts()
     }
 
     @HandleEvent

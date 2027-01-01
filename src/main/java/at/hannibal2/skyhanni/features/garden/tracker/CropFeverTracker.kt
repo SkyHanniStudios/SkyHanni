@@ -333,9 +333,9 @@ object CropFeverTracker : SkyHanniBucketedItemTracker<CropType, CropFeverTracker
                 }
 
                 CropFeverTrackerTextEntry.TOTAL_PROFIT -> {
-                    val duration = bucketData.getTotalUptime()
+                    val uptime = bucketData::getTotalUptime
                     addAll(
-                        addTotalProfit(profit, bucketData.getTotalFeverCount(), "fever", duration, "Fevers"),
+                        addTotalProfit(profit, bucketData.getTotalFeverCount(), "fever", uptime, "Fevers"),
                     )
                 }
 

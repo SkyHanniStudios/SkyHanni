@@ -31,8 +31,10 @@ import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.features.misc.ContributorManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.PlayerUtils
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.chat.TextHelper
@@ -45,6 +47,7 @@ import at.hannibal2.skyhanni.utils.compat.withColor
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.reflect.KClass
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -112,11 +115,32 @@ object EliteFarmersLeaderboard {
         addPestKill(EliteLeaderboardType.Pest(null, EliteLeaderboardMode.ALL_TIME))
     }
 
+    private val passedMessageTask = ScheduledTask("elite leaderboard passed players") { sendPassedMessages() }
+
+    @HandleEvent
+    private fun onConfigLoad() = with(GardenApi.config.eliteFarmersLeaderboards) {
+        ConditionalUtils.onToggle(
+            farmingWeightLeaderboard.showLbChange,
+            cropCollectionLeaderboard.showLbChange,
+            pestKillsLeaderboard.showLbChange,
+        ) { schedulePassedMessages() }
+    }
+
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    private fun onSecondPassed() {
-        if (lastPassedMessage.passedSince() < 30.seconds) return
+    private fun onIslandJoin() {
+        if (lastPassedMessage.passedSince() < 30.seconds) schedulePassedMessages() else sendPassedMessages()
+    }
+
+    private fun schedulePassedMessages() {
+        if (passedMessageTask.isPending) return
+        val intervals = floor(lastPassedMessage.passedSince() / 30.seconds) + 1
+        passedMessageTask.schedule(lastPassedMessage + 30.seconds * intervals)
+    }
+
+    private fun sendPassedMessages() {
+        if (!IslandType.GARDEN.isInIsland()) return
         eliteLeaderboardData.forEach { lbType ->
-            if (!getLeaderboardConfig(lbType.key).showLbChange) return@forEach
+            if (!getLeaderboardConfig(lbType.key).showLbChange.get()) return@forEach
             val list = lbType.value.passedPlayers
             if (list.isEmpty()) return@forEach
             if (list.size < 3) {
@@ -259,6 +283,7 @@ object EliteFarmersLeaderboard {
         lbData.lastPlayer = nextPlayer
         // send messages every ~30s instead of every pass to avoid chat spam
         lbData.passedPlayers.add(nextPlayer.name)
+        schedulePassedMessages()
         lbData.nextPlayers.removeFirstOrNull() ?: return null
 
         val currentRank = leaderboardPosMap?.get(leaderboardType) ?: return null

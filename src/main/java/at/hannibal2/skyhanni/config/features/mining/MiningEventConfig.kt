@@ -9,6 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class MiningEventConfig {
     @Expose
@@ -19,7 +20,7 @@ class MiningEventConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -27,22 +28,22 @@ class MiningEventConfig {
         desc = "Show the event tracker even if you're outside of the Dwarven Mines or Crystal Hollows.",
     )
     @ConfigEditorBoolean
-    var outsideMining: Boolean = false
+    val outsideMining: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "What to Show", desc = "Choose which island's events are shown in the GUI.")
     @ConfigEditorDropdown
-    var showType: ShowType = ShowType.ALL
+    val showType: Property<ShowType> = Property.of(ShowType.ALL)
 
     @Expose
     @ConfigOption(name = "Compressed Format", desc = "Compress the event names so that they are shorter.")
     @ConfigEditorDropdown
-    var compressedFormat: CompressFormat = CompressFormat.DEFAULT
+    val compressedFormat: Property<CompressFormat> = Property.of(CompressFormat.DEFAULT)
 
     @Expose
     @ConfigOption(name = "Compressed Island", desc = "Show the islands only as an icon.")
     @ConfigEditorBoolean
-    var islandAsIcon: Boolean = false
+    val islandAsIcon: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -51,7 +52,7 @@ class MiningEventConfig {
             "§eTakes a little while to save the last event.",
     )
     @ConfigEditorBoolean
-    var passedEvents: Boolean = false
+    val passedEvents: Property<Boolean> = Property.of(false)
 
     enum class ShowType(private val displayName: String) {
         ALL("All Mining Islands"),

@@ -18,11 +18,13 @@ import at.hannibal2.skyhanni.features.mining.FlowstateHelper.streakEndTimer
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
@@ -77,13 +79,20 @@ object FlowstateHelper {
         blockBreakStreak += event.extraBlocks.values.sum()
         displayDirty = true
         createDisplay()
+        streakEndTask.schedule(streakEndTimer)
     }
 
-    @HandleEvent
-    private fun onTick() {
-        if (!IslandTypeTag.CUSTOM_MINING.isInIsland()) return
+    private val streakEndTask = ScheduledTask("flowstate streak end") { attemptClearDisplay() }
 
-        attemptClearDisplay()
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.appearance.onToggle(::refreshDisplay)
+        refreshDisplay()
+    }
+
+    private fun refreshDisplay() {
+        displayDirty = true
+        createDisplay()
     }
 
     private fun attemptClearDisplay() {
@@ -150,7 +159,7 @@ object FlowstateHelper {
             FlowstateElements.TIMER.create()
             FlowstateElements.COMPACT.create()
         }
-        display = config.appearance.map { it.renderable }
+        display = config.appearance.get().map { it.renderable }
     }
 
     fun getSpeedBonus(): Int {
@@ -291,7 +300,7 @@ enum class FlowstateElements(val label: String, var renderable: Renderable = Ren
     override fun toString() = label
 
     fun create() {
-        if (this !in config.appearance) return
+        if (this !in config.appearance.get()) return
 
         renderable = when (this) {
             TIMER -> {

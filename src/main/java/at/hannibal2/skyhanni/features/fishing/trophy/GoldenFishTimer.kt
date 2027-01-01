@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.wearingSkullTexture
@@ -30,9 +31,11 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.ServerTimeMark
 import at.hannibal2.skyhanni.utils.ServerTimeMark.Companion.fromServerNow
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
@@ -116,6 +119,7 @@ object GoldenFishTimer {
 
     private val isFishing get() = FishingApi.isFishing() || lastRodThrowTime.passedSince() < MAX_ROD_TIME
     private var hasLavaRodInInventory = false
+    private val rodThrowTask = ScheduledTask("golden fish rod throw") { checkRodThrow() }
 
     private fun checkGoldenFish(entity: ArmorStand) {
         if (!entity.wearingSkullTexture(GOLDEN_FISH_SKULL_TEXTURE)) return
@@ -137,8 +141,6 @@ object GoldenFishTimer {
 
     private var possibleGoldenFishEntity: LivingEntity? = null
     private var confirmedGoldenFishEntity: LivingEntity? = null
-
-    private var display: Renderable? = null
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -164,6 +166,7 @@ object GoldenFishTimer {
         }
         if (despawnPattern.matches(event.message)) {
             timePossibleSpawnBase = ServerTimeMark.now()
+            checkRodThrow()
             removeGoldenFish()
             return
         }
@@ -171,6 +174,7 @@ object GoldenFishTimer {
             val internalName = TrophyFishApi.getInternalName(group("displayName"))
             if (internalName != "goldenfish") return@matchMatcher
             timePossibleSpawnBase = ServerTimeMark.now()
+            checkRodThrow()
             removeGoldenFish()
             return
         }
@@ -192,18 +196,16 @@ object GoldenFishTimer {
     @HandleEvent
     fun onGuiRenderOverlay() {
         if (!isActive()) return
-        display?.let {
+        buildCurrentDisplay()?.let {
             config.position.renderRenderable(it, posLabel = "Golden Fish Timer")
         }
     }
 
-    private fun updateDisplay() {
-        display = when (config.displayDesign) {
-            GoldenFishTimerConfig.DesignFormat.COMPACT -> buildCompactDisplay()
-            GoldenFishTimerConfig.DesignFormat.DETAILED -> buildDisplay(false)
-            GoldenFishTimerConfig.DesignFormat.DETAILED_WITH_ICON -> buildDisplay(true)
-            GoldenFishTimerConfig.DesignFormat.OFF -> null
-        }
+    private fun buildCurrentDisplay(): Renderable? = when (config.displayDesign) {
+        GoldenFishTimerConfig.DesignFormat.COMPACT -> buildCompactDisplay()
+        GoldenFishTimerConfig.DesignFormat.DETAILED -> buildDisplay(false)
+        GoldenFishTimerConfig.DesignFormat.DETAILED_WITH_ICON -> buildDisplay(true)
+        GoldenFishTimerConfig.DesignFormat.OFF -> null
     }
 
     private fun buildCompactDisplay(): Renderable {
@@ -287,25 +289,50 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    private fun onSecondPassed() {
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.throwRodWarning, config.throwRodWarningTime) { checkRodThrow() }
+        ConditionalUtils.onToggle(config.enabled) { updateLavaRod() }
+    }
+
+    @HandleEvent
+    private fun onOwnInventoryItemUpdate() = updateLavaRod()
+
+    @HandleEvent
+    private fun onItemInHandChange() = updateLavaRod()
+
+    @HandleEvent
+    private fun onInventoryClose() = updateLavaRod()
+
+    @HandleEvent
+    private fun onIslandJoin() = updateLavaRod()
+
+    private fun updateLavaRod() {
         if (!isEnabled()) return
+        val hadLavaRod = hasLavaRodInInventory
         hasLavaRodInInventory = InventoryUtils.containsInLowerInventoryInternalName { it.isLavaRod() }
+        if (hasLavaRodInInventory && !hadLavaRod) checkRodThrow()
+    }
 
-        if (!isActive()) return
+    private fun checkRodThrow() {
+        val untilExpiry = (lastRodThrowTime + MAX_ROD_TIME).timeUntil()
+        val untilWarning = untilExpiry - config.throwRodWarningTime.get().seconds
+        when {
+            untilExpiry.isNegative() -> {
+                timePossibleSpawnBase = ServerTimeMark.farFuture()
+                lastRodThrowTime = ServerTimeMark.farPast()
+            }
 
-        if (lastRodThrowTime.passedSince() > MAX_ROD_TIME) {
-            timePossibleSpawnBase = ServerTimeMark.farFuture()
-            lastRodThrowTime = ServerTimeMark.farPast()
+            untilWarning.isNegative() -> {
+                if (isActive()) rodWarning()
+                rodThrowTask.schedule(untilExpiry.fromNow())
+            }
+
+            else -> rodThrowTask.schedule(untilWarning.fromNow())
         }
-        if (!lastRodThrowTime.isFarPast() && (lastRodThrowTime + MAX_ROD_TIME).timeUntil() < config.throwRodWarningTime.seconds) {
-            rodWarning()
-        }
-
-        updateDisplay()
     }
 
     private fun rodWarning() {
-        if (!config.throwRodWarning || hasWarnedRod) return
+        if (!config.throwRodWarning.get() || hasWarnedRod) return
         hasWarnedRod = true
         TitleManager.sendTitle("§cThrow your rod!")
         SoundUtils.repeatSound(100, 10, SoundUtils.plingSound)
@@ -324,6 +351,7 @@ object GoldenFishTimer {
             goingDownPost = true
             lastRodThrowTime = ServerTimeMark.now()
             if (timePossibleSpawnBase.isFarFuture()) timePossibleSpawnBase = ServerTimeMark.now()
+            checkRodThrow()
         }
     }
 
@@ -352,7 +380,7 @@ object GoldenFishTimer {
         lastRodThrowTime = ServerTimeMark.farPast()
         timePossibleSpawnBase = ServerTimeMark.farFuture()
         interactions = 0
-        display = null
+        rodThrowTask.cancel()
         removeGoldenFish()
     }
 
@@ -420,7 +448,7 @@ object GoldenFishTimer {
 
     private fun isGoldenFishActive() = confirmedGoldenFishEntity != null
 
-    private fun isEnabled() = config.enabled && (IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.isStrandedProfile)
+    private fun isEnabled() = config.enabled.get() && (IslandType.CRIMSON_ISLE.isInIsland() || SkyBlockUtils.isStrandedProfile)
     private fun isActive() = isEnabled() && isFishing && hasLavaRodInInventory
 
 }

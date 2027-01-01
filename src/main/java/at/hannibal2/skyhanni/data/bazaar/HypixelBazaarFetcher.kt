@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.config.ConfigManager
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
+import at.hannibal2.skyhanni.events.hypixel.HypixelJoinEvent
 import at.hannibal2.skyhanni.features.inventory.bazaar.BazaarData
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -15,6 +16,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils.repoItemName
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
@@ -45,6 +47,16 @@ object HypixelBazaarFetcher {
     private var failedAttempts = 0
     private var nextFetchIsManual = false
 
+    private val fetchTask = ScheduledTask("bazaar api fetch") {
+        if (SkyBlockUtils.onHypixel && !ApiUtils.isBazaarDisabled()) bazaarFetchCoroutine.launch { fetchAndProcessBazaarData() }
+    }
+
+    @HandleEvent
+    private fun onHypixelJoin(event: HypixelJoinEvent) = fetchTask.schedule(nextFetchTime)
+
+    @HandleEvent(priority = HandleEvent.LOWEST)
+    private fun onRepoReload() = fetchTask.schedule(nextFetchTime)
+
     @HandleEvent
     fun onDebugDataCollect(event: DebugDataCollectEvent) {
         event.title("Bazaar Data Fetcher from API")
@@ -61,12 +73,6 @@ object HypixelBazaarFetcher {
         } else {
             event.addData(data)
         }
-    }
-
-    @HandleEvent
-    private fun onSecondPassed() {
-        if (!canFetch()) return
-        bazaarFetchCoroutine.launch { fetchAndProcessBazaarData() }
     }
 
     private suspend fun fetchAndProcessBazaarData() {
@@ -94,6 +100,7 @@ object HypixelBazaarFetcher {
             onError(fetchType, e)
         } finally {
             isFetching.store(false)
+            fetchTask.schedule(nextFetchTime)
         }
     }
 
@@ -163,10 +170,6 @@ object HypixelBazaarFetcher {
         }
     }
 
-    private fun canFetch() = !ApiUtils.isBazaarDisabled() &&
-        SkyBlockUtils.onHypixel &&
-        nextFetchTime.isInPast()
-
     @HandleEvent
     fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shupdatebazaarprices") {
@@ -176,6 +179,7 @@ object HypixelBazaarFetcher {
                 failedAttempts = 0
                 nextFetchIsManual = true
                 nextFetchTime = SimpleTimeMark.now()
+                fetchTask.schedule(nextFetchTime)
                 ChatUtils.chat("Manually updating the bazaar prices right now...")
             }
         }

@@ -7,6 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class EnchantedClockConfig {
     @Expose
@@ -16,18 +17,20 @@ class EnchantedClockConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var reminder: Boolean = true
+    val reminder: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Reminder Boosts", desc = "List of boost types to remind about.")
     @ConfigEditorDraggableList
-    val reminderBoosts: MutableList<SimpleBoostType> = mutableListOf(
-        SimpleBoostType.MINIONS,
-        SimpleBoostType.CHOCOLATE_FACTORY,
-        SimpleBoostType.PET_TRAINING,
-        SimpleBoostType.PET_SITTER,
-        SimpleBoostType.AGING_ITEMS,
-        SimpleBoostType.FORGE
+    val reminderBoosts: Property<MutableList<SimpleBoostType>> = Property.of(
+        mutableListOf(
+            SimpleBoostType.MINIONS,
+            SimpleBoostType.CHOCOLATE_FACTORY,
+            SimpleBoostType.PET_TRAINING,
+            SimpleBoostType.PET_SITTER,
+            SimpleBoostType.AGING_ITEMS,
+            SimpleBoostType.FORGE
+        ),
     )
 
     @Expose

@@ -8,6 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableLi
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class CrownOfAvariceConfig {
     @Expose
@@ -35,7 +36,7 @@ class CrownOfAvariceConfig {
         desc = "Pauses the timer if no coins are added after this amount of time in seconds."
     )
     @ConfigEditorSlider(minValue = 5F, maxValue = 180F, minStep = 5F)
-    var afkTimeout: Int = 120
+    val afkTimeout: Property<Int> = Property.of(120)
 
     @Expose
     @ConfigOption(

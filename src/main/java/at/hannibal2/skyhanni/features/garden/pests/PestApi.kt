@@ -37,7 +37,9 @@ import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
@@ -178,7 +180,6 @@ object PestApi {
         "PLAYING",
     )
 
-    private var gardenJoinTime = SimpleTimeMark.farPast()
     private var firstScoreboardCheck = false
 
     private fun fixPests(loop: Int = 2) {
@@ -304,13 +305,18 @@ object PestApi {
         GardenPlotApi.getCurrentPlot()?.let { gardenPestTypes.removeFromPlot(it, event.pestType) }
     }
 
+    private val firstScoreboardTask = ScheduledTask("pest first scoreboard check") { checkFirstScoreboard() }
+
+    private fun checkFirstScoreboard() {
+        if (firstScoreboardCheck || !IslandType.GARDEN.isInIsland()) return
+        checkScoreboardLines(ScoreboardData.sidebarLinesFormatted)
+        firstScoreboardCheck = true
+        updatePests()
+    }
+
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    private fun onTick() {
-        if (!firstScoreboardCheck && gardenJoinTime.passedSince() > 5.seconds) {
-            checkScoreboardLines(ScoreboardData.sidebarLinesFormatted)
-            firstScoreboardCheck = true
-            updatePests()
-        }
+    private fun onIslandJoin() {
+        if (!firstScoreboardTask.isPending) checkFirstScoreboard()
     }
 
     @HandleEvent
@@ -318,8 +324,8 @@ object PestApi {
         lastPestKillTime = SimpleTimeMark.farPast()
         lastTimeVacuumHeld = SimpleTimeMark.farPast()
         lastTimeLassoHeld = SimpleTimeMark.farPast()
-        gardenJoinTime = SimpleTimeMark.now()
         firstScoreboardCheck = false
+        firstScoreboardTask.schedule(5.seconds.fromNow())
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)

@@ -9,6 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class TrevorTheTrapperConfig {
     @Expose
@@ -33,18 +34,20 @@ class TrevorTheTrapperConfig {
     @Expose
     @ConfigOption(name = "Text Format", desc = "Drag text to change the appearance of the overlay.")
     @ConfigEditorDraggableList
-    val textFormat: MutableList<TrackerEntry> = mutableListOf(
-        TrackerEntry.TITLE,
-        TrackerEntry.QUESTS_STARTED,
-        TrackerEntry.TOTAL_PELTS,
-        TrackerEntry.PELTS_PER_HOUR,
-        TrackerEntry.SPACER_1,
-        TrackerEntry.KILLED,
-        TrackerEntry.TRACKABLE,
-        TrackerEntry.UNTRACKABLE,
-        TrackerEntry.UNDETECTED,
-        TrackerEntry.ENDANGERED,
-        TrackerEntry.ELUSIVE
+    val textFormat: Property<MutableList<TrackerEntry>> = Property.of(
+        mutableListOf(
+            TrackerEntry.TITLE,
+            TrackerEntry.QUESTS_STARTED,
+            TrackerEntry.TOTAL_PELTS,
+            TrackerEntry.PELTS_PER_HOUR,
+            TrackerEntry.SPACER_1,
+            TrackerEntry.KILLED,
+            TrackerEntry.TRACKABLE,
+            TrackerEntry.UNTRACKABLE,
+            TrackerEntry.UNDETECTED,
+            TrackerEntry.ENDANGERED,
+            TrackerEntry.ELUSIVE,
+        ),
     )
 
     enum class TrackerEntry(private val displayName: String) {

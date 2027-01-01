@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.config
 
 import at.hannibal2.skyhanni.SkyHanniMod
+import at.hannibal2.skyhanni.SkyHanniMod.launch
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.core.config.PositionList
 import at.hannibal2.skyhanni.config.storage.AchievementStorage
@@ -21,10 +22,13 @@ import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.ReflectionUtils.makeAccessible
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringFileHandler
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.enumMapOf
+import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.json.BaseGsonBuilder
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import com.google.gson.Gson
@@ -47,6 +51,7 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KMutableProperty0
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 
 class ConfigManager {
     companion object {
@@ -219,7 +224,16 @@ class ConfigManager {
             writeConfig(fileType, reason)
         } else {
             pendingSaves[fileType] = reason
+            schedulePendingSave()
         }
+    }
+
+    private val pendingSaveTask = ScheduledTask("config pending save") {
+        CoroutineSettings("config pending save").withIOContext().launch { savePendingConfigs() }
+    }
+
+    private fun schedulePendingSave() {
+        if (!pendingSaveTask.isPending) pendingSaveTask.schedule(10.seconds.fromNow())
     }
 
     fun savePendingConfigs() {
@@ -238,6 +252,7 @@ class ConfigManager {
         } catch (e: ConcurrentModificationException) {
             logger.log("Config changed while saving ${fileType.fileName}, retrying later: ${e.message}")
             pendingSaves.putIfAbsent(fileType, reason)
+            schedulePendingSave()
         }
     }
 

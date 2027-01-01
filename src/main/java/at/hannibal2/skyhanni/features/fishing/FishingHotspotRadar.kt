@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.ParticlePathBezierFitter
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
@@ -36,7 +37,7 @@ object FishingHotspotRadar {
     private val HOTSPOT_RADAR = "HOTSPOT_RADAR".toInternalName()
     private var foundTime = SimpleTimeMark.farPast()
     private var lastUpdate = SimpleTimeMark.farPast()
-    private var isUnknown = false
+    private val reportTask = ScheduledTask("unknown fishing hotspot report") { reportUnknownHotspot() }
 
     @HandleEvent(receiveCancelled = true, onlyOnSkyblock = true)
     fun onParticle(event: ParticleEvent) {
@@ -55,7 +56,7 @@ object FishingHotspotRadar {
             return
         }
         hotspotLocation = guess
-        isUnknown = false
+        reportTask.cancel()
         lastUpdate = SimpleTimeMark.now()
         hotspotLocation?.let {
             DelayedRun.runNextTick { pathFind(it) }
@@ -72,7 +73,7 @@ object FishingHotspotRadar {
             condition = { it.hasTag(GraphNodeTag.FISHING_HOTSPOT) },
             radius = 15.0,
         ) ?: run {
-            isUnknown = true
+            reportTask.schedule(lastUpdate + 3.seconds)
             pathFind(
                 location, "§cUnknown Fishing Hotspot", LorenzColor.RED.toColor(),
                 condition = {
@@ -90,12 +91,9 @@ object FishingHotspotRadar {
         )
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        val location = hotspotLocation ?: return
-        if (!isUnknown || lastUpdate.passedSince() < 3.seconds) return
+    private fun reportUnknownHotspot() {
         IslandGraphs.reportLocation(
-            location,
+            hotspotLocation ?: return,
             userFacingReason = "Found no path to fishing hotspot",
             technicalInfo = "no node with tag 'fishing hotspot' found near the radar hotspot target",
         )

@@ -15,10 +15,12 @@ import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.now
@@ -148,6 +150,26 @@ object HoppityEggsManager {
     private var latestWaypointOnclick: () -> Unit = {}
     private var syncedFromConfig: Boolean = false
 
+    private val spawnTask = ScheduledTask("hoppity egg spawn") { checkSpawned() }
+    private val warnTask = ScheduledTask("hoppity egg warning") { warn() }
+
+    private fun scheduleWarning() = warnTask.schedule(lastWarnTime + 1.minutes)
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        with(unclaimedEggsConfig) {
+            ConditionalUtils.onToggle(warningsEnabled, warnWhileBusy, showOutsideSkyblock, observer = ::scheduleWarning)
+        }
+        spawnTask.schedule(SimpleTimeMark.farPast())
+        scheduleWarning()
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = scheduleWarning()
+
+    @HandleEvent
+    private fun onBusyEnd() = scheduleWarning()
+
     @HandleEvent
     private fun onProfileJoin() {
         warningActive = false
@@ -161,11 +183,14 @@ object HoppityEggsManager {
             val nextSpawn = profileStorage?.mealNextSpawn?.get(it) ?: SimpleTimeMark.farFuture()
             if (nextSpawn.isInPast() && it.hasRemainingSpawns() && !it.hasNotFirstSpawnedYet()) markObservedSpawned(it)
         }
+        scheduleWarning()
     }
 
     @HandleEvent
     fun onEggSpawned(event: EggSpawnedEvent) {
+        if (!HoppityEggType.allEggsUnclaimed()) warningActive = true
         markObservedSpawned(event.eggType, setLastReset = true)
+        scheduleWarning()
     }
 
     @HandleEvent
@@ -276,27 +301,20 @@ object HoppityEggsManager {
         }
     }
 
-    @HandleEvent
-    private fun onSecondPassed() {
-        checkSpawned()
-        if (!isActive()) return
-        checkWarn()
-    }
-
     private fun checkSpawned() {
+        if (!SkyBlockUtils.onHypixel) return
         resettingEntries
             .filter { it.spawnedToday() && !it.alreadyResetToday() }
             .forEach { EggSpawnedEvent(it).post() }
+        spawnTask.schedule(resettingEntries.minOf { it.timeUntil }.fromNow())
     }
 
-    private fun checkWarn() {
-        val allEggsRemaining = HoppityEggType.allEggsUnclaimed()
-        if (!warningActive) {
-            warningActive = !allEggsRemaining || observedSpawnedEggs.containsAll(resettingEntries)
-        }
-
-        if (warningActive && allEggsRemaining) warn()
-    }
+    private fun canWarn() = isActive() &&
+        HoppityEggType.allEggsUnclaimed() &&
+        (warningActive || observedSpawnedEggs.containsAll(resettingEntries)) &&
+        unclaimedEggsConfig.warningsEnabled.get() &&
+        !SkyBlockUtils.isStrandedProfile &&
+        (unclaimedEggsConfig.warnWhileBusy.get() || !ReminderUtils.isBusy())
 
     private val warpClickAction: Pair<() -> Unit, String>
         get() =
@@ -308,12 +326,9 @@ object HoppityEggsManager {
             }
 
     private fun warn() {
-        if (!unclaimedEggsConfig.warningsEnabled) return
-        if (SkyBlockUtils.isStrandedProfile) return
-        if (ReminderUtils.isBusy() && !unclaimedEggsConfig.warnWhileBusy) return
-        if (lastWarnTime.passedSince() < 1.minutes) return
-
+        if (!canWarn()) return
         lastWarnTime = now()
+        scheduleWarning()
         val amount = HoppityEggType.resettingEntries.size
         val message = "All $amount Hoppity Eggs are ready to be found!"
         if (unclaimedEggsConfig.warpClickEnabled) {
@@ -382,6 +397,6 @@ object HoppityEggsManager {
         }
     }
 
-    fun isActive() = (SkyBlockUtils.inSkyBlock || (SkyBlockUtils.onHypixel && unclaimedEggsConfig.showOutsideSkyblock)) &&
+    fun isActive() = (SkyBlockUtils.inSkyBlock || (SkyBlockUtils.onHypixel && unclaimedEggsConfig.showOutsideSkyblock.get())) &&
         HoppityApi.isHoppityEvent()
 }

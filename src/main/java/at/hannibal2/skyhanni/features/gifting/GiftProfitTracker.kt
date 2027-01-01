@@ -359,8 +359,8 @@ object GiftProfitTracker {
             )
         }
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, totalRewards, "gift", duration, "Gifts"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, totalRewards, "gift", uptime, "Gifts"))
         tracker.addPriceFromButton(this)
     }
 

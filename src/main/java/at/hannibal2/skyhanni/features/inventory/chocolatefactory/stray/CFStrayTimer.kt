@@ -19,7 +19,9 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.inPartialSeconds
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -34,8 +36,9 @@ object CFStrayTimer {
 
     private val config get() = SkyHanniMod.feature.event.hoppityEggs.strayTimer
     private var timer: Duration = Duration.ZERO
-    private var lastTimerSubtraction: SimpleTimeMark? = SimpleTimeMark.farPast()
-    private var lastPingTime = SimpleTimeMark.farPast()
+        get() = endMark?.timeUntil()?.coerceAtLeast(Duration.ZERO) ?: field
+    private var endMark: SimpleTimeMark? = null
+    private val pingTask = ScheduledTask("stray timer ping") { ping() }
     private var destructiveSlots: Set<Int> = emptySet()
 
     @HandleEvent
@@ -47,44 +50,54 @@ object CFStrayTimer {
             in HoppityEggType.resettingEntries, HoppityEggType.HITMAN, HoppityEggType.VISITOR -> 30.seconds
             else -> return
         }
-        lastTimerSubtraction = null
+        stopTimer()
+        startTimer()
     }
 
     @HandleEvent
     fun onIslandChange(event: IslandChangeEvent) {
         timer = Duration.ZERO
-        lastTimerSubtraction = null
+        stopTimer()
     }
 
     @HandleEvent
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (timer == Duration.ZERO) return
-        timer = when {
-            CFApi.inChocolateFactory -> timer
-            else -> 30.seconds
+        if (!CFApi.inChocolateFactory) {
+            timer = 30.seconds
+            stopTimer()
         }
+        startTimer()
     }
+
+    @HandleEvent
+    private fun onInventoryFullyOpened() = startTimer()
 
     @HandleEvent
     fun onInventoryClose(event: InventoryCloseEvent) {
         if (timer == Duration.ZERO) return
         // Reset the timer when the inventory is closed prematurely
         timer = 30.seconds
-        lastTimerSubtraction = null
+        stopTimer()
     }
 
-    @HandleEvent
-    private fun onTick() {
+    private fun stopTimer() {
+        endMark = null
+        pingTask.cancel()
+    }
+
+    private fun startTimer() {
+        if (endMark != null || !isEnabled()) return
+        val end = timer.fromNow()
+        endMark = end
+        pingTask.schedule(end - config.dingForTimer.seconds)
+    }
+
+    private fun ping() {
         if (!isEnabled()) return
-        lastTimerSubtraction = lastTimerSubtraction?.takeIfInitialized()?.let {
-            timer -= it.passedSince()
-            if (timer < Duration.ZERO) timer = Duration.ZERO
-            else if (timer < config.dingForTimer.seconds && lastPingTime.passedSince() > 1.seconds) {
-                SoundUtils.playPlingSound()
-                lastPingTime = SimpleTimeMark.now()
-            }
-            SimpleTimeMark.now()
-        } ?: SimpleTimeMark.now()
+        SoundUtils.playPlingSound()
+        val nextPing = 1.seconds.fromNow()
+        if (endMark?.let { nextPing < it } == true) pingTask.schedule(nextPing)
     }
 
     @HandleEvent

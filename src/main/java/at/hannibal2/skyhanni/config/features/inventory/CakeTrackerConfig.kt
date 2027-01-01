@@ -17,7 +17,7 @@ class CakeTrackerConfig {
     @ConfigOption(name = "Enabled", desc = "Tracks which Cakes you have/need.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigLink(owner = CakeTrackerConfig::class, field = "enabled")

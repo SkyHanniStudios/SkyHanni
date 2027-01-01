@@ -4,13 +4,14 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.MessageSendToServerEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
@@ -46,6 +47,7 @@ object DungeonCreationCooldown {
                 cooldown = SimpleTimeMark.now() + 30.seconds
             }
             hasWarned = false
+            scheduleCooldownOver()
         }
     }
 
@@ -69,13 +71,22 @@ object DungeonCreationCooldown {
         config.position.renderRenderable(display, posLabel = "Dungeon Cooldown Timer")
     }
 
+    private val cooldownOverTask = ScheduledTask("dungeon creation cooldown over") { sendCooldownOver() }
+
+    private fun scheduleCooldownOver() {
+        if (!hasWarned) cooldownOverTask.schedule(cooldown)
+    }
+
     @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (hasWarned || !config.sendChatMessage) return
-        if (cooldown.isInPast()) {
-            ChatUtils.chat("Dungeon creation cooldown is over!")
-            hasWarned = true
-        }
+    private fun onConfigLoad() {
+        config.sendChatMessage.onEnable(::scheduleCooldownOver)
+        scheduleCooldownOver()
+    }
+
+    private fun sendCooldownOver() {
+        if (!SkyBlockUtils.onHypixel || !config.sendChatMessage.get()) return
+        ChatUtils.chat("Dungeon creation cooldown is over!")
+        hasWarned = true
     }
 
     private fun isEntrance(roomID: String?): Boolean {

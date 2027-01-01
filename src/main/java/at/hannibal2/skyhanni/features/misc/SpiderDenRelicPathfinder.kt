@@ -13,9 +13,11 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
@@ -31,6 +33,7 @@ import at.hannibal2.skyhanni.utils.chat.TextHelper.send
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import at.hannibal2.skyhanni.utils.navigation.NavigationUtils
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 
 @SkyHanniModule
 object SpiderDenRelicPathfinder {
@@ -114,7 +117,7 @@ object SpiderDenRelicPathfinder {
                 "§b$found/$total §5Relics $percentageLabel",
                 LorenzColor.DARK_PURPLE.toColor(),
                 onFound = { foundButNotClickedRelic = loc },
-                condition = { config.spiderRelicPathfinder && !disabled },
+                condition = { config.spiderRelicPathfinder.get() && !disabled },
             )
         }
 
@@ -139,32 +142,30 @@ object SpiderDenRelicPathfinder {
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     fun onIslandGraphReload() {
-        if (config.spiderRelicPathfinder) reload()
+        if (config.spiderRelicPathfinder.get()) reload()
         else data = null
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     private fun onTick(event: SkyHanniTickEvent) {
-        if (!config.spiderRelicPathfinder) return
-        if (event.isMod(5) && calculating) {
-            val duration = calculatingStart.passedSince().format(showMilliSeconds = true)
-            "§e[SkyHanni] Calculating Relic route §b$duration".asComponent().send(calculatingMessageId)
-        }
+        if (!calculating || !event.isMod(5) || !config.spiderRelicPathfinder.get()) return
+        val duration = calculatingStart.passedSince().format(showMilliSeconds = true)
+        "§e[SkyHanni] Calculating Relic route §b$duration".asComponent().send(calculatingMessageId)
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
-    private fun onSecondPassed() {
-        if (!config.spiderRelicPathfinder) return
-        data?.let {
-            it.checkNextRelic()
-            return
-        }
-        reload()
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+        if (config.spiderRelicPathfinder.get()) data?.checkNextRelic()
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() = config.spiderRelicPathfinder.onEnable {
+        if (IslandType.SPIDER_DEN.isInIsland() && data == null) reload()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     fun onSystemMessage(event: SystemMessageEvent.Allow) {
-        if (!config.spiderRelicPathfinder) return
+        if (!config.spiderRelicPathfinder.get()) return
         if (foundPattern.matches(event.chatComponent) || duplicatePattern.matches(event.chatComponent)) {
             data?.foundNearby()
         }
@@ -196,7 +197,7 @@ object SpiderDenRelicPathfinder {
             event.addIrrelevant("not on spider island")
             return
         }
-        if (!config.spiderRelicPathfinder) {
+        if (!config.spiderRelicPathfinder.get()) {
             event.addIrrelevant("disabled")
             return
         }
@@ -279,10 +280,10 @@ object SpiderDenRelicPathfinder {
         ProfileStorageData.profileSpecific?.spider?.relics?.found ?: mutableSetOf()
 
     private fun isDisabledCommand(): Boolean {
-        if (config.spiderRelicPathfinder) return false
+        if (config.spiderRelicPathfinder.get()) return false
         ChatUtils.clickableChat(
             "§cSpider Relic Pathfinder disabled. Click to enable!",
-            onClick = { config.spiderRelicPathfinder = true },
+            onClick = { config.spiderRelicPathfinder.set(true) },
         )
         return true
     }

@@ -24,8 +24,6 @@ abstract class RecordWorldCommand<T : WorldEvent, K>(
 
     abstract fun T.formatForWorldRender(): String
 
-    private var worldRecorded: Map<LorenzVec, List<T>> = emptyMap()
-
     private fun SkyHanniRenderWorldEvent.drawSingleInWorld(vec: LorenzVec, event: T) {
         drawDynamicText(vec, "§7§l${event.getTypeIdentifier()}", 0.8)
         drawDynamicText(
@@ -46,14 +44,10 @@ abstract class RecordWorldCommand<T : WorldEvent, K>(
 
     internal fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!isActive) return
-        for ([vec, eventList] in worldRecorded) {
+        for ([vec, eventList] in getRecentEvents().groupBy { it.location }) {
             if (eventList.isEmpty()) continue
             else if (eventList.size != 1) event.drawMultipleInWorld(vec, eventList)
             else event.drawSingleInWorld(vec, eventList.first())
         }
-    }
-
-    override fun onTickExtensions(recent: List<T>) {
-        worldRecorded = recent.groupBy { it.location }
     }
 }

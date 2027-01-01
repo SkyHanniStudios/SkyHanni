@@ -8,6 +8,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class NonGodPotEffectsConfig {
     @Expose
@@ -44,7 +45,7 @@ class NonGodPotEffectsConfig {
         desc = "Change the time in seconds before the potion expires to warn you."
     )
     @ConfigEditorSlider(minValue = 30f, maxValue = 300f, minStep = 5f)
-    var expireWarnTime: Int = 30
+    val expireWarnTime: Property<Int> = Property.of(30)
 
     @Expose
     @ConfigLink(owner = NonGodPotEffectsConfig::class, field = "displayEnabled")

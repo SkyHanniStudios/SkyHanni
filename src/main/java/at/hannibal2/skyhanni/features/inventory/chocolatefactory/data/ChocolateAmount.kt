@@ -2,6 +2,8 @@ package at.hannibal2.skyhanni.features.inventory.chocolatefactory.data
 
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi
 import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFApi.profileStorage
+import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFCustomReminder
+import at.hannibal2.skyhanni.features.inventory.chocolatefactory.CFUpgradeWarning
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -77,10 +79,12 @@ enum class ChocolateAmount(val chocolate: () -> Long) {
         }
 
         private fun updateBestUpgrade() {
+            CFCustomReminder.updateGoal()
             profileStorage?.let {
                 if (it.bestUpgradeAvailableAt.isFarPast() || it.bestUpgradeCost == 0L) return
                 val canAffordAt = SimpleTimeMark.now() + CURRENT.timeUntilGoal(it.bestUpgradeCost)
                 it.bestUpgradeAvailableAt = canAffordAt
+                CFUpgradeWarning.scheduleWarning()
             }
         }
     }

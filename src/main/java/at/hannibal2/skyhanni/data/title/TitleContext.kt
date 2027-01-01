@@ -31,6 +31,7 @@ open class TitleContext(
     var duration: Duration = 1.seconds,
     val weight: Double = 1.0,
     var discardOnWorldChange: Boolean = true,
+    private val liveSubtitle: (() -> String)? = null,
 ) {
     var endTime: SimpleTimeMark? = null
     private var hasBeenReQueued: Boolean = false
@@ -38,7 +39,7 @@ open class TitleContext(
     open val alive get() = endTime != null && (endTime?.isInPast() == false)
 
     open fun getTitleText(): String = titleText
-    open fun getSubtitleText(): String? = subtitleText
+    open fun getSubtitleText(): String? = liveSubtitle?.invoke() ?: subtitleText
     open fun start() {
         if (endTime == null || endTime?.isInPast() == true) {
             endTime = now() + duration

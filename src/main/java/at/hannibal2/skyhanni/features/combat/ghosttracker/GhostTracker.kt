@@ -24,6 +24,7 @@ import at.hannibal2.skyhanni.events.item.ShardGainEvent
 import at.hannibal2.skyhanni.events.skyblock.GraphAreaChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
@@ -36,6 +37,7 @@ import at.hannibal2.skyhanni.utils.NumberUtil.shortFormat
 import at.hannibal2.skyhanni.utils.RegexUtils.matchGroup
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addSearchString
 import at.hannibal2.skyhanni.utils.renderables.Searchable
@@ -171,8 +173,8 @@ object GhostTracker {
             addSearchString(line.line(data))
         }
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.kills, "kill", duration, "Kills"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.kills, "kill", uptime, "Kills"))
     }
 
     @HandleEvent
@@ -184,26 +186,35 @@ object GhostTracker {
         }
     }
 
-    @HandleEvent
-    private fun onSecondPassed() {
-        if (!isEnabled()) return
-        if (!TabWidget.BESTIARY.isActive && lastNoWidgetWarningTime.passedSince() > 1.minutes) {
-            lastNoWidgetWarningTime = SimpleTimeMark.now()
-            ChatUtils.clickableChat(
-                "§cYou do not have the Bestiary Tab Widget enabled! Ghost Tracker needs this information to work properly.",
-                onClick = HypixelCommands::widget,
-                "§eClick to run /widget!",
-                replaceSameMessage = true,
-            )
-        }
-        if (TabWidget.BESTIARY.isActive && !foundGhostBestiary && lastNoGhostBestiaryWidgetWarningTime.passedSince() > 1.minutes) {
-            lastNoGhostBestiaryWidgetWarningTime = SimpleTimeMark.now()
-            ChatUtils.clickableChat(
-                "§cGhost Bestiary not found in Bestiary Tab Widget! Ghost Tracker needs this information to work properly.",
-                onClick = HypixelCommands::widget,
-                "§eClick to run /widget!",
-                replaceSameMessage = true,
-            )
+    private val noWidgetReminder = ScheduledTask("ghost tracker bestiary widget") {
+        lastNoWidgetWarningTime = SimpleTimeMark.now()
+        ChatUtils.clickableChat(
+            "§cYou do not have the Bestiary Tab Widget enabled! Ghost Tracker needs this information to work properly.",
+            onClick = HypixelCommands::widget,
+            "§eClick to run /widget!",
+            replaceSameMessage = true,
+        )
+        scheduleWidgetReminder()
+    }
+
+    private val noGhostBestiaryReminder = ScheduledTask("ghost tracker ghost bestiary") {
+        lastNoGhostBestiaryWidgetWarningTime = SimpleTimeMark.now()
+        ChatUtils.clickableChat(
+            "§cGhost Bestiary not found in Bestiary Tab Widget! Ghost Tracker needs this information to work properly.",
+            onClick = HypixelCommands::widget,
+            "§eClick to run /widget!",
+            replaceSameMessage = true,
+        )
+        scheduleWidgetReminder()
+    }
+
+    private fun scheduleWidgetReminder() {
+        noWidgetReminder.cancel()
+        noGhostBestiaryReminder.cancel()
+        when {
+            !isEnabled() -> return
+            !TabWidget.BESTIARY.isActive -> noWidgetReminder.schedule(lastNoWidgetWarningTime + 1.minutes)
+            !foundGhostBestiary -> noGhostBestiaryReminder.schedule(lastNoGhostBestiaryWidgetWarningTime + 1.minutes)
         }
     }
 
@@ -306,8 +317,8 @@ object GhostTracker {
     @HandleEvent
     private fun onWidgetUpdate(event: WidgetUpdateEvent) {
         if (!event.isWidget(TabWidget.BESTIARY)) return
-        if (isMaxBestiary || !inArea) return
-        parseBestiaryWidget(event.lines)
+        if (!isMaxBestiary && inArea) parseBestiaryWidget(event.lines)
+        scheduleWidgetReminder()
     }
 
     init {
@@ -325,6 +336,7 @@ object GhostTracker {
     private fun onAreaChange(event: GraphAreaChangeEvent) {
         inArea = event.area == "The Mist" && IslandType.DWARVEN_MINES.isInIsland()
         if (inArea) parseBestiaryWidget(TabWidget.BESTIARY.lines)
+        scheduleWidgetReminder()
     }
 
     @HandleEvent
@@ -337,7 +349,7 @@ object GhostTracker {
     private fun getAverageMagicFind(mf: Long, kills: Long) =
         if (mf == 0L || kills == 0L) 0.0 else mf / (kills).toDouble()
 
-    private fun isEnabled() = inArea && config.enabled
+    private fun isEnabled() = inArea && config.enabled.get()
 
     enum class GhostTrackerLines(private val display: String, val line: Data.() -> String) {
         KILLS(
@@ -374,6 +386,7 @@ object GhostTracker {
 
     @HandleEvent
     private fun onConfigLoad() {
+        config.enabled.onToggle(::scheduleWidgetReminder)
         val storage = storage ?: return
         if (storage.migratedTotalKills) return
         tracker.modify {

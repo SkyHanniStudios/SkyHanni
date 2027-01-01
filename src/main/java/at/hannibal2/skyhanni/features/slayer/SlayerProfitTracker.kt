@@ -207,8 +207,8 @@ object SlayerProfitTracker {
             ).toSearchable(),
         )
 
-        val duration = data.getTotalUptime()
-        addAll(tracker.addTotalProfit(profit, data.slayerCompletedCount, "boss", duration, "Bosses"))
+        val uptime = data::getTotalUptime
+        addAll(tracker.addTotalProfit(profit, data.slayerCompletedCount, "boss", uptime, "Bosses"))
 
         tracker.addPriceFromButton(this)
     }

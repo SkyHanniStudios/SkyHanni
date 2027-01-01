@@ -13,13 +13,16 @@ import at.hannibal2.skyhanni.features.misc.pathfind.NavigateAllApi
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationCondition
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import kotlin.time.Duration.Companion.hours
@@ -53,13 +56,32 @@ object HoneyhiveReminder {
 
     private var notifyOnIslandSwap = false
     private var currentlyNavigating = false
+        set(value) {
+            field = value
+            if (!value) scheduleReminder()
+        }
+
+    private val reminderTask = ScheduledTask("honeyhive reminder") { remind() }
+
+    private fun scheduleReminder() {
+        reminderTask.schedule(storage?.honeyhiveRemindTime ?: return)
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.enabled, config.reminderOutsideTorrhus, observer = ::scheduleReminder)
+        scheduleReminder()
+    }
+
+    @HandleEvent
+    private fun onBusyEnd() = scheduleReminder()
 
     @HandleEvent(onlyOnIsland = IslandType.TORRHUS_CANYON)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         val message = event.cleanMessage
 
         when {
-            config.enabled && !currentlyNavigating && hiveLootedPattern.matches(message) -> {
+            config.enabled.get() && !currentlyNavigating && hiveLootedPattern.matches(message) -> {
                 val location = LocationUtils.playerLocation()
                 startHiveNavigation("You looted a honeyhive, want to collect the rest?", location)
             }
@@ -70,18 +92,16 @@ object HoneyhiveReminder {
         }
     }
 
-    @HandleEvent
-    private fun onSecondPassed() {
+    private fun remind() {
         val storage = storage ?: return
-
-        if (!config.enabled) return
-        if (storage.honeyhiveRemindTime.isInFuture()) return
-
+        if (!SkyBlockUtils.onHypixel || !config.enabled.get()) return
         if (currentlyNavigating || ReminderUtils.isBusy()) return
+        val inTorrhus = IslandType.TORRHUS_CANYON.isInIsland()
+        if (!inTorrhus && !config.reminderOutsideTorrhus.get()) return
 
-        if (IslandType.TORRHUS_CANYON.isInIsland()) {
+        if (inTorrhus) {
             startHiveNavigation("Honeyhives are ready to be collected.")
-        } else if (config.reminderOutsideTorrhus) {
+        } else {
             ChatUtils.clickToActionOrDisable(
                 "Honeyhives are ready to be collected on the Torrhus Canyon.",
                 config::reminderOutsideTorrhus,
@@ -91,10 +111,9 @@ object HoneyhiveReminder {
                     HypixelCommands.warp("torrhus")
                 },
             )
-        } else {
-            return
         }
         storage.honeyhiveRemindTime = 5.minutes.fromNow()
+        scheduleReminder()
     }
 
     // If location is not null then we are excluding the closest hive to that location
@@ -129,7 +148,7 @@ object HoneyhiveReminder {
                         currentlyNavigating = false
                     },
                     continueNavigationCondition = NavigationCondition.ChatMessage { message -> hiveLootedPattern.matches(message) },
-                    condition = { config.enabled },
+                    condition = { config.enabled.get() },
                 )
             },
         )
@@ -142,11 +161,13 @@ object HoneyhiveReminder {
 
     @HandleEvent(onlyOnIsland = IslandType.TORRHUS_CANYON)
     private fun onIslandJoin() {
+        scheduleReminder()
         if (!notifyOnIslandSwap) return
         notifyOnIslandSwap = false
 
         DelayedRun.runDelayed(3.seconds) {
             storage?.honeyhiveRemindTime = SimpleTimeMark.farPast()
+            scheduleReminder()
         }
     }
 

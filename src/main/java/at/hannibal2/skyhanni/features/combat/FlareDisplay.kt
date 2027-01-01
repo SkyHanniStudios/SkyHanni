@@ -6,18 +6,21 @@ import at.hannibal2.skyhanni.config.features.combat.FlareConfig
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.rgb
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.hasSkullTexture
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.SkullTextureHolder
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
@@ -41,11 +44,11 @@ import kotlin.time.Duration.Companion.seconds
 object FlareDisplay {
 
     private val config get() = SkyHanniMod.feature.combat.flare
-    private var display = emptyList<Renderable>()
     private val flares = mutableListOf<Flare>()
-    private val enabled get() = config.enabled
+    private val enabled get() = config.enabled.get()
 
     private var activeWarning = false
+    private val alertTask = ScheduledTask("flare expire alert") { sendAlerts() }
 
     class Flare(val type: FlareType, val entity: ArmorStand, val location: LorenzVec = entity.getLorenzVec())
 
@@ -76,7 +79,7 @@ object FlareDisplay {
         }
 
         if (config.displayType == FlareConfig.DisplayType.WORLD) return
-        config.position.renderRenderables(display, posLabel = "Flare Timer")
+        config.position.renderRenderables(buildDisplay(), posLabel = "Flare Timer")
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -89,30 +92,42 @@ object FlareDisplay {
             flares.add(Flare(it, entity))
         }
         activeWarning = false
+        scheduleAlert()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!enabled) return
-        flares.removeIf { !it.entity.isAlive }
-        var newDisplay: List<Renderable>? = null
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<ArmorStand>) {
+        if (flares.removeIf { it.entity == event.entity }) scheduleAlert()
+    }
+
+    @HandleEvent
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.enabled, config.warnWhenAboutToExpire) { scheduleAlert() }
+    }
+
+    private fun buildDisplay(): List<Renderable> = buildList {
+        val flare = FlareType.entries.firstNotNullOfOrNull { getFlareForType(it) } ?: return@buildList
+        val remainingTime = getRemainingTime(flare)
+        val displayTime = if (remainingTime.isNegative()) "§eSoon" else "§b${remainingTime.format()}"
+        addString("${flare.type.displayName}: $displayTime")
+        if (config.showManaBuff) flare.type.manaBuff?.let {
+            addString(" §b$it §7mana regen")
+        }
+    }
+
+    private fun scheduleAlert() {
+        val timeLeft = flares.map { getRemainingTime(it) }.filterNot { it.isNegative() }.minOrNull()
+        if (!enabled || timeLeft == null) return alertTask.cancel()
+        alertTask.schedule((timeLeft - config.warnWhenAboutToExpire.get().seconds).coerceAtLeast(1.seconds).fromNow())
+    }
+
+    private fun sendAlerts() {
         for (type in FlareType.entries) {
             val flare = getFlareForType(type) ?: continue
             val remainingTime = getRemainingTime(flare)
 
             val name = type.displayName
-            if (newDisplay == null) {
-                newDisplay = buildList {
-                    val displayTime = if (remainingTime.isNegative()) "§eSoon" else "§b${remainingTime.format()}"
-                    addString("$name: $displayTime")
-                    if (config.showManaBuff) {
-                        type.manaBuff?.let {
-                            addString(" §b$it §7mana regen")
-                        }
-                    }
-                }
-            }
-            if (remainingTime !in 0.seconds..config.warnWhenAboutToExpire.seconds) continue
+            if (remainingTime !in 0.seconds..config.warnWhenAboutToExpire.get().seconds) continue
             activeWarning = true
             val message = "$name §eexpires in: §b${remainingTime.inWholeSeconds}s"
             when (config.alertType) {
@@ -135,7 +150,7 @@ object FlareDisplay {
                 SoundUtils.playPlingSound()
             }
         }
-        display = newDisplay.orEmpty()
+        scheduleAlert()
     }
 
     private fun getRemainingTime(flare: Flare): Duration {
@@ -156,7 +171,7 @@ object FlareDisplay {
     @HandleEvent
     fun onWorldChange() {
         flares.clear()
-        display = emptyList()
+        alertTask.cancel()
     }
 
     @HandleEvent(onlyOnSkyblock = true)

@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.isPlayerInside
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
@@ -73,6 +74,7 @@ object LimboTimeTracker {
     @HandleEvent
     private fun onTick() {
         val wasInLimbo = inLimbo
+        if (!wasInLimbo && !inBedWarsLobby) return
         inFakeLimbo = inBedWarsLobby && bedWarsLobbyLimbo.isPlayerInside()
         updateLimboState(wasInLimbo)
         if (inLimbo) {
@@ -80,31 +82,37 @@ object LimboTimeTracker {
         }
     }
 
+    private val personalBestTask = ScheduledTask("limbo personal best") { showPersonalBest() }
+
+    private fun schedulePersonalBest() {
+        val personalBest = storage?.personalBest?.takeIf { it != 0 } ?: return
+        if (inLimbo && !shownPB) personalBestTask.schedule(limboJoinTime + personalBest.seconds)
+    }
+
     @HandleEvent
-    private fun onSecondPassed() {
-        val personalBest = storage?.personalBest ?: 0
-        if (inLimbo && !shownPB && limboJoinTime.passedSince() >= personalBest.seconds && personalBest != 0) {
-            shownPB = true
-            oldPB = personalBest.seconds
-            ChatUtils.chat(
-                componentBuilder {
-                    append("PERSONAL BEST") {
-                        bold = true
-                        withColor(ChatFormatting.LIGHT_PURPLE)
-                    }
-                    withColor(ChatFormatting.WHITE)
-                    append("! You've surpassed your previous record of ")
-                    appendWithColor("$oldPB", ChatFormatting.YELLOW)
-                    append("!")
-                },
-            )
-            ChatUtils.chat(
-                componentBuilder {
-                    append("Keep it up!")
-                    withColor(ChatFormatting.WHITE)
-                },
-            )
-        }
+    private fun onConfigLoad() = schedulePersonalBest()
+
+    private fun showPersonalBest() {
+        shownPB = true
+        oldPB = (storage?.personalBest ?: 0).seconds
+        ChatUtils.chat(
+            componentBuilder {
+                append("PERSONAL BEST") {
+                    bold = true
+                    withColor(ChatFormatting.LIGHT_PURPLE)
+                }
+                withColor(ChatFormatting.WHITE)
+                append("! You've surpassed your previous record of ")
+                appendWithColor("$oldPB", ChatFormatting.YELLOW)
+                append("!")
+            },
+        )
+        ChatUtils.chat(
+            componentBuilder {
+                append("Keep it up!")
+                withColor(ChatFormatting.WHITE)
+            },
+        )
     }
 
     @HandleEvent
@@ -150,9 +158,11 @@ object LimboTimeTracker {
     private fun enterLimbo() {
         limboJoinTime = SimpleTimeMark.now()
         onFire = MinecraftCompat.localPlayerOrThrow.isOnFire
+        schedulePersonalBest()
     }
 
     private fun leaveLimbo() {
+        personalBestTask.cancel()
         val passedSince = limboJoinTime.passedSince()
         val duration = passedSince.format()
         val currentPB = (storage?.personalBest ?: 0).seconds

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.garden.farming.FarmingContestEvent
+import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -74,6 +75,11 @@ object FarmingContestApi {
 
     private val contests = mutableMapOf<Long, FarmingContest>()
     private var internalContest = false
+        set(value) {
+            if (field == value) return
+            field = value
+            ReminderUtils.updateBusy()
+        }
     val inContest
         get() = internalContest && IslandTypeTag.CONTESTS_SHOWN.isInIsland()
     var contestCrop: CropType? = null

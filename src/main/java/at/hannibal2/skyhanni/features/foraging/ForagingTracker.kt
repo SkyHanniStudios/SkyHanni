@@ -115,8 +115,8 @@ object ForagingTracker : SkyHanniBucketedItemTracker<ForagingTrackerLegacy.TreeT
         ).toSearchable("trees felled")
         add(totalRenderable)
 
-        val duration = bucketData.getTotalUptime()
-        addAll(addTotalProfit(profit, treesContributedTo, "gift", duration, "Gifts"))
+        val uptime = bucketData::getTotalUptime
+        addAll(addTotalProfit(profit, treesContributedTo, "gift", uptime, "Gifts"))
         addPriceFromButton(this)
     }
 

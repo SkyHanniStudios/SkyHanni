@@ -8,9 +8,11 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.editCopy
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -46,31 +48,15 @@ object TrevorTracker {
 
     private val peltsPerSecond = mutableListOf<Int>()
     private var peltsPerHour = 0
-    private var stoppedChecks = 0
-    private var lastPelts = 0
+    private var lastPeltsTime = SimpleTimeMark.farPast()
 
-    fun calculatePeltsPerHour() {
-        val storage = ProfileStorageData.profileSpecific?.trapperData ?: return
-        val difference = storage.peltsGained - lastPelts
-        lastPelts = storage.peltsGained
+    private fun addPelts(pelts: Int) {
+        val secondsWithoutPelts = lastPeltsTime.passedSince().inWholeSeconds - 1
+        lastPeltsTime = SimpleTimeMark.now()
 
-        if (difference == storage.peltsGained) return
-
-        if (difference == 0) {
-            if (peltsPerSecond.isEmpty()) return
-            stoppedChecks += 1
-        } else {
-            if (stoppedChecks > 150) {
-                peltsPerSecond.clear()
-                peltsPerHour = 0
-                stoppedChecks = 0
-            }
-            while (stoppedChecks > 0) {
-                stoppedChecks -= 1
-                peltsPerSecond.add(0)
-            }
-            peltsPerSecond.add(difference)
-        }
+        if (secondsWithoutPelts > 150) peltsPerSecond.clear()
+        else repeat(secondsWithoutPelts.toInt()) { peltsPerSecond.add(0) }
+        peltsPerSecond.add(pelts)
 
         peltsPerHour = (peltsPerSecond.average() * 3600).toInt()
     }
@@ -79,11 +65,20 @@ object TrevorTracker {
     fun onWorldChange() {
         peltsPerSecond.clear()
         peltsPerHour = 0
-        stoppedChecks = 0
+        lastPeltsTime = SimpleTimeMark.farPast()
     }
 
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.textFormat.onToggle(::update)
+        update()
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
+    private fun onIslandJoin() = update()
+
     // TODO change functionality to use enum rather than ordinals
-    private fun formatDisplay(map: List<Renderable>) = config.textFormat.map { map[it.ordinal] }
+    private fun formatDisplay(map: List<Renderable>) = config.textFormat.get().map { map[it.ordinal] }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_FARMING_ISLANDS)
     fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -93,6 +88,7 @@ object TrevorTracker {
             val pelts = group("pelts").toInt()
             storage.peltsGained += pelts
             storage.selfKillingAnimals += 1
+            addPelts(pelts)
             update()
         }
 
@@ -100,6 +96,7 @@ object TrevorTracker {
             val pelts = group("pelts").toInt()
             storage.peltsGained += pelts
             storage.killedAnimals += 1
+            addPelts(pelts)
             update()
         }
     }
@@ -108,13 +105,13 @@ object TrevorTracker {
         val storage = ProfileStorageData.profileSpecific?.trapperData ?: return
         storage.questsDone += 1
         val rarity = matcher.group("rarity")
-        val foundRarity = TrapperMobRarity.entries.firstOrNull { it.formattedName == rarity } ?: return
+        val foundRarity = TrapperMobRarity.entries.firstOrNull { it.formattedName == rarity } ?: return update()
         val old = storage.animalRarities[foundRarity] ?: 0
         storage.animalRarities = storage.animalRarities.editCopy { this[foundRarity] = old + 1 }
         update()
     }
 
-    fun update() {
+    private fun update() {
         val storage = ProfileStorageData.profileSpecific?.trapperData ?: return
         display = formatDisplay(drawTrapperDisplay(storage))
     }

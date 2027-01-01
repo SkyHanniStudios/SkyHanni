@@ -7,6 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class GreatSpookConfig {
     @Expose
@@ -19,7 +20,7 @@ class GreatSpookConfig {
     @ConfigOption(name = "Primal Fear Notify", desc = "Play a notification sound when the next Primal Fear can spawn.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var primalFearNotification: Boolean = false
+    val primalFearNotification: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigLink(owner = GreatSpookConfig::class, field = "primalFearTimer")

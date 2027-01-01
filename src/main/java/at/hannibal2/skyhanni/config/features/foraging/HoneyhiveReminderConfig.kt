@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class HoneyhiveReminderConfig {
 
@@ -11,7 +12,7 @@ class HoneyhiveReminderConfig {
     @ConfigOption(name = "Enabled", desc = "Reminder when the cooldown for looting Honeyhives is over.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Queen Bee Notification", desc = "Show a title when Queen Bee shard procs on a Honeyhive instantly refilling it.")
@@ -24,6 +25,6 @@ class HoneyhiveReminderConfig {
         desc = "Remind when collecting Honeyhives is available even when you are outside the Torrhus Canyon.",
     )
     @ConfigEditorBoolean
-    var reminderOutsideTorrhus: Boolean = false
+    val reminderOutsideTorrhus: Property<Boolean> = Property.of(false)
 
 }

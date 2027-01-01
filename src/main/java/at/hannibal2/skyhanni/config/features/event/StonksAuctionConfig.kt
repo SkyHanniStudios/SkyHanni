@@ -6,6 +6,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class StonksAuctionConfig {
     @Expose
@@ -21,7 +22,7 @@ class StonksAuctionConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var oneMinuteWarning: Boolean = true
+    val oneMinuteWarning: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "New Round Alert", desc = "Send a chat message when a new Stonks Auction round starts.")

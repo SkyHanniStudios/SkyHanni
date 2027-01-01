@@ -35,6 +35,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SafeItemStack
+import at.hannibal2.skyhanni.utils.ScheduledTask
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getPetInfo
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
@@ -65,7 +66,6 @@ object PetStorageApi {
     private const val SB_MENU_CURRENT_PET_SLOT = 30
     private const val EQUIP_MENU_CURRENT_PET_SLOT = 47
     private val WIDGET_LOAD_GRACE = 3.seconds
-    private var jsonNeedsSave: Boolean = false
     private var lastSaved: SimpleTimeMark = SimpleTimeMark.farPast()
     private var lastExactPetMenuClick: SimpleTimeMark = SimpleTimeMark.farPast()
     private var petWidgetState: PetWidgetState = PetWidgetState.NOT_READY
@@ -253,11 +253,8 @@ object PetStorageApi {
 
     private fun SafeItemStack.isCurrentPetStack() = getLore().any { it.contains("Click to despawn") }
 
-    @HandleEvent
-    private fun onSecondPassed() {
-        if (!jsonNeedsSave || lastSaved.passedSince() < 30.seconds) return
+    private val saveTask = ScheduledTask("pet storage save") {
         SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "saving-data")
-        jsonNeedsSave = false
         lastSaved = SimpleTimeMark.now()
     }
 
@@ -326,7 +323,7 @@ object PetStorageApi {
         )
         CurrentPetApi.assertFoundCurrentData(currentPetData, CurrentPetApi.PetDataAssertionSource.TAB)
         updatePetWidgetState(maxedWithoutOverflowXp, exactPetExp)
-        jsonNeedsSave = true
+        markDirty()
         return maxedWithoutOverflowXp || exactPetExp != null
     }
 
@@ -446,7 +443,7 @@ object PetStorageApi {
             val previousPet = CurrentPetApi.currentPet
             CurrentPetApi.assertFoundCurrentData(resolvedPet, CurrentPetApi.PetDataAssertionSource.AUTOPET)
             PetXpEstimateApi.recordAutopetSwap(resolvedPet, previousPet, hoverInfo.autopetTriggerOrNull())
-            jsonNeedsSave = true
+            markDirty()
         }
     }
 
@@ -536,7 +533,7 @@ object PetStorageApi {
 
             else -> return
         }
-        jsonNeedsSave = true
+        markDirty()
     }
 
     @HandleEvent(onlyOnSkyblock = true, priority = HandleEvent.HIGHEST)
@@ -569,7 +566,7 @@ object PetStorageApi {
             }
             if (petData.uuid != null) petStorage.pets.addOrReplace(petData)
         }
-        jsonNeedsSave = true
+        markDirty()
         return exactPetUuids
     }
 
@@ -584,7 +581,7 @@ object PetStorageApi {
         if (data.uuid != null) petStorage.pets.addOrReplace(data)
 
         CurrentPetApi.assertFoundCurrentData(data, CurrentPetApi.PetDataAssertionSource.MENU)
-        jsonNeedsSave = true
+        markDirty()
     }
 
     private fun InventoryFullyOpenedEvent.readSelectedPetData() {
@@ -632,7 +629,7 @@ object PetStorageApi {
             appliedExp = exactPetExp,
         )
         CurrentPetApi.assertFoundCurrentData(currentPetData, CurrentPetApi.PetDataAssertionSource.MENU)
-        jsonNeedsSave = true
+        markDirty()
         return true
     }
 
@@ -701,7 +698,7 @@ object PetStorageApi {
             appliedExp = currentPetData.exp,
         )
         CurrentPetApi.assertFoundCurrentData(currentPetData, CurrentPetApi.PetDataAssertionSource.MENU)
-        jsonNeedsSave = true
+        markDirty()
         return true
     }
 
@@ -715,9 +712,7 @@ object PetStorageApi {
         this.level <= level &&
         this.skinTag == skinTag
 
-    fun markDirty() {
-        jsonNeedsSave = true
-    }
+    fun markDirty() = saveTask.schedule(lastSaved + 30.seconds)
 
     fun resolvePetDataOrNull(
         name: String,
