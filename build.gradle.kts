@@ -252,6 +252,23 @@ dependencies {
             isTransitive = false
         }
     }
+
+    libs.meowdding.chroma.let { dep ->
+        val capability = "me.owdding:chroma-${target.minecraftVersion.versionName}"
+        include(dep) {
+            capabilities { requireCapability(capability) }
+        }
+        implementation(dep) {
+            capabilities { requireCapability(capability) }
+        }
+        "productionRuntimeMods"(dep) {
+            capabilities { requireCapability(capability) }
+        }
+        "minecraftTestClientRuntimeLibraries"(dep) {
+            capabilities { requireCapability(capability) }
+            isTransitive = false
+        }
+    }
 }
 
 /**
@@ -269,7 +286,7 @@ fun DependencyHandler.includeImplementation(dep: Any) {
 
 afterEvaluate {
     loom.runs.named("client") {
-        programArguments.addAll("--quickPlayMultiplayer", "hypixel.net")
+//        programArguments.addAll("--quickPlayMultiplayer", "hypixel.net")
     }
 
     ksp {
@@ -349,6 +366,7 @@ tasks.processResources {
     val fabLangKotlinVersion = target.fabricLanguageKotlinVersion.split(":").last()
     val hypixelModApiVersion = target.hypixelModApiFabricVersion.split(":").last()
     val minecraftVersion = target.minecraftVersion.fabricModJsonVersion
+    val meowddingChromaVersion = libs.versions.meowdding.chroma.get() ?: ""
     val renderChestVersion = target.renderChestVersion ?: ""
     val props = buildMap {
         put("version", version)
@@ -357,6 +375,7 @@ tasks.processResources {
         put("fabloader", fabLoaderVersion)
         put("fablangkotlin", fabLangKotlinVersion)
         put("hypixelmodapi", hypixelModApiVersion)
+        put("meowddingchroma", meowddingChromaVersion)
         put("renderchest", renderChestVersion)
     }
 

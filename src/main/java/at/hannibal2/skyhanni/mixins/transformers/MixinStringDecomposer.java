@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.features.chroma.ChromaFontManager;
+import at.hannibal2.skyhanni.features.chroma.ChromaManager;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -131,6 +131,6 @@ public abstract class MixinStringDecomposer {
         ordinal = 2
     )
     private static Style onColorCodeCheck(Style style, @Local(argsOnly = true) String text, @Local(index = 9) char colorCode) {
-        return ChromaFontManager.setChromaColorStyle(style, text, colorCode);
+        return ChromaManager.setChromaColorStyle(style, text, colorCode);
     }
 }

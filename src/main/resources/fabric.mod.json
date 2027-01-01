@@ -38,6 +38,12 @@
         ],
         "skyblockapi:imc/pv-profile/v2": [
             "at.hannibal2.skyhanni.api.SkyBlockAPIEventWrappers::onPvLoad"
+        ],
+        "me.owdding.chroma.codecs": [
+            {
+                "adapter": "kotlin",
+                "value": "at.hannibal2.skyhanni.features.chroma.ChromaShaderBridge"
+            }
         ]
     },
     "depends": {
@@ -46,7 +52,8 @@
         "fabricloader": ">=${fabloader}",
         "hypixel-mod-api": ">=${hypixelmodapi}",
         "minecraft": "${minecraft}",
-        "render-chest": ">=${renderchest}"
+        "render-chest": ">=${renderchest}",
+        "meowdding-chroma": ">=${meowddingchroma}"
     },
     "breaks": {
         "clientspoofer": "*",
