@@ -1,5 +1,7 @@
 package at.hannibal2.skyhanni.mixins.init;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.injection.InjectionPoint;
@@ -21,6 +23,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class SkyHanniMixinPlugin implements IMixinConfigPlugin {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SkyHanniMixinPlugin.class);
+
     public static final List<SkyHanniMixinPlugin> instances = new ArrayList<>();
 
     public String mixinPackage;
@@ -88,7 +92,7 @@ public class SkyHanniMixinPlugin implements IMixinConfigPlugin {
     }
 
     public void walkDir(Path file) {
-        System.out.println("Trying to find mixins from directory");
+        LOGGER.info("Trying to find mixins from directory");
         try (Stream<Path> classes = Files.walk(file.resolve(mixinBaseDir))) {
             classes.filter(Files::isRegularFile)
                 .map(it -> file.relativize(it).toString())
@@ -101,29 +105,29 @@ public class SkyHanniMixinPlugin implements IMixinConfigPlugin {
     @Override
     public List<String> getMixins() {
         if (mixins != null) return mixins;
-        System.out.println("Trying to discover mixins");
+        LOGGER.info("Trying to discover mixins");
         mixins = new ArrayList<>();
         URL classUrl = getClass().getProtectionDomain().getCodeSource().getLocation();
-        System.out.println("Found classes at " + classUrl);
+        LOGGER.info("Found classes at {}", classUrl);
         Path file;
         try {
             file = Paths.get(baseUrl(classUrl).toURI());
         } catch (URISyntaxException e) {
             throw new RuntimeException(e);
         }
-        System.out.println("Base directory found at " + file);
+        LOGGER.info("Base directory found at {}", file);
         if (Files.isDirectory(file)) {
             walkDir(file);
         } else {
             walkJar(file);
         }
-        System.out.println("Found mixins: " + mixins);
+        LOGGER.info("Found mixins: {}", mixins);
 
         return mixins;
     }
 
     private void walkJar(Path file) {
-        System.out.println("Trying to find mixins from jar file");
+        LOGGER.info("Trying to find mixins from jar file");
         try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(file))) {
             ZipEntry next;
             while ((next = zis.getNextEntry()) != null) {

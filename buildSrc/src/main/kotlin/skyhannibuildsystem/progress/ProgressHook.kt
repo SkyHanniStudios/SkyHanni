@@ -32,10 +32,3 @@ enum class TestHook(override val id: String) : ProgressHook {
     TEST("TestListener.afterTest"),
     FINISH("TestListener.afterSuite"),
 }
-
-enum class DetektHook(override val id: String) : ProgressHook {
-    INIT("FileProcessListener.init"),
-    START("FileProcessListener.onStart"),
-    PROCESS_COMPLETE("FileProcessListener.onProcessComplete"),
-    FINISH("FileProcessListener.onFinish"),
-}
