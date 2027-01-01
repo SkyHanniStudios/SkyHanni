@@ -80,8 +80,8 @@ object ExperimentsProfitTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    private fun onItemAdd(event: ItemAddEvent) {
-        if (!isEnabled() || !config.enabled || event.source != ItemAddManager.Source.COMMAND) return
+    private fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
+        if (!isEnabled() || !config.enabled) return
         tracker.addItem(event.internalName, event.amount, command = true)
     }
 

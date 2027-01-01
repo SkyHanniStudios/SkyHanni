@@ -153,8 +153,7 @@ object CollectionApi {
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
-        if (event.source == ItemAddManager.Source.COMMAND) return
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
         val internalName = event.internalName
         val amount = NeuItems.getPrimitiveMultiplier(internalName).amount
         if (amount > 1) return

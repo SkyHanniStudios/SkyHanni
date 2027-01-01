@@ -170,7 +170,7 @@ object PunchcardHighlight {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         val entity = event.entity
         if (entity !is AbstractClientPlayer) return
         if (entity.isNpc()) return

@@ -81,8 +81,8 @@ object CorpseTracker : SkyHanniBucketedItemTracker<CorpseType, CorpseTracker.Buc
     }
 
     @HandleEvent
-    fun onItemAdd(event: ItemAddEvent) {
-        if (isEnabled() && event.source == ItemAddManager.Source.COMMAND) {
+    fun onItemAdd(event: ItemAddEvent<ItemAddManager.Source.Command>) {
+        if (isEnabled()) {
             event.addItemFromEvent()
         }
     }

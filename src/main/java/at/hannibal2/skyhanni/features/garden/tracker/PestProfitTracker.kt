@@ -168,7 +168,7 @@ object PestProfitTracker : SkyHanniBucketedItemTracker<PestType, PestProfitTrack
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    private fun onItemAdd(event: ItemAddEvent) {
+    private fun onItemAdd(event: ItemAddEvent<*>) {
         if (config.enabled && event.source == ItemAddManager.Source.COMMAND) {
             event.addItemFromEvent()
             return

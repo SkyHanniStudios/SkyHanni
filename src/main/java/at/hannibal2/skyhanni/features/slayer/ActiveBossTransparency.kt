@@ -38,7 +38,7 @@ object ActiveBossTransparency {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onEntityClick(event: EntityClickEvent) {
+    private fun onEntityClick(event: EntityClickEvent<*>) {
         if (event.action != ATTACK) return
         val mob = event.entity.mob ?: return
 

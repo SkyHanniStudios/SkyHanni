@@ -42,7 +42,7 @@ object GardenCropSpeed {
     }
 
     @HandleEvent
-    private fun onCropClick(event: CropClickEvent) {
+    private fun onCropClick(event: CropClickEvent<*>) {
         lastBrokenCrop = event.crop
         lastBrokenTime = SimpleTimeMark.now()
         blocksBroken++
