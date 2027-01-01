@@ -104,7 +104,7 @@ object GardenVisitorTimer {
         val adjustedMillis = if (GardenApi.isCurrentlyFarming()) millis / 3 else millis
         val extraSpeed = if (GardenApi.isCurrentlyFarming()) {
             val duration = adjustedMillis * (GardenCropSpeed.getRecentBPS() / 20)
-            "§7/§6" + duration.format()
+            "§7/§e" + duration.format()
         } else ""
         if (config.newVisitorPing && adjustedMillis < 10.seconds && !queueFull) {
             SoundUtils.playBeepSound()
@@ -112,7 +112,7 @@ object GardenVisitorTimer {
 
         val formatDuration = millis.format()
         val next = if (queueFull) "§cQueue Full!" else {
-            "Next in §6$formatDuration$extraSpeed"
+            "Next in §e$formatDuration$extraSpeed"
         }
         val visitorLabel = if (visitorsAmount == 1) "visitor" else "visitors"
         display = createDisplayText("§b$visitorsAmount $visitorLabel §7($next§7)")
