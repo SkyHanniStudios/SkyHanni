@@ -17,6 +17,7 @@ import at.hannibal2.skyhanni.utils.SignUtils.isSupercraftAmountSetSign
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import net.minecraft.client.gui.screens.inventory.SignEditScreen
 import java.awt.Color
@@ -96,16 +97,17 @@ object SuperCraftPresets {
             )
         }
 
-        display = Renderable.drawInsideRoundedRect(
+        display = Renderable.background(
             Renderable.vertical(
                 listOf(title) + buttonRows,
                 spacing = 3,
                 horizontalAlign = HorizontalAlignment.CENTER,
             ),
-            color = Color(32, 32, 32, 128),
-            padding = 5,
-            radius = 6,
-        )
+        ) {
+            padding = 5
+            radius = 6
+            fill(Color(32, 32, 32, 128))
+        }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -123,18 +125,16 @@ object SuperCraftPresets {
             " §e${amount.addSeparators()} ",
             horizontalAlign = HorizontalAlignment.CENTER,
         )
-        val button = Renderable.drawInsideRoundedRect(
-            label,
-            color = Color(255, 255, 255, 0),
-            padding = 4,
-            radius = 4,
-        )
-        val hoverButton = Renderable.drawInsideRoundedRect(
-            label,
-            color = Color(255, 255, 255, 255),
-            padding = 4,
-            radius = 4,
-        )
+        val button = Renderable.background(label) {
+            padding = 4
+            radius = 4
+            fill(Color(255, 255, 255, 0))
+        }
+        val hoverButton = Renderable.background(label) {
+            padding = 4
+            radius = 4
+            fill(Color(255, 255, 255, 255))
+        }
         return Renderable.clickable(
             Renderable.hoverable(hoverButton, button),
             onLeftClick = { setPresetAmount(amount) },

@@ -30,6 +30,7 @@ import at.hannibal2.skyhanni.utils.compat.getTooltipCompat
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.fakePlayer
 import at.hannibal2.skyhanni.utils.renderables.primitives.WrappedStringRenderable.Companion.wrappedText
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
@@ -381,7 +382,7 @@ object CustomWardrobe {
     }
 
     private fun addGuiBackground(renderable: Renderable, borderPadding: Int) =
-        Renderable.drawInsideRoundedRect(
+        Renderable.background(
             Renderable.doubleLayered(
                 renderable,
                 Renderable.clickable(
@@ -399,9 +400,10 @@ object CustomWardrobe {
                 ),
                 blockBottomHover = false,
             ),
-            config.color.backgroundColor.toColor(),
-            padding = borderPadding,
-        )
+        ) {
+            padding = borderPadding
+            fill(config.color.backgroundColor.toColor())
+        }
 
     internal fun reset() {
         displayRenderable = null
@@ -511,7 +513,7 @@ object CustomWardrobe {
         val textScale = activeScale
 
         val renderable = Renderable.hoverable(
-            Renderable.drawInsideRoundedRectWithOutline(
+            Renderable.background(
                 Renderable.doubleLayered(
                     Renderable.clickable(
                         Renderable.placeholder(buttonWidth, buttonHeight),
@@ -520,22 +522,26 @@ object CustomWardrobe {
                     centerString(text, scale = textScale),
                     false,
                 ),
-                hoveredColor,
-                padding = 0,
-                topOutlineColor = config.color.topBorderColor.toColor().rgb,
-                bottomOutlineColor = config.color.bottomBorderColor.toColor().rgb,
-                borderOutlineThickness = 2,
-                horizontalAlign = HorizontalAlignment.CENTER,
-            ),
-            Renderable.drawInsideRoundedRect(
+            ) {
+                padding = 0
+                horizontalAlign = HorizontalAlignment.CENTER
+                fill(hoveredColor)
+                outline(
+                    config.color.topBorderColor.toColor().rgb,
+                    config.color.bottomBorderColor.toColor().rgb,
+                    thickness = 2,
+                )
+            },
+            Renderable.background(
                 Renderable.doubleLayered(
                     Renderable.placeholder(buttonWidth, buttonHeight),
                     centerString(text, scale = textScale),
                 ),
-                unhoveredColor.darker(0.57),
-                padding = 0,
-                horizontalAlign = HorizontalAlignment.CENTER,
-            ),
+            ) {
+                padding = 0
+                horizontalAlign = HorizontalAlignment.CENTER
+                fill(unhoveredColor.darker(0.57))
+            },
         )
 
         return renderable
@@ -558,7 +564,7 @@ object CustomWardrobe {
         bottomOutlineColor: Color,
     ): Renderable =
         Renderable.hoverable(
-            Renderable.drawInsideRoundedRectWithOutline(
+            Renderable.background(
                 Renderable.doubleLayered(
                     Renderable.clickable(
                         hoveredRenderable,
@@ -566,22 +572,19 @@ object CustomWardrobe {
                     ),
                     topLayerRenderable,
                 ),
-                hoveredColor,
-                padding = padding,
-                topOutlineColor = topOutlineColor.rgb,
-                bottomOutlineColor = bottomOutlineColor.rgb,
-                borderOutlineThickness = borderOutlineThickness,
-                blur = borderOutlineBlur,
-                horizontalAlign = horizontalAlignment,
-                verticalAlign = verticalAlignment,
-            ),
-            Renderable.drawInsideRoundedRect(
-                unhoveredRenderable,
-                unHoveredColor,
-                padding = padding,
-                horizontalAlign = horizontalAlignment,
-                verticalAlign = verticalAlignment,
-            ),
+            ) {
+                this.padding = padding
+                horizontalAlign = horizontalAlignment
+                verticalAlign = verticalAlignment
+                fill(hoveredColor)
+                outline(topOutlineColor.rgb, bottomOutlineColor.rgb, borderOutlineThickness, borderOutlineBlur)
+            },
+            Renderable.background(unhoveredRenderable) {
+                this.padding = padding
+                horizontalAlign = horizontalAlignment
+                verticalAlign = verticalAlignment
+                fill(unHoveredColor)
+            },
             onHover = { onHover() },
         )
 

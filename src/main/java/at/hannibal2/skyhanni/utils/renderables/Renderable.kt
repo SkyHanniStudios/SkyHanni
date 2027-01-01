@@ -1,54 +1,50 @@
 package at.hannibal2.skyhanni.utils.renderables
 
 
-import at.hannibal2.skyhanni.config.core.config.gui.GuiPositionEditor
 import at.hannibal2.skyhanni.config.features.skillprogress.SkillProgressBarConfig
-import at.hannibal2.skyhanni.data.GuiData
-import at.hannibal2.skyhanni.data.HighlightOnHoverSlot
-import at.hannibal2.skyhanni.data.RenderData
-import at.hannibal2.skyhanni.data.ToolTipData
 import at.hannibal2.skyhanni.data.model.TextInput
-import at.hannibal2.skyhanni.utils.ColorUtils
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
-import at.hannibal2.skyhanni.utils.ColorUtils.darker
-import at.hannibal2.skyhanni.utils.ColorUtils.toColor
-import at.hannibal2.skyhanni.utils.ColorUtils.toInt
-import at.hannibal2.skyhanni.utils.ConfigUtils
-import at.hannibal2.skyhanni.utils.GuiRenderUtils
 import at.hannibal2.skyhanni.utils.InputKeys
-import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyClickedThisFrame
 import at.hannibal2.skyhanni.utils.LorenzColor
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.filterNotNullValues
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.compat.createResourceLocation
-import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
-import at.hannibal2.skyhanni.utils.render.SkyHanniRenderLayers
-import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.clickableAndScrollable
-import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXAligned
-import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
-import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderYAligned
+import at.hannibal2.skyhanni.utils.renderables.container.DoubleLayeredRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.DoubleLayeredRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.FixedHeightRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.FixedScrollList
+import at.hannibal2.skyhanni.utils.renderables.container.FixedSizeRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.FixedWidthRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.FixedWidthRow
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
+import at.hannibal2.skyhanni.utils.renderables.container.ScrollListRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderable
+import at.hannibal2.skyhanni.utils.renderables.container.SearchBoxRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.container.SearchableScrollList
 import at.hannibal2.skyhanni.utils.renderables.container.table.SearchableScrollTable.Companion.searchableScrollTable
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
+import at.hannibal2.skyhanni.utils.renderables.decorators.BoundsRenderable
+import at.hannibal2.skyhanni.utils.renderables.decorators.UnderlinedRenderable.Companion.underlined
+import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.ClickableRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.DarkRectButtonRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.DarkRectButtonRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverTipsRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderable
+import at.hannibal2.skyhanni.utils.renderables.interactables.HoverableRenderableConfig
+import at.hannibal2.skyhanni.utils.renderables.interactables.RenderableInteraction
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
+import at.hannibal2.skyhanni.utils.renderables.primitives.ProgressBarRenderable
+import at.hannibal2.skyhanni.utils.renderables.primitives.ProgressBarRenderableConfig
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
-import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.screens.PauseScreen
-import net.minecraft.client.gui.screens.inventory.SignEditScreen
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
 import java.awt.Color
-import kotlin.math.floor
-import kotlin.math.max
 
 @Suppress("TooManyFunctions")
 interface Renderable {
@@ -62,7 +58,7 @@ interface Renderable {
     fun isHovered(mouseOffsetX: Int, mouseOffsetY: Int) = isBoxHovered(mouseOffsetX, width, mouseOffsetY, height)
 
     fun isBoxHovered(mouseOffsetX: Int, width: Int, mouseOffsetY: Int, height: Int) =
-        !hoverSuppressed && currentRenderPassMousePosition?.let { [x, y] ->
+        !RenderableInteraction.hoverSuppressed && RenderableInteraction.mousePosition?.let { [x, y] ->
             x >= mouseOffsetX && x < mouseOffsetX + width && y >= mouseOffsetY && y < mouseOffsetY + height
         } ?: false
 
@@ -78,22 +74,20 @@ interface Renderable {
 
     companion object {
 
-        val logger = SkyHanniLogger("debug/renderable")
-        var currentRenderPassMousePosition: Pair<Int, Int>? = null
-        private var hoverSuppressed = false
-
-        private val scrollbarTrackColor: ChromaColour = ChromaColour.fromStaticRGB(40, 40, 60, 200)
-        private val scrollbarThumbColor: ChromaColour = ChromaColour.fromStaticRGB(100, 100, 200, 200)
-
-        fun <T> withMousePosition(mousePositionX: Int, mousePositionY: Int, block: () -> T): T {
-            val last = currentRenderPassMousePosition
-            try {
-                currentRenderPassMousePosition = Pair(mousePositionX, mousePositionY)
-                return block()
-            } finally {
-                currentRenderPassMousePosition = last
+        @Deprecated("Use RenderableInteraction.mousePosition instead")
+        var currentRenderPassMousePosition: Pair<Int, Int>?
+            get() = RenderableInteraction.mousePosition
+            set(value) {
+                RenderableInteraction.mousePosition = value
             }
-        }
+
+        @Deprecated("Use RenderableInteraction.withMousePosition instead")
+        fun <T> withMousePosition(mousePositionX: Int, mousePositionY: Int, block: () -> T): T =
+            RenderableInteraction.withMousePosition(mousePositionX, mousePositionY, block)
+
+        @Deprecated("Use RenderableInteraction.withHoverSuppressed instead")
+        internal fun withHoverSuppressed(suppressed: Boolean, block: () -> Unit) =
+            RenderableInteraction.withHoverSuppressed(suppressed, block)
 
         fun fromAny(any: Any?, itemScale: Double = NeuItems.ITEM_FONT_SIZE): Renderable? = when (any) {
             null -> placeholder(12)
@@ -104,9 +98,11 @@ interface Renderable {
             else -> null
         }
 
+        @Deprecated("Use Renderable.clickable with a config block and underlineColor instead")
         fun link(text: String, bypassChecks: Boolean = false, onLeftClick: () -> Unit): Renderable =
             link(text(text), onLeftClick, bypassChecks = bypassChecks)
 
+        @Deprecated("Use Renderable.clickable with a config block and underlineColor instead")
         fun optionalLink(
             text: String,
             onLeftClick: () -> Unit,
@@ -121,6 +117,7 @@ interface Renderable {
             condition,
         )
 
+        @Deprecated("Use Renderable.clickable with a config block and underlineColor instead")
         fun link(
             renderable: Renderable,
             onLeftClick: () -> Unit,
@@ -128,17 +125,12 @@ interface Renderable {
             highlightsOnHoverSlots: List<Int> = emptyList(),
             condition: () -> Boolean = { true },
             underlineColor: Color = Color.WHITE,
-        ): Renderable = clickable(
-            hoverable(
-                underlined(renderable, underlineColor), renderable, bypassChecks,
-                condition = condition,
-                highlightsOnHoverSlots = highlightsOnHoverSlots,
-            ),
-            onLeftClick,
-            bypassChecks,
-            condition,
-        )
+        ): Renderable = ClickableRenderableConfig(
+            mutableMapOf(InputKeys.MOUSE_BUTTON_LEFT to onLeftClick), bypassChecks, condition,
+            underlineColor = underlineColor, highlightsOnHoverSlots = highlightsOnHoverSlots,
+        ).let { ClickableRenderable(renderable, it) }
 
+        @Deprecated("Use Renderable.clickable with a config block instead")
         fun clickable(
             text: String,
             onLeftClick: () -> Unit,
@@ -146,8 +138,9 @@ interface Renderable {
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
             onHover: (() -> Unit)? = null,
-        ) = clickable(text(text), onLeftClick, bypassChecks, condition, tips, onHover)
+        ): Renderable = clickable(text(text), onLeftClick, bypassChecks, condition, tips, onHover)
 
+        @Deprecated("Use Renderable.clickable with a config block instead")
         fun clickable(
             render: Renderable,
             onLeftClick: () -> Unit,
@@ -155,8 +148,9 @@ interface Renderable {
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
             onHover: (() -> Unit)? = null,
-        ) = clickable(render, mapOf(InputKeys.MOUSE_BUTTON_LEFT to onLeftClick), bypassChecks, condition, tips, onHover)
+        ): Renderable = clickable(render, mapOf(InputKeys.MOUSE_BUTTON_LEFT to onLeftClick), bypassChecks, condition, tips, onHover)
 
+        @Deprecated("Use Renderable.clickable with a config block instead")
         fun clickable(
             text: String,
             /**
@@ -168,8 +162,9 @@ interface Renderable {
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
             onHover: (() -> Unit)? = null,
-        ) = clickable(text(text), onAnyClick, bypassChecks, condition, tips, onHover)
+        ): Renderable = clickable(text(text), onAnyClick, bypassChecks, condition, tips, onHover)
 
+        @Deprecated("Use Renderable.clickable with a config block instead")
         fun clickable(
             render: Renderable,
             /**
@@ -181,80 +176,22 @@ interface Renderable {
             condition: () -> Boolean = { true },
             tips: List<Any>? = null,
             onHover: (() -> Unit)? = null,
-        ) = multiClickable(
-            tips?.let {
-                hoverTips(render, it, bypassChecks = bypassChecks, onHover = onHover ?: {})
-            } ?: onHover?.let {
-                hoverable(render, render, bypassChecks = bypassChecks, onHover = it)
-            } ?: render,
-            onAnyClick,
-            bypassChecks,
-            condition,
-        )
+        ): Renderable =
+            ClickableRenderable(render, ClickableRenderableConfig(onAnyClick.toMutableMap(), bypassChecks, condition, tips, onHover))
 
-        private fun multiClickable(
-            render: Renderable,
-            onAnyClick: Map<InputConstants.Key, () -> Unit>,
-            bypassChecks: Boolean = false,
-            condition: () -> Boolean = { true },
-            /**
-             * This unit is invoked on 'hover & click' if no keys within [onAnyClick] invoke their unit.
-             * This is useful for detecting things like scrolling, which do not have a direct key code to reference.
-             *
-             * See [clickableAndScrollable] for an example of how this is used.
-             */
-            nonStandardClick: () -> Unit = {},
-        ) = object : Renderable {
-            override val width get() = render.width
-            override val height get() = render.height
-            override val horizontalAlign = render.horizontalAlign
-            override val verticalAlign = render.verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                if (isHovered(mouseOffsetX, mouseOffsetY) && condition() && shouldAllowLink(true, bypassChecks)) {
-                    handleClickChecks()
-                }
-                render.render(mouseOffsetX, mouseOffsetY)
-            }
-
-            private fun handleClickChecks() {
-                var processed = false
-                for ([key, onKeyClicked] in onAnyClick) {
-                    if (key.isKeyClickedThisFrame()) {
-                        onKeyClicked()
-                        processed = true
-                    }
-                }
-                if (!processed) nonStandardClick()
-            }
-        }
-
+        @Deprecated("Use Renderable.clickable with a config block and scrollValue instead")
         fun clickableAndScrollable(
             render: Renderable,
             onAnyClick: Map<InputConstants.Key, () -> Unit>,
             bypassChecks: Boolean = false,
             condition: () -> Boolean = { true },
             scrollValue: ScrollValue = ScrollValue(),
-        ): Renderable {
-            val pureScrollInput = ScrollInput.Companion.PureVertical(scrollValue)
+        ): Renderable = ClickableRenderable(
+            render,
+            ClickableRenderableConfig(onAnyClick.toMutableMap(), bypassChecks, condition, scrollValue = scrollValue),
+        )
 
-            return multiClickable(
-                render = render,
-                onAnyClick = onAnyClick,
-                bypassChecks = bypassChecks,
-                condition = condition,
-                nonStandardClick = {
-                    pureScrollInput.update(true)
-                    when (pureScrollInput.asDirection()) {
-                        ScrollInput.ScrollDirection.UP -> onAnyClick[InputKeys.MOUSE_BUTTON_RIGHT]?.invoke()
-                        ScrollInput.ScrollDirection.DOWN -> onAnyClick[InputKeys.MOUSE_BUTTON_LEFT]?.invoke()
-                        else -> {}
-                    }
-                    pureScrollInput.dispose()
-                },
-            )
-        }
-
+        @Deprecated("Use Renderable.hoverTips with a config block instead")
         fun hoverTips(
             content: Any,
             tips: List<Any>,
@@ -266,103 +203,18 @@ interface Renderable {
             snapsToTopIfToLong: Boolean = true,
             condition: () -> Boolean = { true },
             onHover: () -> Unit = {},
-        ): Renderable {
+        ): Renderable = HoverTipsRenderableConfig(
+            tips, highlightsOnHoverSlots, stack, color, spacedTitle, bypassChecks, snapsToTopIfToLong, condition, onHover,
+        ).let { HoverTipsRenderable(fromAny(content) ?: text("Error"), it) }
 
-            val render = fromAny(content) ?: text("Error")
-            return object : Renderable {
-                override val width get() = render.width
-                override val height get() = render.height
-                override val horizontalAlign = render.horizontalAlign
-                override val verticalAlign = render.verticalAlign
+        @Deprecated("Use RenderableInteraction.shouldAllowLink instead")
+        internal fun shouldAllowLink(debug: Boolean = false, bypassChecks: Boolean): Boolean =
+            RenderableInteraction.shouldAllowLink(bypassChecks)
 
-                val tipsRender = tips.mapNotNull { fromAny(it) }
+        @Deprecated("Use the underlined extension on the renderable instead")
+        fun underlined(renderable: Renderable, color: Color = Color.WHITE): Renderable = renderable.underlined(color)
 
-                override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                    render.render(mouseOffsetX, mouseOffsetY)
-                    val pair = Pair(mouseOffsetX, mouseOffsetY)
-                    if (isHovered(mouseOffsetX, mouseOffsetY)) {
-                        if (condition() && shouldAllowLink(true, bypassChecks)) {
-                            onHover.invoke()
-                            HighlightOnHoverSlot.currentSlots[pair] = highlightsOnHoverSlots
-                            DrawContextUtils.pushPop {
-                                RenderableTooltips.setTooltipForRender(
-                                    tips = tipsRender,
-                                    stack = stack,
-                                    borderColor = color,
-                                    snapsToTopIfToLong = snapsToTopIfToLong,
-                                    spacedTitle = spacedTitle,
-                                )
-                            }
-                        }
-                    } else {
-                        HighlightOnHoverSlot.currentSlots.remove(pair)
-                    }
-                }
-            }
-        }
-
-        internal fun shouldAllowLink(debug: Boolean = false, bypassChecks: Boolean): Boolean {
-            val guiScreen = MinecraftCompat.screen ?: return false
-
-            // Never support grayed out inventories
-            if (RenderData.outsideInventory) return false
-
-            if (bypassChecks) return true
-
-            val inMenu = MinecraftCompat.screen !is PauseScreen
-            val isGuiPositionEditor = guiScreen !is GuiPositionEditor
-            val isNotInSignAndOnSlot = if (guiScreen !is SignEditScreen) {
-                ToolTipData.lastSlot == null
-                    || GuiData.preDrawEventCancelled
-            } else true
-            val isConfigScreen = !ConfigUtils.configScreenCurrentlyOpen
-
-            val openGui = guiScreen.javaClass.name ?: "none"
-            val isInSkytilsPv = openGui == "gg.skytils.skytilsmod.gui.profile.ProfileGui"
-            val isInSkytilsSettings =
-                openGui.let { it.startsWith("gg.skytils.vigilance.gui.") || it.startsWith("gg.skytils.skytilsmod.gui.") }
-
-            val result =
-                isGuiPositionEditor &&
-                    inMenu &&
-                    isNotInSignAndOnSlot &&
-                    isConfigScreen &&
-                    !isInSkytilsPv &&
-                    !isInSkytilsSettings
-
-            if (debug) {
-                if (!result) {
-                    logger.log("")
-                    logger.log("blocked link because:")
-                    if (!isGuiPositionEditor) logger.log("isGuiPositionEditor")
-                    if (!inMenu) logger.log("inMenu")
-                    if (!isNotInSignAndOnSlot) logger.log("isNotInSignAndOnSlot")
-                    if (!isConfigScreen) logger.log("isConfigScreen")
-                    if (isInSkytilsPv) logger.log("isInSkytilsPv")
-                    if (isInSkytilsSettings) logger.log("isInSkytilsSettings")
-                    logger.log("")
-                } else {
-                    logger.log("allowed click")
-                }
-            }
-
-            return result
-        }
-
-        fun underlined(renderable: Renderable, color: Color = Color.WHITE) = object : Renderable {
-            override val width: Int
-                get() = renderable.width
-            override val height: Int
-                get() = renderable.height + 1
-            override val horizontalAlign = renderable.horizontalAlign
-            override val verticalAlign = renderable.verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                GuiRenderUtils.drawRect(0, height, width, 11, color.rgb)
-                renderable.render(mouseOffsetX, mouseOffsetY)
-            }
-        }
-
+        @Deprecated("Use Renderable.hoverable with a config block instead")
         fun hoverable(
             hovered: Renderable,
             unHovered: Renderable,
@@ -370,85 +222,19 @@ interface Renderable {
             condition: () -> Boolean = { true },
             highlightsOnHoverSlots: List<Int> = emptyList(),
             onHover: () -> Unit = {},
-        ) = object : Renderable {
-            override val width = max(hovered.width, unHovered.width)
-            override val height = max(hovered.height, unHovered.height)
-            override val horizontalAlign get() = if (isHovered) hovered.horizontalAlign else unHovered.horizontalAlign
-            override val verticalAlign get() = if (isHovered) hovered.verticalAlign else unHovered.verticalAlign
+        ): Renderable =
+            HoverableRenderable(unHovered, HoverableRenderableConfig(hovered, bypassChecks, condition, highlightsOnHoverSlots, onHover))
 
-            var isHovered = false
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val pair = Pair(mouseOffsetX, mouseOffsetY)
-                isHovered = if (isHovered(mouseOffsetX, mouseOffsetY) && condition() && shouldAllowLink(true, bypassChecks)) {
-                    onHover()
-                    hovered.render(mouseOffsetX, mouseOffsetY)
-                    HighlightOnHoverSlot.currentSlots[pair] = highlightsOnHoverSlots
-                    true
-                } else {
-                    unHovered.render(mouseOffsetX, mouseOffsetY)
-                    HighlightOnHoverSlot.currentSlots.remove(pair)
-                    false
-                }
-            }
-        }
-
-        /**
-         * Render two renderables, one on top of the other.
-         * The {bottomLayer} must be bigger then the {topLayer}.
-         * @param bottomLayer The renderable that is rendered at the bottom
-         * @param topLayer The renderable that is rendered on top of the bottom layer
-         * @param blockBottomHover Prevents hovering over the bottom renderable if the top renderable is hovered
-         * @param forceBottomRenderFirst forces the bottom layer to be rendered before the top layer, regardless of hover state.
-         *  This is useful if the top layer has transparent parts, and you want the bottom layer to be visible through them.
-         *  Setting to true is also necessary for rendering items on top of one another, since all items are rendered on the same
-         *  frame layer.
-         */
+        @Deprecated("Use Renderable.doubleLayered with a config block instead")
         fun doubleLayered(
             bottomLayer: Renderable,
             topLayer: Renderable,
             blockBottomHover: Boolean = true,
             forceBottomRenderFirst: Boolean = false,
-        ) = object : Renderable {
-            override val width = bottomLayer.width
-            override val height = bottomLayer.height
-            override val horizontalAlign = bottomLayer.horizontalAlign
-            override val verticalAlign = bottomLayer.verticalAlign
+        ): Renderable =
+            DoubleLayeredRenderable(bottomLayer, topLayer, DoubleLayeredRenderableConfig(blockBottomHover, forceBottomRenderFirst))
 
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                val [x, y] = if (forceBottomRenderFirst) {
-                    RenderableUtils.calculateAlignmentXOffset(topLayer, width) to
-                        RenderableUtils.calculateAlignmentYOffset(topLayer, height)
-                } else topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
-
-                val topLayerHovered = topLayer.isHovered(mouseOffsetX + x, mouseOffsetY + y)
-                val [nMouseOffsetX, nMouseOffsetY] = if (topLayerHovered && blockBottomHover) {
-                    bottomLayer.width + 1 to bottomLayer.height + 1
-                } else {
-                    mouseOffsetX to mouseOffsetY
-                }
-
-                bottomLayer.render(nMouseOffsetX, nMouseOffsetY)
-                if (forceBottomRenderFirst) {
-                    topLayer.renderXYAligned(mouseOffsetX, mouseOffsetY, width, height)
-                }
-            }
-        }
-
-        /**
-         * @param searchPrefix text that is static in front of the textbox
-         * @param onUpdateSize function that is called if the size changes (since the search text can get bigger than [content])
-         * @param textInput The text input, can be external or internal
-         * @param shouldRenderTopElseBottom true == Renders on top, false == Renders at the Bottom
-         * @param hideIfNoText hides text box if no input is given
-         * @param ySpacing space between the search and [content]
-         * @param onHover is triggered if [content] or the text box is hovered
-         * @param bypassChecks bypass the [shouldAllowLink] logic
-         * @param condition condition to being able to input / [onHover] to trigger
-         * @param scale text scale of the textbox
-         * @param color color of the textbox
-         * @param key event key for the [textInput] to register the event, needs clearing if [textInput] is external, default = 0
-         */
+        @Deprecated("Use Renderable.searchBox with a config block instead")
         fun searchBox(
             content: Renderable,
             searchPrefix: String,
@@ -463,90 +249,12 @@ interface Renderable {
             scale: Double = 1.0,
             color: Color = Color.WHITE,
             key: Int = 0,
-        ) = object : Renderable {
-            val textBoxHeight = (9 * scale).toInt() + 1
+        ): Renderable = SearchBoxRenderableConfig(
+            onUpdateSize, textInput, shouldRenderTopElseBottom, hideIfNoText, ySpacing, onHover,
+            bypassChecks, condition, scale, color, key,
+        ).let { SearchBoxRenderable(content, searchPrefix, it) }
 
-            val isTextBoxEmpty get() = textInput.textBox.isEmpty()
-
-            override var width: Int = content.width
-            override var height: Int = content.height + if (hideIfNoText && isTextBoxEmpty) 0 else (ySpacing + textBoxHeight)
-            override val horizontalAlign = content.horizontalAlign
-            override val verticalAlign = content.verticalAlign
-
-            val searchWidth: Int
-                get() {
-                    val fontRenderer = Minecraft.getInstance().font
-                    val string = searchPrefix + textInput.editTextWithAlwaysCarriage()
-                    return (fontRenderer.width(string) * scale).toInt() + 1
-                }
-
-            init {
-                textInput.registerToEvent(key) {
-                    var shouldUpdate = false
-                    if (hideIfNoText) {
-                        if (isTextBoxEmpty) {
-                            if (height != content.height) {
-                                height = content.height
-                                shouldUpdate = true
-                            }
-                        } else {
-                            if (height == content.height) {
-                                height = content.height + ySpacing + textBoxHeight
-                                shouldUpdate = true
-                            }
-                        }
-                    }
-                    val searchWidth = searchWidth
-                    if (searchWidth > width) {
-                        width = searchWidth
-                        shouldUpdate = true
-                    } else {
-                        if (width > content.width) {
-                            width = maxOf(content.width, searchWidth)
-                            shouldUpdate = true
-                        }
-                    }
-                    if (shouldUpdate) {
-                        onUpdateSize(this)
-                    }
-                }
-            }
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                if (shouldRenderTopElseBottom && !(hideIfNoText && isTextBoxEmpty)) {
-                    RenderableUtils.renderString(searchPrefix + textInput.editText(), scale, color)
-                    DrawContextUtils.translate(0f, (ySpacing + textBoxHeight).toFloat())
-                }
-                if (isHovered(mouseOffsetX, mouseOffsetY) && condition() && shouldAllowLink(true, bypassChecks)) {
-                    onHover(textInput)
-                    textInput.makeActive()
-                    textInput.handle()
-                    val yOff: Int = if (shouldRenderTopElseBottom) 0 else content.height + ySpacing
-                    if (isBoxHovered(mouseOffsetX, width, mouseOffsetY + yOff, textBoxHeight) &&
-                        InputKeys.MOUSE_BUTTON_RIGHT.isKeyClickedThisFrame()
-                    ) {
-                        textInput.clear()
-                    }
-                } else {
-                    textInput.disable()
-                }
-                if (hideIfNoText && isTextBoxEmpty) {
-                    content.render(mouseOffsetX, mouseOffsetY)
-                } else if (!shouldRenderTopElseBottom) {
-                    content.render(mouseOffsetX, mouseOffsetY)
-                    DrawContextUtils.translate(0f, (ySpacing).toFloat())
-                    if (!(hideIfNoText && textInput.textBox.isEmpty())) {
-                        RenderableUtils.renderString(searchPrefix + textInput.editText(), scale, color)
-                    }
-                    DrawContextUtils.translate(0f, -(ySpacing).toFloat())
-                } else {
-                    content.render(mouseOffsetX, mouseOffsetY + textBoxHeight + ySpacing)
-                    DrawContextUtils.translate(0f, -(ySpacing + textBoxHeight).toFloat())
-                }
-            }
-
-        }
-
+        @Deprecated("Use Renderable.progressBar with a config block instead")
         fun progressBar(
             percent: Double,
             startColor: Color = Color(255, 0, 0),
@@ -557,90 +265,14 @@ interface Renderable {
             height: Int = 5,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = width
-            override val height = height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
+        ): Renderable = ProgressBarRenderableConfig(
+            startColor, endColor, useChroma, texture, width, height, DefaultAlignment(horizontalAlign, verticalAlign),
+        ).let { ProgressBarRenderable(percent, it) }
 
-            private val progress = if (texture == null) {
-                (1.0 + percent * (width - 2.0)).toInt()
-            } else {
-                percent.toInt()
-            }
+        @Deprecated("Use renderBounds from BoundsRenderable instead")
+        fun Renderable.renderBounds(color: Color = LorenzColor.GREEN.toColor().addAlpha(100)): Renderable = BoundsRenderable(this, color)
 
-            private val color = if (texture == null) {
-                ColorUtils.blendRGB(startColor, endColor, percent)
-            } else {
-                startColor
-            }
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                if (texture == null) {
-                    GuiRenderUtils.drawRect(0, 0, width, height, 0xFF43464B.toInt())
-                    val factor = 0.2
-                    val bgColor = if (useChroma) Color.GRAY.darker() else color
-                    GuiRenderUtils.drawRect(1, 1, width - 1, height - 1, bgColor.darker(factor).rgb)
-                    if (useChroma) {
-                        DrawContextUtils.drawContext.fill(SkyHanniRenderLayers.getChromaStandard(), 1, 1, progress, height - 1, color.rgb)
-                    } else {
-                        GuiRenderUtils.drawRect(1, 1, progress, height - 1, color.rgb)
-                    }
-                } else {
-                    if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
-                        DrawContextUtils.drawContext.blitSprite(
-                            RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_background"),
-                            mouseOffsetX, mouseOffsetY, width, height,
-                        )
-                    } else {
-                        DrawContextUtils.drawContext.blit(
-                            RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
-                            mouseOffsetX, mouseOffsetY, 0f, 0f, width, height, 182, 5, 256, 256, -1,
-                        )
-                    }
-
-                    if (useChroma) {
-                        if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
-                            DrawContextUtils.drawContext.blitSprite(
-                                SkyHanniRenderLayers.getChromaTextured(), createResourceLocation("hud/experience_bar_progress"),
-                                width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
-                            )
-                        } else {
-                            DrawContextUtils.drawContext.blit(
-                                SkyHanniRenderLayers.getChromaTextured(), createResourceLocation(texture.path),
-                                mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
-                            )
-                        }
-                    } else {
-                        if (texture == SkillProgressBarConfig.TexturedBar.UsedTexture.MATCH_PACK) {
-                            DrawContextUtils.drawContext.blitSprite(
-                                RenderPipelines.GUI_TEXTURED, createResourceLocation("hud/experience_bar_progress"),
-                                width, height, 0, 0, mouseOffsetX, mouseOffsetY, progress, height,
-                            )
-                        } else {
-                            DrawContextUtils.drawContext.blit(
-                                RenderPipelines.GUI_TEXTURED, createResourceLocation(texture.path),
-                                mouseOffsetX, mouseOffsetY, 0f, 5f, progress, height, progress, 5, 256, 256, -1,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        fun Renderable.renderBounds(color: Color = LorenzColor.GREEN.toColor().addAlpha(100)) = object : Renderable {
-            override val width = this@renderBounds.width
-            override val height = this@renderBounds.height
-            override val horizontalAlign = this@renderBounds.horizontalAlign
-            override val verticalAlign = this@renderBounds.verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                GuiRenderUtils.drawRect(0, 0, width, height, color.rgb)
-                this@renderBounds.render(mouseOffsetX, mouseOffsetY)
-            }
-
-        }
-
+        @Deprecated("Use Renderable.darkRectButton with a config block instead")
         fun darkRectButton(
             content: Renderable,
             onClick: (Boolean) -> Unit,
@@ -652,102 +284,35 @@ interface Renderable {
             padding: Int = 2,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
+        ): Renderable = DarkRectButtonRenderableConfig(
+            onClick, onHover, button, bypassChecks, condition, startState, padding, DefaultAlignment(horizontalAlign, verticalAlign),
+        ).let { DarkRectButtonRenderable(content, it) }
 
-            var state = startState
-
-            override val width = content.width + padding * 2
-            override val height = content.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                if (isHovered(mouseOffsetX, mouseOffsetY) && condition(state) && shouldAllowLink(true, bypassChecks)) {
-                    if (button.isKeyClickedThisFrame()) {
-                        state = !state
-                        onClick(state)
-                    }
-                    onHover(state)
-                    if (state) {
-                        GuiRenderUtils.drawFloatingRectLight(0, 0, width, height, true)
-                    } else {
-                        GuiRenderUtils.drawFloatingRectDark(0, 0, width, height, true)
-                    }
-                } else {
-                    if (state) {
-                        GuiRenderUtils.drawFloatingRectLight(0, 0, width, height, false)
-                    } else {
-                        GuiRenderUtils.drawFloatingRectDark(0, 0, width, height, false)
-                    }
-                }
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                content.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
-        }
-
+        @Deprecated("Use Renderable.fixedSizeLine with a config block instead")
         fun fixedSizeLine(
             content: Renderable,
             width: Int,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            val render = content
+        ): Renderable = FixedWidthRenderable(content, width, FixedSizeRenderableConfig(DefaultAlignment(horizontalAlign, verticalAlign)))
 
-            override val width = width
-            override val height = render.height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                render.renderXAligned(mouseOffsetX, mouseOffsetY, width)
-            }
-        }
-
+        @Deprecated("Use Renderable.fixedSizeLine with a config block instead")
         fun fixedSizeLine(
             content: List<Renderable>,
             width: Int,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            val render = content
+        ): Renderable = FixedWidthRow(content, width, FixedSizeRenderableConfig(DefaultAlignment(horizontalAlign, verticalAlign)))
 
-            override val width = width
-            override val height = render.maxOfOrNull { it.height } ?: 0
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            val emptySpace = width - render.sumOf { it.width }
-            val spacing = emptySpace / render.size
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                var xOffset = mouseOffsetX
-                render.forEach {
-                    val x = it.width + spacing
-                    it.renderXYAligned(xOffset, mouseOffsetY, x, height)
-                    xOffset += x
-                    DrawContextUtils.translate(x.toFloat(), 0f)
-                }
-                DrawContextUtils.translate(-(xOffset - mouseOffsetX).toFloat(), 0f)
-            }
-        }
-
+        @Deprecated("Use Renderable.fixedSizeColumn with a config block instead")
         fun fixedSizeColumn(
             content: Renderable,
             height: Int,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            val render = content
+        ): Renderable = FixedHeightRenderable(content, height, FixedSizeRenderableConfig(DefaultAlignment(horizontalAlign, verticalAlign)))
 
-            override val width = render.width
-            override val height = height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                render.renderYAligned(mouseOffsetX, mouseOffsetY, height)
-            }
-        }
-
+        @Deprecated("Use Renderable.scrollList with a config block instead")
         fun scrollList(
             list: List<Renderable>,
             height: Int,
@@ -759,50 +324,14 @@ interface Renderable {
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
             showScrollableTipsInList: Boolean = false,
             showScrollbar: Boolean = false,
-            scrollbarTrackColor: ChromaColour = Companion.scrollbarTrackColor,
-            scrollbarThumbColor: ChromaColour = Companion.scrollbarThumbColor,
-        ) = object : Renderable {
-            private val scrollUpTip = text("§7§oMore items above (scroll)")
-            private val scrollDownTip = text("§7§oMore items below (scroll)")
+            scrollbarTrackColor: ChromaColour = ScrollListRenderableConfig.defaultTrackColor,
+            scrollbarThumbColor: ChromaColour = ScrollListRenderableConfig.defaultThumbColor,
+        ): Renderable = ScrollListRenderableConfig(
+            scrollValue, velocity, button, bypassChecks, { true }, DefaultAlignment(horizontalAlign, verticalAlign),
+            showScrollableTipsInList, showScrollbar, scrollbarTrackColor, scrollbarThumbColor,
+        ).let { FixedScrollList(list, height, it) }
 
-            override val height = height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-            private val virtualHeight = list.sumOf { it.height }
-            override val width = maxOf(list.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) +
-                if (showScrollbar && virtualHeight > height) 7 else 0
-
-            private val scroll = ScrollInput.Companion.Vertical(
-                scrollValue,
-                0,
-                virtualHeight - height + if (showScrollableTipsInList && virtualHeight > height) scrollUpTip.height else 0,
-                velocity,
-                button,
-            )
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                scroll.update(
-                    isHovered(mouseOffsetX, mouseOffsetY) && shouldAllowLink(true, bypassChecks),
-                )
-
-                scrollListRender(
-                    mouseOffsetX,
-                    mouseOffsetY,
-                    height,
-                    width,
-                    list,
-                    scroll,
-                    showScrollableTipsInList,
-                    scrollUpTip,
-                    scrollDownTip,
-                    showScrollbar,
-                    virtualHeight,
-                    scrollbarTrackColor,
-                    scrollbarThumbColor,
-                )
-            }
-        }
-
+        @Deprecated("Use Renderable.searchableScrollList with a config block instead")
         fun searchableScrollList(
             content: Map<Renderable, String?>,
             height: Int,
@@ -816,144 +345,12 @@ interface Renderable {
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
             showScrollbar: Boolean = false,
-            scrollbarTrackColor: ChromaColour = Companion.scrollbarTrackColor,
-            scrollbarThumbColor: ChromaColour = Companion.scrollbarThumbColor,
-        ) = object : Renderable {
-            private var list: Set<Renderable> = filterList(content, textInput.textBox)
-
-            private val scrollUpTip = text("§7§oMore items above (scroll)")
-            private val scrollDownTip = text("§7§oMore items below (scroll)")
-
-            override val height = height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-            private val virtualHeight get() = list.sumOf { it.height }
-            override val width
-                get() = maxOf(list.maxOfOrNull { it.width } ?: 0, scrollDownTip.width, scrollUpTip.width) +
-                    if (showScrollbar && virtualHeight > height) 7 else 0
-
-            private var scroll = createScroll()
-
-            init {
-                textInput.registerToEvent(key) {
-                    // null = ignored, never filtered
-                    list = filterList(content, textInput.textBox)
-                    scroll = createScroll()
-                }
-            }
-
-            private fun createScroll() = ScrollInput.Companion.Vertical(
-                scrollValue,
-                0,
-                virtualHeight - height + if (showScrollableTipsInList && virtualHeight > height) scrollUpTip.height else 0,
-                velocity,
-                button,
-            )
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                scroll.update(
-                    isHovered(mouseOffsetX, mouseOffsetY) && shouldAllowLink(true, bypassChecks),
-                )
-
-                scrollListRender(
-                    mouseOffsetX,
-                    mouseOffsetY,
-                    height,
-                    width,
-                    list,
-                    scroll,
-                    showScrollableTipsInList,
-                    scrollUpTip,
-                    scrollDownTip,
-                    showScrollbar,
-                    virtualHeight,
-                    scrollbarTrackColor,
-                    scrollbarThumbColor,
-                )
-            }
-        }
-
-        private fun scrollListRender(
-            mouseOffsetX: Int,
-            mouseOffsetY: Int,
-            height: Int,
-            width: Int,
-            list: Collection<Renderable>,
-            scroll: ScrollInput.Companion.Vertical,
-            showScrollableTipsInList: Boolean,
-            scrollUpTip: Renderable,
-            scrollDownTip: Renderable,
-            showScrollbar: Boolean = false,
-            virtualHeight: Int = 0,
-            scrollbarTrackColor: ChromaColour = Companion.scrollbarTrackColor,
-            scrollbarThumbColor: ChromaColour = Companion.scrollbarThumbColor,
-        ) {
-            val topTipHeight = if (showScrollableTipsInList && !scroll.atMinimum()) scrollUpTip.height else 0
-            val bottomTipHeight = if (showScrollableTipsInList && !scroll.atMaximum()) scrollDownTip.height else 0
-            val contentBottom = (height - bottomTipHeight).coerceAtLeast(topTipHeight)
-            val contentHeight = contentBottom - topTipHeight
-
-            if (topTipHeight > 0) renderAtY(scrollUpTip, mouseOffsetX, mouseOffsetY, width, 0.0)
-
-            if (contentHeight > 0) {
-                val wasHoverSuppressed = hoverSuppressed
-                val mouseInContent = currentRenderPassMousePosition?.let { [x, y] ->
-                    x - mouseOffsetX in 0 until width && y - mouseOffsetY in topTipHeight until contentBottom
-                } ?: false
-                GuiRenderUtils.enableScissor(0, topTipHeight, width, contentBottom)
-                if (!mouseInContent) hoverSuppressed = true
-                try {
-                    val scrollOffset = scroll.asDouble()
-                    val visibleEnd = scrollOffset + contentHeight
-                    var virtualY = 0
-
-                    for (renderable in list) {
-                        val renderableEnd = virtualY + renderable.height
-                        if (renderableEnd >= scrollOffset && virtualY <= visibleEnd) {
-                            val renderY = topTipHeight + virtualY - scrollOffset
-                            renderAtY(renderable, mouseOffsetX, mouseOffsetY, width, renderY)
-                        }
-                        if (virtualY > visibleEnd) {
-                            break
-                        }
-                        virtualY = renderableEnd
-                    }
-                } finally {
-                    hoverSuppressed = wasHoverSuppressed
-                    GuiRenderUtils.disableScissor()
-                }
-            }
-
-            if (bottomTipHeight > 0) {
-                renderAtY(scrollDownTip, mouseOffsetX, mouseOffsetY, width, (height - bottomTipHeight).toDouble())
-            }
-
-            if (showScrollbar && virtualHeight > height) {
-                val barX = width - 4
-                val maxScroll = (virtualHeight - height + if (showScrollableTipsInList) scrollUpTip.height else 0)
-                    .coerceAtLeast(1)
-                    .toFloat()
-                val thumbRatio = height.toFloat() / virtualHeight
-                val thumbHeight = (thumbRatio * height).toInt().coerceAtLeast(8)
-                val thumbY = ((scroll.asDouble() / maxScroll) * (height - thumbHeight)).toInt()
-                val trackRgb = scrollbarTrackColor.toColor().rgb
-                val thumbRgb = scrollbarThumbColor.toColor().rgb
-                ShaderRenderUtils.drawRoundRectDeferred(barX, 0, 4, height, trackRgb, 2, 1f)
-                ShaderRenderUtils.drawRoundRectDeferred(barX, thumbY, 4, thumbHeight, thumbRgb, 2, 1f)
-            }
-        }
-
-        private fun renderAtY(
-            renderable: Renderable,
-            mouseOffsetX: Int,
-            mouseOffsetY: Int,
-            width: Int,
-            y: Double,
-        ) {
-            DrawContextUtils.translate(0f, y.toFloat())
-            renderable.renderXAligned(mouseOffsetX, mouseOffsetY + floor(y).toInt(), width)
-            DrawContextUtils.translate(0f, -y.toFloat())
-        }
+            scrollbarTrackColor: ChromaColour = ScrollListRenderableConfig.defaultTrackColor,
+            scrollbarThumbColor: ChromaColour = ScrollListRenderableConfig.defaultThumbColor,
+        ): Renderable = ScrollListRenderableConfig(
+            scrollValue, velocity, button, bypassChecks, { true }, DefaultAlignment(horizontalAlign, verticalAlign),
+            showScrollableTipsInList, showScrollbar, scrollbarTrackColor, scrollbarThumbColor,
+        ).let { SearchableScrollList(content, height, textInput, key, it) }
 
         fun filterList(content: Map<Renderable, String?>, textBox: String) =
             filterListBase(content, textBox, text("§cNo search results!"))
@@ -998,18 +395,12 @@ interface Renderable {
                 @Suppress("USELESS_CAST")
                 val content = table.mapKeys { horizontal(it.key) as Renderable }
                 val height = content.maxOf { it.key.height }
-                searchableScrollList(
-                    content,
-                    key = key,
-                    height = lines * height,
-                    textInput = textInput,
-                    velocity = velocity,
-                    scrollValue = scrollValue,
-                    showScrollableTipsInList = showScrollableTipsInList,
-                )
+                val config = ScrollListRenderableConfig(scrollValue, velocity, showScrollableTipsInList = showScrollableTipsInList)
+                SearchableScrollList(content, lines * height, textInput, key, config)
             }
         }
 
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideRoundedRect(
             input: Renderable,
             color: Color,
@@ -1018,20 +409,16 @@ interface Renderable {
             smoothness: Int = 2,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundRectDeferred(0, 0, width, height, color.rgb, radius, smoothness.toFloat())
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.smoothness = smoothness
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            fill(color)
         }
 
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideFloatingRectWithBorder(
             input: Renderable,
             backgroundColor: ChromaColour,
@@ -1044,47 +431,30 @@ interface Renderable {
             blur: Float = 0.7f,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundRectDeferred(0, 0, width, height, backgroundColor.toInt(), radius, smoothness.toFloat())
-                ShaderRenderUtils.drawRoundRectOutlineDeferred(
-                    0, 0, width, height,
-                    lightColor.toInt(),
-                    darkColor.toInt(),
-                    borderThickness,
-                    radius,
-                    blur,
-                )
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.smoothness = smoothness
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            fill(backgroundColor)
+            outline(lightColor, darkColor, borderThickness, blur)
         }
 
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideDarkRect(
             input: Renderable,
             padding: Int = 2,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                GuiRenderUtils.drawFloatingRectDark(0, 0, width, height)
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            darkRect()
         }
 
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideRoundedRectOutline(
             input: Renderable,
             padding: Int = 2,
@@ -1095,92 +465,15 @@ interface Renderable {
             blur: Float = 0.7f,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-
-                ShaderRenderUtils.drawRoundRectOutline(
-                    0,
-                    0,
-                    width,
-                    height,
-                    topOutlineColor,
-                    bottomOutlineColor,
-                    borderOutlineThickness,
-                    radius,
-                    blur,
-                )
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur, aboveContent = true)
         }
 
-        fun drawInsideImage(
-            input: Renderable,
-            texture: Identifier,
-            alpha: Int = 255,
-            padding: Int = 2,
-            horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-            verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-            radius: Int = 0,
-            smoothness: Float = 0f,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundTexturedRect(
-                    0,
-                    0,
-                    width,
-                    height,
-                    radius,
-                    smoothness,
-                    texture = texture,
-                    alpha = alpha / 255f,
-                )
-
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
-        }
-
-        fun drawInsideFixedSizedImage(
-            input: Renderable,
-            texture: Identifier,
-            width: Int = input.width,
-            height: Int = input.height,
-            alpha: Int = 255,
-            padding: Int = 2,
-            uMin: Float = 0f,
-            uMax: Float = width.toFloat(),
-            vMin: Float = 0f,
-            vMax: Float = height.toFloat(),
-            horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
-            verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = width
-            override val height = height
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                GuiRenderUtils.drawTexturedRect(0, 0, width, height, uMin, uMax, vMin, vMax, texture, alpha / 255f)
-
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
-        }
-
+        @Deprecated("Use Renderable.background with a config block instead")
         fun drawInsideRoundedRectWithOutline(
             input: Renderable,
             color: Color,
@@ -1193,29 +486,24 @@ interface Renderable {
             blur: Float = 0.7f,
             horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
             verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
-        ) = object : Renderable {
-            override val width = input.width + padding * 2
-            override val height = input.height + padding * 2
-            override val horizontalAlign = horizontalAlign
-            override val verticalAlign = verticalAlign
-
-            override fun render(mouseOffsetX: Int, mouseOffsetY: Int) {
-                ShaderRenderUtils.drawRoundRectDeferred(0, 0, width, height, color.rgb, radius, smoothness.toFloat())
-                ShaderRenderUtils.drawRoundRectOutlineDeferred(
-                    0,
-                    0,
-                    width,
-                    height,
-                    topOutlineColor,
-                    bottomOutlineColor,
-                    borderOutlineThickness,
-                    radius,
-                    blur,
-                )
-                DrawContextUtils.translate(padding.toFloat(), padding.toFloat())
-                input.render(mouseOffsetX + padding, mouseOffsetY + padding)
-                DrawContextUtils.translate(-padding.toFloat(), -padding.toFloat())
-            }
+        ): Renderable = background(input) {
+            this.padding = padding
+            this.radius = radius
+            this.smoothness = smoothness
+            this.horizontalAlign = horizontalAlign
+            this.verticalAlign = verticalAlign
+            fill(color)
+            outline(topOutlineColor, bottomOutlineColor, borderOutlineThickness, blur)
         }
     }
 }
+
+interface AlignmentConfig {
+    var horizontalAlign: HorizontalAlignment
+    var verticalAlign: VerticalAlignment
+}
+
+internal class DefaultAlignment(
+    override var horizontalAlign: HorizontalAlignment = HorizontalAlignment.LEFT,
+    override var verticalAlign: VerticalAlignment = VerticalAlignment.TOP,
+) : AlignmentConfig

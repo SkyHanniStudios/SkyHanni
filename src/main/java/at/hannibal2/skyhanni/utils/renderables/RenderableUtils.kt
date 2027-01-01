@@ -1,30 +1,26 @@
 package at.hannibal2.skyhanni.utils.renderables
 
-import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DisplayTableEntry
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.putAt
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.clickable
-import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.clickableAndScrollable
 import at.hannibal2.skyhanni.utils.renderables.Renderable.Companion.hoverTips
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.table.ScrollTable.Companion.scrollTable
 import at.hannibal2.skyhanni.utils.renderables.container.table.TableRenderable.Companion.table
+import at.hannibal2.skyhanni.utils.renderables.interactables.CycleButtonRenderable.Companion.cycleButton
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
-import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.network.chat.Component
 import java.awt.Color
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.reflect.KMutableProperty0
 
@@ -151,26 +147,30 @@ internal object RenderableUtils {
     fun Renderable.renderXYAligned(mouseOffsetX: Int, mouseOffsetY: Int, xSpace: Int, ySpace: Int): Pair<Int, Int> {
         val xOffset = calculateAlignmentXOffset(this, xSpace)
         val yOffset = calculateAlignmentYOffset(this, ySpace)
-        DrawContextUtils.translate(xOffset.toFloat(), yOffset.toFloat())
-        this.render(mouseOffsetX + xOffset, mouseOffsetY + yOffset)
-        DrawContextUtils.translate(-xOffset.toFloat(), -yOffset.toFloat())
+        withOffset(mouseOffsetX, mouseOffsetY, xOffset, yOffset, this::render)
         return xOffset to yOffset
     }
 
     fun Renderable.renderXAligned(mouseOffsetX: Int, mouseOffsetY: Int, xSpace: Int): Int {
         val xOffset = calculateAlignmentXOffset(this, xSpace)
-        DrawContextUtils.translate(xOffset.toFloat(), 0f)
-        this.render(mouseOffsetX + xOffset, mouseOffsetY)
-        DrawContextUtils.translate(-xOffset.toFloat(), 0f)
+        withOffset(mouseOffsetX, mouseOffsetY, x = xOffset, block = this::render)
         return xOffset
     }
 
     fun Renderable.renderYAligned(mouseOffsetX: Int, mouseOffsetY: Int, ySpace: Int): Int {
         val yOffset = calculateAlignmentYOffset(this, ySpace)
-        DrawContextUtils.translate(0f, yOffset.toFloat())
-        this.render(mouseOffsetX, mouseOffsetY + yOffset)
-        DrawContextUtils.translate(0f, -yOffset.toFloat())
+        withOffset(mouseOffsetX, mouseOffsetY, y = yOffset, block = this::render)
         return yOffset
+    }
+
+    inline fun withOffset(
+        mouseOffsetX: Int,
+        mouseOffsetY: Int,
+        x: Number = 0,
+        y: Number = 0,
+        block: (mouseOffsetX: Int, mouseOffsetY: Int) -> Unit,
+    ) = DrawContextUtils.translated(x, y) {
+        block(mouseOffsetX + floor(x.toDouble()).toInt(), mouseOffsetY + floor(y.toDouble()).toInt())
     }
 
     internal fun renderString(
@@ -199,6 +199,7 @@ internal object RenderableUtils {
         DrawContextUtils.translate(-1.0, -1.0)
     }
 
+    @Deprecated("Use Renderable.cycleButton with a config block instead")
     fun <T> MutableList<Searchable>.addNullableButton(
         label: String,
         current: T?,
@@ -207,26 +208,59 @@ internal object RenderableUtils {
         nullLabel: String,
         enableUniverseScroll: Boolean = true,
     ) {
-        val map = universe.associateWithTo(LinkedHashMap()) { it.toString() }
-        map.putAt(0, null, nullLabel)
-
-        val currentName = map[current] ?: error("unknown entry $current in map")
-        add(
-            createButtonNew(
-                label = label,
-                current = currentName,
-                getName = { it ?: nullLabel },
-                onChange = { newString ->
-                    val newKey = map.entries.first { it.value == newString }.key
-                    onChange(newKey)
-                },
-                universe = map.values.toList(),
-                enableUniverseScroll = enableUniverseScroll,
-            ),
-        )
+        add(createNullableButton(label, current, onChange, universe, nullLabel, enableUniverseScroll).toSearchable())
     }
 
+    private fun <T> createNullableButton(
+        label: String,
+        current: T?,
+        onChange: (T?) -> Unit,
+        universe: List<T?>,
+        nullLabel: String?,
+        enableUniverseScroll: Boolean,
+    ): Renderable {
+        val map = universe.associateWithTo(LinkedHashMap()) { it.toString() }
+        if (nullLabel != null) map.putAt(0, null, nullLabel)
+
+        val currentName = map[current] ?: error("unknown entry $current in map")
+        return Renderable.cycleButton(label, currentName, map.values.toList()) {
+            this.onChange = { newName -> onChange(map.entries.first { it.value == newName }.key) }
+            this.enableUniverseScroll = enableUniverseScroll
+        }
+    }
+
+    @Deprecated("Use Renderable.cycleButton with a config block instead")
     fun MutableList<Searchable>.addButton(
+        label: String,
+        enabled: String,
+        disabled: String,
+        config: KMutableProperty0<Boolean>,
+        onChange: () -> Unit,
+        enableUniverseScroll: Boolean = true,
+        scrollValue: ScrollValue = ScrollValue(),
+    ) {
+        add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue).toSearchable())
+    }
+
+    @Deprecated("Use Renderable.cycleButton with a config block instead")
+    fun <T> MutableList<Searchable>.addButton(
+        label: String,
+        current: T,
+        getName: (T) -> String,
+        onChange: (T) -> Unit,
+        universe: List<T>,
+        enableUniverseScroll: Boolean = true,
+    ) {
+        val button = Renderable.cycleButton(label, current, universe) {
+            this.getName = getName
+            this.onChange = onChange
+            this.enableUniverseScroll = enableUniverseScroll
+        }
+        add(button.toSearchable())
+    }
+
+    @Deprecated("Use Renderable.cycleButton with a config block instead")
+    fun MutableList<Renderable>.addRenderableButton(
         label: String,
         enabled: String,
         disabled: String,
@@ -238,38 +272,6 @@ internal object RenderableUtils {
         add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue))
     }
 
-    fun <T> MutableList<Searchable>.addButton(
-        label: String,
-        current: T,
-        getName: (T) -> String,
-        onChange: (T) -> Unit,
-        universe: List<T>,
-        enableUniverseScroll: Boolean = true,
-    ) {
-        add(
-            createButtonNew(
-                label,
-                current,
-                getName = { getName(it ?: error("it is null in non-nullable getName()")) },
-                onChange = { onChange(it ?: error("it is null in non-nullable onChange()")) },
-                universe,
-                enableUniverseScroll,
-            ),
-        )
-    }
-
-    fun MutableList<Renderable>.addRenderableButton(
-        label: String,
-        enabled: String,
-        disabled: String,
-        config: KMutableProperty0<Boolean>,
-        onChange: () -> Unit,
-        enableUniverseScroll: Boolean = true,
-        scrollValue: ScrollValue = ScrollValue(),
-    ) {
-        add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue).renderable)
-    }
-
     private fun createBooleanButton(
         label: String,
         enabled: String,
@@ -278,25 +280,18 @@ internal object RenderableUtils {
         onChange: () -> Unit,
         enableUniverseScroll: Boolean,
         scrollValue: ScrollValue,
-    ): Searchable {
-
-        val current = config.get()
-        val element = createButtonNew(
-            label,
-            current = if (current) enabled else disabled,
-            getName = { it ?: error("it is null in non-nullable getName()") },
-            onChange = {
-                config.set(!current)
-                onChange()
-            },
-            universe = listOf(enabled, disabled),
-            enableUniverseScroll,
-            scrollValue,
-        )
-        return element
+    ): Renderable = Renderable.cycleButton(label, config.get(), listOf(true, false)) {
+        getName = { if (it) enabled else disabled }
+        this.onChange = {
+            config.set(it)
+            onChange()
+        }
+        this.enableUniverseScroll = enableUniverseScroll
+        this.scrollValue = scrollValue
     }
 
     // No lambdas here: callers in other packages cannot access their generated classes.
+    @Deprecated("Use Renderable.cycleButton with a config block instead")
     inline fun <reified T : Enum<T>> MutableList<Renderable>.addRenderableButton(
         label: String,
         current: T?,
@@ -319,20 +314,17 @@ internal object RenderableUtils {
         scrollValue: ScrollValue,
     ) {
         val nameOf: (T) -> String = getName ?: { it.toString() }
-        add(
-            createButtonNew(
-                label,
-                current,
-                getName = { nameOf(it ?: error("it is null in non-nullable getName()")) },
-                onChange = { onChange(it ?: error("it is null in non-nullable onChange()")) },
-                universe,
-                enableUniverseScroll,
-                scrollValue,
-            ).renderable,
-        )
+        val button = Renderable.cycleButton(label, current, universe) {
+            this.getName = { nameOf(it ?: error("it is null in non-nullable getName()")) }
+            this.onChange = { onChange(it ?: error("it is null in non-nullable onChange()")) }
+            this.enableUniverseScroll = enableUniverseScroll
+            this.scrollValue = scrollValue
+        }
+        add(button)
     }
 
     // No lambdas here: callers in other packages cannot access their generated classes.
+    @Deprecated("Use Renderable.cycleButton with a config block instead")
     inline fun <reified T : Enum<T>> MutableList<Renderable>.addRenderableNullableButton(
         label: String,
         current: T?,
@@ -352,92 +344,7 @@ internal object RenderableUtils {
         nullLabel: String?,
         enableUniverseScroll: Boolean,
     ) {
-        val map = universe.associateWithTo(LinkedHashMap()) { it.toString() }
-        if (nullLabel != null) map.putAt(0, null, nullLabel)
-
-        val currentName = map[current] ?: error("unknown entry $current in map")
-        add(
-            createButtonNew(
-                label = label,
-                current = currentName,
-                getName = { it ?: nullLabel.orEmpty() },
-                onChange = { newString ->
-                    val newKey = map.entries.first { it.value == newString }.key
-                    onChange(newKey)
-                },
-                universe = map.values.toList(),
-                enableUniverseScroll = enableUniverseScroll,
-            ).toRenderable(),
-        )
-    }
-
-    fun <T> List<T?>.circle(current: T?): T? {
-        val index = indexOf(current)
-        val newIndex = (index + 1) % size // Increment index and wrap around
-        return get(newIndex)
-    }
-
-    fun <T> List<T?>.circleBackwards(current: T?): T? {
-        val index = indexOf(current)
-        val newIndex = ((index - 1 + size)) % size // Increment index and wrap around
-        return get(newIndex)
-    }
-
-    private fun <T> createButtonNew(
-        label: String,
-        current: T?,
-        getName: (T?) -> String,
-        onChange: (T?) -> Unit,
-        universe: List<T?>,
-        enableUniverseScroll: Boolean = true,
-        scrollValue: ScrollValue = ScrollValue(),
-    ): Searchable {
-        val currentName = getName(current)
-        val tips = buildList {
-            add("§a$label")
-            add(" ")
-            for (entry in universe) {
-                val name = getName(entry)
-                if (entry == current) {
-                    this.add("§e▶ $name")
-                } else {
-                    this.add("§7  $name")
-                }
-            }
-            add(" ")
-            add("§bRight-click to go backwards!")
-            add("§eClick to switch $label!")
-            if (enableUniverseScroll) {
-                add("§8You can also mouse scroll!")
-            }
-        }
-
-        val onClick: (InputConstants.Key) -> Unit = onClick@{ keyCode ->
-            if ((System.currentTimeMillis() - ChatUtils.lastButtonClicked) < 150) return@onClick
-            val next = when (keyCode) {
-                InputKeys.MOUSE_BUTTON_LEFT -> universe.circle(current)
-                InputKeys.MOUSE_BUTTON_RIGHT -> universe.circleBackwards(current)
-                else -> return@onClick
-            }
-            onChange(next)
-            SoundUtils.playClickSound()
-            ChatUtils.lastButtonClicked = System.currentTimeMillis()
-        }
-
-        val clickMap = mapOf(
-            InputKeys.MOUSE_BUTTON_LEFT to { onClick(InputKeys.MOUSE_BUTTON_LEFT) },
-            InputKeys.MOUSE_BUTTON_RIGHT to { onClick(InputKeys.MOUSE_BUTTON_RIGHT) },
-        )
-
-        return Renderable.horizontal {
-            addString("§7$label §a[")
-            val displayFormat = hoverTips("§e$currentName", tips, bypassChecks = false, onHover = {})
-            when (enableUniverseScroll) {
-                true -> clickableAndScrollable(displayFormat, onAnyClick = clickMap, bypassChecks = false, scrollValue = scrollValue)
-                false -> clickable(displayFormat, onAnyClick = clickMap, bypassChecks = false)
-            }.let { add(it) }
-            addString("§a]")
-        }.toSearchable()
+        add(createNullableButton(label, current, onChange, universe, nullLabel, enableUniverseScroll))
     }
 
     fun MutableList<Renderable>.addCenteredString(string: String) = addString(string, horizontalAlign = HorizontalAlignment.CENTER)
