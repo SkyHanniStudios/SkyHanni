@@ -27,6 +27,7 @@ import at.hannibal2.skyhanni.utils.renderables.animated.rotate.AnimatedRotationP
 import at.hannibal2.skyhanni.utils.renderables.animated.rotate.AxisRotationDefinition
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
+import at.hannibal2.skyhanni.utils.renderables.decorators.BackgroundRenderable.Companion.background
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.system.LazyVar
 import io.github.notenoughupdates.moulconfig.observer.Property
@@ -103,7 +104,7 @@ object ScrapGFS {
         config.position.renderRenderable(renderable, posLabel = "Scrap GFS")
     }
 
-    private fun buildFinalRenderable() = Renderable.drawInsideRoundedRectWithOutline(
+    private fun buildFinalRenderable() = Renderable.background(
         Renderable.vertical(
             horizontalAlign = CENTER,
             verticalAlign = CENTER,
@@ -113,14 +114,13 @@ object ScrapGFS {
             addCenterDisplay()
             addSackInfoFooter()
         },
-        color = darkGray,
-        topOutlineColor = lighterGray.rgb,
-        bottomOutlineColor = lighterGray.rgb,
-        borderOutlineThickness = 3,
-        horizontalAlign = CENTER,
-        verticalAlign = CENTER,
-        padding = 5,
-    )
+    ) {
+        padding = 5
+        horizontalAlign = CENTER
+        verticalAlign = CENTER
+        fill(darkGray)
+        outline(lighterGray.rgb, thickness = 3)
+    }
 
     private fun MutableList<Renderable>.addCenterDisplay() = Renderable.horizontal(
         spacing = 10,
@@ -185,7 +185,7 @@ object ScrapGFS {
     ).let { add(it) }
 
     private fun MutableList<Renderable>.addCurrentFetchContainer() = Renderable.clickableAndScrollable(
-        Renderable.drawInsideRoundedRectWithOutline(
+        Renderable.background(
             Renderable.vertical(
                 listOf(
                     Renderable.animatedItemStack {
@@ -200,12 +200,11 @@ object ScrapGFS {
                 verticalAlign = CENTER,
                 spacing = 3,
             ),
-            padding = 4,
-            color = darkestGray,
-            topOutlineColor = darkerGray.rgb,
-            bottomOutlineColor = darkerGray.rgb,
-            borderOutlineThickness = 2,
-        ),
+        ) {
+            padding = 4
+            fill(darkestGray)
+            outline(darkerGray.rgb, thickness = 2)
+        },
         onAnyClick = mapOf(
             InputKeys.MOUSE_BUTTON_LEFT to { scrollWithStaggerSound(-1) },
             InputKeys.MOUSE_BUTTON_RIGHT to { scrollWithStaggerSound(1) },
