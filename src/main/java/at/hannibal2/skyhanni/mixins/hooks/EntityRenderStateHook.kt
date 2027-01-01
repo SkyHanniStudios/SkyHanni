@@ -10,12 +10,10 @@ object EntityRenderStateHook {
 
     @JvmStatic
     fun extract(entity: Entity, state: EntityRenderState) {
+        EntityTransparencyHook.extractAlpha(entity, state)
         if (SkyBlockUtils.inSkyBlock) state.scoreText = state.scoreText?.let { EntityData.getHealthDisplay(entity, it) }
     }
 
     @JvmStatic
-    fun extractLiving(entity: LivingEntity, state: EntityRenderState) {
-        EntityTransparencyHook.extractAlpha(entity, state)
-        HideArmorHook.extract(entity, state)
-    }
+    fun extractLiving(entity: LivingEntity, state: EntityRenderState) = HideArmorHook.extract(entity, state)
 }
