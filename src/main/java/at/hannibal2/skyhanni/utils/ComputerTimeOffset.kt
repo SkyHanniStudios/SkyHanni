@@ -115,7 +115,7 @@ object ComputerTimeOffset {
             e,
             "Failed to get NTP offset",
             "server" to ntpServer,
-        ) else SkyHanniMod.logger.error(e.stackTraceToString())
+        ) else SkyHanniLogger.logger.error(e.stackTraceToString())
     }.getOrNull()
 
     private fun detectTimeChange() {
