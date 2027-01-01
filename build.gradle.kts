@@ -1,6 +1,5 @@
 import at.hannibal2.skyhanni.skyhannimodule.VirtualEnumWriter
 import at.skyhanni.sharedvariables.ProjectTarget
-import at.skyhanni.sharedvariables.SHVersionInfo
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 import net.fabricmc.loom.task.RemapSourcesJarTask
@@ -374,7 +373,9 @@ if (target == primaryTarget) {
         classpath = sourceSets.test.get().runtimeClasspath
         val outputFile = layout.buildDirectory.file("regexes/constants.json")
         outputs.file(outputFile)
-        systemProperty("skyhanni.regexDump.label", SHVersionInfo.gitHash)
+        val gitHash = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map(String::trim)
+        inputs.property("gitHash", gitHash)
+        doFirst { (this as Test).systemProperty("skyhanni.regexDump.label", gitHash.get()) }
         systemProperty("skyhanni.regexDump.file", outputFile.get().asFile.absolutePath)
         filter {
             includeTestsMatching("at.hannibal2.skyhanni.test.RepoPatternDumpTest")
@@ -522,7 +523,9 @@ publishing.publications {
 detekt {
     buildUponDefaultConfig = true
     if (!providers.gradleProperty("detekt.analysisSessions").isPresent) {
-        analysisSessions = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+        val runtime = Runtime.getRuntime()
+        val heapMegabytes = runtime.maxMemory() / (1024 * 1024)
+        analysisSessions = minOf(runtime.availableProcessors() / 2L, heapMegabytes / 1536).toInt().coerceAtLeast(1)
     }
     config.setFrom(rootProject.layout.projectDirectory.file("detekt/detekt.yml"))
     baseline = file(rootProject.layout.projectDirectory.file("detekt/baseline-main.xml"))
@@ -562,7 +565,15 @@ tasks.withType<Detekt>().configureEach {
 
     val detektBasePath = basePath.map(::File).getOrElse(rootProject.layout.projectDirectory.asFile)
     val reportFile = detektBasePath.resolve(BuildProgress.DIRECTORY).resolve(BuildProgress.DETEKT_REPORT_FILE_NAME)
-    BuildProgress.watch(this, reportFile, buildProgressService, objects, buildProgressTimings, BuildProgress.DETEKT_FILE_PROPERTY)
+    BuildProgress.watch(
+        this,
+        reportFile,
+        buildProgressService,
+        objects,
+        buildProgressTimings,
+        BuildProgress.DETEKT_FILE_PROPERTY,
+        showMemory = true,
+    )
 
     val isDetektMain = name == "detektMain"
     val outputFileName = if (isDetektMain) "main" else "detekt"
