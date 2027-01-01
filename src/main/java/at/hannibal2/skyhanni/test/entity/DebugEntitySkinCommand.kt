@@ -48,7 +48,7 @@ object DebugEntitySkinCommand {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         skinToFind?.let { updateSkinEntities(it) }
     }
 

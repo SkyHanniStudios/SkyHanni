@@ -127,7 +127,7 @@ object DarkMonolithFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!anyEnabled()) return
         data.knownEggs = BlockUtils.nearbyBlocks(
             LocationUtils.playerLocation(),
@@ -137,7 +137,7 @@ object DarkMonolithFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onTick() {
+    private fun onTick() {
         if (!anyEnabled()) return
         data.updateKnownEggs()
         val knownEggVec = data.foundEggVec ?: return

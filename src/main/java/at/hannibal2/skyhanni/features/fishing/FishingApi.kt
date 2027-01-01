@@ -15,7 +15,6 @@ import at.hannibal2.skyhanni.events.fishing.BaitUpdateEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
 import at.hannibal2.skyhanni.events.fishing.FishingBobberInLiquidEvent
 import at.hannibal2.skyhanni.events.fishing.FishingCatchEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.dungeon.DungeonApi
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyFishManager.getFilletValue
@@ -209,13 +208,14 @@ object FishingApi {
         resetBobber()
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (event.isMod(5)) {
-            wearingTrophyArmor = isWearingTrophyArmor()
-            wearingEmberArmor = isWearingEmberArmor()
-        }
+    @HandleEvent
+    private fun onOwnInventoryChange() {
+        wearingTrophyArmor = isWearingTrophyArmor()
+        wearingEmberArmor = isWearingEmberArmor()
+    }
 
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onTick() {
         val bobber = bobber?.takeIf { !it.deceased } ?: return
 
         if (bobberHasTouchedLiquid) return

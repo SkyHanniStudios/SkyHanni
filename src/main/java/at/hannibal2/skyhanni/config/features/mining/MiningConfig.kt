@@ -23,6 +23,7 @@ import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.Category
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class MiningConfig {
     @Expose
@@ -145,7 +146,7 @@ class MiningConfig {
     @ConfigOption(name = "Highlight Commission Mobs", desc = "Highlight mobs that are part of active commissions.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var highlightCommissionMobs: Boolean = false
+    val highlightCommissionMobs: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

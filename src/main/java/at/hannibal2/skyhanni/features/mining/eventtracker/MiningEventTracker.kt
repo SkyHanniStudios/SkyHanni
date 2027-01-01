@@ -119,7 +119,7 @@ object MiningEventTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!config.enabled) return
         if (!config.outsideMining && !isMiningIsland()) return
         if (!canRequestAt.isInPast()) return

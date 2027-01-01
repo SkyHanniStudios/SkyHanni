@@ -122,7 +122,7 @@ object PestParticleWaypoint {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         val guessPoint = guessPosition ?: return
 

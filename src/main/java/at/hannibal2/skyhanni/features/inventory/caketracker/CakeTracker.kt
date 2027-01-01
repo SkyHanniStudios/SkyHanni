@@ -257,7 +257,7 @@ object CakeTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.enabled) return
         val sbTimeNow = SkyBlockTime.now()
         if (currentYear == sbTimeNow.year) return

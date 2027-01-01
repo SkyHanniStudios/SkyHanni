@@ -2,20 +2,22 @@ package at.hannibal2.skyhanni.data
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
+import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 
 @SkyHanniModule
 object ScreenData {
-    private var wasOpen = false
+    private var closePending = false
 
     @HandleEvent
-    fun onTick() {
-        val isOpen = MinecraftCompat.screen != null
-        if (wasOpen == isOpen) return
-        wasOpen = isOpen
-        if (!wasOpen) {
-            InventoryCloseEvent("?", false).post()
+    private fun onGuiScreenOpen(event: GuiScreenOpenEvent) {
+        if (closePending || event.gui != null || event.previousGui == null) return
+        closePending = true
+        DelayedRun.runNextTick {
+            closePending = false
+            if (MinecraftCompat.screen == null) InventoryCloseEvent("?", false).post()
         }
     }
 }

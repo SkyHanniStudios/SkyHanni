@@ -23,7 +23,6 @@ object SafariShardChecklist {
     private val shardCounts = SafariShard.entries.associateWithTo(mutableMapOf()) { 0 }
 
     private var display = emptyList<Renderable>()
-    private var lastBiome: SafariBiome? = null
 
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onRepoReload() {
@@ -66,10 +65,7 @@ object SafariShardChecklist {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SAFARI)
-    private fun onTick() {
-        val biome = SafariBiome.currentArea()
-        if (biome == lastBiome) return
-        lastBiome = biome
+    private fun onAreaChange() {
         updateDisplay()
     }
 
@@ -87,7 +83,6 @@ object SafariShardChecklist {
     private fun reset() {
         shardCounts.clear()
         SafariShard.entries.forEach { shardCounts[it] = 0 }
-        lastBiome = null
         updateDisplay()
     }
 

@@ -19,8 +19,10 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import at.hannibal2.skyhanni.utils.compat.withColor
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
@@ -74,14 +76,16 @@ object UpdateManager {
         }
 
         refreshContext(debugConfig.updateSource.get())
+        checkUpdateOnce()
     }
 
     private var hasCheckedForUpdate = false
 
     @HandleEvent
-    private fun onTick() {
-        if (hasCheckedForUpdate) return
-        checkUpdate()
+    private fun onConnect() = checkUpdateOnce()
+
+    private fun checkUpdateOnce() = DelayedRun.runNextTick {
+        if (!hasCheckedForUpdate && MinecraftCompat.localPlayerExists) checkUpdate()
     }
 
     fun injectConfigProcessor(processor: MoulConfigProcessor<*>) {
@@ -102,6 +106,7 @@ object UpdateManager {
         potentialUpdate = null
         hasCheckedForUpdate = false
         logger.log("Reset update state")
+        checkUpdateOnce()
     }
 
     fun checkUpdate(force: Boolean = false, forcedUpdateStream: UpdateStream = config.updateStream.get()) {

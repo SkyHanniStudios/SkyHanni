@@ -3,6 +3,8 @@ package at.hannibal2.skyhanni.data
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hotx.HotxPatterns.asPatternId
 import at.hannibal2.skyhanni.data.model.TabWidget
+import at.hannibal2.skyhanni.events.BossbarUpdateEvent
+import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.mining.MiningEventEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -87,7 +89,14 @@ object MiningEventsApi {
     }
 
     @HandleEvent(onlyOnIslands = [IslandType.CRYSTAL_HOLLOWS, IslandType.DWARVEN_MINES])
-    fun onSecondPassed() {
+    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
+        if (event.isWidget(TabWidget.EVENT)) readActiveEvent()
+    }
+
+    @HandleEvent(onlyOnIslands = [IslandType.CRYSTAL_HOLLOWS, IslandType.DWARVEN_MINES])
+    private fun onBossbarUpdate(event: BossbarUpdateEvent) = readActiveEvent()
+
+    private fun readActiveEvent() {
 
         if (TabWidget.EVENT.isActive) {
             for (eventType in MiningEventType.entries) {

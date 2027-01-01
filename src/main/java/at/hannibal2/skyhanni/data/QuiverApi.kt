@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.OwnInventoryMenuUpdateEvent
 import at.hannibal2.skyhanni.events.QuiverUpdateEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.achievements.AchievementRegistrationEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.achievements.AchievementManager
@@ -31,10 +30,12 @@ import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getExtraAttributes
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeResets
 import at.hannibal2.skyhanni.utils.StringUtils.trimWhiteSpace
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.item.BowItem
 import java.util.regex.Matcher
+import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object QuiverApi {
@@ -375,14 +376,15 @@ object QuiverApi {
         QuiverUpdateEvent(arrowType, currentAmount).post()
     }
 
-    @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        if (event.repeatSeconds(2)) {
+    private val inventoryChecker = ThrottledRun(2.seconds) {
+        if (isEnabled()) {
             checkChestplate()
             checkBowInventory()
         }
     }
+
+    @HandleEvent
+    private fun onOwnInventoryChange() = inventoryChecker.request()
 
     // Load arrows from repo
     @HandleEvent

@@ -10,12 +10,15 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ItemAddManager
 import at.hannibal2.skyhanni.events.GuiContainerEvent
+import at.hannibal2.skyhanni.events.InventoryCloseEvent
+import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
 import at.hannibal2.skyhanni.events.ItemAddEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.experiments.TableTaskCompletedEvent
 import at.hannibal2.skyhanni.events.experiments.TableXPBottleUsedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemPriceSource
@@ -158,19 +161,32 @@ object ExperimentsProfitTracker {
     private var lastAddedTimeWasted: SimpleTimeMark = SimpleTimeMark.farPast()
 
     @HandleEvent
-    private fun onSecondPassed() {
-        if (ExperimentationTableApi.expOverInventoryPattern.matches(InventoryUtils.openInventoryName())) return
-        if (!ExperimentationTableApi.inTable || !config.trackTimeSpent) {
+    private fun onInventoryUpdated(event: InventoryUpdatedEvent) = addTimeWasted(event.inventoryName)
+
+    @HandleEvent
+    private fun onInventoryClose(event: InventoryCloseEvent) {
+        addTimeWasted(event.inventoryTitle)
+        DelayedRun.runDelayed(1.seconds) {
+            if (!ExperimentationTableApi.inTable) lastAddedTimeWasted = SimpleTimeMark.farPast()
+        }
+    }
+
+    private fun addTimeWasted(inventoryName: String) {
+        if (ExperimentationTableApi.expOverInventoryPattern.matches(inventoryName)) return
+        if (!ExperimentationTableApi.experimentationTableInventory.checkInventoryName(inventoryName)) return
+        if (!config.trackTimeSpent) {
             lastAddedTimeWasted = SimpleTimeMark.farPast()
             return
         }
         val currentType = ExperimentationTableApi.currentExperimentType ?: return
-        lastAddedTimeWasted.takeIfInitialized()?.let { lastAdded ->
-            tracker.modify {
-                it.timeWasted.addOrPut(currentType, lastAdded.passedSince())
+        DelayedRun.runOrNextTick {
+            lastAddedTimeWasted.takeIfInitialized()?.let { lastAdded ->
+                tracker.modify {
+                    it.timeWasted.addOrPut(currentType, lastAdded.passedSince())
+                }
             }
+            lastAddedTimeWasted = SimpleTimeMark.now()
         }
-        lastAddedTimeWasted = SimpleTimeMark.now()
     }
 
     private fun NeuInternalName.formatWarningString(amount: Int) = buildString {

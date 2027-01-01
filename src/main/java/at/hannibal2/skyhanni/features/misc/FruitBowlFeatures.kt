@@ -5,8 +5,10 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.mob.MobData
+import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
@@ -102,7 +104,7 @@ object FruitBowlFeatures {
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onItemInHandChange() {
-        if (!config.display && !config.playerHighlighter) return
+        if (!config.display && !config.playerHighlighter.get()) return
 
         namesMissing = updateNamesMissing()
         inHand = namesMissing.isNotEmpty()
@@ -125,18 +127,13 @@ object FruitBowlFeatures {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        if (!config.playerHighlighter) return
-        for (mob in MobData.players) {
-            if (mob !in highlightedPlayers) {
-                addPlayer(mob)
-            }
-        }
+    private fun onPlayerSpawn(event: MobEvent.Spawn.Player) {
+        if (config.playerHighlighter.get()) addPlayer(event.mob)
     }
 
     private fun updateAllPlayers() {
         if (!inHand) return
-        if (!config.playerHighlighter) return
+        if (!config.playerHighlighter.get()) return
 
         val wrongColor = wrongColor()
         val correctColor = correctColor()
@@ -222,10 +219,11 @@ object FruitBowlFeatures {
     fun onConfigLoad() {
         with(config) {
             ConditionalUtils.onToggle(canColor, canNotColor) {
-                if (playerHighlighter) {
+                if (playerHighlighter.get()) {
                     updateAllPlayers()
                 }
             }
+            playerHighlighter.onEnable { (MobData.players - highlightedPlayers).forEach(::addPlayer) }
         }
     }
 
@@ -245,6 +243,6 @@ object FruitBowlFeatures {
     private fun correctColor() = config.canColor.get()
 
     private fun Mob.setColor(color: ChromaColour) {
-        highlight(color) { config.playerHighlighter && inHand }
+        highlight(color) { config.playerHighlighter.get() && inHand }
     }
 }

@@ -6,13 +6,15 @@ import at.hannibal2.skyhanni.data.jsonobjects.repo.ItemsJson
 import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getHypixelEnchantments
-import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getItemUuid
-import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.ThrottledRun
 import at.hannibal2.skyhanni.utils.compat.append
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.bold
@@ -53,12 +55,7 @@ object LegionBobbinOverlay {
     private val wearingLegion: Boolean get() = armorLegionBuff != 0.0
     private val wearingBobbin: Boolean get() = armorBobbinBuff != 0.0
 
-    private data class ArmorData(
-        val legion: Int,
-        val bobbin: Int,
-    )
-
-    private val armorDataCache = TimeLimitedCache<String, ArmorData>(5.seconds)
+    private val armorChecker = ThrottledRun(1.seconds, ::updateArmorBuffs)
 
     private var display: List<Renderable>? = null
 
@@ -76,11 +73,12 @@ object LegionBobbinOverlay {
         bobbersMult = bobbin?.perStackMultiplier ?: 0.2
 
         display = null
+        DelayedRun.runOrNextTick(armorChecker::request)
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        if (!isEnabled()) return
+    private fun onTick() {
+        if (!isEnabled() || (config.hideWithoutEnchant && !wearingLegion && !wearingBobbin)) return
         val bobbers = EntityUtils.getEntitiesNearby<FishingHook>(bobbersDistance).size
         val players = EntityUtils.getEntitiesNearby<Player>(legionDistance).count {
             !it.isLocalPlayer && it.isRealPlayer()
@@ -89,24 +87,19 @@ object LegionBobbinOverlay {
         nearbyPlayers = modifyValue(nearbyPlayers, players.coerceAtMost(legionLimit))
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
-        if (!isEnabled()) return
-        val armor = InventoryUtils.getArmor()
-        var newLegionBuff = 0.0
-        var newBobbinBuff = 0.0
-        for (piece in armor) {
-            if (piece == null) continue
-            val uuid = piece.getItemUuid() ?: continue
-            val data = armorDataCache.getOrPut(uuid) {
-                val enchants = piece.getHypixelEnchantments() ?: return@getOrPut ArmorData(0, 0)
-                val legion = enchants["ultimate_legion"] ?: 0
-                val bobbin = enchants["ultimate_bobbin_time"] ?: 0
-                ArmorData(legion, bobbin)
-            }
-            newLegionBuff += data.legion * legionMult
-            newBobbinBuff += data.bobbin * bobbersMult
-        }
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.enabled.onEnable(armorChecker::request)
+    }
+
+    @HandleEvent
+    private fun onOwnInventoryChange() = armorChecker.request()
+
+    private fun updateArmorBuffs() {
+        if (!isEnabled() || !SkyBlockUtils.inSkyBlock) return
+        val enchants = InventoryUtils.getArmor().mapNotNull { it?.getHypixelEnchantments() }
+        val newLegionBuff = enchants.sumOf { it["ultimate_legion"] ?: 0 } * legionMult
+        val newBobbinBuff = enchants.sumOf { it["ultimate_bobbin_time"] ?: 0 } * bobbersMult
         armorLegionBuff = modifyValue(armorLegionBuff, newLegionBuff)
         armorBobbinBuff = modifyValue(armorBobbinBuff, newBobbinBuff)
     }
@@ -156,5 +149,5 @@ object LegionBobbinOverlay {
         }
     }.toRenderables()
 
-    private fun isEnabled() = config.enabled
+    private fun isEnabled() = config.enabled.get()
 }

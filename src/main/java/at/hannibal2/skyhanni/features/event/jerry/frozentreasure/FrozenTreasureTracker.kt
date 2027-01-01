@@ -66,7 +66,7 @@ object FrozenTreasureTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.WINTER)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val difference = estimatedIce - lastEstimatedIce
         lastEstimatedIce = estimatedIce
 

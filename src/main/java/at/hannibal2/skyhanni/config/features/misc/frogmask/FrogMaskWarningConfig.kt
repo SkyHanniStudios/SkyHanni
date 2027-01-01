@@ -6,6 +6,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class FrogMaskWarningConfig {
 
@@ -16,17 +17,17 @@ class FrogMaskWarningConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Cooldown", desc = "Change how much time needs to pass before you get warned again.")
     @ConfigEditorSlider(minValue = 5f, maxValue = 60f, minStep = 1f)
-    var cooldown = 30
+    val cooldown: Property<Int> = Property.of(30)
 
     @Expose
     @ConfigOption(name = "Warning Type", desc = "Change when you want to be warned.")
     @ConfigEditorDropdown
-    var warningType = WarningType.FORAGING
+    val warningType: Property<WarningType> = Property.of(WarningType.FORAGING)
 
     enum class WarningType(private val displayName: String) {
         NEVER("§cNever"),

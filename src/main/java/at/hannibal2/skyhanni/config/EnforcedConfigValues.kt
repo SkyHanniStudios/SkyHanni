@@ -11,6 +11,8 @@ import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.json.Shimmy
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import kotlin.time.Duration.Companion.INFINITE
@@ -36,6 +38,7 @@ object EnforcedConfigValues {
         // we have to recreate the whole config when a value changes
         // so that the option is blocked off inside the config
         SkyHanniMod.configManager.recreateConfig()
+        DelayedRun.runOrNextTick(::sendPSAsOnce)
     }
 
     @HandleEvent
@@ -43,9 +46,11 @@ object EnforcedConfigValues {
         enforceOntoConfig(SkyHanniMod.feature)
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        if (hasSentPSAsOnce) return
+    @HandleEvent
+    private fun onIslandJoin() = sendPSAsOnce()
+
+    private fun sendPSAsOnce() {
+        if (hasSentPSAsOnce || !SkyBlockUtils.inSkyBlock) return
         hasSentPSAsOnce = true
         sendPSAs()
         enforceOntoConfig(SkyHanniMod.feature)

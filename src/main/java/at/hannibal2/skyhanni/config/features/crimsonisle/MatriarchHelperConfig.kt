@@ -6,13 +6,14 @@ import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class MatriarchHelperConfig {
     @Expose
     @ConfigOption(name = "Enabled", desc = "Enable features around the Matriarch helper.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = true
+    val enabled: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Highlight", desc = "Highlight the pearls in a color of your choosing.")
@@ -27,12 +28,12 @@ class MatriarchHelperConfig {
     @Expose
     @ConfigOption(name = "Draw Line", desc = "Draw a line to the lowest Heavy Pearl. Further settings below.")
     @ConfigEditorBoolean
-    var line: Boolean = true
+    val line: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Simple Line", desc = "Only draws the line between the Heavy Pearls and not to the exit.")
     @ConfigEditorBoolean
-    var simpleLine: Boolean = false
+    val simpleLine: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -40,7 +41,7 @@ class MatriarchHelperConfig {
         desc = "Uses the shortest Distance instead of height for ordering the pearls. §cNot recommended!",
     )
     @ConfigEditorBoolean
-    var useShortestDistance: Boolean = false
+    val useShortestDistance: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Line Color", desc = "Color of the line.")

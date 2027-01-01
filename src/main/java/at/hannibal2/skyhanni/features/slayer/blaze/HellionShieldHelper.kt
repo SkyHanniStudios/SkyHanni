@@ -2,9 +2,11 @@ package at.hannibal2.skyhanni.features.slayer.blaze
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
+import at.hannibal2.skyhanni.data.EntityMovementData
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityDeathEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
@@ -13,6 +15,7 @@ import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
 
 @SkyHanniModule
@@ -26,8 +29,13 @@ object HellionShieldHelper {
     }
 
     @HandleEvent
-    fun onEntityDeath(event: EntityDeathEvent<*>) {
-        hellionShieldMobs.remove(event.entity)
+    fun onEntityDeath(event: EntityDeathEvent<*>) = removeMob(event.entity)
+
+    @HandleEvent
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<Mob>) = removeMob(event.entity)
+
+    private fun removeMob(entity: LivingEntity) {
+        if (hellionShieldMobs.remove(entity) != null) BlazeSlayerDaggerHelper.update()
     }
 
     @HandleEvent
@@ -57,13 +65,16 @@ object HellionShieldHelper {
 
     fun Mob.setHellionShield(shield: HellionShield?) {
         shield?.let {
-            hellionShieldMobs[this] = it
+            if (hellionShieldMobs.put(this, it) != it) {
+                EntityMovementData.addToTrack(this)
+                BlazeSlayerDaggerHelper.update()
+            }
             RenderLivingEntityHelper.setEntityColor(
                 this,
                 it.color.toColor().addAlpha(80),
             ) { SkyBlockUtils.inSkyBlock && SlayerApi.config.blazes.hellion.coloredMobs }
         } ?: run {
-            hellionShieldMobs.remove(this)
+            removeMob(this)
             RenderLivingEntityHelper.removeEntityColor(this)
         }
     }

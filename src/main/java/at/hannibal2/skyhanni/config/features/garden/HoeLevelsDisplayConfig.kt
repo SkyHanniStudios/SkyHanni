@@ -6,6 +6,7 @@ import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class HoeLevelsDisplayConfig {
 
@@ -16,7 +17,7 @@ class HoeLevelsDisplayConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = false
+    val enabled: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -24,7 +25,7 @@ class HoeLevelsDisplayConfig {
         desc = "Displays overflow levels for level 50 hoes."
     )
     @ConfigEditorBoolean
-    var overflow: Boolean = true
+    val overflow: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(

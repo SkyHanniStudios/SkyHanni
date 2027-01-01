@@ -43,7 +43,7 @@ object BingoCardReader {
 
     @HandleEvent
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
-        if (!config.enabled) return
+        if (!config.enabled.get()) return
         if (event.inventoryName != "Bingo Card") return
 
         for ([slot, stack] in event.inventoryItems) {
@@ -152,7 +152,7 @@ object BingoCardReader {
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!SkyBlockUtils.isBingoProfile) return
-        if (!config.enabled) return
+        if (!config.enabled.get()) return
 
         val name = goalCompletePattern.matchMatcher(event.message) {
             group("name")

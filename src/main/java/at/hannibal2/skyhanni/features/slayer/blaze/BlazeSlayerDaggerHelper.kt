@@ -8,8 +8,12 @@ import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ItemClickEvent
+import at.hannibal2.skyhanni.events.ItemInHandChangeEvent
 import at.hannibal2.skyhanni.events.TitleReceivedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityHealthUpdateEvent
+import at.hannibal2.skyhanni.events.render.gui.GuiScreenOpenEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -17,7 +21,6 @@ import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SafeItemStack
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.deceased
 import at.hannibal2.skyhanni.utils.compat.findHealthReal
@@ -25,8 +28,8 @@ import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
+import net.minecraft.client.player.LocalPlayer
+import net.minecraft.world.entity.LivingEntity
 
 @SkyHanniModule
 object BlazeSlayerDaggerHelper {
@@ -43,11 +46,10 @@ object BlazeSlayerDaggerHelper {
     )
 
     private var clientSideClicked = false
+    private var heldDagger: Dagger? = null
     private var textTop: Renderable? = null
     private var textBottom: Renderable? = null
 
-    private var lastDaggerCheck = SimpleTimeMark.farPast()
-    private var lastNearestCheck = SimpleTimeMark.farPast()
     private var lastNearest: HellionShield? = null
 
     @HandleEvent(onlyOnSkyblock = true)
@@ -60,11 +62,29 @@ object BlazeSlayerDaggerHelper {
         }
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
-        if (!config.daggers) return
+    @HandleEvent
+    private fun onItemInHandChange(event: ItemInHandChangeEvent) {
+        heldDagger = getDaggerFromStack(event.newStack)
+        update()
+    }
 
-        val dagger = getDaggerFromStack(InventoryUtils.getItemInHand())
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityMove(event: EntityMoveEvent<LivingEntity>) = updateFor(event.entity)
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityHealthUpdate(event: EntityHealthUpdateEvent) = updateFor(event.entity)
+
+    private fun updateFor(entity: LivingEntity) {
+        if (heldDagger != null && (entity is LocalPlayer || entity in HellionShieldHelper.hellionShieldMobs)) update()
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onGuiScreenOpen(event: GuiScreenOpenEvent) {
+        if (event.gui == null) update()
+    }
+
+    fun update() {
+        val dagger = heldDagger
         if (dagger != null) {
             setDaggerText(dagger)
             return
@@ -87,9 +107,6 @@ object BlazeSlayerDaggerHelper {
 
     private fun findNearest(): HellionShield? {
         if (!config.markRightHellionShield) return null
-
-        if (lastNearestCheck.passedSince() < 100.milliseconds) return lastNearest
-        lastNearestCheck = SimpleTimeMark.now()
 
         val playerLocation = LocationUtils.playerLocation()
         return HellionShieldHelper.hellionShieldMobs
@@ -132,9 +149,6 @@ object BlazeSlayerDaggerHelper {
     }
 
     private fun checkActiveDagger() {
-        if (lastDaggerCheck.passedSince() < 1.seconds) return
-        lastDaggerCheck = SimpleTimeMark.now()
-
         for (dagger in Dagger.entries) {
             if (dagger.updated) continue
 
@@ -194,6 +208,7 @@ object BlazeSlayerDaggerHelper {
                 shield.active = true
                 event.cancel()
                 clientSideClicked = false
+                update()
                 return
             }
         }
@@ -207,8 +222,10 @@ object BlazeSlayerDaggerHelper {
 
         val itemInHand = event.itemInHand ?: return
         val dagger = getDaggerFromStack(itemInHand)
+        checkActiveDagger()
         dagger?.shields?.forEach { shield -> shield.active = !shield.active }
         clientSideClicked = true
+        update()
     }
 
     // TODO use internal names. see FixDoubleClicks.blazeDaggers

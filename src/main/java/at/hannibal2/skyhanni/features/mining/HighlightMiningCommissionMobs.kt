@@ -4,13 +4,15 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AllEntitiesGetter
 import at.hannibal2.skyhanni.utils.ColorUtils.addAlpha
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onEnable
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.EntityUtils.hasMaxHealth
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -53,56 +55,54 @@ object HighlightMiningCommissionMobs {
         // new commissions
     )
 
-    @OptIn(AllEntitiesGetter::class)
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        if (!event.repeatSeconds(2)) return
-
-        // TODO: optimize to just update when the commissions change
-        val entities = EntityUtils.getEntities<LivingEntity>()
-        for (isMob in active) {
-            for (entity in entities) {
-                if (isMob(entity)) {
-                    RenderLivingEntityHelper.setEntityColor(
-                        entity,
-                        LorenzColor.YELLOW.toColor().addAlpha(127),
-                    ) { isEnabled() && isMob in active }
-                }
-            }
-        }
+    private fun onConfigLoad() {
+        config.highlightCommissionMobs.onEnable { highlightAll() }
     }
+
+    @HandleEvent
+    private fun onIslandJoin() = highlightAll()
+
+    @OptIn(AllEntitiesGetter::class)
+    private fun highlightAll() = EntityUtils.getEntities<LivingEntity>().forEach(::highlight)
+
+    private fun highlight(entity: LivingEntity) {
+        if (!isEnabled()) return
+        val isMob = active.firstOrNull { it(entity) } ?: return
+        RenderLivingEntityHelper.setEntityColor(
+            entity,
+            LorenzColor.YELLOW.toColor().addAlpha(127),
+            isPinned = true,
+        ) { isEnabled() && isMob in active }
+    }
+
+    @HandleEvent
+    private fun onEntityEnterWorld(event: EntityEnterWorldEvent<LivingEntity>) = highlight(event.entity)
+
+    @HandleEvent
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<LivingEntity>) = highlight(event.entity)
 
     @HandleEvent
     fun onTabListUpdate(event: TabListUpdateEvent) {
         if (!isEnabled()) return
+        val previous = active
 
         // TODO Commission API
         active = commissionMobs.filterKeys { name ->
             event.tabList.findLast { line -> line.string.removeColor().trim().startsWith(name) }
                 ?.let { !it.string.endsWith("DONE") } ?: false
         }.values.toList()
+        if (active != previous) highlightAll()
     }
 
     @HandleEvent
-    fun onEntityHealthUpdate(event: EntityMaxHealthUpdateEvent) {
-        if (!isEnabled()) return
-
-        val entity = event.entity
-        for (isMob in active) {
-            if (isMob(entity)) {
-                RenderLivingEntityHelper.setEntityColor(
-                    entity,
-                    LorenzColor.YELLOW.toColor().addAlpha(127),
-                ) { isEnabled() && isMob in active }
-            }
-        }
-    }
+    fun onEntityHealthUpdate(event: EntityMaxHealthUpdateEvent) = highlight(event.entity)
 
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.move(2, "misc.mining", "mining")
     }
 
-    fun isEnabled() = config.highlightCommissionMobs && (IslandType.DWARVEN_MINES.isInIsland() || IslandType.CRYSTAL_HOLLOWS.isInIsland())
+    fun isEnabled() = config.highlightCommissionMobs.get() &&
+        (IslandType.DWARVEN_MINES.isInIsland() || IslandType.CRYSTAL_HOLLOWS.isInIsland())
 }

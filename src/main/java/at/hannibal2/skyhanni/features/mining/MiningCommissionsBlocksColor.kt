@@ -9,12 +9,12 @@ import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.player.PlayerSneakEvent
 import at.hannibal2.skyhanni.features.mining.MiningCommissionsBlocksColor.CommissionBlock.Companion.onColor
 import at.hannibal2.skyhanni.features.mining.OreType.Companion.isOreType
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
-import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedSet
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
@@ -55,7 +55,6 @@ object MiningCommissionsBlocksColor {
         return ColoredBlockCompat.fromMeta(newColor.id).createWoolBlockState()
     }
 
-    private var oldSneakState = false
     private var dirty = false
     private val replaceBlocksMapCache = mutableMapOf<BlockState, BlockState>()
 
@@ -71,6 +70,7 @@ object MiningCommissionsBlocksColor {
                 dirty = true
             }
         }
+        update()
     }
 
     private val ignoredTabListCommissions = TimeLimitedSet<CommissionBlock>(5.seconds)
@@ -85,57 +85,51 @@ object MiningCommissionsBlocksColor {
             block.highlight = false
             dirty = true
             ignoredTabListCommissions.add(block)
+            update()
         }
     }
 
     @HandleEvent
-    fun onTick() {
-        val newEnabled = (inCrystalHollows || inGlacite) && config.enabled
-        var reload = false
-        if (newEnabled != enabled) {
-            enabled = newEnabled
-            reload = true
-            if (enabled) {
-                active = true
-            }
-        }
+    private fun onPlayerSneak(event: PlayerSneakEvent) {
+        if (!enabled || !event.sneaking || !config.sneakQuickToggle.get()) return
+        active = !active
+        dirty = true
+        update()
+    }
 
-        if (enabled) {
-            if (config.sneakQuickToggle.get()) {
-                val sneaking = PlayerUtils.isSneaking()
-                if (sneaking != oldSneakState) {
-                    oldSneakState = sneaking
-                    if (oldSneakState) {
-                        active = !active
-                        dirty = true
-                    }
-                }
-            }
-            if (dirty) {
-                reload = true
-            }
-        }
+    @HandleEvent(priority = HandleEvent.LOW)
+    private fun onScoreboardAreaChange() = update()
 
-        if (reload) {
-            replaceBlocksMapCache.clear()
-            MinecraftCompat.reloadChunks()
-            dirty = false
-        }
+    @HandleEvent(priority = HandleEvent.LOW)
+    private fun onIslandChange() = update()
+
+    private fun update() {
+        val newEnabled = (inCrystalHollows || inGlacite) && config.enabled.get()
+        val shouldReload = newEnabled != enabled || (enabled && dirty)
+        if (!shouldReload) return
+        if (newEnabled && !enabled) active = true
+        enabled = newEnabled
+
+        replaceBlocksMapCache.clear()
+        MinecraftCompat.reloadChunks()
+        dirty = false
     }
 
     @HandleEvent
     fun onConfigLoad(event: ConfigLoadEvent) {
         color = config.color.get().toDyeColor()
+        config.enabled.onToggle { update() }
         config.sneakQuickToggle.onToggle {
-            oldSneakState = false
             if (!active) {
                 active = true
                 dirty = true
             }
+            update()
         }
         config.color.onToggle {
             color = config.color.get().toDyeColor()
             dirty = true
+            update()
         }
     }
 

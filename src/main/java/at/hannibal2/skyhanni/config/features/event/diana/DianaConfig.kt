@@ -15,6 +15,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.annotations.SearchTag
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class DianaConfig {
     @Expose
@@ -170,7 +171,7 @@ class DianaConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var petWarning: Boolean = true
+    val petWarning: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(name = "Rare Diana Mob Waypoint Sharing", desc = "")

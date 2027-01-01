@@ -86,7 +86,7 @@ object MarkedPlayerManager {
         RenderLivingEntityHelper.setEntityColor(
             this,
             config.entityColor.get().toColor().addAlpha(127),
-            ::isEnabled,
+            condition = ::isEnabled,
         )
     }
 

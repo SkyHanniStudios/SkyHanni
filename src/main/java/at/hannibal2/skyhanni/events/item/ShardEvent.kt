@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.events.item
 
 import at.hannibal2.skyhanni.api.event.SkyHanniEvent
+import at.hannibal2.skyhanni.skyhannimodule.PrimaryFunction
 import at.hannibal2.skyhanni.utils.NeuInternalName
 
 /**
@@ -20,6 +21,10 @@ class ShardGainEvent(
     amount: Int,
     source: ShardSource,
 ) : ShardEvent(shardInternalName, amount, source)
+
+/** Fired after the stored amounts or the repo data of the attribute shards changed. */
+@PrimaryFunction("onAttributeShardUpdate")
+object AttributeShardUpdateEvent : SkyHanniEvent()
 
 enum class ShardSource {
     SYPHON,

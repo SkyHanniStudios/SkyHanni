@@ -4,19 +4,19 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityEquipmentUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
-import at.hannibal2.skyhanni.utils.EntityUtils
+import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
+import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.findHealthReal
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.getEntityHelmet
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.itemType
@@ -27,7 +27,6 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.HorizontalContainerRenderable.Companion.horizontal
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
-import at.hannibal2.skyhanni.utils.renderables.primitives.empty
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.monster.zombie.Zombie
@@ -46,12 +45,9 @@ object CarnivalZombieShootout {
     private val config get() = SkyHanniMod.feature.event.carnival.zombieShootout
 
     private data class ShootoutLamp(var pos: LorenzVec, var time: SimpleTimeMark)
-    private data class ShootoutZombie(val entity: Zombie, val type: ZombieType)
+    private data class ShootoutZombie(val type: ZombieType, val spawnTime: SimpleTimeMark = SimpleTimeMark.now())
 
-    private var content = Renderable.empty()
-    private var drawZombies = emptyList<ShootoutZombie>()
-    private val zombieTimes = mutableMapOf<ShootoutZombie, SimpleTimeMark>()
-    private var maxType = ZombieType.LEATHER
+    private val zombies = mutableMapOf<Zombie, ShootoutZombie>()
     private var lamp: ShootoutLamp? = null
     private var started = false
 
@@ -89,36 +85,29 @@ object CarnivalZombieShootout {
         if (config.coloredLines) event.renderLines()
     }
 
+    private fun getShownZombies(): Map<Zombie, ShootoutZombie> {
+        val nearby = zombies.filterKeys { it.isAlive && it.distanceToPlayer() < 50 }
+        if (!config.highestOnly) return nearby
+        val maxType = nearby.values.maxByOrNull { it.type.points }?.type
+        return nearby.filterValues { it.type == maxType }
+    }
+
     private fun SkyHanniRenderWorldEvent.renderZombieTimer() {
-        val zombiesToRemove = mutableListOf<ShootoutZombie>()
-
-        for ([zombie, time] in zombieTimes) {
+        for ([entity, zombie] in getShownZombies()) {
             val lifetime = zombie.type.lifetime
-            val timer = lifetime - time.passedSince()
+            val timer = lifetime - zombie.spawnTime.passedSince()
+            if (timer.isNegative()) continue
 
-            if (config.highestOnly && zombie.type != maxType) continue
+            val skips = lifetime / 3
+            val prefix = determinePrefix(timer, lifetime, lifetime - skips, lifetime - skips * 2)
+            val height = if (entity.isBaby) entity.bbHeight / 2 else entity.bbHeight
 
-            if (timer > 0.seconds) {
-                val entity = EntityUtils.getEntityByID(zombie.entity.id) ?: continue
-                val isSmall = (entity as? Zombie)?.isBaby ?: false
-
-                val skips = lifetime / 3
-                val prefix = determinePrefix(timer, lifetime, lifetime - skips, lifetime - skips * 2)
-                val height = if (isSmall) entity.bbHeight / 2 else entity.bbHeight
-
-                drawDynamicText(
-                    entity.getLorenzVec().add(-0.5, height + 0.5, -0.5),
-                    "$prefix${timer.toString(DurationUnit.SECONDS, 1)}",
-                    scaleMultiplier = 1.25,
-                )
-            } else {
-                if (timer < (-2).seconds) {
-                    zombiesToRemove.add(zombie)
-                }
-            }
+            drawDynamicText(
+                entity.getLorenzVec().add(-0.5, height + 0.5, -0.5),
+                "$prefix${timer.toString(DurationUnit.SECONDS, 1)}",
+                scaleMultiplier = 1.25,
+            )
         }
-
-        zombiesToRemove.forEach { zombieTimes.remove(it) }
     }
 
     private fun SkyHanniRenderWorldEvent.renderHitBoxes() {
@@ -126,14 +115,10 @@ object CarnivalZombieShootout {
             drawWaypointFilled(it.pos, Color.RED, minimumAlpha = 1.0f)
         }
 
-        for ((entity, type) in drawZombies) {
-            val entity = EntityUtils.getEntityByID(entity.id) ?: continue
-
-            val boundingBox = entity.boundingBox
-
+        for ([entity, zombie] in getShownZombies()) {
             drawHitbox(
-                boundingBox.inflate(0.1, 0.05, 0.0).move(0.0, 0.05, 0.0),
-                type.color,
+                entity.boundingBox.inflate(0.1, 0.05, 0.0).move(0.0, 0.05, 0.0),
+                zombie.type.color,
                 lineWidth = 3,
                 depth = false,
             )
@@ -153,7 +138,8 @@ object CarnivalZombieShootout {
     private fun onGuiRenderOverlay() {
         if (!isEnabled() || !config.lampTimer) return
 
-        config.lampPosition.renderRenderable(content, posLabel = "Lantern Timer")
+        val lampTime = lamp?.time ?: return
+        config.lampPosition.renderRenderable(createLampContent(lampTime), posLabel = "Lantern Timer")
     }
 
     @HandleEvent
@@ -183,73 +169,47 @@ object CarnivalZombieShootout {
             started = true
         } else if (endPattern.matches(message)) {
             started = false
+            zombies.clear()
         }
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled() || !event.isMod(2)) return
-
-        if (config.coloredHitboxes || config.zombieTimer) {
-            updateZombies()
+    private fun onEntityEquipmentUpdate(event: EntityEquipmentUpdateEvent<Zombie>) {
+        if (!CarnivalAPI.inCarnivalArea || !event.isHead) return
+        val helmet = event.newItemStack?.takeUnlessEmpty() ?: return
+        val type = toType(helmet) ?: run {
+            if (isEnabled()) ErrorManager.logErrorStateWithData(
+                "Could not identify Zombie Shootout type",
+                "zombie type for zombie entity helmet is null",
+                "helmet" to helmet,
+                "helmet.displayName" to helmet.hoverName.formattedTextCompatLeadingWhiteLessResets(),
+                "helmet.item" to helmet.itemType,
+                "helmet.unlocalizedName" to helmet.itemType.descriptionId,
+            )
+            return
         }
-
-        if (config.lampTimer) {
-            content = lamp?.let {
-                updateContent(it.time)
-            } ?: Renderable.empty()
-        }
+        if (zombies[event.entity]?.type != type) zombies[event.entity] = ShootoutZombie(type)
     }
 
-    private fun updateZombies() {
-        val nearbyZombies = getZombies()
-        maxType = nearbyZombies.maxByOrNull { it.type.points }?.type ?: ZombieType.LEATHER
-        val maxZombies = nearbyZombies.filter { it.type == maxType }
+    @HandleEvent
+    private fun onWorldChange() = zombies.clear()
 
-        drawZombies = when {
-            config.coloredHitboxes && config.highestOnly -> maxZombies
-            config.coloredHitboxes -> nearbyZombies
-            else -> emptyList()
-        }
-
-        if (config.zombieTimer) {
-            for (zombie in nearbyZombies) {
-                zombieTimes.putIfAbsent(zombie, SimpleTimeMark.now())
-            }
-        }
+    @HandleEvent
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<Zombie>) {
+        zombies -= event.entity
     }
 
-    private fun updateContent(time: SimpleTimeMark): Renderable {
-        val lamp = SafeItemStack(Blocks.REDSTONE_LAMP)
+    private fun createLampContent(time: SimpleTimeMark): Renderable {
         val timer = 6.seconds - time.passedSince()
         val prefix = determinePrefix(timer, 6.seconds, 4.seconds, 2.seconds)
 
         return Renderable.horizontal(
-            Renderable.item(lamp),
+            Renderable.item(SafeItemStack(Blocks.REDSTONE_LAMP)),
             Renderable.text("§6Disappears in $prefix$timer"),
             spacing = 1,
             verticalAlign = RenderUtils.VerticalAlignment.CENTER,
         )
     }
-
-    private fun getZombies() =
-        EntityUtils.getEntitiesNearby<Zombie>(50.0).mapNotNull { zombie ->
-            if (zombie.findHealthReal() <= 0) return@mapNotNull null
-            val helmet = zombie.getEntityHelmet() ?: return@mapNotNull null
-            if (helmet.isEmpty) return@mapNotNull null
-            val type = toType(helmet) ?: run {
-                ErrorManager.logErrorStateWithData(
-                    "Could not identify Zombie Shootout type",
-                    "zombie type for zombie entity helmet is null",
-                    "helmet" to helmet,
-                    "helmet.displayName" to helmet.hoverName.formattedTextCompatLeadingWhiteLessResets(),
-                    "helmet.item" to helmet.itemType,
-                    "helmet.unlocalizedName" to helmet.itemType.descriptionId,
-                )
-                return@mapNotNull null
-            }
-            ShootoutZombie(zombie, type)
-        }.toList()
 
     private fun determinePrefix(timer: Duration, good: Duration, mid: Duration, bad: Duration) =
         when (timer) {

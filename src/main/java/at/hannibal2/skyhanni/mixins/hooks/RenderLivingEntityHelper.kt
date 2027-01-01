@@ -17,7 +17,7 @@ import java.awt.Color
 
 @SkyHanniModule
 object RenderLivingEntityHelper {
-    private data class EntityGlowData(val rgb: Int, val condition: () -> Boolean)
+    private data class EntityGlowData(val rgb: Int, val isPinned: Boolean, val condition: () -> Boolean)
 
     // Must be only accessed from the render thread, will throw otherwise.
     private val entityGlowMap = mutableMapOf<Int, EntityGlowData>()
@@ -70,18 +70,23 @@ object RenderLivingEntityHelper {
         entityGlowMap.remove(event.entity.id)
     }
 
+    private fun hasPinnedColor(entityId: Int): Boolean {
+        val entityGlowData = entityGlowMap[entityId] ?: return false
+        return entityGlowData.isPinned && entityGlowData.condition()
+    }
+
     fun <T : LivingEntity> removeEntityColor(entity: T) {
         val entityId = entity.id
         DelayedRun.runOrNextTick {
-            entityGlowMap.remove(entityId)
+            if (!hasPinnedColor(entityId)) entityGlowMap.remove(entityId)
         }
     }
 
-    fun <T : LivingEntity> setEntityColor(entity: T, color: Color, condition: () -> Boolean) {
+    fun <T : LivingEntity> setEntityColor(entity: T, color: Color, isPinned: Boolean = false, condition: () -> Boolean) {
         val rgb = color.rgb.takeUnless { it == 0 } ?: return
         val entityId = entity.id
         DelayedRun.runOrNextTick {
-            entityGlowMap[entityId] = EntityGlowData(rgb, condition)
+            if (isPinned || !hasPinnedColor(entityId)) entityGlowMap[entityId] = EntityGlowData(rgb, isPinned, condition)
         }
     }
 }

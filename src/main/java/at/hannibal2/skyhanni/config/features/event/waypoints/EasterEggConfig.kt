@@ -4,6 +4,7 @@ import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class EasterEggConfig {
 
@@ -16,7 +17,7 @@ class EasterEggConfig {
     )
     @ConfigEditorBoolean
     @FeatureToggle
-    var allWaypoints: Boolean = false
+    val allWaypoints: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(
@@ -24,10 +25,10 @@ class EasterEggConfig {
         desc = "Not needed for current years Easter Eggs",
     )
     @ConfigEditorBoolean
-    var allEntranceWaypoints: Boolean = false
+    val allEntranceWaypoints: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(name = "Only Closest", desc = "Only show the closest waypoint.")
     @ConfigEditorBoolean
-    var onlyClosest: Boolean = true
+    val onlyClosest: Property<Boolean> = Property.of(true)
 }

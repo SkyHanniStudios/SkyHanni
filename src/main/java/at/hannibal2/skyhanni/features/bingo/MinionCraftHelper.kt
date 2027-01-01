@@ -6,8 +6,9 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -27,6 +28,8 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
+import at.hannibal2.skyhanni.utils.ThrottledRun
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -63,8 +66,6 @@ object MinionCraftHelper {
     )
 
     private var display = emptyList<Renderable>()
-    private var hasMinionInInventory = false
-    private var hasItemsForMinion = false
     private val tierOneMinions = mutableListOf<NeuInternalName>()
     private val tierOneMinionsDone get() = BingoApi.bingoStorage.tierOneMinionsDone
     private val allIngredients = mutableListOf<NeuInternalName>()
@@ -75,31 +76,28 @@ object MinionCraftHelper {
         alreadyNotified.clear()
     }
 
+    private val updater = ThrottledRun(3.ticks, ::update)
+
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onConfigLoad() {
+        ConditionalUtils.onToggle(config.minionCraftHelperEnabled, config.minionCraftHelperProgressFirst) { updater.request() }
+    }
+
+    @HandleEvent
+    private fun onOwnInventoryChange() = updater.request()
+
+    @HandleEvent
+    private fun onBingoProfileChange() = updater.request()
+
+    private fun update() {
         if (!SkyBlockUtils.isBingoProfile) return
-        if (!config.minionCraftHelperEnabled) return
+        if (!config.minionCraftHelperEnabled.get()) return
 
         val mainInventory = InventoryUtils.getItemsInOwnInventory()
-
-        if (event.isMod(10)) {
-            hasMinionInInventory = mainInventory.map { it.hoverName.string }.any { isMinionName(it) }
-        }
-
-        if (event.repeatSeconds(2)) {
-            hasItemsForMinion = loadFromInventory(mainInventory).first.isNotEmpty()
-        }
-
-        if (!hasMinionInInventory && !hasItemsForMinion) {
-            display = emptyList()
-            return
-        }
-
-        if (!event.isMod(3)) return
-
+        val hasMinionInInventory = mainInventory.any { isMinionName(it.hoverName.string) }
         val [minions, otherItems] = loadFromInventory(mainInventory)
 
-        display = drawDisplay(minions, otherItems)
+        display = if (hasMinionInInventory || minions.isNotEmpty()) drawDisplay(minions, otherItems) else emptyList()
     }
 
     private fun drawDisplay(
@@ -240,7 +238,7 @@ object MinionCraftHelper {
                     newDisplay.addString("  $itemName§8: ${color}DONE")
                     otherItems[itemId] = have - needAmount
                 } else {
-                    if (!config.minionCraftHelperProgressFirst && !isTool && minionId.endsWith("_0")) {
+                    if (!config.minionCraftHelperProgressFirst.get() && !isTool && minionId.endsWith("_0")) {
                         newDisplay.removeLast()
                         return
                     }
@@ -262,7 +260,7 @@ object MinionCraftHelper {
     @HandleEvent
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!SkyBlockUtils.isBingoProfile) return
-        if (!config.minionCraftHelperEnabled) return
+        if (!config.minionCraftHelperEnabled.get()) return
 
         val display = display.takeIfNotEmpty() ?: return
         config.minionCraftHelperPos.renderRenderables(display, posLabel = "Minion Craft Helper")
@@ -295,6 +293,7 @@ object MinionCraftHelper {
                 .replace("MINION", "GENERATOR").replace(";", "_").replace("CAVE_SPIDER", "CAVESPIDER")
             tierOneMinionsDone.add(internalName)
         }
+        DelayedRun.runOrNextTick(updater::request)
     }
 
     @HandleEvent

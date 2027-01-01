@@ -7,6 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import io.github.notenoughupdates.moulconfig.observer.Property
 
 class InGameDateConfig {
     @Expose
@@ -36,7 +37,7 @@ class InGameDateConfig {
     @ConfigOption(name = "Show Sun/Moon", desc = "Show the sun or moon symbol seen on the scoreboard.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var includeSunMoon: Boolean = true
+    val includeSunMoon: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(
@@ -44,7 +45,7 @@ class InGameDateConfig {
         desc = "Show the date's ordinal suffix. Ex: (1st <-> 1, 22nd <-> 22, 23rd <-> 3, 24th <-> 24, etc.)"
     )
     @ConfigEditorBoolean
-    var includeOrdinal: Boolean = false
+    val includeOrdinal: Property<Boolean> = Property.of(false)
 
     @Expose
     @ConfigOption(

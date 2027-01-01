@@ -13,7 +13,7 @@ class BingoCardConfig {
     @ConfigOption(name = "Enable", desc = "Display the Bingo Card.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var enabled: Boolean = true
+    val enabled: Property<Boolean> = Property.of(true)
 
     @Expose
     @ConfigOption(

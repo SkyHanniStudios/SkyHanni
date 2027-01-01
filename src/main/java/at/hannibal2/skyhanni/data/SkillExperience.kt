@@ -5,7 +5,9 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.ActionBarUpdateEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
+import at.hannibal2.skyhanni.events.SkillExperienceUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.NumberUtil.formatLong
@@ -49,6 +51,7 @@ object SkillExperience {
             val baseExp = getExpForLevel(nextLevel - 1)
             val totalExp = baseExp + overflow
             skillExp[skill] = totalExp
+            DelayedRun.runOrNextTick { SkillExperienceUpdateEvent.post() }
         }
     }
 
@@ -82,6 +85,7 @@ object SkillExperience {
                 }
             }
         }
+        DelayedRun.runOrNextTick { SkillExperienceUpdateEvent.post() }
         if (skillExp.isNotEmpty()) return
     }
 

@@ -5,12 +5,12 @@ import at.hannibal2.skyhanni.data.mob.Mob
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.events.MobEvent
 import at.hannibal2.skyhanni.events.combat.CocoonSpawnEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.mixins.hooks.RenderLivingEntityHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.EntityUtils.canBeSeen
 import at.hannibal2.skyhanni.utils.LorenzColor
-import at.hannibal2.skyhanni.utils.compat.EntityCompat.deceased
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
 import net.minecraft.world.entity.Entity
@@ -51,9 +51,9 @@ object SlayerMiniBossFeatures {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
-        cocoons.removeIf { it.deceased }
-        miniBosses.removeIf { it.baseEntity.deceased }
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<Entity>) {
+        cocoons -= event.entity
+        miniBosses.removeIf { it.baseEntity == event.entity }
     }
 
     @HandleEvent

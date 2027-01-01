@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.hoppity.RabbitFoundEvent
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi.getEventEndMark
+import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi.getEventStartMark
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi.getHoppityEventNumber
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityApi.isAlternateDay
 import at.hannibal2.skyhanni.features.event.hoppity.HoppityCollectionStats
@@ -69,7 +70,7 @@ object HoppityEventSummary {
     private val yearSpawnCache: TimeLimitedCache<Int, Map<HoppityEggType, Int>> = TimeLimitedCache(30.seconds)
     private val yearCache: TimeLimitedSet<Int> = TimeLimitedSet(5.seconds)
 
-    private var lastAddedCfMillis: SimpleTimeMark = SimpleTimeMark.farPast()
+    private var cfOpenTime: SimpleTimeMark = SimpleTimeMark.farPast()
     private var lastSentCfUpdateMessage: SimpleTimeMark = SimpleTimeMark.farPast()
     private var currentEventEndMark: SimpleTimeMark = SimpleTimeMark.farPast()
     private var lastSnapshotServer: String? = null
@@ -164,8 +165,26 @@ object HoppityEventSummary {
         checkStatsTypeCountInit()
         checkLbUpdateWarning()
         checkEnded()
-        if (!HoppityApi.isHoppityEvent()) return
-        checkAddCfTime()
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onInventoryFullyOpened() {
+        if (CFApi.inChocolateFactory && cfOpenTime.isFarPast()) cfOpenTime = SimpleTimeMark.now()
+    }
+
+    @HandleEvent
+    private fun onInventoryClose() {
+        val timeInCf = getOpenCfTime()
+        cfOpenTime = SimpleTimeMark.farPast()
+        if (timeInCf.isPositive()) getYearStats()?.let { it.millisInCf += timeInCf }
+    }
+
+    private fun getOpenCfTime(): Duration {
+        val openTime = cfOpenTime.takeIfInitialized() ?: return Duration.ZERO
+        if (SkyHanniMod.feature.dev.debug.alwaysHoppitys) return openTime.passedSince()
+        val start = maxOf(openTime, getEventStartMark(currentSbYear))
+        val end = minOf(SimpleTimeMark.now(), getEventEndMark(currentSbYear))
+        return (end - start).coerceAtLeast(Duration.ZERO)
     }
 
     @HandleEvent
@@ -241,18 +260,6 @@ object HoppityEventSummary {
             it.finalLeaderboardPosition.position != -1
         }?.finalLeaderboardPosition ?: LeaderboardPosition(-1, -1.0)
         return allTimeStats
-    }
-
-    private fun checkAddCfTime() {
-        if (!CFApi.inChocolateFactory) {
-            lastAddedCfMillis = SimpleTimeMark.farPast()
-            return
-        }
-        val stats = getYearStats() ?: return
-        lastAddedCfMillis.takeIfInitialized()?.let {
-            stats.millisInCf += it.passedSince()
-        }
-        lastAddedCfMillis = SimpleTimeMark.now()
     }
 
     private fun checkEnded() {
@@ -413,8 +420,9 @@ object HoppityEventSummary {
                 statList.addExtraChocFormatLine(stats.strayChocolateGained)
             }
 
-            put(HoppityStat.TIME_IN_CF) { statList, stats, _ ->
-                val timeInCf = stats.millisInCf.takeIf { it > Duration.ZERO } ?: return@put
+            put(HoppityStat.TIME_IN_CF) { statList, stats, year ->
+                val openTime = if (year == currentSbYear || year == Int.MAX_VALUE) getOpenCfTime() else Duration.ZERO
+                val timeInCf = (stats.millisInCf + openTime).takeIf { it > Duration.ZERO } ?: return@put
                 val timeFormat = timeInCf.format(maxUnits = 2)
                 statList.addStr("§7You spent §b$timeFormat §7in the §6Chocolate Factory§7.")
             }

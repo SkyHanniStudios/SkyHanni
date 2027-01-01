@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.diana.RareDianaMobFoundEvent
 import at.hannibal2.skyhanni.events.entity.generic.EntityEnterWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
@@ -111,11 +112,13 @@ object DianaApi {
         mythologicalCreatures = dianaJson.mythologicalCreatures
         sphinxQuestions = dianaJson.sphinxQuestions
         spades = dianaJson.spadeTypes.toSet()
+        DelayedRun.runOrNextTick(GriffinPetWarning::checkPet)
     }
 
     fun overrideActiveRitual(active: Boolean = true) {
         if (isRitualActive() != active) {
             ritualActiveOverride = active
+            GriffinPetWarning.checkPet()
         }
     }
 }
