@@ -74,6 +74,8 @@ object GardenVisitorTimer {
         true
     } ?: run {
         display = createDisplayText("§cVisitor time info not in tab list")
+        // Change lastMillis away from the default value so the display will update upon being found/enabled.
+        lastMillis = 1L.milliseconds
         return false
     }
 
