@@ -10,6 +10,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.SoundUtils
+import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object SeaCreatureCocoonWarning {
@@ -25,7 +26,7 @@ object SeaCreatureCocoonWarning {
                 ChatUtils.notifyOrDisable(msg, config::warnWhenCocooned)
                 TitleManager.sendTitle(msg)
                 SoundUtils.repeatSound(
-                    1,
+                    1.milliseconds,
                     repeat = 5,
                     sound = SoundUtils.plingSound,
                 )

@@ -32,6 +32,9 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 @SkyHanniModule
 object CropMilestonesApi {
     private val patternGroup = RepoPattern.group("data.garden.milestone")
+    private val levelSound by lazy {
+        SoundUtils.createSound("entity.player.levelup", 1f, 1f, isWarning = false)
+    }
 
     /**
      * REGEX-TEST: §7Harvest §fWheat §7on your Garden to
@@ -350,7 +353,7 @@ object CropMilestonesApi {
             chat(message, false)
         }
 
-        SoundUtils.createSound("entity.player.levelup", 1f, 1f, isWarning = false).playSound()
+        levelSound.playSound()
     }
 
     internal fun clearMilestoneCache() {

@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.utils.SoundUtils.createSound
 import at.hannibal2.skyhanni.utils.compat.appendWithColor
 import at.hannibal2.skyhanni.utils.compat.componentBuilder
 import net.minecraft.ChatFormatting
+import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
 object NoBitsWarning {
@@ -30,7 +31,7 @@ object NoBitsWarning {
             // TODO use reminder utils
             TitleManager.sendTitle("§bNo Bits Available")
             val sound = createSound("block.note_block.pling", 0.6f, isWarning = true)
-            if (config.notificationSound) SoundUtils.repeatSound(100, 10, sound)
+            if (config.notificationSound) SoundUtils.repeatSound(100.milliseconds, 10, sound)
         }
 
         if (config.bitsGainChatMessage) {

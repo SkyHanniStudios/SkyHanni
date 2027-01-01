@@ -31,8 +31,7 @@ object PowderMiningChatFilter {
 
     val patternGroup = RepoPattern.group("filter.powdermining")
 
-    // TODO rename to "openedRewards" ?
-    private var unclosedRewards = false
+    private var openedRewards = false
 
     /**
      * REGEX-TEST: §aYou uncovered a treasure chest!
@@ -267,11 +266,11 @@ object PowderMiningChatFilter {
         if (breakingPowerPattern.matches(message) && gemstoneConfig.strongerToolMessages) return "stronger_tool"
         // Closing or opening a reward 'loop' with the spam of ▬
         if (chestWrapperPattern.matches(message)) {
-            unclosedRewards = !unclosedRewards
+            openedRewards = !openedRewards
             return "reward_wrapper"
         }
 
-        if (!unclosedRewards) return null
+        if (!openedRewards) return null
         if (StringUtils.isEmpty(message)) return "powder_mining_empty"
         if (lockPickedPattern.matches(message)) return "powder_chest_lockpicked"
         if (lootChestCollectedPattern.matches(message)) return "loot_chest_opened"
