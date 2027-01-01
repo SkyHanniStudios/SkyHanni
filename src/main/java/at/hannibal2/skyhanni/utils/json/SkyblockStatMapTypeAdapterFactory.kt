@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.utils.json
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.data.model.SkyblockStat
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import com.google.gson.Gson
 import com.google.gson.TypeAdapter
 import com.google.gson.TypeAdapterFactory
@@ -44,7 +44,7 @@ object SkyblockStatMapTypeAdapterFactory : TypeAdapterFactory {
                 val name = reader.nextName()
                 val stat = SkyblockStat.getValueOrNull(name.uppercase())?.takeIf { it != SkyblockStat.UNKNOWN }
                 if (stat == null) {
-                    SkyHanniMod.logger.warn("Dropping unknown stat '$name' while reading JSON")
+                    SkyHanniLogger.logger.warn("Dropping unknown stat '$name' while reading JSON")
                     reader.skipValue()
                     continue
                 }
