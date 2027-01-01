@@ -81,7 +81,7 @@ object GraphEditor {
         GraphNodeEditor.handleDisabled(graph)
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
         if (!isEnabled()) return
 

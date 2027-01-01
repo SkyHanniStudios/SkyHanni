@@ -7,7 +7,6 @@ import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
@@ -47,9 +46,10 @@ object KloonHacking {
     private val RETRO_ENCABULATING_VISOR = "RETRO_ENCABULATING_VISOR".toInternalName()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        checkHelmet()
-    }
+    private fun onOwnInventoryArmorUpdate() = checkHelmet()
+
+    @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
+    private fun onIslandJoin() = checkHelmet()
 
     private fun checkHelmet() {
         wearingHelmet = InventoryUtils.getHelmet()?.getInternalName() == RETRO_ENCABULATING_VISOR

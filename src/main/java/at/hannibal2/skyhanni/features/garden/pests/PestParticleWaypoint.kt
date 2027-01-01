@@ -7,10 +7,12 @@ import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.ItemClickEvent
 import at.hannibal2.skyhanni.events.ParticleEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.garden.plot.GardenPlotApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayerIgnoreY
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -24,6 +26,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.exactPlayerEyeLocation
 import com.google.gson.JsonPrimitive
 import io.github.notenoughupdates.moulconfig.ChromaColour
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.particles.ParticleTypes
 import kotlin.time.Duration.Companion.seconds
 
@@ -46,6 +49,7 @@ object PestParticleWaypoint {
         if (PlayerUtils.isSneaking()) return
         reset()
         lastPestTrackerUse = SimpleTimeMark.now()
+        DelayedRun.runDelayed(1.seconds, ::resetIfReached)
     }
 
     @HandleEvent(priority = HandleEvent.LOW, receiveCancelled = true, onlyOnIsland = IslandType.GARDEN)
@@ -73,6 +77,7 @@ object PestParticleWaypoint {
         val solved = bezierFitter.solve() ?: return
         guessPosition = solved
         isGuessPlotMiddle = GardenPlotApi.getPlot(solved)?.middle?.equalsIgnoreY(solved.ceil()) ?: false
+        resetIfReached()
     }
 
     private fun ParticleEvent.isEnchantmentTable(): Boolean =
@@ -122,8 +127,11 @@ object PestParticleWaypoint {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    private fun onTick() {
-        if (!isEnabled()) return
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
+        if (isEnabled()) resetIfReached()
+    }
+
+    private fun resetIfReached() {
         val guessPoint = guessPosition ?: return
 
         if (guessPoint.distanceToPlayerIgnoreY() > 8) return

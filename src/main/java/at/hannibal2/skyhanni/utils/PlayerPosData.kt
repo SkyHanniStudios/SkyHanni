@@ -32,8 +32,8 @@ object PlayerPosData {
         positions.clear()
     }
 
-    @HandleEvent
-    fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
         removeExpired()
         positions.addFirst(TimedPos(event.newLocation))
     }

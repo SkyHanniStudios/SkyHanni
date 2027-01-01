@@ -83,6 +83,7 @@ object ReminderManager {
         val remindAt = SimpleTimeMark.now().plus(time)
 
         storage[StringUtils.generateRandomId()] = Reminder(reminder, remindAt)
+        ReminderHudDisplay.update()
         sendMessage("§6Reminder set for ${time.format()}")
     }
 
@@ -115,6 +116,7 @@ object ReminderManager {
         "[id]",
     ) { _, reminder ->
         storage.values.remove(reminder)
+        ReminderHudDisplay.update()
         "§cReminder deleted."
     }
 
@@ -137,6 +139,7 @@ object ReminderManager {
         val time = parseDuration(arguments.first()) ?: return@actionReminder "§cInvalid time format!"
         reminder.remindAt = SimpleTimeMark.now().plus(time)
         reminder.lastReminder = SimpleTimeMark.farPast()
+        ReminderHudDisplay.update()
         "§6Reminder moved to ${time.format()}"
     }
 
@@ -178,6 +181,7 @@ object ReminderManager {
                 )
             } else {
                 storage.remove(id)
+                ReminderHudDisplay.update()
             }
 
             remindersToSend.add(

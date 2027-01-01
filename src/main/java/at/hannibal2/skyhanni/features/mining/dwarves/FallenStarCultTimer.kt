@@ -3,10 +3,10 @@ package at.hannibal2.skyhanni.features.mining.dwarves
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
-import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import net.minecraft.client.player.LocalPlayer
 
 @SkyHanniModule
 object FallenStarCultTimer {
@@ -31,17 +32,27 @@ object FallenStarCultTimer {
     private val meetingDays = listOf(7, 14, 21, 28)
     private const val MEETING_END_HOUR = 6
 
-    private var displayRenderable: Renderable? = null
-    private var visible = false
+    private var inCultRoom = false
+    private var wearingHelmet = false
 
     @HandleEvent
-    private fun onSecondPassed() {
-        if (!isEnabled()) {
-            visible = false
-            return
-        }
-        visible = shouldShow()
-        if (visible) displayRenderable = buildDisplay()
+    private fun onOwnInventoryArmorUpdate() = checkHelmet()
+
+    @HandleEvent
+    private fun onIslandJoin() = checkHelmet()
+
+    private fun checkHelmet() {
+        wearingHelmet = InventoryUtils.getHelmet()?.getInternalNameOrNull() == fallenStarHelmet
+    }
+
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
+        inCultRoom = cultRoomLocation.distance(event.newLocation) < CULT_ROOM_RADIUS
+    }
+
+    @HandleEvent
+    private fun onWorldChange() {
+        inCultRoom = false
     }
 
     private fun buildDisplay(): Renderable {
@@ -73,30 +84,20 @@ object FallenStarCultTimer {
 
     @HandleEvent
     private fun onGuiRenderOverlay() {
-        if (!shouldRender()) return
-        val displayRenderable = displayRenderable ?: return
-        config.position.renderRenderable(displayRenderable, posLabel = "Fallen Star Cult Timer")
+        if (!isEnabled() || !shouldShow()) return
+        config.position.renderRenderable(buildDisplay(), posLabel = "Fallen Star Cult Timer")
     }
-
-    private fun inDwarvenMines() = IslandType.DWARVEN_MINES.isInIsland()
-
-    private fun inCultRoom() = inDwarvenMines() &&
-        cultRoomLocation.distanceToPlayer() < CULT_ROOM_RADIUS
-
-    private fun wearingHelmet() = InventoryUtils.getHelmet()?.getInternalNameOrNull() == fallenStarHelmet
 
     private fun shouldShow(): Boolean {
         if (config.onlyShowWhen.isEmpty()) return true
         return config.onlyShowWhen.any {
             when (it) {
-                IN_DWARVEN_MINES -> inDwarvenMines()
-                IN_CULT_ROOM -> inCultRoom()
-                WEARING_HELMET -> wearingHelmet()
+                IN_DWARVEN_MINES -> IslandType.DWARVEN_MINES.isInIsland()
+                IN_CULT_ROOM -> inCultRoom
+                WEARING_HELMET -> wearingHelmet
             }
         }
     }
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled
-
-    private fun shouldRender() = isEnabled() && visible
 }

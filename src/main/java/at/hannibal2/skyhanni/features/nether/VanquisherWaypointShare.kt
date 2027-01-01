@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PartyApi
 import at.hannibal2.skyhanni.data.title.TitleManager
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.combat.VanquisherEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
@@ -21,6 +20,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatchers
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
+import at.hannibal2.skyhanni.utils.collection.TimeLimitedCache
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawLineToCrosshair
@@ -28,7 +28,6 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.renderBeaconBeam
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import java.awt.Color
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -62,12 +61,11 @@ object VanquisherWaypointShare {
 
     private var lastShareTime = SimpleTimeMark.farPast()
 
-    private val sharedWaypoints = ConcurrentHashMap<String, SharedVanquisher>()
+    private val sharedWaypoints = TimeLimitedCache<String, SharedVanquisher>(60.seconds)
 
     data class SharedVanquisher(
         val playerName: String,
         val location: LorenzVec,
-        val spawnTime: SimpleTimeMark,
     )
 
     private fun sendSpawn() {
@@ -109,11 +107,7 @@ object VanquisherWaypointShare {
         TitleManager.sendTitle("§5§lVanquisher Spawned!", "§r§7You found one nearby!")
         ChatUtils.notifyOrDisable("You Spawned a Vanquisher", config::enabled)
         val playerName = PlayerUtils.getName()
-        sharedWaypoints[playerName] = SharedVanquisher(
-            playerName,
-            event.vanquisher.mob.baseEntity.getLorenzVec(),
-            SimpleTimeMark.now(),
-        )
+        sharedWaypoints[playerName] = SharedVanquisher(playerName, event.vanquisher.mob.baseEntity.getLorenzVec())
         if (config.instantShare) {
             sendSpawn()
         } else {
@@ -147,14 +141,6 @@ object VanquisherWaypointShare {
         if (event.key == config.keybindSharing) sendSpawn()
     }
 
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        if (event.repeatSeconds(3)) {
-            sharedWaypoints.values.removeIf { it.spawnTime.passedSince() > 60.seconds }
-        }
-    }
-
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE, receiveCancelled = true)
     fun onReadChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled()) return
@@ -183,7 +169,7 @@ object VanquisherWaypointShare {
         val yourName = PlayerUtils.getName()
         val playerIsYou = name.equals(yourName, ignoreCase = true)
 
-        sharedWaypoints[name] = SharedVanquisher(playerDisplayName, location, SimpleTimeMark.now())
+        sharedWaypoints[name] = SharedVanquisher(playerDisplayName, location)
 
         if (!playerIsYou) {
             val [x, y, z] = location.toDoubleArray().map { it.toInt() }
@@ -219,7 +205,6 @@ object VanquisherWaypointShare {
     }
 
     private fun SkyHanniRenderWorldEvent.drawWaypoint(waypoint: SharedVanquisher, beaconColor: Color) {
-        if (waypoint.spawnTime.passedSince() > 60.seconds) return
         drawWaypointFilled(
             location = waypoint.location,
             color = beaconColor,

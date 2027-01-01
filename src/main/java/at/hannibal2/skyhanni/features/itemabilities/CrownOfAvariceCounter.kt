@@ -98,9 +98,8 @@ object CrownOfAvariceCounter {
         }
 
         if (totalCoins == null) totalCoins = coins
+        if (totalCoins == coins) return
         coinsDifference = coins - (totalCoins ?: 0)
-
-        if (coinsDifference == 0L) return
 
         if ((coinsDifference ?: 0) < 0) {
             reset()

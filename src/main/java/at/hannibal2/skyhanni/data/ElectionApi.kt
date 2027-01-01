@@ -12,6 +12,7 @@ import at.hannibal2.skyhanni.data.jsonobjects.other.MayorJson
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ForcedRepoPerksJson
 import at.hannibal2.skyhanni.events.ConfigLoadEvent
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
+import at.hannibal2.skyhanni.events.ElectionUpdateEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.MayorChangeEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
@@ -21,6 +22,7 @@ import at.hannibal2.skyhanni.features.fame.ReminderUtils
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
@@ -104,8 +106,8 @@ object ElectionApi {
         private set
     private var candidates = emptyMap<Int, MayorCandidate>()
 
-    var nextMayorTimestamp = SimpleTimeMark.farPast()
-        private set
+    val nextMayorTimestamp
+        get() = SkyBlockTime(SkyBlockTime.now().getElectionYear() + 1, ELECTION_END_MONTH, day = ELECTION_END_DAY).toTimeMark()
 
     private const val ELECTION_END_MONTH = 3 // Late Spring
     private const val ELECTION_END_DAY = 27
@@ -132,7 +134,6 @@ object ElectionApi {
         if (!SkyBlockUtils.onHypixel) return
         if (event.repeatSeconds(2)) {
             checkHypixelApi()
-            getTimeTillNextMayor()
         }
 
         @Suppress("InSkyBlockEarlyReturn")
@@ -166,6 +167,7 @@ object ElectionApi {
             lastMayor = currentMayor
             currentMayor = ElectionCandidate.UNKNOWN
             currentMinister = null
+            ElectionUpdateEvent.post()
         }
     }
 
@@ -206,16 +208,6 @@ object ElectionApi {
         return mayorYear
     }
 
-    private fun calculateNextMayorTime(): SimpleTimeMark {
-        val now = SkyBlockTime.now()
-
-        return SkyBlockTime(now.getElectionYear() + 1, ELECTION_END_MONTH, day = ELECTION_END_DAY).toTimeMark()
-    }
-
-    private fun getTimeTillNextMayor() {
-        nextMayorTimestamp = calculateNextMayorTime()
-    }
-
     private fun checkHypixelApi(forceReload: Boolean = false) {
         if (!forceReload) {
             if (currentMayor == ElectionCandidate.UNKNOWN) {
@@ -248,6 +240,7 @@ object ElectionApi {
                 currentMinister = mayor.minister?.let { setAssumeMayorJson(it.name, listOfNotNull(it.perk)) }
                 MayorChangeEvent(oldMayor, currentMayor).post()
             }
+            DelayedRun.runOrNextTick { ElectionUpdateEvent.post() }
         }
     }
 
@@ -275,6 +268,7 @@ object ElectionApi {
             } else {
                 currentMayor = mayor.addAllPerks()
                 MayorChangeEvent(oldMayor, currentMayor, debug = true).post()
+                ElectionUpdateEvent.post()
             }
         }
     }
@@ -335,6 +329,7 @@ object ElectionApi {
             mayor?.addAdditionalPerks(data.perks)
             currentMayor = mayor
         }
+        DelayedRun.runOrNextTick { ElectionUpdateEvent.post() }
     }
 
     fun getAllActivePerks(

@@ -24,7 +24,7 @@ object PrecisionMiningHighlight {
 
     private var lastParticle: AABB? = null
     private var lookingAtParticle: Boolean = false
-    private var deleteTime: SimpleTimeMark? = null
+    private var deleteTime = SimpleTimeMark.farPast()
 
     @HandleEvent(onlyOnSkyblock = true, receiveCancelled = true)
     fun onParticle(event: ParticleEvent) {
@@ -48,21 +48,12 @@ object PrecisionMiningHighlight {
 
     @HandleEvent
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
+        if (deleteTime.isInPast()) return
         val particleBoundingBox = lastParticle ?: return
 
         // TODO add chroma color support via config
         val color = if (lookingAtParticle) Color.GREEN else Color.CYAN
         event.drawFilledBoundingBox(particleBoundingBox, color.toChromaColor())
-    }
-
-    @HandleEvent
-    private fun onTick() {
-        lastParticle ?: return
-        val deletionTime = deleteTime ?: return
-        if (deletionTime.isInPast()) {
-            deleteTime = null
-            lastParticle = null
-        }
     }
 
     fun isEnabled() = IslandTypeTag.CUSTOM_MINING.isInIsland() && config

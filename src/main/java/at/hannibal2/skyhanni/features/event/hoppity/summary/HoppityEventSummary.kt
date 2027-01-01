@@ -74,6 +74,10 @@ object HoppityEventSummary {
     private var currentEventEndMark: SimpleTimeMark = SimpleTimeMark.farPast()
     private var lastSnapshotServer: String? = null
     var statYear: Int = currentSbYear
+        set(value) {
+            field = value
+            HoppityLiveDisplay.update()
+        }
 
     private fun MutableList<StatString>.applyPartyMode(): MutableList<StatString> = map {
         if (CFApi.config.partyMode.get()) it.copy(string = CFApi.partyModeReplace(it.string))
@@ -107,6 +111,7 @@ object HoppityEventSummary {
     @HandleEvent
     private fun onEggSpawned() {
         yearSpawnCache.remove(currentSbYear)
+        HoppityLiveDisplay.update()
     }
 
     @HandleEvent
@@ -116,6 +121,7 @@ object HoppityEventSummary {
         if (!HoppityApi.isHoppityEvent()) {
             DelayedRun.runDelayed(5.seconds) {
                 stats.typeCountsSince = HoppityCollectionStats.getTypeCountSnapshot()
+                HoppityLiveDisplay.update()
             }
             return
         }
@@ -126,10 +132,12 @@ object HoppityEventSummary {
         if (event.duplicate) rarityMap.dupes++
         else rarityMap.uniques++
         if (event.chocGained > 0) stats.dupeChocolateGained += event.chocGained
+        HoppityLiveDisplay.update()
 
         // Make sure we account for event priority, since HoppityCollectionStats has a statically set lower priority
         DelayedRun.runDelayed(5.seconds) {
             stats.typeCountSnapshot = HoppityCollectionStats.getTypeCountSnapshot()
+            HoppityLiveDisplay.update()
         }
     }
 
@@ -140,6 +148,7 @@ object HoppityEventSummary {
 
         if (rabbitTheFishPattern.matches(event.message)) {
             stats.rabbitTheFishFinds++
+            HoppityLiveDisplay.update()
         }
     }
 
@@ -172,11 +181,13 @@ object HoppityEventSummary {
     private fun onProfileJoin() {
         lastSnapshotServer = null
         checkEnded()
+        HoppityLiveDisplay.update()
     }
 
     private fun resetStats() {
         storage?.let {
             it.hoppityEventStats.clear()
+            HoppityLiveDisplay.update()
             ChatUtils.chat("Hoppity Event stats have been reset.")
         } ?: ErrorManager.skyHanniError("Could not reset Hoppity Event stats.")
     }
@@ -186,7 +197,10 @@ object HoppityEventSummary {
         for (i in 0..2) {
             if (stats.typeCountSnapshot?.getByIndex(i) != 0) return
         }
-        stats.typeCountSnapshot = HoppityCollectionStats.getTypeCountSnapshot()
+        val snapshot = HoppityCollectionStats.getTypeCountSnapshot()
+        if (snapshot == stats.typeCountSnapshot) return
+        stats.typeCountSnapshot = snapshot
+        HoppityLiveDisplay.update()
     }
 
     private fun checkLbUpdateWarning() {
@@ -251,6 +265,7 @@ object HoppityEventSummary {
         val stats = getYearStats() ?: return
         lastAddedCfMillis.takeIfInitialized()?.let {
             stats.millisInCf += it.passedSince()
+            HoppityLiveDisplay.update()
         }
         lastAddedCfMillis = SimpleTimeMark.now()
     }
@@ -296,6 +311,7 @@ object HoppityEventSummary {
         stats.initialLeaderboardPosition = stats.initialLeaderboardPosition.takeIf { it.position != -1 } ?: snapshot
         stats.finalLeaderboardPosition = snapshot
         stats.lastLbUpdate = SimpleTimeMark.now()
+        HoppityLiveDisplay.update()
     }
 
     fun addStrayCaught(rarity: LorenzRarity, chocGained: Long) {
@@ -304,6 +320,7 @@ object HoppityEventSummary {
         val rarityMap = stats.rabbitsFound.getOrPut(rarity) { RabbitData() }
         rarityMap.strays++
         stats.strayChocolateGained += chocGained
+        HoppityLiveDisplay.update()
     }
 
     private fun StringBuilder.appendHeadedLine(line: String) {

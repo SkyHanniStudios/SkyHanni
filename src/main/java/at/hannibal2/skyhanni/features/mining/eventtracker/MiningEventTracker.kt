@@ -82,6 +82,10 @@ object MiningEventTracker {
     private var canRequestAt = SimpleTimeMark.farPast()
 
     var apiErrorCount = 0
+        private set(value) {
+            field = value
+            MiningEventDisplay.update()
+        }
     val apiError get() = apiErrorCount > 0
 
     @HandleEvent

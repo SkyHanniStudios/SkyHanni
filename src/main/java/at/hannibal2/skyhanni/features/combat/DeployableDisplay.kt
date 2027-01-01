@@ -2,18 +2,22 @@ package at.hannibal2.skyhanni.features.combat
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityLeaveWorldEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.EntityUtils.cleanName
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.TimeUtils.format
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
 import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -23,7 +27,7 @@ object DeployableDisplay {
 
     private val config get() = SkyHanniMod.feature.combat.deployable
 
-    private val display = mutableListOf<Renderable>()
+    private var activeDeployables = emptyList<Deployable>()
 
     init {
         Deployable.entries.forEach { it.pattern }
@@ -44,43 +48,48 @@ object DeployableDisplay {
                 if (deployable.expiryTime > time && deployable.isActive()) return@matchMatcher
                 deployable.entity = entity
                 deployable.expiryTime = time
-                for (entry in knownDeployables) {
-                    val entryEntity = entry.entity ?: continue
-                    if (entryEntity.getLorenzVec().equalsIgnoreY(entity.getLorenzVec())) return@matchMatcher
+                knownDeployables.removeIf { !it.isActive() }
+                val location = entity.getLorenzVec()
+                if (knownDeployables.none { it.entity?.getLorenzVec()?.equalsIgnoreY(location) == true }) {
+                    knownDeployables.add(deployable)
                 }
-                knownDeployables.add(deployable)
+                updateActive()
             }
         }
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onGuiRenderOverlay() {
-        if (!config.enabled) return
-        if (display.isEmpty()) return
-        config.position.renderRenderables(display, 0, "Deployable Overlay")
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) = updateActive()
+
+    @HandleEvent(onlyOnSkyblock = true)
+    private fun onEntityLeaveWorld(event: EntityLeaveWorldEvent<ArmorStand>) {
+        if (knownDeployables.any { it.entity == event.entity }) DelayedRun.runNextTick(::updateActive)
+    }
+
+    private fun updateActive() {
+        activeDeployables = getActiveDeployables()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    private fun onTick(event: SkyHanniTickEvent) {
+    fun onGuiRenderOverlay() {
         if (!config.enabled) return
-        if (!event.isMod(10)) return
-        buildDisplay()
+        val display = buildDisplay().takeIfNotEmpty() ?: return
+        config.position.renderRenderables(display, 0, "Deployable Overlay")
     }
 
     @HandleEvent
     fun onWorldChange() {
         knownDeployables.clear()
+        activeDeployables = emptyList()
         Deployable.entries.forEach { it.reset() }
     }
 
-    private fun buildDisplay() {
-        knownDeployables.removeIf { !it.isActive() }
-        Deployable.entries.forEach { if (!it.isActive()) it.reset() }
-        display.clear()
-        for (deployable in knownDeployables) {
+    private fun buildDisplay(): List<Renderable> = buildList {
+        val active = activeDeployables.filter { it.expiryTime.isInFuture() }
+        for (deployable in active) {
             if (deployable.type !in config.displayTypes) continue
-            if (config.highestTierOnly && knownDeployables.any { it.type == deployable.type && it.tier > deployable.tier }) continue
-            display.add(Renderable.text("$deployable §e${deployable.expiryTime.timeUntil().format()}"))
+            if (config.highestTierOnly && active.any { it.type == deployable.type && it.tier > deployable.tier }) continue
+            add(Renderable.text("$deployable §e${deployable.expiryTime.timeUntil().format()}"))
         }
     }
 

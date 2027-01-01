@@ -5,8 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryUpdatedEvent
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.RegexUtils.matchGroup
@@ -68,8 +66,6 @@ object BeaconPower {
             storage?.boostedStat = value
         }
 
-    private var display: Component = Component.empty()
-
     private const val BEACON_POWER_SLOT = 22
     private const val STATS_SLOT = 23
 
@@ -105,13 +101,7 @@ object BeaconPower {
     @HandleEvent
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!isEnabled()) return
-        config.beaconPowerPosition.renderRenderable(Renderable.text(display), posLabel = "Beacon Power")
-    }
-
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-        display = drawDisplay()
+        config.beaconPowerPosition.renderRenderable(Renderable.text(drawDisplay()), posLabel = "Beacon Power")
     }
 
     private fun drawDisplay(): Component = componentBuilder {
@@ -135,11 +125,6 @@ object BeaconPower {
         val stat = stat ?: return Component.literal("§cNo stat")
         if (!config.beaconPowerCompressStat) return stat
         return TextHelper.split(stat, " ")?.firstOrNull() ?: stat
-    }
-
-    @HandleEvent
-    fun onProfileJoin(event: ProfileJoinEvent) {
-        display = Component.empty()
     }
 
     private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.beaconPower && !SkyBlockUtils.isBingoProfile

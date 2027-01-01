@@ -1,6 +1,7 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
 import at.hannibal2.skyhanni.events.ItemInHandChangeEvent;
+import at.hannibal2.skyhanni.mixins.hooks.InventoryHook;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,6 +30,7 @@ public abstract class MixinInventory {
         ItemStack oldStack = getItem(slot);
 
         original.call(slot, newStack);
+        InventoryHook.onSetItem((Inventory) (Object) this, slot, newStack);
 
         if (slot == getSelectedSlot() && newStack != skyhanni$lastHeldStack) {
             skyhanni$lastHeldSlot = slot;

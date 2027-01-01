@@ -8,9 +8,12 @@ import at.hannibal2.skyhanni.config.features.mining.MiningEventConfig
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.features.mining.eventtracker.MiningEventType.Companion.CompressFormat
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils
+import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.asTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -23,11 +26,30 @@ import at.hannibal2.skyhanni.utils.renderables.primitives.text
 object MiningEventDisplay {
     private val config get() = SkyHanniMod.feature.mining.miningEvent
     private var display = emptyList<Renderable>()
+    private var nextEventEnd = SimpleTimeMark.farPast()
 
     private val islandEventData = mutableMapOf<IslandType, MiningIslandEventInfo>()
 
-    @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
-    private fun onSecondPassed() = updateDisplay()
+    @HandleEvent
+    private fun onConfigLoad() = with(config) {
+        ConditionalUtils.onToggle(showType, compressedFormat, islandAsIcon, passedEvents) { update() }
+    }
+
+    @HandleEvent
+    private fun onIslandChange() = update()
+
+    fun update() = DelayedRun.runOrNextTick(::updateDisplay)
+
+    private fun updateDisplay() {
+        display = updateEvents()
+        val nextEnd = islandEventData.values.flatMap { it.islandEvents }
+            .map { it.endsAt.asTimeMark() }
+            .filter { it.isInFuture() }
+            .minOrNull() ?: return
+        if (nextEnd == nextEventEnd) return
+        nextEventEnd = nextEnd
+        DelayedRun.runDelayed(nextEnd.timeUntil(), ::updateDisplay)
+    }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
     private fun onGuiRenderOverlay() {
@@ -42,11 +64,12 @@ object MiningEventDisplay {
         config.position.renderRenderables(display, posLabel = "Mining Event Tracker")
     }
 
-    private fun updateDisplay() {
-        display = updateEvents()
+    private fun MiningIslandEventInfo.updateLastEvent() {
+        val firstEvent = islandEvents.firstOrNull() ?: return
+        if (firstEvent.endsAt.asTimeMark().isInPast()) lastEvent = firstEvent.event
     }
 
-    private fun updateEvents() = buildList {
+    private fun updateEvents(): List<Renderable> = buildList {
         if (MiningEventTracker.apiError) {
             val count = MiningEventTracker.apiErrorCount
             addString("§cMining Event API Error! ($count)")
@@ -64,22 +87,18 @@ object MiningEventDisplay {
             .associate { it.key to it.value }
 
         for ([islandType, eventDetails] in sortedIslandEventData) {
-            val shouldShow = when (config.showType) {
+            val shouldShow = when (config.showType.get()) {
                 MiningEventConfig.ShowType.DWARVEN -> islandType == IslandType.DWARVEN_MINES
                 MiningEventConfig.ShowType.CRYSTAL -> islandType == IslandType.CRYSTAL_HOLLOWS
                 MiningEventConfig.ShowType.CURRENT -> islandType.isInIsland()
                 else -> true
             }
 
-            eventDetails.islandEvents.firstOrNull()?.let { firstEvent ->
-                if (firstEvent.endsAt.asTimeMark().isInPast()) {
-                    eventDetails.lastEvent = firstEvent.event
-                }
-            }
+            eventDetails.updateLastEvent()
 
             if (!shouldShow) continue
             val upcomingEvents = formatUpcomingEvents(eventDetails.islandEvents, eventDetails.lastEvent)
-            val islandName = if (config.islandAsIcon) {
+            val islandName = if (config.islandAsIcon.get()) {
                 Renderable.horizontal(getIslandIcon(islandType))
             } else {
                 Renderable.text("§a${islandType.displayName}§8:")
@@ -110,7 +129,7 @@ object MiningEventDisplay {
             }.map { it.getRenderable() }.toMutableList()
 
         if (upcoming.isEmpty()) upcoming.add(unknownDisplay)
-        if (config.passedEvents && upcoming.size < 4) lastEvent?.let { upcoming.add(0, it.getRenderableAsPast()) }
+        if (config.passedEvents.get() && upcoming.size < 4) lastEvent?.let { upcoming.add(0, it.getRenderableAsPast()) }
         return upcoming.flatMap { listOf(it, transitionDisplay) }.dropLast(1).toTypedArray()
         /* return upcoming.joinToString(" §8-> ") */
     }
@@ -127,8 +146,12 @@ object MiningEventDisplay {
                 if (sorted.isNotEmpty()) {
                     islandEventData[islandType] = MiningIslandEventInfo(sorted)
                 }
-            } else oldData.islandEvents = sorted
+            } else {
+                oldData.updateLastEvent()
+                oldData.islandEvents = sorted
+            }
         }
+        update()
     }
 
     @HandleEvent

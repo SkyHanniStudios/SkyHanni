@@ -9,10 +9,9 @@ import at.hannibal2.skyhanni.data.MiningApi
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
@@ -26,6 +25,7 @@ import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addStrin
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.client.player.LocalPlayer
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -46,10 +46,7 @@ object KingTalismanHelper {
         "§7You have received a §r§fKing Talisman§r§7!",
     )
 
-    private fun resetKings() {
-        storage?.kingsTalkedTo?.clear()
-        update()
-    }
+    private fun resetKings() = storage?.kingsTalkedTo?.clear()
 
     private val kingLocation = LorenzVec(129.6, 196.5, 194.1)
     private val kingCircles = listOf(
@@ -62,22 +59,19 @@ object KingTalismanHelper {
         "Grandan",
     )
 
-    private var allKingsDisplay = emptyList<Renderable>()
-    private var farDisplay: Renderable? = null
-    private var display = emptyList<Renderable>()
+    private var nearKings = false
 
-    private fun isNearby() = IslandType.DWARVEN_MINES.isInIsland() &&
-        SkyBlockUtils.graphArea == "Royal Palace" &&
-        kingLocation.distanceToPlayer() < 10
-
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-
-        update()
-        display = if (isNearby()) allKingsDisplay else listOfNotNull(farDisplay)
+    @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
+    private fun onEntityMove(event: EntityMoveEvent<LocalPlayer>) {
+        nearKings = kingLocation.distance(event.newLocation) < 10
     }
 
+    @HandleEvent
+    private fun onWorldChange() {
+        nearKings = false
+    }
+
+    private fun isNearby() = nearKings && SkyBlockUtils.graphArea == "Royal Palace"
 
     fun isEnabled() = config.enabled &&
         SkyBlockUtils.inSkyBlock &&
@@ -94,22 +88,17 @@ object KingTalismanHelper {
         val kingsTalkedTo = storage.kingsTalkedTo
         if (currentKing !in kingsTalkedTo) {
             kingsTalkedTo.add(currentKing)
-            update()
-            display = allKingsDisplay
         }
     }
 
-    private fun update() {
-        val kingsTalkedTo = storage?.kingsTalkedTo ?: return
+    private fun drawDisplay(): List<Renderable> {
+        val kingsTalkedTo = storage?.kingsTalkedTo ?: return emptyList()
         if (kingsTalkedTo.size == kingCircles.size) {
-            allKingsDisplay = listOf(Renderable.text("§eAll Kings found."))
-            farDisplay = null
-            return
+            return if (isNearby()) listOf(Renderable.text("§eAll Kings found.")) else emptyList()
         }
 
-        allKingsDisplay = buildList {
-            var localFarDisplay: String? = null
-
+        var farText: String? = null
+        val allKings = buildList<Renderable> {
             val currentKing = getCurrentKing()
             for ([king, timeUntil] in getKingTimes()) {
                 val missing = king !in kingsTalkedTo
@@ -128,15 +117,15 @@ object KingTalismanHelper {
 
                 val currentString = if (current) "§6King " else ""
                 if (missing && current) {
-                    localFarDisplay = "§cNext missing king: §7$king §eNow $missingTimeFormat"
+                    farText = "§cNext missing king: §7$king §eNow $missingTimeFormat"
                 }
 
                 val timeString = if (missing) " §cMissing $missingTimeFormat" else ""
 
                 addString("§7$currentString$king$missingString$timeString")
             }
-            farDisplay = Renderable.text(localFarDisplay ?: nextMissingText())
         }
+        return if (isNearby()) allKings else listOf(Renderable.text(farText ?: nextMissingText()))
     }
 
     private fun nextMissingText(): String {
@@ -171,7 +160,7 @@ object KingTalismanHelper {
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!isEnabled()) return
 
-        val display = display.takeIfNotEmpty() ?: return
+        val display = drawDisplay().takeIfNotEmpty() ?: return
         config.position.renderRenderables(display, posLabel = "King Talisman Helper")
     }
 
@@ -185,7 +174,6 @@ object KingTalismanHelper {
                 it.clear()
                 it.addAll(kingCircles)
             }
-            update()
         }
     }
 

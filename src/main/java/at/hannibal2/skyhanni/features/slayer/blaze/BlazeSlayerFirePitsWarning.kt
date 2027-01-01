@@ -5,35 +5,20 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.slayer.SlayerApi
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.BossHealthChangeEvent
-import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.combat.damageindicator.BossType
 import at.hannibal2.skyhanni.features.combat.damageindicator.DamageIndicatorManager
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
-import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.SoundUtils
-import at.hannibal2.skyhanni.utils.SoundUtils.playSound
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object BlazeSlayerFirePitsWarning {
     private val config get() = SlayerApi.config.blazes
 
-    private var lastFirePitsWarning = SimpleTimeMark.farPast()
-
     private fun fireFirePits() {
         TitleManager.sendTitle("§cFire Pits!", duration = 2.seconds)
-        lastFirePitsWarning = SimpleTimeMark.now()
-    }
-
-    @HandleEvent
-    private fun onTick(event: SkyHanniTickEvent) {
-        if (!isEnabled()) return
-        if (!event.isMod(10)) return
-
-        if (lastFirePitsWarning.passedSince() < 2.seconds) {
-            SoundUtils.createSound("entity.experience_orb.pickup", 0.8f, isWarning = true).playSound()
-        }
+        SoundUtils.repeatSound(500, 4, SoundUtils.createSound("entity.experience_orb.pickup", 0.8f, isWarning = true), ::isEnabled)
     }
 
     @HandleEvent

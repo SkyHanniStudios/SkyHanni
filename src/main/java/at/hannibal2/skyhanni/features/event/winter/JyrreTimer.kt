@@ -5,13 +5,14 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.model.SkyblockStat
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.ProfileJoinEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.AutoUpdatingItemStack
+import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.Stopwatch
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -34,62 +35,55 @@ object JyrreTimer {
         "event.winter.drank.jyrre",
         "§7You consumed a §r§6Refined Bottle of Jyrre §r§7and gained §r§b\\+300${SkyblockStat.INTELLIGENCE.hypixelIcon} Intelligence §r§7for §r§a60m§r§7!",
     )
-    private var display: Renderable? = null
-    private var duration = 0.seconds
+    private val boostDuration = 60.minutes
+    private val elapsedBoost = Stopwatch(boostDuration)
 
     @HandleEvent
     fun onProfileJoin(event: ProfileJoinEvent) {
-        resetDisplay()
+        elapsedBoost.set(boostDuration)
     }
 
-    private fun resetDisplay() {
-        if (display == null) return
-        display = if (config.showInactive) drawDisplay() else null
-        duration = 0.seconds
+    @HandleEvent
+    private fun onConfigLoad() {
+        config.enabled.onToggle { updateStopwatch() }
+    }
+
+    @HandleEvent
+    private fun onIslandJoin() = updateStopwatch()
+
+    @HandleEvent
+    private fun onIslandLeave() = updateStopwatch()
+
+    private fun updateStopwatch() {
+        if (isEnabled()) elapsedBoost.start() else elapsedBoost.pause()
     }
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!isEnabled() || !drankBottlePattern.matches(event.message)) return
-        duration = 60.minutes
+        elapsedBoost.set(0.seconds)
     }
 
     @HandleEvent
     fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!isEnabled()) return
-        display?.let {
+        drawDisplay()?.let {
             config.pos.renderRenderable(it, posLabel = "Refined Jyrre Timer")
         }
     }
 
-    @HandleEvent
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
-
-        if (display != null && !config.showInactive && duration <= 0.seconds) {
-            resetDisplay()
-            return
-        }
-
-        display = drawDisplay()
-    }
-
     private val displayIcon by AutoUpdatingItemStack("REFINED_BOTTLE_OF_JYRRE")
 
-    fun drawDisplay(): Renderable {
-        duration -= 1.seconds
+    private fun drawDisplay(): Renderable? {
+        val remaining = boostDuration - elapsedBoost.getDuration()
+        if (!remaining.isPositive() && !config.showInactive) return null
 
         return Renderable.horizontal {
             addItemStack(displayIcon)
             addString("§aJyrre Boost: ")
-
-            if (duration <= 0.seconds && config.showInactive) {
-                addString("§cInactive!")
-            } else {
-                addString("§b${duration.format()}")
-            }
+            addString(if (remaining.isPositive()) "§b${remaining.format()}" else "§cInactive!")
         }
     }
 
-    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled
+    private fun isEnabled() = SkyBlockUtils.inSkyBlock && config.enabled.get()
 }

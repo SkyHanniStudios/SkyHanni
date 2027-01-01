@@ -8,8 +8,8 @@ import at.hannibal2.skyhanni.data.Perk
 import at.hannibal2.skyhanni.data.Perk.Companion.toPerk
 import at.hannibal2.skyhanni.data.model.SkyblockStat.MAGIC_FIND
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -59,7 +59,7 @@ enum class MayorOverlay(private val configLine: String, private val createLines:
                         candidate.perks.orEmpty().mapNotNull { it.toPerk() },
                     )
                 },
-                spacing = config.candidateSpacing,
+                spacing = config.candidateSpacing.get(),
             )
         },
     ),
@@ -75,27 +75,33 @@ enum class MayorOverlay(private val configLine: String, private val createLines:
 
     @SkyHanniModule
     companion object {
-        var display: Renderable? = null
+        private var electionLines = emptyMap<MayorOverlay, Renderable>()
 
-        @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MAYOR_OVERLAY])
-        private fun onSecondPassed(event: SecondPassedEvent) {
-            if (!config.enabled) return
-            with(config) {
-                display = Renderable.vertical(mayorOverlay.map { it.createLines() }, spacing = spacing)
-            }
+        private fun updateElectionLines() {
+            electionLines = (entries - NEW_MAYOR).associateWith { it.createLines() }
+        }
+
+        @HandleEvent
+        private fun onElectionUpdate() = updateElectionLines()
+
+        @HandleEvent
+        private fun onConfigLoad() {
+            ConditionalUtils.onToggle(config.showPerks, config.candidateSpacing) { updateElectionLines() }
+            updateElectionLines()
         }
 
         @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MAYOR_OVERLAY])
         fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
             if (!config.enabled) return
-            display?.let { config.position.renderRenderable(it, posLabel = "Mayor Overlay") }
+            val lines = config.mayorOverlay.mapNotNull { if (it == NEW_MAYOR) it.createLines() else electionLines[it] }
+            config.position.renderRenderable(Renderable.vertical(lines, spacing = config.spacing), posLabel = "Mayor Overlay")
         }
     }
 }
 
 private fun renderPerson(title: String, name: String?, perks: List<Perk>?): Renderable {
     val colorCode = ElectionApi.mayorNameToColorCode(name.orEmpty())
-    val perkLines = perks?.takeIf { config.showPerks }?.map { perk ->
+    val perkLines = perks?.takeIf { config.showPerks.get() }?.map { perk ->
         " ${if (perk.minister) "§6${MAGIC_FIND.hypixelIcon} " else ""}§e${perk.perkName}" to "§7${perk.description}"
     }.orEmpty()
 

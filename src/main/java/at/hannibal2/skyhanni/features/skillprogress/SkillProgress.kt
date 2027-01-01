@@ -396,14 +396,14 @@ object SkillProgress {
             )
         }
 
-        val session = xpInfo.timeActive.seconds.format(TimeUnit.HOUR)
+        SkillApi.pauseIdleSession()
+        val session = xpInfo.sessionTimer.getDuration().format(TimeUnit.HOUR)
         add(
             Renderable.clickable(
-                "§7Session: §e$session ${if (xpInfo.sessionTimerActive) "" else "§c(PAUSED)"}",
+                "§7Session: §e$session ${if (xpInfo.sessionTimer.isPaused()) "§c(PAUSED)" else ""}",
                 tips = listOf("§eClick to reset!"),
                 onLeftClick = {
-                    xpInfo.sessionTimerActive = false
-                    xpInfo.timeActive = 0L
+                    xpInfo.sessionTimer.reset()
                     chat("Timer for §b${activeSkill.displayName} §ehas been reset!")
                     updateDisplay()
                     update()

@@ -7,6 +7,6 @@ class DisplayTableEntry(
     val right: Component,
     val sort: Number,
     val item: NeuInternalName,
-    val hover: List<Component> = emptyList(),
+    val hover: List<Any> = emptyList(),
     val highlightsOnHoverSlots: List<Int> = emptyList(),
 )

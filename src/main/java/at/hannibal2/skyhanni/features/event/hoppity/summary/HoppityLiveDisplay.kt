@@ -92,45 +92,30 @@ object HoppityLiveDisplay {
         }
     }
 
-    private var lastKnownStatHash = 0
-    private var lastKnownInInvState = false
-    private var currentTimerActive = false
-    private var displayCardRenderables: List<Renderable> = emptyList()
+    private var statsDisplay: Renderable? = null
+    private var yearSwitchers: Renderable? = null
     private var lastToggleMark: SimpleTimeMark = SimpleTimeMark.farPast()
 
-    @HandleEvent
-    private fun onInventoryClose() = reCheckInventoryState()
-
-    @HandleEvent
-    private fun onInventoryFullyOpened() = reCheckInventoryState()
-
-    private fun reCheckInventoryState() {
-        if (isInInventory() != lastKnownInInvState) {
-            lastKnownInInvState = !lastKnownInInvState
-            lastKnownStatHash = 0
-        }
+    fun update() {
+        statsDisplay = null
+        yearSwitchers = null
     }
 
-    @HandleEvent(onlyOnSkyblock = true)
-    private fun onSecondPassed() {
-        reCheckInventoryState()
-        if (!currentTimerActive) return
-        lastKnownStatHash = 0
-    }
+    @HandleEvent
+    private fun onInventoryClose() = update()
+
+    @HandleEvent
+    private fun onInventoryUpdated() = update()
 
     @HandleEvent
     fun onConfigLoad() {
-        eventConfig.eventSummary.statDisplayList.afterChange {
-            lastKnownStatHash = 0
-        }
-        CFApi.config.partyMode.afterChange {
-            lastKnownStatHash = 0
-        }
+        eventConfig.eventSummary.statDisplayList.afterChange { update() }
+        CFApi.config.partyMode.afterChange { update() }
+        update()
     }
 
     @HandleEvent(onlyOnSkyblock = true)
     fun onKeyPress(event: KeyPressEvent) {
-        reCheckInventoryState()
         if (!config.enabled) return
         if (config.toggleKeybind == InputConstants.UNKNOWN || event.key != config.toggleKeybind) return
         // Only toggle from inventory if the user is in the Chocolate Factory
@@ -141,26 +126,11 @@ object HoppityLiveDisplay {
         lastToggleMark = SimpleTimeMark.now()
     }
 
-    private var inventoryOpen = false
-
     @HandleEvent(onlyOnSkyblock = true)
     fun onGuiRenderTop() {
         if (!liveDisplayEnabled()) return
 
-        val stats = getYearStats(HoppityEventSummary.statYear) ?: return
-        // Calculate a 'hash' of the stats to determine if they have changed
-        val statsHash = stats.hashCode()
-        val invCurrentlyOpen = InventoryUtils.inAnyInventory()
-        if (inventoryOpen != invCurrentlyOpen) {
-            inventoryOpen = invCurrentlyOpen
-            lastKnownStatHash = 0
-        }
-        if (statsHash != lastKnownStatHash) {
-            lastKnownStatHash = statsHash
-            displayCardRenderables = buildDisplayRenderables(stats, HoppityEventSummary.statYear)
-        }
-
-        if (invCurrentlyOpen) {
+        if (InventoryUtils.inAnyInventory()) {
             InventoryGuiScaleCompat.withOriginalHudScale {
                 renderDisplay()
             }
@@ -171,7 +141,7 @@ object HoppityLiveDisplay {
 
     private fun renderDisplay() {
         eventConfig.eventSummary.liveDisplayPosition.renderRenderables(
-            displayCardRenderables,
+            drawDisplay(HoppityEventSummary.statYear),
             posLabel = "Hoppity's Hunt Stats",
         )
     }
@@ -385,13 +355,13 @@ object HoppityLiveDisplay {
         )
     }
 
-    private fun buildDisplayRenderables(stats: HoppityEventStats?, statYear: Int): List<Renderable> = buildList {
-        if (stats == null) return@buildList
-        currentTimerActive = true
-
-        add(buildTitle(statYear))
-        tryAddYearSwitchers(statYear)
-        add(stats.getRenderableContainer(statYear))
+    private fun drawDisplay(statYear: Int): List<Renderable> {
+        if (statsDisplay == null) {
+            val stats = getYearStats(statYear) ?: return emptyList()
+            statsDisplay = stats.getRenderableContainer(statYear)
+            yearSwitchers = buildYearSwitchers(statYear)
+        }
+        return listOfNotNull(buildTitle(statYear), yearSwitchers?.takeIf { isInInventory() }, statsDisplay)
     }
 
     private fun HoppityEventStats.getRenderableContainer(
@@ -430,15 +400,12 @@ object HoppityLiveDisplay {
     private fun Renderable.isEmpty(): Boolean = this is StringRenderable && text.trim().isEmpty() ||
         this is ContainerRenderable && renderables.all { it.isEmpty() }
 
-    private fun MutableList<Renderable>.tryAddYearSwitchers(statYear: Int) {
-        if (!isInInventory()) return
-        val renderable = buildYearSwitcherRenderables(statYear) ?: return
-        val container = Renderable.horizontal(
-            renderable,
+    private fun buildYearSwitchers(statYear: Int) = buildYearSwitcherRenderables(statYear)?.let {
+        Renderable.horizontal(
+            it,
             spacing = 5,
             horizontalAlign = RenderUtils.HorizontalAlignment.LEFT,
         )
-        add(container)
     }
 
     private fun buildStatYearSwitcher(text: String, year: Int) =

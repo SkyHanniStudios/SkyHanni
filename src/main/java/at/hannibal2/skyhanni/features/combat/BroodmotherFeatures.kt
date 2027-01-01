@@ -6,7 +6,6 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
 import at.hannibal2.skyhanni.events.WidgetUpdateEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -55,7 +54,6 @@ object BroodmotherFeatures {
     private var lastStage: StageEntry? = null
     private var currentStage: StageEntry? = null
     private var broodmotherSpawnTime = SimpleTimeMark.farPast()
-    private var display: Renderable? = null
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     private fun onWidgetUpdate(event: WidgetUpdateEvent) {
@@ -155,7 +153,6 @@ object BroodmotherFeatures {
         broodmotherSpawnTime = SimpleTimeMark.farPast()
         lastStage = null
         currentStage = null
-        display = null
     }
 
     @HandleEvent
@@ -168,24 +165,16 @@ object BroodmotherFeatures {
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
     private fun onGuiRenderOverlay(event: GuiRenderEvent.GuiOverlayRenderEvent) {
         if (!isCountdownEnabled()) return
-        val display = if (broodmotherSpawnTime.isInPast() && !broodmotherSpawnTime.isFarPast()) {
-            Renderable.text("§4Broodmother spawning now!")
-        } else display ?: return
-        config.countdownPosition.renderRenderable(display, posLabel = "Broodmother Countdown")
-    }
-
-    @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
-    private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isCountdownEnabled()) return
-
-        if (broodmotherSpawnTime.isFarPast()) {
-            if (currentStage == ALIVE) {
-                display = Renderable.text("§4Broodmother spawned!")
+        val text = when {
+            broodmotherSpawnTime.isFarPast() -> {
+                if (currentStage != ALIVE && lastStage != ALIVE) return
+                "§4Broodmother spawned!"
             }
-        } else {
-            val countdown = broodmotherSpawnTime.timeUntil().format()
-            display = Renderable.text("§4Broodmother spawning in §b$countdown")
+
+            broodmotherSpawnTime.isInPast() -> "§4Broodmother spawning now!"
+            else -> "§4Broodmother spawning in §b${broodmotherSpawnTime.timeUntil().format()}"
         }
+        config.countdownPosition.renderRenderable(Renderable.text(text), posLabel = "Broodmother Countdown")
     }
 
     private fun isCountdownEnabled() = config.countdown

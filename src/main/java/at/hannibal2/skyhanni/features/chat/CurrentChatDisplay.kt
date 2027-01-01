@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
+import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
 import at.hannibal2.skyhanni.utils.TimeUtils.format
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
@@ -40,7 +41,6 @@ object CurrentChatDisplay {
         }
 
     private var lastClosedChatTime = SimpleTimeMark.farPast()
-    private var display: Renderable? = null
     private val maxPrivateMessageTime = 5.minutes
 
     private val patternGroup = RepoPattern.group("chat.current-chat")
@@ -91,7 +91,6 @@ object CurrentChatDisplay {
     fun onPrivateMessageChat(event: PrivateMessageChatEvent.Allow) {
         if (currentChat == ChatType.PRIVATE && privateMessagePlayer == event.author.cleanPlayerName()) {
             privateMessageEnd = maxPrivateMessageTime.fromNow()
-            update()
         }
     }
 
@@ -112,28 +111,16 @@ object CurrentChatDisplay {
         )
     }
 
-    @HandleEvent
-    private fun onSecondPassed() {
-        if (!isEnabled()) return
-        update()
-    }
-
-    private fun update() {
-        display = drawDisplay()
-    }
-
     private fun updateChat(currentChat: ChatType, privateMessagePlayer: String? = null) {
         this.currentChat = currentChat
         this.privateMessagePlayer = privateMessagePlayer
-        update()
     }
 
     @HandleEvent
     private fun onGuiRenderOverlay() {
         if (!isEnabled()) return
         if (MinecraftCompat.screen !is ChatScreen && lastClosedChatTime.passedSince() > 2.seconds) return
-        val display = display ?: return
-        config.currentChatDisplayPos.renderRenderable(display, posLabel = "Current Chat")
+        config.currentChatDisplayPos.renderRenderable(drawDisplay(), posLabel = "Current Chat")
     }
 
     // TODO implement this logic again, this is currently never called
@@ -142,7 +129,7 @@ object CurrentChatDisplay {
         lastClosedChatTime = SimpleTimeMark.now()
     }
 
-    private fun isEnabled() = config.currentChatDisplay
+    private fun isEnabled() = SkyBlockUtils.onHypixel && config.currentChatDisplay
 
     enum class ChatType(
         color: LorenzColor? = null,

@@ -10,7 +10,7 @@ import at.hannibal2.skyhanni.features.bingo.card.goals.BingoGoal
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.BingoNextStepHelper
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
-import at.hannibal2.skyhanni.utils.ConditionalUtils.onToggle
+import at.hannibal2.skyhanni.utils.ConditionalUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.utils.ItemUtils
 import at.hannibal2.skyhanni.utils.PlayerUtils
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.StringUtils
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -41,12 +42,11 @@ object BingoCardDisplay {
     private val patternGroup = RepoPattern.group("bingo.card.display")
     private val bingoCardInventoryPattern by patternGroup.pattern("inventory", "Bingo Card")
     private val bingoCardInventoryDetector = InventoryDetector(
-        onCloseInventory = { dirty = true },
+        onCloseInventory = { update() },
     ) { bingoCardInventoryPattern }
 
-    private var hasHiddenPersonalGoals = false
-    private var displayCache: List<Renderable> = emptyList()
-    private var dirty = true
+    private var display: List<Renderable>? = null
+    private var nextTipTime: SimpleTimeMark? = null
 
     // Todo use an enum for the display modes, what does 0 mean?
     private var displayMode = 0
@@ -54,6 +54,11 @@ object BingoCardDisplay {
     private fun reload() {
         ChatUtils.chat("Reloaded bingo goals")
         BingoApi.bingoGoals.clear()
+        update()
+    }
+
+    private fun update() {
+        display = null
     }
 
     private fun toggleCommand() {
@@ -79,21 +84,12 @@ object BingoCardDisplay {
     private fun isEnabled() = config.enabled && SkyBlockUtils.isBingoProfile
 
     @HandleEvent
-    private fun onSecondPassed() {
-        if (!isEnabled()) return
-        if (hasHiddenPersonalGoals) dirty = true
-    }
-
-    @HandleEvent
-    private fun onBingoCardUpdate() {
-        if (!isEnabled()) return
-        dirty = true
-    }
+    private fun onBingoCardUpdate() = update()
 
     @HandleEvent
     fun onConfigLoad() {
-        config.hideCommunityGoals.onToggle { dirty = true }
-        config.nextTipDuration.onToggle { dirty = true }
+        ConditionalUtils.onToggle(config.hideCommunityGoals, config.nextTipDuration) { update() }
+        update()
     }
 
     @HandleEvent
@@ -125,11 +121,6 @@ object BingoCardDisplay {
     private fun renderDisplay() {
         if (!isEnabled()) return
 
-        if (dirty) {
-            displayCache = drawDisplay()
-            dirty = false
-        }
-
         if (config.quickToggle && ItemUtils.isSkyBlockMenuItem(InventoryUtils.getItemInHand())) {
             val sneaking = PlayerUtils.isSneaking()
             if (lastSneak != sneaking) {
@@ -141,7 +132,8 @@ object BingoCardDisplay {
         }
         if (!config.stepHelper && displayMode == 1) displayMode = 2
         if (displayMode == 0 && MinecraftCompat.screen !is ChatScreen) {
-            config.bingoCardPos.renderRenderables(displayCache, posLabel = "Bingo Card")
+            val card = display ?: drawDisplay().also { display = it }
+            config.bingoCardPos.renderRenderables(card + nextTipLines(), posLabel = "Bingo Card")
         } else if (displayMode == 1) {
             val helpRenderable = Renderable.vertical(
                 BingoNextStepHelper.currentHelp.toRenderables()
@@ -150,7 +142,18 @@ object BingoCardDisplay {
         }
     }
 
+    private fun nextTipLines(): List<Renderable> = buildList {
+        val nextTipTime = nextTipTime ?: return@buildList
+        if (nextTipTime.isInPast()) {
+            addString("§eThe next hint got unlocked already!")
+            addString("§eOpen the bingo card to update!")
+        } else {
+            addString("§eThe next hint will unlock in §b${nextTipTime.timeUntil().format(maxUnits = 2)}")
+        }
+    }
+
     private fun drawDisplay(): List<Renderable> = buildList {
+        nextTipTime = null
         if (BingoApi.bingoGoals.isEmpty()) {
             addString("§6Bingo Goals:")
             add(
@@ -222,16 +225,8 @@ object BingoCardDisplay {
             val name = StringUtils.pluralize(hiddenGoals, "goal")
             addString("§7+ $hiddenGoals more §cunknown §7$name.")
         }
-        hasHiddenPersonalGoals = config.nextTipDuration.get() && nextTip != 14.days
-        if (hasHiddenPersonalGoals) {
-            val nextTipTime = BingoApi.lastBingoCardOpenTime + nextTip
-            if (nextTipTime.isInPast()) {
-                addString("§eThe next hint got unlocked already!")
-                addString("§eOpen the bingo card to update!")
-            } else {
-                val until = nextTipTime.timeUntil()
-                addString("§eThe next hint will unlock in §b${until.format(maxUnits = 2)}")
-            }
+        if (config.nextTipDuration.get() && nextTip != 14.days) {
+            nextTipTime = BingoApi.lastBingoCardOpenTime + nextTip
         }
     }
 
@@ -264,7 +259,7 @@ object BingoCardDisplay {
                     onLeftClick = {
                         it.highlight = !currentlyHighlighted
                         it.displayName
-                        dirty = true
+                        update()
                     },
                 )
             } else {

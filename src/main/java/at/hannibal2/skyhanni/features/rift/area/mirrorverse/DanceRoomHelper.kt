@@ -17,7 +17,10 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.isPlayerInside
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
+import at.hannibal2.skyhanni.utils.ServerTimeMark
+import at.hannibal2.skyhanni.utils.ServerTimeMark.Companion.fromServerNow
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
+import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.equalsOneOf
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.renderables.Renderable
@@ -35,11 +38,11 @@ object DanceRoomHelper {
     private var index = 0
     private var inRoom = false
     private var instructions = emptyList<String>()
-    private var countdownTicks = 0
+    private var countdownEnd = ServerTimeMark.farPast()
 
     private val countdownStr: String
-        get() = if (countdownTicks <= 0) "" else {
-            val totalMilliseconds = countdownTicks * 50
+        get() = if (!countdownEnd.isInFuture()) "" else {
+            val totalMilliseconds = countdownEnd.timeUntil().inWholeMilliseconds
             "%s%01d:%03d".format(
                 config.danceRoomFormatting.color.countdown.formatColor(),
                 totalMilliseconds / 1000,
@@ -104,7 +107,7 @@ object DanceRoomHelper {
     fun onWorldChange() {
         inRoom = false
         index = 0
-        countdownTicks = 0
+        countdownEnd = ServerTimeMark.farPast()
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
@@ -119,7 +122,7 @@ object DanceRoomHelper {
             update()
         } else {
             index = 0
-            countdownTicks = 0
+            countdownEnd = ServerTimeMark.farPast()
         }
     }
 
@@ -138,14 +141,14 @@ object DanceRoomHelper {
             event.isSuccess() -> {
                 ChatUtils.debug("DanceRoomHelper: Got success sound (t=${MinecraftData.totalServerTicks})")
                 index++
-                countdownTicks = 20
+                countdownEnd = 20.ticks.fromServerNow()
                 update()
             }
 
-            event.isFailure() && (index > 0 || countdownTicks > 0) -> {
+            event.isFailure() && (index > 0 || countdownEnd.isInFuture()) -> {
                 ChatUtils.debug("DanceRoomHelper: Got failure sound (t=${MinecraftData.totalServerTicks})")
                 index = 0
-                countdownTicks = 0
+                countdownEnd = ServerTimeMark.farPast()
                 update()
             }
         }
@@ -168,13 +171,6 @@ object DanceRoomHelper {
     @HandleEvent
     fun onRepoReload(event: RepositoryReloadEvent) {
         instructions = event.getConstant<DanceRoomInstructionsJson>("DanceRoomInstructions").instructions
-    }
-
-    @HandleEvent
-    private fun onServerTick() {
-        if (!inRoom) return
-
-        if (countdownTicks > 0) countdownTicks--
     }
 
     @HandleEvent
