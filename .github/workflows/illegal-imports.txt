@@ -18,3 +18,5 @@ at/hannibal2/skyhanni/config org.lwjgl.glfw.GLFW
 at/hannibal2/skyhanni/ io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 # Use CoroutineManager.launchRepeating instead. -Dae
 at/hannibal2/skyhanni/ kotlin.concurrent.fixedRateTimer
+# Use SLF4J
+at/hannibal2/skyhanni/ org.apache.logging.log4j.Logger

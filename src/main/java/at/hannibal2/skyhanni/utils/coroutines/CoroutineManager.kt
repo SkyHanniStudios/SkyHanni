@@ -1,8 +1,8 @@
 package at.hannibal2.skyhanni.utils.coroutines
 
-import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.cancellation.CancellationException
@@ -193,7 +193,7 @@ class SkyHanniCoroutineManager(
             val currentContext = currentCoroutineContext()
             val jobState = currentContext[Job]?.toString() ?: "unknown job"
             val cancellationCause = currentContext[Job]?.getCancellationException()
-            SkyHanniMod.logger.debug("Job $jobState/$name was cancelled with cause: $cancellationCause", e)
+            SkyHanniLogger.logger.debug("Job $jobState/$name was cancelled with cause: $cancellationCause", e)
             null
         } catch (e: Throwable) {
             ErrorManager.logErrorWithData(

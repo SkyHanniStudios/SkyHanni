@@ -3,7 +3,6 @@ package imports
 import PreprocessingPattern
 import SkyHanniRule
 import dev.detekt.api.Config
-import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
 import org.jetbrains.kotlin.psi.KtFile
 
 /**
@@ -155,10 +154,9 @@ class CustomImportOrdering(config: Config) :
     override fun visitKtFile(file: KtFile) {
         val fileLines = file.text.lines()
         val blocks = createImportBlocks(fileLines)
-        val sourceFileLinesMapping by lazy { KtPsiSourceFileLinesMapping(file) }
 
         fun reportImports(message: String, importLines: List<ImportLine>) = importLines.forEach {
-            reportIssue(message, it.lineIndex, fileLines[it.lineIndex], file, sourceFileLinesMapping)
+            reportIssue(message, it.lineIndex, fileLines[it.lineIndex], file)
         }
 
         reportImports(
