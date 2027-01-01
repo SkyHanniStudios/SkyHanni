@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.features.garden.farming
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
-import at.hannibal2.skyhanni.events.ProfileJoinEvent
 import at.hannibal2.skyhanni.events.garden.farming.CropClickEvent
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.GardenApi
@@ -31,7 +30,7 @@ object GardenCropSpeed {
     private fun onSecondPassed() = checkSpeed()
 
     @HandleEvent
-    private fun onProfileJoin(event: ProfileJoinEvent) {
+    private fun onProfileJoin() {
         lastBrokenCrop = null
     }
 
