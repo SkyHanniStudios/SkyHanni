@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.data.EntityData;
+import at.hannibal2.skyhanni.data.entity.EntityDataDriver;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -21,7 +21,7 @@ public abstract class MixinTransientEntitySectionManager$Callback<T extends Enti
     @Inject(method = "onRemove", at = @At("HEAD"))
     private void remove(RemovalReason reason, CallbackInfo ci) {
         if (entity instanceof Entity typedEntity) {
-            EntityData.despawnEntity(typedEntity);
+            EntityDataDriver.leaveWorld(typedEntity);
         }
     }
 }
