@@ -162,20 +162,12 @@ object PestApi {
     val stereoInventory = InventoryDetector { stereoInventoryPattern }
 
     /**
-     * REGEX-TEST: §7Now Playing: §aWings of Harmony §8(Moth)
-     * REGEX-TEST: §7Now Playing: §a§cNone
+     * REGEX-TEST: Now Playing: Wings of Harmony (Moth)
+     * REGEX-TEST: Now Playing: None
      */
     val stereoPlayingPattern by patternGroup.pattern(
-        "stereo.playing",
-        "§7Now Playing: (?:§.)*(?<vinyl>[^§]+).*",
-    )
-
-    /**
-     * REGEX-TEST: PLAYING
-     */
-    val stereoPlayingItemPattern by patternGroup.pattern(
-        "stereo.playing.item",
-        "PLAYING",
+        "stereo.playing.colorless",
+        "Now Playing: (?<vinyl>[^(]+).*",
     )
 
     private var gardenJoinTime = SimpleTimeMark.farPast()

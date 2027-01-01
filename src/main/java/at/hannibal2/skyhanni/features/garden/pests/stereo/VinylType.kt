@@ -1,7 +1,11 @@
 package at.hannibal2.skyhanni.features.garden.pests.stereo
 
+import at.hannibal2.skyhanni.features.garden.pests.PestApi
+import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
+import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
+import at.hannibal2.skyhanni.utils.SafeItemStack
 
 enum class VinylType(val displayName: String, internalNameOverride: String? = null) {
     PRETTY_FLY("Pretty Fly"),
@@ -29,5 +33,10 @@ enum class VinylType(val displayName: String, internalNameOverride: String? = nu
 
         fun getByInternalNameOrNull(internalName: NeuInternalName): VinylType? =
             VinylType.entries.find { it.internalName == internalName }
+
+        fun SafeItemStack.getActiveVinylOrNull(): VinylType? = PestApi.stereoPlayingPattern.firstMatcher(getCleanLore()) {
+            val name = group("vinyl").trim()
+            VinylType.entries.find { it.displayName == name }
+        }
     }
 }
