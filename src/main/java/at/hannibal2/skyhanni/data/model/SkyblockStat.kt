@@ -252,9 +252,12 @@ enum class SkyblockStat(
         }
 
         @HandleEvent
-        private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-            if (!event.isWidget(TabWidget.STATS, TabWidget.DUNGEON_SKILLS_AND_STATS)) return
-            val type = if (event.isWidget(TabWidget.DUNGEON_SKILLS_AND_STATS)) StatSourceType.TABLIST_DUNGEON else StatSourceType.TABLIST
+        private fun onWidgetUpdate(event: WidgetUpdateEvent<*>) {
+            val type = when (event.widget) {
+                DUNGEON_SKILLS_AND_STATS -> StatSourceType.TABLIST_DUNGEON
+                STATS -> StatSourceType.TABLIST
+                else -> return
+            }
             assignEntry(event.lines.map { it.string }, type) { it.tablistPattern }
         }
 

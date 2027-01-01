@@ -32,6 +32,7 @@ import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.network.protocol.game.ServerboundAttackPacket
 import net.minecraft.network.protocol.game.ServerboundInteractPacket
 import net.minecraft.world.entity.decoration.ArmorStand
+import org.jetbrains.annotations.VisibleForTesting
 import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
@@ -65,10 +66,10 @@ object VisitorListener {
         lastClickedNpc = entityId
     }
 
+    @VisibleForTesting
+    @Suppress("PrivateEventListener")
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.VISITORS)) return
-
+    internal fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Visitors>) {
         if (event.isClear()) return
 
         val visitorsInTab = VisitorApi.visitorsInTabList(event.lines)

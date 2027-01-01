@@ -27,7 +27,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.NumberUtil.roundTo
-import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
+import at.hannibal2.skyhanni.utils.RegexUtils.matchAllComponents
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.RenderDisplayHelper
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
@@ -201,14 +201,11 @@ object MineshaftPityDisplay {
     private var everFoundPityWidget = false
 
     @HandleEvent(onlyOnIsland = IslandType.DWARVEN_MINES)
-    fun onPityWidget(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.PITY)) return
-        for (line in event.lines) {
-            tabPityPattern.matchMatcher(line) {
-                everFoundPityWidget = true
-                tablistPity = MAX_COUNTER - group("pity").formatInt()
-                update()
-            }
+    fun onPityWidget(event: WidgetUpdateEvent<TabWidget.Pity>) {
+        tabPityPattern.matchAllComponents(event.lines) {
+            everFoundPityWidget = true
+            tablistPity = MAX_COUNTER - group("pity").formatInt()
+            update()
         }
     }
 

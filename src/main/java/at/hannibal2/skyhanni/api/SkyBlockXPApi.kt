@@ -64,9 +64,7 @@ object SkyBlockXPApi {
     fun getLevelColor(level: Int): LorenzColor = levelColors.entries.firstOrNull { level in it.key }?.value ?: LorenzColor.BLACK
 
     @HandleEvent
-    fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.SB_LEVEL)) return
-
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.SbLevel>) {
         TabWidget.SB_LEVEL.matchMatcherFirstLine {
             val level = group("level")?.toIntOrNull()
             val xp = group("xp")?.toIntOrNull()

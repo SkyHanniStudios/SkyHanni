@@ -398,8 +398,7 @@ object DragonFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
-    fun onTabList(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.DRAGON)) return
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.Dragon>) {
         if (!displayIsEnabled()) return
         widgetActive = true
         for (i in 1 until event.lines.size) {

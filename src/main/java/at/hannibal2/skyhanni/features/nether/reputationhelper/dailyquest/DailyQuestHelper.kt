@@ -59,7 +59,6 @@ import kotlin.time.Duration.Companion.seconds
 @SkyHanniModule
 object DailyQuestHelper {
     val quests = mutableListOf<Quest>()
-
     val patternGroup = RepoPattern.group("crimson.reputationhelper.quest")
 
     /**
@@ -92,10 +91,11 @@ object DailyQuestHelper {
     )
 
     private val config get() = SkyHanniMod.feature.crimsonIsle.reputationHelper
+    private val enabled get() = config.enabled.get()
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        if (!isEnabled()) return
+        if (!enabled) return
 
         QuestLoader.checkInventory(event)
     }
@@ -109,17 +109,16 @@ object DailyQuestHelper {
         }
     }
 
-    @HandleEvent
-    private fun onWidgetUpdate(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.FACTION_QUESTS)) return
-        if (!isEnabled()) return
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
+    private fun onWidgetUpdate(event: WidgetUpdateEvent<TabWidget.FactionQuests>) {
+        if (!enabled) return
 
         QuestLoader.loadFromTabList()
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onSecondPassed(event: SecondPassedEvent) {
-        if (!isEnabled()) return
+        if (!enabled) return
 
         if (event.repeatSeconds(3)) {
             checkInventoryForFetchItem()
@@ -130,9 +129,9 @@ object DailyQuestHelper {
         CrimsonIsleReputationHelper.update()
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
-        if (!isEnabled()) return
+        if (!enabled) return
 
         if (event.gui !is ContainerScreen) return
         val chest = event.container as ChestMenu
@@ -151,9 +150,9 @@ object DailyQuestHelper {
         }
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!isEnabled()) return
+        if (!enabled) return
 
         val type = chatCompletedPattern.matchMatcher(event.message) {
             group("type").lowercase()
@@ -213,9 +212,9 @@ object DailyQuestHelper {
         update()
     }
 
-    @HandleEvent
+    @HandleEvent(onlyOnIsland = CRIMSON_ISLE)
     private fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
-        if (!isEnabled()) return
+        if (!enabled) return
         if (!CrimsonIsleReputationHelper.showLocations()) return
 
         for (quest in quests) {
@@ -384,6 +383,4 @@ object DailyQuestHelper {
             storage.quests.add(builder.toString())
         }
     }
-
-    private fun isEnabled() = IslandType.CRIMSON_ISLE.isInIsland() && config.enabled.get()
 }

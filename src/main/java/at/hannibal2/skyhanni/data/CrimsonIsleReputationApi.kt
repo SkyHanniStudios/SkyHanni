@@ -34,9 +34,7 @@ object CrimsonIsleReputationApi {
         }
 
     @HandleEvent
-    fun onWidgetUpdateEvent(event: WidgetUpdateEvent) {
-        if (!event.isWidget(TabWidget.REPUTATION)) return
-
+    fun onWidgetUpdateEvent(event: WidgetUpdateEvent<TabWidget.Reputation>) {
         TabWidget.REPUTATION.matchMatcherFirstLine {
             factionType = FactionType.fromName(group("faction"))
         }
