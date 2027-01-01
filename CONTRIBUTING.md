@@ -40,15 +40,7 @@ downloaded. If not, you might need to link the Gradle project in the Gradle tab 
 
 </details>
 
-Make sure the Gradle JVM (found in the settings wheel in the Gradle tab, or by searching <kbd>Ctrl + Shift + A</kbd>
-for "Gradle JVM") is set to a Java 25 JDK.
-
-<details>
-<summary>🖼️Show Gradle JVM image</summary>
-
-![Gradle settings showing Java 25 being selected as JVM](docs/gradle-settings.png)
-
-</details>
+Gradle downloads the Java 25 JDK it runs on by itself. For IntelliJ to use it as well, you need IntelliJ 2025.1 or newer.
 
 Now that Gradle is done importing (which might take a few minutes the first time you download the project) we want to set up the Java
 version for the project.
