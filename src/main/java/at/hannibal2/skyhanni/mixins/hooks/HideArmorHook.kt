@@ -11,6 +11,7 @@ object HideArmorHook {
 
     private val hideArmorKey = RenderStateDataKey.create<Boolean> { "skyhanni:hide_armor" }
 
+    @JvmStatic
     fun extract(entity: Entity, state: EntityRenderState) {
         val hide = entity is Player && HideArmor.shouldHideArmor(entity)
         if (hide || state.getData(hideArmorKey) != null) state.setData(hideArmorKey, true.takeIf { hide })
