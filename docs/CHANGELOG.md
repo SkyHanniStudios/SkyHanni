@@ -4,12 +4,6 @@
 
 ### New Features
 
-#### Inventory
-
-+ Added Stonks Auction features. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6304)
-    + A One Minute Warning and a New Round Alert.
-    + A Countdown showing the time left in the round and your bid status.
-
 #### Hunting
 
 + Added an option to hide Critter Capsules on the Critter Safari. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -24,6 +18,9 @@
 
 + Added Pig Pet Warning. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6701)
    + During Year of the Pig, warn when using a Shiny Orb without a Pig Pet equipped.
++ Added Stonks Auction features. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6304)
+    + A One Minute Warning and a New Round Alert.
+    + A Countdown showing the time left in the round and your bid status.
 
 #### Combat
 
@@ -34,6 +31,10 @@
    + Optionally alerts you once the boss reaches a set number of Bloodfrenzy stacks.
 + Added an option to mute the Wolf Repellent sound. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6707)
 
+#### Garden
+
++ Added Magic Jellybean Hider. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6423)
+
 #### Misc
 
 + Added Muted Narrator Warning. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6663)
@@ -41,7 +42,7 @@
    + Narrator destroys performance in SkyBlock.
 + Added Hide Close Particles option. - vNikki (https://github.com/SkyHanniStudios/SkyHanni/pull/6810)
    + Hides particles within 1.5 blocks of you while in first person, such as those from some dyes.
-+ Added Magic Jellybean Hider. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6423)
++ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
 
 ### Improvements
 
@@ -105,6 +106,10 @@
 + Made config descriptions more color-consistent. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6690)
 + Added a route through all Spot locations in the Golemforge to /shnavigateall. - Toflking (https://github.com/SkyHanniStudios/SkyHanni/pull/6787)
 + Added Iris compatibility for 26.3. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6742)
++ Added support for importing Trophy Fishing, Hoppity Egg location and Crimson Isle reputation data from Skyblocker. - Avrg, Shana (https://github.com/SkyHanniStudios/SkyHanni/pull/6821)
+   + Changed the import messages to name the Profile Viewer mod the data comes from.
+   + Importing from SkyBlock Profile Viewer now requires version 1.10.2 or newer of that mod.
+   + Importing from Skyblocker requires another mod that includes SkyblockAPI 4.3.11 or newer, such as SkyBlock Profile Viewer 1.10.2.
 
 ### Fixes
 
@@ -185,6 +190,7 @@
 + Fixed New Year Cake Tracker counting every year as owned. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6776)
    + Run /shresetcaketracker and open your storages again to rebuild the list.
 + Fixed Item Ability Cooldown not showing the cooldown of the Weird Tuba and Weirder Tuba. - FabiHBBBT (https://github.com/SkyHanniStudios/SkyHanni/pull/6784)
++ Fixed Foraging Boosters not being included in Estimated Item Value. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6696)
 
 #### Farming
 
@@ -193,7 +199,7 @@
 + Fixed Stereo Harmony Display showing barriers instead of pest heads. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6740)
 + Fixed multiple options referring to Copper instead of Brass after Hypixel renamed it. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6730)
 + Fixed a rare startup crash related to the Crop Milestone Display. - Rain (https://github.com/SkyHanniStudios/SkyHanni/pull/6631)
-+ Fixed Foraging Boosters not being included in Estimated Item Value. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6696)
++ Fixed Brass Price not showing in SkyMart shops with multiple pages. - Chicosa (https://github.com/SkyHanniStudios/SkyHanni/pull/6366)
 
 #### Command
 
@@ -215,11 +221,18 @@
 + Fixed Profit Per Corpse not recognizing the Resourceful perk. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6621)
 + Fixed Profit Per Corpse deducting the key cost only when the Resourceful perk saved the key. - CalMWolfs (https://github.com/SkyHanniStudios/SkyHanni/pull/6692)
 + Fixed Golemheart Lantern not showing in Deployable Display. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6772)
-+ Fixed Brass Price not showing in SkyMart shops with multiple pages. - Chicosa (https://github.com/SkyHanniStudios/SkyHanni/pull/6366)
++ Fixed Commissions Blocks Color not coloring blocks after leaving Grandpa Wolf's cave. - goldkunibert (https://github.com/SkyHanniStudios/SkyHanni/pull/6844)
 
 #### Foraging
 
 + Fixed Foraging Tracker showing wrong profit when logs are auto-compacted in Sacks. - Batku (https://github.com/SkyHanniStudios/SkyHanni/pull/6703)
++ Fixed issues with the Foraging Tracker. - legentpc (https://github.com/SkyHanniStudios/SkyHanni/pull/6843)
+   + Fixed the tracker being shown in Restless Cave.
+   + Fixed Stretching Sticks already in the inventory being counted as drops.
+
+#### Rift
+
++ Fixed lag caused by the Craft Room Holographic Mobs in the Rift Mirrorverse. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6711)
 
 #### Misc
 
@@ -237,7 +250,6 @@
    + This happened every minute.
 + Fixed Fix Colored Particles making God Potion particles a single color instead of random colors. - Fazfoxy (https://github.com/SkyHanniStudios/SkyHanni/pull/6553)
 + Fixed Stonks Auction Timer not showing your bid until you hovered over the Stonks Auction item. - RemainingDelta (https://github.com/SkyHanniStudios/SkyHanni/pull/6699)
-+ Added support for Minecraft 26.3. - Avrg & Luna (https://github.com/SkyHanniStudios/SkyHanni/pull/6562)
 + Fixed several Changelog Viewer and Block Strength Guide issues. - hannibal2, Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6720)
    + /shchangelog command not working.
    + Changelog Viewer never showing the "version may not exist" hint.
@@ -258,6 +270,7 @@
 + Fixed Day/Night pet skin variants switching to Night one SkyBlock hour too early. - Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6800)
 + Fixed being unable to disable features by shift-clicking their chat messages. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6819)
 + Fixed Rainbow Max Enchants from Aaron's Mod not staying disabled after clicking the chat message. - ninjaguardian (https://github.com/SkyHanniStudios/SkyHanni/pull/6790)
++ Reduced the chance of the SkyHanni and NEU Repos getting corrupted or failing to load during an update. - Avrg + Dae (https://github.com/SkyHanniStudios/SkyHanni/pull/6564)
 
 ### Technical Details
 + Added the internal item name to the `/shcopyentities` output. - hannibal2 (https://github.com/hannibal002/SkyHanni/pull/6542)
@@ -364,7 +377,9 @@
    + Added Gradle step caching, which should dramatically improve build times.
    + Changed the CI to use Google's Maven Central mirror.
    + Changed Gradle retries to only happen on network failures.
-+ Merged the separate fabric.mod.json files of each Minecraft version into one. - AvrgUser (https://github.com/SkyHanniStudios/SkyHanni/pull/6763)
++ Merged the separate fabric.mod.json files of each Minecraft version into one. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6763)
++ Added Hypixel API usage rules to the contributing guide. - hannibal2 (https://github.com/SkyHanniStudios/SkyHanni/pull/6840)
++ Stopped extracting the SkyHanni and NEU Repos into a folder unless Load Repos From Disk is enabled. - Avrg (https://github.com/SkyHanniStudios/SkyHanni/pull/6564)
 
 ### Removed Features
 

@@ -26,10 +26,3 @@ enum class KspHook(override val id: String) : ProgressHook {
     PROCESS("SymbolProcessor.process"),
     FINISH("SymbolProcessor.finish"),
 }
-
-enum class DetektHook(override val id: String) : ProgressHook {
-    INIT("FileProcessListener.init"),
-    START("FileProcessListener.onStart"),
-    PROCESS_COMPLETE("FileProcessListener.onProcessComplete"),
-    FINISH("FileProcessListener.onFinish"),
-}
