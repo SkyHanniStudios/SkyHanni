@@ -1,6 +1,6 @@
 package at.hannibal2.skyhanni.mixins.transformers;
 
-import at.hannibal2.skyhanni.mixins.hooks.BlockRendererDispatcherHookKt;
+import at.hannibal2.skyhanni.mixins.hooks.BlockRendererDispatcherHook;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,6 +14,6 @@ public abstract class MixinBlockStateModelSet {
 
     @Inject(method = "get", at = @At("HEAD"), cancellable = true)
     public void getModel(BlockState state, CallbackInfoReturnable<BlockStateModel> cir) {
-        BlockRendererDispatcherHookKt.modifyGetModelFromBlockState((BlockStateModelSet) (Object) this, state, cir);
+        BlockRendererDispatcherHook.modifyGetModelFromBlockState((BlockStateModelSet) (Object) this, state, cir);
     }
 }
