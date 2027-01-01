@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.config.features.rift.motes
 
 import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
-import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
@@ -24,9 +23,4 @@ class MotesConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var motesPerSession: Boolean = true
-
-    @Expose
-    @ConfigOption(name = "Inventory Value", desc = "")
-    @Accordion
-    val inventoryValue: RiftInventoryValueConfig = RiftInventoryValueConfig()
 }

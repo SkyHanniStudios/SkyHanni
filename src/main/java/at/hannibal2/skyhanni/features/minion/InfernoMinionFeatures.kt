@@ -4,17 +4,15 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.jsonobjects.repo.InfernoMinionFuelsJson
 import at.hannibal2.skyhanni.events.GuiContainerEvent
-import at.hannibal2.skyhanni.events.InventoryCloseEvent
-import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.minion.MinionFeatures.MINION_FUEL_SLOT
 import at.hannibal2.skyhanni.features.minion.MinionFeatures.MINION_PICKUP_SLOT
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.NeuInternalName
-import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
@@ -37,28 +35,18 @@ object InfernoMinionFeatures {
     )
     var fuelItemIds = emptySet<NeuInternalName>()
         private set
-    private var inInventory = false
+    val inventory = InventoryDetector { infernoMinionTitlePattern }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<InfernoMinionFuelsJson>("InfernoMinionFuels")
         fuelItemIds = data.minionFuels.toSet()
     }
 
-    @HandleEvent
-    fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
-        inInventory = infernoMinionTitlePattern.matches(event.inventoryName)
-    }
-
-    @HandleEvent
-    fun onInventoryClose(event: InventoryCloseEvent) {
-        inInventory = false
-    }
-
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!config.infernoFuelBlocker) return
-        if (!inInventory) return
+        if (!inventory.isInside()) return
 
         val fuelItemName = event.container.getSlot(MINION_FUEL_SLOT).item.hoverName
         val containsFuel =
@@ -72,23 +60,26 @@ object InfernoMinionFeatures {
     }
 
     @HandleEvent
-    fun onToolTip(event: ToolTipTextEvent) {
+    private fun onToolTip(event: ToolTipTextEvent) {
         if (!config.infernoFuelBlocker) return
-        if (!inInventory) return
+        if (!inventory.isInside()) return
         event.slot?.index ?: return
 
-        val containsFuel = NeuInternalName.fromItemNameOrNull(event.itemStack.hoverName.formattedTextCompatLeadingWhiteLessResets()) in fuelItemIds
+        val hoverName = event.itemStack.hoverName
+        val itemName = hoverName.formattedTextCompatLeadingWhiteLessResets()
+        val containsFuel = NeuInternalName.fromItemNameOrNull(itemName) in fuelItemIds
         if (!containsFuel) return
 
+        val toolTip = event.toolTip
         if (event.slot.index == MINION_FUEL_SLOT) {
-            event.toolTip.add("")
-            event.toolTip.add("§c[SkyHanni] is blocking you from taking this out!")
-            event.toolTip.add("  §7(Bypass by holding the ${KeyboardManager.getModifierKeyName()} key)")
+            toolTip.add("")
+            toolTip.add("§c[SkyHanni] is blocking you from taking this out!")
+            toolTip.add("  §7(Bypass by holding the ${KeyboardManager.getModifierKeyName()} key)")
         }
         if (event.slot.index == MINION_PICKUP_SLOT) {
-            event.toolTip.add("")
-            event.toolTip.add("§c[SkyHanni] is blocking you from picking this minion up!")
-            event.toolTip.add("  §7(Bypass by holding the ${KeyboardManager.getModifierKeyName()} key)")
+            toolTip.add("")
+            toolTip.add("§c[SkyHanni] is blocking you from picking this minion up!")
+            toolTip.add("  §7(Bypass by holding the ${KeyboardManager.getModifierKeyName()} key)")
         }
     }
 }
