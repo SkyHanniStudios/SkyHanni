@@ -10,7 +10,7 @@ _Frequently Asked Questions_
 > **3: My Garden Crop Milestones are not accurate. What should I do?**
 > To sync your Crop Milestones with SkyHanni, open `/cropmilestones` once.
 
-> **4: How can I move GUIs like Coins/Copper in SkyMart?**
+> **4: How can I move GUIs like Coins/Brass in SkyMart?**
 > Use the command `/sh open hotkey` to set a hotkey, and press it inside the GUI you want to move.
 
 > **5: My Jacob Contest Display crops are wrong, how do I fix this?**

@@ -11,8 +11,8 @@ import kotlin.time.Duration
 @SkyHanniModule
 object DelayedRun {
 
-    private val tasks = mutableListOf<Pair<() -> Any?, SimpleTimeMark>>()
-    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Any?, SimpleTimeMark>>()
+    private val tasks = mutableListOf<Pair<() -> Unit, SimpleTimeMark>>()
+    private val futureTasks = ConcurrentLinkedQueue<Pair<() -> Unit, SimpleTimeMark>>()
 
     /**
      * Runs [runnable] at the end of the next game tick after [duration] has passed,
@@ -63,10 +63,16 @@ object DelayedRun {
 
     /**
      * Runs [runnable] now if we are on the main thread, otherwise schedules it for the start of the
-     * next game tick, same as [runNextTick].
+     * next game tick, same as [runNextTick]. If Minecraft is not initialized, runs it at the end of a later game tick.
      */
-    fun runOrNextTick(label: String?, runnable: Runnable) =
-        Minecraft.getInstance().execute(runnable.withErrorHandling("DelayedRun.runOrNextTick", label))
+    fun runOrNextTick(label: String?, runnable: Runnable) {
+        val task = runnable.withErrorHandling("DelayedRun.runOrNextTick", label)
+        try {
+            Minecraft.getInstance().execute(task)
+        } catch (_: NullPointerException) {
+            futureTasks.add((task::run) to SimpleTimeMark.farPast())
+        }
+    }
 
     fun runOrNextTick(runnable: Runnable) = runOrNextTick(null, runnable)
 
@@ -76,7 +82,7 @@ object DelayedRun {
      */
     private fun runWithErrorHandling(source: String, label: String?, block: () -> Any?) {
         try {
-            block()
+            val _ = block()
         } catch (e: Throwable) {
             ErrorManager.logErrorWithData(
                 e,
@@ -104,7 +110,7 @@ object DelayedRun {
 
     @HandleEvent(priority = HandleEvent.LOWEST)
     private fun onTick() {
-        tasks.removeIf { (block, time) ->
+        tasks.removeIf { [block, time] ->
             val inPast = time.isInPast()
             if (inPast) block()
             inPast

@@ -174,7 +174,7 @@ object CroesusChestTracker {
     }
 
     private fun checkChests(inventory: Map<Int, SafeItemStack?>) {
-        for ((run, item) in inventory.mapNotNull { (key, value) -> runSlots(key, value) }) {
+        for ([run, item] in inventory.mapNotNull { (key, value) -> runSlots(key, value) }) {
             if (item == null) {
                 run.setValuesNull()
                 continue
@@ -331,7 +331,7 @@ object CroesusChestTracker {
         countUnopenedChestsAndRemoveOld()
         currentRunIndex = 0
         if ((croesusChests?.size ?: 0) > MAX_CHESTS) {
-            croesusChests?.dropLast(1)
+            croesusChests?.removeLast()
         }
         display = null
 

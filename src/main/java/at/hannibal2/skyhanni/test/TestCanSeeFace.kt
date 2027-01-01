@@ -6,8 +6,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.InteractClickType
 import at.hannibal2.skyhanni.events.BlockClickEvent
-import at.hannibal2.skyhanni.events.GuiRenderEvent
-import at.hannibal2.skyhanni.events.entity.EntityMoveEvent
+import at.hannibal2.skyhanni.events.entity.generic.EntityMoveEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -86,7 +85,7 @@ object TestCanSeeFace {
     }
 
     private fun MutableList<Renderable>.addFacePointDisplay(fpe: FacePointEntry) {
-        val (face, points) = fpe
+        val [face, points] = fpe
         add(Renderable.text(""))
         add(Renderable.text("Face: ${face.toString().firstLetterUppercase()}"))
         addRenderableButton(
@@ -108,7 +107,7 @@ object TestCanSeeFace {
         }
         add(Renderable.text(pointsFormat))
         addAll(
-            points.take(config.vectorsPerFace.get()).mapIndexed { index, (point, isSeen) ->
+            points.take(config.vectorsPerFace.get()).mapIndexed { index, [point, isSeen] ->
                 val format = if (isSeen) "§a§l✓§r" else "§c§l✗§r"
                 val vecFormat = point.shortFormatVec()
                 Renderable.text(" Point $index: $vecFormat $format")
@@ -224,14 +223,14 @@ object TestCanSeeFace {
     @HandleEvent
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!enabled) return
-        for ((face, points) in faceCheckContext.pointSet) {
+        for ([face, points] in faceCheckContext.pointSet) {
             event.tryHighlightFace(face)
             event.drawRaysFromFacePoints(face, points)
         }
     }
 
-    @HandleEvent(GuiRenderEvent::class)
-    fun onGuiRender() {
+    @HandleEvent
+    private fun onGuiRender() {
         if (!enabled || !debugEnabled) return
         val renderable = faceCheckContext.debugRenderable ?: lastRenderable ?: return
         lastRenderable = renderable
@@ -284,7 +283,7 @@ object TestCanSeeFace {
         points: Collection<Pair<LorenzVec, Boolean>>,
     ) {
         if (!rayConfig.enabled.get() || faceStates[face] == FaceState.HIDDEN) return
-        for ((point, isSeen) in points) {
+        for ([point, isSeen] in points) {
             if (currentVisibilityState == RayVisibilityState.SEEN && !isSeen) continue
             val pointColor = if (isSeen) rayConfig.seenColor.get() else rayConfig.unseenColor.get()
             drawFaceRayWorld(

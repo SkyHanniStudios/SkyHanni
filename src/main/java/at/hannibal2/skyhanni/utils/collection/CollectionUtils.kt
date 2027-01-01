@@ -116,7 +116,7 @@ object CollectionUtils {
     }
 
     fun <K, V : Number> List<Map<K, V>>.sumByKey(): Map<K, Double> =
-        flatMap { it.entries }.groupBy({ it.key }, { it.value.toDouble() }).mapValues { (_, values) -> values.sum() }
+        flatMap { it.entries }.groupBy({ it.key }, { it.value.toDouble() }).mapValues { [_, values] -> values.sum() }
 
     fun <T, R> Sequence<IndexedValue<T>>.runningIndexedFold(initial: R, operation: (R, T) -> R): Sequence<IndexedValue<R>> =
         map { it.value }.runningFold(initial, operation).zip(map { it.index }) { value, index -> IndexedValue(index, value) }
@@ -238,15 +238,15 @@ object CollectionUtils {
     operator fun IntRange.contains(range: IntRange): Boolean = range.first in this && range.last in this
 
     fun <K, V : Comparable<V>> List<Pair<K, V>>.sorted(): List<Pair<K, V>> {
-        return sortedBy { (_, value) -> value }
+        return sortedBy { [_, value] -> value }
     }
 
     fun <K, V : Comparable<V>> Map<K, V>.sorted(): Map<K, V> {
-        return asSequence().sortedBy { (_, value) -> value }.associate { it.toPair() }
+        return asSequence().sortedBy { (value) -> value }.associate { it.toPair() }
     }
 
     fun <K, V : Comparable<V>> Map<K, V>.sortedDesc(): Map<K, V> {
-        return asSequence().sortedByDescending { (_, value) -> value }.associate { it.toPair() }
+        return asSequence().sortedByDescending { (value) -> value }.associate { it.toPair() }
     }
 
     fun <T> Sequence<T>.takeWhileInclusive(predicate: (T) -> Boolean) = sequence {
@@ -336,7 +336,7 @@ object CollectionUtils {
 
     fun <T, C : Collection<T>> C.takeIfNotEmpty(): C? = takeIf { it.isNotEmpty() }
 
-    fun <K, V> Map<K, V>.takeIfNotEmpty(): Map<K, V>? = takeIf { it.isNotEmpty() }
+    fun <K, V, M : Map<K, V>> M.takeIfNotEmpty(): M? = takeIf { it.isNotEmpty() }
 
     fun <T> List<T>.toPair(): Pair<T, T>? = if (size == 2) this[0] to this[1] else null
 
@@ -381,7 +381,7 @@ object CollectionUtils {
         var sumSecond = 0.0
 
         for (element in this) {
-            val (c, d) = selector(element)
+            val [c, d] = selector(element)
             sumFirst += c.toDouble()
             sumSecond += d.toDouble()
         }
@@ -457,7 +457,7 @@ object CollectionUtils {
         val entries = LinkedHashMap<K, V>()
         var currentIndex = 0
 
-        for ((existingKey, existingValue) in this) {
+        for ([existingKey, existingValue] in this) {
             if (currentIndex == index) {
                 entries[key] = value // Insert at the specified index
             }
@@ -564,20 +564,20 @@ object CollectionUtils {
     fun <T> Collection<T>.filterNotClass(clazz: KClass<*>): List<T> = filterNot { clazz.isInstance(it) }
 
     fun <K, V> Map<out K, V>.filterNotNull(): Map<K & Any, V & Any> = buildMap {
-        for ((k, v) in this@filterNotNull) {
-            if (k != null && v != null) put(k, v)
+        for ((key, value) in this@filterNotNull) {
+            if (key != null && value != null) put(key, value)
         }
     }
 
     fun <K, V> Map<out K, V>.filterNotNullKeys(): Map<K & Any, V> = buildMap {
-        for ((k, v) in this@filterNotNullKeys) {
-            if (k != null) put(k, v)
+        for ((key, value) in this@filterNotNullKeys) {
+            if (key != null) put(key, value)
         }
     }
 
     fun <K, V> Map<out K, V>.filterNotNullValues(): Map<K, V & Any> = buildMap {
-        for ((k, v) in this@filterNotNullValues) {
-            if (v != null) put(k, v)
+        for ((key, value) in this@filterNotNullValues) {
+            if (value != null) put(key, value)
         }
     }
 }

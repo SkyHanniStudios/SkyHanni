@@ -21,8 +21,8 @@ object SeaCreatureManager {
     private var lastDoubleHookTime = SimpleTimeMark.farPast()
 
     private val seaCreatureMap = mutableMapOf<String, SeaCreature>()
-    var allFishingMobs = mapOf<String, SeaCreature>()
-    var allVariants = mapOf<String, List<String>>()
+    var allFishingMobs = emptyMap<String, SeaCreature>()
+    var allVariants = emptyMap<String, List<String>>()
 
     private val patternGroup = RepoPattern.group("fishing.seacreature")
 
@@ -109,11 +109,11 @@ object SeaCreatureManager {
 
         val variants = mutableMapOf<String, List<String>>()
 
-        for ((variantName, variant) in data) {
+        for ([variantName, variant] in data) {
             val chatColor = variant.chatColor
             val variantFishes = mutableListOf<String>()
             variants[variantName] = variantFishes
-            for ((name, seaCreature) in variant.seaCreatures) {
+            for ([name, seaCreature] in variant.seaCreatures) {
                 val chatMessage = seaCreature.chatMessage
                 val fishingExperience = seaCreature.fishingExperience
                 val rarity = seaCreature.rarity

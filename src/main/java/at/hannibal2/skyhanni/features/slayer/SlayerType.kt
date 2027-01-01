@@ -1,8 +1,10 @@
 package at.hannibal2.skyhanni.features.slayer
 
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.world.entity.animal.wolf.Wolf
 import net.minecraft.world.entity.monster.Blaze
-import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.entity.monster.spider.Spider
 import net.minecraft.world.entity.monster.zombie.Zombie
 
@@ -11,7 +13,7 @@ enum class SlayerType(
     val rngName: String,
     val clazz: Class<*>,
     val miniBossType: SlayerMiniBossType? = null,
-    val otherNames: List<String> = listOf(),
+    val otherNames: List<String> = emptyList(),
 ) {
     REVENANT(
         "Revenant Horror",
@@ -32,11 +34,12 @@ enum class SlayerType(
         "sven",
         Wolf::class.java,
         SlayerMiniBossType.SVEN,
+        listOf("Packmaster Soul"),
     ),
     VOID(
         "Voidgloom Seraph",
         "voidgloom",
-        EnderMan::class.java,
+        Enderman::class.java,
         SlayerMiniBossType.VOIDLING,
     ),
     INFERNO(
@@ -66,16 +69,21 @@ enum class SlayerType(
 enum class SlayerMiniBossType(vararg names: String) {
     REVENANT("Revenant Sycophant", "Revenant Champion", "Deformed Revenant", "Atoned Champion", "Atoned Revenant"),
     TARANTULA("Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula", "Primordial Jockey", "Primordial Viscount"),
-    SVEN("Pack Enforcer", "Sven Follower", "Sven Alpha"),
+    SVEN("Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul"),
     VOIDLING("Voidling Devotee", "Voidling Radical", "Voidcrazed Maniac"),
     INFERNAL("Flare Demon", "Kindleheart Demon", "Burningsoul Demon"),
     ;
 
-    val names = names.toSet()
+    /**
+     * REGEX-TEST: Revenant Sycophant
+     * REGEX-TEST: ☠ Primal Soul
+     */
+    val pattern by RepoPattern.pattern(
+        "slayer.miniboss.${name.lowercase()}",
+        "(?:☠ )?(?:${names.joinToString("|")})",
+    )
 
     companion object {
-        private val allNames = entries.flatMap { it.names }.toSet()
-
-        fun isMiniboss(name: String) = name in allNames
+        fun isMiniboss(name: String) = entries.any { it.pattern.matches(name) }
     }
 }

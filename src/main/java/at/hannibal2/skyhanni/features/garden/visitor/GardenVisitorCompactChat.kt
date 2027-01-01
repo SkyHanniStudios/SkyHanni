@@ -26,7 +26,7 @@ object GardenVisitorCompactChat {
      * WRAPPED-REGEX-TEST: "    $8+§215 §7Garden Experience"
      * WRAPPED-REGEX-TEST: "    §8+§35k §7Farming XP"
      * WRAPPED-REGEX-TEST: "    §8+§311k §7Farming XP"
-     * WRAPPED-REGEX-TEST: "    §8+§c32 Copper"
+     * WRAPPED-REGEX-TEST: "    §8+§c32 Brass"
      * WRAPPED-REGEX-TEST: "    §7§aFine Flour §8x3"
      * WRAPPED-REGEX-TEST: "    §7§9Turbo-Carrot I Book"
      * WRAPPED-REGEX-TEST: "    §7§8+§d1,241 Gemstone Powder"
@@ -50,6 +50,7 @@ object GardenVisitorCompactChat {
 
     /**
      * REGEX-TEST: Copper
+     * REGEX-TEST: Brass
      * REGEX-TEST: Farming XP
      * REGEX-TEST: Farming Experience
      * REGEX-TEST: Garden Experience
@@ -57,7 +58,7 @@ object GardenVisitorCompactChat {
      */
     private val discardRewardNamePattern by patternGroup.pattern(
         "disregardrewardname",
-        "^(?:Copper|Farming XP|Farming Experience|Garden Experience|Bits)\$",
+        "^(?:Copper|Brass|Farming XP|Farming Experience|Garden Experience|Bits)\$",
     )
 
     /**
@@ -68,9 +69,9 @@ object GardenVisitorCompactChat {
         "^ {2}§a§lREWARDS",
     )
 
-    private var visitorAcceptedChat = mutableListOf<String>()
+    private val visitorAcceptedChat = mutableListOf<String>()
     private var visitorNameFormatted = ""
-    private var rewardsList = mutableListOf<String>()
+    private val rewardsList = mutableListOf<String>()
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -88,8 +89,8 @@ object GardenVisitorCompactChat {
         val transformedMessage = event.message.removeResets()
 
         fullyAcceptedPattern.matchMatcher(transformedMessage) {
-            visitorAcceptedChat = mutableListOf()
-            rewardsList = mutableListOf()
+            visitorAcceptedChat.clear()
+            rewardsList.clear()
             val visitorColor = groupOrNull("color") ?: "§7"
             val visitorName = group("name")
             visitorNameFormatted = "$visitorColor$visitorName"
@@ -116,7 +117,7 @@ object GardenVisitorCompactChat {
                 if (altAmount == null) "" else "$altAmount "
             }
 
-            // Don't add name for copper, farming XP, garden XP, or bits
+            // Don't add name for Brass, farming XP, garden XP, or bits
             val rewardString = if (discardRewardNamePattern.matcher(reward).matches()) "" else reward
 
             rewardsList.add(

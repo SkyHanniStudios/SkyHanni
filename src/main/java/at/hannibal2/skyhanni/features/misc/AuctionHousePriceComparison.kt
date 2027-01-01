@@ -30,7 +30,7 @@ object AuctionHousePriceComparison {
 
     private val config get() = SkyHanniMod.feature.inventory.auctions.auctionsPriceComparison
 
-    private var slotPriceMap = mapOf<Int, Long>()
+    private var slotPriceMap = emptyMap<Int, Long>()
     private var bestPrice = 0L
     private var worstPrice = 0L
     private var inInventory = false
@@ -45,7 +45,7 @@ object AuctionHousePriceComparison {
 
         val map = mutableMapOf<Int, Long>()
 
-        for ((slot, stack) in event.inventoryItems) {
+        for ([slot, stack] in event.inventoryItems) {
             for (line in stack.getLore()) {
                 AuctionsHighlighter.buyItNowPattern.matchMatcher(line) {
                     map.add(stack, group("coins").formatLong(), slot)
