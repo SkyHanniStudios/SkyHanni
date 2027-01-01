@@ -34,6 +34,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.MinecraftConsoleFilter
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.VersionConstants
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CompatCoroutineManager
@@ -44,8 +45,6 @@ import at.hannibal2.skyhanni.utils.system.ModVersion
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.resources.Identifier
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
 import java.io.File
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +72,7 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
         try {
             SkyHanniRepoManager.initRepo()
         } catch (e: Exception) {
-            Exception("Error reading repo data", e).printStackTrace()
+            SkyHanniLogger.logger.error("Error reading repo data", e)
         }
         InitFinishedEvent.post()
     }
@@ -150,7 +149,6 @@ object SkyHanniMod : CompatCoroutineManager by SkyHanniCoroutineManager(
     lateinit var recorderStorage: RecorderStorage
 
     lateinit var configManager: ConfigManager
-    val logger: Logger = LoggerFactory.getLogger("SkyHanni")
 
     val dataDir: File by lazy {
         PlatformUtils.gameDir.resolve(MODID).toFile()
