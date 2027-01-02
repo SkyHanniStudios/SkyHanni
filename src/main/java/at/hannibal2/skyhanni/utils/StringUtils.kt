@@ -436,12 +436,19 @@ object StringUtils {
         }
     }
 
-    fun String.addStrikethrough(strikethrough: Boolean = true): String {
+    /**
+     * Add strikethrough and remove other formatting.
+     * @param strikethrough if this is false, return the string without changing it
+     * @param colorChar set a color for the strikethrough, defaults to the first color code
+     */
+    fun String.addStrikethrough(strikethrough: Boolean = true, colorChar: Char? = null): String {
         if (!strikethrough) return this
 
-        val firstColor = getFirstColorCode()
+        val firstColor = colorChar ?: getFirstColorCode()
+        val format = if (firstColor != null) "§$firstColor" else ""
+
         val clean = removeColor()
-        return "§$firstColor§m$clean"
+        return "$format§m$clean"
     }
 
     fun getListOfStringsMatchingLastWord(words: Array<String>, args: Collection<String>): List<String> {
