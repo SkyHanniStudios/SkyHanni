@@ -283,13 +283,18 @@ object ExperimentsAddonsHelper {
         }
         if (shouldNotReadYet) return
 
-        // Only record if we're exactly at the next slot, otherwise increment the index
-        if (chronomatronSequenceIndex == hypixelSizeNow) {
+        // Only record missing data
+        if (chronomatronSequenceIndex >= hypixelSizeNow) {
             hypixelChronomatronData.add(clickedColor)
+        }
+
+        chronomatronSequenceIndex++
+
+        if (chronomatronSequenceIndex == currentChronomatronRound) {
             lastChronomatronSound = SimpleTimeMark.farPast()
             chronomatronSequenceIndex = 0
             userChronomatronProgress.clear()
-        } else chronomatronSequenceIndex++
+        }
     }
 
     private data class UltraSequencerSlot(
