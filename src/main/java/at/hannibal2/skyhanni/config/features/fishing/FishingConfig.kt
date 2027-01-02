@@ -209,4 +209,9 @@ class FishingConfig {
     @ConfigOption(name = "Custom LS Mobs", desc = "This Feature can be customized under /shseacreatures!")
     @ConfigEditorInfoText
     val notice: String = ""
+
+    @Expose
+    @ConfigOption(name = "Lily Pads Helper", desc = "Settings for the Exploding Lily Pads Helper on Lotus Atoll.")
+    @Accordion
+    val explodingLilyPadsHelper: ExplodingLilyPadConfig = ExplodingLilyPadConfig()
 }
