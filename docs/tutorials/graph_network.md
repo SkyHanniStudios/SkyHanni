@@ -113,6 +113,7 @@ A non-exhaustive list of features:
 - `/shnavigateall <target type>`
     - This allows you to navigate in a circle to all waypoints of a given category, e.g., fairy souls, hoppity eggs, fishing
       hotspots/wormholes.
+    - It can also visit an ordered route in its `RouteIndex` order. These routes are created in the Graph Editor.
     - Some categories only exist on some islands, for example Honeyhive and Pangolin on Torrhus Canyon, or Safari Bell in the Safari.
       `GraphNodeTag` in the code holds the full list.
 
@@ -248,6 +249,30 @@ To give a **Named Node** a tag:
 
 The tag does not get automatically removed when you remove the name.
 The **Error Finder** will flag "Named Nodes" without a tag, and "Tagged Nodes" without a name.
+
+#### Routing a Node
+
+A route is a named, ordered list of nodes that `/shnavigateall` visits in order.
+Unlike names and tags, a route node does not need a name or a tag.
+The route name and its index show above the node in the world, like the name.
+
+To add a node to a route:
+
+- Select the node first.
+- Press the **Route Key** (by default `R`) to go into the route mode.
+- Type the route name and press **Exit Key** (by default `Enter`).
+- The node gets the next free index of that route automatically, so the order is the order in which you assign the nodes.
+
+Type the route name with a position (for example `Spot #3` or `Spot#3`, or only `#3` to move the node within its current route) to insert the node at that position; the following nodes shift up by one. A node already on the route moves to the typed position. Positions below 1 or behind the last node are treated as the first or last position, so no gap is created.
+
+To change the color of a route, type its name with a different color code on one of its nodes (for example `&&aSpot`); all nodes of the route get the new color. If the route has a color code, include it when typing a position (for example `&&fSpot #3`), or type only `#3` to move the node within its current route; typing the name without the color code renames the whole route and removes its color.
+
+Clear the text and press **Enter** to remove the node from the route again.
+Removing a node in the middle renumbers the remaining nodes of the route, so the indexes stay without gaps.
+
+When you save with the **Save Key**, the route name and index are written into the graph JSON as `Route` and `RouteIndex` of the node.
+The edited route only becomes the island's active graph if the **Use as Island Area** option is enabled while saving, which is off by default.
+Use `/shnavigateall <route name>` to test the route in game.
 
 ### Advanced Editing Tools
 

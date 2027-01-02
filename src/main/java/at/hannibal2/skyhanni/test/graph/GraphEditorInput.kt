@@ -19,13 +19,17 @@ import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.NumberUtil.formatIntOrNull
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RaycastUtils
+import at.hannibal2.skyhanni.utils.RegexUtils.matchGroups
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
+import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 
@@ -51,6 +55,7 @@ object GraphEditorInput {
         if (handleExit()) return
         if (handleTextMode()) return
         if (handleText()) return
+        if (handleRoute()) return
         if (state.inNodeMoveMode) {
             nodeMoveClicks()
             state.inNodeMoveMode = false
@@ -104,6 +109,15 @@ object GraphEditorInput {
         if (state.activeNode != null && config.textKey.isKeyClicked()) {
             state.inTextMode = true
             GraphEditor.feedback("Entered Text Mode.")
+            return true
+        }
+        return false
+    }
+
+    private fun handleRoute(): Boolean {
+        if (state.activeNode != null && config.routeKey.isKeyClicked()) {
+            state.inRouteMode = true
+            GraphEditor.feedback("Entered Route Mode.")
             return true
         }
         return false
@@ -224,9 +238,13 @@ object GraphEditorInput {
     }
 
     private fun handleTextMode(): Boolean {
-        if (!state.inTextMode) return false
+        if (!state.inTextMode && !state.inRouteMode) return false
         if (!textBox.isActive) {
-            saveAndExitTextMode()
+            if (state.inRouteMode) {
+                saveAndExitRouteMode()
+            } else {
+                saveAndExitTextMode()
+            }
             return true
         }
         textBox.handle()
@@ -237,6 +255,10 @@ object GraphEditorInput {
         if (!config.exitKey.isKeyClicked()) return false
         if (state.inTextMode) {
             saveAndExitTextMode()
+            return true
+        }
+        if (state.inRouteMode) {
+            saveAndExitRouteMode()
             return true
         }
         GraphEditor.disable()
@@ -262,10 +284,41 @@ object GraphEditorInput {
         }
     }
 
+    private fun saveAndExitRouteMode() {
+        val routeText = textBox.finalText().trim()
+        val matchGroups = routeIndexPattern.matchGroups(routeText, "route", "index")
+        val typedName = matchGroups?.getOrNull(0)?.trim() ?: routeText
+        val insertIndex = matchGroups?.getOrNull(1)?.formatIntOrNull()
+        val routeName = typedName.takeIf { it.removeColor().isNotBlank() }
+            ?: (if (insertIndex != null) state.activeNode?.route.orEmpty() else "")
+        val newRoute = routeName.takeIf { it.removeColor().isNotBlank() }
+        state.inRouteMode = false
+        if (insertIndex != null && newRoute == null) {
+            ChatUtils.userError("Enter a route name before #$insertIndex!")
+            return
+        }
+        if (newRoute == null) {
+            GraphNodeEditor.removeRoute()
+        } else {
+            GraphNodeEditor.setRoute(newRoute, insertIndex)
+        }
+        GraphEditor.feedback("Exited Route Mode.")
+    }
+
+    /**
+     * REGEX-TEST: Spot #3
+     * REGEX-TEST: Spot#3
+     * REGEX-TEST: #3
+     */
+    private val routeIndexPattern by RepoPattern.pattern(
+        "grapheditor.routeindex",
+        """^(?<route>.*?)\s*#(?<index>-?\d+)$""",
+    )
+
     private var moveToStart: LorenzVec? = null
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
+    private fun onPlayerMove(event: EntityMoveEvent<LocalPlayer>) {
         val location = moveToStart ?: return
         if (!GraphEditor.isEnabled()) {
             moveToStart = null

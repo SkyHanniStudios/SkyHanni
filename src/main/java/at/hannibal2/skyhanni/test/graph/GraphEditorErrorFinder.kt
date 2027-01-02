@@ -316,7 +316,7 @@ object GraphEditorErrorFinder {
         }
     }
 
-    private fun normalizeRouteName(name: String): String =
+    fun normalizeRouteName(name: String): String =
         name.removeColor()
             .trim()
             .replace(" ", "_")

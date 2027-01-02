@@ -37,7 +37,7 @@ object GraphNodeEditor {
     private val tagsToShow: MutableList<GraphNodeTag> = GraphNodeTag.entries.toMutableList()
 
     @HandleEvent
-    fun onGuiRenderTop() {
+    private fun onGuiRenderTop() {
         doRender()
     }
 
@@ -292,6 +292,79 @@ object GraphNodeEditor {
         node.extraWeight = weight
         ChatUtils.chat("Set extra weight to §e$weight§e.")
     }
+
+    fun setRoute(route: String, insertIndex: Int? = null) {
+        val node = state.activeNode ?: run {
+            ChatUtils.userError("No node selected!")
+            return
+        }
+        val routeNodes = state.nodes
+            .filter { isSameRoute(it.route, route) }
+            .sortedBy { it.routeIndex ?: Int.MAX_VALUE }
+            .toMutableList()
+        if (isSameRoute(node.route, route) && node.routeIndex != null) {
+            val currentIndex = routeNodes.indexOf(node) + 1
+            val targetIndex = insertIndex?.coerceIn(1, routeNodes.size)
+            val storedRoute = node.route ?: route
+            val routeTextChanged = storedRoute != route
+            if (!routeTextChanged && (targetIndex == null || targetIndex == currentIndex)) {
+                GraphEditor.feedback("This node is already on route ${node.route} §7#${node.routeIndex}")
+                return
+            }
+            GraphEditorHistory.save(if (routeTextChanged) "changed route ${node.id}" else "moved route ${node.id}")
+            if (routeTextChanged) {
+                routeNodes.forEach { it.route = route }
+            }
+            if (targetIndex == null || targetIndex == currentIndex) {
+                GraphEditor.feedback("Changed route to $route")
+                return
+            }
+            routeNodes.remove(node)
+            routeNodes.add(targetIndex - 1, node)
+            routeNodes.forEachIndexed { index, routeNode -> routeNode.routeIndex = index + 1 }
+            GraphEditor.feedback("Moved node in route $route §7#$targetIndex")
+            return
+        }
+        GraphEditorHistory.save("set route ${node.id}")
+        val existingRoute = routeNodes.firstOrNull()?.route
+        val oldRoute = node.route
+        routeNodes.remove(node)
+        val targetIndex = insertIndex?.coerceIn(1, routeNodes.size + 1) ?: (routeNodes.size + 1)
+        routeNodes.add(targetIndex - 1, node)
+        node.route = existingRoute ?: route
+        routeNodes.forEachIndexed { index, routeNode -> routeNode.routeIndex = index + 1 }
+        if (oldRoute != null && !isSameRoute(oldRoute, route)) {
+            normalizeRouteIndexes(oldRoute)
+        }
+        GraphEditor.feedback("Added node to route ${node.route} §7#${node.routeIndex}")
+    }
+
+    fun removeRoute() {
+        val node = state.activeNode ?: run {
+            ChatUtils.userError("No node selected!")
+            return
+        }
+        val route = node.route ?: run {
+            GraphEditor.feedback("This node is not on a route.")
+            return
+        }
+        GraphEditorHistory.save("removed route ${node.id}")
+        node.route = null
+        node.routeIndex = null
+        normalizeRouteIndexes(route)
+        GraphEditor.feedback("Removed node from route $route")
+    }
+
+    fun normalizeRouteIndexes(route: String) {
+        state.nodes
+            .filter { isSameRoute(it.route, route) }
+            .sortedBy { it.routeIndex ?: Int.MAX_VALUE }
+            .forEachIndexed { index, node -> node.routeIndex = index + 1 }
+    }
+
+    private fun isSameRoute(first: String?, second: String): Boolean =
+        first != null && GraphEditorErrorFinder.normalizeRouteName(first) ==
+            GraphEditorErrorFinder.normalizeRouteName(second)
 
     private fun isEnabled() = GraphEditor.isEnabled()
 }

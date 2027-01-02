@@ -18,8 +18,10 @@ object GraphEditorNodeOperations {
                 "Removed node since you were closer than 3 blocks from the active node."
             )
             GraphEditorHistory.save("removed node")
+            val route = closestNode.route
             nodes.remove(closestNode)
             edges.removeIf { it.isInEdge(closestNode) }
+            route?.let { GraphNodeEditor.normalizeRouteIndexes(it) }
             GraphEditor.updateCache()
             if (closestNode == state.activeNode) state.activeNode = null
             state.closestNode = null
@@ -67,8 +69,10 @@ object GraphEditorNodeOperations {
 
         val direction = getDirection(edge1, edge2, neighbors1, activeNode, neighbors2)
         GraphEditorHistory.save("dissolved node")
+        val route = activeNode.route
         edges.removeAll(edgePair)
         nodes.remove(activeNode)
+        route?.let { GraphNodeEditor.normalizeRouteIndexes(it) }
         state.activeNode = null
         addEdge(neighbors1, neighbors2, direction)
     }
