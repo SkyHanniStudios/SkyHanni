@@ -72,7 +72,7 @@ object WoodenButtonsHelper {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         findClosestSpot()
         checkBlowgunActivatedButtons()
     }

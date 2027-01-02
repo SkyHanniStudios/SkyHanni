@@ -96,7 +96,7 @@ object OwnInventoryData {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (inventorySnapshot.isEmpty()) {
             inventorySnapshot = getCurrentItems()
         }

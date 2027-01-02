@@ -56,7 +56,7 @@ object PrecisionMiningHighlight {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         lastParticle ?: return
         val deletionTime = deleteTime ?: return
         if (deletionTime.isInPast()) {

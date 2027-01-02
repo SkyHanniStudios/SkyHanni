@@ -4,28 +4,27 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.PartyApi
-import at.hannibal2.skyhanni.events.IslandJoinEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityCustomNameUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.KeyPressEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.packet.PacketReceivedEvent
 import at.hannibal2.skyhanni.events.mining.CorpseFoundEvent
 import at.hannibal2.skyhanni.events.mining.CorpseLootedEvent
 import at.hannibal2.skyhanni.features.mining.glacitemineshaft.corpse.CorpseType
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.utils.BlockUtils.isInLoadedChunk
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
 import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.RegexUtils.matches
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import at.hannibal2.skyhanni.utils.getLorenzVec
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawDynamicText
 import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
-import at.hannibal2.skyhanni.utils.toLorenzVec
-import net.minecraft.core.Direction
-import net.minecraft.core.Vec3i
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket
-import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
+import net.minecraft.world.entity.decoration.ArmorStand
 import kotlin.time.Duration.Companion.milliseconds
 
 @SkyHanniModule
@@ -33,42 +32,45 @@ object MineshaftWaypointManager {
     private val config get() = SkyHanniMod.feature.mining.glaciteMineshaft.waypointsConfig
 
     private const val LADDER_BLOCKS_FORWARD = 7
-    private const val LADDER_BLOCKS_DOWN = -15
+    private const val LADDER_BLOCKS_RIGHT = 2
+    private const val LADDER_BLOCKS_DOWN = 15
+
+    /**
+     * REGEX-TEST: Exit the Glacite Mineshaft
+     */
+    private val exitArmorStandPattern by RepoPattern.pattern(
+        "mining.glacitemineshaft.exitarmorstand",
+        "Exit the Glacite Mineshaft",
+    )
 
     val waypoints = mutableListOf<MineshaftWaypoint>()
+    private var ladderLocation: LorenzVec? = null
     private var timeLastShared = SimpleTimeMark.farPast()
-    private var isWorldLoaded = false
 
     @HandleEvent
     private fun onWorldChange() {
         waypoints.clear()
-        isWorldLoaded = false
+        ladderLocation = null
     }
 
+    // This isn't limited to Mineshafts because the armor stand could be sent before the island is detected.
     @HandleEvent
-    private fun onIslandJoin(event: IslandJoinEvent) {
-        if (event.island != IslandType.MINESHAFT) return
+    private fun onEntityNameUpdate(event: EntityCustomNameUpdateEvent<ArmorStand>) {
+        if (!exitArmorStandPattern.matches(event.cleanName)) return
+        if (hasWaypoint(MineshaftWaypoint.Type.ENTRANCE)) return
 
-        val spawnLocation = LocationUtils.getBlockBelowPlayer()
-        val direction = MinecraftCompat.localPlayerOrThrow.direction.unitVec3i
-
-        addEntranceWaypoints(spawnLocation, direction)
+        val location = event.entity.getLorenzVec().roundToBlock()
+        waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.ENTRANCE, location = location))
     }
 
-    @HandleEvent(onlyOnIsland = IslandType.MINESHAFT)
-    private fun onPacketReceived(event: PacketReceivedEvent) {
-        if (isWorldLoaded) return
+    // Not limited to Mineshaft because the player could move before the island is detected.
+    @HandleEvent
+    private fun onTick() {
+        val location = ladderLocation ?: calculateLadderLocation() ?: return
+        ladderLocation = location
 
-        when (event.packet) {
-            is ClientboundLevelChunkWithLightPacket -> isWorldLoaded = true
-            is ClientboundPlayerPositionPacket -> {
-                if (event.packet.relatives.isNotEmpty()) return
-
-                val spawnLocation = event.packet.change.position.toLorenzVec().add(y = -1).roundToBlock()
-                val direction = Direction.fromYRot(event.packet.change.yRot.toDouble()).unitVec3i
-
-                addEntranceWaypoints(spawnLocation, direction)
-            }
+        if (IslandType.MINESHAFT.isInIsland() && !hasWaypoint(MineshaftWaypoint.Type.LADDER)) {
+            waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.LADDER, location = location))
         }
     }
 
@@ -122,18 +124,16 @@ object MineshaftWaypointManager {
             }
     }
 
-    private fun addEntranceWaypoints(entranceLocation: LorenzVec, direction: Vec3i) {
-        waypoints.removeIf { it.type in listOf(MineshaftWaypoint.Type.ENTRANCE, MineshaftWaypoint.Type.LADDER) }
+    private fun hasWaypoint(type: MineshaftWaypoint.Type) = waypoints.any { it.type == type }
 
-        val ladderLocation = entranceLocation
-            // Move 7 blocks in front of the player to be in the ladder shaft
-            .add(x = direction.x * LADDER_BLOCKS_FORWARD, z = direction.z * LADDER_BLOCKS_FORWARD)
-            // Adjust 2 blocks to the right to be in the center of the ladder shaft
-            .add(x = direction.z * -2, z = direction.x * 2)
-            // Move 15 blocks down to be at the bottom of the ladder shaft
-            .add(y = LADDER_BLOCKS_DOWN)
+    private fun calculateLadderLocation(): LorenzVec? {
+        // Prevents using old location before the chunk is loaded.
+        val spawnLocation = LocationUtils.getBlockBelowPlayer()
+        if (!spawnLocation.isInLoadedChunk()) return null
 
-        waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.ENTRANCE, location = entranceLocation))
-        waypoints.add(MineshaftWaypoint(type = MineshaftWaypoint.Type.LADDER, location = ladderLocation))
+        val forward = LocationUtils.calculatePlayerFacingDirection()
+        val right = forward.rotateXZ(Math.toRadians(270.0))
+        val offset = forward * LADDER_BLOCKS_FORWARD + right * LADDER_BLOCKS_RIGHT
+        return (spawnLocation + offset).down(LADDER_BLOCKS_DOWN)
     }
 }

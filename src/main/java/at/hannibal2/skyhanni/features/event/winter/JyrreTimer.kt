@@ -63,7 +63,7 @@ object JyrreTimer {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
 
         if (display != null && !config.showInactive && duration <= 0.seconds) {

@@ -112,7 +112,7 @@ object HoppityLiveDisplay {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         reCheckInventoryState()
         if (!currentTimerActive) return
         lastKnownStatHash = 0

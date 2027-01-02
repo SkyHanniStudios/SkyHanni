@@ -95,7 +95,7 @@ object CurrentPetApi {
         lastAssertion[source]?.passedSince()?.let { it <= 5.seconds } ?: false
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val petData = pendingTabPetData ?: return
         if (shouldDelayTabAssertion()) return
         pendingTabPetData = null

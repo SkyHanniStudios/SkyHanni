@@ -85,7 +85,7 @@ object CrimsonIsleReputationHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    fun onTick() {
+    private fun onTick() {
         if (!config.enabled.get()) return
         if (!dirty && display.isEmpty()) {
             dirty = true

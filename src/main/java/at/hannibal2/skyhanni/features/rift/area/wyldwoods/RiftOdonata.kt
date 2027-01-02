@@ -29,7 +29,7 @@ object RiftOdonata {
     private val emptyBottle = "EMPTY_ODONATA_BOTTLE".toInternalName()
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (isEnabled()) {
             checkHand()
         }

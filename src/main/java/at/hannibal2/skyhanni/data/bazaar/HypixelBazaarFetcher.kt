@@ -64,7 +64,7 @@ object HypixelBazaarFetcher {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!canFetch()) return
         bazaarFetchCoroutine.launch { fetchAndProcessBazaarData() }
     }

@@ -188,7 +188,7 @@ object SeaCreatureDetectionApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         for (data in seaCreatures.values) data.updateNonWorld()
         recentMobs.removeIf { [mob, time] ->
             if (time.passedSince() < 1.2.seconds) return@removeIf false
@@ -208,7 +208,7 @@ object SeaCreatureDetectionApi {
     // This should hopefully make it so that if a sea creature dies while the player isn't in the area and the despawn timer
     // isn't up yet, it will be assumed that it died
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val playerPos = LocationUtils.playerLocation()
         for (data in entityIdToData.values) {
             if (!assumeDeathIfAreaLeft(data, playerPos)) continue

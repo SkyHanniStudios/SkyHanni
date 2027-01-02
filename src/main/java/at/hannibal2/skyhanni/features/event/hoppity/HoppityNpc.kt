@@ -51,7 +51,7 @@ object HoppityNpc {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isReminderEnabled()) return
         if (ReminderUtils.isBusy()) return
         if (SkyBlockUtils.isStrandedProfile) return
