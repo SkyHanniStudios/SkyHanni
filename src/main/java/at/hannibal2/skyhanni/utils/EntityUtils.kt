@@ -24,7 +24,6 @@ import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLessResets
 import at.hannibal2.skyhanni.utils.compat.normalizeAsArray
 import at.hannibal2.skyhanni.utils.render.FrustumUtils
 import net.minecraft.client.Minecraft
-import net.minecraft.client.player.RemotePlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -56,10 +55,18 @@ object EntityUtils {
         debugWrongEntity: Boolean = false,
     ): Boolean = getNameTagWith(y, contains, debugRightEntity, inaccuracy, debugWrongEntity) != null
 
-    fun getPlayerEntities(): MutableList<RemotePlayer> {
-        val list = mutableListOf<RemotePlayer>()
+    /**
+     * returns a list containing all non LocalPlayer & non NPC Player Entities in World.
+     */
+    fun getPlayerEntities(): List<Player> = getAllRealPlayerEntities().filter { !it.isLocalPlayer }
+
+    /**
+     * returns a list containing all LocalPlayer & non NPC Player Entities in World.
+     */
+    fun getAllRealPlayerEntities(): MutableList<Player> {
+        val list = mutableListOf<Player>()
         for (entity in MinecraftCompat.localWorldOrNull?.players().orEmpty()) {
-            if (!entity.isNpc() && entity is RemotePlayer) {
+            if (!entity.isNpc()) {
                 list.add(entity)
             }
         }

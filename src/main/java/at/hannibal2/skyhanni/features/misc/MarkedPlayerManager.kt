@@ -68,6 +68,7 @@ object MarkedPlayerManager {
     private fun findPlayers() {
         for (entity in EntityUtils.getPlayerEntities()) {
             if (entity in markedPlayers.values) continue
+            entity as? RemotePlayer ?: continue
 
             val name = entity.name.formattedTextCompatLessResets().lowercase()
             if (name in playerNamesToMark) {
