@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.ProfileStorageData
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
+import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.features.fame.ReminderUtils
@@ -53,6 +54,8 @@ object HoneyhiveReminder {
 
     private var notifyOnIslandSwap = false
     private var currentlyNavigating = false
+    private var queenBeeTitle: TitleContext? = null
+    private var queenBeeStreak = 0
 
     @HandleEvent(onlyOnIsland = IslandType.TORRHUS_CANYON)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
@@ -65,9 +68,24 @@ object HoneyhiveReminder {
             }
 
             config.queenBeeNotification && queenBeePattern.matches(message) -> {
-                TitleManager.sendTitle("§6Honeyhive Instantly Refilled!")
+                onQueenBeeRefill()
             }
         }
+    }
+
+    private fun onQueenBeeRefill() {
+        val activeTitle = queenBeeTitle
+        if (activeTitle?.alive == true) {
+            queenBeeStreak++
+            activeTitle.stop()
+        } else {
+            queenBeeStreak = 1
+        }
+        val suffix = if (queenBeeStreak > 1) " (x$queenBeeStreak)" else ""
+        TitleManager.sendTitle(
+            "§6Honeyhive Instantly Refilled!$suffix",
+            addType = if (queenBeeStreak > 1) FORCE_FIRST else QUEUE,
+        )?.let { queenBeeTitle = it }
     }
 
     @HandleEvent
@@ -138,6 +156,9 @@ object HoneyhiveReminder {
     @HandleEvent
     private fun onIslandLeave() {
         currentlyNavigating = false
+        queenBeeTitle?.stop()
+        queenBeeTitle = null
+        queenBeeStreak = 0
     }
 
     @HandleEvent(onlyOnIsland = IslandType.TORRHUS_CANYON)
