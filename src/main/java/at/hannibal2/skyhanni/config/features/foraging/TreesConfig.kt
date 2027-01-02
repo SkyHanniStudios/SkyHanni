@@ -21,10 +21,9 @@ class TreesConfig {
     val progress = TreeProgressConfig()
 
     @Expose
-    @ConfigOption(name = "Compact Sweep Details", desc = "Compacts messages related to Sweep Details calculations.")
-    @ConfigEditorBoolean
-    @FeatureToggle
-    var compactSweepDetails = true
+    @ConfigOption(name = "Compact Sweep Details", desc = "")
+    @Accordion
+    val compactSweep = CompactSweepDetailsConfig()
 
     @Expose
     @ConfigOption(name = "Mute Tree Breaking", desc = "Mutes the sound of the tree fully breaking.")

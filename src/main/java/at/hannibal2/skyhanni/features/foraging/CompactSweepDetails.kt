@@ -2,6 +2,7 @@ package at.hannibal2.skyhanni.features.foraging
 
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
+import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.storage.Resettable
 import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.IslandTypeTag
@@ -14,14 +15,16 @@ import at.hannibal2.skyhanni.utils.RegexUtils.groupOrEmpty
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.chat.TextHelper.asComponent
 import at.hannibal2.skyhanni.utils.chat.TextHelper.onClick
+import at.hannibal2.skyhanni.utils.chat.TextHelper.send
 import at.hannibal2.skyhanni.utils.compat.hover
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
 @SkyHanniModule
 object CompactSweepDetails {
 
-    private val config get() = SkyHanniMod.feature.foraging.trees
+    private val config get() = SkyHanniMod.feature.foraging.trees.compactSweep
     private val patternGroup = RepoPattern.group("foraging.sweep-details")
+    private val messageIds = mutableListOf<Int>()
 
     /**
      * REGEX-TEST: §6Sweep Details: §r§2442∮ Sweep
@@ -80,10 +83,11 @@ object CompactSweepDetails {
     private var sweepDetailsAreDirty = false
     private var isInsideSweepDetails = false
     private var sweepDetails: SweepDetails = SweepDetails()
+    private var count = 0
 
     @HandleEvent
     fun onChat(event: SkyHanniChatEvent.Allow) {
-        if (!isInIsland() || !config.compactSweepDetails) return
+        if (!isInIsland() || !config.enabled) return
         sweepDetailsPattern.matchMatcher(event.message) {
             if (sweepDetails.penalties.isNotEmpty()) {
                 sendCompactedResults()
@@ -147,6 +151,11 @@ object CompactSweepDetails {
         resetSweepDetailsVariables()
     }
 
+    @HandleEvent
+    private fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
+        event.move(153, "foraging.trees.compactSweepDetails", "foraging.trees.compactSweep.compactSweepDetails")
+    }
+
     private fun sendCompactedResults() {
         sweepDetails.penalties.add(
             "§6Final Logs: §a${sweepDetails.logs} " +
@@ -186,8 +195,14 @@ object CompactSweepDetails {
                 HypixelCommands.treeGifts()
             },
         )
-
-        ChatUtils.chat(chatComponent, prefix = false)
+        val limit = config.compactSweepAmount
+        count += 1
+        if (limit != 0) {
+            while (messageIds.size < limit) messageIds.add(ChatUtils.getUniqueMessageId())
+            chatComponent.send(messageIds[count % limit])
+        } else {
+            ChatUtils.chat(chatComponent, prefix = false)
+        }
         resetSweepDetailsVariables()
     }
 
