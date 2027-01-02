@@ -64,10 +64,10 @@ object ActiveBossTransparency {
 
             val category = mob.category
             if (category == MobCategory.SLAYER) {
-                // hide own slayer boss
+                // always show own slayer boss
                 if (mob.belongsToPlayer()) return
 
-                // hide carry boss
+                // always show carried bosses
                 if (CarryTracker.isCustomer(mob.ownerNameOrEmpty)) return
 
             }
