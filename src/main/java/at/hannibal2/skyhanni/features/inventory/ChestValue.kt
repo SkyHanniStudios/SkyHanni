@@ -241,10 +241,10 @@ object ChestValue {
         for ([i, stack] in stacks) {
             val internalName = stack.getInternalNameOrNull() ?: continue
             if (internalName.getItemStackOrNull() == null) continue
-            val list = mutableListOf<String>()
-            val total = EstimatedItemValueCalculator.calculate(stack, list).first
+            val (total = totalPrice, costBreakdown) = EstimatedItemValueCalculator.calculate(stack)
             val key = "$internalName+$total"
 
+            val list = costBreakdown.toMutableList()
             list.add("§aTotal: §6§l${total.formatPrice()} coins")
             if (total == 0.0) continue
             val item = getOrPut(key) {

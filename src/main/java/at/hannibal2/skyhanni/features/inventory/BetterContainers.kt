@@ -15,19 +15,20 @@ import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
+import at.hannibal2.skyhanni.utils.collection.WeakIdentityCache
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat
 import at.hannibal2.skyhanni.utils.compat.ColoredBlockCompat.Companion.isStainedGlassPane
 import at.hannibal2.skyhanni.utils.compat.DyeCompat.Companion.isDye
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.isNotEmpty
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.container
-import at.hannibal2.skyhanni.utils.compat.getTooltip
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import com.google.gson.JsonObject
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.Identifier
 import net.minecraft.world.Container
 import net.minecraft.world.inventory.ChestMenu
@@ -51,14 +52,47 @@ object BetterContainers {
 
     private val config get() = SkyHanniMod.feature.inventory.improvedSBMenus
 
-    private val x: Identifier = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54")
+    enum class SlotType(val matches: (SafeItemStack) -> Boolean) {
+        BLANK({ stack -> isBlankStack(stack) }),
+        TOGGLE_ON({ stack -> isToggleCommon(stack, "disable") }),
+        TOGGLE_OFF({ stack -> isToggleCommon(stack, "enable") }),
+        BUTTON({ stack -> isButtonStack(stack) }),
+        OTHER({ _ -> true }),
+        ;
 
-    private val toggleOff = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/toggle_off.png")
-    private val toggleOn = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/toggle_on.png")
-    private val dynamic54Base = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/style1/dynamic_54.png")
-    private val dynamic54Slot = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/style1/dynamic_54_slot_ctm.png")
-    private val dynamic54Button = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_54/style1/dynamic_54_button_ctm.png")
-    private val customDynamicChest = Identifier.fromNamespaceAndPath("skyhanni", "dynamic_chest_inventory.png")
+        companion object {
+            private fun isBlankStack(stack: SafeItemStack): Boolean = stack.isStainedGlassPane(ColoredBlockCompat.BLACK) &&
+                stack.count == 1 &&
+                stack.get(DataComponents.TOOLTIP_DISPLAY)?.hideTooltip == true
+
+            private fun isToggleCommon(stack: SafeItemStack, verb: String): Boolean {
+                val hasText = stack.getLore().takeIfNotEmpty()?.last()?.endsWith("Click to $verb!") ?: false
+                return hasText && stack.isDye()
+            }
+
+            private fun isButtonStack(
+                stack: SafeItemStack?,
+            ): Boolean {
+                val realStack = stack ?: return false
+                val isGlassPane = realStack.isStainedGlassPane()
+                val isUnknownInternalName = realStack.getInternalNameOrNull() == null
+                // Toggles also count as buttons by this definition,
+                // but they are handled separately in the slotTypeCache
+                return !isGlassPane && !isUnknownInternalName
+            }
+        }
+    }
+
+    private val slotTypeCache = WeakIdentityCache.sized<SafeItemStack, SlotType>(128) { stack ->
+        SlotType.entries.find { entry -> entry.matches(stack) } ?: SlotType.OTHER
+    }
+
+    private val toggleOff = SkyHanniMod.id("dynamic_54/toggle_off.png")
+    private val toggleOn = SkyHanniMod.id("dynamic_54/toggle_on.png")
+    private val dynamic54Base = SkyHanniMod.id("dynamic_54/style1/dynamic_54.png")
+    private val dynamic54Slot = SkyHanniMod.id("dynamic_54/style1/dynamic_54_slot_ctm.png")
+    private val dynamic54Button = SkyHanniMod.id("dynamic_54/style1/dynamic_54_button_ctm.png")
+    private val customDynamicChest = SkyHanniMod.id("dynamic_chest_inventory.png")
 
     /**
      * REGEX-TEST: navigate the maze
@@ -100,7 +134,7 @@ object BetterContainers {
     @JvmStatic
     fun slotCanBeHighlighted(slot: Slot, original: Boolean): Boolean {
         return if (!isOverriding) original
-        else !isBlankStack(slot.item)
+        else !slot.item.isSlotType(BLANK)
     }
 
     fun reset() {
@@ -113,26 +147,29 @@ object BetterContainers {
     }
 
     @HandleEvent
-    fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
+    private fun onSlotClick(event: GuiContainerEvent.SlotClickEvent) {
         if (!isOverriding) return
         val slot = event.slot ?: return
-        val isBlankStack = isBlankStack(slot.item)
-        val isButtonStack = isButtonStack(slot.item)
+        val slotType = slot.item.slotType
+        val isBlankStack = slotType == BLANK
+        val isButtonStack = slotType == BUTTON
         if (!(isBlankStack || isButtonStack)) return
         clickSlot(event.slotId)
+        slotTypeCache.clear()
         if (isBlankStack) event.makePickblock()
     }
 
     @HandleEvent
-    fun onSlotPre(event: GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPre) {
+    private fun onSlotPre(event: GuiContainerEvent.DrawSlotEvent.GuiContainerDrawSlotPre) {
         if (!isOverriding) return
-        val slot = event.slot
-        val shouldRender = shouldRenderStack(slot.item)
-        if (!shouldRender) event.cancel()
+        when (event.slot.item.slotType) {
+            BLANK, TOGGLE_ON, TOGGLE_OFF -> event.cancel()
+            else -> {}
+        }
     }
 
     @HandleEvent
-    fun onGuiContainerPreDraw(event: GuiContainerEvent.PreDraw) {
+    private fun onGuiContainerPreDraw(event: GuiContainerEvent.PreDraw) {
         if (event.gui !is ContainerScreen) return reset()
         chestOpen = SkyBlockUtils.inSkyBlock && config.enabled
         if (!chestOpen) return
@@ -145,7 +182,7 @@ object BetterContainers {
         }
         hasNullPane = (0 until inventory.containerSize).any { slotIndex ->
             val stack = inventory.getItem(slotIndex)
-            isBlankStack(stack)
+            stack.isSlotType(BLANK)
         }
     }
 
@@ -190,9 +227,9 @@ object BetterContainers {
         bufferedImageButton = readImageResources(buttonStyle.buttonId, dynamic54Button)
     }
 
-    private fun shouldRenderStack(stack: SafeItemStack): Boolean {
-        return !isBlankStack(stack) && !isToggleOff(stack) && !isToggleOn(stack)
-    }
+    private val SafeItemStack.slotType get() = slotTypeCache[this]
+
+    private fun SafeItemStack.isSlotType(type: SlotType) = slotType == type
 
     fun clickSlot(slot: Int) {
         clickedSlotAt = SimpleTimeMark.now()
@@ -200,27 +237,6 @@ object BetterContainers {
     }
 
     private fun getClickedSlot(): Int = if (clickedSlotAt.passedSince() <= 500.milliseconds) clickedSlot else -1
-
-    private fun isBlankStack(stack: SafeItemStack): Boolean = stack.isStainedGlassPane(ColoredBlockCompat.BLACK) &&
-        stack.count == 1 &&
-        stack.getTooltip().isEmpty()
-
-    private fun isButtonStack(
-        stack: SafeItemStack?,
-    ): Boolean {
-        val realStack = stack ?: return false
-        val isGlassPane = realStack.isStainedGlassPane()
-        val isUnknownInternalName = realStack.getInternalNameOrNull() == null
-        val isToggle = isToggleOn(realStack) || isToggleOff(realStack)
-        return !isGlassPane && !isUnknownInternalName && !isToggle
-    }
-
-    private fun isToggleOn(stack: SafeItemStack): Boolean = isToggleCommon(stack, "disable")
-    private fun isToggleOff(stack: SafeItemStack): Boolean = isToggleCommon(stack, "enable")
-    private fun isToggleCommon(stack: SafeItemStack, verb: String): Boolean {
-        val hasText = stack.getLore().takeIfNotEmpty()?.last()?.endsWith("Click to $verb!") ?: false
-        return hasText && stack.isDye()
-    }
 
     fun getTextureIdentifier(original: Identifier): Identifier {
         if (!chestOpen) return original
@@ -288,12 +304,12 @@ object BetterContainers {
             val superpairsOverride = isSuperpairs && index > 9 && index < size - 9
             isButton[cI][rI] = when {
                 ultraSequencerOverride || superpairsOverride -> false
-                else -> isButtonStack(stack)
+                else -> stack.isSlotType(BUTTON)
             }
 
             // This is weird, but it was a logical flip of a no-op from NEU's code :shrug:
             if (!isButton[cI][rI] || lastClickedSlot != index) {
-                isSlot[cI][rI] = !isBlankStack(stack) && !isButton[cI][rI]
+                isSlot[cI][rI] = !stack.isSlotType(BLANK) && !isButton[cI][rI]
             }
         }
 
@@ -310,8 +326,9 @@ object BetterContainers {
             val x = 7 * horizontalTexMult + xi * 18 * horizontalTexMult
             val y = 17 * verticalTexMult + yi * 18 * verticalTexMult
 
-            val on: Boolean = isToggleOn(stack)
-            val off: Boolean = isToggleOff(stack)
+            val slotType = stack.slotType
+            val on: Boolean = slotType == TOGGLE_ON
+            val off: Boolean = slotType == TOGGLE_OFF
 
             if (on || off) {
                 for (x2 in 0..17) {
