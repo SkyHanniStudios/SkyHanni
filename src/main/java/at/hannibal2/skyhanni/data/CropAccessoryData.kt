@@ -33,7 +33,7 @@ object CropAccessoryData {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!event.repeatSeconds(5)) return
 
         accessoryInInventory = bestCropAccessory(InventoryUtils.getItemsInOwnInventory())

@@ -77,7 +77,7 @@ object UbikReminder {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         val storage = storage ?: return
         if (storage.ubikRemindTime.isInFuture()) return
         if (config.ubikReminder) {

@@ -9,9 +9,9 @@ import at.hannibal2.skyhanni.data.mob.MobFilter.isRealPlayer
 import at.hannibal2.skyhanni.data.repo.SkyHanniRepoManager
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.TitleReceivedEvent
 import at.hannibal2.skyhanni.events.entity.EntityRenderCheckEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -108,7 +108,7 @@ object DanceRoomHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         // We want this to run even if not enabled, so that the Hide Other Players feature
         // properly updates without the helper being enabled
         if (event.isMod(10)) {
@@ -171,7 +171,7 @@ object DanceRoomHelper {
     }
 
     @HandleEvent
-    fun onServerTick() {
+    private fun onServerTick() {
         if (!inRoom) return
 
         if (countdownTicks > 0) countdownTicks--

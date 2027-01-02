@@ -113,7 +113,7 @@ object CurrentChatDisplay {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         update()
     }

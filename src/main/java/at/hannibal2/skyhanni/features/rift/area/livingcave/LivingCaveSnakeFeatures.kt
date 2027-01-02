@@ -109,7 +109,7 @@ object LivingCaveSnakeFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
 
         if (SkyBlockUtils.debug && PlayerUtils.isSneaking() && snakes.isNotEmpty()) {

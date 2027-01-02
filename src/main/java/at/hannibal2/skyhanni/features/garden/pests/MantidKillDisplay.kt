@@ -50,7 +50,7 @@ object MantidKillDisplay {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         checkForExpired()
         updateDisplay()
     }

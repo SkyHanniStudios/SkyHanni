@@ -61,7 +61,7 @@ object BlazeSlayerDaggerHelper {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!config.daggers) return
 
         val dagger = getDaggerFromStack(InventoryUtils.getItemInHand())

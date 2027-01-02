@@ -27,7 +27,7 @@ object MiningEventDisplay {
     private val islandEventData = mutableMapOf<IslandType, MiningIslandEventInfo>()
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
-    fun onSecondPassed() = updateDisplay()
+    private fun onSecondPassed() = updateDisplay()
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MINING_EVENT_DISPLAY])
     private fun onGuiRenderOverlay() {

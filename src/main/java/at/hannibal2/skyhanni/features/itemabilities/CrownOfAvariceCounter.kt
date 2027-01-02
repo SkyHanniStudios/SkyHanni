@@ -74,7 +74,7 @@ object CrownOfAvariceCounter {
 
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         if (!isWearingCrown) return
         // No need to update if paused, we'll unpause with onInventoryUpdated

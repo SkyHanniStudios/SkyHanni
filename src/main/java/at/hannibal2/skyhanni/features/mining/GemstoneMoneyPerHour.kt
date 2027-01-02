@@ -187,7 +187,7 @@ object GemstoneMoneyPerHour {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled() || lastMined.isFarPast()) display = emptyList()
         else if (lastMined.passedSince() > config.timeoutTime.toInt().seconds) {
             if (config.shouldPause) paused = true

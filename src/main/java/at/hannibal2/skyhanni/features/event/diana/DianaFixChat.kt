@@ -31,7 +31,7 @@ object DianaFixChat {
     private var foundGuess = false
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         if (lastSpadeUse.passedSince() > 1.minutes) return
 

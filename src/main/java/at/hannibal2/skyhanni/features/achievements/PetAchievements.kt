@@ -58,7 +58,7 @@ object PetAchievements {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (AchievementManager.isCompleted(TURTLE_ACHIEVEMENT)) return
         if (!event.repeatSeconds(10)) return
         val pets = ProfileStorageData.petProfiles?.pets ?: return

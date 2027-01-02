@@ -1,7 +1,7 @@
 package at.hannibal2.skyhanni.utils
 
 import at.hannibal2.skyhanni.api.event.HandleEvent
-import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniServerTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.DelayedRun.withErrorHandling
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.drainTo
@@ -15,7 +15,7 @@ import kotlin.time.Duration
  * server ticks. This makes it useful for timers and actions that should stay in sync
  * with the server tick rate and be affected by server lag.
  *
- * Tasks are queued from any context and are executed when the [ServerTickEvent] is
+ * Tasks are queued from any context and are executed when the [SkyHanniServerTickEvent] is
  * fired, which occurs on the networking thread.
  */
 @SkyHanniModule

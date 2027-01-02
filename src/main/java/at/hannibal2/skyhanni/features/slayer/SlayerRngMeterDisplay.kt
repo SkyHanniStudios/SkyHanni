@@ -79,7 +79,7 @@ object SlayerRngMeterDisplay {
     var rngScore = emptyMap<String, Map<NeuInternalName, Long>>()
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
 
         if (!lastItemDroppedTime.isFarPast() && lastItemDroppedTime.passedSince() > 4.seconds) {

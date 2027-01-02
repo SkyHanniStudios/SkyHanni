@@ -154,7 +154,7 @@ object FireFreezeFeatures {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         fireFreezes.values.removeIf { it.frozen || it.startTime.passedSince() > 2.seconds }
         affectedMobs.removeIf { [mob, time] -> !mob.isAlive || time.isInPast() }
     }
