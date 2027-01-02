@@ -265,7 +265,7 @@ To add a node to a route:
 
 Type the route name with a position (for example `Spot #3` or `Spot#3`, or only `#3` to move the node within its current route) to insert the node at that position; the following nodes shift up by one. A node already on the route moves to the typed position. Positions below 1 or behind the last node are treated as the first or last position, so no gap is created.
 
-To change the color of a route, type its name with a different color code on one of its nodes (for example `&&aSpot`); all nodes of the route get the new color.
+To change the color of a route, type its name with a different color code on one of its nodes (for example `&&aSpot`); all nodes of the route get the new color. If the route has a color code, include it when typing a position (for example `&&fSpot #3`), or type only `#3` to move the node within its current route; typing the name without the color code renames the whole route and removes its color.
 
 Clear the text and press **Enter** to remove the node from the route again.
 Removing a node in the middle renumbers the remaining nodes of the route, so the indexes stay without gaps.

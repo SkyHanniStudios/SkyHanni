@@ -22,6 +22,7 @@ import at.hannibal2.skyhanni.utils.LorenzVec
 import at.hannibal2.skyhanni.utils.NumberUtil.formatIntOrNull
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RaycastUtils
+import at.hannibal2.skyhanni.utils.RegexUtils.matchGroups
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SimpleTimeMark.Companion.fromNow
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
@@ -285,10 +286,9 @@ object GraphEditorInput {
 
     private fun saveAndExitRouteMode() {
         val routeText = textBox.finalText().trim()
-        val matcher = routeIndexPattern.matcher(routeText)
-        val positionMatch = matcher.takeIf { it.matches() }
-        val typedName = if (positionMatch == null) routeText else positionMatch.group("route").trim()
-        val insertIndex = positionMatch?.group("index")?.formatIntOrNull()
+        val matchGroups = routeIndexPattern.matchGroups(routeText, "route", "index")
+        val typedName = matchGroups?.getOrNull(0)?.trim() ?: routeText
+        val insertIndex = matchGroups?.getOrNull(1)?.formatIntOrNull()
         val routeName = typedName.takeIf { it.removeColor().isNotBlank() }
             ?: (if (insertIndex != null) state.activeNode?.route.orEmpty() else "")
         val newRoute = routeName.takeIf { it.removeColor().isNotBlank() }
