@@ -42,7 +42,7 @@ object NavigateAllCommand {
      */
     private fun startNavigation(input: String) {
         val graph = IslandGraphs.currentIslandGraph ?: run {
-            ChatUtils.userError("Graph data for this island not loaded yet.")
+            ChatUtils.userError(IslandGraphs.missingGraphMessage())
             return
         }
         val target = resolveTarget(input, graph) ?: run {

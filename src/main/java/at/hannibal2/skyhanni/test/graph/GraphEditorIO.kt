@@ -124,7 +124,8 @@ object GraphEditorIO {
     }
 
     fun loadThisIsland() {
-        val graph = IslandGraphs.currentIslandGraph ?: return ChatUtils.userError("This island does not have graph data!")
+        val graph = IslandGraphs.currentIslandGraph
+            ?: return ChatUtils.userError("This island does not have graph data! State: ${IslandGraphs.graphState}")
         IslandGraphs.disabledNodesReason?.let {
             if (GraphEditor.bypassTempRemoveTimer.isInPast()) {
                 IslandGraphs.enableAllNodes()

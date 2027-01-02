@@ -220,7 +220,7 @@ object SpiderDenRelicPathfinder {
 
     private fun reload() {
         val graph = IslandGraphs.currentIslandGraph ?: run {
-            data = createEmptyData("island graph is empty")
+            data = createEmptyData("no island graph, state: ${IslandGraphs.graphState}")
             return
         }
 

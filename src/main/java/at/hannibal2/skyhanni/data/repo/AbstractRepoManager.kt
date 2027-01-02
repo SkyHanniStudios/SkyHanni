@@ -129,6 +129,7 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         unsuccessfulConstants.add(constant)
         logger.throwErrorWithCause("Could not load constant '$constant'", e)
     }
+
     fun getFailedConstants() = unsuccessfulConstants.toList()
     fun getGitHubRepoPath(): String = gitRepo.location
 
@@ -199,10 +200,16 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
     @PublishedApi
     internal fun resolvePath(dir: String, name: String) = "$dir/$name.json"
 
+    // inline functions such as getConstant compile a call to exactly this signature into their callers,
+    // so it must not become a default parameter: incremental builds then fail with NoSuchMethodError
     @PublishedApi
-    internal fun readJsonElement(path: String): JsonElement? {
+    internal fun readJsonElement(path: String): JsonElement? = readJsonElement(path, logMissing = true)
+
+    @PublishedApi
+    internal fun readJsonElement(path: String, logMissing: Boolean): JsonElement? {
         if (repoFileSystem.exists(path)) return repoFileSystem.readJson(path)
         with(repoFileSystem) { repoSource.readJsonFromSource(path) }?.let { return it }
+        if (!logMissing) return null
         logger.error("Repo file not found: $path")
         return null
     }
@@ -220,6 +227,25 @@ abstract class AbstractRepoManager<E : AbstractRepoReloadEvent> {
         }
     }.getOrElse { e ->
         logger.throwErrorWithCause("Repo parsing error while trying to read constant '$fileName'", e)
+    }
+
+    /** Like [getRepoDataAsync], but returns null without logging when the file does not exist. */
+    @Suppress("InjectDispatcher")
+    internal suspend inline fun <reified T : Any> getRepoDataOrNullAsync(
+        directory: String,
+        fileName: String,
+        gson: Gson = ConfigManager.gson,
+    ): T? {
+        val result = runCatching {
+            val json = readJsonElement(resolvePath(directory, fileName), logMissing = false) ?: return null
+            check(!json.isJsonNull) { "Repo file '$fileName' contains only null." }
+            withContext(Dispatchers.Default) {
+                gson.fromJson<T>(json)
+            }
+        }
+        return result.getOrElse { e ->
+            logger.throwErrorWithCause("Repo parsing error while trying to read constant '$fileName'", e)
+        }
     }
 
     // <editor-fold desc="Repo Management">

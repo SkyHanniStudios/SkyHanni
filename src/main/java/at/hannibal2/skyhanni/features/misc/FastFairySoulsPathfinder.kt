@@ -237,7 +237,7 @@ object FastFairySoulsPathfinder {
         val currentIsland = SkyBlockUtils.currentIsland
         val graph = IslandGraphs.currentIslandGraph ?: run {
             data = createEmptyData().also {
-                it.debugState = "island graph is empty"
+                it.debugState = "no island graph, state: ${IslandGraphs.graphState}"
             }
             return
         }

@@ -46,8 +46,11 @@ object NavigateClipboardCommand {
      * @param mode Whether the locations are reordered into the shortest route or visited as they were pasted.
      */
     private fun startNavigation(mode: ClipboardRouteMode) {
-        val graph = IslandGraphs.currentIslandGraph
-        if (graph == null || graph.none { it.enabled }) {
+        val graph = IslandGraphs.currentIslandGraph ?: run {
+            ChatUtils.userError(IslandGraphs.missingGraphMessage())
+            return
+        }
+        if (graph.none { it.enabled }) {
             ChatUtils.userError("There is no path finder network on this island.")
             return
         }
