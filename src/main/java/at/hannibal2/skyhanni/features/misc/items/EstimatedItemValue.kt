@@ -243,7 +243,7 @@ object EstimatedItemValue {
         lastToolTipTime = SimpleTimeMark.now()
     }
 
-    private fun SafeItemStack.shouldIgnoreDraw(): Boolean {
+    internal fun SafeItemStack.shouldIgnoreDraw(): Boolean {
         this.getInternalNameOrNull()?.let { internalName ->
             val name = this.hoverName.formattedTextCompatLeadingWhiteLessResets()
             return (
