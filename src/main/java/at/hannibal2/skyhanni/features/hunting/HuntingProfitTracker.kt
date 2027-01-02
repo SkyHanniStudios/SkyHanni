@@ -160,7 +160,7 @@ object HuntingProfitTracker {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<ItemsJson>("Items")
         huntingTools = buildList {
             data.huntingBlackholes?.let { addAll(it) }

@@ -359,7 +359,7 @@ object MaxwellApi {
 
     // Load powers from repo
     @HandleEvent
-    private fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<MaxwellPowersJson>("MaxwellPowers")
         powers.clear()
         data.powers.let(powers::addAll)

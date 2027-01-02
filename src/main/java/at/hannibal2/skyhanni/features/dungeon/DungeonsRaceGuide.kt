@@ -43,7 +43,7 @@ object DungeonsRaceGuide {
     }
 
     @HandleEvent
-    private fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<DungeonHubRacesJson>("DungeonHubRaces")
         parkourHelpers.clear()
         for ([key, map] in data.data) {

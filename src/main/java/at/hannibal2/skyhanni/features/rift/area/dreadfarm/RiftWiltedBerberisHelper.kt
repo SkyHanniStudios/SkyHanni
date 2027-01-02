@@ -111,7 +111,7 @@ object RiftWiltedBerberisHelper {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         fieldCenters = event.getConstant<WiltedBerberisLocationsJson>("rift/WiltedBerberisLocations")
             .fieldCenters.associate { it.position to it.count }
         fieldSequences = fieldCenters.keys.associateWith { BerberisSequence(it) }

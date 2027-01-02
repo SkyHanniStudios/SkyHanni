@@ -49,7 +49,7 @@ object CrimsonIsleReputationHelper {
     )
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<CrimsonIsleReputationJson>("CrimsonIsleReputation")
         DailyMiniBossHelper.processRepoData(data.MINIBOSS)
         DailyKuudraBossHelper.processRepoData(data.KUUDRA)

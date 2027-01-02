@@ -104,7 +104,7 @@ object EnchantParser {
     private var enchants: EnchantsJson = EnchantsJson()
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         this.enchants = event.getConstant<EnchantsJson>("Enchants")
     }
 

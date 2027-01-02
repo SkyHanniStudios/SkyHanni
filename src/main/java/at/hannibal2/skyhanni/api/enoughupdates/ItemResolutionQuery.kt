@@ -88,7 +88,7 @@ class ItemResolutionQuery {
         private var shardNameOverrides: Map<String, String> = emptyMap()
 
         @HandleEvent
-        fun onRepoReload(event: RepositoryReloadEvent) {
+        private suspend fun onRepoReload(event: RepositoryReloadEvent) {
             val data = event.getConstant<ItemsJson>("Items")
             renamedEnchantments = data.renamedEnchantments
             shardNameOverrides = data.shardNameOverrides

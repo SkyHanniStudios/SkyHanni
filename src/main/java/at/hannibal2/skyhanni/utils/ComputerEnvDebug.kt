@@ -34,7 +34,7 @@ object ComputerEnvDebug {
     }
 
     @HandleEvent
-    private fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val repoJson = event.getConstant<LaunchersJson>("Launchers")
         launchers = repoJson.launchers
         genericStacks = repoJson.genericStacks

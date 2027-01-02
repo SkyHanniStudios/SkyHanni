@@ -97,7 +97,7 @@ object DnaAnalyzerSolver {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val data = event.getConstant<GardenJson>("Garden")
         dnaSolverAllowsEnds = data.dnaSolverAllowsEnds
     }

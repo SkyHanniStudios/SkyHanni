@@ -244,3 +244,7 @@ potential-bugs:
 coroutines:
     InjectDispatcher: # we don't use dependency injection
         active: false
+    RedundantSuspendModifier:
+        active: true
+        ignoreAnnotated:
+            - 'HandleEvent'

@@ -27,12 +27,12 @@ object ReplaceHoppityWithContributor {
     private val replaceMap = mutableMapOf<String, String>()
 
     @HandleEvent(priority = 5)
-    fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+    private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
         update()
     }
 
     @HandleEvent(priority = HandleEvent.LOW)
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         update()
     }
 

@@ -33,7 +33,7 @@ object HighlightVisitorsOutsideOfGarden {
     private val config get() = VisitorApi.config
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         visitorJson = event.getConstant<GardenJson>(
             "Garden",
         ).visitors.values.groupBy {

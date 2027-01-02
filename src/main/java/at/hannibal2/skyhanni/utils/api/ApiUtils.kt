@@ -126,7 +126,7 @@ object ApiUtils {
     private var disabledApis: DisabledApiJson? = null
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         disabledApis = event.getConstant<DisabledApiJson>("misc/DisabledApi")
     }
 

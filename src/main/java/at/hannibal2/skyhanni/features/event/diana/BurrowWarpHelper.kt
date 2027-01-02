@@ -212,7 +212,7 @@ object BurrowWarpHelper {
     var warpLocationData: Map<String, WarpLocationData>? = null
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         val constant = event.getConstant<WarpsJson>("Warps")
         warpLocationData = constant.warpLocation
     }

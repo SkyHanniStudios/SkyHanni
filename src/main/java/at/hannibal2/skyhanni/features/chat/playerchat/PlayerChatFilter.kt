@@ -25,7 +25,7 @@ object PlayerChatFilter {
     }
 
     @HandleEvent
-    fun onRepoReload(event: RepositoryReloadEvent) {
+    private suspend fun onRepoReload(event: RepositoryReloadEvent) {
         filters.clear()
         var countFilters = 0
 

@@ -29,7 +29,7 @@ class HypixelItemApi {
         fun getNpcPrice(internalName: NeuInternalName) = prices[internalName]
 
         @HandleEvent
-        fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
+        private suspend fun onNeuRepoReload(event: NeuRepositoryReloadEvent) {
             val constant = event.getConstant<NeuGeorgeJson>("george")
             georgePrices = constant.prices ?: return
             prices = georgePrices + npcPrices
