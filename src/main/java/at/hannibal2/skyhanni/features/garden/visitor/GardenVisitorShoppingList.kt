@@ -67,20 +67,10 @@ object GardenVisitorShoppingList {
         }
 
         drawShoppingList(shoppingList)
-        drawVisitorSection(
-            visitors = newVisitors,
-            header = "New Visitor",
-            renderer = {
-                drawNewVisitor(it)
-            },
-        )
-        drawVisitorSection(
-            visitors = knownVisitors,
-            header = "Visitor",
-            renderer = {
-                drawVisitor(it)
-            },
-        )
+        drawVisitorSection(newVisitors, "New Visitor") { drawNewVisitor(it) }
+        if (!config.hideKnownVisitors) {
+            drawVisitorSection(knownVisitors, "Visitor") { drawVisitor(it) }
+        }
     }
 
     private fun MutableList<Renderable>.drawVisitorSection(
@@ -236,7 +226,6 @@ object GardenVisitorShoppingList {
 
     /**
      * Draws a single new-visitor entry with item preview.
-     * Click toggles [VisitorApi.Visitor.ignoreShoppingList].
      */
     private fun MutableList<Renderable>.drawNewVisitor(visitor: VisitorApi.Visitor) {
         val visitorName = visitor.visitorName
@@ -312,7 +301,7 @@ object GardenVisitorShoppingList {
     }
 
     @HandleEvent
-    fun onGuiRenderTop() {
+    private fun onGuiRenderTop() {
         if (!config.enabled) return
 
         if (InventoryUtils.inAnyInventory()) {
@@ -325,7 +314,7 @@ object GardenVisitorShoppingList {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.GARDEN)
-    fun onScreenDrawn(event: ScreenDrawnEvent) {
+    private fun onScreenDrawn(event: ScreenDrawnEvent) {
         if (!config.enabled) return
         val gui = event.gui
         if (gui !is SignEditScreen) return
@@ -333,8 +322,14 @@ object GardenVisitorShoppingList {
         renderDisplay()
     }
 
+    private var lastHideKnownVisitors: Boolean? = null
+
     private fun renderDisplay() {
         if (showGui() && shouldShowShoppingList()) {
+            if (lastHideKnownVisitors != config.hideKnownVisitors) {
+                lastHideKnownVisitors = config.hideKnownVisitors
+                updateDisplay()
+            }
             config.position.renderRenderables(display, posLabel = "Visitor Shopping List")
         }
     }
@@ -370,7 +365,7 @@ object GardenVisitorShoppingList {
     }
 
     @HandleEvent
-    fun onProfileJoin() {
+    private fun onProfileJoin() {
         updateDisplay()
     }
 }
