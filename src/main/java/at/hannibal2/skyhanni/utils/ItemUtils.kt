@@ -77,6 +77,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.core.component.DataComponentMap
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.nbt.ByteArrayTag
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.objects.PlayerSprite
@@ -214,19 +215,24 @@ object ItemUtils {
     fun List<String>.toSingleLineLore(): String =
         filter { it.isNotEmpty() }.joinToString(" ")
 
-    fun CompoundTag?.getReadableNBTDump(initSeparator: String = "  ", includeLore: Boolean = false): List<String> {
+    fun CompoundTag?.getReadableNBTDump(
+        initSeparator: String = "  ",
+        includeLore: Boolean = false,
+    ): List<String> {
         this ?: return emptyList()
         val tagList = mutableListOf<String>()
         for (s in this.keySet()) {
             if (s == "Lore" && !includeLore) continue
-            val tag = this.get(s)
+            when (val tag = this.get(s)) {
+                is CompoundTag -> {
+                    val element = this.getCompoundOrDefault(s)
+                    tagList.add("$initSeparator$s:")
+                    tagList.addAll(element.getReadableNBTDump("$initSeparator  ", includeLore))
+                }
 
-            if (tag !is CompoundTag) {
-                tagList.add("$initSeparator$s: $tag")
-            } else {
-                val element = this.getCompoundOrDefault(s)
-                tagList.add("$initSeparator$s:")
-                tagList.addAll(element.getReadableNBTDump("$initSeparator  ", includeLore))
+                is ByteArrayTag -> tagList.add("$initSeparator$s: <byte array, ${tag.asByteArray.size} bytes>")
+
+                else -> tagList.add("$initSeparator$s: $tag")
             }
         }
         return tagList

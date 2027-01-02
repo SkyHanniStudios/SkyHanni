@@ -8,8 +8,9 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.extraAttributes
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
+import at.hannibal2.skyhanni.utils.ItemUtils.getLoreComponent
 import at.hannibal2.skyhanni.utils.ItemUtils.getReadableNBTDump
+import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getMinecraftId
@@ -28,30 +29,42 @@ object CopyItemCommand {
     }
 
     fun copyItemToClipboard(itemStack: SafeItemStack) {
-        val resultList = mutableListOf<String>()
-        resultList.add("internal name: " + itemStack.getInternalName().asString())
-        resultList.add("display name: '" + itemStack.hoverName.formattedTextCompatLeadingWhiteLessResets() + "'")
-        resultList.add("minecraft id: '" + itemStack.getMinecraftId() + "'")
-        resultList.add("lore:")
-        for (line in itemStack.getLore()) {
-            resultList.add(" '$line'")
-        }
-        resultList.add("")
-        val attributes = itemStack.extraAttributes.getReadableNBTDump()
-        if (attributes.isEmpty()) {
-            resultList.add("no tag compound")
-        } else {
-            resultList.add("getTagCompound")
-            resultList.addAll(attributes)
-        }
-
-        val string = resultList.joinToString("\n")
+        val string = getItemInfo(itemStack, itemStack.getInternalName()).joinToString("\n")
         OSUtils.copyToClipboard(string)
         ChatUtils.chat("Item info copied into the clipboard!")
     }
 
+    /**
+     * [internalName] is a parameter because resolving it can depend on the currently open menu.
+     * [skipEmpty] leaves out everything that has no value, only the minecraft id is always present.
+     */
+    fun getItemInfo(
+        itemStack: SafeItemStack,
+        internalName: NeuInternalName,
+        skipEmpty: Boolean = false,
+    ): List<String> = buildList {
+        if (!skipEmpty || internalName != NeuInternalName.NONE) add("internal name: " + internalName.asString())
+        val displayName = itemStack.hoverName.formattedTextCompatLeadingWhiteLessResets()
+        if (!skipEmpty || displayName.isNotEmpty()) add("display name: '$displayName'")
+        add("minecraft id: '" + itemStack.getMinecraftId() + "'")
+        // getLore() drops a leading white colour code
+        val lore = itemStack.getLoreComponent().map { it.formattedTextCompatLeadingWhiteLessResets() }
+        if (!skipEmpty || lore.isNotEmpty()) add("lore:")
+        for (line in lore) {
+            add(" '$line'")
+        }
+        if (!skipEmpty) add("")
+        val attributes = itemStack.extraAttributes.getReadableNBTDump()
+        if (attributes.isNotEmpty()) {
+            add("getTagCompound")
+            addAll(attributes)
+        } else if (!skipEmpty) {
+            add("no tag compound")
+        }
+    }
+
     @HandleEvent
-    fun onCommandRegistration(event: CommandRegistrationEvent) {
+    private fun onCommandRegistration(event: CommandRegistrationEvent) {
         event.registerBrigadier("shcopyitem") {
             description = "Copies information about the item in hand to the clipboard"
             category = CommandCategory.DEVELOPER_DEBUG
