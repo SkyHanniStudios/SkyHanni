@@ -66,8 +66,10 @@ object GraphEditorRenderer {
         }
 
         val config = GraphEditor.config
-        if (inTextMode || inRouteMode) {
-            add("§eExit Text/Route Mode: §6${config.exitKey.fullDisplayName}")
+        if (inTextMode) {
+            add("§eExit Text Mode: §6${config.exitKey.fullDisplayName}")
+        } else if (inRouteMode) {
+            add("§eExit Route Mode: §6${config.exitKey.fullDisplayName}")
         } else {
             add("§eExit Graph Editor: §6${config.exitKey.fullDisplayName}")
         }

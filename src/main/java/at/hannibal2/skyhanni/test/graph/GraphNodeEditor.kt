@@ -305,15 +305,24 @@ object GraphNodeEditor {
         if (isSameRoute(node.route, route) && node.routeIndex != null) {
             val currentIndex = routeNodes.indexOf(node) + 1
             val targetIndex = insertIndex?.coerceIn(1, routeNodes.size)
-            if (targetIndex == null || targetIndex == currentIndex) {
+            val storedRoute = node.route ?: route
+            val routeTextChanged = storedRoute != route
+            if (!routeTextChanged && (targetIndex == null || targetIndex == currentIndex)) {
                 GraphEditor.feedback("This node is already on route ${node.route} §7#${node.routeIndex}")
                 return
             }
-            GraphEditorHistory.save("moved route ${node.id}")
+            GraphEditorHistory.save(if (routeTextChanged) "changed route ${node.id}" else "moved route ${node.id}")
+            if (routeTextChanged) {
+                routeNodes.forEach { it.route = route }
+            }
+            if (targetIndex == null || targetIndex == currentIndex) {
+                GraphEditor.feedback("Changed route to $route")
+                return
+            }
             routeNodes.remove(node)
             routeNodes.add(targetIndex - 1, node)
             routeNodes.forEachIndexed { index, routeNode -> routeNode.routeIndex = index + 1 }
-            GraphEditor.feedback("Moved node in route ${node.route} §7#$targetIndex")
+            GraphEditor.feedback("Moved node in route $route §7#$targetIndex")
             return
         }
         GraphEditorHistory.save("set route ${node.id}")

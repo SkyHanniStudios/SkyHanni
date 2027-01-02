@@ -19,6 +19,7 @@ import at.hannibal2.skyhanni.utils.LocationUtils
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceSqToPlayer
 import at.hannibal2.skyhanni.utils.LocationUtils.distanceToPlayer
 import at.hannibal2.skyhanni.utils.LorenzVec
+import at.hannibal2.skyhanni.utils.NumberUtil.formatIntOrNull
 import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.RaycastUtils
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
@@ -27,6 +28,7 @@ import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.TimeUtils.ticks
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
+import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 
@@ -283,11 +285,18 @@ object GraphEditorInput {
 
     private fun saveAndExitRouteMode() {
         val routeText = textBox.finalText().trim()
-        val positionMatch = routeIndexPattern.matchEntire(routeText)
-        val routeName = (positionMatch?.groupValues?.get(1) ?: routeText).trim()
-        val insertIndex = positionMatch?.groupValues?.get(2)?.toIntOrNull()
+        val matcher = routeIndexPattern.matcher(routeText)
+        val positionMatch = matcher.takeIf { it.matches() }
+        val typedName = if (positionMatch == null) routeText else positionMatch.group("route").trim()
+        val insertIndex = positionMatch?.group("index")?.formatIntOrNull()
+        val routeName = typedName.takeIf { it.removeColor().isNotBlank() }
+            ?: (if (insertIndex != null) state.activeNode?.route.orEmpty() else "")
         val newRoute = routeName.takeIf { it.removeColor().isNotBlank() }
         state.inRouteMode = false
+        if (insertIndex != null && newRoute == null) {
+            ChatUtils.userError("Enter a route name before #$insertIndex!")
+            return
+        }
         if (newRoute == null) {
             GraphNodeEditor.removeRoute()
         } else {
@@ -296,7 +305,15 @@ object GraphEditorInput {
         GraphEditor.feedback("Exited Route Mode.")
     }
 
-    private val routeIndexPattern = Regex("""^(.+?)\s+#(-?\d+)$""")
+    /**
+     * REGEX-TEST: Spot #3
+     * REGEX-TEST: Spot#3
+     * REGEX-TEST: #3
+     */
+    private val routeIndexPattern by RepoPattern.pattern(
+        "grapheditor.routeindex",
+        """^(?<route>.*?)\s*#(?<index>-?\d+)$""",
+    )
 
     private var moveToStart: LorenzVec? = null
 
