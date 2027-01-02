@@ -47,7 +47,7 @@ object ApiUtils {
      * @param static The [ApiStaticGetPath] to fetch the JSON response from.
      * @return A [JsonElement] containing the JSON response data, or null if the request failed or returned no data.
      */
-    suspend fun getJsonResponse(static: ApiStaticGetPath): JsonApiResponse<JsonElement> = static.internalGetJsonResponse<JsonElement>()
+    suspend fun getJsonResponse(static: ApiStaticGetPath): JsonApiResponse<JsonElement> = getTypedJsonResponse(static)
 
     /**
      * Fetches a JSON response from the given URL and API name.
@@ -72,7 +72,7 @@ object ApiUtils {
      */
     suspend inline fun <reified T : JsonElement> getTypedJsonResponse(
         static: ApiStaticGetPath,
-    ): JsonApiResponse<T> = static.internalGetJsonResponse<T>()
+    ): JsonApiResponse<T> = static.internalGetJsonResponse(T::class.java)
 
     /**
      * Fetches a typed JSON response from the given URL and API name.
@@ -89,7 +89,7 @@ object ApiUtils {
         apiName: String,
         silentError: Boolean = true,
         tryForceGzip: Boolean = false,
-    ): JsonApiResponse<T> = ApiStaticGetPath(url, apiName, silentError, tryForceGzip).internalGetJsonResponse<T>()
+    ): JsonApiResponse<T> = getTypedJsonResponse(ApiStaticGetPath(url, apiName, silentError, tryForceGzip))
     // </editor-fold>
 
     // <editor-fold desc="POSTs">
