@@ -20,7 +20,7 @@ object ChromaFontManager {
 
     @JvmStatic
     fun checkIfGlyphIsChroma(drawnGlyph: GlyphInstance) {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return
+        if (!ChromaManager.isEnabled()) return
         val colorName = drawnGlyph.style.color?.name
 
         glyphIsChroma = colorName == "chroma"
@@ -28,7 +28,7 @@ object ChromaFontManager {
 
     @JvmStatic
     fun setChromaColorStyle(style: Style, @Suppress("unused") text: String, colorCode: Char): Style {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return style
+        if (!ChromaManager.isEnabled()) return style
         if (colorCode.lowercaseChar() == 'z' || colorCode == CHROMA_PREVIEW_COLOR_CODE) {
             return Style.EMPTY.withColor(textColor)
         }
@@ -37,7 +37,7 @@ object ChromaFontManager {
 
     @JvmStatic
     fun forceWhiteTextColorForChroma(color: TextColor?): TextColor? {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return color
+        if (!ChromaManager.isEnabled()) return color
 
         val allChroma = SkyHanniMod.feature.gui.chroma.allChroma
         val chatFlag = SkyHanniMod.feature.gui.chroma.ignoreChat && renderingChat
@@ -50,7 +50,7 @@ object ChromaFontManager {
 
     @JvmStatic
     fun forceChromaStyleIfNecessary(style: Style): Style {
-        if (!SkyHanniMod.feature.gui.chroma.enabled.get()) return style
+        if (!ChromaManager.isEnabled()) return style
 
         val allChroma = SkyHanniMod.feature.gui.chroma.allChroma
         val chatFlag = SkyHanniMod.feature.gui.chroma.ignoreChat && renderingChat
