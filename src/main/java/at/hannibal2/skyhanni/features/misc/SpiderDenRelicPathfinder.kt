@@ -12,8 +12,7 @@ import at.hannibal2.skyhanni.data.hypixel.chat.event.SystemMessageEvent
 import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -133,7 +132,7 @@ object SpiderDenRelicPathfinder {
         }
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         data = null
     }
@@ -145,7 +144,7 @@ object SpiderDenRelicPathfinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!config.spiderRelicPathfinder) return
         if (event.isMod(5) && calculating) {
             val duration = calculatingStart.passedSince().format(showMilliSeconds = true)
@@ -154,7 +153,7 @@ object SpiderDenRelicPathfinder {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.SPIDER_DEN)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.spiderRelicPathfinder) return
         data?.let {
             it.checkNextRelic()

@@ -63,6 +63,9 @@ object CompactorCraftApi {
         return if (missing > 0) CraftState.Missing(upgrade, missing) else CraftState.Enough(upgrade)
     }
 
+    /** Null while not loaded, without a craft, or when the craft is ambiguous. */
+    fun getUpgradeOrNull(base: NeuInternalName): Upgrade? = lookup?.upgrades?.get(base)
+
     @HandleEvent
     private fun onNeuRepoReload() {
         // The sack item list is only rebuilt after this event, so the build has to wait for it.
@@ -76,7 +79,7 @@ object CompactorCraftApi {
     private fun buildUpgrades() {
         val picked = mutableMapOf<NeuInternalName, Upgrade>()
         val unclear = mutableMapOf<NeuInternalName, List<Upgrade>>()
-        for ((base, results) in createCandidates()) {
+        for ([base, results] in createCandidates()) {
             // Assumed, not verified: the compactor takes the largest craft. Ice makes Packed Ice at 9
             // and Enchanted Ice at 160, and 160 is what the compactor produces.
             val highest = results.maxOf { it.baseAmount }
@@ -95,7 +98,7 @@ object CompactorCraftApi {
     private fun upgradesFor(result: NeuInternalName): List<Upgrade> = NeuItems.getRecipes(result)
         .filter { it.isCraftingRecipe() }
         .mapNotNull { recipe ->
-            val (base, amount) =
+            val [base, amount] =
                 ItemUtils.neededItems(recipe).entries.singleOrNull() ?: return@mapNotNull null
             if (amount <= 1) return@mapNotNull null
             // The base item is what gets pulled with /gfs later, so it needs a sack of its own.
@@ -124,7 +127,7 @@ object CompactorCraftApi {
             ChatUtils.chat("No ambiguous single step crafts found.")
             return
         }
-        val lines = ambiguous.map { (base, results) ->
+        val lines = ambiguous.map { [base, results] ->
             "${base.asString()} -> ${results.joinToString(", ") { "x${it.baseAmount} into ${it.result.asString()}" }}"
         }.sorted()
 

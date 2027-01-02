@@ -6,7 +6,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.cleanName
@@ -22,12 +22,16 @@ import at.hannibal2.skyhanni.utils.NumberUtil.romanToDecimalIfNecessary
 import at.hannibal2.skyhanni.utils.PrimitiveIngredient.Companion.toPrimitiveItemStacks
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.RegexUtils.matches
-import at.hannibal2.skyhanni.utils.RenderUtils.renderStrings
+import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import at.hannibal2.skyhanni.utils.collection.CollectionUtils.addOrPut
+import at.hannibal2.skyhanni.utils.collection.CollectionUtils.takeIfNotEmpty
+import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
+import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -58,7 +62,7 @@ object MinionCraftHelper {
         "(?:\\(\\d/\\d\\) )?Crafted Minions",
     )
 
-    private var display = emptyList<String>()
+    private var display = emptyList<Renderable>()
     private var hasMinionInInventory = false
     private var hasItemsForMinion = false
     private val tierOneMinions = mutableListOf<NeuInternalName>()
@@ -72,7 +76,7 @@ object MinionCraftHelper {
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!SkyBlockUtils.isBingoProfile) return
         if (!config.minionCraftHelperEnabled) return
 
@@ -93,7 +97,7 @@ object MinionCraftHelper {
 
         if (!event.isMod(3)) return
 
-        val (minions, otherItems) = loadFromInventory(mainInventory)
+        val [minions, otherItems] = loadFromInventory(mainInventory)
 
         display = drawDisplay(minions, otherItems)
     }
@@ -101,9 +105,9 @@ object MinionCraftHelper {
     private fun drawDisplay(
         minions: MutableMap<String, NeuInternalName>,
         otherItems: MutableMap<NeuInternalName, Int>,
-    ): MutableList<String> {
-        val newDisplay = mutableListOf<String>()
-        for ((minionName, minionId) in minions) {
+    ): MutableList<Renderable> {
+        val newDisplay = mutableListOf<Renderable>()
+        for ([minionName, minionId] in minions) {
             minionNamePattern.matchMatcher(minionName) {
                 val cleanName = group("name").removeColor()
                 val number = group("number").romanToDecimalIfNecessary()
@@ -140,7 +144,7 @@ object MinionCraftHelper {
                 if (!allIngredients.contains(rawId)) continue
                 if (!isAllowed(allMinions, rawId)) continue
 
-                val (itemId, multiplier) = NeuItems.getPrimitiveMultiplier(rawId)
+                val [itemId, multiplier] = NeuItems.getPrimitiveMultiplier(rawId)
                 val old = otherItems.getOrDefault(itemId, 0)
                 otherItems[itemId] = old + item.count * multiplier
             }
@@ -207,25 +211,25 @@ object MinionCraftHelper {
         minionTier: Int,
         minionId: NeuInternalName,
         otherItems: MutableMap<NeuInternalName, Int>,
-        newDisplay: MutableList<String>,
+        newDisplay: MutableList<Renderable>,
     ) {
         val nextTier = minionTier + 1
         val minionName = "§9$name Minion $nextTier"
-        newDisplay.add(minionName)
+        newDisplay.addString(minionName)
         val nextMinionId = minionId.addOneToId()
         for (recipe in NeuItems.getRecipes(nextMinionId)) {
             if (!recipe.isCraftingRecipe()) continue
             val output = recipe.output ?: continue
             if (!output.internalName.contains("_GENERATOR_")) continue
             val map = mutableMapOf<NeuInternalName, Int>()
-            for ((itemId, count) in recipe.ingredients.toPrimitiveItemStacks()) {
+            for ([itemId, count] in recipe.ingredients.toPrimitiveItemStacks()) {
                 if (minionId != itemId) {
                     map.addOrPut(itemId, count)
                 }
             }
             var allDone = true
-            for ((rawId, need) in map) {
-                val (itemId, multiplier) = NeuItems.getPrimitiveMultiplier(rawId)
+            for ([rawId, need] in map) {
+                val [itemId, multiplier] = NeuItems.getPrimitiveMultiplier(rawId)
                 val needAmount = need * multiplier
                 val have = otherItems.getOrDefault(itemId, 0)
                 val percentage = have.toDouble() / needAmount
@@ -233,7 +237,7 @@ object MinionCraftHelper {
                 val isTool = itemId.startsWith("WOOD_")
                 if (percentage >= 1) {
                     val color = if (isTool) "§7" else "§a"
-                    newDisplay.add("  $itemName§8: ${color}DONE")
+                    newDisplay.addString("  $itemName§8: ${color}DONE")
                     otherItems[itemId] = have - needAmount
                 } else {
                     if (!config.minionCraftHelperProgressFirst && !isTool && minionId.endsWith("_0")) {
@@ -243,11 +247,11 @@ object MinionCraftHelper {
                     val format = percentage.formatPercentage()
                     val haveFormat = have.addSeparators()
                     val needFormat = needAmount.addSeparators()
-                    newDisplay.add("$itemName§8: §e$format §8(§7$haveFormat§8/§7$needFormat§8)")
+                    newDisplay.addString("$itemName§8: §e$format §8(§7$haveFormat§8/§7$needFormat§8)")
                     allDone = false
                 }
             }
-            newDisplay.add(" ")
+            newDisplay.addString(" ")
             if (allDone) {
                 addMinion(name, nextTier, nextMinionId, otherItems, newDisplay)
                 notify(minionName)
@@ -260,7 +264,8 @@ object MinionCraftHelper {
         if (!SkyBlockUtils.isBingoProfile) return
         if (!config.minionCraftHelperEnabled) return
 
-        config.minionCraftHelperPos.renderStrings(display, posLabel = "Minion Craft Helper")
+        val display = display.takeIfNotEmpty() ?: return
+        config.minionCraftHelperPos.renderRenderables(display, posLabel = "Minion Craft Helper")
     }
 
     private fun notify(minionName: String) {
@@ -283,7 +288,7 @@ object MinionCraftHelper {
         if (!SkyBlockUtils.isBingoProfile) return
         if (!craftedMinionsInventoryPattern.matches(event.inventoryName)) return
 
-        for ((_, b) in event.inventoryItems) {
+        for (b in event.inventoryItems.values) {
             val name = b.hoverName.formattedTextCompatLeadingWhiteLessResets()
             if (!name.startsWith("§e")) continue
             val internalName = NeuInternalName.fromItemName("$name I")
@@ -295,7 +300,7 @@ object MinionCraftHelper {
     @HandleEvent
     fun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {
         event.transform(26, "#player.bingoSessions") { element ->
-            for ((_, data) in element.asJsonObject.entrySet()) {
+            for ([_, data] in element.asJsonObject.entrySet()) {
                 fixTierOneMinions(data.asJsonObject)
             }
             element
@@ -315,7 +320,7 @@ object MinionCraftHelper {
             }
         }
         if (counter > 0) {
-            println("Removed $counter wrong entries in fixTierOneMinions.")
+            SkyHanniLogger.logger.info("Removed $counter wrong entries in fixTierOneMinions.")
         }
         data.add("tierOneMinionsDone", newList)
     }

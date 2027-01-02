@@ -45,7 +45,7 @@ class RenderDisplayHelper(
         private var currentlyVisibleDisplays = emptyList<RenderDisplayHelper>()
 
         @HandleEvent
-        fun onTick() {
+        private fun onTick() {
             currentlyVisibleDisplays = allDisplays.filter { it.checkCondition() }
         }
 

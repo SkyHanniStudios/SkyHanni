@@ -32,10 +32,8 @@ object FrozenTreasureHighlighter {
         return IslandType.WINTER.isInIsland() && WinterApi.inGlacialCave() && config.enabled
     }
 
-    private const val yOffset = 2
-
     @HandleEvent(onlyOnIsland = IslandType.WINTER)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
 
         for (armorStand in EntityUtils.getEntitiesNearby<ArmorStand>(50.0)) {
@@ -44,7 +42,7 @@ object FrozenTreasureHighlighter {
             val standHelmet = armorStand.getStandHelmet().orNull() ?: continue
             if (standHelmet.isSkull() && standHelmet.hoverName.string.endsWith("Head")) continue
 
-            val treasureLocation = armorStand.blockPosition().toLorenzVec().up(yOffset)
+            val treasureLocation = armorStand.blockPosition().toLorenzVec().up(2)
             blockHighlighter.addBlock(TimedHighlightBlock(treasureLocation))
         }
     }

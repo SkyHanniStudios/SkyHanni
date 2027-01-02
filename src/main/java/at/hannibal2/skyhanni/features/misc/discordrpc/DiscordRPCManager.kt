@@ -69,7 +69,7 @@ object DiscordRPCManager {
     internal var stackingEnchants: Map<String, Enchant.Stacking> = emptyMap()
         private set
 
-    private fun isConnected() = client?.isConnected == true
+    private fun isConnected() = client?.connected == true
     private fun isEnabled() = config.enabled.get()
 
     @HandleEvent
@@ -85,7 +85,7 @@ object DiscordRPCManager {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled() || !isConnected()) return cancelJobs()
         if (presenceJob?.isActive == true) return
         val progress = progressCategory.start("onSecondPassed")
@@ -97,7 +97,7 @@ object DiscordRPCManager {
     fun onClientShutdown() = stop()
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (started || !isEnabled()) return
         val progress = progressCategory.start("auto start in onTick")
         startCoroutine.launchUnScoped { start(progress) }
@@ -132,13 +132,13 @@ object DiscordRPCManager {
         if (debugError) event.addData {
             add("Error detected!")
             add(debugStatusMessage)
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         } else event.addIrrelevant {
             add("no error detected.")
             add("status: $debugStatusMessage")
             add("lastActivityJson: ${client?.lastActivityJson ?: "none yet"}")
             add("lastDiscordResponse: ${client?.lastDiscordResponse ?: "none yet"}")
-            lastDebugInfo.forEach { (k, v) -> add("$k: $v") }
+            lastDebugInfo.forEach { [k, v] -> add("$k: $v") }
         }
     }
 

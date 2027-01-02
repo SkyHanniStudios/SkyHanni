@@ -56,7 +56,7 @@ object CarnivalReminder {
     )
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled() || nextCheckTime.isInFuture()) return
         check()
     }

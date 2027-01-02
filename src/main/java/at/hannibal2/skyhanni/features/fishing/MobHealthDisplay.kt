@@ -32,7 +32,7 @@ object MobHealthDisplay {
     fun onSeaCreatureRemove(event: SeaCreatureEvent.Remove) = healthMap.remove(event.seaCreature)
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         for (seaCreature in healthMap.keys) {
             if (!seaCreature.exists() || !seaCreature.canBeSeen()) continue
             val health = seaCreature.health ?: continue
@@ -59,7 +59,7 @@ object MobHealthDisplay {
         if (!config.enabled) return
         if (healthMap.isEmpty()) return
         val strings = buildList {
-            for ((seaCreature, health) in healthMap) {
+            for ([seaCreature, health] in healthMap) {
                 if (health == -1) continue
                 val mob = seaCreature.mob ?: continue
                 val color = if (seaCreature.isOwn) ChatFormatting.GREEN else ChatFormatting.RED

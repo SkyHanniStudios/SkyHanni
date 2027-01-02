@@ -21,8 +21,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @SkyHanniModule
 object ComputerEnvDebug {
 
-    private var launchers: List<LauncherEntry> = listOf()
-    private var genericStacks: List<String> = listOf()
+    private var launchers: List<LauncherEntry> = emptyList()
+    private var genericStacks: List<String> = emptyList()
 
     @HandleEvent
     private fun onDebugDataCollect(event: DebugDataCollectEvent) {
@@ -51,7 +51,7 @@ object ComputerEnvDebug {
         val launcherBrand = runCatching {
             System.getProperty("minecraft.launcher.brand")
         }.getOrNull().orEmpty()
-        val (launcher, relevant) = findLauncher(firstStack, launcherBrand)
+        val [launcher, relevant] = findLauncher(firstStack, launcherBrand)
 
         launcher?.let {
             if (relevant) addData(it)

@@ -114,7 +114,7 @@ object StorageApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (!shouldReCheck) return
         currentStorage?.items = InventoryUtils.getItemsInOpenChestWithNull().map { it.item }.drop(9)
         shouldReCheck = false
@@ -122,7 +122,7 @@ object StorageApi {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!shouldSave || saveJob?.isActive == true) return
         setupSaveJob()
     }
@@ -136,9 +136,9 @@ object StorageApi {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.PRIVATE_ISLAND)
-    fun onMinutePassed(event: SecondPassedEvent) {
+    private fun onMinutePassed(event: SecondPassedEvent) {
         if (!event.repeatSeconds(60) || !isPrivateIslandStorageEnabled()) return
-        mutableIslandChest.removeIf { (_, chest) ->
+        mutableIslandChest.removeIf { [_, chest] ->
             if (chest.primaryCords == null) {
                 ErrorManager.logErrorStateWithData(
                     "Something went wrong during Private Island cleanup",

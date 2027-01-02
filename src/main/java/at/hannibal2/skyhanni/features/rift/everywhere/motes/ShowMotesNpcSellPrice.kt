@@ -6,8 +6,8 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.events.GuiRenderEvent
 import at.hannibal2.skyhanni.events.InventoryCloseEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
 import at.hannibal2.skyhanni.features.rift.RiftApi
@@ -57,7 +57,7 @@ object ShowMotesNpcSellPrice {
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!isInventoryValueEnabled()) return
         if (!event.isMod(10, 1)) return
         processItems()
@@ -105,11 +105,11 @@ object ShowMotesNpcSellPrice {
         if (!inventoryName.contains("Rift Storage")) return
         val stacks = InventoryUtils.getItemsInOpenChest().map { it.containerSlot to it.item }
         itemMap.clear()
-        for ((index, stack) in stacks) {
+        for ([index, stack] in stacks) {
             val itemValue = stack.motesNpcPrice() ?: continue
             val internalName = stack.getInternalName()
             if (itemMap.contains(internalName)) {
-                val (oldIndex, oldValue) = itemMap[internalName] ?: return
+                val [oldIndex, oldValue] = itemMap[internalName] ?: return
                 oldIndex.add(index)
                 itemMap[internalName] = Pair(oldIndex, oldValue + itemValue)
             } else {
@@ -136,8 +136,8 @@ object ShowMotesNpcSellPrice {
         addString("§7Item Values:")
         val sorted = itemMap.toList().sortedByDescending { it.second.second }.toMap().toMutableMap()
 
-        for ((internalName, pair) in sorted) {
-            val (index, value) = pair
+        for ([internalName, pair] in sorted) {
+            val [index, value] = pair
             val stack = internalName.getItemStack()
             val valuePer = stack.motesNpcPrice() ?: continue
             val price = value.formatPrice()

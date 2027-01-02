@@ -16,6 +16,7 @@ import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.data.IslandGraphs
 import at.hannibal2.skyhanni.data.repo.ChatProgressUpdates
 import at.hannibal2.skyhanni.events.GuiKeyPressEvent
+import at.hannibal2.skyhanni.events.minecraft.KeyDownEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.events.minecraft.ToolTipTextEvent
 import at.hannibal2.skyhanni.events.minecraft.add
@@ -57,6 +58,7 @@ import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderables
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.SimpleTimeMark
 import at.hannibal2.skyhanni.utils.SkyBlockUtils
+import at.hannibal2.skyhanni.utils.SkyHanniLogger
 import at.hannibal2.skyhanni.utils.SoundUtils
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addItemStack
 import at.hannibal2.skyhanni.utils.collection.RenderableCollectionUtils.addString
@@ -69,6 +71,7 @@ import at.hannibal2.skyhanni.utils.render.WorldRenderUtils.drawWaypointFilled
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.addLine
 import at.hannibal2.skyhanni.utils.system.PlatformUtils
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
 import net.minecraft.client.gui.components.debug.DebugScreenEntry
@@ -77,7 +80,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.LevelChunk
-import org.lwjgl.glfw.GLFW
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
@@ -144,7 +146,7 @@ object SkyHanniDebugsAndTests {
     private fun AnnotationNode.mixinTargets(): List<String> = buildList {
         values.orEmpty()
             .chunked(2)
-            .forEach { (name, value) ->
+            .forEach { [name, value] ->
                 when (name) {
                     "targets" -> addAll(value.asListOf<String>())
                     "value" -> addAll(value.asListOf<Type>().map { it.className })
@@ -210,16 +212,16 @@ object SkyHanniDebugsAndTests {
             if (obj is Position && field.name == "internalName") continue
             val value = field.get(obj)
             val newName = "$path.${field.name}"
-            if (value == null) println("config null at $newName")
+            if (value == null) SkyHanniLogger.logger.warn("config null at $newName")
             else findNull(value, newName)
         }
     }
 
     private fun resetConfig() {
         // saving old config state
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager")
-        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager")
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.FEATURES, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.SACKS, "reload config manager", now = true)
+        SkyHanniMod.configManager.saveConfig(ConfigFileType.PETS, "reload config manager", now = true)
         Thread {
             Thread.sleep(500)
             SkyHanniMod.configManager.disableSaving()
@@ -282,11 +284,11 @@ object SkyHanniDebugsAndTests {
             val javaClass = original.javaClass
             val simpleName = javaClass.simpleName
             SkyHanniEvents.unregister(original)
-            println("Unregistered listener $simpleName")
+            SkyHanniLogger.logger.info("Unregistered listener $simpleName")
             modules.remove(original)
             modules.add(original)
             SkyHanniEvents.register(original)
-            println("Registered listener $simpleName")
+            SkyHanniLogger.logger.info("Registered listener $simpleName")
         }
         ChatUtils.chat("Reloaded ${modules.size} listener classes.")
     }
@@ -300,7 +302,7 @@ object SkyHanniDebugsAndTests {
                     val javaClass = original.javaClass
                     val simpleName = javaClass.simpleName
                     SkyHanniEvents.unregister(original)
-                    println("Unregistered listener $simpleName")
+                    SkyHanniLogger.logger.info("Unregistered listener $simpleName")
                 }
                 ChatUtils.clickableChat(
                     "Stopped ${modules.size} listener classes. " +
@@ -325,7 +327,7 @@ object SkyHanniDebugsAndTests {
 
     private fun copyLocation(parameter: String? = null) {
         val location = LocationUtils.playerLocation().add(0.001, 0.001, 0.001).roundTo(1)
-        val (clipboard, format) = formatLocation(location, parameter)
+        val [clipboard, format] = formatLocation(location, parameter)
         OSUtils.copyToClipboard(clipboard)
         ChatUtils.chat("Copied the current location to clipboard ($format format)!", replaceSameMessage = true)
     }
@@ -387,6 +389,21 @@ object SkyHanniDebugsAndTests {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
+    private fun onKeyDown(event: KeyDownEvent) {
+        val area = HypixelData.skyBlockArea ?: return
+        if (event.key != debugConfig.copySubLocation || MinecraftCompat.screen != null) return
+
+        CoroutineSettings("copy sub-location to clipboard").launchCoroutine {
+            val copied = OSUtils.copyToClipboardAsync(area) ?: false
+            if (copied) {
+                ChatUtils.chat("§eCopied sub-location §7$area §eto the clipboard!")
+            } else {
+                ChatUtils.chat("§cFailed to copy sub-location to the clipboard.")
+            }
+        }
+    }
+
+    @HandleEvent(onlyOnSkyblock = true)
     private fun onShowInternalName(event: ToolTipTextEvent) {
         if (!debugConfig.showInternalName) return
         val itemStack = event.itemStack
@@ -431,7 +448,7 @@ object SkyHanniDebugsAndTests {
         if (stats.isEmpty()) return
 
         event.toolTip.add("§7Base stats:")
-        for ((name, value) in stats) {
+        for ([name, value] in stats) {
 
             event.toolTip.add("§7$name: $value")
         }
@@ -499,7 +516,7 @@ object SkyHanniDebugsAndTests {
 
     @HandleEvent(onlyOnSkyblock = true)
     private fun onGuiRender() {
-        if (debugConfig.copyCosmeticsSkullData == GLFW.GLFW_KEY_UNKNOWN) return
+        if (debugConfig.copyCosmeticsSkullData == InputConstants.UNKNOWN) return
         val stack = InventoryCompat.stackUnderCursor() ?: return
         if (!stack.getCleanLore().any { it.contains("Right-click to preview!") }) return
 
@@ -605,9 +622,9 @@ object SkyHanniDebugsAndTests {
             description = "Find config elements that are null and prints them into the console"
             category = CommandCategory.DEVELOPER_TEST
             simpleCallback {
-                println("start null finder")
+                SkyHanniLogger.logger.info("start null finder")
                 findNull(SkyHanniMod.feature, "config")
-                println("stop null finder")
+                SkyHanniLogger.logger.info("stop null finder")
             }
         }
         event.registerBrigadier("shtestwaypoint") {

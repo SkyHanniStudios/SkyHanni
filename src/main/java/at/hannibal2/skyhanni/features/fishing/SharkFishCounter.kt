@@ -3,9 +3,9 @@ package at.hannibal2.skyhanni.features.fishing
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.events.GuiRenderEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.fishing.SeaCreatureFishEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.LorenzColor
@@ -55,7 +55,7 @@ object SharkFishCounter {
         } ?: return
 
         counterMap.addOrPut(shark, if (event.doubleHook) 2 else 1)
-        val countString = counterMap.entries.joinToString(" ") { (shark, count) ->
+        val countString = counterMap.entries.joinToString(" ") { [shark, count] ->
             shark.color.getChatColor() + count
         }
         val separatedCount = totalCount.addSeparators()
@@ -64,7 +64,7 @@ object SharkFishCounter {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!SkyHanniMod.feature.fishing.sharkFishCounter) return
 
         if (event.isMod(10)) {
@@ -77,7 +77,7 @@ object SharkFishCounter {
         if (event.message != "§b§lFISHING FESTIVAL §r§eThe festival has concluded! Time to dry off and repair your rods!") return
         val count = totalCount.takeIf { it != 0 } ?: return
 
-        val (nurse, blue, tiger, great) = counterMap.entries.map { it.value }
+        val [nurse, blue, tiger, great] = counterMap.entries.map { it.value }
         val total = count.addSeparators()
         val funnyComment = funnyComment(count)
         ChatUtils.chat {

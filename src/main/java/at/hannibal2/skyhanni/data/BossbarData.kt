@@ -22,7 +22,7 @@ object BossbarData {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         var multipleBossBars = false
         for (bossBar in MinecraftCompat.hud.bossOverlay.events.values) {
             if (multipleBossBars) {

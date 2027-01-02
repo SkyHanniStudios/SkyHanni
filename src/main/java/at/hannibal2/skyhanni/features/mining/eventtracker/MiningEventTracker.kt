@@ -119,7 +119,7 @@ object MiningEventTracker {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!config.enabled) return
         if (!config.outsideMining && !isMiningIsland()) return
         if (!canRequestAt.isInPast()) return
@@ -184,7 +184,7 @@ object MiningEventTracker {
     }
 
     private suspend fun sendData(json: String) {
-        val (_, data) = ApiUtils.postJson(miningSendStatic, json).assertSuccessWithData() ?: return
+        val [_, data] = ApiUtils.postJson(miningSendStatic, json).assertSuccessWithData() ?: return
 
         val formattedResponse = ConfigManager.gson.fromJson<MiningEventDataReceive>(data)
         if (!formattedResponse.success && config.enabled) {
@@ -203,7 +203,7 @@ object MiningEventTracker {
 
     private suspend fun fetchData() {
         canRequestAt = SimpleTimeMark.now() + defaultCooldown
-        val (_, receivedData) = ApiUtils.getJsonResponse(miningFetchStatic).assertSuccessWithData() ?: run {
+        val [_, receivedData] = ApiUtils.getJsonResponse(miningFetchStatic).assertSuccessWithData() ?: run {
             apiErrorCount++
             canRequestAt = SimpleTimeMark.now() + 20.minutes
             return

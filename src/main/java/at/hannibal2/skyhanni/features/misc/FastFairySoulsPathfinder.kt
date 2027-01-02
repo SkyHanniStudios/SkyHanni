@@ -13,10 +13,7 @@ import at.hannibal2.skyhanni.data.model.graph.GraphNode
 import at.hannibal2.skyhanni.data.model.graph.GraphNodeTag
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
-import at.hannibal2.skyhanni.events.IslandGraphReloadEvent
-import at.hannibal2.skyhanni.events.SecondPassedEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
-import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.misc.pathfind.NavigationFeedback
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -181,13 +178,13 @@ object FastFairySoulsPathfinder {
         private fun isDataEnabled() = data?.let { !it.disabled } ?: false
     }
 
-    @HandleEvent(WorldChangeEvent::class)
+    @HandleEvent
     fun onWorldChange() {
         data = null
     }
 
     @HandleEvent
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return
         if (event.isMod(5)) {
             if (calculating) {
@@ -197,8 +194,8 @@ object FastFairySoulsPathfinder {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
-    fun onSecondPassed() {
+    @HandleEvent
+    private fun onSecondPassed() {
         if (!isEnabled()) return
 
         data?.let {
@@ -303,8 +300,8 @@ object FastFairySoulsPathfinder {
         }
     }
 
-    @HandleEvent(IslandGraphReloadEvent::class)
-    fun onIslandGraphReload() {
+    @HandleEvent
+    private fun onIslandGraphReload() {
         if (isEnabled()) reload()
         else data = null
     }
@@ -330,7 +327,7 @@ object FastFairySoulsPathfinder {
             }
             add("")
             add("Amount of Souls found on Islands:")
-            for ((island, amount) in totalFound) {
+            for ([island, amount] in totalFound) {
                 add("  ${island.displayName}: $amount")
             }
         }

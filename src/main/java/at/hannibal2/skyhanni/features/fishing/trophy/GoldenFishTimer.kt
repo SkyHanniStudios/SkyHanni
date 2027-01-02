@@ -8,8 +8,7 @@ import at.hannibal2.skyhanni.data.IslandType
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
-import at.hannibal2.skyhanni.events.entity.EntityMaxHealthUpdateEvent
-import at.hannibal2.skyhanni.events.fishing.FishingBobberCastEvent
+import at.hannibal2.skyhanni.events.entity.update.EntityMaxHealthUpdateEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
 import at.hannibal2.skyhanni.features.fishing.FishingApi
 import at.hannibal2.skyhanni.features.fishing.FishingApi.isLavaRod
@@ -168,7 +167,7 @@ object GoldenFishTimer {
             removeGoldenFish()
             return
         }
-        TrophyFishMessages.trophyFishPattern.matchMatcher(event.message) {
+        TrophyFishMessages.trophyFishPattern.matchMatcher(event.cleanMessage) {
             val internalName = TrophyFishApi.getInternalName(group("displayName"))
             if (internalName != "goldenfish") return@matchMatcher
             timePossibleSpawnBase = ServerTimeMark.now()
@@ -288,7 +287,7 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         hasLavaRodInInventory = InventoryUtils.containsInLowerInventoryInternalName { it.isLavaRod() }
 
@@ -313,7 +312,7 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isActive()) return
         // This makes it only count as the rod being throw into lava if the rod goes down, up, and down again.
         // Not confirmed that this is correct, but it's the best solution found.
@@ -328,8 +327,8 @@ object GoldenFishTimer {
         }
     }
 
-    @HandleEvent(FishingBobberCastEvent::class)
-    fun onBobberThrow() {
+    @HandleEvent
+    private fun onBobberCast() {
         if (!isActive()) return
         goingDownInit = true
         goingDownPost = false

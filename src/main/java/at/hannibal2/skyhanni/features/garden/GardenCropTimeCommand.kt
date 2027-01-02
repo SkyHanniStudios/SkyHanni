@@ -27,7 +27,7 @@ object GardenCropTimeCommand {
         val itemName = internalName.repoItemName
         if (!itemName.removeColor().startsWith(searchName, ignoreCase = true)) return null
 
-        val (baseId, baseAmount) = NeuItems.getPrimitiveMultiplier(internalName)
+        val [baseId, baseAmount] = NeuItems.getPrimitiveMultiplier(internalName)
         val baseName = baseId.repoItemName
         val crop = CropType.getByName(baseName.removeColor())
 
@@ -61,7 +61,7 @@ object GardenCropTimeCommand {
 
         val map = mutableMapOf<String, Long>()
         for (entry in multipliers) {
-            val (text, time) = processCropEntry(entry.key, amount, item) ?: continue
+            val [text, time] = processCropEntry(entry.key, amount, item) ?: continue
             map[text] = time
         }
 

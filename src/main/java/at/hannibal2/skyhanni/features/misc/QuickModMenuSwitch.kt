@@ -7,7 +7,7 @@ import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.jsonobjects.repo.ModGuiSwitcherJson
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.render.gui.ScreenDrawnEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
@@ -41,13 +41,13 @@ object QuickModMenuSwitch {
     fun onRepoReload(event: RepositoryReloadEvent) = reloadRepoCoroutine.launch {
         mods = event.getConstantAsync<ModGuiSwitcherJson>("ModGuiSwitcher").mods.filter { mod ->
             mod.value.guiPath.any { runCatching { Class.forName(it) }.isSuccess }
-        }.map { (name, mod) ->
+        }.map { [name, mod] ->
             Mod(name, mod.description, mod.command, mod.guiPath)
         }
     }
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.QUICK_MOD_MENU_SWITCH])
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!config.enabled || !event.isMod(5)) return
         update()
     }

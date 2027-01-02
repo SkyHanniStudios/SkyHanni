@@ -65,7 +65,7 @@ object MetalDetectorSolver {
 
     private val config get() = SkyHanniMod.feature.mining.metalDetector
 
-    private var chestLocations: List<LorenzVec> = listOf()
+    private var chestLocations: List<LorenzVec> = emptyList()
     private val predictedChestLocations: MutableList<LorenzVec> = mutableListOf()
     private var baseCoordinates: LorenzVec? = null
     private var ignoreLocation: LorenzVec? = null
@@ -208,7 +208,7 @@ object MetalDetectorSolver {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRYSTAL_HOLLOWS)
-    fun onTick() {
+    private fun onTick() {
         if (!isEnabled()) return
         if (predictedChestLocations.size == 1) {
             val distanceSq = predictedChestLocations[0].distanceSqToPlayer()

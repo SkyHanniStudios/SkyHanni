@@ -43,7 +43,7 @@ object FishingHotspotRadar {
         if (!isEnabled()) return
         val type = event.type
         if (type != ParticleTypes.FLAME) return
-        if (event.count != 1 || event.speed != 0f) return
+        if (event.count != 1 || !event.isSpeed(0f)) return
 
         lastParticle = SimpleTimeMark.now()
 
@@ -91,7 +91,7 @@ object FishingHotspotRadar {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val location = hotspotLocation ?: return
         if (!isUnknown || lastUpdate.passedSince() < 3.seconds) return
         IslandGraphs.reportLocation(

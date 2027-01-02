@@ -10,8 +10,8 @@ import at.hannibal2.skyhanni.events.ParticleEvent
 import at.hannibal2.skyhanni.events.PlaySoundEvent
 import at.hannibal2.skyhanni.events.RepositoryReloadEvent
 import at.hannibal2.skyhanni.events.ServerBlockChangeEvent
+import at.hannibal2.skyhanni.events.SkyHanniTickEvent
 import at.hannibal2.skyhanni.events.minecraft.SkyHanniRenderWorldEvent
-import at.hannibal2.skyhanni.events.minecraft.SkyHanniTickEvent
 import at.hannibal2.skyhanni.features.rift.RiftApi
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
@@ -50,8 +50,8 @@ object RiftWiltedBerberisHelper {
     private var hasFarmingToolInHand = false
 
     // Maps each field's center position to the number of Wilted Berberis in that field.
-    private var fieldCenters = mapOf<LorenzVec, Int>()
-    private var fieldSequences = mapOf<LorenzVec, BerberisSequence>()
+    private var fieldCenters = emptyMap<LorenzVec, Int>()
+    private var fieldSequences = emptyMap<LorenzVec, BerberisSequence>()
 
     data class WiltedBerberis(var currentParticles: LorenzVec) {
         var previous: LorenzVec? = null
@@ -118,7 +118,7 @@ object RiftWiltedBerberisHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onTick(event: SkyHanniTickEvent) {
+    private fun onTick(event: SkyHanniTickEvent) {
         if (!isEnabled()) return
         if (!event.isMod(5)) return
 
@@ -133,7 +133,7 @@ object RiftWiltedBerberisHelper {
         // TODO: when warping back into the lobby after only seeing a partial sequence and the first being broken, the sequence is stuck
         //  with invalid renders, could not recreate
         if (!config.respawnSequence) return
-        for ((center, seq) in fieldSequences) {
+        for ([center, seq] in fieldSequences) {
             if (seq.sequence.isEmpty()) continue
             updateFieldProximity(center, seq)
         }
@@ -386,7 +386,7 @@ object RiftWiltedBerberisHelper {
     // TODO: It might be possible to not instantly invalidate but instead check if there is a start point in the sequence
     //  which works and skip forward to that
     private fun validateSequence(seq: BerberisSequence) {
-        for ((index, location) in seq.sequence.withIndex()) {
+        for ([index, location] in seq.sequence.withIndex()) {
             val block = location.getBlockAt()
             val expectDeadBush = index >= seq.currentIndex
 

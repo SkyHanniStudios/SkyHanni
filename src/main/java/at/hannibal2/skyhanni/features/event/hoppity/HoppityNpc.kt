@@ -51,7 +51,7 @@ object HoppityNpc {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isReminderEnabled()) return
         if (ReminderUtils.isBusy()) return
         if (SkyBlockUtils.isStrandedProfile) return
@@ -92,7 +92,7 @@ object HoppityNpc {
     fun onInventoryUpdated(event: InventoryUpdatedEvent) {
         if (!inShop) return
         slotsToHighlight.clear()
-        for ((slot, item) in event.inventoryItems) {
+        for ([slot, item] in event.inventoryItems) {
             if (item.getLore().contains("§eClick to trade!")) {
                 slotsToHighlight.add(slot)
             }

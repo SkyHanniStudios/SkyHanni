@@ -276,7 +276,7 @@ object ForagingBeaconSolver {
     private fun SafeItemStack.isPaused(): Boolean = this.`is`(ColoredBlockCompat.RED.clayBlock.asItem())
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!debugConfig.moongladeBeacon || nextDevUpdate.isInFuture()) return
         display = drawDisplay()
         nextDevUpdate = SimpleTimeMark.now() + 100.milliseconds
@@ -314,7 +314,7 @@ object ForagingBeaconSolver {
     private var currentServerTicks = 0
 
     @HandleEvent(onlyOnIslandTypeTag = [IslandTypeTag.FORAGING_CUSTOM_TREES])
-    fun onServerTick() {
+    private fun onServerTick() {
         if (!colorMinigameInventory.isInside()) return
         currentServerTicks++
     }
@@ -423,7 +423,7 @@ object ForagingBeaconSolver {
     private open class DataPair<T : Any>(initRef: T, initOurs: T) : NullableDataPair<T>(initRef, initOurs) {
         constructor(initialValue: T) : this(initialValue, initialValue)
 
-        override operator fun get(target: BeaconPieceTarget): T = super.get(target)
+        override operator fun get(target: BeaconPieceTarget): T = super[target]
             ?: throw IllegalStateException("BeaconPieceTarget '$target' has not been set in DataPair.")
 
         override val asMap: Map<BeaconPieceTarget, T>
@@ -508,7 +508,7 @@ object ForagingBeaconSolver {
 
         private fun readColorFromSlot(slot: Slot): Boolean {
             val target = BeaconSlotRange.getByIndexOrNull(slot.containerSlot)?.target ?: return false
-            return slot.performColorApplicableSet { (tuningData, color) ->
+            return slot.performColorApplicableSet { [tuningData, color] ->
                 tuningData.colorPair[target] = color
             }
         }
@@ -551,7 +551,7 @@ object ForagingBeaconSolver {
                 return false
             }
 
-            getOffsetBySlot(slot.containerSlot).takeIf { it == 0 } ?: return false
+            if (getOffsetBySlot(slot.containerSlot) != 0) return false
             slot.highlight(LorenzColor.GREEN.addOpacity(200))
             return true
         }

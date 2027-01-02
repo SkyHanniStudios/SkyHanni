@@ -27,7 +27,7 @@ object AtomHitBox {
     fun onRenderWorld(event: SkyHanniRenderWorldEvent) {
         if (!config.enabled) return
         atomsList.removeIfKey { !it.isAlive }
-        for ((entity, atom) in atomsList) {
+        for ([entity, atom] in atomsList) {
             if (entity.distanceToPlayer() > 50) continue
             event.drawHitbox(entity.boundingBox, atom.color)
             event.drawString(entity.getLorenzVec() - LorenzVec(0, 1, 0), atom.displayName)
@@ -35,7 +35,7 @@ object AtomHitBox {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    fun onTick() {
+    private fun onTick() {
         if (!config.enabled) return
 
         for (entity in EntityUtils.getEntitiesNearby<ArmorStand>(50.0)) {

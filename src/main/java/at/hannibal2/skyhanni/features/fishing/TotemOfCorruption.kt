@@ -42,7 +42,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @SkyHanniModule
 object TotemOfCorruption {
-
     private val config get() = SkyHanniMod.feature.fishing.totemOfCorruption
 
     private var display = emptyList<Renderable>()
@@ -81,7 +80,7 @@ object TotemOfCorruption {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!event.repeatSeconds(2)) return
         if (!isOverlayEnabled()) return
 
@@ -101,7 +100,7 @@ object TotemOfCorruption {
         if (!config.hideParticles) return
 
         for (totem in allTotems) {
-            if (event.type == ParticleTypes.WITCH && event.speed == 0f) {
+            if (event.type == ParticleTypes.WITCH && event.isSpeed(0f)) {
                 if (totem.location.distance(event.location) < 4.0) {
                     event.cancel()
                 }

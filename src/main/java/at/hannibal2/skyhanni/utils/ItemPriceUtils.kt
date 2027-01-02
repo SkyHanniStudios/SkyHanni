@@ -147,13 +147,13 @@ object ItemPriceUtils {
     private fun getShLowestBin(internalName: NeuInternalName): Long = lowestBins[internalName] ?: -1L
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (ApiUtils.isLowestBinApiDisabled()) return
         if (lastLowestBinRefresh.passedSince() < 2.minutes) return
         lastLowestBinRefresh = SimpleTimeMark.now()
 
         SkyHanniMod.launchIOCoroutine("elitesb lowest bin item price fetch", timeout = 1.minutes) {
-            val (_, data) = ApiUtils.getTypedJsonResponse<JsonObject>(lowBinStatic).assertSuccessWithData() ?: return@launchIOCoroutine
+            val [_, data] = ApiUtils.getTypedJsonResponse<JsonObject>(lowBinStatic).assertSuccessWithData() ?: return@launchIOCoroutine
             lowestBins = ConfigManager.gson.fromJson<Map<NeuInternalName, Long>>(data)
         }
     }
@@ -203,7 +203,7 @@ object ItemPriceUtils {
             simpleCallback {
                 SkyHanniMod.launchIOCoroutine("shreloadlbins command", timeout = 1.minutes) {
                     val timeNow = SimpleTimeMark.now()
-                    val (_, fetchedLowestBins) = ApiUtils.getJsonResponse(lowBinStatic).assertSuccessWithData()
+                    val [_, fetchedLowestBins] = ApiUtils.getJsonResponse(lowBinStatic).assertSuccessWithData()
                         ?: ErrorManager.skyHanniError("Failed to fetch EliteSkyblock's lowest bin data!")
                     lowestBins = ConfigManager.gson.fromJson<Map<NeuInternalName, Long>>(fetchedLowestBins)
                     val formatString = buildString {

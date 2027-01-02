@@ -87,7 +87,7 @@ object CrimsonMinibossRespawnTimer {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         updateArea()
         update()
@@ -158,7 +158,7 @@ object CrimsonMinibossRespawnTimer {
                         it.isSpawningSoon() -> append("§6Soon!")
                         it.isTimerKnown() -> append("§e${timer?.timeUntil()?.format()}")
                         possibleTimer != null -> {
-                            val (start, end) = possibleTimer
+                            val [start, end] = possibleTimer
                             if (start.timeUntil().isNegative()) append("§e~Now - ")
                             else append("§e~${start.timeUntil().format()} - ")
                             if (end.timeUntil().isNegative()) append("§eNow")

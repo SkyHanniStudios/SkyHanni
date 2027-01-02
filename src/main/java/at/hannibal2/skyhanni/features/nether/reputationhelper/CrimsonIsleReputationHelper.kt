@@ -85,7 +85,7 @@ object CrimsonIsleReputationHelper {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CRIMSON_ISLE)
-    fun onTick() {
+    private fun onTick() {
         if (!config.enabled.get()) return
         if (!dirty && display.isEmpty()) {
             dirty = true
@@ -174,7 +174,7 @@ object CrimsonIsleReputationHelper {
 
     fun readLocationData(locations: List<Double>): LorenzVec? {
         if (locations.isEmpty()) return null
-        val (x, y, z) = locations
+        val [x, y, z] = locations
         return LorenzVec(x, y, z).add(-1, 0, -1)
     }
 

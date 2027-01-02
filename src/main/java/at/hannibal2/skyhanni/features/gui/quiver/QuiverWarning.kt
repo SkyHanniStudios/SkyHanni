@@ -31,8 +31,13 @@ object QuiverWarning {
     private var lastLowQuiverReminder = SimpleTimeMark.farPast()
     private val arrowsInInstance = mutableSetOf<ArrowType>()
 
-    @HandleEvent(eventTypes = [DungeonCompleteEvent::class, KuudraCompleteEvent::class])
-    fun onInstanceComplete() {
+    @HandleEvent
+    private fun onDungeonComplete(event: DungeonCompleteEvent) = onInstanceComplete()
+
+    @HandleEvent
+    private fun onKuudraComplete(event: KuudraCompleteEvent) = onInstanceComplete()
+
+    private fun onInstanceComplete() {
         val arrows = arrowsInInstance.filterTo(mutableSetOf()) { it.amount <= config.lowQuiverAmount }
         arrowsInInstance.clear()
 
@@ -64,7 +69,7 @@ object QuiverWarning {
     fun onQuiverUpdate(event: QuiverUpdateEvent) {
         val amount = event.currentAmount
         val arrow = event.currentArrow ?: return
-        if (arrow == QuiverApi.NONE_ARROW_TYPE) return
+        if (arrow == QuiverApi.noneArrowType) return
 
         if (inInstance()) arrowsInInstance.add(arrow)
 

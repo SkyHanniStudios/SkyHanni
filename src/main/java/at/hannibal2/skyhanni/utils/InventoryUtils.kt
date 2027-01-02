@@ -4,8 +4,6 @@ import at.hannibal2.skyhanni.data.OtherInventoryData
 import at.hannibal2.skyhanni.data.SackApi.getAmountInSacks
 import at.hannibal2.skyhanni.events.MouseClickType
 import at.hannibal2.skyhanni.utils.EntityUtils.getArmorInventory
-import at.hannibal2.skyhanni.utils.InventoryUtils.clickSlot
-import at.hannibal2.skyhanni.utils.InventoryUtils.mouseClickSlot
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalNameOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.takeUnlessEmpty
 import at.hannibal2.skyhanni.utils.collection.TimeLimitedSet
@@ -49,7 +47,13 @@ object InventoryUtils {
 
     val recentItemsInHand = TimeLimitedSet<NeuInternalName>(30.seconds)
     var latestItemInHand: SafeItemStack? = null
-    val pastItemsInHand = mutableListOf<Pair<SimpleTimeMark, NeuInternalName>>()
+    private val storedPastItemsInHand = mutableListOf<Pair<SimpleTimeMark, NeuInternalName>>()
+    val pastItemsInHand: MutableList<Pair<SimpleTimeMark, NeuInternalName>>
+        get() {
+            val cutoff = SimpleTimeMark.now() - 50.seconds
+            storedPastItemsInHand.removeAll { it.first < cutoff }
+            return storedPastItemsInHand
+        }
     private val normalChestInternalNames = setOf("container.chest", "container.chestDouble")
 
     var lastItemChangeTime = SimpleTimeMark.farPast()
@@ -151,14 +155,14 @@ object InventoryUtils {
     fun isItemInInventory(name: NeuInternalName) = name.getAmountInInventory() > 0
 
     fun ChestMenu.getUpperItems(): Map<Slot, SafeItemStack> = buildMap {
-        for ((slot, stack) in getAllItems()) {
+        for ([slot, stack] in getAllItems()) {
             if (slot.index != slot.containerSlot) continue
             this[slot] = stack
         }
     }
 
     fun ChestMenu.getLowerItems(): Map<Slot, SafeItemStack> = buildMap {
-        for ((slot, stack) in getAllItems()) {
+        for ([slot, stack] in getAllItems()) {
             if (slot.index == slot.containerSlot) continue
             this[slot] = stack
         }

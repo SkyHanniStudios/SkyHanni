@@ -91,7 +91,7 @@ object DailyKuudraBossHelper {
 
     fun processRepoData(data: Map<String, ReputationQuest>) {
         var tier = 1
-        for ((displayName, kuudraTier) in data) {
+        for ([displayName, kuudraTier] in data) {
             val displayItem = kuudraTier.item
             val location = CrimsonIsleReputationHelper.readLocationData(kuudraTier.location)
             if (location != null) {

@@ -5,7 +5,6 @@ import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.ConfigUpdaterMigrator
 import at.hannibal2.skyhanni.config.commands.CommandCategory
 import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
-import at.hannibal2.skyhanni.events.bingo.BingoCardUpdateEvent
 import at.hannibal2.skyhanni.features.bingo.BingoApi
 import at.hannibal2.skyhanni.features.bingo.card.goals.BingoGoal
 import at.hannibal2.skyhanni.features.bingo.card.nextstephelper.BingoNextStepHelper
@@ -80,13 +79,13 @@ object BingoCardDisplay {
     private fun isEnabled() = config.enabled && SkyBlockUtils.isBingoProfile
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         if (hasHiddenPersonalGoals) dirty = true
     }
 
-    @HandleEvent(BingoCardUpdateEvent::class)
-    fun onBingoCardUpdate() {
+    @HandleEvent
+    private fun onBingoCardUpdate() {
         if (!isEnabled()) return
         dirty = true
     }

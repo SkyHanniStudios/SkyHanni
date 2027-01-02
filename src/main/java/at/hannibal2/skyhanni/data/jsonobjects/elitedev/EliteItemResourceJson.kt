@@ -62,14 +62,22 @@ data class EliteGemstoneSlot(
 }
 
 enum class EliteRequirementType {
-    CHOCOLATE_FACTORY, COLLECTION,
-    CRIMSON_ISLE_REPUTATION, DUNGEON_SKILL,
-    DUNGEON_TIER, EASTER_RABBIT,
-    GARDEN_LEVEL, HEART_OF_THE_MOUNTAIN,
-    KUUDRA_COMPLETION, MELODY_HAIR,
-    ONE_OF, PROFILE_AGE,
-    SKILL, SLAYER,
-    TARGET_PRACTICE, TROPHY_FISHING,
+    CHOCOLATE_FACTORY,
+    COLLECTION,
+    CRIMSON_ISLE_REPUTATION,
+    DUNGEON_SKILL,
+    DUNGEON_TIER,
+    EASTER_RABBIT,
+    GARDEN_LEVEL,
+    HEART_OF_THE_MOUNTAIN,
+    KUUDRA_COMPLETION,
+    MELODY_HAIR,
+    ONE_OF,
+    PROFILE_AGE,
+    SKILL,
+    SLAYER,
+    TARGET_PRACTICE,
+    TROPHY_FISHING,
 }
 
 @KSerializable
@@ -259,11 +267,11 @@ data class EliteItem(
         ChromaColour.fromStaticRGB(red, green, blue, 255)
     }
     val category: ItemCategory? = itemCategory?.let { ItemCategory.valueOf(it) }
-    val stats: Map<SkyblockStat, Double>? = eliteStats?.mapNotNull { (statKey, value) ->
+    val stats: Map<SkyblockStat, Double>? = eliteStats?.mapNotNull { [statKey, value] ->
         val skyblockStat = SkyblockStat.getValueOrNull(statKey) ?: return@mapNotNull null
         skyblockStat to value
     }?.associate { it }
-    val tieredStats: Map<SkyblockStat, List<Double>>? = eliteTieredStats?.mapNotNull { (statKey, values) ->
+    val tieredStats: Map<SkyblockStat, List<Double>>? = eliteTieredStats?.mapNotNull { [statKey, values] ->
         val skyblockStat = SkyblockStat.getValueOrNull(statKey) ?: return@mapNotNull null
         skyblockStat to values
     }?.associate { it }

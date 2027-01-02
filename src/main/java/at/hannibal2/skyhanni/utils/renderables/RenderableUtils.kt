@@ -3,8 +3,7 @@ package at.hannibal2.skyhanni.utils.renderables
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DisplayTableEntry
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
-import at.hannibal2.skyhanni.utils.KeyboardManager.LEFT_MOUSE
-import at.hannibal2.skyhanni.utils.KeyboardManager.RIGHT_MOUSE
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.NeuItems
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStackOrNull
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
@@ -22,6 +21,7 @@ import at.hannibal2.skyhanni.utils.renderables.container.table.ScrollTable.Compa
 import at.hannibal2.skyhanni.utils.renderables.container.table.TableRenderable.Companion.table
 import at.hannibal2.skyhanni.utils.renderables.primitives.ItemStackRenderable.Companion.item
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.network.chat.Component
 import java.awt.Color
 import kotlin.math.ceil
@@ -199,10 +199,10 @@ internal object RenderableUtils {
         DrawContextUtils.translate(-1.0, -1.0)
     }
 
-    inline fun <T> MutableList<Searchable>.addNullableButton(
+    fun <T> MutableList<Searchable>.addNullableButton(
         label: String,
         current: T?,
-        crossinline onChange: (T?) -> Unit,
+        onChange: (T?) -> Unit,
         universe: List<T?>,
         nullLabel: String,
         enableUniverseScroll: Boolean = true,
@@ -226,23 +226,23 @@ internal object RenderableUtils {
         )
     }
 
-    inline fun MutableList<Searchable>.addButton(
+    fun MutableList<Searchable>.addButton(
         label: String,
         enabled: String,
         disabled: String,
         config: KMutableProperty0<Boolean>,
-        crossinline onChange: () -> Unit,
+        onChange: () -> Unit,
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
     ) {
         add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue))
     }
 
-    inline fun <T> MutableList<Searchable>.addButton(
+    fun <T> MutableList<Searchable>.addButton(
         label: String,
         current: T,
-        crossinline getName: (T) -> String,
-        crossinline onChange: (T) -> Unit,
+        getName: (T) -> String,
+        onChange: (T) -> Unit,
         universe: List<T>,
         enableUniverseScroll: Boolean = true,
     ) {
@@ -258,24 +258,24 @@ internal object RenderableUtils {
         )
     }
 
-    inline fun MutableList<Renderable>.addRenderableButton(
+    fun MutableList<Renderable>.addRenderableButton(
         label: String,
         enabled: String,
         disabled: String,
         config: KMutableProperty0<Boolean>,
-        crossinline onChange: () -> Unit,
+        onChange: () -> Unit,
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
     ) {
         add(createBooleanButton(label, enabled, disabled, config, onChange, enableUniverseScroll, scrollValue).renderable)
     }
 
-    private inline fun createBooleanButton(
+    private fun createBooleanButton(
         label: String,
         enabled: String,
         disabled: String,
         config: KMutableProperty0<Boolean>,
-        crossinline onChange: () -> Unit,
+        onChange: () -> Unit,
         enableUniverseScroll: Boolean,
         scrollValue: ScrollValue,
     ): Searchable {
@@ -296,20 +296,34 @@ internal object RenderableUtils {
         return element
     }
 
+    // No lambdas here: callers in other packages cannot access their generated classes.
     inline fun <reified T : Enum<T>> MutableList<Renderable>.addRenderableButton(
         label: String,
         current: T?,
-        crossinline getName: (T) -> String = { it.toString() },
-        crossinline onChange: (T) -> Unit,
+        noinline getName: ((T) -> String)? = null,
+        noinline onChange: (T) -> Unit,
         universe: List<T> = enumValues<T>().toList(),
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
     ) {
+        addRenderableEnumButton(label, current, getName, onChange, universe, enableUniverseScroll, scrollValue)
+    }
+
+    private fun <T : Enum<T>> MutableList<Renderable>.addRenderableEnumButton(
+        label: String,
+        current: T?,
+        getName: ((T) -> String)?,
+        onChange: (T) -> Unit,
+        universe: List<T>,
+        enableUniverseScroll: Boolean,
+        scrollValue: ScrollValue,
+    ) {
+        val nameOf: (T) -> String = getName ?: { it.toString() }
         add(
             createButtonNew(
                 label,
                 current,
-                getName = { getName(it ?: error("it is null in non-nullable getName()")) },
+                getName = { nameOf(it ?: error("it is null in non-nullable getName()")) },
                 onChange = { onChange(it ?: error("it is null in non-nullable onChange()")) },
                 universe,
                 enableUniverseScroll,
@@ -318,13 +332,25 @@ internal object RenderableUtils {
         )
     }
 
+    // No lambdas here: callers in other packages cannot access their generated classes.
     inline fun <reified T : Enum<T>> MutableList<Renderable>.addRenderableNullableButton(
         label: String,
         current: T?,
-        crossinline onChange: (T?) -> Unit,
+        noinline onChange: (T?) -> Unit,
         universe: List<T?> = enumValues<T>().toList(),
         nullLabel: String? = null,
         enableUniverseScroll: Boolean = true,
+    ) {
+        addRenderableNullableEnumButton(label, current, onChange, universe, nullLabel, enableUniverseScroll)
+    }
+
+    private fun <T : Enum<T>> MutableList<Renderable>.addRenderableNullableEnumButton(
+        label: String,
+        current: T?,
+        onChange: (T?) -> Unit,
+        universe: List<T?>,
+        nullLabel: String?,
+        enableUniverseScroll: Boolean,
     ) {
         val map = universe.associateWithTo(LinkedHashMap()) { it.toString() }
         if (nullLabel != null) map.putAt(0, null, nullLabel)
@@ -357,11 +383,11 @@ internal object RenderableUtils {
         return get(newIndex)
     }
 
-    private inline fun <T> createButtonNew(
+    private fun <T> createButtonNew(
         label: String,
         current: T?,
-        crossinline getName: (T?) -> String,
-        crossinline onChange: (T?) -> Unit,
+        getName: (T?) -> String,
+        onChange: (T?) -> Unit,
         universe: List<T?>,
         enableUniverseScroll: Boolean = true,
         scrollValue: ScrollValue = ScrollValue(),
@@ -386,11 +412,11 @@ internal object RenderableUtils {
             }
         }
 
-        val onClick: (Int) -> Unit = onClick@{ keyCode ->
+        val onClick: (InputConstants.Key) -> Unit = onClick@{ keyCode ->
             if ((System.currentTimeMillis() - ChatUtils.lastButtonClicked) < 150) return@onClick
             val next = when (keyCode) {
-                LEFT_MOUSE -> universe.circle(current)
-                RIGHT_MOUSE -> universe.circleBackwards(current)
+                InputKeys.MOUSE_BUTTON_LEFT -> universe.circle(current)
+                InputKeys.MOUSE_BUTTON_RIGHT -> universe.circleBackwards(current)
                 else -> return@onClick
             }
             onChange(next)
@@ -399,8 +425,8 @@ internal object RenderableUtils {
         }
 
         val clickMap = mapOf(
-            LEFT_MOUSE to { onClick(LEFT_MOUSE) },
-            RIGHT_MOUSE to { onClick(RIGHT_MOUSE) },
+            InputKeys.MOUSE_BUTTON_LEFT to { onClick(InputKeys.MOUSE_BUTTON_LEFT) },
+            InputKeys.MOUSE_BUTTON_RIGHT to { onClick(InputKeys.MOUSE_BUTTON_RIGHT) },
         )
 
         return Renderable.horizontal {

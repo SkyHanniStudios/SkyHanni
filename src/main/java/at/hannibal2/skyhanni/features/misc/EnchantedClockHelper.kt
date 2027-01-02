@@ -106,7 +106,7 @@ object EnchantedClockHelper {
         fun toSimple(): SimpleBoostType? = SimpleBoostType.entries.find { it.name == name }
 
         companion object {
-            private var entries = listOf<BoostType>()
+            private var entries = emptyList<BoostType>()
 
             fun byUsageStringOrNull(usageString: String) = entries.firstOrNull { it.usageString == usageString }
             fun bySimpleBoostType(simple: SimpleBoostType) = entries.firstOrNull { it.name == simple.name }
@@ -137,7 +137,7 @@ object EnchantedClockHelper {
     }
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         val readyNowBoosts = loadBoostsReadyNow().takeIf { it.isNotEmpty() } ?: return
 
@@ -160,7 +160,7 @@ object EnchantedClockHelper {
 
         val readyNowBoosts: MutableList<BoostType> = mutableListOf()
 
-        for ((type, status) in storage.filter { !it.value.warned }) {
+        for ([type, status] in storage.filter { !it.value.warned }) {
             val inConfig = config.reminderBoosts.contains(type)
             val isProperState = status.state == State.CHARGING
             val inPast = status.availableAt?.isInPast() ?: false
@@ -211,8 +211,8 @@ object EnchantedClockHelper {
         val storage = storage ?: return
 
         val statusStacks = event.inventoryItems.filterStatusSlots()
-        for ((_, stack) in statusStacks) {
-            val (boostType, simpleType) = stack.getTypePair()
+        for (stack in statusStacks.values) {
+            val [boostType, simpleType] = stack.getTypePair()
             val currentBoostState = stack.getBoostState()
             val timeAlreadyExact = storage[simpleType]?.exactTime == true
             if (boostType == null || simpleType == null || currentBoostState == null || timeAlreadyExact) continue

@@ -99,7 +99,7 @@ object TimiteHelper {
     private val locations = mutableMapOf<LorenzVec, SimpleTimeMark>()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled() || !config.expiryTimer) return
 
         val map = BlockUtils.nearbyBlocks(
@@ -108,13 +108,13 @@ object TimiteHelper {
             condition = { it.isStainedGlassPane() },
         )
 
-        for ((loc, state) in map) {
+        for ([loc, state] in map) {
             val color = state.getBlockColor()
             if (color != LorenzColor.BLUE && color != LorenzColor.AQUA) continue
             if (locations[loc] == null) locations[loc] = SimpleTimeMark.now()
         }
 
-        locations.entries.removeIf { (location, _) ->
+        locations.entries.removeIf { [location] ->
             val state = location.getBlockStateAt()
             state.block == Blocks.AIR || state.isStainedGlassPane(ColoredBlockCompat.LIGHT_BLUE)
         }

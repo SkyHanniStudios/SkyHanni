@@ -12,7 +12,6 @@ import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemModel
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.ItemUtils.setLoreString
-import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.getIdentifierString
 import at.hannibal2.skyhanni.utils.compat.setCustomItemName
@@ -111,7 +110,7 @@ object ComponentUtils {
     fun convertMinecraftIdToModern(id: String, damage: Int): String {
         val convertMinecraftIdToModern2 = convertMinecraftIdToModern2(id, damage)
         if (convertMinecraftIdToModern2 == id && damage > 0) {
-            println("Unconverted minecraft id with damage above 0. id: $id damage: $damage")
+            SkyHanniLogger.logger.warn("Unconverted minecraft id with damage above 0. id: $id damage: $damage")
         }
         return "minecraft:$convertMinecraftIdToModern2"
     }

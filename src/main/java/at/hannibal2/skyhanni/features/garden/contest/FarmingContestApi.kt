@@ -86,7 +86,7 @@ object FarmingContestApi {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (internalContest && startTime.passedSince() > 20.minutes) {
             FarmingContestEvent(contestCrop!!, FarmingContestPhase.STOP).post()
             internalContest = false
@@ -160,7 +160,7 @@ object FarmingContestApi {
     }
 
     fun getSBTimeFor(text: String): Long? {
-        val (year, month, day) = getSBDateFromItemName(text) ?: return null
+        val [year, month, day] = getSBDateFromItemName(text) ?: return null
         val monthNr = SkyBlockTime.getSBMonthByName(month)
 
         return SkyBlockTime(year.toInt(), monthNr, day.toInt()).toMillis()
@@ -200,13 +200,13 @@ object FarmingContestApi {
         for (contest in getContestsOfType(crop).associateWith { it.time }.sortedDesc().keys) {
             amount++
             val brackets = contest.brackets
-            for ((bracket, count) in brackets) {
+            for ([bracket, count] in brackets) {
                 val old = crops.getOrDefault(bracket, 0)
                 crops[bracket] = count + old
                 contests.addOrPut(bracket, 1)
             }
             if (amount == 10) break
         }
-        return Pair(amount, crops.mapValues { (bracket, counter) -> counter / contests[bracket]!! })
+        return Pair(amount, crops.mapValues { [bracket, counter] -> counter / contests[bracket]!! })
     }
 }

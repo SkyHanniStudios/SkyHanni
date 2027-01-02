@@ -47,7 +47,7 @@ object KloonHacking {
     private val RETRO_ENCABULATING_VISOR = "RETRO_ENCABULATING_VISOR".toInternalName()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         checkHelmet()
     }
 
@@ -64,7 +64,7 @@ object KloonHacking {
         if (event.inventoryName == "Hacking" || event.inventoryName == "Hacking (As seen on CSI)") {
             inTerminalInventory = true
             correctButtons.clear()
-            for ((slot, stack) in event.inventoryItems) {
+            for ([slot, stack] in event.inventoryItems) {
                 if (slot in 2..6) {
                     correctButtons.add(stack.cleanName)
                 }
