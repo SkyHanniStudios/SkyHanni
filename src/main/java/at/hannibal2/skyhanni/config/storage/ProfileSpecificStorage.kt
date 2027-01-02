@@ -30,7 +30,7 @@ import at.hannibal2.skyhanni.features.fame.UpgradeReminder.CommunityShopUpgrade
 import at.hannibal2.skyhanni.features.fishing.tracker.FishingProfitTracker
 import at.hannibal2.skyhanni.features.fishing.tracker.SeaCreatureTracker
 import at.hannibal2.skyhanni.features.fishing.trophy.TrophyRarity
-import at.hannibal2.skyhanni.features.foraging.ForagingTrackerLegacy
+import at.hannibal2.skyhanni.features.foraging.ForagingTracker
 import at.hannibal2.skyhanni.features.garden.CropAccessory
 import at.hannibal2.skyhanni.features.garden.CropType
 import at.hannibal2.skyhanni.features.garden.farming.lane.FarmingLane
@@ -244,7 +244,7 @@ class ProfileSpecificStorage(
 
     // -- year of the [___]
     @Expose
-    val shinyOrbTracker: ShinyOrbTracker.ShinyOrbData = ShinyOrbTracker.ShinyOrbData()
+    val shinyOrbTracker: ShinyOrbTracker.Data = ShinyOrbTracker.Data()
 
     @Expose
     val beachBallTracker: BeachBallTracker.Data = BeachBallTracker.Data()
@@ -805,9 +805,8 @@ class ProfileSpecificStorage(
         @Expose
         val whispers: PowderStorage = PowderStorage()
 
-        // todo when we're fully 1.21, change ForagingTrackerLegacy to ForagingTracker
         @Expose
-        val trackerData: ForagingTrackerLegacy.BucketData = ForagingTrackerLegacy.BucketData()
+        val trackerData: ForagingTracker.BucketData = ForagingTracker.BucketData()
 
         @Expose
         var honeyhiveRemindTime: SimpleTimeMark = farPast()
@@ -1101,6 +1100,7 @@ class ProfileSpecificStorage(
         @Expose
         val trackedAttributeShards: MutableMap<String, Int> = mutableMapOf()
 
+        // Todo rename to tracker
         @Expose
         val huntingProfitTracker: HuntingProfitTracker.Data = HuntingProfitTracker.Data()
     }
