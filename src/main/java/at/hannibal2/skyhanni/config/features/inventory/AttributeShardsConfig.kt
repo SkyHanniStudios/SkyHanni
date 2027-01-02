@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.features.inventory.attribute.AttributeShardOverlay
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
@@ -16,6 +17,11 @@ class AttributeShardsConfig {
     @ConfigEditorBoolean
     @FeatureToggle
     var enabled: Boolean = true
+
+    @Expose
+    @ConfigOption(name = "Missing Shard Limit", desc = "How many missing shards to list when hovering over the warning.")
+    @ConfigEditorSlider(minValue = 1f, maxValue = 30f, minStep = 1f)
+    var missingShardLimit: Int = 15
 
     @Expose
     @ConfigOption(name = "Hide maxed", desc = "Hide maxed attribute shards.")

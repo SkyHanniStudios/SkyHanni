@@ -16,6 +16,8 @@ import at.hannibal2.skyhanni.utils.ItemCategory
 import at.hannibal2.skyhanni.utils.ItemUtils.getItemCategoryOrNull
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.LorenzRarity
+import at.hannibal2.skyhanni.utils.NeuInternalName
+import at.hannibal2.skyhanni.utils.NeuInternalName.Companion.toInternalName
 import at.hannibal2.skyhanni.utils.NumberUtil.addSeparators
 import at.hannibal2.skyhanni.utils.NumberUtil.formatInt
 import at.hannibal2.skyhanni.utils.RegexUtils.groupOrNull
@@ -142,13 +144,13 @@ object ActualGemstonePowderDisplay {
     }
 
     private data class AttributeShardScaling(
-        val shardName: String,
+        val shardName: NeuInternalName,
         val divisor: Int,
     )
 
-    private val ATOMIZED_CRYSTALS_SHARD = AttributeShardScaling("SHARD_THYST", 1)
-    private val ECHO_OF_ATOMIZED_SHARD = AttributeShardScaling("SHARD_IGUANA", 2)
-    private val ECHO_OF_ECHOES_SHARD = AttributeShardScaling("SHARD_TIAMAT", 5)
+    private val ATOMIZED_CRYSTALS_SHARD = AttributeShardScaling("SHARD_THYST".toInternalName(), 1)
+    private val ECHO_OF_ATOMIZED_SHARD = AttributeShardScaling("SHARD_IGUANA".toInternalName(), 2)
+    private val ECHO_OF_ECHOES_SHARD = AttributeShardScaling("SHARD_TIAMAT".toInternalName(), 5)
 
     private fun getFactors(): List<MultiplierFactor> = buildList {
         val attributeFactors = mutableListOf<MultiplierFactor>()
