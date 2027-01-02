@@ -59,7 +59,7 @@ object InventoryUtils {
     var lastItemChangeTime = SimpleTimeMark.farPast()
 
     fun getItemInHandAtTime(time: SimpleTimeMark): NeuInternalName? {
-        return pastItemsInHand.lastOrNull { it.first <= time }?.second
+        return pastItemsInHand.lastOrNull { [changeTime, _] -> changeTime <= time }?.second
     }
 
     fun getItemInHandDuringTimeframe(start: SimpleTimeMark, end: SimpleTimeMark): NeuInternalName? {
@@ -70,8 +70,8 @@ object InventoryUtils {
             return null
         }
 
-        val changesBetween = pastItemsInHand.any {
-            it.first > start && it.first <= end && it.second != itemAtStart
+        val changesBetween = pastItemsInHand.any { [changeTime, item] ->
+            changeTime > start && changeTime <= end && item != itemAtStart
         }
 
         return if (changesBetween) null else itemAtStart
@@ -116,7 +116,7 @@ object InventoryUtils {
     fun getItemsInOwnInventoryWithNull(): Array<SafeItemStack?>? =
         MinecraftCompat.localPlayerOrNull?.inventory?.nonEquipmentItems?.normalizeAsArray().convertEmptyToNull()
 
-    // TODO use this instead of getItemsInOwnInventory() for many cases, e.g. vermin tracker, diana spade, etc
+    // TODO use this instead of getItemsInOwnInventory() for many cases, e.g. vermin tracker, Diana spade, etc
     fun getItemsInHotbar(): List<SafeItemStack> =
         getItemsInOwnInventoryWithNull()?.slice(0..8)?.filterNotNull().orEmpty()
 
@@ -131,11 +131,6 @@ object InventoryUtils {
 
     fun countItemsInLowerInventoryInternalName(predicate: (NeuInternalName) -> Boolean): Int =
         countItemsInLowerInventory { it.getInternalNameOrNull()?.let(predicate) ?: false }
-
-    fun inStorage() = openInventoryName().let {
-        (it.contains("Storage") && !it.contains("Rift Storage")) ||
-            it.contains("Ender Chest") || it.contains("Backpack")
-    }
 
     fun getItemInHand(): SafeItemStack? = MinecraftCompat.localPlayerOrNull?.mainHandItem?.takeUnlessEmpty()
 
