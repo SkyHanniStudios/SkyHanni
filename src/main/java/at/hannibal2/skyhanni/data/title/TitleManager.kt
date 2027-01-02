@@ -309,7 +309,7 @@ object TitleManager {
                 else -> {
                     val titleLocationQueue = titleLocationQueues[location]
                     titleLocationQueue?.getWaitingWeightOrNull()?.let { waitingWeight ->
-                        if (waitingWeight < currentTitle.weight) return@let
+                        if (waitingWeight <= currentTitle.weight) return@let
                         if (!currentTitle.alive) return@let
                         if (!currentTitle.processRequeue()) return@let
                         titleLocationQueue.add(currentTitle, currentTitle.weight)

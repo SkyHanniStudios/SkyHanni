@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.data.ScoreboardData
 import at.hannibal2.skyhanni.data.title.TitleContext
 import at.hannibal2.skyhanni.data.title.TitleManager
 import at.hannibal2.skyhanni.events.SecondPassedEvent
+import at.hannibal2.skyhanni.events.minecraft.WorldChangeEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.RegexUtils.firstMatcher
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
@@ -44,8 +45,9 @@ object ServerRestartTitle {
         }
 
         restartingPattern.firstMatcher(ScoreboardData.sidebarLinesFormatted) {
-            if (timerTitleContext?.alive == true) return
-            else if (timerTitleContext?.alive == false) {
+            val existingTitle = timerTitleContext
+            if (existingTitle != null) {
+                if (existingTitle.endTime == null || existingTitle.alive) return
                 timerTitleContext = null
             }
             val minutes = group("minutes").toInt().minutes
@@ -56,8 +58,13 @@ object ServerRestartTitle {
                 "§cServer Restart in §b%f",
                 duration = totalTime,
                 weight = -1.0,
-                countDownDisplayType = TitleManager.CountdownTitleDisplayType.WHOLE_SECONDS
+                countDownDisplayType = TitleManager.CountdownTitleDisplayType.WHOLE_SECONDS,
             ) ?: timerTitleContext
         }
+    }
+
+    @HandleEvent(WorldChangeEvent::class)
+    private fun onWorldChange() {
+        timerTitleContext = null
     }
 }
