@@ -1,4 +1,8 @@
 pluginManagement {
+    val kotlinAotCache = rootDir.resolve(".gradle/kotlin-daemon.aot")
+    if (kotlinAotCache.exists() && System.getProperty("kotlin.daemon.jvm.options") == null) {
+        System.setProperty("kotlin.daemon.jvm.options", "-XX:AOTCache=${kotlinAotCache.invariantSeparatorsPath}")
+    }
     includeBuild("sharedVariables")
     repositories {
         mavenCentral()

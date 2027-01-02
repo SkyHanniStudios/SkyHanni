@@ -2,7 +2,6 @@ package at.hannibal2.skyhanni.skyhannimodule
 
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.extensionsStorage
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.com.intellij.psi.PsiComment
@@ -80,7 +79,7 @@ object VirtualEnumWriter {
         val disposable = Disposer.newDisposable()
         try {
             val configuration = CompilerConfiguration().apply { extensionsStorage = CompilerPluginRegistrar.ExtensionStorage() }
-            val environment = KotlinCoreEnvironment.createForProduction(disposable, configuration, EnvironmentConfigFiles.JVM_CONFIG_FILES)
+            val environment = KotlinCoreEnvironment.create(disposable, configuration)
             val factory = KtPsiFactory(environment.project, markGenerated = false)
             return sources.mapNotNull { (path, raw) -> process(factory, path, raw, problems)?.let { path to it } }.toMap()
         } finally {
