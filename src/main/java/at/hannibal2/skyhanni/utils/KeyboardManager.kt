@@ -81,6 +81,8 @@ object KeyboardManager {
     fun isPastingKeysDown() =
         isModifierKeyDown() && InputKeys.KEY_V.isKeyHeld()
 
+    fun isConfigModifyKeyDown() = isShiftKeyDown() || isModifierKeyDown()
+
     private fun InputConstants.Key.matchesClosureKey() =
         options.keyInventory.key == this
 
