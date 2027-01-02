@@ -86,7 +86,7 @@ open class PerTrackerConfig<out Settings : TrackerSettings> protected constructo
             object : PerTrackerConfig<S>(S::class.java) {}
 
         fun syncAllTrackers() {
-            configSet.onEach { it.syncSettings() }
+            configSet.forEach { it.syncSettings() }
             ChatUtils.debug("Synced All Trackers")
         }
 
