@@ -7,8 +7,7 @@ import dev.detekt.api.Location
 import dev.detekt.api.Rule
 import dev.detekt.api.SourceLocation
 import dev.detekt.api.TextLocation
-import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
-import org.jetbrains.kotlin.diagnostics.DiagnosticUtils.getLineAndColumnRangeInPsiFile
+import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.psiUtil.elementsInRange
 import org.jetbrains.kotlin.psi.psiUtil.getNonStrictParentOfType
@@ -27,19 +26,19 @@ abstract class SkyHanniRule(config: Config, description: String) : Rule(config, 
         lineIndex: Int,
         line: String,
         file: KtFile,
-        sourceFileLinesMapping: KtPsiSourceFileLinesMapping? = null,
     ) {
-        val sourceFileLinesMapping = sourceFileLinesMapping ?: KtPsiSourceFileLinesMapping(file)
+        val document = checkNotNull(file.viewProvider.document) { "No document for ${file.virtualFilePath}" }
 
-        val offset = sourceFileLinesMapping.getLineStartOffset(lineIndex)
+        val offset = document.getLineStartOffset(lineIndex)
+        val endOffset = offset + line.length
         val ktElement = findFirstMeaningfulKtElementInParents(file, offset, line) ?: file
-        val textRange = TextRange(offset, offset + line.length)
-        val lineAndColumnRange = getLineAndColumnRangeInPsiFile(file, textRange)
+        val start = PsiDiagnosticUtils.offsetToLineAndColumn(document, offset)
+        val end = PsiDiagnosticUtils.offsetToLineAndColumn(document, endOffset)
 
         val location = Location(
-            source = SourceLocation(lineAndColumnRange.start.line, lineAndColumnRange.start.column),
-            endSource = SourceLocation(lineAndColumnRange.end.line, lineAndColumnRange.end.column),
-            text = TextLocation(offset, offset + line.length),
+            source = SourceLocation(start.line, start.column),
+            endSource = SourceLocation(end.line, end.column),
+            text = TextLocation(offset, endOffset),
             path = file.absolutePath(),
         )
 

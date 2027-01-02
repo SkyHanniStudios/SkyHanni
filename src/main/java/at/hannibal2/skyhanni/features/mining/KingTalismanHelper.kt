@@ -71,7 +71,7 @@ object KingTalismanHelper {
         kingLocation.distanceToPlayer() < 10
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
 
         update()

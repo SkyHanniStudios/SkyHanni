@@ -75,6 +75,11 @@ class DebugConfig {
     var copyInternalName = InputConstants.UNKNOWN
 
     @Expose
+    @ConfigOption(name = "Copy Sub-Location", desc = "Copies the current SkyBlock sub-location to the clipboard.")
+    @ConfigEditorKeyMapping
+    var copySubLocation = InputConstants.UNKNOWN
+
+    @Expose
     @ConfigOption(
         name = "Copy Cosmetics Skull Data",
         desc = "Copies the cosmetic data for skins with different variants but no animations."
@@ -190,14 +195,6 @@ class DebugConfig {
     )
     @ConfigEditorBoolean
     var alwaysOutdated: Boolean = false
-
-    @Expose
-    @ConfigOption(
-        name = "SkyHanni Event Counter",
-        desc = "Count once per second how many SkyHanni events get triggered, show the total amount in console output.",
-    )
-    @ConfigEditorBoolean
-    var eventCounter: Boolean = false
 
     @Expose
     @ConfigOption(

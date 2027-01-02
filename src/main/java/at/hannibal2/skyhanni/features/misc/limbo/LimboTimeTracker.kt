@@ -71,7 +71,7 @@ object LimboTimeTracker {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         val wasInLimbo = inLimbo
         inFakeLimbo = inBedWarsLobby && bedWarsLobbyLimbo.isPlayerInside()
         updateLimboState(wasInLimbo)
@@ -81,7 +81,7 @@ object LimboTimeTracker {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val personalBest = storage?.personalBest ?: 0
         if (inLimbo && !shownPB && limboJoinTime.passedSince() >= personalBest.seconds && personalBest != 0) {
             shownPB = true

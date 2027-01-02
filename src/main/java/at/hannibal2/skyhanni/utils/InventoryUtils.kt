@@ -47,7 +47,13 @@ object InventoryUtils {
 
     val recentItemsInHand = TimeLimitedSet<NeuInternalName>(30.seconds)
     var latestItemInHand: SafeItemStack? = null
-    val pastItemsInHand = mutableListOf<Pair<SimpleTimeMark, NeuInternalName>>()
+    private val storedPastItemsInHand = mutableListOf<Pair<SimpleTimeMark, NeuInternalName>>()
+    val pastItemsInHand: MutableList<Pair<SimpleTimeMark, NeuInternalName>>
+        get() {
+            val cutoff = SimpleTimeMark.now() - 50.seconds
+            storedPastItemsInHand.removeAll { it.first < cutoff }
+            return storedPastItemsInHand
+        }
     private val normalChestInternalNames = setOf("container.chest", "container.chestDouble")
 
     var lastItemChangeTime = SimpleTimeMark.farPast()

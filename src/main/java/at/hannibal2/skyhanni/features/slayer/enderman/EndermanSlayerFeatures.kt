@@ -182,7 +182,7 @@ object EndermanSlayerFeatures {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_END)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         nukekubiSkulls.removeAll {
             if (it.deceased) {
                 RenderLivingEntityHelper.removeEntityColor(it)

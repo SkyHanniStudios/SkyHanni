@@ -7,6 +7,7 @@ import at.hannibal2.skyhanni.events.ScoreboardUpdateEvent
 import at.hannibal2.skyhanni.events.TabListUpdateEvent
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
+import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.NeuInternalName
 import at.hannibal2.skyhanni.utils.NeuItems.getItemStack
 import at.hannibal2.skyhanni.utils.RenderUtils.renderRenderable
@@ -56,13 +57,17 @@ object CustomTodosGui {
 
     private inline fun updateTodos(update: (CustomTodo) -> Boolean) {
         var changed = false
-        try {
-            for (todo in todos) {
+        for (todo in todos) {
+            try {
                 if (update(todo)) changed = true
+            } catch (e: Exception) {
+                ErrorManager.logErrorWithData(
+                    e, "Failed to update todo: '${todo.label}'",
+                    "todo" to todo,
+                )
             }
-        } finally {
-            if (changed) CustomTodos.save()
         }
+        if (changed) CustomTodos.save()
     }
 
     @HandleEvent(onlyOnSkyblock = true)

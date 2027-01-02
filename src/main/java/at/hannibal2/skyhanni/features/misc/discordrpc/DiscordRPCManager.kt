@@ -85,7 +85,7 @@ object DiscordRPCManager {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled() || !isConnected()) return cancelJobs()
         if (presenceJob?.isActive == true) return
         val progress = progressCategory.start("onSecondPassed")
@@ -97,7 +97,7 @@ object DiscordRPCManager {
     fun onClientShutdown() = stop()
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         if (started || !isEnabled()) return
         val progress = progressCategory.start("auto start in onTick")
         startCoroutine.launchUnScoped { start(progress) }

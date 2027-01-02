@@ -19,7 +19,7 @@ object AtmosphericFilterDisplay {
     private var display: Renderable? = null
 
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ATMOSPHERIC_FILTER])
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         @Suppress("IsInIslandEarlyReturn")
         if (!GardenApi.inGarden() && !config.outsideGarden) return

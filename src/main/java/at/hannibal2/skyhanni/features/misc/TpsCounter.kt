@@ -8,7 +8,7 @@ import at.hannibal2.skyhanni.config.commands.CommandRegistrationEvent
 import at.hannibal2.skyhanni.config.enums.OutsideSBFeature
 import at.hannibal2.skyhanni.data.HypixelData
 import at.hannibal2.skyhanni.events.DebugDataCollectEvent
-import at.hannibal2.skyhanni.events.minecraft.ServerTickEvent
+import at.hannibal2.skyhanni.events.SkyHanniServerTickEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
@@ -51,7 +51,7 @@ object TpsCounter {
     private var pendingTpsCommand = false
 
     @HandleEvent
-    fun onServerTick(event: ServerTickEvent) {
+    private fun onServerTick(event: SkyHanniServerTickEvent) {
         val now = SimpleTimeMark.now()
         if (!lastServerTick.isFarPast()) {
             msPerTickList[event.tick] = (now - lastServerTick).inPartialMilliseconds
@@ -60,7 +60,7 @@ object TpsCounter {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         display = Renderable.text(getTpsString(compact = true))
 
         if (pendingTpsCommand) {

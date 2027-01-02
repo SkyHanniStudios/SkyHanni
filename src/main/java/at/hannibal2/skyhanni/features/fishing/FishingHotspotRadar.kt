@@ -91,7 +91,7 @@ object FishingHotspotRadar {
     }
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         val location = hotspotLocation ?: return
         if (!isUnknown || lastUpdate.passedSince() < 3.seconds) return
         IslandGraphs.reportLocation(

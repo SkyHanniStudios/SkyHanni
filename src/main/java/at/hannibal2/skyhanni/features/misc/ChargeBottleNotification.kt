@@ -36,7 +36,7 @@ object ChargeBottleNotification {
     private var lastChecked = SimpleTimeMark.farPast()
 
     @HandleEvent
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled()) return
         if (lastChecked.passedSince() < 10.seconds) return
 

@@ -78,7 +78,7 @@ enum class MayorOverlay(private val configLine: String, private val createLines:
         var display: Renderable? = null
 
         @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.MAYOR_OVERLAY])
-        fun onSecondPassed(event: SecondPassedEvent) {
+        private fun onSecondPassed(event: SecondPassedEvent) {
             if (!config.enabled) return
             with(config) {
                 display = Renderable.vertical(mayorOverlay.map { it.createLines() }, spacing = spacing)

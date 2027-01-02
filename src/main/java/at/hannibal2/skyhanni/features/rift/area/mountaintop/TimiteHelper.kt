@@ -99,7 +99,7 @@ object TimiteHelper {
     private val locations = mutableMapOf<LorenzVec, SimpleTimeMark>()
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onSecondPassed(event: SecondPassedEvent) {
+    private fun onSecondPassed(event: SecondPassedEvent) {
         if (!isEnabled() || !config.expiryTimer) return
 
         val map = BlockUtils.nearbyBlocks(

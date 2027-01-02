@@ -63,7 +63,7 @@ object GrowthCycle {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!config.showDisplay) return
 
         updateDisplay()

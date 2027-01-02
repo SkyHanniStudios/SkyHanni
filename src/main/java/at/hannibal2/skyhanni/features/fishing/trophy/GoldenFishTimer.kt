@@ -167,7 +167,7 @@ object GoldenFishTimer {
             removeGoldenFish()
             return
         }
-        TrophyFishMessages.trophyFishPattern.matchMatcher(event.message) {
+        TrophyFishMessages.trophyFishPattern.matchMatcher(event.cleanMessage) {
             val internalName = TrophyFishApi.getInternalName(group("displayName"))
             if (internalName != "goldenfish") return@matchMatcher
             timePossibleSpawnBase = ServerTimeMark.now()
@@ -287,7 +287,7 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         hasLavaRodInInventory = InventoryUtils.containsInLowerInventoryInternalName { it.isLavaRod() }
 
@@ -312,7 +312,7 @@ object GoldenFishTimer {
     }
 
     @HandleEvent
-    fun onTick() {
+    private fun onTick() {
         if (!isActive()) return
         // This makes it only count as the rod being throw into lava if the rod goes down, up, and down again.
         // Not confirmed that this is correct, but it's the best solution found.

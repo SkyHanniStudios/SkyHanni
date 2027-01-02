@@ -93,7 +93,7 @@ object VerminTracker {
     }
 
     @HandleEvent(onlyOnIsland = IslandType.THE_RIFT)
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         checkVacuum()
     }
 

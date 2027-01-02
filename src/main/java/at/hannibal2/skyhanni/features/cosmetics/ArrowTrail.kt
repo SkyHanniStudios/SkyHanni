@@ -33,7 +33,7 @@ object ArrowTrail {
     // TODO: This should probably be done using entity add events, and only iterating through the known arrows on tick
     @OptIn(AllEntitiesGetter::class)
     @HandleEvent(onlyOnSkyblockOrFeatures = [OutsideSBFeature.ARROW_TRAIL])
-    fun onTick() {
+    private fun onTick() {
         if (!config.enabled) return
         val secondsAlive = config.secondsAlive.toDouble().toDuration(DurationUnit.SECONDS)
         val time = SimpleTimeMark.now()

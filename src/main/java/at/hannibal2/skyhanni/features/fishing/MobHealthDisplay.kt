@@ -32,7 +32,7 @@ object MobHealthDisplay {
     fun onSeaCreatureRemove(event: SeaCreatureEvent.Remove) = healthMap.remove(event.seaCreature)
 
     @HandleEvent(onlyOnSkyblock = true)
-    fun onTick() {
+    private fun onTick() {
         for (seaCreature in healthMap.keys) {
             if (!seaCreature.exists() || !seaCreature.canBeSeen()) continue
             val health = seaCreature.health ?: continue

@@ -79,7 +79,7 @@ object BingoCardDisplay {
     private fun isEnabled() = config.enabled && SkyBlockUtils.isBingoProfile
 
     @HandleEvent
-    fun onSecondPassed() {
+    private fun onSecondPassed() {
         if (!isEnabled()) return
         if (hasHiddenPersonalGoals) dirty = true
     }
